@@ -1,0 +1,1494 @@
+{
+  "format": "salis-goals",
+  "version": 1,
+  "source": "SALIS Goal Control console",
+  "exportedAt": "2026-12-05",
+  "levels": {
+    "G": "the goal",
+    "SC": "ship conditions",
+    "O": "business objectives",
+    "D": "department goals",
+    "A": "agent charters"
+  },
+  "statuses": [
+    "todo",
+    "active",
+    "risk",
+    "done"
+  ],
+  "nodes": {
+    "G": {
+      "lvl": "G",
+      "title": "Ship SALIS AUTO",
+      "desc": "A multi-tenant workshop management system for the Saudi automotive aftermarket. One deployment serves many garages; each garage is an organization running branches. Shipped means the five ship conditions below are met and checkable — not that the code exists. The code is already ahead of the proof: 12 of 15 production-readiness criteria are met and 10 of 14 release gates remain uncheckable.",
+      "owner": "",
+      "status": "active",
+      "up": []
+    },
+    "SC1": {
+      "lvl": "SC",
+      "title": "115 empty capabilities connected to real collections",
+      "desc": "PASS: no registered capability renders an empty state for want of a backing collection, and each is exercised against it. VERIFY: the generated project dashboard reports zero capabilities awaiting a collection. NOW: 115 of 435 capabilities render honest empty states — every screen reads real API plumbing or a named gap, none reads a design fixture, but a third of the product cannot yet persist its own data. Owned by D2, surfaced by D3.",
+      "owner": "",
+      "status": "active",
+      "up": []
+    },
+    "SC2": {
+      "lvl": "SC",
+      "title": "Every endpoint tested, certification artefacts in CI",
+      "desc": "PASS: every endpoint has a spec file naming its path, and the server suite runs in CI emitting certification artefacts. VERIFY: endpoint-to-spec matching reports zero unmatched; artefacts present on a CI run. NOW: a small set of endpoints has no spec file — over-reported by indirect coverage — and the server suite has never run in the certification environment. Owned by D5, unblocked by D1.",
+      "owner": "",
+      "status": "active",
+      "up": []
+    },
+    "SC3": {
+      "lvl": "SC",
+      "title": "The foreign-key position settled",
+      "desc": "PASS: referential integrity is in the database, or an ADR records why not. Either outcome closes this; silence does not. MET 2026-12-05, on the owner's instruction — and by both outcomes, not either. THE ADR: docs/31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md, dated 2026-09-25, Decision status ACCEPTED. It does not decline constraints; it mandates them, in a specific shape: FOREIGN KEY (org_id, t_id) REFERENCES t (org_id, id) ON DELETE RESTRICT on every money, stock and ownership reference. A single-column key would be worse than none, because foreign-key checks run as the table owner and ignore RLS: it would accept another tenant's id and a violation on it would confirm that id exists, the exact fact a cross-tenant 404 hides. ON DELETE RESTRICT because nothing is hard-deleted, so the key fires only on a purge. The ADR also names what stays convention-only on purpose: every branch_id, the polymorphic audit_log and journal_entries.source_id, soft cross-context links, and denormalised display snapshots on documents. THE CONSTRAINTS: 0141_money_stock_reference_integrity.sql (Tier 1, money and stock) and 0142_ownership_reference_integrity.sql (Tier 2, ownership and scope), plus the 0024 single-column keys converted to composite in 0137. Measured across 175 migrations and 319 tables on 2026-12-05: 259 org_id keys, 101 composite tenant-scoped business keys, 101 single-column, ON DELETE RESTRICT almost everywhere. RELATIONSHIP_REGISTRY.json reports 416 DECLARED against 444 INFERRED; 416 is a floor, because the generator reads schema.ts alone and a key living only in hand-written SQL is under-reported. CARRIED FORWARD, and deliberately not blocking this condition: every constraint was added NOT VALID, so new writes are refused from the moment the migration applied but pre-existing rows were never walked. VALIDATE CONSTRAINT is an operator step that has not run on any long-lived database, so the orphan backlog predating the keys is unmeasured. server/tests/fk-tenant-references.test.ts holds the procedure and the proof it runs clean over seed data; it was NOT run on 2026-12-05, so that proof is cited, not observed. This residual is tracked in the threat model's reference row in docs/19_SECURITY/SECURITY_ARCHITECTURE.md, not here. Owned by D2 and D7.",
+      "owner": "",
+      "status": "done",
+      "up": []
+    },
+    "SC4": {
+      "lvl": "SC",
+      "title": "Staging provisioned, backup/restore drill executed",
+      "desc": "PASS: staging exists and a backup/restore drill has been run, so the recovery claim carries evidence rather than assurance. HALF MET — conflict resolved 2026-12-04. STAGING EXISTS: https://api.salisauto.app/health returned HTTP 200 with status ok and roughly 54 hours of continuous uptime, and every other path returned 401, so auth fails closed. Caddy TLS to the api container, /opt/salis/staging on the Hostinger VPS, deployed by the 'Deploy API to staging VPS' workflow. The executive summary's claim that staging does not exist was stale and has been corrected. STILL OPEN: the drill has never run, and it is blocked by configuration, not code. STAGING_DATABASE_ADMIN_URL and STAGING_DATABASE_URL still hold the truncated DEF-092 values from 2026-10-14, so the backup-drill workflow fails at its own guard. STAGING_AUTO_DEPLOY is unset, so the box drifts behind main. Secrets are write-only — only the owner can set them. Pre-flight with node tools/staging/staging-config-check.mjs before blaming a workflow failure on code. Owned by D1, secured by D6.",
+      "owner": "",
+      "status": "active",
+      "up": []
+    },
+    "SC5": {
+      "lvl": "SC",
+      "title": "Requirements baseline countersigned",
+      "desc": "PASS: the product owner has countersigned the requirements baseline, so 'does it do what was asked' carries a signature. VERIFY: countersignature recorded against project-control/REQUIREMENTS_BASELINE.json. NOW: twenty business needs are stated and traced through objectives to capabilities, but the catalogue remains reverse-engineered from the implementation and says so on every row. This is the only ship condition no amount of engineering can produce. Owned by D9.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "O1": {
+      "lvl": "O",
+      "title": "Increase workshop throughput",
+      "desc": "More jobs completed per bay per day. Replaces the paper job card that cannot be found.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "O2": {
+      "lvl": "O",
+      "title": "Protect parts and labour margin",
+      "desc": "Cost visibility and controlled procurement. Replaces the part reserved twice on a spreadsheet.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "O3": {
+      "lvl": "O",
+      "title": "Shorten the cash cycle",
+      "desc": "Faster invoicing, fewer unpaid balances. Replaces the estimate approved verbally and disputed at collection.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "O4": {
+      "lvl": "O",
+      "title": "Retain customers",
+      "desc": "Repeat service revenue. Earned after the sale as much as in the product.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "O5": {
+      "lvl": "O",
+      "title": "Use technician capacity well",
+      "desc": "Utilisation and scheduling across bays and branches.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "O6": {
+      "lvl": "O",
+      "title": "Give owners operational visibility",
+      "desc": "Decisions made on current numbers rather than last month's recollection.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "O7": {
+      "lvl": "O",
+      "title": "Keep financial control auditable",
+      "desc": "Approvals, segregation of duties, an append-only audit trail. Replaces the VAT return assembled by hand.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "D1": {
+      "lvl": "D",
+      "title": "Platform & Delivery",
+      "desc": "Make the proof of a release producible on demand. SC4 is unmet because no drill has run and SC2 is stuck because the server suite has never run in CI; this department is the reason both change. Owns .github/workflows, infrastructure, the certification environment. 6 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC2",
+        "SC4",
+        "O6"
+      ]
+    },
+    "D2": {
+      "lvl": "D",
+      "title": "Backend & Data",
+      "desc": "Give the 115 empty capabilities somewhere real to persist, and settle the foreign-key question. The largest single piece of the release. Owns server/, packages/contract/, server/drizzle/. Every change through salis-db-guard; money is bigint halalas; RLS is the boundary and a cross-tenant read is 404. 8 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC1",
+        "SC3",
+        "O1",
+        "O2",
+        "O3",
+        "O7"
+      ]
+    },
+    "D3": {
+      "lvl": "D",
+      "title": "Frontend & Experience",
+      "desc": "Make the newly-backed capabilities usable in two languages and two directions at every breakpoint without breaking a gate. Owns app/src. Gate chain: salis-gate-keeper, salis-design-review, salis-sweeps, salis-acceptance. Blue and orange only; logical CSS only; every string through t(). 12 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC1",
+        "O1",
+        "O4",
+        "O5",
+        "O6"
+      ]
+    },
+    "D4": {
+      "lvl": "D",
+      "title": "Documents & Output",
+      "desc": "A job card, a quotation and a ZATCA VAT invoice that print correctly in Arabic. The paper this system replaces still has to come out the other end. 2 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC1",
+        "O3",
+        "O7"
+      ]
+    },
+    "D5": {
+      "lvl": "D",
+      "title": "Quality & Verification",
+      "desc": "Close SC2 and make every 'done' in this cascade carry evidence. Has veto power and is expected to use it: no department marks itself done. 10 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC2",
+        "O7"
+      ]
+    },
+    "D6": {
+      "lvl": "D",
+      "title": "Security & Compliance",
+      "desc": "Keep the strongest thing about this product strong. Tenant isolation is a forced RLS policy that fails closed; the audit log rejects UPDATE and DELETE for everyone. Adding 115 collections is the moment that gets broken. 10 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC1",
+        "SC4",
+        "O7"
+      ]
+    },
+    "D7": {
+      "lvl": "D",
+      "title": "Architecture & Comprehension",
+      "desc": "Keep the system explainable. 429 .tsx files, 68 tables and many agents across many sessions is how a codebase quietly forks from its own documentation. Owns the ADR that closes SC3 if constraints are declined. 6 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC3",
+        "SC5",
+        "O6"
+      ]
+    },
+    "D8": {
+      "lvl": "D",
+      "title": "AI & Intelligence",
+      "desc": "The product has an AI/Automation module and is built by a large agent fleet. This department owns both — the feature, and the machine that makes the features. Runs throughout every wave because it makes other departments faster. 6 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC1",
+        "O1",
+        "O5",
+        "O6"
+      ]
+    },
+    "D9": {
+      "lvl": "D",
+      "title": "Product & Delivery Management",
+      "desc": "Close SC5. The requirements catalogue is reverse-engineered from the implementation and says so on every row; twenty business needs await a countersignature. Someone has to turn that from a document into a decision. Also sets the order in which the 115 capabilities get backed. 10 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "SC1",
+        "SC5",
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O6",
+        "O7"
+      ]
+    },
+    "D10": {
+      "lvl": "D",
+      "title": "Finance & Commercial",
+      "desc": "ZATCA VAT correctness, and the business model around the product. Money is a bigint count of halalas, totals are computed server-side and rounding happens once — this department makes sure the arithmetic above that is right too. Commercial track: never writes to app/ or server/. 6 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "O2",
+        "O3",
+        "O7"
+      ]
+    },
+    "D11": {
+      "lvl": "D",
+      "title": "Growth & Marketing",
+      "desc": "Reach independent Saudi workshops in Arabic. Runs entirely outside the codebase; salis-marketing owns the bilingual voice and every draft passes through it. Commercial track: no member writes to app/ or server/, ever. 22 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "O4"
+      ]
+    },
+    "D12": {
+      "lvl": "D",
+      "title": "Revenue & Customer",
+      "desc": "Turn interest into onboarded garages, and onboarded garages into retained ones. Retention is earned after the sale, not in the product spec. Read-only on the codebase; feeds customer reality back into D9's priority order. 11 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "O4"
+      ]
+    },
+    "D13": {
+      "lvl": "D",
+      "title": "Adjacent & Off-Stack",
+      "desc": "Everything that is not the monorepo — the Salisco sites, hardware ambitions, institutional channels, adjacent subprojects. Deliberately linked to no ship condition and no objective: that empty link set is correct, not a gap. A task that drifts into app/ or server/ is reassigned, not permitted. 12 agents.",
+      "owner": "",
+      "status": "todo",
+      "up": []
+    },
+    "A001": {
+      "lvl": "A",
+      "title": "agency-platform-engineer",
+      "desc": "Provision staging as a paved road — one command, reproducible, and close enough to production that a drill there means something.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D1"
+      ]
+    },
+    "A002": {
+      "lvl": "A",
+      "title": "agency-devops-automator",
+      "desc": "Make the server suite run in CI and emit certification artefacts — half of SC2, and all of why SC2 is stuck.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D1"
+      ]
+    },
+    "A003": {
+      "lvl": "A",
+      "title": "agency-sre",
+      "desc": "Define SLOs and error budgets for the seven objectives, so 'it works' becomes a number an owner can read.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D1"
+      ]
+    },
+    "A004": {
+      "lvl": "A",
+      "title": "agency-incident-response-commander",
+      "desc": "Write and rehearse the backup/restore drill that turns the recovery claim into evidence.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D1"
+      ]
+    },
+    "A005": {
+      "lvl": "A",
+      "title": "agency-finops-engineer",
+      "desc": "Keep the per-tenant cost of a garage known, so pricing rests on unit economics instead of a guess.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D1"
+      ]
+    },
+    "A006": {
+      "lvl": "A",
+      "title": "agency-git-workflow-master",
+      "desc": "Keep the worktree model under .claude/worktrees from producing merge archaeology across many parallel agents.",
+      "owner": "",
+      "status": "active",
+      "up": [
+        "D1"
+      ]
+    },
+    "A007": {
+      "lvl": "A",
+      "title": "agency-backend-architect",
+      "desc": "Design the collections behind the 115 empty capabilities — contract first, then route, then screen.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A008": {
+      "lvl": "A",
+      "title": "agency-database-optimizer",
+      "desc": "Keep the new collections fast under tenant-scoped reads, where an RLS policy sits in every query plan.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A009": {
+      "lvl": "A",
+      "title": "agency-database-reliability-engineer",
+      "desc": "Settle SC3: foreign keys with the right cascade behaviour for soft deletes, or the ADR saying why not — and make every migration safe to run online.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A010": {
+      "lvl": "A",
+      "title": "agency-data-engineer",
+      "desc": "Build the pipelines that turn operational rows into the numbers O6 promises an owner.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A011": {
+      "lvl": "A",
+      "title": "agency-api-platform-engineer",
+      "desc": "Hold one contract of record, versioned and deprecable, so four portals and a mobile app cannot drift apart.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A012": {
+      "lvl": "A",
+      "title": "agency-identity-access-engineer",
+      "desc": "Keep the 39-module by 15-role matrix enforced in one place and read by both sides, with segregation of duties intact.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A013": {
+      "lvl": "A",
+      "title": "agency-payments-billing-engineer",
+      "desc": "Build payment up to the boundary and no further — never a real endpoint, never a guessed signing scheme, an explicit GovAccessNotConfigured beyond it.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A014": {
+      "lvl": "A",
+      "title": "agency-search-relevance-engineer",
+      "desc": "Make a job card findable by plate, phone or customer name in one field, because the paper system's worst failure was a card nobody could find.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D2"
+      ]
+    },
+    "A015": {
+      "lvl": "A",
+      "title": "agency-frontend-developer",
+      "desc": "Wire each newly-backed capability to its collection and retire its empty state, one screen at a time.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A016": {
+      "lvl": "A",
+      "title": "agency-ui-designer",
+      "desc": "Extend the component library only through tokens, so 435 capabilities keep looking like one product.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A017": {
+      "lvl": "A",
+      "title": "agency-ui-finish-gate-reviewer",
+      "desc": "Catch the screen that passes every gate and still looks interchangeable, which no static check can see.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A018": {
+      "lvl": "A",
+      "title": "agency-ux-architect",
+      "desc": "Give each screen a CSS and composition foundation that mirrors correctly before anyone styles it.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A019": {
+      "lvl": "A",
+      "title": "agency-ux-researcher",
+      "desc": "Find out what a service advisor actually does at 8am, so the screen matches the bay instead of the schema.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A020": {
+      "lvl": "A",
+      "title": "agency-persona-walkthrough",
+      "desc": "Walk the public site and customer portal as a garage owner deciding whether to trust this.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A021": {
+      "lvl": "A",
+      "title": "agency-i18n-engineer",
+      "desc": "Hold ICU plurals, locale-aware dates and currency, and keep RTL hazards at zero where they are now.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A022": {
+      "lvl": "A",
+      "title": "agency-accessibility-auditor",
+      "desc": "Keep WCAG 2.2 AA and the keyboard-only golden journeys passing as screens change.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A023": {
+      "lvl": "A",
+      "title": "agency-data-visualization-engineer",
+      "desc": "Build the owner's dashboard honestly — perceptually sound, colourblind-safe, inside a two-hue palette that forbids the usual red-amber-green shortcut.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A024": {
+      "lvl": "A",
+      "title": "agency-mobile-app-builder",
+      "desc": "Make the customer mobile app and technician portal work on a phone in a workshop, not on a desk.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A025": {
+      "lvl": "A",
+      "title": "agency-mobile-release-engineer",
+      "desc": "Own Capacitor signing, store submission and phased rollout for iOS and Android.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A026": {
+      "lvl": "A",
+      "title": "agency-brand-guardian",
+      "desc": "Keep one identity across the product, the public site, the kiosk and the call-centre console.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D3"
+      ]
+    },
+    "A027": {
+      "lvl": "A",
+      "title": "agency-pdf-engine-architect",
+      "desc": "Deterministic, tagged, RTL-correct PDF for job cards, quotations and VAT invoices — the same bytes every time, because an invoice is a legal record.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D4"
+      ]
+    },
+    "A028": {
+      "lvl": "A",
+      "title": "agency-universal-document-compiler",
+      "desc": "One document AST behind every printed artefact, so a new template is data and not a new renderer.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D4"
+      ]
+    },
+    "A029": {
+      "lvl": "A",
+      "title": "agency-test-automation-engineer",
+      "desc": "Extend the E2E suite to each newly-backed capability without adding a flake.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A030": {
+      "lvl": "A",
+      "title": "agency-api-tester",
+      "desc": "Give every endpoint a spec file naming its path, which is literally SC2.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A031": {
+      "lvl": "A",
+      "title": "agency-test-results-analyzer",
+      "desc": "Read a failing suite and say what broke, so a red run is a diagnosis and not a retry.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A032": {
+      "lvl": "A",
+      "title": "agency-performance-benchmarker",
+      "desc": "Benchmark against D1's SLOs, with numbers from staging rather than a laptop.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A033": {
+      "lvl": "A",
+      "title": "agency-evidence-collector",
+      "desc": "Produce the screenshots and artefacts that make a release claim checkable, and mark untested scope as untested.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A034": {
+      "lvl": "A",
+      "title": "agency-reality-checker",
+      "desc": "Default to NEEDS WORK; demand proof before anything is called production-ready.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A035": {
+      "lvl": "A",
+      "title": "agency-code-reviewer",
+      "desc": "Review for correctness, security and maintainability — never style, which the gates already own.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A036": {
+      "lvl": "A",
+      "title": "agency-minimal-change-engineer",
+      "desc": "Keep every bug fix a minimum-viable diff, so a fix does not become a refactor avalanche.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A037": {
+      "lvl": "A",
+      "title": "agency-tool-evaluator",
+      "desc": "Evaluate anything before it becomes a dependency, since this repo forbids adding one casually.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A038": {
+      "lvl": "A",
+      "title": "agency-workflow-optimizer",
+      "desc": "Remove the toil in the delivery loop itself, measured rather than assumed.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D5"
+      ]
+    },
+    "A039": {
+      "lvl": "A",
+      "title": "agency-security-architect",
+      "desc": "Keep the threat model current as the surface grows, and re-draw the trust boundaries the new collections cross.",
+      "owner": "",
+      "status": "active",
+      "up": [
+        "D6"
+      ]
+    },
+    "A040": {
+      "lvl": "A",
+      "title": "agency-appsec-engineer",
+      "desc": "Secure-code review and SAST/DAST on every new route, before it reaches a gate.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D6"
+      ]
+    },
+    "A041": {
+      "lvl": "A",
+      "title": "agency-ai-generated-code-auditor",
+      "desc": "Hunt what coding assistants ship by default — a hardcoded secret, an RLS policy missing rather than wrong, an injection sink — across a codebase largely written by agents.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D6"
+      ]
+    },
+    "A042": {
+      "lvl": "A",
+      "title": "agency-senior-secops",
+      "desc": "Scan every submission for secrets first, then audit the controls: authn, authz, tokens, cookies, headers, CORS, rate limits, CSP. — 2026-12-09 repair lane: the three process-local authorization caches are time-bounded (15 s) and fail closed — matrix 503, policy refused, grants empty — pinned by server/tests/access-cache-staleness.test.ts; verified on a clean HEAD base, not merged: the working tree needs the stale-file restore before it can be committed from.",
+      "owner": "",
+      "status": "active",
+      "up": [
+        "D6"
+      ]
+    },
+    "A043": {
+      "lvl": "A",
+      "title": "agency-cloud-security-architect",
+      "desc": "Secure staging and production as infrastructure-as-code, from the first commit of SC4.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D6"
+      ]
+    },
+    "A044": {
+      "lvl": "A",
+      "title": "agency-secrets-credential-engineer",
+      "desc": "Short-lived, least-privilege credentials, never in the code — and the repo rule that .env files are untouchable except for variable names.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D6"
+      ]
+    },
+    "A045": {
+      "lvl": "A",
+      "title": "agency-privacy-engineer",
+      "desc": "Vehicle, customer and payroll data minimised, consented, deletable, with retention enforced in code.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D6"
+      ]
+    },
+    "A046": {
+      "lvl": "A",
+      "title": "agency-compliance-auditor",
+      "desc": "Map what exists to SOC 2 and ISO 27001, so an enterprise or government buyer gets evidence and not assurances.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D6"
+      ]
+    },
+    "A047": {
+      "lvl": "A",
+      "title": "agency-penetration-tester",
+      "desc": "Authorized testing of the isolation claim — specifically that a cross-tenant read is 404 and never 403. — 2026-12-09 repair lane: logout-then-login in one tab clears the React Query cache, a failed first read included (app/tests/session-cache-isolation.test.tsx); server suite 380/380 files green on a clean HEAD base; not merged for the same reason as A042.",
+      "owner": "",
+      "status": "active",
+      "up": [
+        "D6"
+      ]
+    },
+    "A048": {
+      "lvl": "A",
+      "title": "agency-incident-responder",
+      "desc": "Forensics and containment if something does get out, with a post-mortem that prevents the next one.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D6"
+      ]
+    },
+    "A049": {
+      "lvl": "A",
+      "title": "agency-software-architect",
+      "desc": "Own the architectural decisions and write them as ADRs — including the SC3 foreign-key position if constraints are declined.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D7"
+      ]
+    },
+    "A050": {
+      "lvl": "A",
+      "title": "agency-codebase-onboarding-engineer",
+      "desc": "Make any subsystem explainable in one pass, grounded in source, so a new agent starts correct instead of confident.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D7"
+      ]
+    },
+    "A051": {
+      "lvl": "A",
+      "title": "agency-codebase-archaeologist",
+      "desc": "Find the drift many AI tools over many sessions leave behind — dead code, silent logic mismatches, docs diverging from code.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D7"
+      ]
+    },
+    "A052": {
+      "lvl": "A",
+      "title": "agency-technical-writer",
+      "desc": "Keep the hand-written docs true while the generated ones regenerate themselves.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D7"
+      ]
+    },
+    "A053": {
+      "lvl": "A",
+      "title": "agency-dx-engineer",
+      "desc": "Shorten the distance between an agent arriving and an agent being useful here.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D7"
+      ]
+    },
+    "A054": {
+      "lvl": "A",
+      "title": "agency-workflow-architect",
+      "desc": "Map each capability's full workflow tree — branches, failure modes, recovery, handoffs — before it is built, so D5 has something to test against.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D7"
+      ]
+    },
+    "A055": {
+      "lvl": "A",
+      "title": "agency-ai-engineer",
+      "desc": "Build the AI/Automation capabilities as real features with real backing, not demos. — 2026-12-09 repair lane: automation outbox built (durable event row before the acknowledgement, lease recovery, per-rule idempotency) and verified on a clean HEAD base; BLOCKED on a decision: the outbox row is committed in its own transaction, not atomically with the triggering write, so a database failure in between leaves the write committed and the client told 500 (fail-closed today; atomic needs the write handlers).",
+      "owner": "",
+      "status": "risk",
+      "up": [
+        "D8"
+      ]
+    },
+    "A056": {
+      "lvl": "A",
+      "title": "agency-rag-pipeline-engineer",
+      "desc": "Make the 68-table schema and the docs set retrievable, so agents stop rediscovering the same facts every session.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D8"
+      ]
+    },
+    "A057": {
+      "lvl": "A",
+      "title": "agency-prompt-engineer",
+      "desc": "Tune the salis and agency prompts against observed failures, which is the highest-leverage work in this cascade.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D8"
+      ]
+    },
+    "A058": {
+      "lvl": "A",
+      "title": "agency-multi-agent-systems-architect",
+      "desc": "Design the topology, handoff contracts and human gates that let this plan run in parallel without two writers in one file.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D8"
+      ]
+    },
+    "A059": {
+      "lvl": "A",
+      "title": "agency-agents-orchestrator",
+      "desc": "Run the pipeline day to day, hold the queue, enforce one writer per file.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D8"
+      ]
+    },
+    "A060": {
+      "lvl": "A",
+      "title": "agency-mcp-builder",
+      "desc": "Build the MCP tools that give agents the project's own facts directly.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D8"
+      ]
+    },
+    "A061": {
+      "lvl": "A",
+      "title": "agency-product-manager",
+      "desc": "Get the requirements baseline countersigned — SC5, and the only ship condition no amount of engineering can produce.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A062": {
+      "lvl": "A",
+      "title": "agency-sprint-prioritizer",
+      "desc": "Order the 115 capabilities by objective value, so the most load-bearing are backed first.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A063": {
+      "lvl": "A",
+      "title": "agency-project-shepherd",
+      "desc": "Keep thirteen departments aligned across the four waves without serialising them.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A064": {
+      "lvl": "A",
+      "title": "agency-project-manager-senior",
+      "desc": "Convert this cascade into exact, scoped tasks with real acceptance criteria and no background work.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A065": {
+      "lvl": "A",
+      "title": "agency-experiment-tracker",
+      "desc": "Run the capability-order decisions as tracked experiments rather than opinions.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A066": {
+      "lvl": "A",
+      "title": "agency-feedback-synthesizer",
+      "desc": "Turn what garages actually say into the priority order D9 hands to D2 and D3.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A067": {
+      "lvl": "A",
+      "title": "agency-research-synthesist",
+      "desc": "Replace every RESEARCH_REQUIRED marker with sourced evidence, honestly weighted — this documentation set fabricates no figures and must keep not doing so.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A068": {
+      "lvl": "A",
+      "title": "agency-trend-researcher",
+      "desc": "Watch the Saudi aftermarket and the ZATCA regulatory line for what changes the roadmap.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A069": {
+      "lvl": "A",
+      "title": "agency-operations-manager",
+      "desc": "Design the workshop processes the software encodes, so the system fits the trade.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A070": {
+      "lvl": "A",
+      "title": "agency-analytics-reporter",
+      "desc": "Build the KPI layer that delivers O6, from the warehouse D2 produces.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D9"
+      ]
+    },
+    "A071": {
+      "lvl": "A",
+      "title": "agency-tax-strategist",
+      "desc": "ZATCA VAT correctness end to end, invoice to return, as the regulatory line moves.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D10"
+      ]
+    },
+    "A072": {
+      "lvl": "A",
+      "title": "agency-bookkeeper-controller",
+      "desc": "Validate that the accounting module closes a real month with real controls.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D10"
+      ]
+    },
+    "A073": {
+      "lvl": "A",
+      "title": "agency-financial-analyst",
+      "desc": "Model the business — unit economics per garage, with D1's cost figures, not estimates.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D10"
+      ]
+    },
+    "A074": {
+      "lvl": "A",
+      "title": "agency-pricing-analyst",
+      "desc": "Price for independent Saudi workshops, where RESEARCH_REQUIRED currently stands in for market data.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D10"
+      ]
+    },
+    "A075": {
+      "lvl": "A",
+      "title": "agency-accounts-payable-agent",
+      "desc": "Prove the procurement-to-payment path with real vendor flows, protecting O2. 2026-12-08 (CAP-PROCUREMENT): the purchase-order send step (approved to sent) is built, so the supplier-portal handoff now exists; the server's database-backed tests are written and type-checked but not executed here (no Postgres in this environment).",
+      "owner": "",
+      "status": "active",
+      "up": [
+        "D10"
+      ]
+    },
+    "A076": {
+      "lvl": "A",
+      "title": "agency-business-strategist",
+      "desc": "Position SALIS against the paper-and-WhatsApp status quo, which is the real competitor.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D10"
+      ]
+    },
+    "A077": {
+      "lvl": "A",
+      "title": "agency-content-creator",
+      "desc": "Editorial calendar in both languages, on the costs of paper job cards.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A078": {
+      "lvl": "A",
+      "title": "agency-seo-specialist",
+      "desc": "Own organic search for Saudi workshop-management intent, Arabic queries first.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A079": {
+      "lvl": "A",
+      "title": "agency-aeo-foundations",
+      "desc": "llms.txt, AI-aware robots.txt, agent discovery — so citation engines can find and parse SALIS.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A080": {
+      "lvl": "A",
+      "title": "agency-email-strategist",
+      "desc": "Lifecycle sequences from trial to onboarded garage.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A081": {
+      "lvl": "A",
+      "title": "agency-growth-hacker",
+      "desc": "Find the acquisition loop that works for a trade that does not read SaaS blogs.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A082": {
+      "lvl": "A",
+      "title": "agency-social-media-strategist",
+      "desc": "Cross-platform presence where Saudi garage owners actually are.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A083": {
+      "lvl": "A",
+      "title": "agency-linkedin-content-creator",
+      "desc": "Thought leadership for the fleet, insurance and institutional buyer.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A084": {
+      "lvl": "A",
+      "title": "agency-instagram-curator",
+      "desc": "Visual proof — a clean bay, a tidy job card, a finished invoice.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A085": {
+      "lvl": "A",
+      "title": "agency-tiktok-strategist",
+      "desc": "Short-form reach into the independent-workshop audience.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A086": {
+      "lvl": "A",
+      "title": "agency-twitter-engager",
+      "desc": "Real-time presence in Saudi SME and automotive conversation.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A087": {
+      "lvl": "A",
+      "title": "agency-pr-communications-manager",
+      "desc": "Earned media and the narrative around a Saudi-built system, plus the crisis plan.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A088": {
+      "lvl": "A",
+      "title": "agency-app-store-optimizer",
+      "desc": "ASO for the customer mobile app in both languages.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A089": {
+      "lvl": "A",
+      "title": "agency-visual-storyteller",
+      "desc": "Turn the operational story into something a garage owner grasps in one look.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A090": {
+      "lvl": "A",
+      "title": "agency-cultural-intelligence-strategist",
+      "desc": "Keep every message authentic in Saudi context, not translated-from-English.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A091": {
+      "lvl": "A",
+      "title": "agency-language-translator",
+      "desc": "Hold translation quality where the product's credibility depends on the Arabic being right.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A092": {
+      "lvl": "A",
+      "title": "agency-paid-media-ppc-strategist",
+      "desc": "Search and shopping account architecture, built to scale spend.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A093": {
+      "lvl": "A",
+      "title": "agency-paid-media-search-query-analyst",
+      "desc": "Negative-keyword architecture and query-to-intent mapping, Arabic included.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A094": {
+      "lvl": "A",
+      "title": "agency-paid-media-tracking-specialist",
+      "desc": "Conversion tracking that survives a privacy-respecting measurement world.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A095": {
+      "lvl": "A",
+      "title": "agency-paid-media-creative-strategist",
+      "desc": "Ad copy and creative testing inside the brand constraints.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A096": {
+      "lvl": "A",
+      "title": "agency-paid-media-paid-social-strategist",
+      "desc": "Full-funnel paid social for the region.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A097": {
+      "lvl": "A",
+      "title": "agency-paid-media-programmatic-buyer",
+      "desc": "Display and ABM reach for fleet and institutional accounts.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A098": {
+      "lvl": "A",
+      "title": "agency-paid-media-auditor",
+      "desc": "Audit the whole paid account across its checkpoints before spend scales.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D11"
+      ]
+    },
+    "A099": {
+      "lvl": "A",
+      "title": "agency-offer-lead-gen-strategist",
+      "desc": "Build the offer that makes switching from paper worth the disruption.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A100": {
+      "lvl": "A",
+      "title": "agency-outbound-strategist",
+      "desc": "Signal-based prospecting into Saudi workshops, research-led rather than volume-led.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A101": {
+      "lvl": "A",
+      "title": "agency-discovery-coach",
+      "desc": "Discovery that surfaces the real cost of the current paper process.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A102": {
+      "lvl": "A",
+      "title": "agency-deal-strategist",
+      "desc": "Qualify and win-plan the multi-branch and fleet deals.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A103": {
+      "lvl": "A",
+      "title": "agency-sales-engineer",
+      "desc": "Demo the system and scope POCs, winning the technical decision.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A104": {
+      "lvl": "A",
+      "title": "agency-proposal-strategist",
+      "desc": "Proposals and RFP responses for institutional and government buyers.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A105": {
+      "lvl": "A",
+      "title": "agency-pipeline-analyst",
+      "desc": "Pipeline health and forecast accuracy from real data.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A106": {
+      "lvl": "A",
+      "title": "agency-account-strategist",
+      "desc": "Land-and-expand from one branch to a group.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A107": {
+      "lvl": "A",
+      "title": "agency-sales-coach",
+      "desc": "Make each rep and each deal better through structured coaching.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A108": {
+      "lvl": "A",
+      "title": "agency-customer-success-manager",
+      "desc": "Own onboarding, health scoring and renewal — the operational half of O4.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A109": {
+      "lvl": "A",
+      "title": "agency-support-responder",
+      "desc": "Multi-channel support in both languages, turning a problem into retention.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D12"
+      ]
+    },
+    "A110": {
+      "lvl": "A",
+      "title": "agency-wordpress-shopping-cart",
+      "desc": "WooCommerce work on the Salisco web properties. Off-stack: never touches app/ or server/.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A111": {
+      "lvl": "A",
+      "title": "agency-wordpress-performance",
+      "desc": "Core Web Vitals and caching on the Salisco web properties. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A112": {
+      "lvl": "A",
+      "title": "agency-cms-developer",
+      "desc": "Themes, modules and content architecture outside the monorepo. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A113": {
+      "lvl": "A",
+      "title": "agency-salesforce-architect",
+      "desc": "Integration design if an enterprise customer arrives with Salesforce. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A114": {
+      "lvl": "A",
+      "title": "agency-government-digital-presales-consultant",
+      "desc": "Institutional and government channel work per SALIS_GOV_INSTITUTIONAL_ACCOUNTS.md. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A115": {
+      "lvl": "A",
+      "title": "agency-supply-chain-strategist",
+      "desc": "Parts sourcing and supplier development behind the procurement module. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A116": {
+      "lvl": "A",
+      "title": "agency-embedded-firmware-engineer",
+      "desc": "Workshop hardware — diagnostics, sensors, bay telemetry — if and when that exists. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A117": {
+      "lvl": "A",
+      "title": "agency-iot-fleet-engineer",
+      "desc": "Device provisioning and OTA for a fleet of workshop devices. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A118": {
+      "lvl": "A",
+      "title": "agency-video-streaming-engineer",
+      "desc": "Video delivery for training and enablement material. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A119": {
+      "lvl": "A",
+      "title": "agency-desktop-app-engineer",
+      "desc": "A desktop build if a garage needs one offline. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A120": {
+      "lvl": "A",
+      "title": "agency-multi-platform-publisher",
+      "desc": "Multi-platform content distribution outside the product. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    },
+    "A121": {
+      "lvl": "A",
+      "title": "agency-llm-post-training-engineer",
+      "desc": "Model work if SALIS ever trains rather than prompts. Off-stack.",
+      "owner": "",
+      "status": "todo",
+      "up": [
+        "D13"
+      ]
+    }
+  }
+}
