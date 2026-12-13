@@ -59,7 +59,10 @@ function PreferenceChoice<T extends string>({
 }: {
   id: string
   label: string
-  options: Array<{ value: T; label: string }>
+  /** `lang` declares an option whose label is a language's own name, so a
+   *  picker offering «العربية» beside «English» is bilingual by design
+   *  rather than text left untranslated. */
+  options: Array<{ value: T; label: string; lang?: string }>
   value: T
   onPick: (next: T) => void
   disabled?: boolean
@@ -76,6 +79,7 @@ function PreferenceChoice<T extends string>({
               key={option.value}
               type="button"
               aria-pressed={selected}
+              lang={option.lang}
               disabled={disabled}
               onClick={() => onPick(option.value)}
               className={selected
@@ -162,8 +166,8 @@ export function UserSettings() {
         id="user-settings-language"
         label={t('Language')}
         options={[
-          { value: 'ar', label: 'العربية' },
-          { value: 'en', label: 'English' },
+          { value: 'ar', label: 'العربية', lang: 'ar' },
+          { value: 'en', label: 'English', lang: 'en' },
         ]}
         value={language}
         onPick={pickLanguage}

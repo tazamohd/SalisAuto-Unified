@@ -207,6 +207,43 @@ export function getRbacMatrix(): Promise<RbacMatrix> {
   return get('admin/rbac-matrix')
 }
 
+/** One cell of that matrix: a module, a role, and the letters it may use.
+ *
+ *  The server's editor (`server/src/routes/rbac-matrix.ts`) writes a cell
+ *  three ways, and which one applies depends on what this organization
+ *  already stores: `POST /admin/rbac-matrix` creates one (409 when a cell
+ *  for that module and role already exists), `PATCH
+ *  /admin/rbac-matrix/:module/:role` changes one (404 when there is none to
+ *  change) and `DELETE` drops the override so the shipped grant applies
+ *  again (404 when there is nothing to drop).
+ *
+ *  The matrix the server returns is the *effective* one — the shipped table
+ *  with this organization's cells laid over it — and it does not say which
+ *  rows exist, so the caller learns that from the answer. The gate is static
+ *  `admin:c/e/d` on the server, exactly as it is for the read, and the
+ *  screen is the reason: an edited grant must not buy the authority to edit
+ *  grants. */
+export interface RbacCell {
+  module: string
+  role: string
+  actions: string
+}
+
+export function createRbacCell(cell: RbacCell): Promise<unknown> {
+  return post('admin/rbac-matrix', cell)
+}
+
+export function updateRbacCell(module: string, role: string, actions: string): Promise<unknown> {
+  return patch(
+    `admin/rbac-matrix/${encodeURIComponent(module)}/${encodeURIComponent(role)}`,
+    { actions },
+  )
+}
+
+export function deleteRbacCell(module: string, role: string): Promise<void> {
+  return del(`admin/rbac-matrix/${encodeURIComponent(module)}/${encodeURIComponent(role)}`)
+}
+
 export function getAccessPolicy(): Promise<AccessPolicyResult> {
   return get('admin/access-policy')
 }

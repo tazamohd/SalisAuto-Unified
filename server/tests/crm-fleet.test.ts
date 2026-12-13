@@ -266,7 +266,14 @@ describe('F-025: public lead capture', () => {
       method: 'POST',
       url: '/api/v1/public/leads',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Website Visitor', email: 'visitor@example.com', message: 'Please call me' },
+      payload: {
+        name: 'Website Visitor',
+        email: 'visitor@example.com',
+        message: 'Please call me',
+        // The consent the intake now requires: a marketing contact may not
+        // be recorded without the visitor's agreement.
+        consent: true,
+      },
     })
     expect(response.statusCode, response.body).toBe(202)
     const body = response.json() as Record<string, unknown>
@@ -281,7 +288,12 @@ describe('F-025: public lead capture', () => {
       method: 'POST',
       url: '/api/v1/public/leads',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Escalation Probe', phone: '+966 55 999 8888', orgId: SEED.otherOrgId },
+      payload: {
+        name: 'Escalation Probe',
+        phone: '+966 55 999 8888',
+        orgId: SEED.otherOrgId,
+        consent: true,
+      },
     })
     // The `.strict()` contract rejects the unknown `orgId` key, so that probe is
     // a 400 — but even a clean submission lands only in the configured org.
@@ -289,7 +301,7 @@ describe('F-025: public lead capture', () => {
       method: 'POST',
       url: '/api/v1/public/leads',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Configured Org Lead', phone: '+966 55 111 2222' },
+      payload: { name: 'Configured Org Lead', phone: '+966 55 111 2222', consent: true },
     })
 
     const rows = await harness.handle.db.transaction(async (tx) => {
@@ -308,7 +320,7 @@ describe('F-025: public lead capture', () => {
       method: 'POST',
       url: '/api/v1/public/leads',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Has Extra', email: 'a@b.com', orgId: SEED.otherOrgId },
+      payload: { name: 'Has Extra', email: 'a@b.com', orgId: SEED.otherOrgId, consent: true },
     })
     expect(extraKey.statusCode).toBe(400)
 
@@ -316,7 +328,7 @@ describe('F-025: public lead capture', () => {
       method: 'POST',
       url: '/api/v1/public/leads',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'No Way To Reply' },
+      payload: { name: 'No Way To Reply', consent: true },
     })
     expect(noContact.statusCode).toBe(400)
   })
@@ -329,7 +341,7 @@ describe('F-025: public lead capture', () => {
         method: 'POST',
         url: '/api/v1/public/leads',
         headers: { 'content-type': 'application/json' },
-        payload: { name: `Flood ${i}`, email: `flood${i}@example.com` },
+        payload: { name: `Flood ${i}`, email: `flood${i}@example.com`, consent: true },
       })
       if (response.statusCode === 429) sawLimit = true
     }
