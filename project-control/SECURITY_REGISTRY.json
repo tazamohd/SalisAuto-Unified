@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12003,6 +12003,24 @@
         "table": "automation_events",
         "function": "bump_version",
         "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "invoices_customer_spend_insert",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0181_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "invoices_customer_spend_update",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0181_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "invoices_customer_spend_delete",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0181_invoice_one_live_per_job_card.sql"
       }
     ],
     "contextFunctions": [
@@ -12197,7 +12215,8 @@
       "server/drizzle/0175_org_settings_odometer_org_only.sql",
       "server/drizzle/0176_public_leads_consent_promotion.sql",
       "server/drizzle/0177_customer_signature_without_link.sql",
-      "server/drizzle/0178_automation_outbox.sql"
+      "server/drizzle/0178_automation_outbox.sql",
+      "server/drizzle/0181_invoice_one_live_per_job_card.sql"
     ]
   },
   "authenticationSurface": [

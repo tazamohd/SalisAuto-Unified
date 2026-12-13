@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-12
 
-PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migrations.
+PostgreSQL, accessed through Drizzle ORM. 288 tables, 5285 columns, 180 migrations.
 
 ## Migrations
 
@@ -195,6 +195,7 @@ PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migratio
 | `server/drizzle/0176_public_leads_consent_promotion.sql` | — |
 | `server/drizzle/0177_customer_signature_without_link.sql` | — |
 | `server/drizzle/0178_automation_outbox.sql` | — |
+| `server/drizzle/0181_invoice_one_live_per_job_card.sql` | — |
 
 ## Structural guarantees
 
@@ -324,6 +325,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoices` | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices` | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices` | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices` | `invoices_org_job_card_id_idx` | yes | orgId, jobCardId |
 | `invoices` | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices` | `invoices_org_id_key` | yes | orgId, id |
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |

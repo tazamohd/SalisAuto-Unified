@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 266,
     "withMoneyColumns": 83,
     "rlsEnabled": 286,
-    "columns": 5284
+    "columns": 5285
   },
   "entities": [
     {
@@ -16724,6 +16724,21 @@
           "presentational": false
         },
         {
+          "property": "jobCardDuplicateOf",
+          "column": "job_card_duplicate_of",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "vehicleId",
           "column": "vehicle_id",
           "type": "varchar",
@@ -17187,6 +17202,14 @@
           ]
         },
         {
+          "name": "invoices_org_job_card_id_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        },
+        {
           "name": "invoices_customer_idx",
           "unique": false,
           "columns": [
@@ -17237,6 +17260,30 @@
             "estimate_id"
           ],
           "referencesTable": "estimates",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "invoices_job_card_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "jobCardDuplicateOf"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_duplicate_of"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -17330,6 +17377,7 @@
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
@@ -18370,6 +18418,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-CALLBACKS-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",

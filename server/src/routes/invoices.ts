@@ -12,11 +12,12 @@
  *  issued invoice is never edited, it is credited, and the credit's VAT and
  *  ledger reversal are derived from the invoice's own figures.
  */
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, notInArray, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
   IDEMPOTENCY_HEADER,
+  INVOICE_JOB_RELEASED_STATUSES,
   buyerAddress as buyerAddressSchema,
   QTY_SCALE,
   ZATCA_CREDIT_NOTE_TYPE_CODE,
@@ -265,7 +266,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
          * requiring one would be a different and larger change than this
          * finding asks for. That remaining gap is recorded rather than closed
          * quietly: see DF-002 in project-control/DOCUMENTATION_FINDINGS.json. */
-        if (input.jobCardId) await assertJobInvoiceable(tx, input.jobCardId)
+        if (input.jobCardId) {
+          await assertJobInvoiceable(tx, input.jobCardId)
+          await assertJobNotInvoiced(tx, input.jobCardId)
+        }
 
         /* Who pays (V5-05): an invoice for a known vehicle raised without a
          * customer named is billed to the responsible payer recorded on that
@@ -538,6 +542,11 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         if (existing) {
           throw conflict(`${estimate.code} has already been invoiced as ${existing.code}.`)
         }
+        /* One live invoice per job card (drizzle/0181): an estimate that names
+         * a job already billed by another invoice — one typed in by hand, or
+         * raised from a second estimate for the same job — is refused here
+         * rather than billing the job twice. */
+        if (estimate.jobCardId) await assertJobNotInvoiced(tx, estimate.jobCardId)
 
         const lines = await tx
           .select()
@@ -1829,6 +1838,43 @@ async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
   if (!job) throw badRequest('That job card does not exist.', 'jobCardId')
   const stageFailure = checkInvoiceable({ stage: job.stage as never, status: job.status })
   if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
+}
+
+/** One live invoice per job card (`drizzle/0181`). Shared by the two routes
+ *  that link an invoice to a job, like `assertJobInvoiceable`.
+ *
+ *  A job card is held by any invoice that is not soft-deleted, not flagged as
+ *  a legacy duplicate, and not in a status that releases it
+ *  (`INVOICE_JOB_RELEASED_STATUSES`: cancelled, credited). A draft holds it
+ *  too — two drafts for one job is how a job came to be billed twice. The
+ *  refusal names the invoice that holds the job, so the user can open it
+ *  instead of guessing; to bill the job differently, cancel that draft, or
+ *  credit that issued invoice in full, first.
+ *
+ *  This is the friendly half. The partial unique index
+ *  `invoices_org_job_card_id_idx` is what decides two requests that race past
+ *  this read; the loser gets the 409 `app.ts` maps a unique violation to. The
+ *  read runs under the caller's RLS context, so an invoice in a branch the
+ *  caller cannot see is not found here — the index still sees it and refuses
+ *  the insert with that same generic 409, which names no invoice. */
+async function assertJobNotInvoiced(tx: Tx, jobCardId: string): Promise<void> {
+  const [holder] = await tx
+    .select({ code: invoices.code, status: invoices.status })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.jobCardId, jobCardId),
+        isNull(invoices.deletedAt),
+        isNull(invoices.jobCardDuplicateOf),
+        notInArray(invoices.status, [...INVOICE_JOB_RELEASED_STATUSES]),
+      ),
+    )
+    .limit(1)
+  if (holder) {
+    const en = `This job card is already billed by invoice ${holder.code} (${holder.status}). Cancel that draft, or credit that invoice in full, before invoicing the job again.`
+    const ar = `أمر العمل هذا مفوتر بالفعل بالفاتورة ${holder.code} (${holder.status}). ألغِ تلك المسودة، أو أصدر إشعاراً دائناً بكامل قيمة تلك الفاتورة، قبل فوترة أمر العمل مرة أخرى.`
+    throw conflict(en, { en, ar })
+  }
 }
 
 export async function loadInvoice(

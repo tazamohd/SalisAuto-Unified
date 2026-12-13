@@ -141,6 +141,33 @@ export const INVOICE_PAYABLE_STATUSES: readonly InvoiceStatus[] = ['unpaid', 'pa
  *  reversed. A paid invoice can be credited, and its credit becomes refundable. */
 export const INVOICE_CREDITABLE_STATUSES: readonly InvoiceStatus[] = [...INVOICE_PAYABLE_STATUSES, 'paid']
 
+/** The statuses in which an invoice no longer bills its job card, so the job
+ *  may be invoiced again (`drizzle/0181`, the one-live-invoice-per-job rule).
+ *
+ *  - `cancelled`: a draft that was voided, or a rejected ZATCA submission
+ *    voided after the authority refused it. It never reached the ledger.
+ *  - `credited`: an issued invoice reversed in full by credit notes. Issued
+ *    invoices are immutable, so a full credit followed by a new invoice is the
+ *    only lawful way to correct one; keeping the job held by a fully reversed
+ *    document would leave no way to bill the corrected supply.
+ *
+ *  Every other status, a draft included, holds the job: a second draft for the
+ *  same job is exactly how one job card came to be billed twice. The partial
+ *  unique index `invoices_org_job_card_id_idx` enforces the same set. */
+export const INVOICE_JOB_RELEASED_STATUSES: readonly InvoiceStatus[] = ['cancelled', 'credited']
+
+/** Whether an invoice in this state still bills its job card. */
+export function invoiceHoldsJobCard(status: string): boolean {
+  return !(INVOICE_JOB_RELEASED_STATUSES as readonly string[]).includes(status)
+}
+
+/** The statuses that are **not** a sale, and so are left out of revenue
+ *  totals: a draft (not issued), a standard document still awaiting or refused
+ *  ZATCA clearance (not yet a tax invoice), and a cancelled one. The same set
+ *  the sales-target, customer-work and VAT figures already apply; named once
+ *  here so `/invoices/summary` and its readers cannot drift from them. */
+export const INVOICE_NON_SALE_STATUSES: readonly InvoiceStatus[] = ['draft', 'pending_clearance', 'rejected', 'cancelled']
+
 /** Where a signed document stands with the authority (`invoices.zatca_status`
  *  and `credit_notes.zatca_status`). Null on a document issued without a
  *  Phase-2 CSID (not onboarded: Phase-1 QR only). */

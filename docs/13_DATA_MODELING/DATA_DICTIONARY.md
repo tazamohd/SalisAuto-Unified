@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-12
 
-Every column of every table, 5284 in total.
+Every column of every table, 5285 in total.
 
 ## `organizations`
 
@@ -1358,6 +1358,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `estimate_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `job_card_duplicate_of` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `due_date` | date | NOT NULL | — | — | — |
 | `status` | varchar(20) | NOT NULL | — | 'draft' | — |
@@ -1394,6 +1395,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices_org_job_card_id_idx` | yes | orgId, jobCardId |
 | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices_org_id_key` | yes | orgId, id |
 
