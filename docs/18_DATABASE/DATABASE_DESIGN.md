@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12
+**Status:** GENERATED · **Sources as of:** 2026-12-13
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 173 migrations.
+PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migrations.
 
 ## Migrations
 
@@ -189,24 +189,30 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 173 migratio
 | `server/drizzle/0170_customer_branch_name.sql` | — |
 | `server/drizzle/0171_appointment_bay_slots.sql` | — |
 | `server/drizzle/0172_rls_auth_challenge_tables.sql` | — |
+| `server/drizzle/0173_job_card_checkin_intake.sql` | — |
+| `server/drizzle/0174_diag_job_card_link.sql` | — |
+| `server/drizzle/0175_org_settings_odometer_org_only.sql` | — |
+| `server/drizzle/0176_public_leads_consent_promotion.sql` | — |
+| `server/drizzle/0177_customer_signature_without_link.sql` | — |
+| `server/drizzle/0178_automation_outbox.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 317 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 317 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 318 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 318 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 36 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 317 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 318 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 267 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 268 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **416 of 860** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 444 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **417 of 862** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 445 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -226,6 +232,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `user_prefs` | `user_prefs_org_user_idx` | yes | orgId, userId |
 | `org_decisions` | `org_decisions_org_key_idx` | yes | orgId, key |
 | `dashboard_widget_prefs` | `dashboard_widget_prefs_org_widget_idx` | yes | orgId, widgetKey |
+| `org_settings` | `org_settings_single_default_idx` | yes | orgId |
+| `org_settings` | `org_settings_branch_override_idx` | yes | orgId, branchId |
 | `user_sessions` | `user_sessions_user_idx` | no | orgId, userId |
 | `impersonation_sessions` | `impersonation_sessions_org_idx` | no | orgId, branchId |
 | `impersonation_sessions` | `impersonation_sessions_live_idx` | no | subjectUserId, expiresAt |
@@ -299,6 +307,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `tyre_sets` | `tyre_sets_vehicle_idx` | no | orgId, vehicleId |
 | `tyres` | `tyres_set_idx` | no | orgId, tyreSetId |
 | `tyre_measurements` | `tyre_measurements_tyre_idx` | no | orgId, tyreId, measuredAt |
+| `job_cards` | `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards` | `job_cards_org_code_idx` | yes | orgId, code |
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
@@ -603,6 +612,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `commission_lines` | `commission_lines_once_accrued_idx` | yes | invoiceId, commissionRuleId, trigger |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
+| `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |
 | `customer_feedback` | `customer_feedback_org_idx` | no | orgId, branchId |
 | `customer_feedback` | `customer_feedback_portal_job_idx` | yes | jobCardId |
 | `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |
@@ -686,6 +696,11 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `calibration_equipment` | `calibration_equipment_org_idx` | no | orgId, branchId, status |
 | `calibration_records` | `calibration_records_equipment_idx` | no | orgId, equipmentId, calibratedOn |
 | `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
+| `diag_stages` | `diag_stages_job_card_idx` | no | orgId, jobCardId |
+| `diag_findings` | `diag_findings_job_card_idx` | no | orgId, jobCardId |
+| `diag_parts` | `diag_parts_job_card_idx` | no | orgId, jobCardId |
+| `diag_labour` | `diag_labour_job_card_idx` | no | orgId, jobCardId |
+| `diag_copies` | `diag_copies_job_card_idx` | no | orgId, jobCardId |
 | `ai_org_settings` | `ai_org_settings_org_idx` | yes | orgId |
 | `ai_prompt_templates` | `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
 | `ai_threads` | `ai_threads_user_idx` | no | orgId, userId, updatedAt |
@@ -693,7 +708,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `ai_outputs` | `ai_outputs_org_created_idx` | no | orgId, createdAt |
 | `ai_pending_actions` | `ai_pending_actions_thread_idx` | no | orgId, threadId |
 | `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
+| `automation_events` | `automation_events_due_idx` | no | status, createdAt |
+| `automation_events` | `automation_events_org_created_idx` | no | orgId, createdAt |
 | `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
+| `automation_runs` | `automation_runs_event_rule_idx` | yes | eventId, ruleId |
 | `workflow_builder` | `workflow_builder_org_idx` | no | orgId, branchId |
 | `workflow_runs` | `workflow_runs_org_idx` | no | orgId, branchId, status |
 | `workflow_runs` | `workflow_runs_subject_idx` | no | orgId, subjectKind, subjectId |

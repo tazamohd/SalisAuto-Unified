@@ -55,6 +55,25 @@ export const jobCards = pgTable(
     /** The `own`/`assigned` data scope keys off this column. */
     assignedTechId: varchar('assigned_tech_id', { length: ULID_LENGTH }),
     complaint: text('complaint'),
+    /* ── Check-in intake (0173) ─────────────────────────────────────────────
+     * The structured half of completing a check-in (`checkin → inspection`),
+     * which until now travelled only as the transition's free-text reason.
+     * Each is null until a check-in records it: a blank is never stored as a
+     * zero or an empty list, so "not read" and "read as empty" stay apart.
+     * Written by `POST /jobs/:id/transition` alone, in the same transaction
+     * as the stage move and the odometer reading (`odometer.ts`). */
+    /** The fuel level on arrival, in eighths of a tank — the unit
+     *  `vehicles.fuel_eighths` and the loaner register use (CHECK 0..8). */
+    fuelEighths: integer('fuel_eighths'),
+    /** The personal belongings left in the car, by the contract's stable keys
+     *  (`CHECK_IN_BELONGINGS`; a CHECK holds the set). */
+    belongings: text('belongings').array(),
+    /** The service packages the customer accepted at the counter, by name. */
+    addOnsAccepted: text('addons_accepted').array(),
+    /** The customer's own words about the problem, as typed at the counter.
+     *  Beside `complaint` (what the booking said), never over it. */
+    reportedIssues: text('reported_issues'),
+    /* ── end check-in intake ── */
     qcPassedBy: varchar('qc_passed_by', { length: ULID_LENGTH }),
     /** The appointment this job card was opened from, when it came from one
      *  (DF-007). A partial unique index makes one appointment produce at most
@@ -107,6 +126,10 @@ export const jobCards = pgTable(
     etaPaused: boolean('eta_paused').notNull().default(false),
   },
   (t) => ({
+    /* A legal composite FK target for the diagnostic rows that name a card
+     * (0174), the same `(org_id, id)` key users, vehicles and customers carry.
+     * `id` is already the primary key, so this enforces nothing new. */
+    orgScopedId: uniqueIndex('job_cards_org_id_key').on(t.orgId, t.id),
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),

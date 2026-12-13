@@ -10,12 +10,12 @@
 
 # API — aiadmin
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20 · 16 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-09 · 16 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/ai/automation/rules` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/automation/rules` | aiadmin:c | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/automation/rules` | aiadmin:v | token | — | — | 2 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/automation/rules` | aiadmin:c | token | — | — | 2 | `server/src/routes/ai.ts` |
 | DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | token | — | — | 2 | `server/src/routes/ai.ts` |
 | PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | token | — | — | 2 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | token | — | — | 1 | `server/src/routes/ai.ts` |

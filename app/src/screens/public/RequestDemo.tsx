@@ -218,6 +218,11 @@ export function PublicRequestDemo() {
       company: values.company.trim(),
       message: composeMessage(values) || undefined,
       source: 'Website — Request a Demo',
+      /* The agreement to be contacted. The checkbox is never
+       * pre-selected, the server refuses the submission without it, and
+       * validation has already refused an unticked box, so it is `true`
+       * here. */
+      consent: true,
     })
 
     if (result.ok) {
