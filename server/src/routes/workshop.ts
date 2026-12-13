@@ -46,6 +46,7 @@ import {
   type CheckInIntakeColumns,
 } from './stage-gates'
 import { recordOdometerReading } from '../odometer'
+import { resolveJobVehicle } from '../vehicle-registry'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -426,6 +427,23 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         throw conflict(`This appointment already opened job card ${existing.code}.`)
       }
 
+      /* A booking taken without picking a registered car still carries its
+       * plate: the card links to the register by it, or registers it
+       * (`vehicle-registry.ts`), instead of opening against the label alone. */
+      const vehicleId =
+        appointment.vehicleId ??
+        (await resolveJobVehicle(tx, principal, {
+          vehiclePlate: appointment.plate,
+          customerId: appointment.customerId,
+          customerName: appointment.customerName,
+          vehicleLabel: appointment.vehicleLabel,
+          vehicleBrand: appointment.vehicleBrand,
+          vehicleSeries: appointment.vehicleSeries,
+          vehicleModel: appointment.vehicleModel,
+          vehicleYear: appointment.vehicleYear,
+          branchId: appointment.branchId ?? principal.branchId,
+        }))
+
       const jobId = ulid()
       const [job] = await tx
         .insert(jobCards)
@@ -442,7 +460,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           bookedStartAt: sql`(${appointment.scheduledDate}::timestamp + make_interval(mins => ${appointment.startMinute})) at time zone ${await orgTimeZone(tx, principal.orgId)}`,
           customerId: appointment.customerId,
           customerName: appointment.customerName,
-          vehicleId: appointment.vehicleId,
+          vehicleId,
           vehicleLabel: appointment.vehicleLabel,
           /* The label's parts (0052) ride along; the odometer does not — it is
            * read off the dash at check-in, not promised at booking. */

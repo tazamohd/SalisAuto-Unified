@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-12
 
-PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migrations.
+PostgreSQL, accessed through Drizzle ORM. 288 tables, 5290 columns, 180 migrations.
 
 ## Migrations
 
@@ -195,6 +195,7 @@ PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migratio
 | `server/drizzle/0176_public_leads_consent_promotion.sql` | — |
 | `server/drizzle/0177_customer_signature_without_link.sql` | — |
 | `server/drizzle/0178_automation_outbox.sql` | — |
+| `server/drizzle/0179_identity_keys_vehicle_links.sql` | — |
 
 ## Structural guarantees
 
@@ -212,7 +213,7 @@ PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **417 of 862** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 445 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **416 of 861** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 445 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -248,10 +249,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `fleet_contract_version_decisions` | `fleet_contract_version_decisions_version_idx` | yes | orgId, versionId |
 | `fleet_contract_version_decisions` | `fleet_contract_version_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
 | `customers` | `customers_org_idx` | no | orgId, branchId |
-| `customers` | `customers_org_phone_idx` | yes | orgId, phone |
+| `customers` | `customers_org_phone_idx` | yes | orgId, phoneKey |
 | `customers` | `customers_org_id_key` | yes | orgId, id |
 | `vehicles` | `vehicles_org_idx` | no | orgId, branchId |
-| `vehicles` | `vehicles_org_plate_idx` | yes | orgId, plate |
+| `vehicles` | `vehicles_org_plate_idx` | yes | orgId, plateKey |
 | `vehicles` | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles` | `vehicles_org_id_key` | yes | orgId, id |
 | `vehicle_parties` | `vehicle_parties_org_idx` | no | orgId, branchId |
@@ -354,7 +355,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `debit_note_lines` | `debit_note_lines_tax_idx` | no | orgId, taxId |
 | `debit_note_lines` | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 | `debit_note_payments` | `debit_note_payments_note_idx` | no | orgId, debitNoteId |
-| `parts` | `parts_org_sku_idx` | yes | orgId, sku |
+| `parts` | `parts_org_sku_idx` | yes | orgId, skuKey |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts` | `parts_org_id_key` | yes | orgId, id |

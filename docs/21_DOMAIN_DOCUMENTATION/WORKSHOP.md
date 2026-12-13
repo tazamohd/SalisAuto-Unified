@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-12
 
 ## Purpose and scope
 
@@ -89,7 +89,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | **0** |
 | GET | `/api/v1/appointments` | appointments:? | generated | — | 15 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 17 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 18 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 6 |
 | PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
@@ -230,7 +230,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 32 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 8 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 21 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |

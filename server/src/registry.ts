@@ -16,6 +16,7 @@ import type { ModuleId } from '@salis/contract'
 import { checkTemplatePlaceholders, type TemplateKind } from '@salis/contract'
 /* ── V5-09: the runner's own parser decides whether a definition runs ── */
 import { parseWorkflowSteps } from '@salis/contract'
+import { formatPhone } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
@@ -290,7 +291,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     present: (row) => ({
       ...meta(row),
       name: row.name,
-      phone: row.phone,
+      /* Stored in E.164 since drizzle/0179; shown the way the design writes it. */
+      phone: formatPhone(row.phone),
       vehicles: count(row.vehicleCount),
       spent: sarString(row.totalSpentHalalas),
       last: row.lastVisitLabel ?? '',

@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-12
 
-Every column of every table, 5284 in total.
+Every column of every table, 5290 in total.
 
 ## `organizations`
 
@@ -431,11 +431,13 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `last_visit_at` | timestamptz | nullable | — | — | — |
 | `last_visit_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `notes` | text | nullable | — | — | — |
+| `phone_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `customers_org_idx` | no | orgId, branchId |
-| `customers_org_phone_idx` | yes | orgId, phone |
+| `customers_org_phone_idx` | yes | orgId, phoneKey |
 | `customers_org_id_key` | yes | orgId, id |
 
 ## `vehicles`
@@ -466,11 +468,13 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `last_service_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `vehicle_type` | varchar(16) | nullable | — | — | — |
+| `plate_key` | varchar(32) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `vehicles_org_idx` | no | orgId, branchId |
-| `vehicles_org_plate_idx` | yes | orgId, plate |
+| `vehicles_org_plate_idx` | yes | orgId, plateKey |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles_org_id_key` | yes | orgId, id |
 
@@ -1785,10 +1789,12 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `backorderable` | boolean | NOT NULL | — | false | — |
 | `zone_code` | varchar(16) | nullable | — | — | — |
 | `customer_visible` | boolean | NOT NULL | — | false | — |
+| `sku_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `parts_org_sku_idx` | yes | orgId, sku |
+| `parts_org_sku_idx` | yes | orgId, skuKey |
 | `parts_org_idx` | no | orgId, branchId |
 | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts_org_id_key` | yes | orgId, id |

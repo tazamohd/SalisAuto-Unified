@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-12 · 5 tables
 
 ### CUSTOMER
 
@@ -43,6 +43,8 @@ erDiagram
     timestamptz last_visit_at
     varchar last_visit_label
     text notes
+    varchar phone_key
+    varchar duplicate_of_id FK
   }
   vehicles {
     varchar id PK

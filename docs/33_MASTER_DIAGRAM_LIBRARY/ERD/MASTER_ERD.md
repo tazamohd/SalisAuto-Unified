@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Sources as of:** 2026-12-12
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -78,6 +78,8 @@ erDiagram
     timestamptz last_visit_at
     varchar last_visit_label
     text notes
+    varchar phone_key
+    varchar duplicate_of_id FK
   }
   vehicles {
     varchar id PK
@@ -165,6 +167,8 @@ erDiagram
     boolean backorderable
     varchar zone_code
     boolean customer_visible
+    varchar sku_key
+    varchar duplicate_of_id FK
   }
   purchase_orders {
     varchar id PK
@@ -220,7 +224,6 @@ erDiagram
   invoices ||--o{ payments : "org_id"
   branches |o--o{ payments : "branch_id"
   invoices |o--o{ payments : "invoice_id"
-  organizations ||--o{ parts : "org_id"
   branches |o--o{ parts : "branch_id"
   organizations ||--o{ purchase_orders : "org_id"
   branches |o--o{ purchase_orders : "branch_id"

@@ -8,7 +8,7 @@
 
 # INVENTORY ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-12 · 2 tables
 
 ### INVENTORY
 
@@ -26,6 +26,8 @@ erDiagram
     boolean backorderable
     varchar zone_code
     boolean customer_visible
+    varchar sku_key
+    varchar duplicate_of_id FK
   }
   inventory_movements {
     varchar id PK

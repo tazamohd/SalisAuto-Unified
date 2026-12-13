@@ -42,6 +42,7 @@ import {
   odooIban,
   odooLanguage,
   parseOdooPartnerRow,
+  phoneKey,
   splitOdooStreet,
   vatNumber,
   type ImportRowError,
@@ -69,6 +70,10 @@ interface Planned {
 }
 
 const norm = (text: string | null | undefined) => (text ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+/** A phone as the name + phone match compares it: the E.164 key when it is a
+ *  phone number (drizzle/0179 stores customer phones that way, and the partner
+ *  mirror copies them), so `+966 55 …` in a file meets `+96655…` on file. */
+const phoneMatchKey = (text: string | null | undefined) => (text ? (phoneKey(text) ?? norm(text)) : '')
 const flag = (kind: OdooFindingDraft['kind'], en: string, ar: string): OdooFindingDraft => ({ kind, action: 'review', message: { en, ar } })
 
 /** Odoo writes the account as `121001 Account Receivable`: the code is the
@@ -132,7 +137,7 @@ export async function importOdooPartners(
   const byNamePhone = new Map<string, PartnerRecord[]>()
   const addLookup = (p: PartnerRecord) => {
     if (p.vatNumber) byVat.set(p.vatNumber, [...(byVat.get(p.vatNumber) ?? []), p])
-    const key = `${norm(p.name)}|${norm(p.phone)}`
+    const key = `${norm(p.name)}|${phoneMatchKey(p.phone)}`
     byNamePhone.set(key, [...(byNamePhone.get(key) ?? []), p])
   }
   existing.forEach(addLookup)
@@ -224,7 +229,7 @@ export async function importOdooPartners(
       return row.externalId === null || own === null || own === row.externalId
     }
     if (!match && typeof vat === 'string') match = (byVat.get(vat) ?? []).find((p) => eligible(p) && !claimed.has(p.id))
-    if (!match) match = (byNamePhone.get(`${norm(row.name)}|${norm(phone)}`) ?? []).find((p) => eligible(p) && !claimed.has(p.id))
+    if (!match) match = (byNamePhone.get(`${norm(row.name)}|${phoneMatchKey(phone)}`) ?? []).find((p) => eligible(p) && !claimed.has(p.id))
     if (match && claimed.has(match.id)) match = undefined
 
     const values = {

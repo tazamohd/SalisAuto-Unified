@@ -132,7 +132,8 @@ describe('editing the account (PATCH /portal/customer/profile)', () => {
       tx.select({ name: customers.name, phone: customers.phone, email: customers.email }).from(customers)
         .where(eq(customers.id, ahmed.customerId)),
     )
-    expect(row).toMatchObject({ name: 'Ahmed A. Al-Rashid', phone: '+966 55 210 4471', email: 'ahmed.rashid@example.sa' })
+    /* Stored in E.164 since drizzle/0179. */
+    expect(row).toMatchObject({ name: 'Ahmed A. Al-Rashid', phone: '+966552104471', email: 'ahmed.rashid@example.sa' })
   })
 
   it('refuses a nonsense phone, a blank name and a body naming another customer', async () => {

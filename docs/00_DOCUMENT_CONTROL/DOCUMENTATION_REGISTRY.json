@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -662,7 +662,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/MVP_ACCEPTANCE_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 34208,
+      "bytes": 34374,
       "lines": 333,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 497020,
-      "lines": 8518,
+      "bytes": 497444,
+      "lines": 8524,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 122363,
-      "lines": 1018,
+      "bytes": 122255,
+      "lines": 1017,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57215,
-      "lines": 770,
+      "bytes": 57286,
+      "lines": 771,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1531,8 +1531,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 173993,
-      "lines": 1439,
+      "bytes": 174101,
+      "lines": 1440,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1718,8 +1718,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/INVENTORY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 15483,
-      "lines": 217,
+      "bytes": 15425,
+      "lines": 216,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 95681,
-      "lines": 1157,
+      "bytes": 95779,
+      "lines": 1158,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2818,8 +2818,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/CUSTOMER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 2503,
-      "lines": 102,
+      "bytes": 2556,
+      "lines": 104,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2873,8 +2873,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 1017,
-      "lines": 51,
+      "bytes": 1068,
+      "lines": 53,
       "type": "GENERATED",
       "archived": false,
       "substantive": false,
@@ -2895,8 +2895,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/MASTER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 5799,
-      "lines": 231,
+      "bytes": 5863,
+      "lines": 234,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18350,8 +18350,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 458871,
-      "lines": 1013,
+      "bytes": 460127,
+      "lines": 1015,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

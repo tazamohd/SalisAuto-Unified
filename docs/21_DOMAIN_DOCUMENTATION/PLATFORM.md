@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-12
 
 ## Purpose and scope
 
@@ -126,7 +126,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | 1 |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | 4 |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:? | generated | — | 3 |
-| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 1 |
+| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 2 |
 | DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |

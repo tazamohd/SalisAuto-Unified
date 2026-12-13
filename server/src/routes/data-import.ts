@@ -43,7 +43,7 @@
  *  **Limits.** 1,000 rows and 1,000,000 characters per file
  *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
  */
-import { inArray } from 'drizzle-orm'
+import { and, inArray, isNull } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
@@ -58,6 +58,9 @@ import {
   isOdooImportEntity,
   parseCsv,
   validateImportRow,
+  phoneKey,
+  plateKey,
+  skuKey,
   type GenericImportEntity,
   type ImportResult,
   type ImportRowError,
@@ -79,14 +82,50 @@ export interface DataImportDeps {
   db: Database
 }
 
-/** The columns a record must be unique on, per entity, and where to look. */
-const UNIQUE_KEYS: Record<GenericImportEntity, { field: string; column: PgColumn; table: PgTable }[]> = {
-  customers: [{ field: 'phone', column: customers.phone, table: customers }],
-  vehicles: [
-    { field: 'plate', column: vehicles.plate, table: vehicles },
-    { field: 'vin', column: vehicles.vin, table: vehicles },
+/** The columns a record must be unique on, per entity, and where to look.
+ *
+ *  Phone, plate and SKU are unique on their *key* (drizzle/0179): `key` turns
+ *  a cell into it, with the same rules the database's generated column uses,
+ *  and `column` is that generated column — so `0551234567` in the file is
+ *  caught against `+966 55 123 4567` on file, and `ruh 4821` against
+ *  `RUH4821`. Those three indexes are partial on live rows of reference, hence
+ *  `liveOnly`; the VIN index is not. */
+interface UniqueKey {
+  field: string
+  column: PgColumn
+  table: PgTable
+  key: (value: string) => string | null
+  liveOnly?: { deletedAt: PgColumn; duplicateOfId: PgColumn }
+}
+const UNIQUE_KEYS: Record<GenericImportEntity, UniqueKey[]> = {
+  customers: [
+    {
+      field: 'phone',
+      column: customers.phoneKey,
+      table: customers,
+      key: phoneKey,
+      liveOnly: { deletedAt: customers.deletedAt, duplicateOfId: customers.duplicateOfId },
+    },
   ],
-  parts: [{ field: 'sku', column: parts.sku, table: parts }],
+  vehicles: [
+    {
+      field: 'plate',
+      column: vehicles.plateKey,
+      table: vehicles,
+      key: plateKey,
+      liveOnly: { deletedAt: vehicles.deletedAt, duplicateOfId: vehicles.duplicateOfId },
+    },
+    { field: 'vin', column: vehicles.vin, table: vehicles, key: (value) => value },
+  ],
+  parts: [
+    {
+      field: 'sku',
+      column: parts.skuKey,
+      table: parts,
+      key: skuKey,
+      liveOnly: { deletedAt: parts.deletedAt, duplicateOfId: parts.duplicateOfId },
+    },
+  ],
 }
 
 interface ValidRow {
@@ -128,15 +167,18 @@ async function judge(
   const rejected = new Set<number>()
   for (const key of UNIQUE_KEYS[entity]) {
     const firstSeen = new Map<string, number>()
+    const keyOf = (value: unknown): string | null =>
+      typeof value === 'string' && value !== '' ? key.key(value) : null
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value !== 'string' || value === '') continue
-      const prior = firstSeen.get(value)
+      const k = keyOf(value)
+      if (k === null) continue
+      const prior = firstSeen.get(k)
       if (prior !== undefined) {
-        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${value}")` })
+        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${String(value)}")` })
         rejected.add(row.line)
       } else {
-        firstSeen.set(value, row.line)
+        firstSeen.set(k, row.line)
       }
     }
     const values = [...firstSeen.keys()]
@@ -144,11 +186,16 @@ async function judge(
     const existing = (await tx
       .select({ value: key.column })
       .from(key.table)
-      .where(inArray(key.column, values))) as { value: string | null }[]
+      .where(
+        key.liveOnly
+          ? and(inArray(key.column, values), isNull(key.liveOnly.deletedAt), isNull(key.liveOnly.duplicateOfId))
+          : inArray(key.column, values),
+      )) as { value: string | null }[]
     const taken = new Set(existing.map((row) => row.value))
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value === 'string' && taken.has(value) && !rejected.has(row.line)) {
+      const k = keyOf(value)
+      if (typeof value === 'string' && k !== null && taken.has(k) && !rejected.has(row.line)) {
         errors.push({ line: row.line, column: key.field, message: `a record with ${key.field} "${value}" already exists` })
         rejected.add(row.line)
       }

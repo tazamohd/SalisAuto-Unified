@@ -152,7 +152,8 @@ describe('the tenant it creates', () => {
     ] as const)
     expect(customers).toHaveLength(UAT_CUSTOMER_COUNT)
     for (const c of customers) {
-      expect(c.phone).toMatch(/^\+966 50 000 0\d{3}$/)
+      /* Stored in E.164 since drizzle/0179; still the fake 050 000 0xxx range. */
+      expect(c.phone).toMatch(/^\+966500000\d{3}$/)
       expect(c.name).toMatch(/ Al-(Tajribi|Ikhtibari|Namoothaji|Wahmi)$/)
       expect(c.email ?? '').toMatch(/@example\.test$/)
     }
