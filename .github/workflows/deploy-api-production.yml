@@ -24,4 +24,7 @@ jobs:
     with:
       environment: production
       ref: ${{ github.ref }}
+      # The commit the tag pointed at when it was pushed; the run refuses to
+      # start if the tag has moved, and ships this commit even if it moves later.
+      sha: ${{ github.sha }}
     secrets: inherit
