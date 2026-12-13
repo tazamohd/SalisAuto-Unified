@@ -103,7 +103,12 @@ answered, the plan's P0 "Accounting and Finance" scope has an unknown floor, not
 Note also that #277 merged **+113,607 lines** and #276 **+2,034** into a `main` whose CI had been
 dead since 19 October. Neither was verified by CI at merge time.
 
-### 2.4 Release gates: 11 PASS / 3 FAIL, and the three failures are one bug — STALE RECORD
+### 2.4 Release gates: 11 PASS / 3 FAIL, and the three failures are one bug — SUPERSEDED
+
+> **Superseded 2026-12-13 — see §8.8.** The record below was correct at `4bb8871` and changed
+> one day later (`d91d8e27`, 2026-12-05). It now reads **12 PASS / 2 FAIL**: RB-03 and RB-13
+> PASS, RB-11 still FAIL, and RB-09 (critical security vulnerability) is a new FAIL. The
+> "three failures are one bug" framing no longer applies, and `BLK-013`'s subject is fixed.
 
 `RELEASE_GATES.json` (generated 2026-11-21, `certifiable: false`):
 
@@ -405,7 +410,7 @@ Gating items that are owner actions rather than developer work are now three:
   skip was observed; its cause was not traced.
 - Anything about Days 2–3 of the plan, which remain uncovered. §7 stands in full.
 - RB-11's FAIL driver, still unread. §7's note stands.
-- §8.6 was written before §8.7; that section carries its own limits.
+- §8.6 was written before §8.7 and §8.8; each of those carries its own limits.
 
 ### 8.7 §2.3's open question, answered: F1-01 → F1-05 landed via #243 — VERIFIED
 
@@ -468,3 +473,92 @@ and should not be recorded as PASS anywhere on the strength of this section.
 
 Two figures elsewhere in this document are now also aged and were not re-read: §4's capability
 counts (`STATUS.json`, 2026-11-30) and §3's defect ledger.
+
+### 8.8 RB-11's FAIL driver, and the gate record has moved to 12 PASS / 2 FAIL — VERIFIED
+
+§7 left RB-11's FAIL reason "not established" and read its evidence as citing *7 failing
+assertions of 5,641*. **That was a misreading: the 7 assertions passed.** The whole server run is
+`5817/5818 passed, 0 failed, 1 skipped in 2212.3s`, with row-level security in force
+(`DATABASE_URL` as `salis_app`, `rolsuper=false`, `rolbypassrls=false`). No test fails anywhere in
+RB-11, which changes the shape of any fix.
+
+#### The driver is the cascades, and nothing else
+
+`project-control/release-gates.mjs:1599`:
+
+```js
+const schemaClean = migrations.ran && migrations.cascades.length === 0 && migrations.destructive.length === 0
+```
+
+and `:1619` — FAIL when `suiteResult.status === FAIL || (migrations.ran && !schemaClean)`.
+
+Measured: suite PASS · destructive statements **0** · cascades **6**. `schemaClean` is therefore
+false on the cascade term alone. Three of the gate's four data-loss paths pass; the failing one is
+*"no foreign key cascades a parent's removal into its children."*
+
+| Migration | Foreign key | Reason recorded in the migration |
+|---|---|---|
+| `0111_auth_hardening.sql:83` | `user_login_devices.user_id → users.id` | A test caught the need; `POST /auth/delete-account` deletes these rows explicitly, so "the ordinary path never relies on the cascade" |
+| `0114_business_registration.sql:272,317,381,501` | `organization_{activities,licences,representatives,verification_states}.application_id → garage_applications.id` | Application-scoped children. The same tables take `ON DELETE restrict` to `organizations`; the cascade is scoped to the application alone |
+| `0129_invoice_summary_rollup.sql:104` | `invoice_summary_rollup.org_id → organizations.id` | "CASCADE, not the usual RESTRICT: the rollup is derived data. A RESTRICT here would let a zero-count summary row block removing an organization whose invoices are already gone" |
+
+#### Why §7 could not find the driver: the evidence string is truncated
+
+`release-gates.mjs:1604` prints `migrations.cascades.slice(0, 5)`. Six cascades are counted; five
+are named. The sixth — `invoice_summary_rollup` — never appears in the record, so RB-11 cannot be
+resolved from the ledger alone. **Fixing that truncation is a prerequisite for the gate being
+auditable**, independent of whatever is decided about the cascades themselves.
+
+#### The gate has been enforced before
+
+`0077_push_user_fk_restrict.sql` opens *"Release gate RB-11 (no data-loss path)"* and exists only
+to convert the two push tables' user foreign keys from CASCADE to RESTRICT. So the history is:
+enforced at 0077, then six cascades added since, each with a written justification the gate has no
+way to express.
+
+#### Diagnosis: policy versus practice, not a defect
+
+The rule is absolute; the schema holds six reasoned exceptions. Under the plan's own instruction —
+NO-GO whenever a mandatory condition is failed or unverified — RB-11 as written blocks release
+permanently. Three exits:
+
+1. Convert the six to RESTRICT and delete children explicitly. Real work, and the `0129` comment
+   argues against it for derived data.
+2. Give the gate a per-foreign-key exemption list carrying each justification, which also retires
+   the `slice(0, 5)` truncation. **Recommended**: it keeps the gate honest and each exception
+   auditable.
+3. Accept the FAIL and state in the release record that RB-11 is failed by design.
+
+#### §2.4 is superseded: the record is now 12 PASS / 2 FAIL
+
+`RELEASE_GATES.json` now carries `generatedAt: 2026-12-01T15:19:43.727Z`, `certifiable: false`,
+and `{"PASS": 12, "FAIL": 2, "UNCHECKABLE": 0}`. It reached `main` in `d91d8e27` on
+**2026-12-05T22:51** — one day after this document's Day-1 read, which is why §2.4 recorded the
+Nov 21 version correctly at `4bb8871` and is wrong now.
+
+- **RB-03 and RB-13 now PASS.** The mobile-only break on Customer estimate approval, Customer
+  portal and Kiosk is fixed. `BLK-013`'s subject is gone; the blocker entry should be closed or
+  re-scoped.
+- **RB-11 remains FAIL**, for the reason established above.
+- **RB-09 is a new FAIL** — "No critical security vulnerability". `npm audit` reports
+  `app/react-router` **high, reaching a production dependency** (unauthenticated denial of service
+  via unbounded route-manifest path expansion during SSR), and `app/cross-spawn` **critical but
+  dev-only**. The failing rule is any critical anywhere, or any high that reaches production.
+
+Two things about RB-09 deserve attention beyond the gate status:
+
+- Its own evidence states that **CI audits `app/` only** (`npm audit --audit-level=high` in the
+  security job), so the server's 1 high and 8 moderate advisories are gated nowhere. A release
+  decision reading RB-09 is reading a partial scan.
+- **#355 was the pull request that would have fixed this** ("fix(deps): patch the critical and
+  high advisories in app") and it was closed without merging. Unlike the lockfile and app-test
+  work in §8.1, this one does **not** appear to have landed another way, since the advisories are
+  still reported.
+
+#### What this section does not establish
+
+- Whether the six cascades are individually safe. Each carries a stated rationale; the rationales
+  were read, not audited against the delete paths that would exercise them.
+- Whether the server-side advisories are exploitable in this deployment, or merely present.
+- Whether a regenerated gate record at the current head would still read 12/2. The figures above
+  are from the committed file, generated 2026-12-01 against a tree twelve days old.
