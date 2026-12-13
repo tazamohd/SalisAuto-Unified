@@ -12,7 +12,7 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -78,56 +78,55 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
-| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
-| D-CustomerPortal.Vehicles | `/customer-portal/vehicles` | portal | yes | yes | yes | yes | verified | yes |
-| D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
-| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
-| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
-| D-ProcurementPortal | `/procurement-portal` | portal | yes | yes | yes | yes | verified | yes |
-| D-ProcurementPortal.Requisitions | `/procurement-portal/requisitions` | portal | yes | yes | yes | yes | verified | yes |
-| D-SupplierPortal | `/supplier-portal` | portal | yes | yes | yes | yes | verified | yes |
-| D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | yes | yes | yes | yes | verified | yes |
-| D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
-| D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
-| D-FleetPortal | `/fleet-portal` | app | yes | yes | yes | yes | verified | yes |
-| F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
-| F-093 | `/technician-portal-parts` | app | yes | yes | yes | yes | verified | yes |
-| F-094 | `/technician-portal-documentation` | app | yes | yes | yes | yes | verified | yes |
-| F-095 | `/technician-portal-profile` | app | yes | yes | yes | yes | verified | yes |
-| F-097 | `/technician-portal-guides` | app | yes | yes | yes | yes | verified | yes |
-| F-098 | `/technician-portal-software` | app | yes | yes | yes | yes | verified | yes |
-| F-103 | `/technician-app-home` | app | yes | yes | yes | yes | verified | yes |
-| F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
-| F-107 | `/technician-app-profile` | app | yes | yes | yes | yes | verified | yes |
-| F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | verified | yes |
-| F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
-| F-112 | `/client-portal-profile` | app | yes | yes | yes | yes | verified | yes |
-| F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
-| F-114 | `/client-portal-live-tracking` | app | yes | yes | yes | yes | verified | yes |
-| F-115 | `/client-portal-reminders` | app | yes | yes | yes | yes | verified | yes |
-| F-116 | `/client-portal-review-chat` | app | yes | yes | yes | yes | verified | yes |
-| F-118 | `/customer-app-booking` | app | yes | yes | yes | yes | verified | yes |
-| F-119 | `/customer-app-vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-120 | `/customer-app-payments` | app | yes | yes | yes | yes | verified | yes |
-| F-122 | `/portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-123 | `/portal-appointments` | app | yes | yes | yes | yes | verified | yes |
-| F-124 | `/portal-invoices` | app | yes | yes | yes | yes | verified | yes |
-| F-125 | `/portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-126 | `/portal-communications` | app | yes | yes | yes | yes | verified | yes |
-| F-236 | `/client-portal-notification-preferences` | app | yes | yes | yes | yes | verified | yes |
-| F-240 | `/client-portal-privacy-requests` | app | yes | yes | yes | yes | verified | yes |
-| F-241 | `/client-portal-approvals` | app | yes | yes | yes | yes | verified | yes |
+| D-CustomerPortal | `/customer-portal` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerPortal.Vehicles | `/customer-portal/vehicles` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-KioskCheckIn | `/kiosk-check-in` | kiosk | data-backed | yes | yes | yes | verified | yes |
+| D-Native.Android | `/native/android` | native | external dependency | — | — | — | verified | yes |
+| D-Native.iOS | `/native/i-os` | native | external dependency | — | — | — | verified | yes |
+| D-ProcurementPortal | `/procurement-portal` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-ProcurementPortal.Requisitions | `/procurement-portal/requisitions` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-SupplierPortal | `/supplier-portal` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-TechnicianPortal | `/technician-portal` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | data-backed | yes | yes | yes | verified | yes |
+| D-FleetPortal | `/fleet-portal` | app | data-backed | yes | yes | yes | verified | yes |
+| F-070 | `/vendor-supplier-portal` | app | data-backed | yes | yes | yes | verified | yes |
+| F-093 | `/technician-portal-parts` | app | data-backed | yes | yes | yes | verified | yes |
+| F-094 | `/technician-portal-documentation` | app | data-backed | yes | yes | yes | verified | yes |
+| F-095 | `/technician-portal-profile` | app | data-backed | yes | yes | yes | verified | yes |
+| F-097 | `/technician-portal-guides` | app | data-backed | yes | yes | yes | verified | yes |
+| F-098 | `/technician-portal-software` | app | data-backed | yes | yes | yes | verified | yes |
+| F-103 | `/technician-app-home` | app | data-backed | yes | yes | yes | verified | yes |
+| F-106 | `/technician-app-lookup` | app | data-backed | yes | yes | yes | verified | yes |
+| F-107 | `/technician-app-profile` | app | data-backed | yes | yes | yes | verified | yes |
+| F-108 | `/client-portal-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| F-109 | `/client-portal-vehicles` | app | data-backed | yes | yes | yes | verified | yes |
+| F-110 | `/client-portal-appointments` | app | data-backed | yes | yes | yes | verified | yes |
+| F-111 | `/client-portal-invoices` | app | data-backed | yes | yes | yes | verified | yes |
+| F-112 | `/client-portal-profile` | app | data-backed | yes | yes | yes | verified | yes |
+| F-113 | `/client-portal-service-history` | app | data-backed | yes | yes | yes | verified | yes |
+| F-114 | `/client-portal-live-tracking` | app | data-backed | yes | yes | yes | verified | yes |
+| F-115 | `/client-portal-reminders` | app | data-backed | yes | yes | yes | verified | yes |
+| F-116 | `/client-portal-review-chat` | app | data-backed | yes | yes | yes | verified | yes |
+| F-118 | `/customer-app-booking` | app | data-backed | yes | yes | yes | verified | yes |
+| F-119 | `/customer-app-vehicles` | app | data-backed | yes | yes | yes | verified | yes |
+| F-120 | `/customer-app-payments` | app | data-backed | yes | yes | yes | verified | yes |
+| F-122 | `/portal-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| F-123 | `/portal-appointments` | app | data-backed | yes | yes | yes | verified | yes |
+| F-124 | `/portal-invoices` | app | data-backed | yes | yes | yes | verified | yes |
+| F-125 | `/portal-vehicles` | app | data-backed | yes | yes | yes | verified | yes |
+| F-126 | `/portal-communications` | app | data-backed | yes | yes | yes | verified | yes |
+| F-236 | `/client-portal-notification-preferences` | app | data-backed | yes | yes | yes | verified | yes |
+| F-240 | `/client-portal-privacy-requests` | app | data-backed | yes | yes | yes | verified | yes |
+| F-241 | `/client-portal-approvals` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 42 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
