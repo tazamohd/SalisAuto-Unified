@@ -170,6 +170,11 @@ runner rewrite the record.
 
 ## 3. Defect ledger
 
+> **Refreshed 2026-12-13 — see §8.9.** The figures below still hold: 3 open of 18, same three
+> entries, no P0 or P1. Two amendments — DEF-091's symptom is resolved while its entry stays
+> open, and RB-09's `react-router` / `cross-spawn` advisories are filed nowhere in the ledger
+> despite DEF-093's precedent for filing them.
+
 3 open of 18 total. No P0 or P1 open — consistent with RB-01 and RB-02 passing.
 
 | ID | Sev | Title | Owner action |
@@ -410,7 +415,7 @@ Gating items that are owner actions rather than developer work are now three:
   skip was observed; its cause was not traced.
 - Anything about Days 2–3 of the plan, which remain uncovered. §7 stands in full.
 - RB-11's FAIL driver, still unread. §7's note stands.
-- §8.6 was written before §8.7 and §8.8; each of those carries its own limits.
+- §8.6 was written before §8.7, §8.8 and §8.9; each of those carries its own limits.
 
 ### 8.7 §2.3's open question, answered: F1-01 → F1-05 landed via #243 — VERIFIED
 
@@ -562,3 +567,55 @@ Two things about RB-09 deserve attention beyond the gate status:
 - Whether the server-side advisories are exploitable in this deployment, or merely present.
 - Whether a regenerated gate record at the current head would still read 12/2. The figures above
   are from the committed file, generated 2026-12-01 against a tree twelve days old.
+
+### 8.9 Defect ledger refreshed — §3's figures still hold, but the ledger has a gap
+
+Re-read of `project-control/DEFECTS.json` at `1cf8884`.
+
+**§3's content is accurate, not stale.** The file still reports `updatedAt: 2026-10-25`, 18
+entries, 15 closed, **3 open — the same three**: DEF-013 (P3), DEF-091 (P2), DEF-092 (P2). No P0
+or P1 open. §3's "3 open of 18 total" needs no correction.
+
+What that means is less reassuring than it reads: the ledger has not been touched in seven weeks,
+across a period in which CI died and recovered, 60-odd pull requests merged, and a release gate
+changed verdict. An unchanged ledger here is an un-updated one, not a stable one.
+
+#### Two amendments to §3
+
+- **DEF-091 — "Every GitHub Actions workflow fails to start" — symptom resolved, entry still
+  open.** Its evidence describes a GitHub-side fault with nothing running since 2026-10-19. CI run
+  `49080936528` executed 21 jobs to completion on 2026-12-13. §3 recommended a re-scope on the
+  strength of a 2026-12-03 GitHub-side resolution; there is now positive evidence from this
+  repository's own runs. The entry should be closed, or re-scoped to whatever residue remains.
+- **DEF-092 and DEF-013 — unchanged.** DEF-092's state cannot be verified from a session at all:
+  the secrets are write-only. It remains the Sprint-0 blocker §3 named.
+
+#### The gap: RB-09's advisories are not in the ledger
+
+Neither `react-router` nor `cross-spawn` appears anywhere in `DEFECTS.json` — not open, not
+closed. Yet RB-09 fails on them (§8.8), and filing dependency advisories here is established
+practice: **DEF-093** records `zod ^3.25` carrying `GHSA-mrhx-c7xc-m3w5` (high), graded **P2**,
+now closed.
+
+So the precedent exists and this advisory was not filed. Two consequences, one of them a decision
+that is not ours to take:
+
+1. **Grading is the owner's call, and the precedent points to P2.** DEF-093 graded a high
+   dependency advisory P2, which under the ratified policy "does not block release; scheduled."
+   On that reading RB-01 and RB-02 keep their PASS and nothing is concealed. But the policy's P1
+   definition — "a security weakness that is exploitable but not yet exploited" — is arguably met
+   by an unauthenticated denial of service reaching a **production** dependency. P1 blocks
+   release. **This document does not grade it; it records that the grading has not been done.**
+2. **RB-01 and RB-02 read this ledger** (`policy.purpose` says so outright). Their PASS is
+   therefore only as sound as the ledger's completeness, and the ledger's last update predates
+   the advisory. That dependency is worth stating plainly in any Go/No-Go: two passing gates rest
+   on a file nobody has revised in seven weeks.
+
+#### What this section does not establish
+
+- Whether the `react-router` denial of service is exploitable in this deployment, or merely
+  present in the tree. That needs someone who knows how SSR document rendering is exposed here.
+- The correct severity for either advisory. See above — recorded as ungraded, deliberately.
+- DEF-092's current state, which no session can check.
+- Whether any defect *closed* in the ledger has since regressed. Only the three open entries and
+  the advisory gap were examined; the 15 closed ones were not re-tested.
