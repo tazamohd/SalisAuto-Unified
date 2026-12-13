@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -445,60 +445,59 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Close-The-Month | `/close-the-month` | app | yes | yes | yes | yes | verified | yes |
-| D-BankReconciliation | `/bank-reconciliation` | app | yes | yes | yes | yes | verified | yes |
-| D-ChartOfAccounts | `/chart-of-accounts` | app | yes | yes | yes | yes | verified | yes |
-| D-Expenses | `/expenses` | app | yes | yes | yes | yes | verified | yes |
-| D-FinancialReports | `/financial-reports` | app | yes | yes | yes | yes | verified | yes |
-| D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | yes | verified | yes |
-| D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | verified | yes |
-| D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
-| D-Supplier-Bill-Detail | `/supplier-bill-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-Odoo-Import | `/accounting/configuration/import-odoo` | app | yes | yes | yes | yes | verified | yes |
-| D-Accounting-Config | `/accounting/configuration` | app | yes | yes | yes | yes | verified | yes |
-| D-Claim-Settlement | `/claims/settlements` | app | yes | yes | yes | yes | verified | yes |
-| D-ClaimDetail | `/claims/detail` | app | yes | yes | yes | yes | verified | yes |
-| D-ClaimSubmit | `/claims/new` | app | yes | yes | yes | yes | verified | yes |
-| D-Accounting-Dashboard | `/accounting` | app | yes | yes | yes | yes | verified | yes |
-| F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
-| F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
-| F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
-| F-150 | `/income-statement` | app | yes | yes | yes | yes | verified | yes |
-| F-151 | `/cash-flow-statement` | app | yes | yes | yes | yes | verified | yes |
-| F-153 | `/accounts-payable` | app | yes | yes | yes | yes | verified | yes |
-| F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
-| F-155 | `/budget-management` | app | yes | yes | yes | yes | verified | yes |
-| F-156 | `/capital-management` | app | yes | yes | yes | yes | verified | yes |
-| F-157 | `/assets-management` | app | yes | yes | yes | yes | verified | yes |
-| F-158 | `/liabilities-management` | app | yes | yes | yes | yes | verified | yes |
-| F-159 | `/equity-management` | app | yes | yes | yes | yes | verified | yes |
-| F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
-| F-161 | `/cost-centers` | app | yes | yes | yes | yes | verified | yes |
-| F-162 | `/loss-account` | app | yes | yes | yes | yes | verified | yes |
-| F-163 | `/partners-current-account` | app | yes | yes | yes | yes | verified | yes |
-| F-164 | `/expense-tracking` | app | yes | yes | yes | yes | verified | yes |
-| F-165 | `/expenses-management` | app | yes | yes | yes | yes | verified | yes |
-| F-167 | `/accounting-integration` | app | yes | yes | yes | yes | verified | yes |
-| F-168 | `/financial-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |
-| F-170 | `/contract-management` | app | yes | yes | yes | yes | verified | yes |
-| F-171 | `/insurance-claims` | app | yes | yes | yes | yes | verified | yes |
-| F-183 | `/zatca-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-185 | `/zakat-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
-| F-238 | `/vehicle-cost-report` | app | yes | yes | yes | yes | verified | yes |
+| D-Close-The-Month | `/close-the-month` | app | data-backed | yes | yes | yes | verified | yes |
+| D-BankReconciliation | `/bank-reconciliation` | app | data-backed | yes | yes | yes | verified | yes |
+| D-ChartOfAccounts | `/chart-of-accounts` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Expenses | `/expenses` | app | data-backed | yes | yes | yes | verified | yes |
+| D-FinancialReports | `/financial-reports` | app | data-backed | yes | yes | yes | verified | yes |
+| D-FinancialStatements | `/financial-statements` | app | data-backed | yes | yes | yes | verified | yes |
+| D-JournalEntries | `/journal-entries` | app | data-backed | yes | yes | yes | verified | yes |
+| D-TaxManagement | `/tax-management` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Supplier-Bill-Detail | `/supplier-bill-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Odoo-Import | `/accounting/configuration/import-odoo` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Accounting-Config | `/accounting/configuration` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Claim-Settlement | `/claims/settlements` | app | data-backed | yes | yes | yes | verified | yes |
+| D-ClaimDetail | `/claims/detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-ClaimSubmit | `/claims/new` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Accounting-Dashboard | `/accounting` | app | data-backed | yes | yes | yes | verified | yes |
+| F-146 | `/general-ledger` | app | data-backed | yes | yes | yes | verified | yes |
+| F-148 | `/trial-balance` | app | data-backed | yes | yes | yes | verified | yes |
+| F-149 | `/balance-sheet` | app | data-backed | yes | yes | yes | verified | yes |
+| F-150 | `/income-statement` | app | data-backed | yes | yes | yes | verified | yes |
+| F-151 | `/cash-flow-statement` | app | data-backed | yes | yes | yes | verified | yes |
+| F-153 | `/accounts-payable` | app | data-backed | yes | yes | yes | verified | yes |
+| F-154 | `/bank-account-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-155 | `/budget-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-156 | `/capital-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-157 | `/assets-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-158 | `/liabilities-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-159 | `/equity-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-160 | `/retained-earnings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-161 | `/cost-centers` | app | data-backed | yes | yes | yes | verified | yes |
+| F-162 | `/loss-account` | app | data-backed | yes | yes | yes | verified | yes |
+| F-163 | `/partners-current-account` | app | data-backed | yes | yes | yes | verified | yes |
+| F-164 | `/expense-tracking` | app | data-backed | yes | yes | yes | verified | yes |
+| F-165 | `/expenses-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-167 | `/accounting-integration` | app | data-backed | yes | yes | yes | verified | yes |
+| F-168 | `/financial-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-169 | `/warranty-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-170 | `/contract-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-171 | `/insurance-claims` | app | data-backed | yes | yes | yes | verified | yes |
+| F-183 | `/zatca-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-184 | `/vat-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-185 | `/zakat-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-212 | `/smart-contracts` | app | external dependency | — | — | — | verified | yes |
+| F-238 | `/vehicle-cost-report` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **1 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **53 of 251 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **1 of 43 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

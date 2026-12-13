@@ -11,7 +11,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -47,7 +47,11 @@ export function InventoryReports({ api }: { api?: MovementApi | null } = {}) {
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
-  const { data: parts = [], isLoading, isError, refetch } = useCollection('parts')
+  /* The whole collection, not page 1 (D-11): every KPI on this screen is a
+   * sum over parts, and a total made from the API's first 25 rows is wrong
+   * without looking wrong. `useWholeCollection` pages through every row at
+   * the page-size ceiling until a short page. */
+  const { data: parts = [], isLoading, isError, refetch } = useWholeCollection('parts')
 
   const [period, setPeriod] = useState<PeriodId>('month')
   const [query, setQuery] = useState('')

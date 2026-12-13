@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 138,
-    "guards": 27,
+    "rules": 139,
+    "guards": 28,
     "calculations": 3,
     "constants": 22
   },
@@ -861,6 +861,20 @@
       "messages": [
         "This purchase order is already approved.",
         "A ${status} purchase order can no longer be approved."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderSendable",
+      "name": "checkPurchaseOrderSendable",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "A purchase order may only be sent to the supplier once it is approved. Sending publishes the order to the supplier's portal, so an unapproved order must never reach a supplier: the ceiling and the segregation of duties around the approval are the controls that keep a commitment honest, and the supplier only sees the order after they have passed.",
+      "section": null,
+      "messages": [
+        "This purchase order has already been sent to the supplier.",
+        "A ${status} purchase order cannot be sent to the supplier — approve it first."
       ],
       "enforcedIn": "packages/contract/src/rules/procurement.ts",
       "evidence": "packages/contract/src/rules/procurement.ts"
