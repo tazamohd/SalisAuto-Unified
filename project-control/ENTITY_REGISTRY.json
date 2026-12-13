@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 287,
-    "tenantScoped": 276,
-    "branchScoped": 269,
-    "softDelete": 267,
-    "versioned": 269,
-    "audited": 265,
+    "entities": 288,
+    "tenantScoped": 277,
+    "branchScoped": 270,
+    "softDelete": 268,
+    "versioned": 270,
+    "audited": 266,
     "withMoneyColumns": 83,
-    "rlsEnabled": 285,
-    "columns": 5259
+    "rlsEnabled": 286,
+    "columns": 5284
   },
   "entities": [
     {
@@ -395,11 +395,6 @@
         "REL-INTEGRATION-EVENTS-ORG-ID",
         "REL-KB-PROCEDURES-ORG-ID",
         "REL-APPROVAL-LINES-ORG-ID",
-        "REL-DIAG-STAGES-ORG-ID",
-        "REL-DIAG-FINDINGS-ORG-ID",
-        "REL-DIAG-PARTS-ORG-ID",
-        "REL-DIAG-LABOUR-ORG-ID",
-        "REL-DIAG-COPIES-ORG-ID",
         "REL-AI-AGENTS-ORG-ID",
         "REL-CONVERSATIONS-ORG-ID",
         "REL-AI-ORG-SETTINGS-ORG-ID",
@@ -409,6 +404,7 @@
         "REL-AI-OUTPUTS-ORG-ID",
         "REL-AI-PENDING-ACTIONS-ORG-ID",
         "REL-AUTOMATION-RULES-ORG-ID",
+        "REL-AUTOMATION-EVENTS-ORG-ID",
         "REL-AUTOMATION-RUNS-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-ORG-ID",
         "REL-GARAGE-APPLICATIONS-ORG-ID",
@@ -536,7 +532,6 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-AUTH-CONTENT-PAGES-TEST-TSX",
         "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS"
       ]
     },
@@ -1406,7 +1401,6 @@
       "missingUniversal": [],
       "endpoints": [
         "API-BRANCHES-GET-LIST",
-        "API-BRANCHES-POST-LIST",
         "API-BRANCHES-GETID",
         "API-BRANCHES-PATCHID",
         "API-BRANCHES-POSTBULK-UPDATE",
@@ -1566,6 +1560,7 @@
         "REL-AI-OUTPUTS-BRANCH-ID",
         "REL-AI-PENDING-ACTIONS-BRANCH-ID",
         "REL-AUTOMATION-RULES-BRANCH-ID",
+        "REL-AUTOMATION-EVENTS-BRANCH-ID",
         "REL-AUTOMATION-RUNS-BRANCH-ID",
         "REL-DAMAGE-ASSESSMENTS-BRANCH-ID",
         "REL-ORGANIZATION-ACTIVITIES-BRANCH-ID",
@@ -5625,6 +5620,7 @@
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
@@ -6161,6 +6157,7 @@
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-HEALTH-MONITORING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIN-DECODER-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-INTAKE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-VEHICLES-LIST-PHONE-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-FINANCE-QUOTES-BOARD-TEST-TSX",
@@ -9736,6 +9733,66 @@
           "presentational": false
         },
         {
+          "property": "fuelEighths",
+          "column": "fuel_eighths",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "belongings",
+          "column": "belongings",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "addOnsAccepted",
+          "column": "addons_accepted",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reportedIssues",
+          "column": "reported_issues",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "qcPassedBy",
           "column": "qc_passed_by",
           "type": "varchar",
@@ -9903,6 +9960,14 @@
       ],
       "indexes": [
         {
+          "name": "job_cards_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "job_cards_org_code_idx",
           "unique": true,
           "columns": [
@@ -10040,6 +10105,11 @@
         "REL-INSURANCE-CLAIMS-JOB-CARD-ID",
         "REL-PORTAL-MESSAGES-JOB-CARD-ID",
         "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID",
+        "REL-DIAG-STAGES-ORG-ID",
+        "REL-DIAG-FINDINGS-ORG-ID",
+        "REL-DIAG-PARTS-ORG-ID",
+        "REL-DIAG-LABOUR-ORG-ID",
+        "REL-DIAG-COPIES-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-JOB-CARD-ID",
         "REL-WORKSHOP-PHOTOS-JOB-CARD-ID",
         "REL-CUSTOMER-PART-WARRANTIES-JOB-CARD-ID",
@@ -10072,12 +10142,14 @@
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-DASHBOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-DIAGNOSTIC-WRITE-TEST-TSX",
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -11973,6 +12045,8 @@
         "TS-APP-E2E-ESTIMATES-SPEC-TS",
         "TS-APP-TESTS-CLIENT-PORTAL-APPROVALS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-DEMO-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-SEND-LINK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIDEO-ESTIMATES-TEST-TSX",
@@ -26193,7 +26267,8 @@
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
       ]
     },
     {
@@ -27685,6 +27760,81 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "consentGiven",
+          "column": "consent_given",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "consentAt",
+          "column": "consent_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "consentPolicy",
+          "column": "consent_policy",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "promotedLeadId",
+          "column": "promoted_lead_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "promotedAt",
+          "column": "promoted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -27694,6 +27844,13 @@
           "columns": [
             "orgId",
             "status"
+          ]
+        },
+        {
+          "name": "public_leads_promoted_lead_idx",
+          "unique": false,
+          "columns": [
+            "promotedLeadId"
           ]
         }
       ],
@@ -49889,6 +50046,7 @@
         "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
         "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
         "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
@@ -51964,7 +52122,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_stages_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -51976,7 +52143,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_stages_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -52247,7 +52439,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_findings_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -52259,7 +52460,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_findings_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -52528,7 +52754,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_parts_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -52540,7 +52775,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_parts_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -52766,7 +53026,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_labour_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -52778,7 +53047,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_labour_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -53019,7 +53313,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_copies_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -53031,7 +53334,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_copies_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -55686,6 +56014,289 @@
       "tests": []
     },
     {
+      "id": "ENT-AUTOMATION-EVENTS",
+      "property": "automationEvents",
+      "table": "automation_events",
+      "description": "The automation outbox (0176): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "event",
+          "column": "event",
+          "type": "varchar",
+          "via": null,
+          "length": "48",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "subjectId",
+          "column": "subject_id",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'pending'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "attempts",
+          "column": "attempts",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "claimedUntil",
+          "column": "claimed_until",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastError",
+          "column": "last_error",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "automation_events_due_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "createdAt"
+          ]
+        },
+        {
+          "name": "automation_events_org_created_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "createdAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-AUTOMATION-EVENTS-ORG-ID",
+        "REL-AUTOMATION-EVENTS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-AUTOMATION-RUNS",
       "property": "automationRuns",
       "table": "automation_runs",
@@ -55918,6 +56529,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "eventId",
+          "column": "event_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -55927,6 +56553,14 @@
           "columns": [
             "orgId",
             "createdAt"
+          ]
+        },
+        {
+          "name": "automation_runs_event_rule_idx",
+          "unique": true,
+          "columns": [
+            "eventId",
+            "ruleId"
           ]
         }
       ],
@@ -62720,7 +63354,7 @@
       "id": "ENT-APPROVAL-EVIDENCE",
       "property": "approvalEvidence",
       "table": "approval_evidence",
-      "description": "The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay.",
+      "description": "The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay. `approvalLinkId` names the one-time link the customer signed through, or is NULL when they signed while signed in — at the counter or in the portal, with no link (0175). Such a row still carries `challengeId`: the one-time code that proved the phone stands in for the token.",
       "columns": [
         {
           "property": "id",
@@ -62866,7 +63500,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": true,
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -63442,6 +64076,7 @@
         "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
         "TS-APP-TESTS-UNIT-CONTROL-ROOM-STAFF-GROUP-TEST-TSX",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -79853,7 +80488,7 @@
       "id": "ENT-ORG-SETTINGS",
       "property": "orgSettings",
       "table": "org_settings",
-      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by partial unique indexes declared in the SQL only, because they are partial on `deleted_at`. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes) are org-only, held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
+      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
       "columns": [
         {
           "property": "id",
@@ -80189,7 +80824,23 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "org_settings_single_default_idx",
+          "unique": true,
+          "columns": [
+            "orgId"
+          ]
+        },
+        {
+          "name": "org_settings_branch_override_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
