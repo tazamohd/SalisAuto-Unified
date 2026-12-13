@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-12-07
 
 ## What is and is not declared
 
@@ -1266,7 +1266,7 @@ Terminal states: `rejected`, `ordered`. Enforced by `checkLifecycleTransition` (
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/procurement.ts` · 6 states, 8 legal transitions
 
-The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes sent or closed yet; both are declared so the lifecycle is complete, and closed is the only final state.
+The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Sending takes an approved order to sent: publishing it to the supplier is what puts the order to the supplier, so it happens after the approval and before any goods arrive — the supplier portal shows a supplier only the orders that are sent (`0069_portal_scopes.sql`), so an order that never reaches `sent` is an order the supplier never sees. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes closed yet; it is declared so the lifecycle is complete, and closed is the only final state.
 
 ```mermaid
 stateDiagram-v2

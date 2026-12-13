@@ -76,11 +76,16 @@ export type PurchaseOrderStatus = z.infer<typeof purchaseOrderStatus>
  *  `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`).
  *
  *  Approve takes a draft to approved, behind the ceiling and segregation of
- *  duties. Receiving books quantities against the lines and moves the order to
- *  receiving (some lines short) or received (every line met). A further partial
- *  receipt of a receiving order is a same-state repeat, which the guard allows.
- *  No route writes sent or closed yet; both are declared so the lifecycle is
- *  complete, and closed is the only final state. */
+ *  duties. Sending takes an approved order to sent: publishing it to the
+ *  supplier is what puts the order to the supplier, so it happens after the
+ *  approval and before any goods arrive — the supplier portal shows a supplier
+ *  only the orders that are sent (`0069_portal_scopes.sql`), so an order that
+ *  never reaches `sent` is an order the supplier never sees. Receiving books
+ *  quantities against the lines and moves the order to receiving (some lines
+ *  short) or received (every line met). A further partial receipt of a
+ *  receiving order is a same-state repeat, which the guard allows.
+ *  No route writes closed yet; it is declared so the lifecycle is complete, and
+ *  closed is the only final state. */
 export const PURCHASE_ORDER_STATUS_TRANSITIONS: Readonly<Record<PurchaseOrderStatus, readonly PurchaseOrderStatus[]>> = {
   draft: ['approved'],
   approved: ['sent', 'receiving', 'received'],
@@ -195,8 +200,11 @@ export const purchaseOrderCreate = z
     supplierName: z.string().max(200).optional(),
     requisitionId: ulid.optional(),
     expectedDate: isoDate.optional(),
-    /** `placed` raises the order straight to `sent`; `draft` keeps it editable
-     *  until approval. Approval is a separate, ceiling-gated action either way. */
+    /** `placed` records that the order was placed with the supplier when it
+     *  was raised, so `orderedAt` is stamped at once; without it the order is
+     *  raised as a draft and `orderedAt` is stamped when it is sent. Either way
+     *  the order stays a draft until it is approved, and the supplier sees it
+     *  only once it has been approved and sent. */
     place: z.boolean().optional(),
     notes: z.string().max(2000).optional(),
     lines: z.array(purchaseOrderLine).min(1).max(200),
@@ -220,6 +228,14 @@ export const purchaseOrderApproveBody = z.object({
   reason: z.string().max(500).optional(),
 })
 export type PurchaseOrderApproveBody = z.infer<typeof purchaseOrderApproveBody>
+
+/** The send action's body: the order is issued to the supplier, so a reason is
+ *  optional — sending is an ordinary step, not an exception — but when one is
+ *  given it is recorded beside the audit row that moved the order. */
+export const purchaseOrderSendBody = z.object({
+  reason: z.string().max(500).optional(),
+})
+export type PurchaseOrderSendBody = z.infer<typeof purchaseOrderSendBody>
 
 /** One line's incoming quantity, addressed by the line's ULID. */
 export const purchaseOrderReceiptLine = z.object({
