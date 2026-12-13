@@ -33,6 +33,12 @@ export interface LeadPayload {
   message: string
   /** Which form it came from — "Book a Demo", "Request Demo". */
   source: string
+  /** The visitor's agreement to be contacted.
+   *
+   *  Required, and the literal `true`: the intake contract refuses
+   *  anything else, so a caller of this helper cannot file a marketing
+   *  contact without the agreement behind it. */
+  consent: true
 }
 
 export type LeadResult = { ok: true } | { ok: false; message: string | null; transport?: boolean }
@@ -43,7 +49,7 @@ export async function submitLead(payload: LeadPayload): Promise<LeadResult> {
     const response = await fetch(`${API_URL.replace(/\/$/, '')}/public/leads`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, consent: true }),
     })
     if (response.status === 202) return { ok: true }
     if (response.status === 429) return { ok: false, message: null }

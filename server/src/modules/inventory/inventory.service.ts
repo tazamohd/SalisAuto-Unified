@@ -8,7 +8,7 @@
  *  mandatory Idempotency-Key, transfers as paired ledger rows, the posting
  *  to the chart of accounts — is written at the top of `routes/inventory.ts`.
  */
-import { ulid } from 'ulid'
+import { monotonicFactory, ulid } from 'ulid'
 import {
   branchStockResponse,
   fieldHidden,
@@ -46,6 +46,11 @@ export type { MovementRow, PartRow } from './inventory.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
+
+/** Ids for `inventory_movements` rows. Strictly increasing within this
+ *  process, so rows written in one transaction keep their write order when
+ *  the ledger sorts ties on `created_at` by id. */
+const nextMovementId = monotonicFactory()
 
 /** The driver returns bigint sums as strings and counts as numbers. */
 function num(value: number | string | null | undefined): number {
@@ -231,7 +236,13 @@ export async function bookMovement(
     updatedBy: principal.userId,
   }
   const transferId = isTransfer ? ulid() : null
-  const movementId = ulid()
+  /* Both legs of a transfer are written in one transaction, so they share
+   * `created_at`, and the ledger read (`GET /inventory/:id/movements`) falls
+   * back to the id to order them. A plain `ulid()` randomises the tail of two
+   * ids made in the same millisecond, which put the in-leg before the out-leg
+   * about half the time. Ids from the monotonic factory strictly increase, so
+   * the out-leg written first always sorts first. */
+  const movementId = nextMovementId()
   await repo.insertMovement(tx, {
     id: movementId,
     ...common,
@@ -242,7 +253,7 @@ export async function bookMovement(
   })
   if (isTransfer) {
     await repo.insertMovement(tx, {
-      id: ulid(),
+      id: nextMovementId(),
       ...common,
       type: 'transfer',
       delta: input.qty,
