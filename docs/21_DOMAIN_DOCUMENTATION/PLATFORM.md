@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 252 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 236 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -96,38 +96,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/admin/sso` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/admin/sso` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/admin/sso` | admin:e | explicit | — | 2 |
-| GET | `/api/v1/admin/staff` | admin:v | explicit | — | 2 |
-| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 8 |
+| GET | `/api/v1/admin/staff` | admin:v | explicit | — | 3 |
+| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 10 |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | explicit | — | 3 |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/admin/user-access-grants` | admin:e | explicit | — | 1 |
 | DELETE | `/api/v1/admin/user-access-grants/:id` | admin:d | explicit | — | 2 |
-| GET | `/api/v1/auth/2fa` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/2fa/confirm` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/2fa/disable` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/2fa/enrol` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | **0** |
-| POST | `/api/v1/auth/2fa/verify` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 2 |
-| GET | `/api/v1/auth/biometric/credentials` | — | explicit | — | 1 |
-| DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | **0** |
-| POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | **0** |
-| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/sso/callback` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
-| GET | `/api/v1/branches` | dashboard:? | generated | — | 6 |
-| POST | `/api/v1/branches` | dashboard:? | generated | — | 5 |
-| GET | `/api/v1/branches/:id` | dashboard:? | generated | — | 3 |
-| PATCH | `/api/v1/branches/:id` | dashboard:? | generated | — | 3 |
+| GET | `/api/v1/branches` | dashboard:? | generated | — | 8 |
+| POST | `/api/v1/branches` | admin:c | explicit | — | 7 |
+| GET | `/api/v1/branches/:id` | dashboard:? | generated | — | 4 |
+| PATCH | `/api/v1/branches/:id` | dashboard:? | generated | — | 4 |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | 1 |
 | POST | `/api/v1/branches/bulk-update` | dashboard:? | generated | — | 2 |
-| GET | `/api/v1/branches/export` | dashboard:? | generated | — | 3 |
+| GET | `/api/v1/branches/export` | dashboard:? | generated | — | 4 |
 | GET | `/api/v1/brand-profile` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/brand-profile` | admin:e | explicit | — | 1 |
 | PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | explicit | — | 1 |
@@ -463,73 +447,72 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AdvancedSettings | `/advanced-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Backup | `/backup` | app | yes | yes | yes | yes | verified | yes |
-| D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
-| D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
-| D-ForcePasswordChange | `/force-password-change` | app | yes | yes | yes | yes | verified | yes |
-| D-GlobalSearch | `/global-search` | app | yes | yes | yes | yes | verified | yes |
-| D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
-| D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | verified | yes |
-| D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | verified | yes |
-| D-Organizations | `/organizations` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork | `/parts-network` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Orders | `/parts-network/orders` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
-| D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
-| D-RolesPermissions | `/roles-permissions` | app | yes | yes | yes | yes | verified | yes |
-| D-Settings | `/settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
-| D-SuperAdmin | `/super-admin` | app | yes | yes | yes | yes | verified | yes |
-| D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
-| D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
-| D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
-| D-Notification-Settings | `/notification-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-System-Status | `/system-status` | app | yes | yes | yes | yes | verified | yes |
-| F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
-| F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
-| F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
-| F-040 | `/oem-software-subscriptions` | app | yes | yes | yes | yes | verified | yes |
-| F-065 | `/parts-marketplace` | app | yes | yes | yes | yes | verified | yes |
-| F-071 | `/parts-network-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-073 | `/parts-network-my-requests` | app | yes | yes | yes | yes | verified | yes |
-| F-074 | `/parts-network-incoming-requests` | app | yes | yes | yes | yes | verified | yes |
-| F-087 | `/purchase-agent-price-compare` | app | yes | yes | yes | yes | verified | yes |
-| F-138 | `/staff-performance-review` | app | yes | yes | yes | yes | verified | yes |
-| F-181 | `/notifications` | app | yes | yes | yes | yes | verified | yes |
-| F-190 | `/franchise-management` | app | yes | yes | yes | yes | verified | yes |
-| F-191 | `/globalization-layer` | app | yes | yes | yes | yes | verified | yes |
-| F-214 | `/sustainable-energy-monitoring` | app | **mock** | — | — | — | verified | yes |
-| F-215 | `/digital-signage` | app | **mock** | — | — | — | verified | yes |
-| F-217 | `/security-cameras` | app | **mock** | — | — | — | verified | yes |
-| F-218 | `/mobile-device-management` | app | **mock** | — | — | — | verified | yes |
-| F-219 | `/document-management` | app | yes | yes | yes | yes | verified | yes |
-| F-220 | `/document-ocr` | app | **mock** | — | — | — | verified | yes |
-| F-221 | `/data-import-export` | app | yes | yes | yes | yes | verified | yes |
-| F-222 | `/data-backup` | app | yes | yes | yes | yes | verified | yes |
-| F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
-| F-225 | `/system-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-226 | `/user-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-228 | `/security-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
-| F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
-| F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
+| D-AdvancedSettings | `/advanced-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Backup | `/backup` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Branches | `/branches` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Dashboard | `/dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| D-ForcePasswordChange | `/force-password-change` | app | data-backed | yes | yes | yes | verified | yes |
+| D-GlobalSearch | `/global-search` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Integrations | `/integrations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-NotificationCenter | `/notification-center` | app | data-backed | yes | yes | yes | verified | yes |
+| D-OEMIntegrations | `/oemintegrations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Organizations | `/organizations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork | `/parts-network` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Members | `/parts-network/members` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Orders | `/parts-network/orders` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Requests | `/parts-network/requests` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsSupplyNetwork | `/parts-supply-network` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Profile | `/profile` | app | data-backed | yes | yes | yes | verified | yes |
+| D-RolesPermissions | `/roles-permissions` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Settings | `/settings` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Subscription | `/subscription` | app | data-backed | yes | yes | yes | verified | yes |
+| D-SuperAdmin | `/super-admin` | app | data-backed | yes | yes | yes | verified | yes |
+| D-SystemIntegrations | `/system-integrations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Templates | `/templates` | app | data-backed | yes | yes | yes | verified | yes |
+| D-UsersTeams | `/users-teams` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Notification-Settings | `/notification-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| D-System-Status | `/system-status` | app | data-backed | yes | yes | yes | verified | yes |
+| F-001 | `/dashboard-home` | app | data-backed | yes | yes | yes | verified | yes |
+| F-002 | `/welcome-page` | app | data-backed | yes | yes | yes | verified | yes |
+| F-003 | `/dashboard-main` | app | data-backed | yes | yes | yes | verified | yes |
+| F-040 | `/oem-software-subscriptions` | app | data-backed | yes | yes | yes | verified | yes |
+| F-065 | `/parts-marketplace` | app | data-backed | yes | yes | yes | verified | yes |
+| F-071 | `/parts-network-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| F-073 | `/parts-network-my-requests` | app | data-backed | yes | yes | yes | verified | yes |
+| F-074 | `/parts-network-incoming-requests` | app | data-backed | yes | yes | yes | verified | yes |
+| F-087 | `/purchase-agent-price-compare` | app | data-backed | yes | yes | yes | verified | yes |
+| F-138 | `/staff-performance-review` | app | data-backed | yes | yes | yes | verified | yes |
+| F-181 | `/notifications` | app | data-backed | yes | yes | yes | verified | yes |
+| F-190 | `/franchise-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-191 | `/globalization-layer` | app | data-backed | yes | yes | yes | verified | yes |
+| F-214 | `/sustainable-energy-monitoring` | app | external dependency | — | — | — | verified | yes |
+| F-215 | `/digital-signage` | app | external dependency | — | — | — | verified | yes |
+| F-217 | `/security-cameras` | app | external dependency | — | — | — | verified | yes |
+| F-218 | `/mobile-device-management` | app | external dependency | — | — | — | verified | yes |
+| F-219 | `/document-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-220 | `/document-ocr` | app | external dependency | — | — | — | verified | yes |
+| F-221 | `/data-import-export` | app | data-backed | yes | yes | yes | verified | yes |
+| F-222 | `/data-backup` | app | data-backed | yes | yes | yes | verified | yes |
+| F-224 | `/user-profile` | app | data-backed | yes | yes | yes | verified | yes |
+| F-225 | `/system-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-226 | `/user-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-228 | `/security-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-229 | `/role-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-233 | `/dashboard-widgets` | app | data-backed | yes | yes | yes | verified | yes |
+| F-234 | `/sms-integration` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **5 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 252 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 236 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`, `zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **5 of 56 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
