@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1114 containing 10804 cases |
+| Test suites catalogued | 1122 containing 10859 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 0 |
@@ -150,8 +150,8 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/BASELINE.json` | 2026-09-26 | 79 |
 | `project-control/RISK_REGISTER.json` | 2026-10-05 | 70 |
 | `project-control/BLOCKERS.json` | 2026-12-01 | 13 |
-| `project-control/MASTER_REGISTRY.json` | 2026-12-09 | 5 |
-| `project-control/STATUS.json` | 2026-12-09 | 5 |
+| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 4 |
+| `project-control/STATUS.json` | 2026-12-10 | 4 |
 
 _No cross-register contradictions detected._
 

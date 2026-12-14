@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1114,
-    "cases": 10804,
+    "suites": 1122,
+    "cases": 10859,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
-      "FINANCIAL_INTEGRITY": 653,
+      "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 7973,
+      "UNIT_OR_API": 8027,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -1363,6 +1363,30 @@
       "touchesRoles": [
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-ACCOUNTANT-INVOICE-FROM-CARD-SPEC-TS",
+      "file": "app/e2e/live/accountant-invoice-from-card.spec.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "the accountant sees who is on the card and can raise its invoice"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
@@ -8187,6 +8211,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
+      "file": "app/tests/component/accounting-report-suite.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ReportsAnalytics",
+        "SalesReports",
+        "CustomReports",
+        "InsuranceReports and LoanReports"
+      ],
+      "cases": [
+        "counts the invoices, expenses and accounts that are in view",
+        "says so when there is nothing to analyse",
+        "reports the sales the records carry",
+        "opens on the report builder and names the collections it can report on",
+        "each name the source they are missing rather than showing a zero"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ASSETSMANAGEMENT-TEST-TSX",
       "file": "app/tests/component/accounting/AssetsManagement.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8679,6 +8727,43 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-AI-PLATFORM-SCREENS-TEST-TSX",
+      "file": "app/tests/component/ai-platform-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AI screens on a build with no live API",
+        "Model Settings on a live build",
+        "Prompt Library on a live build",
+        "AI Analytics on a live build",
+        "Knowledge Base",
+        "Automation Rules on a live build"
+      ],
+      "cases": [
+        "Model Settings names the gap and shows no settings",
+        "Prompt Library names the gap and lists no templates",
+        "AI Assistant names the gap and offers no conversation",
+        "Automation Rules names the gap and lists no rule",
+        "reports an unconfigured provider instead of implying a working model",
+        "shows the deployment model, the sub-processor and the token use",
+        "refuses to turn AI on until BOTH the PDPL opt-in and the acknowledgement are ticked",
+        "hides every write control from a role without aiadmin:e, and keeps the read-only facts",
+        "lists the templates the server returned",
+        "says so when the server returns no template",
+        "shows the server totals rather than a sum of the rows it holds",
+        "names response time, satisfaction and tokens as unmeasured rather than zero",
+        "lists the recorded procedures and counts its categories from them",
+        "narrows the list to the search, and says so when nothing matches",
+        "lists the rules the server returned"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -9909,6 +9994,38 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
+      "file": "app/tests/component/crm-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRMTasks",
+        "Campaigns",
+        "EmailMarketing and SMSCampaigns",
+        "CustomerSegments",
+        "Opportunities",
+        "the agent surfaces"
+      ],
+      "cases": [
+        "lists the tasks that were recorded",
+        "says so when there is no task at all",
+        "filters the list by the status that was chosen",
+        "shows the recorded reach and engagement of each campaign",
+        "says so when there is no campaign at all",
+        "each list the campaigns of their own channel",
+        "lists the segments that were recorded",
+        "lists the opportunities that were recorded",
+        "AgentRegistry lists the agents that were recorded",
+        "AgentDashboard says so when there is nothing to summarise",
+        "ConversationHistory lists the conversations that were recorded"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CRM-VEHICLES-TEST-TSX",
       "file": "app/tests/component/crm-vehicles.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11072,6 +11189,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",
+      "file": "app/tests/component/departments-calendar-export-callcenter.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Departments",
+        "CRMCalendar",
+        "ReportExport",
+        "CallCenter",
+        "CallCenterLogs"
+      ],
+      "cases": [
+        "shows the head, the headcount and the cost centre the row carries",
+        "says so when there is no department at all",
+        "shows the tasks and appointments it was given",
+        "names the collection it exports and says what the export will contain",
+        "opens on the queue rather than on a customer it cannot resolve",
+        "says so when no call has been logged, rather than showing an empty table",
+        "counts the calls it holds, rather than showing a total of zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
       "file": "app/tests/component/detail-page.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11816,6 +11961,31 @@
       "caseCount": 53,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-TECHNICIAN-NAME-TEST-TSX",
+      "file": "app/tests/component/job-card-technician-name.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the job card names its technician without the roster"
+      ],
+      "cases": [
+        "shows the name the card carries, for a role that holds no roster grant",
+        "prints the card with that name when the roster record cannot be read",
+        "says nobody is on a card that carries no name"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/print/job-card",
+          "norm": "print/job-card"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
@@ -13667,6 +13837,29 @@
       "touchesRoles": [
         "owner",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REPORTING-SCREENS-TEST-TSX",
+      "file": "app/tests/component/reporting-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExecutiveReports",
+        "OperationalReports",
+        "BIDashboard"
+      ],
+      "cases": [
+        "says nothing is recorded rather than showing a page of zeros",
+        "derives revenue from the revenue accounts, not from every account on the page",
+        "reports net profit as revenue less expense",
+        "breaks the jobs down by the status the rows carry",
+        "renders the BI headline figures from the ledger collections"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -16158,6 +16351,8 @@
         "offers the invoice draft to a role the server will accept, carrying the card",
         "withholds the invoice draft from a role without the grant",
         "offers a route back when the id matches no record",
+        "offers the accountant a way to raise the invoice from this card",
+        "withholds that action from a role the server would refuse",
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
         "titles the panels in both languages, Arabic leading an RTL session",
@@ -16166,7 +16361,7 @@
         "shows the server’s live estimate in the Est. Completion cell",
         "says the work is paused instead of a time the server has withdrawn"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -38039,6 +38234,44 @@
         "accountant",
         "frontdesk",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
+      "file": "server/tests/job-card-assigned-tech-name.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a job card names the technician working on it"
+      ],
+      "cases": [
+        "carries the technician name to a role that holds no roster grant",
+        "still refuses that role the technician roster",
+        "names the technician on the list as well as the detail",
+        "says nothing on a card with nobody on it",
+        "drops the name when the technician is removed",
+        "does not carry another organization's technician name"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${ref}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
