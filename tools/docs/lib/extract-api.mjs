@@ -676,6 +676,24 @@ export function publicAuthSurface() {
   return { paths: new Set(paths), prefixes }
 }
 
+/** Collections whose create is owned by a bespoke router: `BESPOKE_CREATE` in
+ *  `routes/collections.ts`. Read from the source that enforces it, so adding a
+ *  key there drops the generated create here without a second edit — the
+ *  bespoke route file documents its own `POST`, and a transcribed copy would
+ *  double-count it. Fails loudly if the constant moves or changes shape. */
+function bespokeCreateKeys() {
+  const source = blankComments(readFileSync(join(P.routesDir, 'collections.ts'), 'utf8'))
+  const m = source.match(/const BESPOKE_CREATE[^=]*=\s*new Set\(\[([\s\S]*?)\]\)/)
+  if (!m) {
+    throw new Error(
+      'extract-api: could not read BESPOKE_CREATE from server/src/routes/collections.ts. ' +
+        'The bespoke-create list moved or changed shape; fix bespokeCreateKeys() before regenerating, ' +
+        'or the catalogue will double-count every create a bespoke router owns.',
+    )
+  }
+  return new Set([...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]))
+}
+
 export function extractApi(collections) {
   const endpoints = []
   const publicSurface = publicAuthSurface()
@@ -683,6 +701,7 @@ export function extractApi(collections) {
 
   // 1 — generated collection routes.
   const shapes = genericRouteShapes()
+  const bespokeCreate = bespokeCreateKeys()
   for (const collection of collections) {
     if (collection.bespoke) continue
     for (const shape of shapes) {
@@ -690,6 +709,8 @@ export function extractApi(collections) {
       if (isWrite && !collection.writable) continue
       const isDelete = shape.method === 'DELETE' || shape.suffix.includes('bulk-delete')
       if (isDelete && !collection.deletable) continue
+      /* The uniform create, where a bespoke router owns it instead. */
+      if (shape.method === 'POST' && shape.suffix === '' && bespokeCreate.has(collection.key)) continue
       endpoints.push({
         id: `API-${collection.key}-${shape.method}${shape.suffix.replace(/[^a-z-]/gi, '') || '-list'}`.toUpperCase(),
         method: shape.method,
@@ -784,7 +805,21 @@ export function extractApi(collections) {
 function explicitEndpoint(h, path, file, domainHint, collections, constants, publicSurface, contracts, wrappers = new Map(), unresolvedWrappers = new Set(), personas = new Map()) {
   const found = guardsIn(h.body, constants, wrappers, unresolvedWrappers, personas, h.own)
   const isProbe = path === '/health' || path === '/ready'
-  const isAuth = file.includes('auth/routes.ts')
+  /* The identity plane. Two boundaries name it, and both are needed:
+   *
+   *   - the auth directory — `server/src/auth/` — where sign-in, the second
+   *     factor, passkeys and SSO live. `routes.ts` is one file of it;
+   *     `factor-routes.ts` is the other, and it holds every route the
+   *     directory's own name would have missed.
+   *   - the `/auth/` path namespace — which catches the one identity route
+   *     outside that directory, `POST /auth/impersonation/end`
+   *     (`server/src/routes/platform-impersonation.ts`), the route that ends
+   *     the caller's own impersonation.
+   *
+   * Naming the namespace rather than a second hand-kept file list is what
+   * catches that one: a route added under `/auth/` is in the identity plane
+   * without anybody editing this file again. */
+  const isAuth = file.startsWith('server/src/auth/') || path.startsWith('/auth/')
   // Mirrors isPublicAuthPath (server/src/auth/routes.ts): the named paths plus
   // the social/invite prefixes, where something follows the prefix. The
   // prefix-matched routes carry a token in the URL — the person holding an
@@ -794,13 +829,18 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants, pub
     isProbe ||
     publicSurface.paths.has(path) ||
     publicSurface.prefixes.some((prefix) => path.startsWith(prefix) && path.length > prefix.length)
-  /* Every non-public route in the auth plane acts on the caller's own session
-   * or account (profile, password, sessions, role switch, ending an
-   * impersonation one is inside of) — that is the gate, and it is stated by
-   * the file boundary rather than by a module grant. Recorded as a guard kind
-   * so the gap report classifies these as deliberate self-service instead of
-   * reading them as missing gates. */
-  if (isAuth && !isPublic) found.guards.push({ kind: 'self-service' })
+  /* Every non-public route in the identity plane that states no module grant
+   * acts on the caller's own session or account (profile, password, sessions,
+   * role switch, a second factor, a passkey, ending an impersonation one is
+   * inside of) — that is the gate, and it is stated by the plane rather than
+   * by a module grant. Recorded as a guard kind so the gap report classifies
+   * these as deliberate self-service instead of reading them as missing gates.
+   *
+   * A route that *does* state a grant is gated by that grant, not by the
+   * session it carries: the admin routes of the identity plane
+   * (`/admin/staff`, `/admin/sso`) say so, and calling them self-service
+   * would claim the opposite of what the code enforces. */
+  if (isAuth && !isPublic && !found.permissionModule) found.guards.push({ kind: 'self-service' })
   /* The domain is the capability key: it names exactly one module, because it
    * is both the key the capability map attributes an endpoint by and the name
    * of that endpoint's reference page. A dynamic guard — `(dynamic: …)`, the
@@ -808,7 +848,8 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants, pub
    * single module: `branded-documents` is gated by invoices, estimates or
    * job cards depending on the request's `kind`. It stays in
    * `permissionModule`, where the fact is accurate, and the domain falls
-   * back to the module that owns the path. */
+   * back to the plane that owns the path: the identity plane for `/auth/*`,
+   * otherwise the module that owns the path. */
   const statedModule = found.permissionModule
   const domain =
     domainHint ??

@@ -198,7 +198,7 @@ const schema = z.object({
   PUBLIC_LEAD_RATE_LIMIT: z.coerce.number().int().min(1).default(5),
 
   /** When a commercial registration number becomes *held* — exclusive to one
-   *  registration (`drizzle/0174`, `CR_CLAIM_POLICIES` in the contract).
+   *  registration (`drizzle/0180`, `CR_CLAIM_POLICIES` in the contract).
    *  `verified_only` is the default: a submitted number holds nothing, and only
    *  a verified legal registration is exclusive. The other two are built and
    *  switched on by changing this value, not by a code change. */

@@ -20221,24 +20221,7 @@
           "default": 1
         }
       },
-      "indexes": {
-        "garage_applications_cr_number_key": {
-          "name": "garage_applications_cr_number_key",
-          "columns": [
-            {
-              "expression": "cr_number",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"garage_applications\".\"deleted_at\" is null and \"garage_applications\".\"cr_number\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "garage_applications_org_id_organizations_id_fk": {
           "name": "garage_applications_org_id_organizations_id_fk",
@@ -25370,6 +25353,30 @@
         },
         "complaint": {
           "name": "complaint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel_eighths": {
+          "name": "fuel_eighths",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "belongings": {
+          "name": "belongings",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "addons_accepted": {
+          "name": "addons_accepted",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reported_issues": {
+          "name": "reported_issues",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -55288,6 +55295,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "ad4df28d-2ae3-4873-82af-be52a1a205ea",
+  "id": "505331ef-e881-41a0-9a25-a69c4e2d43a7",
   "prevId": "4fd50f48-bad6-4b02-891d-a866d5220727"
 }

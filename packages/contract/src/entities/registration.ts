@@ -695,7 +695,7 @@ export type RegistrationActivityRow = z.infer<typeof registrationActivityRow>
 /* ------------------------------------------------------ who holds a CR number */
 
 /** How a commercial registration number comes to be *held* (`CR_CLAIM_POLICY`
- *  on the server, `drizzle/0174`). Submitting a number is a claim; holding it is
+ *  on the server, `drizzle/0180`). Submitting a number is a claim; holding it is
  *  what makes it exclusive. The three policies answer a squatter — a tenant
  *  who submits another business's number first — differently:
  *

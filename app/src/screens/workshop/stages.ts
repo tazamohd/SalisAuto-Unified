@@ -45,6 +45,10 @@ export function isJobStage(value: unknown): value is JobStage {
 export type JobRow = RowOf<'jobs'> & {
   stage?: string
   assignedTechId?: string | null
+  /** The technician's name, carried on the card by the API so a role that may
+   *  read the card but not the technician roster still sees who is on it.
+   *  Absent on a fixture row, which is why the roster read remains a fallback. */
+  assignedTechName?: string | null
   /** The linked customer and vehicle records — null on a card opened with a
    *  name and label only, absent on a fixture row. */
   customerId?: string | null
@@ -56,6 +60,15 @@ export type JobRow = RowOf<'jobs'> & {
   vehicleModel?: string | null
   vehicleYear?: number | null
   odometerKm?: number | null
+  /** The check-in intake as the server returns it (0173). `fuelEighths` is in
+   *  eighths of a tank, `belongings` by the contract's stable keys, and a
+   *  null or an empty list means nothing was recorded — never a zero or an
+   *  empty reading standing in for "not read". Absent on a fixture row. */
+  complaint?: string | null
+  fuelEighths?: number | null
+  belongings?: string[]
+  addOnsAccepted?: string[]
+  reportedIssues?: string | null
   /** CC-08: the expected working time and the live finish estimate the
    *  job-timer routes keep. `etaAt` is an ISO instant or null; while
    *  `etaPaused` is true the work is paused and no estimate is given. */

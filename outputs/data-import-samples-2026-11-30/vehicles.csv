@@ -1,0 +1,11 @@
+plate,makeModel,customerId,ownerName,vin,mileageKm,tankCapacityLitres,status
+ABD 1234,Toyota Camry 2022,,Ahmed Al-Harbi,4T1BF1FK5HU612345,42180,60,active
+HKS 5521,Hyundai Sonata 2021,,Fatimah Al-Qahtani,5NPE24AF8FH123987,68450,60,active
+RNL 7730,Nissan Patrol 2023,,Khalid Al-Otaibi,JN1BJ1CP7JW154321,15300,140,active
+TDA 9042,Ford F-150 2020,,Noura Al-Dossari,1FTEW1EP5KFA45678,97600,98.5,service
+JBE 3318,Kia Sportage 2019,,محمد العتيبي,KNDJP3A57H7412345,121000,62,active
+LXG 6675,Toyota Land Cruiser 2024,,سارة الزهراني,JTMHV05J604123456,8200,110,active
+VRA 2209,Toyota Hiace 2021,,Al-Riyadh Logistics Co.,,154300,70,active
+SNK 8841,Chevrolet Tahoe 2022,,Najd Car Rental,1GNSKBKC8LR234567,73900,91,active
+ZUD 4456,Mazda CX-5 2020,,Najd Car Rental,JMZKF4W2A0L765432,88100,58,inactive
+EHB 1097,Isuzu NPR 2018,,Desert Line Transport,,236500,100,service

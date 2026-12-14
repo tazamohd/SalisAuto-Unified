@@ -83,7 +83,7 @@ Routing that through an adapter would dress a human decision up as a check.
    nightly is a different integration from one that checks on submission.
 
 9. **Two businesses claim one CR number.** Submitting a number is a *claim*;
-   *holding* it is what makes it exclusive (`drizzle/0174`, the
+   *holding* it is what makes it exclusive (`drizzle/0180`, the
    `CR_CLAIM_POLICY` setting). Three policies are built and `verified_only` is
    the default:
    - `first_claim` (built, off): a submission holds the number at once, a

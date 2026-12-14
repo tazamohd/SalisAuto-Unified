@@ -1,0 +1,342 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Workshop Journey render</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+Arabic:wght@500;600;700;800&display=swap">
+<style>html,body{margin:0;background:#07152A}canvas{display:block;width:100vw;height:auto}</style>
+</head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>
+/* SALIS AUTO workshop training film, real-screen cut.
+   window.renderAt(t) draws the 1920×1080 frame at t seconds. ?lang=en|ar
+   Data: scenes.json (script), timing.json (voice-fitted times), shots/shots.json (highlight rects). */
+(async function () {
+  const W = 1920, H = 1080;
+  const q = new URLSearchParams(location.search);
+  const LANG = q.get('lang') || 'en', AR = LANG === 'ar', LI = AR ? 1 : 0;
+  const C = { navy: '#0B1F3B', deep: '#07152A', card: '#0F2747', raised: '#173963', blue: '#0A5ED7', bright: '#0BB3FF',
+    orange: '#F97316', white: '#FFFFFF', ink2: '#E6EAF0', muted: '#9BA4B0', green: '#22C55E', amber: '#F59E0B', red: '#EF4444' };
+  const FONT = AR ? '"Noto Sans Arabic","Segoe UI",sans-serif' : 'Inter,"Segoe UI",sans-serif';
+  const MONO = '"JetBrains Mono",Consolas,monospace';
+
+  const get = f => fetch(f).then(r => r.json());
+  const [DATA, TIMING, SHOTS] = await Promise.all([get('scenes.json'), get('timing.json'), get('shots/shots.json')]);
+  const TM = TIMING[LANG];
+  const cv = document.getElementById('cv'), c = cv.getContext('2d');
+
+  const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const IMGS = {};
+  const jobs = [];
+  DATA.scenes.forEach((sc, si) => sc.kind === 'shot' && sc.points.forEach((_, pj) => {
+    const k = `${LANG}-s${String(si).padStart(2, '0')}-p${pj}`;
+    jobs.push(loadImg(`shots/${k}.jpg`).then(i => { IMGS[k] = i; }));
+  }));
+  const ASSETS = '../../../../app/public/assets/';
+  let LOGO = null;
+  jobs.push(loadImg(ASSETS + (AR ? 'logo-arabic-reversed-white.svg' : 'logo-reversed-white.svg')).then(i => { LOGO = i; }));
+  await Promise.all(jobs);
+  try { await document.fonts.ready; await Promise.race([document.fonts.load(`700 40px ${FONT}`), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+
+  // ---------- helpers ----------
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const k01 = (t, a, b) => clamp((t - a) / (b - a));
+  const eo = x => 1 - Math.pow(1 - clamp(x), 3);
+  const eio = x => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const mx = (x, w = 0) => (AR ? W - x - w : x);          // mirror a box for right-to-left
+  const L = pair => (Array.isArray(pair) ? (pair[LI] ?? pair[0]) : pair);
+  const font = (px, wt = 600, fam = FONT) => `${wt} ${px}px ${fam}`;
+
+  function rr(x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+  function text(s, x, y, o = {}) {
+    c.save(); c.font = font(o.size || 32, o.weight || 600, o.fam); c.fillStyle = o.color || C.white;
+    c.globalAlpha *= o.alpha ?? 1; c.textBaseline = o.base || 'alphabetic';
+    c.direction = AR ? 'rtl' : 'ltr'; c.textAlign = o.align || (AR ? 'right' : 'left');
+    c.fillText(s, x, y); const w = c.measureText(s).width; c.restore(); return w;
+  }
+  function wrap(s, maxW, size, weight) {
+    c.save(); c.font = font(size, weight); const words = s.split(' '), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur); c.restore(); return lines;
+  }
+  function para(s, x, y, maxW, o = {}) {      // x is the start edge (right edge in Arabic)
+    const size = o.size || 32, lh = o.lh || size * 1.45, lines = wrap(s, maxW, size, o.weight || 600);
+    lines.forEach((ln, i) => text(ln, x, y + i * lh, { ...o, size })); return lines.length * lh;
+  }
+  const edge = (x, w) => (AR ? x + w : x);   // start edge of a box for text
+
+  // ---------- timeline lookup ----------
+  function locate(t) {
+    const S = TM.scenes;
+    let si = S.length - 1;
+    for (let i = 0; i < S.length; i++) if (t < S[i].start + S[i].dur) { si = i; break; }
+    const s = S[si], pts = s.points;
+    let pj = -1;
+    for (let j = 0; j < pts.length; j++) if (t >= pts[j].start - 0.05) pj = j;
+    return { si, s, pj, lt: t - s.start };
+  }
+
+  // ---------- shared chrome ----------
+  function background() {
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, C.navy); g.addColorStop(1, C.deep);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  }
+  function header(si) {
+    let lw = 0;
+    if (LOGO) { const h = 56; lw = LOGO.width * h / LOGO.height; c.drawImage(LOGO, AR ? W - 48 - lw : 48, 26, lw, h); }
+    text(L(DATA.title), AR ? W - 48 - lw - 24 : 48 + lw + 24, 63, { size: 24, weight: 600, color: C.ink2 });
+    // step dots: 14 steps
+    const steps = DATA.scenes.filter(s => s.kind === 'shot').length, cur = DATA.scenes[si].step || (si === 0 ? 0 : steps + 1);
+    const gap = 26, x0 = AR ? 48 : W - 48 - (steps - 1) * gap;
+    for (let i = 1; i <= steps; i++) {
+      const x = AR ? x0 + (steps - i) * gap : x0 + (i - 1) * gap;
+      c.beginPath(); c.arc(x, 54, i === cur ? 8 : 5, 0, 7);
+      c.fillStyle = i < cur ? C.bright : i === cur ? C.orange : C.raised; c.fill();
+    }
+  }
+  function caption(t, sc, si, pj, P) {
+    if (pj < 0) return;
+    const pt = sc.points[pj], tp = TM.scenes[si].points[pj];
+    const a = eo(k01(t, tp.start - 0.15, tp.start + 0.25));
+    const box = P || { x: 48, w: W - 96 };
+    const y = 918, h = 132;
+    c.save(); c.globalAlpha = a;
+    rr(box.x, y, box.w, h, 18); c.fillStyle = 'rgba(7,21,42,0.92)'; c.fill();
+    c.fillStyle = C.orange; rr(AR ? box.x + box.w - 8 : box.x, y, 8, h, 4); c.fill();
+    const lines = wrap(L(pt.vo), box.w - 90, 31, 600);
+    const size = lines.length > 3 ? 26 : 31, ls = wrap(L(pt.vo), box.w - 90, size, 600).slice(0, 4);
+    const lh = size * 1.38, top = y + h / 2 - (ls.length * lh) / 2 + size * 0.95;
+    ls.forEach((ln, i) => text(ln, AR ? box.x + box.w - 40 : box.x + 40, top + i * lh, { size, weight: 600, color: C.white }));
+    c.restore();
+  }
+
+  // ---------- journey rail (sidebar) ----------
+  const RAIL = [['Check-in', 'الاستلام'], ['Inspection', 'الفحص'], ['Estimate', 'عرض السعر'], ['Repair', 'الإصلاح'], ['Quality check', 'فحص الجودة'], ['Delivery', 'التسليم']];
+  const RAIL_OF = { 1: -2, 2: -1, 3: -1, 4: 0, 5: 1, 6: 1, 7: 2, 8: 2, 9: 3, 10: 3, 11: 4, 12: 5, 13: 5, 14: 5 };
+  function rail(x, y, w, step, t) {
+    const at = RAIL_OF[step] ?? -1;
+    text(L(['WHERE THE CAR IS', 'أين السيارة الآن']), edge(x, w), y, { size: 18, weight: 700, color: C.muted, fam: AR ? FONT : MONO });
+    RAIL.forEach((r, i) => {
+      const yy = y + 34 + i * 52, cx = AR ? x + w - 18 : x + 18;
+      const on = at === -2 || i === at, done = at >= 0 && i < at;
+      if (i < RAIL.length - 1) { c.fillStyle = done || at === -2 ? C.bright : C.raised; c.fillRect(cx - 2, yy + 14, 4, 38); }
+      c.beginPath(); c.arc(cx, yy, on && at !== -2 ? 15 : 12, 0, 7);
+      c.fillStyle = on ? (at === -2 ? C.bright : C.orange) : done ? C.bright : C.raised; c.fill();
+      if (on && at !== -2) { c.save(); c.globalAlpha = 0.35 + 0.25 * Math.sin(t * 4); c.strokeStyle = C.orange; c.lineWidth = 3; c.beginPath(); c.arc(cx, yy, 22, 0, 7); c.stroke(); c.restore(); }
+      text(String(i + 1), cx, yy + 6, { size: 15, weight: 800, color: C.navy, align: 'center', fam: MONO });
+      text(L(r), AR ? cx - 32 : cx + 32, yy + 9, { size: 24, weight: on ? 800 : 600, color: on ? C.white : done ? C.ink2 : C.muted });
+    });
+  }
+
+  // ---------- shot scene ----------
+  const PANEL = { w: 1408, h: 792 };
+  PANEL.x = AR ? W - 40 - PANEL.w : 40; PANEL.y = 104;
+  const SIDE = { x: AR ? 40 : PANEL.x + PANEL.w + 36, w: W - PANEL.w - 40 - 36 - 40 };
+
+  function camFor(rect) {
+    if (!rect) return { z: 1, cx: 960, cy: 540 };
+    const [x, y, w, h] = rect;
+    const z = clamp(Math.min(0.66 * 1920 / Math.max(w, 1), 0.62 * 1080 / Math.max(h, 1)), 1, 1.85);
+    return { z, cx: x + w / 2, cy: y + h / 2 };
+  }
+  function view(cam) {
+    const vw = 1920 / cam.z, vh = 1080 / cam.z;
+    return { x: clamp(cam.cx - vw / 2, 0, 1920 - vw), y: clamp(cam.cy - vh / 2, 0, 1080 - vh), w: vw, h: vh };
+  }
+  function drawShot(img, v, alpha) {
+    if (!img) return;
+    c.save(); c.globalAlpha = alpha;
+    c.drawImage(img, v.x * img.width / 1920, v.y * img.height / 1080, v.w * img.width / 1920, v.h * img.height / 1080, PANEL.x, PANEL.y, PANEL.w, PANEL.h);
+    c.restore();
+  }
+  function toPanel(v, rect) {
+    const s = PANEL.w / v.w, [x, y, w, h] = rect;
+    return [PANEL.x + (x - v.x) * s, PANEL.y + (y - v.y) * s, w * s, h * s];
+  }
+
+  function shotScene(t, si, sc, pj, lt) {
+    const sTm = TM.scenes[si], key = j => `${LANG}-s${String(si).padStart(2, '0')}-p${j}`;
+    const jj = Math.max(pj, 0);
+    // camera: full screen during the step card, then ease to each point's highlight
+    const tp = sTm.points[jj], prevCam = jj === 0 ? { z: 1, cx: 960, cy: 540 } : camFor(SHOTS[key(jj - 1)]?.rect);
+    const goal = camFor(SHOTS[key(jj)]?.rect);
+    const u = eio(k01(t, tp.start - 0.35, tp.start + 0.75));
+    const cam = { z: lerp(prevCam.z, goal.z, u), cx: lerp(prevCam.cx, goal.cx, u), cy: lerp(prevCam.cy, goal.cy, u) };
+    const v = view(cam);
+    // panel frame
+    c.save(); rr(PANEL.x - 6, PANEL.y - 6, PANEL.w + 12, PANEL.h + 12, 22); c.fillStyle = C.card; c.fill();
+    rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 16); c.clip();
+    c.fillStyle = '#F4F7FB'; c.fillRect(PANEL.x, PANEL.y, PANEL.w, PANEL.h);
+    const cross = jj > 0 ? k01(t, tp.start - 0.35, tp.start + 0.2) : 1;
+    if (jj > 0 && cross < 1) drawShot(IMGS[key(jj - 1)], v, 1);
+    drawShot(IMGS[key(jj)], v, jj > 0 ? cross : 1);
+    // spotlight
+    const rect = SHOTS[key(jj)]?.rect;
+    const on = pj >= 0 ? k01(t, tp.start + 0.45, tp.start + 0.95) : 0;
+    if (rect && on > 0) {
+      const [x, y, w, h] = toPanel(v, rect), pad = 12;
+      c.save(); c.globalAlpha = 0.5 * on; c.fillStyle = '#0B1F3B';
+      c.beginPath(); c.rect(PANEL.x, PANEL.y, PANEL.w, PANEL.h); c.roundRect(x - pad, y - pad, w + 2 * pad, h + 2 * pad, 14); c.fill('evenodd'); c.restore();
+      c.save(); c.globalAlpha = on; c.strokeStyle = C.orange; c.lineWidth = 5; c.shadowColor = C.orange; c.shadowBlur = 18 + 10 * Math.sin(t * 5);
+      rr(x - pad, y - pad, w + 2 * pad, h + 2 * pad, 14); c.stroke(); c.restore();
+      // numbered pin
+      const px = AR ? x + w + pad : x - pad, py = y - pad;
+      c.save(); c.globalAlpha = on; c.beginPath(); c.arc(px, py, 24, 0, 7); c.fillStyle = C.orange; c.fill();
+      c.restore(); text(String(jj + 1), px, py + 9, { size: 26, weight: 800, align: 'center', fam: MONO, alpha: on });
+    }
+    c.restore();
+    // step card intro overlay (first 1.6 s)
+    const cardA = 1 - eo(k01(lt, 1.15, 1.6));
+    if (cardA > 0) {
+      c.save(); c.globalAlpha = cardA * eo(k01(lt, 0, 0.35));
+      rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 16); c.fillStyle = 'rgba(7,21,42,0.94)'; c.fill();
+      const cx = PANEL.x + PANEL.w / 2, s = 0.9 + 0.1 * eo(k01(lt, 0, 0.5));
+      c.translate(cx, PANEL.y + PANEL.h / 2); c.scale(s, s);
+      c.beginPath(); c.arc(0, -90, 70, 0, 7); c.fillStyle = C.orange; c.fill();
+      text(String(sc.step), 0, -64, { size: 72, weight: 800, align: 'center', fam: MONO });
+      text(L(sc.title), 0, 50, { size: 64, weight: 800, align: 'center' });
+      text(L(sc.kid), 0, 112, { size: 32, weight: 600, align: 'center', color: C.bright });
+      c.restore();
+    }
+    // sidebar
+    const sx = SIDE.x, sw = SIDE.w, se = edge(sx, sw);
+    const a = eo(k01(lt, 0.1, 0.6));
+    c.save(); c.globalAlpha = a;
+    text(`${L(['STEP', 'الخطوة'])} ${sc.step} / 14`, se, 150, { size: 22, weight: 700, color: C.orange, fam: AR ? FONT : MONO });
+    let yy = 200 + para(L(sc.title), se, 200, sw, { size: 46, weight: 800, lh: 56 });
+    rr(sx, yy, sw, 0, 0);
+    const kidLines = wrap(L(sc.kid), sw - 44, 25, 600);
+    const kh = 56 + kidLines.length * 34;
+    rr(sx, yy, sw, kh, 16); c.fillStyle = 'rgba(11,179,255,0.12)'; c.fill();
+    text(L(['THINK OF IT LIKE', 'تخيّلها كذا']), edge(sx + 22, sw - 44), yy + 34, { size: 16, weight: 700, color: C.bright, fam: AR ? FONT : MONO });
+    kidLines.forEach((ln, i) => text(ln, edge(sx + 22, sw - 44), yy + 72 + i * 34, { size: 25, weight: 600, color: C.white }));
+    yy += kh + 40;
+    // points checklist
+    sc.points.forEach((_, j) => {
+      const done = j < pj, cur = j === pj, cx = AR ? sx + sw - 16 : sx + 16;
+      c.beginPath(); c.arc(cx, yy + j * 40, 13, 0, 7); c.fillStyle = cur ? C.orange : done ? C.bright : C.raised; c.fill();
+      text(String(j + 1), cx, yy + j * 40 + 6, { size: 15, weight: 800, align: 'center', color: C.navy, fam: MONO });
+      const lbl = sc.points[j].hl && L(sc.points[j].hl.t);
+      if (lbl) {
+        c.save(); c.font = font(22, cur ? 700 : 600); let s = lbl;
+        while (c.measureText(s).width > sw - 50 && s.length > 4) s = s.slice(0, -2);
+        c.restore(); if (s !== lbl) s = s.trimEnd() + '…';
+        text(s, AR ? cx - 28 : cx + 28, yy + j * 40 + 8, { size: 22, weight: cur ? 700 : 600, color: cur ? C.white : done ? C.ink2 : C.muted });
+      }
+    });
+    rail(sx, Math.max(yy + sc.points.length * 40 + 30, 640), sw, sc.step, t);
+    c.restore();
+    caption(t, sc, si, pj, { x: PANEL.x - 6, w: PANEL.w + 12 });
+  }
+
+  // ---------- intro / outro ----------
+  function car(x, y, s, col) {
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col;
+    c.beginPath(); c.moveTo(-150, 20); c.lineTo(-140, -20); c.lineTo(-80, -30); c.lineTo(-40, -70); c.lineTo(60, -70); c.lineTo(100, -30);
+    c.lineTo(145, -22); c.lineTo(150, 20); c.closePath(); c.fill();
+    c.fillStyle = C.deep; [-90, 90].forEach(wx => { c.beginPath(); c.arc(wx, 22, 30, 0, 7); c.fill(); });
+    c.fillStyle = C.muted; [-90, 90].forEach(wx => { c.beginPath(); c.arc(wx, 22, 13, 0, 7); c.fill(); });
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.moveTo(-30, -60); c.lineTo(10, -60); c.lineTo(10, -32); c.lineTo(-58, -32); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(22, -60); c.lineTo(56, -60); c.lineTo(84, -32); c.lineTo(22, -32); c.closePath(); c.fill();
+    c.restore();
+  }
+  function clipboard(x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    rr(-80, -100, 160, 200, 14); c.fillStyle = C.white; c.fill();
+    rr(-35, -115, 70, 30, 8); c.fillStyle = C.blue; c.fill();
+    c.fillStyle = C.muted; for (let i = 0; i < 5; i++) { c.fillRect(-55, -55 + i * 30, i % 2 ? 80 : 110, 9); }
+    c.fillStyle = C.orange; c.beginPath(); c.arc(50, 70, 14, 0, 7); c.fill();
+    c.restore();
+  }
+  function people(x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    [[-55, C.bright], [55, C.green], [0, C.orange]].forEach(([dx, col]) => {
+      c.fillStyle = col; c.beginPath(); c.arc(dx, -45, 30, 0, 7); c.fill();
+      c.beginPath(); c.roundRect(dx - 45, -5, 90, 95, 40); c.fill();
+    });
+    c.restore();
+  }
+  function intro(t, si, sc, pj, lt) {
+    const sTm = TM.scenes[si];
+    const a0 = eo(k01(lt, 0, 0.8));
+    const p1 = pj >= 1 ? sTm.points[1].start : 1e9, p2 = pj >= 2 ? sTm.points[2].start : 1e9;
+    const lift = eio(k01(t, p1 - 0.3, p1 + 0.5));
+    c.save(); c.globalAlpha = a0;
+    text(L(sc.title), W / 2, lerp(470, 220, lift), { size: lerp(104, 64, lift), weight: 800, align: 'center' });
+    text(L(['From the first call to the gate', 'من أول اتصال إلى البوابة']), W / 2, lerp(560, 285, lift), { size: lerp(40, 30, lift), weight: 600, align: 'center', color: C.bright });
+    c.restore();
+    if (pj >= 1) {
+      const items = [[car, ['The car = the patient', 'السيارة = المريض']], [clipboard, ['The job card = its medical file', 'بطاقة العمل = ملفّها الطبي']], [people, ['The team = the doctors', 'الفريق = الأطباء']]];
+      items.forEach(([fn, lbl], i) => {
+        const ii = AR ? 2 - i : i, x = 400 + ii * 560, a = eo(k01(t, p1 + 0.6 + i * 1.2, p1 + 1.2 + i * 1.2));
+        c.save(); c.globalAlpha = a * (1 - 0.88 * eio(k01(t, p2 - 0.3, p2 + 0.4)));
+        rr(x - 230, 360, 460, 420, 28); c.fillStyle = C.card; c.fill();
+        if (fn === car) car(x, 560, 1.15, C.bright); else if (fn === clipboard) clipboard(x, 560, 1.1); else people(x, 560, 1.2);
+        text(L(lbl), x, 740, { size: 30, weight: 700, align: 'center' });
+        c.restore();
+      });
+    }
+    if (pj >= 2) {
+      const a = eo(k01(t, p2 + 0.2, p2 + 0.9));
+      c.save(); c.globalAlpha = a; rr(W / 2 - 430, 470, 860, 230, 28); c.fillStyle = C.navy; c.fill();
+      c.strokeStyle = C.orange; c.lineWidth = 4; c.stroke(); c.restore();
+      car(W / 2, 560, 0.9 * a + 0.1, C.white);
+      text(L(DATA.car), W / 2, 670, { size: 34, weight: 700, align: 'center', alpha: a });
+    }
+    caption(t, sc, si, pj, null);
+  }
+  function outro(t, si, sc, pj, lt) {
+    const sTm = TM.scenes[si], p0 = sTm.points[0], p1 = sTm.points[1];
+    text(L(sc.title), W / 2, 190, { size: 72, weight: 800, align: 'center', alpha: eo(k01(lt, 0, 0.6)) });
+    const n = sc.chain.length, perRow = 6, cw = 250, ch = 76, gx = 22;
+    const fade = 1 - 0.65 * eio(k01(t, p1.start - 0.3, p1.start + 0.4));
+    sc.chain.forEach((w, i) => {
+      const row = Math.floor(i / perRow), col = i % perRow, inRow = Math.min(perRow, n - row * perRow);
+      const rowW = inRow * cw + (inRow - 1) * gx, x0 = (W - rowW) / 2, x = AR ? W - x0 - (col + 1) * cw - col * gx : x0 + col * (cw + gx);
+      const y = 260 + row * (ch + 30);
+      const lit = k01(t, p0.start + i * (p0.voice / n), p0.start + i * (p0.voice / n) + 0.4);
+      c.save(); c.globalAlpha = fade * (0.35 + 0.65 * lit);
+      rr(x, y, cw, ch, 38); c.fillStyle = lit > 0.5 ? C.blue : C.raised; c.fill();
+      c.beginPath(); c.arc(AR ? x + cw - 36 : x + 36, y + ch / 2, 20, 0, 7); c.fillStyle = C.orange; c.fill();
+      c.restore();
+      text(String(i + 1), AR ? x + cw - 36 : x + 36, y + ch / 2 + 7, { size: 18, weight: 800, align: 'center', fam: MONO, alpha: fade });
+      text(L(w), AR ? x + cw - 70 : x + 70, y + ch / 2 + 10, { size: 28, weight: 700, alpha: fade });
+    });
+    if (pj >= 1) {
+      sc.rules.forEach((r, i) => {
+        const a = eo(k01(t, p1.start + 1.2 + i * 1.6, p1.start + 1.8 + i * 1.6)), y = 500 + i * 120;
+        c.save(); c.globalAlpha = a; rr(260, y, 1400, 96, 20); c.fillStyle = C.card; c.fill();
+        c.fillStyle = C.orange; rr(AR ? 260 + 1400 - 10 : 260, y, 10, 96, 5); c.fill(); c.restore();
+        text(`${i + 1}.  ${L(r)}`, AR ? 260 + 1400 - 50 : 310, y + 60, { size: 38, weight: 700, alpha: a });
+      });
+    }
+    caption(t, sc, si, pj, null);
+    // end card fade
+    const end = k01(t, TM.total - 2.2, TM.total - 0.6);
+    if (end > 0) {
+      c.save(); c.globalAlpha = end; c.fillStyle = C.deep; c.fillRect(0, 0, W, H);
+      if (LOGO) { const h = 140, w = LOGO.width * h / LOGO.height; c.drawImage(LOGO, (W - w) / 2, 420, w, h); }
+      c.restore();
+    }
+  }
+
+  function renderAt(t) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    background();
+    const { si, s, pj, lt } = locate(t);
+    const sc = DATA.scenes[si];
+    header(si);
+    if (sc.kind === 'shot') shotScene(t, si, sc, pj, lt);
+    else if (sc.kind === 'intro') intro(t, si, sc, pj, lt);
+    else outro(t, si, sc, pj, lt);
+    // scene cross-fade from navy
+    const fin = 1 - eo(k01(lt, 0, 0.45));
+    if (fin > 0 && si > 0) { c.fillStyle = `rgba(7,21,42,${fin})`; c.fillRect(0, 0, W, H); }
+  }
+  window.renderAt = renderAt;
+  window.animTotal = TM.total;
+  window.animReady = true;
+  if (!q.has('capture')) {
+    const t0 = performance.now() - (Number(q.get('t')) || 0) * 1000;
+    const loop = () => { renderAt(((performance.now() - t0) / 1000) % TM.total); requestAnimationFrame(loop); };
+    loop();
+  }
+})();
+</script></body></html>

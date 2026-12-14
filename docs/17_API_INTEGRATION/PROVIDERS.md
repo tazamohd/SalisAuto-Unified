@@ -27,6 +27,9 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | V | Moyasar card payments | `PAYMENT_GATEWAY=moyasar` | `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`, `PAYMENT_CALLBACK_URL` | `POST /api/v1/webhooks/payments/moyasar` |
 | W | Unifonic SMS | `MESSAGING_TRANSPORT=unifonic` | `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET` | `POST /api/v1/webhooks/messaging/unifonic` |
 | W | Unifonic WhatsApp (optional, on top of SMS) | as above | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | same |
+| W | Twilio SMS | `MESSAGING_TRANSPORT=twilio` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | — |
+| W | Twilio Verify (codes only) | `TWILIO_VERIFY_SERVICE_SID` set, on top of Twilio SMS | `TWILIO_VERIFY_SERVICE_SID` (`VA…`, custom codes enabled) | — |
+| W | SMSGate test gateway (self-hosted, open source; §4.4, testing only) | `MESSAGING_TRANSPORT=smsgate` | `SMSGATE_API_BASE`, `SMSGATE_USERNAME`, `SMSGATE_PASSWORD` | — |
 | W | One-time codes | `OTP_TRANSPORT=live` | the messaging keys (phone) and/or the SMTP keys (email) | — |
 | X | SMTP email | `EMAIL_TRANSPORT=smtp` | `SMTP_HOST`, `EMAIL_FROM`, `APP_PUBLIC_URL` (+ `SMTP_USER`/`SMTP_PASSWORD` if the relay authenticates) | — |
 | X | S3-compatible storage | `STORAGE_DRIVER=s3` | `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (+ `S3_ENDPOINT` for non-AWS) | — |
@@ -117,11 +120,13 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
 
 | Key | Meaning |
 | --- | --- |
-| `MESSAGING_TRANSPORT` | `unconfigured` \| `mock` \| `unifonic` |
+| `MESSAGING_TRANSPORT` | `unconfigured` \| `mock` \| `unifonic` \| `twilio` \| `smsgate` |
 | `MESSAGING_PROVIDER_URL` | Unifonic REST root, e.g. `https://el.cloud.unifonic.com` |
 | `MESSAGING_PROVIDER_TOKEN` | Unifonic `AppSid` |
 | `MESSAGING_SENDER_ID` | The sender name approved by the CST |
 | `MESSAGING_WEBHOOK_SECRET` | Delivery-report HMAC secret |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Twilio (`MESSAGING_TRANSPORT=twilio`), SMS only: the account SID, its auth token and the sending number in E.164 |
+| `SMSGATE_API_BASE`, `SMSGATE_USERNAME`, `SMSGATE_PASSWORD` | The SMSGate test gateway (`MESSAGING_TRANSPORT=smsgate`, §4.4): the self-hosted server's origin, and the login its Android app generates when the phone registers |
 | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | Unifonic WhatsApp Business API root and credentials |
 | `WHATSAPP_OTP_TEMPLATE`, `WHATSAPP_CAMPAIGN_TEMPLATE` | Approved template names (defaults `salis_otp`, `salis_campaign`) |
 | `OTP_SMS_CHANNEL` | `sms` (default) \| `whatsapp` |
@@ -142,6 +147,23 @@ Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, c
 5. Set `MESSAGING_TRANSPORT=unifonic` and `OTP_TRANSPORT=live`, then restart. Check `messaging` and `otp_sms` in diagnostics.
 6. Send a test OTP to a staff phone in Arabic and in English. Confirm the delivery report moves the row to `delivered`.
 7. Campaigns are subject to the recipient's marketing consent under the PDPL and CST rules. The API sends only to numbers the caller supplies, and it does not manage consent.
+
+### 4.4 Testing before a provider is approved
+
+A provider account and its sender-name approval take time (§4.3, and the CST questions in `docs/gov-access/messaging-and-otp.md`). Until they exist, three stand-ins let the code flows be exercised. None is a provider, and none replaces one in production.
+
+**Codes on a real handset: the SMSGate test gateway (`MESSAGING_TRANSPORT=smsgate`).** [SMSGate](https://github.com/android-sms-gateway/server) is an open-source gateway (server: Apache-2.0). A self-hosted server hands each text to the SMSGate app on an Android phone, and the phone sends it from its own SIM. The API still generates, hashes and checks every code itself; the gateway only carries the text, so the OTP rules are the same as on Unifonic. SMS only — a WhatsApp pick refuses with 503 — and a send stops at `sent` in the ledger, because there are no delivery reports.
+
+1. Run the gateway's server where Docker is available; it needs MySQL 8 or MariaDB 10 beside it. `docker run -d -p 3000:3000 -v ./config.yml:/app/config.yml ghcr.io/android-sms-gateway/server:latest`, with `gateway.mode: private` and a `gateway.private_token` in `config.yml`. The full steps are the project's own: [private server setup](https://docs.sms-gate.app/getting-started/private-server/).
+2. Install the SMSGate app on an Android phone that has a SIM. Under Settings → Cloud Server, enter the server's API URL (`https://<host>/api/mobile/v1`) and the private token, then start the service. The app requires HTTPS to reach a server beyond its own network; the project documents an insecure build variant and tunnels for testing. The app then shows the username and password it generated.
+3. Set `MESSAGING_TRANSPORT=smsgate`, `SMSGATE_API_BASE` (the server's origin), `SMSGATE_USERNAME` and `SMSGATE_PASSWORD` to that login, and `OTP_TRANSPORT=live`, then restart the API. `GET /api/v1/auth/providers` reports `otpChannels.sms: true`; `GET /api/v1/diagnostics/integrations` says `test gateway` on `messaging`.
+4. Send one code to a staff phone.
+
+What it is: every text is a person-to-person message from that SIM, at that SIM's rates, one at a time. In private mode the wake-up push to the phone passes through the project's public server, and the message itself is fetched from your server. The gateway stores each message, with its recipient numbers, in its own database; how long the text stays readable there was not determined (its README lists a background task that hashes processed messages every 7 days, and its config also has a "real-time" hashing setting). So: staff phones only, the gateway on the team's own network, and `MESSAGING_TRANSPORT=unifonic` the day the account and sender name are approved.
+
+**Codes with no phone at all: `OTP_TRANSPORT=log`.** Each code is written to the API's own log on a line that starts `[development OTP transport]` and says it was sent nowhere else; the channel picker offers every channel. Read the code from the log and type it in. It is the zero-setup option for one developer. It is never for production (`docs/29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md`).
+
+**Email codes, reset and invite links: Mailpit.** [Mailpit](https://github.com/axllent/mailpit) (MIT) is a local SMTP catcher with a web inbox. With `EMAIL_TRANSPORT=smtp`, `SMTP_HOST` and `SMTP_PORT=1025` pointed at it, `SMTP_SECURE=false` and `SMTP_REQUIRE_TLS=false`, and `EMAIL_FROM` and `APP_PUBLIC_URL` set, everything the API emails lands in the inbox at `http://localhost:8025`. Nothing leaves the machine. An unencrypted relay is right for a local catcher and for nothing else.
 
 ---
 
@@ -293,6 +315,8 @@ Contract tests run each live adapter against a local HTTP (or SMTP) mock of the 
 | --- | --- |
 | `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook HMAC (missing, wrong, tampered), dedup, capture-once under racing confirms, forged-status re-read, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
 | `server/tests/messaging-email.test.ts` | Unifonic SMS/WhatsApp OTP and campaigns, per-number limit and 429, delivery-report HMAC, SMTP reset/invite/receipt in both languages, unconfigured 503 |
+| `server/tests/messaging-twilio.test.ts` | Twilio: the Messages API request, a refusal as a 503, ledger attribution, WhatsApp refused, a half-configured deployment naming the TWILIO_* keys |
+| `server/tests/messaging-smsgate.test.ts` | SMSGate test gateway: the third-party API request, a refusal as a 503, ledger attribution, WhatsApp refused, a half-configured deployment naming the SMSGATE_* keys, every status surface calling it a test gateway |
 | `server/tests/email-delivery-boundary.test.ts` | MVP-20: reset, invite and approval links built on the configured public origin and followed end to end, an SMTP 5xx bounce and a 4xx deferral recorded as `failed` rather than `sent`, the retry that follows, what a failed invite leaves behind, and the boot guards on `APP_PUBLIC_URL` and `APPROVAL_LINK_URL_BASE` |
 | `server/tests/storage-s3.test.ts` | SigV4-signed puts, tenant prefix, cross-tenant key refusal, allow-list, presigned URLs, route upload/stream/url, unconfigured 503 |
 | `server/tests/mfa-sso.test.ts` | RFC 6238 vectors, TOTP enrol/confirm/verify/replay/recovery/disable, software-authenticator passkeys (origin, clone, forged key), OIDC with PKCE, linking, cross-tenant and unverified-email refusal, nonce, redirect allow-list |

@@ -253,7 +253,7 @@ async function activeForm(tx: Tx, kind: string): Promise<RegistrationFormDefinit
 /* ------------------------------------------------------------- the routes */
 
 /** The unique index that lets a commercial registration number be *held* by
- *  only one live registration (`drizzle/0173`, on holders since `0174`). */
+ *  only one live registration (`drizzle/0179`, on holders since `0180`). */
 const CR_NUMBER_INDEX = 'garage_applications_cr_number_hold_key'
 
 /** Did this failure come from that index?

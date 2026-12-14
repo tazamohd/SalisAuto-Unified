@@ -163,7 +163,7 @@ async function clearRegistrations(): Promise<void> {
 beforeAll(async () => {
   harness = await startHarness()
   /* The default policy is `verified_only` (see the last describe). The cases
-   * written for 0173 — one live registration per number, the second submission
+   * written for 0179 — one live registration per number, the second submission
    * refused — are the `first_claim` policy, so this file's app pins it. */
   pinned = await buildApp({
     db: harness.handle.db,
@@ -601,7 +601,7 @@ describe('business registration (V5-01)', () => {
 })
 
 /** One commercial registration number, one live registration, platform-wide
- *  (`drizzle/0173`). The second tenant is the seed's other organization: its
+ *  (`drizzle/0179`). The second tenant is the seed's other organization: its
  *  owner cannot see the first tenant's rows (RLS), so these cases prove the
  *  refusal comes from the database's index and not from a read the second
  *  tenant could never have made. */
@@ -734,7 +734,7 @@ describe('a commercial registration number belongs to one registration', () => {
   })
 })
 
-/** Who *holds* a number (`drizzle/0174`). Submitting a number is a claim;
+/** Who *holds* a number (`drizzle/0180`). Submitting a number is a claim;
  *  holding it is what makes it exclusive, and the server's `CR_CLAIM_POLICY`
  *  decides when a claim becomes a hold. `verified_only` is the default; the other
  *  two are built, and these cases run each on its own app instance over the same
@@ -784,7 +784,7 @@ describe('who holds a commercial registration number', () => {
     })
   })
 
-  describe('first_claim (the pinned policy for the 0173 cases)', () => {
+  describe('first_claim (the pinned policy for the 0179 cases)', () => {
     it('lets a rejection release the number to the business that owns it', async () => {
       await clearRegistrations()
       const squatter = (await second({ crNumber: '6060606060' })).json().registration.id as string
