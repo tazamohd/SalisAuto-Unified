@@ -110,7 +110,7 @@ beforeEach(async () => {
      * its migration calls a session for no user "a refresh token with no
      * subject". The account goes, so its sessions go with it; the key is left
      * strict. The same goes for its sign-in devices: `user_login_devices`
-     * was the last cascade onto `users` and 0183 made it RESTRICT too
+     * was the last cascade onto `users` and 0181 made it RESTRICT too
      * (release gate RB-11). */
     const accounts = (await tx
       .select({ id: users.id })

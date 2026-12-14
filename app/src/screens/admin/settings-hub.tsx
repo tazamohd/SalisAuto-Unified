@@ -22,7 +22,8 @@ import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { VAT_RATE_BPS } from '@/screens/finance/money'
-import { ORG_TAX_PROFILE_KEY, percentOfBps } from '../compliance/taxIdentity'
+import { ORG_TAX_PROFILE_KEY } from '@/data/query-keys'
+import { percentOfBps } from '../compliance/taxIdentity'
 
 /** The settings hub drawn by `project/workshop-flow/SettingsHome` (design
  *  port T10): category cards over the general form, and an aside with

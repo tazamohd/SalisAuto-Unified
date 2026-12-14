@@ -19,7 +19,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type SupplierOverview } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { LiveOnlyNotice, PortalLoadError, sarFrom } from './portal-live'
 
 type Order = SupplierOverview['purchaseOrders'][number]

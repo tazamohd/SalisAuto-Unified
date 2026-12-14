@@ -1,4 +1,5 @@
-import { API_URL, RepositoryError, getAccessToken, type RepositoryErrorCode } from '@/data/repository'
+import { API_URL } from '@/data/repository'
+import { apiCall, type ApiCallOptions, type ApiMethod } from '@/data/api-call'
 import type { BranchStockResponse } from '@contract'
 import { type MovementType, type MovementRow } from './ledger'
 
@@ -62,60 +63,12 @@ export function movementUnavailableReason(): string | null {
   return null
 }
 
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Supplies the bearer token to the movement endpoints.
- *
- *  `data/repository.ts` owns the one authenticated HTTP path in the app — the
- *  session registers a token provider there and every collection request reads
- *  it. Both movement endpoints are actions on a part rather than collection
- *  CRUD, so neither can borrow that path: `createHttpRepository` can be pointed
- *  at a sub-collection, but `/inventory/:id/movement` is not one.
- *
- *  So the token arrives here instead, read from `getAccessToken` — the same
- *  source the repository attaches to every collection request — so a movement
- *  against a live API now carries the caller's identity instead of a 401. This
- *  setter remains for the tests, which override the reader directly, so the
- *  request shape and the error mapping are proven without a session. */
-export function setInventoryAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
-interface ApiErrorBody {
-  error?: { code?: string; message?: string; field?: string }
-}
-
-async function movementFetch<TResult>(path: string, init: RequestInit = {}): Promise<TResult> {
-  const token = readAccessToken()
-  const headers = new Headers(init.headers)
-  headers.set('accept', 'application/json')
-  if (init.body) headers.set('content-type', 'application/json')
-  if (token) headers.set('authorization', `Bearer ${token}`)
-
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}${path}`, {
-      ...init,
-      headers,
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const body = text ? (JSON.parse(text) as unknown) : null
-  if (!response.ok) {
-    const envelope = (body ?? {}) as ApiErrorBody
-    throw new RepositoryError(
-      (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
-      envelope.error?.message ?? `Request failed with status ${response.status}.`,
-      { field: envelope.error?.field, status: response.status }
-    )
-  }
-  return body as TResult
+/** The movement endpoints are actions on a part rather than collection CRUD
+ *  (`/inventory/:id/movement` is not a sub-collection), so they are named by
+ *  their path and sent with `apiCall` — the same `request()`, bearer token and
+ *  error envelope every collection request uses. */
+function movementFetch<TResult>(method: ApiMethod, path: string, options: ApiCallOptions = {}): Promise<TResult> {
+  return apiCall<TResult>(method, path, options)
 }
 
 /** The live transport, or null when `movementUnavailableReason` has something
@@ -125,29 +78,23 @@ export function httpMovementApi(): MovementApi | null {
   return {
     async list(partRef) {
       const body = await movementFetch<{ rows?: MovementRow[] }>(
+        'GET',
         `/inventory/${encodeURIComponent(partRef)}/movements`
       )
       return body?.rows ?? []
     },
     async record(partRef, input, idempotencyKey) {
-      await movementFetch(`/inventory/${encodeURIComponent(partRef)}/movement`, {
-        method: 'POST',
-        headers: { 'idempotency-key': idempotencyKey },
-        body: JSON.stringify(input),
+      await movementFetch('POST', `/inventory/${encodeURIComponent(partRef)}/movement`, {
+        idempotencyKey,
+        body: input,
       })
       return this.list(partRef)
     },
     async reserve(partRef, input) {
-      await movementFetch(`/inventory/${encodeURIComponent(partRef)}/reservation`, {
-        method: 'POST',
-        body: JSON.stringify(input),
-      })
+      await movementFetch('POST', `/inventory/${encodeURIComponent(partRef)}/reservation`, { body: input })
     },
     async release(partRef, input) {
-      await movementFetch(`/inventory/${encodeURIComponent(partRef)}/reservation`, {
-        method: 'DELETE',
-        body: JSON.stringify(input),
-      })
+      await movementFetch('DELETE', `/inventory/${encodeURIComponent(partRef)}/reservation`, { body: input })
     },
   }
 }
@@ -177,7 +124,7 @@ export function httpBranchStockApi(): BranchStockApi | null {
       if (filter.limit !== undefined) params.set('limit', String(filter.limit))
       if (filter.offset !== undefined) params.set('offset', String(filter.offset))
       const search = params.toString()
-      return movementFetch<BranchStockResponse>(`/inventory/branch-stock${search ? `?${search}` : ''}`)
+      return movementFetch<BranchStockResponse>('GET', `/inventory/branch-stock${search ? `?${search}` : ''}`)
     },
   }
 }

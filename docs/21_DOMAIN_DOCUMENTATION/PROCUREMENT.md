@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -162,6 +162,10 @@ stateDiagram-v2
   received --> closed
 ```
 
+### `partWarrantyStatus` (partWarranty)
+
+**State set only** — states: `pending`, `fitted`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -188,13 +192,14 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **4 of 40 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 lifecycle (`partWarrantyStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/part-warranties.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/procurement-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/procurement.ts` |

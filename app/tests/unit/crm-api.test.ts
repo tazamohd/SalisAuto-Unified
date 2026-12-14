@@ -15,11 +15,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
 const {
   convertLead,
   renewFleet,
-  setCrmAccessTokenProvider,
   actionFailureMessage,
   isRefusal,
   RepositoryError,
 } = await import('@/screens/crm/api')
+const { setAccessTokenProvider } = await import('@/data/repository')
 
 function respond(status: number, body: unknown) {
   return Promise.resolve({
@@ -30,11 +30,11 @@ function respond(status: number, body: unknown) {
 }
 
 beforeEach(() => {
-  setCrmAccessTokenProvider(() => 'token-crm')
+  setAccessTokenProvider(() => 'token-crm')
 })
 
 afterEach(() => {
-  setCrmAccessTokenProvider(() => null)
+  setAccessTokenProvider(() => null)
 })
 
 describe('convertLead', () => {

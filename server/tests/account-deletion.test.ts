@@ -17,7 +17,7 @@ import { createDb, type DbHandle } from '../src/db/client'
 import { auditLog, customers, userSessions, users } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
-import { createMockPushTransport } from '../src/notify/push'
+import { createMockPushTransport } from '../src/notifications/push'
 import { resetDatabase, SEED } from './harness'
 
 const PASSWORD = 'correct-horse-battery-staple'

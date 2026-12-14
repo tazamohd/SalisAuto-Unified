@@ -24,19 +24,17 @@
  *  onto the run a few lines earlier, so the run and its entry cannot disagree.
  *  If the posting fails the run stays a draft. The event → account mapping is
  *  normative in `docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md`.
+ *
+ *  The rules live in `modules/payroll/payroll.service.ts` and the queries in
+ *  its repository.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { payrollEntryDate, postOnce } from '../accounting/posting'
-import { writeAudit } from '../audit/audit'
-import { payrollLines, payrollRuns } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
-import { conflict, notFound, ruleViolated } from '../http/errors'
+import { withTenant } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
+import * as payroll from '../modules/payroll/payroll.service'
 import { presentRow, type RouteDeps } from './collections'
-import { assertTransition } from '../writers'
 
 const PAYROLL_MODULE = 'hr'
 
@@ -53,131 +51,8 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): vo
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadRun(tx, id, { forUpdate: true })
-      /* The invariant: a run posts exactly once. A second post — or any attempt
-       * to reopen — is refused rather than silently recomputing frozen totals. */
-      if (before.status === 'posted') {
-        throw conflict('This payroll run is already posted and cannot be reopened.')
-      }
-      /* Any other state is a 422 from the lifecycle table
-       * (`PAYROLL_RUN_STATUS_TRANSITIONS`) — a backstop, since draft and
-       * posted are the only states the enum has. */
-      assertTransition('payrollRun', before.status, 'posted', { allowSame: false })
-
-      /* Totals are the column sums of the run's live lines, in SQL over the
-       * tenant — integer halalas throughout, no client-supplied figure. */
-      const [totals] = await tx
-        .select({
-          gross: sql<string>`coalesce(sum(${payrollLines.grossHalalas}), 0)`,
-          allowances: sql<string>`coalesce(sum(${payrollLines.allowancesHalalas}), 0)`,
-          deductions: sql<string>`coalesce(sum(${payrollLines.deductionsHalalas}), 0)`,
-          net: sql<string>`coalesce(sum(${payrollLines.netHalalas}), 0)`,
-        })
-        .from(payrollLines)
-        .where(and(eq(payrollLines.payrollRunId, before.id), isNull(payrollLines.deletedAt)))
-
-      const grossHalalas = Number(totals?.gross ?? 0)
-      const allowancesHalalas = Number(totals?.allowances ?? 0)
-      const deductionsHalalas = Number(totals?.deductions ?? 0)
-      const netHalalas = Number(totals?.net ?? 0)
-
-      /* Every line figure is min(0), but a line's net is gross + allowances −
-       * deductions and can still come out negative. A run that owes its staff
-       * less than nothing is not postable: the ledger entry would carry a
-       * negative credit to Salaries Payable, and the run's own
-       * `netPayHalalas` is min(0) on the presented row. Refused before the
-       * status moves, so the run stays an editable draft. */
-      if (netHalalas < 0) {
-        throw ruleViolated('A payroll run whose deductions exceed its pay cannot be posted.')
-      }
-
-      const [after] = await tx
-        .update(payrollRuns)
-        .set({
-          status: 'posted',
-          grossHalalas,
-          allowancesHalalas,
-          deductionsHalalas,
-          netHalalas,
-          postedAt: sql`now()`,
-          postedBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(payrollRuns.id, before.id), eq(payrollRuns.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This payroll run changed since you loaded it.')
-
-      /* The general-ledger entry, inside this transaction and after the
-       * version-checked update: if it throws, the status change rolls back and
-       * the run is still a draft — a posted run with no entry cannot exist.
-       *
-       *   Dr 6100 Salaries & Wages          gross + allowances  (the cost)
-       *   Cr 2200 Salaries Payable          net                 (owed to staff)
-       *   Cr 2210 Payroll Deductions Payable deductions         (owed onward)
-       *
-       * Balances by the line invariant: gross + allowances = net + deductions.
-       * The numbers are the ones just frozen onto the run, never re-read.
-       *
-       * Deductions get their own liability rather than reducing the expense:
-       * a withholding such as GOSI is still part of what the employee costs,
-       * and it is owed to someone other than the employee, so it must not sit
-       * in the balance that a payout to staff will clear.
-       *
-       * No payout entry exists yet (Dr 2200 / Cr 1000): the run's status
-       * machine stops at `posted` and there is no "paid" transition to hang it
-       * on. Until there is, 2200 carries every posted run's net pay.
-       *
-       * The seeded `2026-07` run was posted before this rule and has no entry.
-       * It is deliberately not backfilled — a migration inventing historical
-       * ledger entries would move balances nobody booked.
-       *
-       * `postOnce` also refuses a second entry for the same run (belt to the
-       * 409 above) and posts nothing for a run with no lines. */
-      await postOnce(tx, principal, {
-        journal: 'MISC',
-        entryDate: payrollEntryDate(after.period),
-        ref: `PAYROLL-${after.period}`,
-        narration: `Payroll ${after.period} posted`,
-        source: 'payroll_run',
-        sourceId: after.id,
-        /* One entry per run, not per employee: no single partner (F1-04). */
-        lines: [
-          { role: 'salariesExpense', debitHalalas: grossHalalas + allowancesHalalas, name: `Payroll ${after.period}` },
-          { role: 'salariesPayable', creditHalalas: netHalalas, name: `Payroll ${after.period}` },
-          { role: 'payrollDeductions', creditHalalas: deductionsHalalas, name: `Payroll ${after.period}` },
-        ],
-      })
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'post',
-        entity: 'payroll_run',
-        entityId: after.id,
-        before: { status: before.status, netHalalas: before.netHalalas },
-        after: { status: after.status, netHalalas: after.netHalalas },
-        reason: `payroll ${after.period} posted`,
-        ...metaOf(request),
-      })
+      const after = await payroll.postPayrollRun(tx, principal, id, metaOf(request))
       return presentRow(runDef(), principal, after as Record<string, unknown>)
     })
   })
-}
-
-type RunRow = typeof payrollRuns.$inferSelect
-
-async function loadRun(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}): Promise<RunRow> {
-  const base = tx
-    .select()
-    .from(payrollRuns)
-    .where(
-      and(
-        isNull(payrollRuns.deletedAt),
-        sql`(${payrollRuns.id} = ${ref} or ${payrollRuns.period} = ${ref})`,
-      ),
-    )
-    .limit(1)
-  const rows = options.forUpdate ? await base.for('update') : await base
-  const row = rows[0]
-  if (!row) throw notFound('Payroll run')
-  return row
 }

@@ -25,18 +25,18 @@
  *  Deleting a flag is not turning it off — it returns the feature to the
  *  behaviour it had before anyone configured it. The gate reads the table on
  *  every request, so a write takes effect immediately; a signed-in client only
- *  re-reads the flags when it next loads its session. */
-import { and, asc, eq, isNull } from 'drizzle-orm'
+ *  re-reads the flags when it next loads its session.
+ *
+ *  The rules live in `modules/feature-flags/feature-flags.service.ts` and the
+ *  queries in its repository; this file is HTTP only. */
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { z } from 'zod'
-import { writeAudit } from '../audit/audit'
-import { featureFlags } from '../db/schema'
 import { systemPrincipal, withTenant } from '../db/tenant'
-import { badRequest, forbidden, notFound } from '../http/errors'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requireStaticPermission } from '../security/permissions'
 import type { Database } from '../db/client'
+import * as featureFlags from '../modules/feature-flags/feature-flags.service'
 
 const MODULE = 'admin'
 
@@ -89,20 +89,8 @@ export function registerFeatureGate(app: FastifyInstance, deps: { db: Database }
     if (!feature) return
 
     const reader = systemPrincipal(principal.orgId, principal.userId)
-    const [row] = await withTenant(deps.db, reader, (tx) =>
-      tx
-        .select({ enabled: featureFlags.enabled })
-        .from(featureFlags)
-        .where(
-          and(
-            eq(featureFlags.orgId, principal.orgId),
-            eq(featureFlags.featureKey, feature),
-            isNull(featureFlags.deletedAt),
-          ),
-        )
-        .limit(1),
-    )
-    if (row && row.enabled === false) {
+    const off = await withTenant(deps.db, reader, (tx) => featureFlags.isSwitchedOff(tx, principal.orgId, feature))
+    if (off) {
       throw forbidden('This feature is not enabled for your organization.')
     }
   })
@@ -111,31 +99,12 @@ export function registerFeatureGate(app: FastifyInstance, deps: { db: Database }
 export function registerFeatureFlagRoutes(app: FastifyInstance, deps: { db: Database }): void {
   app.get('/feature-flags', async (request) => {
     const principal = principalOf(request)
-    return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx
-        .select({ featureKey: featureFlags.featureKey, enabled: featureFlags.enabled })
-        .from(featureFlags)
-        .where(and(eq(featureFlags.orgId, principal.orgId), isNull(featureFlags.deletedAt)))
-      return { flags: Object.fromEntries(rows.map((r) => [r.featureKey, r.enabled])) }
-    })
+    return withTenant(deps.db, principal, (tx) => featureFlags.flagMap(tx, principal))
   })
   app.get('/admin/feature-flags', async (request) => {
     const principal = principalOf(request)
     requireStaticPermission(principal, MODULE, 'v')
-    return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx
-        .select({
-          featureKey: featureFlags.featureKey,
-          enabled: featureFlags.enabled,
-          source: featureFlags.source,
-          config: featureFlags.config,
-          updatedAt: featureFlags.updatedAt,
-        })
-        .from(featureFlags)
-        .where(and(eq(featureFlags.orgId, principal.orgId), isNull(featureFlags.deletedAt)))
-        .orderBy(asc(featureFlags.featureKey))
-      return { flags: rows }
-    })
+    return withTenant(deps.db, principal, (tx) => featureFlags.adminList(tx, principal))
   })
 
   app.put('/admin/feature-flags/:key', async (request, reply) => {
@@ -151,59 +120,9 @@ export function registerFeatureFlagRoutes(app: FastifyInstance, deps: { db: Data
     }
     const body = bodyParsed.data
 
-    const outcome = await withTenant(deps.db, principal, async (tx) => {
-      const [existing] = await tx
-        .select()
-        .from(featureFlags)
-        .where(
-          and(
-            eq(featureFlags.orgId, principal.orgId),
-            eq(featureFlags.featureKey, key),
-            isNull(featureFlags.deletedAt),
-          ),
-        )
-        .limit(1)
-
-      const before = existing
-        ? { enabled: existing.enabled, source: existing.source, config: existing.config }
-        : null
-      /* Sent config replaces; omitted config is left alone, so a toggle does
-       * not wipe a feature's settings. */
-      const config = body.config === undefined ? (existing?.config ?? null) : body.config
-      /* Written by an administrator for this organization, so it is an
-       * override whatever it was before — including a flag a plan implied. */
-      const after = { enabled: body.enabled, source: 'override', config }
-
-      const id = existing?.id ?? ulid()
-      if (existing) {
-        await tx
-          .update(featureFlags)
-          .set({ ...after, updatedAt: new Date(), updatedBy: principal.userId })
-          .where(eq(featureFlags.id, existing.id))
-      } else {
-        await tx.insert(featureFlags).values({
-          id,
-          orgId: principal.orgId,
-          /* A flag belongs to the organization, not a branch. */
-          branchId: null,
-          featureKey: key,
-          ...after,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-      }
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: existing ? 'update' : 'create',
-        entity: 'feature_flag',
-        entityId: id,
-        before,
-        after: { ...after, featureKey: key },
-        ...metaOf(request),
-      })
-      return { created: !existing }
-    })
+    const outcome = await withTenant(deps.db, principal, (tx) =>
+      featureFlags.setFlag(tx, principal, key, body, metaOf(request)),
+    )
 
     reply.code(outcome.created ? 201 : 200)
     return { featureKey: key, enabled: body.enabled, source: 'override' }
@@ -216,35 +135,7 @@ export function registerFeatureFlagRoutes(app: FastifyInstance, deps: { db: Data
     if (!keyParsed.success) throw badRequest(keyParsed.error.issues[0]?.message ?? 'Invalid key.', 'key')
     const key = keyParsed.data
 
-    await withTenant(deps.db, principal, async (tx) => {
-      const [existing] = await tx
-        .select()
-        .from(featureFlags)
-        .where(
-          and(
-            eq(featureFlags.orgId, principal.orgId),
-            eq(featureFlags.featureKey, key),
-            isNull(featureFlags.deletedAt),
-          ),
-        )
-        .limit(1)
-      if (!existing) throw notFound('No such feature flag.')
-
-      await tx
-        .update(featureFlags)
-        .set({ deletedAt: new Date(), updatedAt: new Date(), updatedBy: principal.userId })
-        .where(eq(featureFlags.id, existing.id))
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'delete',
-        entity: 'feature_flag',
-        entityId: existing.id,
-        before: { featureKey: key, enabled: existing.enabled, source: existing.source, config: existing.config },
-        after: null,
-        ...metaOf(request),
-      })
-    })
+    await withTenant(deps.db, principal, (tx) => featureFlags.removeFlag(tx, principal, key, metaOf(request)))
     return reply.code(204).send()
   })
 }

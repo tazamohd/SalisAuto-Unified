@@ -1,5 +1,0 @@
-npm notice run @salis/server@0.1.0 check-migrations
-npm notice run node scripts/check-migrations.mjs
-check-migrations FAILED
-  - the newest migration is 0155_opening_balance_single_entry but meta/0155_snapshot.json does not exist, so the next `generate` would diff against a stale state. Run `npm run db:snapshot`.
-EXIT 1

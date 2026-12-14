@@ -16,7 +16,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { RoleId } from '@salis/contract'
-import { addDays, todayIso } from '../src/compliance-derive'
+import { addDays, todayIso } from '../src/modules/compliance-reports/compliance-reports.derive'
 import { startHarness, SEED, type Harness, type TokenOverrides } from './harness'
 
 let h: Harness
