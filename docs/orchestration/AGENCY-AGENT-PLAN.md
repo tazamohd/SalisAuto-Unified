@@ -43,7 +43,7 @@ what stands between the code and a release. 12 of 15 production-readiness criter
 
 | | Condition |
 |---|---|
-| **SC1** | The 115 capabilities showing honest empty states connected to real collections and exercised against them |
+| **SC1** | Every capability connected to a real collection and exercised against it. **Met:** the 115 that showed honest empty states in October are closed, and [`STATUS.json`](../../project-control/STATUS.json) reports `noBackend` 0 |
 | **SC2** | Endpoint test coverage driven to every endpoint, and the server suite producing certification artefacts in CI |
 | **SC3** | The foreign-key position settled — constraints added, or an ADR recording why not |
 | **SC4** | Staging provisioned and a backup/restore drill executed, so the recovery claim has evidence |
@@ -106,8 +106,8 @@ individual goal per agent, what it hands off, and the condition under which it i
 
 ### D2 · Backend & Data — 8 agents
 
-> **Mission.** Give the 115 empty capabilities somewhere real to persist, and settle the
-> foreign-key question. This department owns the largest single piece of the release.
+> **Mission.** Keep every capability persisting to a real collection (the 115 empty ones are
+> closed), and settle the foreign-key question.
 
 **Reaches:** SC1, SC3 → O1, O2, O3, O7
 **Owns:** `server/**`, `packages/contract/**`, `server/drizzle/**`
@@ -115,7 +115,7 @@ individual goal per agent, what it hands off, and the condition under which it i
 
 | Agent | Individual goal |
 |---|---|
-| `agency-backend-architect` | Design the collections behind the 115 empty capabilities — contract first, then route, then screen |
+| `agency-backend-architect` | Design the collection behind any new capability — contract first, then route, then screen |
 | `agency-database-optimizer` | Keep the new collections fast under tenant-scoped reads, where an RLS policy is in every query plan |
 | `agency-database-reliability-engineer` | Settle SC3: foreign keys with the right cascade behaviour for soft deletes, or the ADR saying why not — and make every migration safe to run online |
 | `agency-data-engineer` | Build the pipelines that turn operational rows into the numbers O6 promises an owner |
@@ -131,7 +131,7 @@ individual goal per agent, what it hands off, and the condition under which it i
 
 ### D3 · Frontend & Experience — 12 agents
 
-> **Mission.** Make the 115 newly-backed capabilities usable in two languages and two
+> **Mission.** Make the newly-backed capabilities usable in two languages and two
 > directions, at every breakpoint, without breaking a gate.
 
 **Reaches:** SC1 → O1, O4, O5, O6
@@ -279,7 +279,7 @@ individual goal per agent, what it hands off, and the condition under which it i
 | Agent | Individual goal |
 |---|---|
 | `agency-product-manager` | Get the requirements baseline countersigned — which is SC5, and the only ship condition no amount of engineering can produce |
-| `agency-sprint-prioritizer` | Order the 115 capabilities by objective value, so the most load-bearing are backed first |
+| `agency-sprint-prioritizer` | Order the remaining release work by objective value, so the most load-bearing lands first |
 | `agency-project-shepherd` | Keep thirteen departments aligned across the waves in §3 without serialising them |
 | `agency-project-manager-senior` | Convert this plan into exact, scoped tasks with real acceptance criteria and no background work |
 | `agency-experiment-tracker` | Run the capability-order decisions as tracked experiments rather than opinions |
@@ -423,7 +423,7 @@ makes every other department faster.
 | Wave | Runs in parallel | Produces |
 |---|---|---|
 | **W1 — Foundations** | D1 provisions staging · D7 maps workflow trees and drafts the SC3 ADR · D9 drives the SC5 countersignature · D6 re-draws the threat model | SC4 becomes reachable, SC3 gets a decision, SC5 gets a signature, and D2/D3 get something to build against |
-| **W2 — Collections** | D2 builds the collections behind the 115 capabilities · D5 writes the endpoint spec files as each lands · D6 audits each new route | SC1 server-side, SC2 progressing endpoint by endpoint |
+| **W2 — Collections** | D2 builds the collections behind the 115 capabilities (done) · D5 writes the endpoint spec files as each lands · D6 audits each new route | SC1 server-side, SC2 progressing endpoint by endpoint |
 | **W3 — Surfaces** | D3 retires empty states per capability · D4 builds the printed artefacts · D8 backs the AI module · D5 extends E2E behind each | SC1 complete, SC2 nearly so |
 | **W4 — Proof** | D1 runs the drill · D5 collects evidence and rules · D6 pen-tests isolation · D9 confirms acceptance | All five conditions checkable |
 

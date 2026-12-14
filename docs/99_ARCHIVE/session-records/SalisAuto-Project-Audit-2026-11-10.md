@@ -209,12 +209,12 @@ Completed here because lane 5's later sections were blocked.
 
 | Lane | File |
 |---|---|
-| Backend | [01-backend.md](audit-2026-11-10/01-backend.md) |
-| Database | [02-database.md](audit-2026-11-10/02-database.md) |
-| Frontend / UI | [03-frontend-ui.md](audit-2026-11-10/03-frontend-ui.md) |
-| Tests / CI / release | [04-testing-ci.md](audit-2026-11-10/04-testing-ci.md) |
-| Security / gov access | [05-security-governance.md](audit-2026-11-10/05-security-governance.md) |
-| Working tree | [06-working-tree-wip.md](audit-2026-11-10/06-working-tree-wip.md) |
-| Docs / evidence | [07-docs-evidence.md](audit-2026-11-10/07-docs-evidence.md) |
+| Backend | [01-backend.md](../../../audit-2026-11-10/01-backend.md) |
+| Database | [02-database.md](../../../audit-2026-11-10/02-database.md) |
+| Frontend / UI | [03-frontend-ui.md](../../../audit-2026-11-10/03-frontend-ui.md) |
+| Tests / CI / release | [04-testing-ci.md](../../../audit-2026-11-10/04-testing-ci.md) |
+| Security / gov access | [05-security-governance.md](../../../audit-2026-11-10/05-security-governance.md) |
+| Working tree | [06-working-tree-wip.md](../../../audit-2026-11-10/06-working-tree-wip.md) |
+| Docs / evidence | [07-docs-evidence.md](../../../audit-2026-11-10/07-docs-evidence.md) |
 
 *Synthesis prepared by the coordinator from the seven reports plus the runs in §2. Every number above traces to a command or a cited line in a lane report; nothing was inferred where a measurement was possible.*

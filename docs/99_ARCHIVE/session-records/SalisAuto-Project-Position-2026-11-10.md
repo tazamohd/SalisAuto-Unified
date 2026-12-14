@@ -179,6 +179,6 @@ Also: five "does not exist" statements are false (MVP-07/08/09 exist), and the g
 | Release gates | 4 PASS · 3 FAIL · 7 UNCHECKABLE (2026-10-27) |
 | Integration diff | 186 files, +21,003 / −1,526 vs `main` |
 
-**Evidence trail:** [SalisAuto-Project-Audit-2026-11-10.md](SalisAuto-Project-Audit-2026-11-10.md) (7-lane audit) · [SalisAuto-Integration-Report-2026-11-10.md](SalisAuto-Integration-Report-2026-11-10.md) (merge + fixes) · lane reports in [audit-2026-11-10/](audit-2026-11-10/) · machine-readable state in `project-control/{STATUS,RELEASE_GATES,CAPABILITY_REGISTRY,API_REGISTRY}.json` and `project-control/mvp/MVP_CAPABILITY_MATRIX.csv`.
+**Evidence trail:** [SalisAuto-Project-Audit-2026-11-10.md](SalisAuto-Project-Audit-2026-11-10.md) (7-lane audit) · [SalisAuto-Integration-Report-2026-11-10.md](SalisAuto-Integration-Report-2026-11-10.md) (merge + fixes) · lane reports in [audit-2026-11-10/](../../../audit-2026-11-10/) · machine-readable state in `project-control/{STATUS,RELEASE_GATES,CAPABILITY_REGISTRY,API_REGISTRY}.json` and `project-control/mvp/MVP_CAPABILITY_MATRIX.csv`.
 
 *Prepared 2026-11-10 from the code and the registries it generates. Where the two disagree, the code wins and the disagreement is listed in §3.*

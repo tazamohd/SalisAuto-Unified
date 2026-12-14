@@ -77,7 +77,7 @@ echo ""
 # Check 6: Documentation
 echo "[6/6] Checking documentation..."
 DOC_FILES=0
-if [ -f "SECURITY_FIXES_SUMMARY.md" ]; then
+if [ -f "docs/99_ARCHIVE/session-records/SECURITY_FIXES_SUMMARY.md" ]; then
   echo "✅ SECURITY_FIXES_SUMMARY.md exists"
   ((DOC_FILES++))
 fi
@@ -85,7 +85,7 @@ if [ -f "SECURITY_DEVELOPER_GUIDE.md" ]; then
   echo "✅ SECURITY_DEVELOPER_GUIDE.md exists"
   ((DOC_FILES++))
 fi
-if [ -f "IMPLEMENTATION_COMPLETE.md" ]; then
+if [ -f "docs/99_ARCHIVE/session-records/IMPLEMENTATION_COMPLETE.md" ]; then
   echo "✅ IMPLEMENTATION_COMPLETE.md exists"
   ((DOC_FILES++))
 fi
@@ -109,7 +109,7 @@ echo "3. npm run build"
 echo "4. npm run validate-csp"
 echo ""
 echo "Documentation:"
-echo "- SECURITY_FIXES_SUMMARY.md (comprehensive overview)"
+echo "- docs/99_ARCHIVE/session-records/SECURITY_FIXES_SUMMARY.md (comprehensive overview)"
 echo "- SECURITY_DEVELOPER_GUIDE.md (developer guide)"
-echo "- IMPLEMENTATION_COMPLETE.md (completion checklist)"
+echo "- docs/99_ARCHIVE/session-records/IMPLEMENTATION_COMPLETE.md (completion checklist)"
 echo ""

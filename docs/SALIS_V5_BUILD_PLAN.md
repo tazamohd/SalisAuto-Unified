@@ -3,7 +3,7 @@
 **Status:** proposed, not yet approved
 **Baseline:** `origin/main` at `d289cd01c`, CI run `38761161512` (red)
 **Scope source:** SALIS Platform Master Document v5.0 (October 2026)
-**Companion evidence:** `salis-platform-v4-capability-audit-2026-10-15.md`, `project-control/*.json`
+**Companion evidence:** `docs/99_ARCHIVE/session-records/salis-platform-v4-capability-audit-2026-10-15.md`, `project-control/*.json`
 
 This plan turns the gap comparison into an ordered build. It keeps the ledger's ID scheme: release blockers as `BLK-`, findings as `F-`, risks as `R-`. New IDs are proposed here and get assigned when the plan is adopted. Owners are named by domain. Map each domain to its owner number in `project-control/OWNERSHIP.json` before work starts.
 

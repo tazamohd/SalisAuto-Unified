@@ -19,7 +19,7 @@ Compares the Claude design canvas **"SALIS AUTO — Workshop Flow"**
 repository as it stands on `feature/port-16-boards`, and sets out the remaining work.
 
 Written 2026-11-09. Supersedes nothing; it sits beside
-[NET-NEW-SCREENS-DECISION.md](NET-NEW-SCREENS-DECISION.md), which resolved 9 board
+[NET-NEW-SCREENS-DECISION.md](../../../NET-NEW-SCREENS-DECISION.md), which resolved 9 board
 identities and stays authoritative for those.
 
 ---

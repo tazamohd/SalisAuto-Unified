@@ -9,7 +9,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-13
 
 Superseded material, retained for history. Never current truth.
 
@@ -38,6 +38,22 @@ Superseded material, retained for history. Never current truth.
 | [`registry-audit.md`](registry-audit.md) | SALIS AUTO — Screen Registry Audit | historical |
 | [`release-blockers.md`](release-blockers.md) | SALIS AUTO — Release Blocker Checklist | historical |
 | [`security-report.md`](security-report.md) | SALIS AUTO — Security Audit Report | historical |
+| [`session-records/CLEANUP_LIST.md`](session-records/CLEANUP_LIST.md) | CLEANUP_LIST.md — Phase 6 clean-up | historical |
+| [`session-records/DELEGATION_BRIEFS.md`](session-records/DELEGATION_BRIEFS.md) | Delegation briefs — OpenCode · Command Code · Hermes · MiniMax | historical |
+| [`session-records/DESIGN-PORT-PLAN.md`](session-records/DESIGN-PORT-PLAN.md) | Workshop Flow canvas → app: difference and plan to finish | historical |
+| [`session-records/IMPLEMENTATION_COMPLETE.md`](session-records/IMPLEMENTATION_COMPLETE.md) | Implementation Complete: All 6 Security Fixes Applied | historical |
+| [`session-records/MINIMAX_HANDOVER.md`](session-records/MINIMAX_HANDOVER.md) | MINIMAX HANDOVER — SalisAuto-Unified orchestration | historical |
+| [`session-records/RETEST_REPORT.md`](session-records/RETEST_REPORT.md) | RETEST_REPORT.md — Phase 6 full re-test | historical |
+| [`session-records/SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md`](session-records/SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md) | SALIS AUTO — ULTRA-LEAN CLAUDE CODE MASTER EXECUTION PROMPT | historical |
+| [`session-records/SALIS_GMS_SCREEN_TRANSCRIPTION.md`](session-records/SALIS_GMS_SCREEN_TRANSCRIPTION.md) | SLIS-GMS Screens — Consolidated Transcription | historical |
+| [`session-records/salis-platform-v4-capability-audit-2026-10-15.md`](session-records/salis-platform-v4-capability-audit-2026-10-15.md) | Salis Platform V4 Capability Audit | historical |
+| [`session-records/SalisAuto-Blitz-Plan-2026-11-10.md`](session-records/SalisAuto-Blitz-Plan-2026-11-10.md) | SalisAuto — one-day blitz plan (2026-11-10) | historical |
+| [`session-records/SalisAuto-Integration-Report-2026-11-10.md`](session-records/SalisAuto-Integration-Report-2026-11-10.md) | SalisAuto — integration of the local work (2026-11-10) | historical |
+| [`session-records/SalisAuto-Local-Work-Review-2026-11-09.md`](session-records/SalisAuto-Local-Work-Review-2026-11-09.md) | SalisAuto — review of the local-only work (2026-11-09) | historical |
+| [`session-records/SalisAuto-Project-Audit-2026-11-10.md`](session-records/SalisAuto-Project-Audit-2026-11-10.md) | SalisAuto — full project audit (2026-11-10) | historical |
+| [`session-records/SalisAuto-Project-Position-2026-11-10.md`](session-records/SalisAuto-Project-Position-2026-11-10.md) | SalisAuto — where we are, and what remains (2026-11-10) | historical |
+| [`session-records/SalisAuto-Sprint-Plan-2026-11-10.md`](session-records/SalisAuto-Sprint-Plan-2026-11-10.md) | SalisAuto — sprint plan to the end (2026-11-10) | historical |
+| [`session-records/SECURITY_FIXES_SUMMARY.md`](session-records/SECURITY_FIXES_SUMMARY.md) | Code Review Fixes: Implementation Summary | historical |
 
 ## Pre-existing material destined for this section
 

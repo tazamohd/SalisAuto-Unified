@@ -146,7 +146,7 @@ Added to `app/package.json`:
 
 ## 6. Security Headers & CSP
 
-**Status:** VERIFIED (no changes needed)  
+**Status:** Checked (no changes needed)  
 **File:** `app/security-headers.mjs`, `nginx.conf`
 
 Headers are already well-configured:

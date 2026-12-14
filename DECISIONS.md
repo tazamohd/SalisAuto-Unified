@@ -113,7 +113,7 @@ have meant rewriting history that is not this phase's to rewrite.
 What this phase then added: the branch `fix/phase-5-6-polish-retest`, two commits on top of that
 checkpoint (the orchestrator's own `conductor-state` bookkeeping, and `origin/main` merged in),
 and the pull request **#318** (<https://github.com/tazamohd/SalisAuto-Unified/pull/318>), which
-is **open and MERGEABLE** and is not to be merged without reading `RETEST_REPORT.md`.
+is **open and MERGEABLE** and is not to be merged without reading `docs/99_ARCHIVE/session-records/RETEST_REPORT.md`.
 
 ### D-5 · The Node version and one local repair
 

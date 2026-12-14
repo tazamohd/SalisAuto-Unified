@@ -27,8 +27,8 @@
     },
     "SC1": {
       "lvl": "SC",
-      "title": "115 empty capabilities connected to real collections",
-      "desc": "PASS: no registered capability renders an empty state for want of a backing collection, and each is exercised against it. VERIFY: the generated project dashboard reports zero capabilities awaiting a collection. NOW: 115 of 435 capabilities render honest empty states — every screen reads real API plumbing or a named gap, none reads a design fixture, but a third of the product cannot yet persist its own data. Owned by D2, surfaced by D3.",
+      "title": "Every capability connected to a real collection",
+      "desc": "PASS: no registered capability renders an empty state for want of a backing collection, and each is exercised against it. VERIFY: the generated project dashboard reports zero capabilities awaiting a collection. NOW: met. project-control/STATUS.json reports noBackend 0 across 471 registered capabilities, all 471 with content assertions. 360 are data-backed, 33 wait on an outside provider and 28 are reference only. The 115 counted in October is closed. Owned by D2, surfaced by D3.",
       "owner": "",
       "status": "active",
       "up": []
