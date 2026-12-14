@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -267,7 +267,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/call-center.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/marketing-automation.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

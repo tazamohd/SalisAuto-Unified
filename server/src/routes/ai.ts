@@ -15,10 +15,12 @@
  *  The two routes that call a model carry their own per-minute rate limit
  *  (`AI_RATE_LIMIT_PER_MINUTE`), tighter than the API's general budget,
  *  because a model call is a denial-of-wallet surface (§3.6).
+ *
+ *  The admin rules (settings, templates, outputs log, automation) live in
+ *  `modules/ai-assistant/ai-assistant.service.ts` and their queries in
+ *  `ai-assistant.repository.ts`; the model-facing engines stay in `src/ai/`.
  */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { and, desc, eq, isNull } from 'drizzle-orm'
-import { ulid } from 'ulid'
 import {
   aiSettingsUpdate,
   aiSurface,
@@ -31,19 +33,15 @@ import {
   damageAssessmentCreate,
   explainRequest,
   predictionQuery,
-  type AutomationRule,
-  type AutomationRun,
 } from '@salis/contract'
 import { z } from 'zod'
-import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { aiOutputs, aiPromptTemplates, automationRules, automationRuns } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
-import { badRequest, notFound } from '../http/errors'
+import { badRequest } from '../http/errors'
 import { granted, requirePermission } from '../security/permissions'
 import { confirmAction, createThread, listThreads, readThread, rejectAction, runTurn } from '../ai/assistant'
-import { dryRun, type AutomationEngine } from '../ai/automation'
+import type { AutomationEngine } from '../ai/automation'
 import type { AiConfig } from '../ai/config'
 import { createAssessment, discardAssessment, listAssessments } from '../ai/damage'
 import { explainResult, presentOutput } from '../ai/explain'
@@ -56,9 +54,8 @@ import {
   recommendParts,
   recommendSchedule,
 } from '../ai/recommend'
-import { readSettings, updateSettings } from '../ai/settings'
-import { listTemplates, nextTemplateVersion } from '../ai/templates'
 import type { ApiCaller } from '../ai/tools'
+import * as aiAssistant from '../modules/ai-assistant/ai-assistant.service'
 
 export interface AiRouteDeps {
   db: Database
@@ -108,36 +105,6 @@ function callerFor(root: FastifyInstance, request: FastifyRequest): ApiCaller {
 
 const idParam = z.object({ id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/, 'a ULID') })
 
-type RuleRow = typeof automationRules.$inferSelect
-type RunRow = typeof automationRuns.$inferSelect
-
-function presentRule(row: RuleRow): AutomationRule {
-  return {
-    id: row.id,
-    name: row.name,
-    event: row.event as AutomationRule['event'],
-    conditions: (row.conditions ?? []) as AutomationRule['conditions'],
-    action: row.action as AutomationRule['action'],
-    actionParams: (row.actionParams ?? {}) as Record<string, unknown>,
-    enabled: row.enabled,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  }
-}
-
-function presentRun(row: RunRow): AutomationRun {
-  return {
-    id: row.id,
-    ruleId: row.ruleId,
-    event: row.event as AutomationRun['event'],
-    subjectRef: row.subjectRef,
-    action: row.action,
-    outcome: row.outcome as AutomationRun['outcome'],
-    detail: row.detail,
-    createdAt: row.createdAt.toISOString(),
-  }
-}
-
 export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void {
   const modelRateLimit = {
     config: { rateLimit: { max: deps.config.rateLimitPerMinute, timeWindow: '1 minute' } },
@@ -149,17 +116,14 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
   app.get('/ai/settings', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'ai', 'v')
-    return withTenant(deps.db, principal, (tx) => readSettings(tx, principal.orgId, deps.config))
+    return withTenant(deps.db, principal, (tx) => aiAssistant.settings(tx, principal, deps.config))
   })
 
   app.put('/ai/settings', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'e')
     const input = parse(aiSettingsUpdate, request.body, 'settings')
-    return withTenant(deps.db, principal, async (tx) => {
-      await updateSettings(tx, principal, deps.config, input, metaOf(request))
-      return readSettings(tx, principal.orgId, deps.config)
-    })
+    return withTenant(deps.db, principal, (tx) => aiAssistant.updateSettings(tx, principal, deps.config, input, metaOf(request)))
   })
 
   /* ────────────────────────────────────────────────────────── templates */
@@ -175,7 +139,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
      * account). Everyone else sees the catalogue, without the text. */
     requirePermission(principal, 'ai', 'v')
     const mayReadBody = granted('aiadmin', 'v', principal.role, principal.permissionMatrix)
-    const data = await withTenant(deps.db, principal, (tx) => listTemplates(tx, principal.orgId))
+    const data = await withTenant(deps.db, principal, (tx) => aiAssistant.templates(tx, principal))
     return { data: mayReadBody ? data : data.map(({ body: _body, ...rest }) => rest) }
   })
 
@@ -183,34 +147,9 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'c')
     const input = parse(aiTemplateCreate, request.body, 'template')
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const version = await nextTemplateVersion(tx, principal.orgId, input.templateKey, input.locale)
-      const id = ulid()
-      const [row] = await tx
-        .insert(aiPromptTemplates)
-        .values({
-          id,
-          orgId: principal.orgId,
-          branchId: null,
-          templateKey: input.templateKey,
-          locale: input.locale,
-          templateVersion: version,
-          title: input.title,
-          body: input.body,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        } as never)
-        .returning()
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'ai_prompt_template',
-        entityId: id,
-        after: row,
-        ...metaOf(request),
-      })
-      return (await listTemplates(tx, principal.orgId)).find((t) => t.id === id)
-    })
+    const created = await withTenant(deps.db, principal, (tx) =>
+      aiAssistant.createTemplate(tx, principal, input, metaOf(request)),
+    )
     reply.code(201)
     return created
   })
@@ -221,14 +160,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'v')
     const query = parse(z.object({ surface: aiSurface.optional() }), request.query, 'query')
-    const rows = await withTenant(deps.db, principal, (tx) =>
-      tx
-        .select()
-        .from(aiOutputs)
-        .where(and(eq(aiOutputs.orgId, principal.orgId), query.surface ? eq(aiOutputs.surface, query.surface) : undefined))
-        .orderBy(desc(aiOutputs.createdAt), desc(aiOutputs.id))
-        .limit(100),
-    )
+    const rows = await withTenant(deps.db, principal, (tx) => aiAssistant.outputs(tx, principal, query.surface))
     return { data: rows.map(presentOutput) }
   })
 
@@ -375,92 +307,35 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
   app.get('/ai/automation/rules', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'v')
-    const rows = await withTenant(deps.db, principal, (tx) =>
-      tx
-        .select()
-        .from(automationRules)
-        .where(and(eq(automationRules.orgId, principal.orgId), isNull(automationRules.deletedAt)))
-        .orderBy(automationRules.createdAt),
-    )
-    return { data: rows.map(presentRule) }
+    return { data: await withTenant(deps.db, principal, (tx) => aiAssistant.rules(tx, principal)) }
   })
 
   app.post('/ai/automation/rules', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'c')
     const input = parse(automationRuleCreate, request.body, 'rule')
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const id = ulid()
-      const [row] = await tx
-        .insert(automationRules)
-        .values({
-          id,
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          name: input.name,
-          event: input.event,
-          conditions: input.conditions,
-          action: input.action,
-          actionParams: input.actionParams,
-          enabled: input.enabled,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        } as never)
-        .returning()
-      await writeAudit(tx, { actor: principal, action: 'create', entity: 'automation_rule', entityId: id, after: row, ...metaOf(request) })
-      return presentRule(row as RuleRow)
-    })
+    const created = await withTenant(deps.db, principal, (tx) =>
+      aiAssistant.createRule(tx, principal, input, metaOf(request)),
+    )
     reply.code(201)
     return created
   })
-
-  const loadRule = async (tx: Parameters<Parameters<typeof withTenant>[2]>[0], orgId: string, id: string): Promise<RuleRow> => {
-    const [row] = await tx
-      .select()
-      .from(automationRules)
-      .where(and(eq(automationRules.id, id), eq(automationRules.orgId, orgId), isNull(automationRules.deletedAt)))
-      .limit(1)
-    if (!row) throw notFound('Automation rule')
-    return row
-  }
 
   app.patch('/ai/automation/rules/:id', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'e')
     const { id } = parse(idParam, request.params, 'id')
     const input = parse(automationRuleToggle, request.body, 'rule')
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadRule(tx, principal.orgId, id)
-      const [after] = await tx
-        .update(automationRules)
-        .set({ enabled: input.enabled, updatedBy: principal.userId })
-        .where(eq(automationRules.id, id))
-        .returning()
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: 'automation_rule',
-        entityId: id,
-        before: { enabled: before.enabled },
-        after: { enabled: input.enabled },
-        ...metaOf(request),
-      })
-      return presentRule(after as RuleRow)
-    })
+    return withTenant(deps.db, principal, (tx) =>
+      aiAssistant.toggleRule(tx, principal, id, input.enabled, metaOf(request)),
+    )
   })
 
   app.delete('/ai/automation/rules/:id', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'd')
     const { id } = parse(idParam, request.params, 'id')
-    await withTenant(deps.db, principal, async (tx) => {
-      await loadRule(tx, principal.orgId, id)
-      await tx
-        .update(automationRules)
-        .set({ deletedAt: new Date(), enabled: false, updatedBy: principal.userId })
-        .where(eq(automationRules.id, id))
-      await writeAudit(tx, { actor: principal, action: 'delete', entity: 'automation_rule', entityId: id, ...metaOf(request) })
-    })
+    await withTenant(deps.db, principal, (tx) => aiAssistant.deleteRule(tx, principal, id, metaOf(request)))
     reply.code(204)
   })
 
@@ -469,20 +344,12 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     requirePermission(principal, 'aiadmin', 'e')
     const { id } = parse(idParam, request.params, 'id')
     const input = parse(automationTestRequest, request.body, 'test')
-    return withTenant(deps.db, principal, async (tx) => dryRun(tx, principal, await loadRule(tx, principal.orgId, id), input.payload))
+    return withTenant(deps.db, principal, (tx) => aiAssistant.testRule(tx, principal, id, input.payload))
   })
 
   app.get('/ai/automation/runs', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'v')
-    const rows = await withTenant(deps.db, principal, (tx) =>
-      tx
-        .select()
-        .from(automationRuns)
-        .where(eq(automationRuns.orgId, principal.orgId))
-        .orderBy(desc(automationRuns.createdAt), desc(automationRuns.id))
-        .limit(100),
-    )
-    return { data: rows.map(presentRun) }
+    return { data: await withTenant(deps.db, principal, (tx) => aiAssistant.runs(tx, principal)) }
   })
 }

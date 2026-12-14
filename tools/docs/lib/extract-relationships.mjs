@@ -1,6 +1,6 @@
 /** The relationship catalogue, and the honest caveat that comes with it.
  *
- *  `server/src/db/schema.ts` declares almost no foreign keys — two
+ *  `server/src/db/schema/` declares almost no foreign keys — two
  *  `.references()` calls across sixty-eight tables. Every other association is
  *  carried by a `*_id` column with no constraint behind it, and by the
  *  `relations()` helpers Drizzle uses for joins. Referential integrity is
@@ -14,8 +14,7 @@
  *  report names them. Documenting them as if they were constraints would be
  *  the kind of fabrication this whole system exists to prevent.
  */
-import { readFileSync } from 'node:fs'
-import { P } from './paths.mjs'
+import { readSchemaSource, SCHEMA_SOURCE } from './schema-source.mjs'
 
 /** `customer_id` on a table is taken to point at `customers` when a table of
  *  that name exists. Singular/plural and a handful of irregulars are handled;
@@ -93,7 +92,7 @@ function parseRelations(source) {
 }
 
 export function extractRelationships(entities) {
-  const source = readFileSync(P.schema, 'utf8')
+  const source = readSchemaSource()
   const byTable = new Map(entities.map((e) => [e.table, e]))
   const byProperty = new Map(entities.map((e) => [e.property, e]))
   const tableNames = new Set(byTable.keys())
@@ -146,7 +145,7 @@ export function extractRelationships(entities) {
         tenantScope: entity.tenantScoped ? 'org_id' : 'global',
         branchScope: entity.branchScoped ? 'branch_id' : 'not branch-scoped',
         indexed: entity.indexes.some((i) => i.columns.includes(column.property)),
-        evidence: 'server/src/db/schema.ts',
+        evidence: SCHEMA_SOURCE,
       })
     }
   }

@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-10
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -234,9 +234,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 7 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
-| GET | `/api/v1/jobs` | jobcards:? | generated | — | 19 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
-| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 8 |
+| GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 30 |
+| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 22 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |
@@ -250,7 +250,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
 | POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 22 |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 23 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
@@ -540,10 +540,6 @@ stateDiagram-v2
 
 **State set only** — states: `issued`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
 
-### `partWarrantyStatus` (partWarranty)
-
-**State set only** — states: `pending`, `fitted`. No transition table is declared; legal moves are whatever the route handlers check.
-
 ### `discountCodeStatus` (promotion)
 
 **State set only** — states: `active`, `paused`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -624,7 +620,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **33 of 286 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **7 lifecycles (`reminderStatus`, `gatePassStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 14 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 51 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
@@ -633,7 +629,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/appointment-reminders.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/appointment-series.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

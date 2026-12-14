@@ -8,7 +8,7 @@
  *  channel. None of them touches `status`, `approved_by` or `approved_at`: the
  *  shop's approval stays on `POST /estimates/:id/approve`, with its
  *  permission, SAR ceiling and segregation-of-duties check exactly as they
- *  were. The repair gate (`stage-gates.ts`) reads `customer_signed_at` and so
+ *  were. The repair gate (`modules/stage-gates/`) reads `customer_signed_at` and so
  *  accepts every channel alike.
  *
  *  - **Passkey** (`/passkey-sign/options`, `/passkey-sign`) — the signed-in
@@ -45,53 +45,26 @@
  *  or expired (by status or by `valid_until`) 422; already signed 409 — unlike
  *  the OTP path, which restamps, an alternative never overwrites a signature
  *  that stands; a version or total that moved since the customer saw it 409.
+ *
+ *  The rules live in `modules/estimate-signing/estimate-signing.service.ts` and
+ *  the queries in its repository; this file keeps the HTTP, the grants and the
+ *  passkey and PIN ceremonies.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
-import { estimatePasskeyOptionsBody, estimatePasskeySignBody, estimatePinSignBody, estimateSignOnBehalfBody, type CustomerSignatureChannel } from '@salis/contract'
-import { checkEstimateFresh } from '@salis/contract/rules'
-import { writeAudit } from '../audit/audit'
-import { estimateLines, estimates, users } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { estimatePasskeyOptionsBody, estimatePasskeySignBody, estimatePinSignBody, estimateSignOnBehalfBody } from '@salis/contract'
+import { withTenant, type Principal } from '../db/tenant'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import { settleFindingsForLines } from '../services/finding-review'
 import { ProviderNotConfigured } from '../auth/providers'
 import { PasskeyRefused } from '../auth/webauthn'
 import { PinRefused } from '../auth/customer-pin'
-import { events } from '../notify/events'
-import { autoAdvanceJob } from './stage-gates'
-import { loadEstimate, requireOwnEstimate, signsAsCustomer } from './estimate-otp'
+import { events } from '../notifications/events'
+import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
+import * as signing from '../modules/estimate-signing/estimate-signing.service'
+import { settleFindingsFor, signsAsCustomer } from './estimate-otp'
 import type { RouteDeps } from './collections'
-
-type EstimateRecord = typeof estimates.$inferSelect
-
-/** What a signature path asks the writer to record. */
-interface SignatureInput {
-  channel: Extract<CustomerSignatureChannel, 'passkey' | 'pin' | 'staff_on_behalf'>
-  challengeId: string | null
-  /** The version and total the customer's consent was given against; null
-   *  where the path carries no such binding (on-behalf: staff read the
-   *  estimate under the same lock they write it). */
-  expect: { version?: number; totalHalalas: number } | null
-  onBehalf: { userId: string; note: string; method: string | null } | null
-  /** Extra audit facts for the `approve` row. */
-  audit: Record<string, unknown>
-  reason: string
-}
-
-/** Rejected or expired estimates cannot be signed; a signed one is not
- *  signed again by an alternative. */
-function assertSignable(row: EstimateRecord): void {
-  if (row.status === 'rejected' || row.status === 'expired') {
-    throw ruleViolated(`This estimate is ${row.status} and can no longer be signed.`)
-  }
-  const stale = checkEstimateFresh({ validUntil: row.validUntil ? row.validUntil.toISOString() : null })
-  if (stale) throw ruleViolated('This estimate has expired and can no longer be signed.')
-  if (row.customerSignedAt) throw conflict('The customer has already signed this estimate.')
-}
 
 /** Only the customer themselves uses their passkey or PIN. Staff record a
  *  signature with `/sign-on-behalf` or the texted code. */
@@ -99,125 +72,30 @@ function requireCustomerSigner(principal: Principal): void {
   if (!signsAsCustomer(principal)) throw forbidden('Only the customer can sign with their own passkey or PIN.')
 }
 
-async function loadOwn(deps: RouteDeps, principal: Principal, ref: string): Promise<EstimateRecord> {
-  return withTenant(deps.db, principal, async (tx) => {
-    const row = await loadEstimate(tx, ref)
-    if (signsAsCustomer(principal)) requireOwnEstimate(principal, row)
-    assertSignable(row)
-    return row
-  })
+async function loadOwn(deps: RouteDeps, principal: Principal, ref: string) {
+  return withTenant(deps.db, principal, (tx) => signing.signableEstimate(tx, principal, ref, signsAsCustomer(principal)))
 }
 
-/** Writes the signature under a row lock, re-checking everything the caller
- *  checked before the ceremony, then settles findings, audits and advances the
- *  job exactly as the OTP path does. */
-async function writeSignature(
-  tx: Tx,
+/** Writes the signature in one tenant transaction. */
+async function sign(
+  deps: RouteDeps,
   principal: Principal,
   ref: string,
-  input: SignatureInput,
+  input: signing.SignatureInput,
   request: FastifyRequest,
 ) {
-  const row = await loadEstimate(tx, ref)
-  if (signsAsCustomer(principal)) requireOwnEstimate(principal, row)
-  const [locked] = await tx.select().from(estimates).where(eq(estimates.id, row.id)).limit(1).for('update')
-  if (!locked) throw notFound('Estimate')
-  assertSignable(locked)
-  if (input.onBehalf) {
-    /* A draft is still being written: the customer cannot have accepted a
-     * price nobody has put to them yet. */
-    if (locked.status === 'draft') {
-      throw ruleViolated("This estimate is still a draft. Submit it before recording the customer's acceptance.")
-    }
-    /* Segregation of duties, mirrored on `/approve`: the shop's approver
-     * cannot also be the one who says the customer agreed. */
-    if (locked.approvedBy && locked.approvedBy === principal.userId) {
-      throw forbidden('You approved this estimate, so someone else must sign for the customer.')
-    }
-  }
-  /* The signer's name as it is now, from their account rather than the
-   * token's claim, kept on the estimate so a read names who signed (0181). */
-  let signerName: string | null = null
-  if (input.onBehalf) {
-    const [signer] = await tx
-      .select({ name: users.name })
-      .from(users)
-      .where(and(eq(users.id, input.onBehalf.userId), eq(users.orgId, principal.orgId)))
-      .limit(1)
-    signerName = signer?.name ?? principal.name ?? null
-    if (!signerName) throw notFound('User')
-  }
-  if (
-    input.expect &&
-    ((input.expect.version !== undefined && input.expect.version !== locked.version) ||
-      input.expect.totalHalalas !== locked.totalHalalas)
-  ) {
-    throw conflict('This estimate changed since the customer saw it. Reload it and sign again.')
-  }
-
-  const [stamp] = await tx
-    .update(estimates)
-    .set({
-      customerSignedAt: sql`now()`,
-      customerSignatureChannel: input.channel,
-      customerSignatureChallengeId: input.challengeId,
-      customerSignedByUserId: input.onBehalf?.userId ?? null,
-      customerSignedByName: signerName,
-      customerSignatureNote: input.onBehalf?.note ?? null,
-      customerSignatureMethod: input.onBehalf?.method ?? null,
-      updatedBy: principal.userId,
-    })
-    .where(and(eq(estimates.id, locked.id), isNull(estimates.customerSignedAt)))
-    .returning({ signedAt: estimates.customerSignedAt })
-  if (!stamp?.signedAt) throw conflict('The customer has already signed this estimate.')
-
   const asCustomer = signsAsCustomer(principal)
-  const liveLines = await tx
-    .select({ id: estimateLines.id })
-    .from(estimateLines)
-    .where(and(eq(estimateLines.estimateId, locked.id), isNull(estimateLines.deletedAt)))
-  await settleFindingsForLines(tx, {
-    acceptedLineIds: liveLines.map((line) => line.id),
-    declinedLineIds: [],
-    source: asCustomer ? 'portal' : 'staff',
-    actor: principal,
-    decidedBy: principal.userId,
-    request,
-  })
-
-  await writeAudit(tx, {
-    actor: principal,
-    action: 'approve',
-    entity: 'estimate',
-    entityId: locked.id,
-    reason: input.reason,
-    after: {
-      signature: input.channel,
-      channel: input.channel,
-      ...(input.challengeId ? { challengeId: input.challengeId } : {}),
-      ...input.audit,
-      /* What exactly was signed: the revision and the total, so the trail
-       * holds the figure even after a later revision changes the row. */
-      version: locked.version,
-      totalHalalas: locked.totalHalalas,
-      ...(asCustomer ? { via: 'customer_portal' } : {}),
-    },
-    ...metaOf(request),
-  })
-  if (locked.status === 'approved') {
-    await autoAdvanceJob(tx, principal, locked.jobCardId, 'estimate', 'repair', 'estimate approved and signed', metaOf(request))
-  }
-  return {
-    result: {
-      signed: true as const,
-      channel: input.channel,
-      customerSignedAt: stamp.signedAt.toISOString(),
-      challengeId: input.challengeId,
-      estimateStatus: locked.status,
-    },
-    code: locked.code,
-    branchId: locked.branchId,
-  }
+  return withTenant(deps.db, principal, (tx) =>
+    signing.writeSignature(
+      tx,
+      principal,
+      { ref, asCustomer },
+      input,
+      settleFindingsFor(principal, request, asCustomer),
+      autoAdvanceJob,
+      metaOf(request),
+    ),
+  )
 }
 
 function errorReply(reply: FastifyReply, request: FastifyRequest, status: number, code: string, message: string) {
@@ -262,9 +140,7 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
     /* Bind the challenge to what the customer was shown, never to the row as
      * it is now: an edit between their read and this call would otherwise be
      * signed unseen. Checked before a challenge exists, as `/sign-with-pin`. */
-    if (parsed.data.totalHalalas !== estimate.totalHalalas || parsed.data.version !== estimate.version) {
-      throw conflict('This estimate changed since the customer saw it. Reload it and sign again.')
-    }
+    signing.assertAsShown(parsed.data, estimate)
     try {
       return reply.code(200).send(
         await app.auth.webauthn.estimateSignOptions(principal, {
@@ -298,21 +174,19 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
       return handleFactor(reply, request, error)
     }
 
-    const written = await withTenant(deps.db, principal, (tx) =>
-      writeSignature(
-        tx,
-        principal,
-        estimate.id,
-        {
-          channel: 'passkey',
-          challengeId: bound.challengeId,
-          expect: { version: bound.version, totalHalalas: bound.totalHalalas },
-          onBehalf: null,
-          audit: { credentialId: bound.credentialId },
-          reason: 'customer_passkey_signature',
-        },
-        request,
-      ),
+    const written = await sign(
+      deps,
+      principal,
+      estimate.id,
+      {
+        channel: 'passkey',
+        challengeId: bound.challengeId,
+        expect: { version: bound.version, totalHalalas: bound.totalHalalas },
+        onBehalf: null,
+        audit: { credentialId: bound.credentialId },
+        reason: 'customer_passkey_signature',
+      },
+      request,
     )
     await announce(principal, written, request)
     return reply.code(200).send(written.result)
@@ -330,9 +204,7 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
     const { id } = request.params as { id: string }
     const estimate = await loadOwn(deps, principal, id)
     /* Before the PIN is tried, so a stale screen does not cost an attempt. */
-    if (parsed.data.totalHalalas !== estimate.totalHalalas || parsed.data.version !== estimate.version) {
-      throw conflict('This estimate changed since the customer saw it. Reload it and sign again.')
-    }
+    signing.assertAsShown(parsed.data, estimate)
 
     let verdict: Awaited<ReturnType<typeof app.auth.customerPin.checkForSigning>>
     try {
@@ -352,21 +224,19 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
       return reply.code(422).send({ signed: false, reason: 'wrong_pin', attemptsLeft: verdict.attemptsLeft })
     }
 
-    const written = await withTenant(deps.db, principal, (tx) =>
-      writeSignature(
-        tx,
-        principal,
-        estimate.id,
-        {
-          channel: 'pin',
-          challengeId: null,
-          expect: { version: parsed.data.version, totalHalalas: parsed.data.totalHalalas },
-          onBehalf: null,
-          audit: {},
-          reason: 'customer_pin_signature',
-        },
-        request,
-      ),
+    const written = await sign(
+      deps,
+      principal,
+      estimate.id,
+      {
+        channel: 'pin',
+        challengeId: null,
+        expect: { version: parsed.data.version, totalHalalas: parsed.data.totalHalalas },
+        onBehalf: null,
+        audit: {},
+        reason: 'customer_pin_signature',
+      },
+      request,
     )
     await announce(principal, written, request)
     return reply.code(200).send(written.result)
@@ -388,23 +258,21 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
     const { id } = request.params as { id: string }
     const { note, method } = parsed.data
 
-    const written = await withTenant(deps.db, principal, (tx) =>
-      writeSignature(
-        tx,
-        principal,
-        id,
-        {
-          channel: 'staff_on_behalf',
-          challengeId: null,
-          expect: null,
-          onBehalf: { userId: principal.userId, note, method: method ?? null },
-          audit: { signedBy: principal.userId, signerRole: principal.role, method: method ?? null },
-          /* The note is the reason, verbatim: the audit trail says why the
-           * shop signed, in the words of the person who did. */
-          reason: note,
-        },
-        request,
-      ),
+    const written = await sign(
+      deps,
+      principal,
+      id,
+      {
+        channel: 'staff_on_behalf',
+        challengeId: null,
+        expect: null,
+        onBehalf: { userId: principal.userId, note, method: method ?? null },
+        audit: { signedBy: principal.userId, signerRole: principal.role, method: method ?? null },
+        /* The note is the reason, verbatim: the audit trail says why the
+         * shop signed, in the words of the person who did. */
+        reason: note,
+      },
+      request,
     )
     await announce(principal, written, request)
     return reply.code(200).send(written.result)

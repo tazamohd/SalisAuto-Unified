@@ -32,7 +32,7 @@ import { issueChallenge, memoryTransport, type MemoryTransport } from '../src/au
 import { loadAuthConfig } from '../src/auth/config'
 import { withAuthPlane } from '../src/auth/context'
 import { withTenant } from '../src/db/tenant'
-import { stageGateFacts } from '../src/routes/stage-gates'
+import { stageGateFacts } from '../src/modules/stage-gates/stage-gates.service'
 import { resetDatabase, SEED } from './harness'
 import {
   ORIGIN,

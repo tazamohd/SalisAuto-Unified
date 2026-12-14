@@ -111,7 +111,7 @@ test.describe('Live API — write integrity (Batch 1)', () => {
 
   test('SAL-06-live-vehicle-create-reload-fresh-session', async ({ page, signIn, browser, baseURL }, testInfo) => {
     const stamp = uniq(testInfo)
-    const plate = `RUH ${stamp.slice(-4)}`
+    const plate = `RUH ${stamp.slice(-10)}`
 
     await signIn(page)
     await page.goto('/vehicles')
@@ -298,7 +298,7 @@ test.describe('Live API — write integrity (Batch 1)', () => {
 
   test('SAL-05-live-vehicle-edit-persists-by-server-id-and-refuses-stale-version', async ({ page, signIn, request }, testInfo) => {
     const stamp = uniq(testInfo)
-    const plate = `RUH ${stamp.slice(-4)}`
+    const plate = `RUH ${stamp.slice(-10)}`
     const changedMake = 'Toyota Land Cruiser 2026'
     const token = await apiToken(request)
     const createdResponse = await request.post('/api/v1/vehicles', {

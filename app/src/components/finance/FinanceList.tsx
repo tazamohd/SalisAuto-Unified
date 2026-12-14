@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 
 /** The finance list view (finance F1-09, H4): Odoo's list with its search
  *  panel — a search box, filter chips, a group-by, saved favourites, export.

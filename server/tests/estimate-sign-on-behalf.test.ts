@@ -27,7 +27,7 @@ import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { memoryTransport } from '../src/auth/otp'
-import { stageGateFacts } from '../src/routes/stage-gates'
+import { stageGateFacts } from '../src/modules/stage-gates/stage-gates.service'
 import { insertUser, resetDatabase, SEED } from './harness'
 import { asOrg, cloneEstimate, isolatedJobCard, one, signatureState, tokenFor } from './signing-fixtures'
 

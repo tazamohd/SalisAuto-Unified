@@ -5,4 +5,8 @@
 export const OPERATIONAL_ROLES = 14
 
 /** Modules in the permission matrix. */
-export const PERMISSION_MODULES = 40
+export const PERMISSION_MODULES = 39
+
+/** `roles × modules`, as the proof HUD and command deck publish it.
+ *  `dir="ltr"` at the call site: the figure is LTR inside Arabic copy. */
+export const ROLE_MODULE_MATRIX = '14 × 39'

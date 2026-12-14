@@ -15,7 +15,7 @@ import { renderWithProviders } from '../helpers/render'
  *
  *  Unlike `equipmentWarranties`, there is no create action on the real
  *  screen — a notification is filed by the system, not typed in by a user
- *  (`dashboard` grants `c` only to `test`; see `server/src/writers.ts`) — so
+ *  (`dashboard` grants `c` only to `test`; see `server/src/writers/writers.ts`) — so
  *  each case here seeds the fixture directly through
  *  `seedFixtureRows(repository.notifications, …)`, the test-only arrange
  *  path, before exercising the screen.

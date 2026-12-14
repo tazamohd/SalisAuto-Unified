@@ -30,7 +30,7 @@ export function generateRegistries(model) {
   const out = (name) => join(P.control, name)
 
   writeJson(out('ENTITY_REGISTRY.json'), {
-    ...meta(model, 'registries.mjs', ['server/src/db/schema.ts']),
+    ...meta(model, 'registries.mjs', ['server/src/db/schema/']),
     totals: {
       entities: model.entities.length,
       tenantScoped: model.entities.filter((e) => e.tenantScoped).length,
@@ -46,7 +46,7 @@ export function generateRegistries(model) {
   })
 
   writeJson(out('RELATIONSHIP_REGISTRY.json'), {
-    ...meta(model, 'registries.mjs', ['server/src/db/schema.ts']),
+    ...meta(model, 'registries.mjs', ['server/src/db/schema/']),
     caveat:
       'Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.',
     totals: {

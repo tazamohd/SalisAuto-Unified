@@ -42,26 +42,20 @@
  *  receivable, and a rejection is only possible before approval, when nothing
  *  has been recognised. An approved claim cannot be rejected, so there is no
  *  reversal path to write.
+ *
+ *  The lifecycle rules and ledger postings live in
+ *  `modules/insurance-claims/insurance-claims.service.ts`, and the queries in
+ *  `insurance-claims.repository.ts` beside it; this file is HTTP only.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { insuranceClaimApproveBody, insuranceClaimCreate } from '@salis/contract'
-import { postOnce } from '../accounting/posting'
-import { writeAudit } from '../audit/audit'
-import { nextDocumentCode } from '../db/document-sequences'
-import { insuranceClaims, insuranceCaseEvents, insuranceIncidents, insurancePolicies } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound } from '../http/errors'
+import { withTenant } from '../db/tenant'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
-import {
-  requireApproval,
-  requireDifferentApprover,
-  requirePermission,
-} from '../security/permissions'
+import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
-import { assertTransition } from '../writers'
+import * as claims from '../modules/insurance-claims/insurance-claims.service'
 
 const CLAIM_MODULE = 'insurance'
 
@@ -83,90 +77,10 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
     }
     const input = parsed.data
 
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      /* The policy must exist in the caller's tenant — RLS makes a cross-tenant
-       * policy invisible, so this is a 404 rather than a leak. The claim copies
-       * the policy's number and, absent an explicit vehicle, its vehicle. */
-      const policy = await loadPolicy(tx, input.policyId)
-
-      const id = ulid()
-      const [row] = await tx
-        .insert(insuranceClaims)
-        .values({
-          id,
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          claimNumber: await nextClaimNumber(tx),
-          policyId: policy.id,
-          policyNumber: policy.policyNumber,
-          vehicleId: input.vehicleId ?? policy.vehicleId ?? null,
-          vehicleLabel: input.vehicleLabel ?? policy.vehicleLabel,
-          jobCardId: input.jobCardId ?? null,
-          amountClaimedHalalas: input.amountClaimedHalalas,
-          amountApprovedHalalas: null,
-          status: 'submitted',
-          incidentDate: input.incidentDate,
-          description: input.description,
-          submittedBy: principal.userId,
-          /* ── NS7 case fields ── */
-          incidentId: input.incidentId ?? null,
-          incidentType: input.incidentType ?? 'collision',
-          faultStatus: input.faultStatus ?? 'unknown',
-          claimantType: input.claimantType ?? 'policyholder',
-          reportSource: input.reportSource ?? 'manual',
-          reportReference: input.reportReference ?? null,
-          liabilityStatus: input.liabilityStatus ?? 'pending',
-          coverageStatus: input.coverageStatus ?? 'pending',
-          totalLossFlag: input.totalLossFlag ?? false,
-          customerContributionHalalas: input.customerContributionHalalas ?? 0,
-          nextAction: input.nextAction ?? 'Awaiting insurer coverage decision',
-          closureNotes: input.closureNotes ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
-      if (!row) throw notFound('Insurance claim')
-
-      /* NS7: a claim raised with an incident id records one timeline entry
-       * linking the two. A claim without an incident stands alone. */
-      if (input.incidentId) {
-        const incident = await tx
-          .select({ id: insuranceIncidents.id })
-          .from(insuranceIncidents)
-          .where(
-            and(
-              isNull(insuranceIncidents.deletedAt),
-              eq(insuranceIncidents.id, input.incidentId),
-            ),
-          )
-          .limit(1)
-        if (!incident[0]) throw notFound('Insurance incident')
-        await tx.insert(insuranceCaseEvents).values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          claimId: id,
-          incidentId: input.incidentId,
-          eventType: 'claim_linked',
-          summary: `Claim ${row.claimNumber} linked to incident.`,
-          actorRole: principal.role,
-          actorLabel: principal.userId,
-          source: 'system',
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-      }
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'insurance_claim',
-        entityId: id,
-        after: row,
-        ...metaOf(request),
-      })
-      return presentRow(def(), principal, row as Record<string, unknown>)
-    })
+    const row = await withTenant(deps.db, principal, (tx) =>
+      claims.submitClaim(tx, principal, input, metaOf(request)),
+    )
+    const created = presentRow(def(), principal, row as Record<string, unknown>)
 
     reply.code(201)
     return created
@@ -183,80 +97,10 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
     }
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadClaim(tx, id, { forUpdate: true })
-      /* Approving twice is a 409 (it already happened; reload). Paid and
-       * rejected cannot reach approved and are a 422 from the lifecycle table
-       * (`INSURANCE_CLAIM_STATUS_TRANSITIONS`). */
-      if (before.status === 'approved') throw conflict('This claim is already approved.')
-      assertTransition('insuranceClaim', before.status, 'approved', { allowSame: false })
-
-      /* The adjuster may approve less than was claimed; omitting the figure
-       * approves the claimed amount in full. Never more than was claimed. */
-      const approved = parsed.data.approvedAmountHalalas ?? before.amountClaimedHalalas
-      if (approved > before.amountClaimedHalalas) {
-        throw badRequest(
-          'The approved amount cannot exceed the amount claimed.',
-          'approvedAmountHalalas',
-        )
-      }
-
-      /* Ceiling first (against the approved amount), then segregation of duties —
-       * the same order as the estimate approval. */
-      requireApproval(principal, approved, CLAIM_MODULE)
-      requireDifferentApprover(principal, before.submittedBy)
-
-      const [after] = await tx
-        .update(insuranceClaims)
-        .set({
-          status: 'approved',
-          amountApprovedHalalas: approved,
-          approvedBy: principal.userId,
-          approvedAt: sql`now()`,
-          /* ── NS7: an approval may record the coverage decision in the same
-           *  transaction — never a client-computed total, only the decision
-           *  surface the adjuster already owns. ── */
-          ...(parsed.data.coverageStatus ? { coverageStatus: parsed.data.coverageStatus } : {}),
-          ...(parsed.data.nextAction ? { nextAction: parsed.data.nextAction } : {}),
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(insuranceClaims.id, before.id), eq(insuranceClaims.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This claim changed since you loaded it.')
-
-      /* Recognise the insurer's debt: Dr 1150 / Cr 2150 for the approved
-       * amount (see the header for why the credit is a liability). After the
-       * version-checked update, so a failed posting rolls the approval back. */
-      await postClaimApproval(tx, principal, after)
-
-      /* NS7 timeline entry for the approval, in the same transaction. */
-      await tx.insert(insuranceCaseEvents).values({
-        id: ulid(),
-        orgId: principal.orgId,
-        branchId: principal.branchId,
-        claimId: after.id,
-        incidentId: after.incidentId,
-        eventType: 'claim_approved',
-        summary: `Claim ${after.claimNumber} approved for ${(approved / 100).toFixed(2)} SAR.`,
-        actorRole: principal.role,
-        actorLabel: principal.userId,
-        source: 'system',
-        createdBy: principal.userId,
-        updatedBy: principal.userId,
-      })
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'approve',
-        entity: 'insurance_claim',
-        entityId: after.id,
-        before: { status: before.status, amountApprovedHalalas: before.amountApprovedHalalas },
-        after: { status: after.status, amountApprovedHalalas: after.amountApprovedHalalas },
-        reason: parsed.data.reason ?? null,
-        ...metaOf(request),
-      })
-      return presentRow(def(), principal, after as Record<string, unknown>)
-    })
+    const after = await withTenant(deps.db, principal, (tx) =>
+      claims.approveClaim(tx, principal, id, parsed.data, metaOf(request)),
+    )
+    return presentRow(def(), principal, after as Record<string, unknown>)
   })
 
   /* --------------------------------------------------------- reject a claim */
@@ -267,32 +111,10 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
     const reason = (request.body as { reason?: string } | undefined)?.reason
     if (!reason) throw badRequest('A rejection must say why.', 'reason')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadClaim(tx, id, { forUpdate: true })
-      /* Rejecting twice is a 409; approved and paid cannot reach rejected
-       * and are a 422 from the lifecycle table. */
-      if (before.status === 'rejected') throw conflict('This claim is already rejected.')
-      assertTransition('insuranceClaim', before.status, 'rejected', { allowSame: false })
-
-      const [after] = await tx
-        .update(insuranceClaims)
-        .set({ status: 'rejected', updatedBy: principal.userId })
-        .where(and(eq(insuranceClaims.id, before.id), eq(insuranceClaims.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This claim changed since you loaded it.')
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'reject',
-        entity: 'insurance_claim',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status },
-        reason,
-        ...metaOf(request),
-      })
-      return presentRow(def(), principal, after as Record<string, unknown>)
-    })
+    const after = await withTenant(deps.db, principal, (tx) =>
+      claims.rejectClaim(tx, principal, id, reason, metaOf(request)),
+    )
+    return presentRow(def(), principal, after as Record<string, unknown>)
   })
 
   /* ------------------------------------------------------------ pay a claim */
@@ -304,144 +126,9 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
     requirePermission(principal, CLAIM_MODULE, 'e')
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadClaim(tx, id, { forUpdate: true })
-      /* Paying twice is a 409; only an approved claim can reach paid, and
-       * every other state is a 422 from the lifecycle table. */
-      if (before.status === 'paid') throw conflict('This claim has already been paid.')
-      assertTransition('insuranceClaim', before.status, 'paid', { allowSame: false })
-
-      /* Catch-up. A claim approved before approvals were posted (the seeded
-       * `approved` claim, or any approved on an older build) has no 1150
-       * debit, and settling it would drive 1150 negative with nothing behind
-       * it. Post the missing recognition first, in this transaction. For a
-       * claim whose approval did post, `postOnce` finds the entry and this is
-       * a no-op. */
-      await postClaimApproval(tx, principal, before, ' (recognised at settlement)')
-
-      const [after] = await tx
-        .update(insuranceClaims)
-        .set({ status: 'paid', paidAt: sql`now()`, updatedBy: principal.userId })
-        .where(and(eq(insuranceClaims.id, before.id), eq(insuranceClaims.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This claim changed since you loaded it.')
-
-      /* The insurer pays: Dr 1000 Cash & Bank / Cr 1150, clearing the
-       * receivable the approval raised. The amount is the approved figure on
-       * the row — the one the approval posted — never a client value. The
-       * 409s above are the replay guard; `postOnce` is the belt. */
-      const settled = before.amountApprovedHalalas ?? 0
-      await postOnce(tx, principal, {
-        journal: 'MISC',
-        entryDate: todayUtc(),
-        ref: after.claimNumber,
-        narration: `Insurance claim ${after.claimNumber} settled by the insurer`,
-        source: 'insurance_claim_settlement',
-        sourceId: after.id,
-        /* The insurer is free text on the claim, so no partner (F1-04). */
-        lines: [
-          { role: 'cash', debitHalalas: settled, name: `Claim ${after.claimNumber}` },
-          {
-            role: 'insuranceClaimsReceivable',
-            creditHalalas: settled,
-            name: `Claim ${after.claimNumber}`,
-            dateMaturity: todayUtc(),
-          },
-        ],
-      })
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'insurance_claim',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status },
-        reason: 'claim settled',
-        ...metaOf(request),
-      })
-      return presentRow(def(), principal, after as Record<string, unknown>)
-    })
-  })
-}
-
-type ClaimRow = typeof insuranceClaims.$inferSelect
-type PolicyRow = typeof insurancePolicies.$inferSelect
-
-async function loadClaim(
-  tx: Tx,
-  ref: string,
-  options: { forUpdate?: boolean } = {},
-): Promise<ClaimRow> {
-  const base = tx
-    .select()
-    .from(insuranceClaims)
-    .where(
-      and(
-        isNull(insuranceClaims.deletedAt),
-        sql`(${insuranceClaims.id} = ${ref} or ${insuranceClaims.claimNumber} = ${ref})`,
-      ),
+    const after = await withTenant(deps.db, principal, (tx) =>
+      claims.payClaim(tx, principal, id, metaOf(request)),
     )
-    .limit(1)
-  const rows = options.forUpdate ? await base.for('update') : await base
-  const row = rows[0]
-  if (!row) throw notFound('Insurance claim')
-  return row
-}
-
-async function loadPolicy(tx: Tx, ref: string): Promise<PolicyRow> {
-  const [row] = await tx
-    .select()
-    .from(insurancePolicies)
-    .where(
-      and(
-        isNull(insurancePolicies.deletedAt),
-        sql`(${insurancePolicies.id} = ${ref} or ${insurancePolicies.policyNumber} = ${ref})`,
-      ),
-    )
-    .limit(1)
-  if (!row) throw notFound('Insurance policy')
-  return row
-}
-
-/** Recognises an approved claim in the ledger: Dr 1150 / Cr 2150 for the
- *  approved amount. Called by approve, and by pay as a catch-up for claims
- *  approved before approvals posted. Idempotent by (source, claim id) through
- *  `postOnce`; a SAR 0 approval posts nothing. No audit row — the claim's audit
- *  history is the approval itself, and `insurance-loans.test.ts` pins it. */
-async function postClaimApproval(
-  tx: Tx,
-  principal: Principal,
-  claim: ClaimRow,
-  narrationSuffix = '',
-): Promise<void> {
-  const amount = claim.amountApprovedHalalas ?? 0
-  await postOnce(tx, principal, {
-    journal: 'INV',
-    entryDate: todayUtc(),
-    ref: claim.claimNumber,
-    narration: `Insurance claim ${claim.claimNumber} approved against ${claim.policyNumber}${narrationSuffix}`,
-    source: 'insurance_claim_approval',
-    sourceId: claim.id,
-    lines: [
-      {
-        role: 'insuranceClaimsReceivable',
-        debitHalalas: amount,
-        name: `Claim ${claim.claimNumber}`,
-        dateMaturity: todayUtc(),
-      },
-      { role: 'insuranceSettlementsHeld', creditHalalas: amount, name: `Claim ${claim.claimNumber}` },
-    ],
+    return presentRow(def(), principal, after as Record<string, unknown>)
   })
-}
-
-/** Today's date in UTC, `YYYY-MM-DD` — the entry date invoice issue uses. */
-function todayUtc(): string {
-  return new Date().toISOString().slice(0, 10)
-}
-
-/** The next `INS-CLM-NNNN` in the organization, from the org-wide
- *  `document_sequences` counter rather than a branch-narrowed `count(*)`. */
-async function nextClaimNumber(tx: Tx): Promise<string> {
-  return nextDocumentCode(tx, 'INS-CLM', { yearly: false })
 }

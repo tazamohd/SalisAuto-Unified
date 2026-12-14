@@ -21,7 +21,8 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '../ReportControls'
-import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
+import { inDateRange, rowDateIso } from '../reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { useInvoicesSummary } from '../useFinanceReports'
 import { RevenueBoardView } from './revenue-board'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'

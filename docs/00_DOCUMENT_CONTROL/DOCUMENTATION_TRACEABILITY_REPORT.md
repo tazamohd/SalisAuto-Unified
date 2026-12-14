@@ -5,7 +5,7 @@
        - server/src/registry.ts + server/src/routes/*.ts (functional behaviour)
        - packages/contract/src/rules/*.ts (business rules)
        - packages/contract/src/rbac.ts (security requirements)
-       - server/src/db/schema.ts (data requirements)
+       - server/src/db/schema/ (data requirements)
        - server/drizzle/*.sql (isolation requirements)
        - project-control/MASTER_REGISTRY.json (interface requirements)
 -->

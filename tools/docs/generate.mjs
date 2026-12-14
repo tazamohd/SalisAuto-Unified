@@ -110,7 +110,7 @@ if (isEntryPoint()) {
   log('')
   log('  SALIS AUTO — documentation generation')
   log('  ' + '─'.repeat(60))
-  log(`  entities          ${String(model.entities.length).padStart(5)}   from server/src/db/schema.ts`)
+  log(`  entities          ${String(model.entities.length).padStart(5)}   from server/src/db/schema/`)
   log(`  relationships     ${String(model.relationships.relationships.length).padStart(5)}   ${model.relationships.declaredCount} FK-backed, ${model.relationships.inferredCount} convention only`)
   log(`  endpoints         ${String(model.api.length).padStart(5)}   ${model.api.filter((e) => e.kind === 'GENERATED').length} generated, ${model.api.filter((e) => e.kind === 'EXPLICIT').length} explicit`)
   log(`  permission cells  ${String(model.rbac.totals.cells).padStart(5)}   ${model.rbac.totals.granted} granted`)

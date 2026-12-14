@@ -23,7 +23,7 @@ import {
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
 import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
-import { API_URL, setAccessTokenProvider } from '@/data/repository'
+import { API_URL, request, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
 import { authFetch, errorCode, errorMessage } from './auth-fetch'
@@ -505,15 +505,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     void (async () => {
       try {
-        const response = await fetch(`${API_URL.replace(/\/$/, '')}/feature-flags`, {
-          headers: { accept: 'application/json', authorization: `Bearer ${token}` },
-          credentials: 'include',
-        })
-        if (cancelled || !response.ok) return
-        const body = (await response.json()) as { flags?: Record<string, boolean> }
-        setFlags(body.flags ?? null)
+        const body = await request<{ flags?: Record<string, boolean> } | null>(
+          `${API_URL.replace(/\/$/, '')}/feature-flags`,
+          { token },
+        )
+        if (cancelled) return
+        setFlags(body?.flags ?? null)
       } catch {
-        /* Unreachable server: keep the static sidebar. */
+        /* A refusal or an unreachable server: keep the static sidebar. */
       }
     })()
     return () => {

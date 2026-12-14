@@ -621,7 +621,7 @@ type Expense = RowOf<'expenses'>
  *
  *  The board's inline form is not drawn. Its cost centre, reclaimable-VAT
  *  switch, supplier VAT number and receipt photo have no column on an expense
- *  (`server/src/db/schema.ts` holds code, date, category, vendor, amount and
+ *  (`server/src/db/schema/finance-ops.ts` holds code, date, category, vendor, amount and
  *  status), and its VAT figure would be computed in the browser from the
  *  gross amount, which the money rule forbids. "New expense" opens the
  *  existing form, which records what an expense does hold. The board's

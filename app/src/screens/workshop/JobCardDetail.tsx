@@ -17,7 +17,7 @@ import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { MonoId } from '@/components/ui/MonoId'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -223,7 +223,8 @@ export function JobCardDetail() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
-        <BreadcrumbNav
+        <Breadcrumbs
+          separator="slash"
           items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Job Cards', to: '/job-cards' }, { label: job.id }]}
         />
         <div className="flex flex-wrap items-end justify-between gap-4">

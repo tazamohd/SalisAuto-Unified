@@ -37,7 +37,7 @@ import type { Database } from '../db/client'
 import { documentExpirySettings } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { sweepExpiry, type ExpiryProvider } from '../expiry/engine'
-import type { Notifier } from '../notify/events'
+import type { Notifier } from '../notifications/events'
 import { withJobLease } from './lease'
 
 /** The tick cadence. The sweep is a daily job, but the tick that runs it is
