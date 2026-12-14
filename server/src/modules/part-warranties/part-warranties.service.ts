@@ -32,6 +32,7 @@ import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
 import type { MediaStore } from '../../storage/media'
 import type { AcceptedPhoto } from '../../storage/workshop-photos'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './part-warranties.repository'
 import type { ClaimRow, PhotoRow, WarrantyRow } from './part-warranties.repository'
 
@@ -268,6 +269,7 @@ export async function closeWarranty(
 ): Promise<WarrantyRow> {
   const warranty = await lockWarranty(tx, id)
   if (warranty.status === 'fitted') throw conflict('This part line is already closed.')
+  assertTransition('partWarranty', String(warranty.status), 'fitted')
 
   const required = (await photosFlag(tx, principal.orgId)) === true
   const missing = missingPartPhotos(required, await photoCounts(tx, String(warranty.id)))
