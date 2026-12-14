@@ -11,9 +11,8 @@
  *  - the case, its lines, decisions and photos read back through the read
  *    contract. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { sql } from 'drizzle-orm'
+import postgres from 'postgres'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
-import { withAuthPlane } from '../src/auth/context'
 import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
 import { calendarDay } from '../src/routes/maintenance-schedules'
 import { startHarness, type Harness } from './harness'
@@ -60,11 +59,17 @@ afterAll(async () => {
   await harness?.close()
 })
 
-/** The resend cooldown is a minute per phone number; this stands in for waiting it out. */
+/** The resend cooldown is a minute per phone number; this stands in for waiting
+ *  it out. On the admin connection: the application role may not rewrite when a
+ *  code was issued (0172), and nothing in the product does. */
 async function letCooldownPass(): Promise<void> {
-  await withAuthPlane(harness.handle.db, (tx) =>
-    tx.execute(sql`update otp_challenges set created_at = created_at - interval '5 minutes'`),
-  )
+  const { DATABASE_ADMIN_URL, DATABASE_URL } = harness.env
+  const admin = postgres(DATABASE_ADMIN_URL ?? DATABASE_URL, { max: 1, onnotice: () => {} })
+  try {
+    await admin`update otp_challenges set created_at = created_at - interval '5 minutes' where destination = ${HOLDER_PHONE}`
+  } finally {
+    await admin.end({ timeout: 5 })
+  }
 }
 
 const photo = (phase: string, caption = '') =>

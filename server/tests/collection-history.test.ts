@@ -12,9 +12,10 @@
  *  - the same record asked for from another organization is 404.
  *
  *  The last two need a row, and the seed does not fill every collection. Those
- *  it does fill are found at run time and must stay above a floor, so the suite
- *  cannot quietly stop proving them. What a trail *contains* is read in
- *  `record-contract.ts`, where the writes are made in front of it. */
+ *  it does fill are found at run time and must include the ones named in
+ *  `SEEDED`, so the suite cannot quietly stop proving them. What a trail
+ *  *contains* is read in `record-contract.ts`, where the writes are made in
+ *  front of it. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core'
@@ -26,8 +27,15 @@ import { OTHER } from './endpoint-fixtures'
 import { client, expectStatus } from './route-client'
 
 const MISSING = '01JDZZZZZZZZZZZZZZZZZZZZZZ'
-/** How many of these collections the seed must fill for the suite to mean anything. */
-const SEEDED_FLOOR = 10
+/** The collections below that the seed fills. Every file starts from a freshly
+ *  seeded database, so losing one of these is a change to the seed. */
+const SEEDED = [
+  '/api/v1/accounting/tax-grids/:id/history',
+  '/api/v1/insurance-case-events/:id/history',
+  '/api/v1/insurance-incident-parties/:id/history',
+  '/api/v1/insurance-incidents/:id/history',
+  '/api/v1/insurance-providers/:id/history',
+]
 
 const HISTORIES = [
   '/api/v1/accounting/payments/:id/history',
@@ -144,6 +152,6 @@ describe('the audit trail of one record', () => {
       expectStatus(await api('owner', OTHER).get(path, { id }), 404)
       proved.push(path)
     }
-    expect(proved.length, proved.join('\n')).toBeGreaterThanOrEqual(SEEDED_FLOOR)
+    expect(proved).toEqual(expect.arrayContaining(SEEDED))
   }, 60_000)
 })

@@ -28889,6 +28889,31 @@
       "touches": [
         {
           "method": null,
+          "path": "/api/v1/accounting/tax-grids/:id/history",
+          "norm": "accounting/tax-grids/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-case-events/:id/history",
+          "norm": "insurance-case-events/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incident-parties/:id/history",
+          "norm": "insurance-incident-parties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents/:id/history",
+          "norm": "insurance-incidents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-providers/:id/history",
+          "norm": "insurance-providers/*/history"
+        },
+        {
+          "method": null,
           "path": "/api/v1/accounting/payments/:id/history",
           "norm": "accounting/payments/*/history"
         },
@@ -28896,11 +28921,6 @@
           "method": null,
           "path": "/api/v1/accounting/supplier-bills/:id/history",
           "norm": "accounting/supplier-bills/*/history"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/accounting/tax-grids/:id/history",
-          "norm": "accounting/tax-grids/*/history"
         },
         {
           "method": null,
@@ -28969,28 +28989,8 @@
         },
         {
           "method": null,
-          "path": "/api/v1/insurance-case-events/:id/history",
-          "norm": "insurance-case-events/*/history"
-        },
-        {
-          "method": null,
           "path": "/api/v1/insurance-claim-supplements/:id/history",
           "norm": "insurance-claim-supplements/*/history"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/insurance-incident-parties/:id/history",
-          "norm": "insurance-incident-parties/*/history"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/insurance-incidents/:id/history",
-          "norm": "insurance-incidents/*/history"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/insurance-providers/:id/history",
-          "norm": "insurance-providers/*/history"
         },
         {
           "method": null,

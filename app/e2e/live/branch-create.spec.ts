@@ -26,10 +26,12 @@ test.describe('Live API — branch creation', () => {
      * reader clicks, and it is the last of the two. */
     await dialog.getByRole('button', { name: 'Create Branch' }).last().click()
 
-    await expect(page.getByText(name)).toBeVisible()
+    /* The card, by its heading: the toast that confirms the save carries the
+     * same name while it is up. */
+    await expect(page.getByRole('heading', { name })).toBeVisible()
     /* And after a reload — a branch that only the client knew about would
      * be gone. */
     await page.reload()
-    await expect(page.getByText(name)).toBeVisible()
+    await expect(page.getByRole('heading', { name })).toBeVisible()
   })
 })
