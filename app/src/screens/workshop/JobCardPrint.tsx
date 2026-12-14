@@ -13,7 +13,7 @@ type InvoiceRow = RowOf<'invoices'> & {
   totalHalalas?: number
 }
 type LineRow = RowOf<'invoiceLines'> & { _id?: string }
-type TechnicianRow = RowOf<'technicians'> & { _id?: string }
+type TechnicianRow = RowOf<'technicians'> & { _id?: string; specialty?: string }
 
 /** Print-optimized job card view.
  *
@@ -47,8 +47,6 @@ export function JobCardPrint() {
     )
   }
 
-  /* The technician's name comes off the card itself, so a role that may read
-   * the card but not the technician roster still sees who is working on it. */
   const technician = job.assignedTechId
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
@@ -125,8 +123,8 @@ export function JobCardPrint() {
             </div>
             <div>
               <p className="text-sm font-semibold text-heading">{technicianName}</p>
-              {(technician as { specialty?: string }).specialty && (
-                <p className="text-xs text-muted">{(technician as { specialty?: string }).specialty}</p>
+              {technician?.specialty && (
+                <p className="text-xs text-muted">{technician.specialty}</p>
               )}
             </div>
           </div>

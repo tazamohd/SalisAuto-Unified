@@ -7,6 +7,7 @@ import { ModelSettings } from '@/screens/ai/ModelSettings'
 import { PromptLibrary } from '@/screens/ai/PromptLibrary'
 import { AutomationRules } from '@/screens/admin/AutomationRules'
 import { renderWithProviders } from '../helpers/render'
+import { arrange } from '../helpers/fixture-arrange'
 
 /** The AI platform screens — Model Settings, Prompt Library, Knowledge Base,
  *  AI Assistant, AI Analytics and Automation Rules.
@@ -242,6 +243,35 @@ describe('AI Analytics on a live build', () => {
     ).toBeInTheDocument()
     /* A zero here would read as a measurement of zero. */
     expect(container.textContent).not.toContain('0 ms')
+  })
+})
+
+describe('Knowledge Base', () => {
+  const procedure = (title: string, cat: string) => ({ title, ar: '', cat, make: '', views: 12, tsb: false })
+
+  it('lists the recorded procedures and counts its categories from them', async () => {
+    arrange('kbProcedures', [procedure('Bleed the brakes', 'Brakes'), procedure('Swap the pads', 'Brakes')])
+    renderWithProviders(<KnowledgeBase />, { role: 'owner' })
+
+    expect(await screen.findByText('Bleed the brakes')).toBeInTheDocument()
+    expect(screen.getByText('Swap the pads')).toBeInTheDocument()
+    expect(screen.getByText('2 procedures')).toBeInTheDocument()
+    /* A category with no procedure behind it is not drawn. */
+    expect(screen.queryByRole('heading', { name: 'Engine' })).not.toBeInTheDocument()
+  })
+
+  it('narrows the list to the search, and says so when nothing matches', async () => {
+    arrange('kbProcedures', [procedure('Bleed the brakes', 'Brakes'), procedure('Change the oil', 'Engine')])
+    renderWithProviders(<KnowledgeBase />, { role: 'owner' })
+    await screen.findByText('Bleed the brakes')
+
+    const search = screen.getByPlaceholderText('Search articles...')
+    fireEvent.change(search, { target: { value: 'oil' } })
+    await waitFor(() => expect(screen.queryByText('Bleed the brakes')).not.toBeInTheDocument())
+    expect(screen.getByText('Change the oil')).toBeInTheDocument()
+
+    fireEvent.change(search, { target: { value: 'no such procedure' } })
+    expect(await screen.findByText('Nothing matches')).toBeInTheDocument()
   })
 })
 

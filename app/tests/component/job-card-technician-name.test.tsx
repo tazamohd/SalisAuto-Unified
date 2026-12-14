@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { JobCards } from '@/screens/workshop/JobCards'
+import { JobCardPrint } from '@/screens/workshop/JobCardPrint'
 import { repository, type Collection, type CollectionKey } from '@/data/repository'
 import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
@@ -51,6 +52,23 @@ describe('the job card names its technician without the roster', () => {
     expect(row, 'the card has a row').not.toBeNull()
     expect(row!.textContent).toContain('Saeed Al-Zahrani')
     expect(row!.textContent).not.toContain('Unassigned')
+  })
+
+  it('prints the card with that name when the roster record cannot be read', async () => {
+    const { _id } = seed('jobs', {
+      id: 'JC-NAME-03',
+      cust: 'Ahmed Al-Rashid',
+      veh: 'Toyota Camry 2022',
+      svc: 'maintenance',
+      st: 'in_progress',
+      pr: 'medium',
+      assignedTechId: '01JAAAAAAAAAAAAAAAAAAAAA1',
+      assignedTechName: 'Saeed Al-Zahrani',
+    })
+
+    renderWithProviders(<JobCardPrint />, { role: 'accountant', route: `/print/job-card?id=${_id}` })
+
+    expect((await screen.findAllByText('Saeed Al-Zahrani')).length).toBeGreaterThan(0)
   })
 
   it('says nobody is on a card that carries no name', async () => {
