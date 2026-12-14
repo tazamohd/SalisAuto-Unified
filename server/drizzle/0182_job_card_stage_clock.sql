@@ -21,17 +21,23 @@
 -- The backfill reads the card's latest `transition` row in `audit_log` (the
 -- move `moveJobStage` has always audited); a card with none has not moved
 -- since it opened, so its creation time is right. Cards that are already past
--- their threshold when this runs are not notified about in a burst on deploy:
--- the backfill marks every live card escalated if it has been at its stage
--- for more than a day, the shortest stage threshold that is not check-in's.
--- They still show on `GET /workshop/stuck-jobs`, where a supervisor can see
--- them; only the notification is skipped.
+-- their stage's default threshold (STUCK_JOB_DEFAULT_MINUTES in the contract)
+-- when this runs are not notified about in a burst on deploy: the backfill
+-- marks them escalated. A card still under its threshold stays unescalated, so
+-- the worker tells managers when it does go over. A garage that has set its
+-- own thresholds has not done so before this column exists, so the defaults
+-- are the right yardstick here. Skipped cards still show on
+-- `GET /workshop/stuck-jobs`; only the notification is skipped.
 --
--- Row-level security is unchanged: these are two more columns on a table
--- that already carries the full policy set, and no policy reads them.
+-- `job_cards` and `audit_log` force row-level security, so the backfill runs
+-- under the platform scope and resets it straight after (as 0147 and 0151
+-- do); without it the updates would see no rows when the migrating role does
+-- not bypass RLS. The policies are unchanged: no policy reads these columns.
 
 ALTER TABLE "job_cards" ADD COLUMN IF NOT EXISTS "stage_entered_at" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
 ALTER TABLE "job_cards" ADD COLUMN IF NOT EXISTS "stage_escalated_at" timestamp with time zone;--> statement-breakpoint
+
+SELECT set_config('app.scope', 'platform', true);--> statement-breakpoint
 
 UPDATE "job_cards" j
    SET "stage_entered_at" = coalesce(
@@ -46,8 +52,17 @@ UPDATE "job_cards" j
 UPDATE "job_cards"
    SET "stage_escalated_at" = now()
  WHERE "deleted_at" IS NULL
-   AND "stage" <> 'closed'
-   AND "stage_entered_at" < now() - interval '1 day';--> statement-breakpoint
+   AND "stage_entered_at" < now() - make_interval(mins => CASE "stage"
+         WHEN 'checkin'    THEN 60
+         WHEN 'inspection' THEN 240
+         WHEN 'estimate'   THEN 480
+         WHEN 'repair'     THEN 1440
+         WHEN 'qc'         THEN 240
+         WHEN 'delivery'   THEN 1440
+         WHEN 'invoiced'   THEN 2880
+       END);--> statement-breakpoint
+
+SELECT set_config('app.scope', '', true);--> statement-breakpoint
 
 -- The worker's read: live cards at a stage that can be stuck, not yet
 -- escalated, oldest first. Partial, so it holds only the cards still waiting
