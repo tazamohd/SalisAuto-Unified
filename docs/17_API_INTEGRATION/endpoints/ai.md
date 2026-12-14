@@ -10,7 +10,7 @@
 
 # API — ai
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 35 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 35 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,21 +34,21 @@
 | GET | `/api/v1/ai/templates` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/emerging-technologies` | ai:? | token | `emergingTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/emerging-technologies/:id` | ai:? | token | `emergingTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/emerging-technologies/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/emerging-technologies/:id/history` | ai:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/emerging-technologies/export` | ai:? | token | `emergingTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/next-gen-technologies` | ai:? | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/next-gen-technologies/:id` | ai:? | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/next-gen-technologies/export` | ai:? | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workflow-definitions/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/workflow-definitions/bulk-delete` | ai:? | token | `workflowDefinitions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/workflow-definitions/bulk-update` | ai:? | token | `workflowDefinitions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/workflow-definitions/export` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions/:id/history` | ai:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| POST | `/api/v1/workflow-definitions/bulk-delete` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workflow-definitions/bulk-update` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions/export` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 

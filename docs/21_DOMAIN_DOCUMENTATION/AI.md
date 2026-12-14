@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -80,28 +80,28 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 3 |
 | GET | `/api/v1/emerging-technologies` | ai:? | generated | — | 1 |
 | GET | `/api/v1/emerging-technologies/:id` | ai:? | generated | — | 1 |
-| GET | `/api/v1/emerging-technologies/:id/history` | ai:v | explicit | — | **0** |
+| GET | `/api/v1/emerging-technologies/:id/history` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/emerging-technologies/export` | ai:? | generated | — | 1 |
 | GET | `/api/v1/next-gen-technologies` | ai:? | generated | — | 1 |
 | GET | `/api/v1/next-gen-technologies/:id` | ai:? | generated | — | 1 |
-| GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
+| GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/next-gen-technologies/export` | ai:? | generated | — | 1 |
 | GET | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 5 |
-| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 5 |
+| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 6 |
 | GET | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
 | PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
-| GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
-| POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:? | generated | — | **0** |
+| GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | 1 |
+| POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:? | generated | — | 1 |
 | GET | `/api/v1/workflow-builder/export` | aiadmin:? | generated | — | 2 |
-| GET | `/api/v1/workflow-definitions` | ai:? | generated | — | 2 |
-| POST | `/api/v1/workflow-definitions` | ai:? | generated | — | 2 |
-| DELETE | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
-| GET | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
-| PATCH | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
-| GET | `/api/v1/workflow-definitions/:id/history` | ai:v | explicit | — | **0** |
-| POST | `/api/v1/workflow-definitions/bulk-delete` | ai:? | generated | — | **0** |
-| POST | `/api/v1/workflow-definitions/bulk-update` | ai:? | generated | — | **0** |
-| GET | `/api/v1/workflow-definitions/export` | ai:? | generated | — | 1 |
+| GET | `/api/v1/workflow-definitions` | ai:? | generated | — | 3 |
+| POST | `/api/v1/workflow-definitions` | ai:? | generated | — | 3 |
+| DELETE | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 2 |
+| GET | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 2 |
+| PATCH | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 2 |
+| GET | `/api/v1/workflow-definitions/:id/history` | ai:v | explicit | — | 1 |
+| POST | `/api/v1/workflow-definitions/bulk-delete` | ai:? | generated | — | 1 |
+| POST | `/api/v1/workflow-definitions/bulk-update` | ai:? | generated | — | 1 |
+| GET | `/api/v1/workflow-definitions/export` | ai:? | generated | — | 2 |
 
 ## Business rules
 
@@ -175,7 +175,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **7 of 51 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `integrationStatus`, `workflowDefinitionStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

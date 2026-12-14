@@ -34,6 +34,7 @@ import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './workshop-tools.repository'
 import type { ToolRequestRow } from './workshop-tools.repository'
 
@@ -160,6 +161,7 @@ export async function checkout(
         : `A tool in "${String(before.status)}" cannot be checked out.`,
     )
   }
+  assertTransition('workshopTool', String(before.status), 'checked_out')
   const tech = await repo.findTechnician(tx, body.technicianId)
   if (!tech) throw ruleViolated('That technician does not exist in this workshop.', 'technicianId')
 
@@ -179,6 +181,7 @@ export async function checkout(
     if (found.status !== 'approved') {
       throw conflict(`That request is ${found.status}, so it cannot be fulfilled by a checkout.`)
     }
+    assertTransition('toolRequest', found.status, 'fulfilled')
     if (found.technicianId !== tech.id) {
       throw ruleViolated(`That request was approved for ${found.technicianName}.`, 'technicianId')
     }
@@ -253,6 +256,7 @@ export async function returnTool(
 ): Promise<repo.ToolRow> {
   const before = await findOne(tx, toolsDef(), id)
   if (before.status !== 'checked_out') throw conflict('This tool is not checked out.')
+  assertTransition('workshopTool', String(before.status), 'available')
 
   const after = await repo.updateToolInStatus(tx, String(before.id), 'checked_out', {
     status: 'available',
@@ -361,9 +365,11 @@ export async function decideRequest(
   if (before.status !== 'pending') {
     throw conflict(`This request is already ${String(before.status)}.`)
   }
+  const decided = outcome === 'approve' ? 'approved' : 'rejected'
+  assertTransition('toolRequest', String(before.status), decided)
 
   const after = await repo.updateRequestInStatus(tx, String(before.id), 'pending', {
-    status: outcome === 'approve' ? 'approved' : 'rejected',
+    status: decided,
     decidedAt: new Date(),
     decidedBy: principal.userId,
     decisionNote: body.decisionNote ?? null,
@@ -398,6 +404,7 @@ export async function cancelRequest(
   const before = await findOne(tx, requestsDef(), id)
   authorize(before)
   if (before.status !== 'pending') throw conflict(`This request is already ${String(before.status)}.`)
+  assertTransition('toolRequest', String(before.status), 'cancelled')
 
   const after = await repo.updateRequestInStatus(tx, String(before.id), 'pending', {
     status: 'cancelled',

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,8 +9,8 @@
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
     "machines": 106,
-    "withDeclaredTransitions": 60,
-    "stateSetOnly": 46
+    "withDeclaredTransitions": 76,
+    "stateSetOnly": 30
   },
   "machines": [
     {
@@ -150,6 +150,33 @@
         "resolved"
       ],
       "evidence": "packages/contract/src/entities/call-log.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-COMMISSION-COMMISSION_LINE_STATUS_TRANSITIONS",
+      "entity": "commission",
+      "name": "COMMISSION_LINE_STATUS_TRANSITIONS",
+      "statement": "A commission line never changes state. A reversal is a second, negative line inserted as `reversed`; the accrued line it answers stays as it was, so the statement shows both.",
+      "states": [
+        "accrued",
+        "reversed"
+      ],
+      "transitions": [
+        {
+          "from": "accrued",
+          "to": null
+        },
+        {
+          "from": "reversed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "accrued",
+        "reversed"
+      ],
+      "evidence": "packages/contract/src/entities/commission.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -450,6 +477,42 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-CRM-LOYALTY-REFERRAL_STATUS_TRANSITIONS",
+      "entity": "crm-loyalty",
+      "name": "REFERRAL_STATUS_TRANSITIONS",
+      "statement": "A referral is rewarded once, which puts points in the referrer's ledger, or cancelled before that. Neither is undone.",
+      "states": [
+        "pending",
+        "rewarded",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "rewarded"
+        },
+        {
+          "from": "pending",
+          "to": "cancelled"
+        },
+        {
+          "from": "rewarded",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "rewarded",
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/crm-loyalty.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-CRM-CRM_TASK_STATUS_TRANSITIONS",
       "entity": "crm",
       "name": "CRM_TASK_STATUS_TRANSITIONS",
@@ -487,6 +550,32 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/crm.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-DAILY-CLOSE-DAILY_CLOSE_STATUS_TRANSITIONS",
+      "entity": "daily-close",
+      "name": "DAILY_CLOSE_STATUS_TRANSITIONS",
+      "statement": "A day is counted as often as needed while open, and closed once. There is no reopening: a closed day is the record of what was in the drawer.",
+      "states": [
+        "open",
+        "closed"
+      ],
+      "transitions": [
+        {
+          "from": "open",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed"
+      ],
+      "evidence": "packages/contract/src/entities/daily-close.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -887,6 +976,42 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-FLEET-FLEET_VERSION_STATUS_TRANSITIONS",
+      "entity": "fleet",
+      "name": "FLEET_VERSION_STATUS_TRANSITIONS",
+      "statement": "A proposed contract version is decided once. Changing an approved one means proposing the next version.",
+      "states": [
+        "draft",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "approved"
+        },
+        {
+          "from": "draft",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "approved",
+        "rejected"
+      ],
+      "evidence": "packages/contract/src/entities/fleet.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-HR-EMPLOYMENT_STATUS_TRANSITIONS",
       "entity": "hr",
       "name": "EMPLOYMENT_STATUS_TRANSITIONS",
@@ -1195,6 +1320,92 @@
       "terminal": [
         "rejected",
         "paid"
+      ],
+      "evidence": "packages/contract/src/entities/insurance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-INSURANCE-INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS",
+      "entity": "insurance",
+      "name": "INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS",
+      "statement": "A new authorization on the same claim supersedes the live one. The enum also names `revoked`, `exhausted` and `expired`; nothing writes them, so no move leads there.",
+      "states": [
+        "authorized",
+        "superseded",
+        "revoked",
+        "exhausted",
+        "expired"
+      ],
+      "transitions": [
+        {
+          "from": "authorized",
+          "to": "superseded"
+        },
+        {
+          "from": "revoked",
+          "to": null
+        },
+        {
+          "from": "exhausted",
+          "to": null
+        },
+        {
+          "from": "expired",
+          "to": null
+        },
+        {
+          "from": "superseded",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "superseded",
+        "revoked",
+        "exhausted",
+        "expired"
+      ],
+      "evidence": "packages/contract/src/entities/insurance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-INSURANCE-INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS",
+      "entity": "insurance",
+      "name": "INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS",
+      "statement": "The insurer answers a supplement once; a partial answer approves the reduced amount. `withdrawn` is in the enum but nothing writes it.",
+      "states": [
+        "submitted",
+        "approved",
+        "rejected",
+        "withdrawn"
+      ],
+      "transitions": [
+        {
+          "from": "submitted",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "withdrawn",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "approved",
+        "rejected",
+        "withdrawn"
       ],
       "evidence": "packages/contract/src/entities/insurance.ts"
     },
@@ -1602,6 +1813,30 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-LEDGER-FISCAL_PERIOD_STATUS_TRANSITIONS",
+      "entity": "ledger",
+      "name": "FISCAL_PERIOD_STATUS_TRANSITIONS",
+      "statement": "A month is locked, and may be reopened with a reason — unless its fiscal year has been closed, which the period route refuses separately. A month with no row at all is open.",
+      "states": [
+        "open",
+        "locked"
+      ],
+      "transitions": [
+        {
+          "from": "open",
+          "to": "locked"
+        },
+        {
+          "from": "locked",
+          "to": "open"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/ledger.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-LOAN-LOAN_CONTRACT_STATUS_TRANSITIONS",
       "entity": "loan",
       "name": "LOAN_CONTRACT_STATUS_TRANSITIONS",
@@ -1702,6 +1937,32 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/organization.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PARTWARRANTY-PART_WARRANTY_STATUS_TRANSITIONS",
+      "entity": "partWarranty",
+      "name": "PART_WARRANTY_STATUS_TRANSITIONS",
+      "statement": "A part line is closed once, when the part is fitted; that is the moment the customer's warranty starts, so it is never undone.",
+      "states": [
+        "pending",
+        "fitted"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "fitted"
+        },
+        {
+          "from": "fitted",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "fitted"
+      ],
+      "evidence": "packages/contract/src/entities/partWarranty.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -1956,6 +2217,32 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-PAYMENT-TOKEN-PAYMENT_TOKEN_STATUS_TRANSITIONS",
+      "entity": "payment-token",
+      "name": "PAYMENT_TOKEN_STATUS_TRANSITIONS",
+      "statement": "A removed card is gone: the customer adds it again as a new token.",
+      "states": [
+        "active",
+        "removed"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "removed"
+        },
+        {
+          "from": "removed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "removed"
+      ],
+      "evidence": "packages/contract/src/entities/payment-token.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-PDPL-DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS",
       "entity": "pdpl",
       "name": "DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS",
@@ -2156,6 +2443,30 @@
         "closed"
       ],
       "evidence": "packages/contract/src/entities/procurement.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PROMOTION-DISCOUNT_CODE_STATUS_TRANSITIONS",
+      "entity": "promotion",
+      "name": "DISCOUNT_CODE_STATUS_TRANSITIONS",
+      "statement": "A code is paused and resumed at will. Running out of time or redemptions is worked out from its dates and caps, never stored as a status.",
+      "states": [
+        "active",
+        "paused"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "paused"
+        },
+        {
+          "from": "paused",
+          "to": "active"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/promotion.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -2911,6 +3222,254 @@
       "evidence": "packages/contract/src/entities/workshop-floor.ts"
     },
     {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-OPS-STORED_ITEM_STATUS_TRANSITIONS",
+      "entity": "workshop-ops",
+      "name": "STORED_ITEM_STATUS_TRANSITIONS",
+      "statement": "Releasing an item fixes its storage fee, so it is final; the same car or tyre set coming back is a new check-in.",
+      "states": [
+        "stored",
+        "released"
+      ],
+      "transitions": [
+        {
+          "from": "stored",
+          "to": "released"
+        },
+        {
+          "from": "released",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "released"
+      ],
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-OPS-LOANER_AGREEMENT_STATUS_TRANSITIONS",
+      "entity": "workshop-ops",
+      "name": "LOANER_AGREEMENT_STATUS_TRANSITIONS",
+      "statement": "A loan ends when the car comes back. `cancelled` is in the enum but nothing writes it, so no move leads there.",
+      "states": [
+        "out",
+        "returned",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "out",
+          "to": "returned"
+        },
+        {
+          "from": "returned",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "returned",
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-TOOL-TOOL_STATUS_TRANSITIONS",
+      "entity": "workshop-tool",
+      "name": "TOOL_STATUS_TRANSITIONS",
+      "statement": "Where a tool may go. `checked_out` is entered only by a checkout and left only by a return, each of which writes its log row. A retired tool can be brought back by an edit, but it cannot be lent until it has been.",
+      "states": [
+        "available",
+        "checked_out",
+        "maintenance",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "available",
+          "to": "checked_out"
+        },
+        {
+          "from": "available",
+          "to": "maintenance"
+        },
+        {
+          "from": "available",
+          "to": "retired"
+        },
+        {
+          "from": "checked_out",
+          "to": "available"
+        },
+        {
+          "from": "maintenance",
+          "to": "available"
+        },
+        {
+          "from": "maintenance",
+          "to": "retired"
+        },
+        {
+          "from": "retired",
+          "to": "available"
+        },
+        {
+          "from": "retired",
+          "to": "maintenance"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/workshop-tool.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-TOOL-TOOL_REQUEST_STATUS_TRANSITIONS",
+      "entity": "workshop-tool",
+      "name": "TOOL_REQUEST_STATUS_TRANSITIONS",
+      "statement": "A request is decided or withdrawn once. Only an approved one can be fulfilled, and only by the checkout that hands the tool over.",
+      "states": [
+        "pending",
+        "approved",
+        "rejected",
+        "cancelled",
+        "fulfilled"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "approved"
+        },
+        {
+          "from": "pending",
+          "to": "rejected"
+        },
+        {
+          "from": "pending",
+          "to": "cancelled"
+        },
+        {
+          "from": "approved",
+          "to": "fulfilled"
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        },
+        {
+          "from": "fulfilled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "rejected",
+        "cancelled",
+        "fulfilled"
+      ],
+      "evidence": "packages/contract/src/entities/workshop-tool.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-ZATCA-ADMIN-ZATCA_UNIT_STATUS_TRANSITIONS",
+      "entity": "zatca-admin",
+      "name": "ZATCA_UNIT_STATUS_TRANSITIONS",
+      "statement": "Onboarding goes one step at a time, and a unit can be revoked from any of them. Failed compliance checks leave it at `compliance_issued`. A revoked unit never comes back: onboarding again creates a new one with a new key.",
+      "states": [
+        "csr_generated",
+        "compliance_issued",
+        "revoked",
+        "compliance_checked",
+        "active"
+      ],
+      "transitions": [
+        {
+          "from": "csr_generated",
+          "to": "compliance_issued"
+        },
+        {
+          "from": "csr_generated",
+          "to": "revoked"
+        },
+        {
+          "from": "compliance_issued",
+          "to": "compliance_checked"
+        },
+        {
+          "from": "compliance_issued",
+          "to": "revoked"
+        },
+        {
+          "from": "compliance_checked",
+          "to": "active"
+        },
+        {
+          "from": "compliance_checked",
+          "to": "revoked"
+        },
+        {
+          "from": "active",
+          "to": "revoked"
+        },
+        {
+          "from": "revoked",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "revoked"
+      ],
+      "evidence": "packages/contract/src/entities/zatca-admin.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-ZATCA-ADMIN-ZATCA_SUBMISSION_STATUS_TRANSITIONS",
+      "entity": "zatca-admin",
+      "name": "ZATCA_SUBMISSION_STATUS_TRANSITIONS",
+      "statement": "The authority's answer settles a submission for good. A failure to reach it is not an answer: the submission stays `pending` and is retried.",
+      "states": [
+        "pending",
+        "done",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "done"
+        },
+        {
+          "from": "pending",
+          "to": "rejected"
+        },
+        {
+          "from": "done",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "done",
+        "rejected"
+      ],
+      "evidence": "packages/contract/src/entities/zatca-admin.ts"
+    },
+    {
       "id": "SM-AI-pendingActionStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "ai",
@@ -2927,39 +3486,6 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/ai.ts"
-    },
-    {
-      "id": "SM-COMMISSION-commissionLineStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "commission",
-      "name": "commissionLineStatus",
-      "statement": null,
-      "states": [
-        "accrued",
-        "reversed"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/commission.ts"
-    },
-    {
-      "id": "SM-CRM-LOYALTY-referralStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "crm-loyalty",
-      "name": "referralStatus",
-      "statement": null,
-      "states": [
-        "pending",
-        "rewarded",
-        "cancelled"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/crm-loyalty.ts"
     },
     {
       "id": "SM-CRM-LOYALTY-automationRunStatus",
@@ -3015,22 +3541,6 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/crm-loyalty.ts"
-    },
-    {
-      "id": "SM-DAILY-CLOSE-dailyCloseStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "daily-close",
-      "name": "dailyCloseStatus",
-      "statement": null,
-      "states": [
-        "open",
-        "closed"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/daily-close.ts"
     },
     {
       "id": "SM-DOCUMENT-TEMPLATE-templateStatus",
@@ -3100,23 +3610,6 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/emerging.ts"
-    },
-    {
-      "id": "SM-FLEET-fleetVersionStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "fleet",
-      "name": "fleetVersionStatus",
-      "statement": "A version's state. There is no `submitted` step: proposing a version *is* submitting it, and the only question left is the approval.",
-      "states": [
-        "draft",
-        "approved",
-        "rejected"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/fleet.ts"
     },
     {
       "id": "SM-FRANCHISE-franchiseStatus",
@@ -3209,43 +3702,6 @@
       "evidence": "packages/contract/src/entities/insurance.ts"
     },
     {
-      "id": "SM-INSURANCE-insuranceRepairAuthStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "insurance",
-      "name": "insuranceRepairAuthStatus",
-      "statement": null,
-      "states": [
-        "authorized",
-        "revoked",
-        "exhausted",
-        "expired",
-        "superseded"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/insurance.ts"
-    },
-    {
-      "id": "SM-INSURANCE-insuranceSupplementStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "insurance",
-      "name": "insuranceSupplementStatus",
-      "statement": null,
-      "states": [
-        "submitted",
-        "approved",
-        "rejected",
-        "withdrawn"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/insurance.ts"
-    },
-    {
       "id": "SM-INTEGRATION-CENTER-integrationStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "integration-center",
@@ -3282,22 +3738,6 @@
       "evidence": "packages/contract/src/entities/job-timer.ts"
     },
     {
-      "id": "SM-LEDGER-fiscalPeriodStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "ledger",
-      "name": "fiscalPeriodStatus",
-      "statement": null,
-      "states": [
-        "open",
-        "locked"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/ledger.ts"
-    },
-    {
       "id": "SM-OEM-SUBSCRIPTION-oemSubscriptionStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "oem-subscription",
@@ -3314,54 +3754,6 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/oem-subscription.ts"
-    },
-    {
-      "id": "SM-PARTWARRANTY-partWarrantyStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "partWarranty",
-      "name": "partWarrantyStatus",
-      "statement": null,
-      "states": [
-        "pending",
-        "fitted"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/partWarranty.ts"
-    },
-    {
-      "id": "SM-PAYMENT-TOKEN-paymentTokenStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "payment-token",
-      "name": "paymentTokenStatus",
-      "statement": null,
-      "states": [
-        "active",
-        "removed"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/payment-token.ts"
-    },
-    {
-      "id": "SM-PROMOTION-discountCodeStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "promotion",
-      "name": "discountCodeStatus",
-      "statement": null,
-      "states": [
-        "active",
-        "paused"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/promotion.ts"
     },
     {
       "id": "SM-RETENTION-retentionRunStatus",
@@ -3563,22 +3955,6 @@
       "evidence": "packages/contract/src/entities/workshop-ops.ts"
     },
     {
-      "id": "SM-WORKSHOP-OPS-storedItemStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "workshop-ops",
-      "name": "storedItemStatus",
-      "statement": null,
-      "states": [
-        "stored",
-        "released"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/workshop-ops.ts"
-    },
-    {
       "id": "SM-WORKSHOP-OPS-loanerStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "workshop-ops",
@@ -3596,41 +3972,6 @@
       "evidence": "packages/contract/src/entities/workshop-ops.ts"
     },
     {
-      "id": "SM-WORKSHOP-OPS-loanerAgreementStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "workshop-ops",
-      "name": "loanerAgreementStatus",
-      "statement": null,
-      "states": [
-        "out",
-        "returned",
-        "cancelled"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/workshop-ops.ts"
-    },
-    {
-      "id": "SM-WORKSHOP-TOOL-toolStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "workshop-tool",
-      "name": "toolStatus",
-      "statement": null,
-      "states": [
-        "available",
-        "checked_out",
-        "maintenance",
-        "retired"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/workshop-tool.ts"
-    },
-    {
       "id": "SM-WORKSHOP-TOOL-toolWritableStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "workshop-tool",
@@ -3646,61 +3987,6 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/workshop-tool.ts"
-    },
-    {
-      "id": "SM-WORKSHOP-TOOL-toolRequestStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "workshop-tool",
-      "name": "toolRequestStatus",
-      "statement": null,
-      "states": [
-        "pending",
-        "approved",
-        "rejected",
-        "cancelled",
-        "fulfilled"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/workshop-tool.ts"
-    },
-    {
-      "id": "SM-ZATCA-ADMIN-zatcaUnitStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "zatca-admin",
-      "name": "zatcaUnitStatus",
-      "statement": "The EGS unit's onboarding progress, in order; `revoked` retires it.",
-      "states": [
-        "csr_generated",
-        "compliance_issued",
-        "compliance_checked",
-        "active",
-        "revoked"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/zatca-admin.ts"
-    },
-    {
-      "id": "SM-ZATCA-ADMIN-zatcaSubmissionStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "zatca-admin",
-      "name": "zatcaSubmissionStatus",
-      "statement": null,
-      "states": [
-        "pending",
-        "done",
-        "rejected"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/zatca-admin.ts"
     }
   ]
 }

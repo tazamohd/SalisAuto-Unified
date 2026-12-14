@@ -24,12 +24,31 @@ export type ZatcaDeploymentMode = z.infer<typeof zatcaDeploymentMode>
 export const zatcaUnitStatus = z.enum(['csr_generated', 'compliance_issued', 'compliance_checked', 'active', 'revoked'])
 export type ZatcaUnitStatus = z.infer<typeof zatcaUnitStatus>
 
+/** Onboarding goes one step at a time, and a unit can be revoked from any of
+ *  them. Failed compliance checks leave it at `compliance_issued`. A revoked
+ *  unit never comes back: onboarding again creates a new one with a new key. */
+export const ZATCA_UNIT_STATUS_TRANSITIONS: Readonly<Record<ZatcaUnitStatus, readonly ZatcaUnitStatus[]>> = {
+  csr_generated: ['compliance_issued', 'revoked'],
+  compliance_issued: ['compliance_checked', 'revoked'],
+  compliance_checked: ['active', 'revoked'],
+  active: ['revoked'],
+  revoked: [],
+}
+
 /** The Fatoora environment the unit was onboarded against. */
 export const zatcaEnvironment = z.enum(['mock', 'sandbox', 'simulation', 'production'])
 export type ZatcaEnvironment = z.infer<typeof zatcaEnvironment>
 
 export const zatcaSubmissionStatus = z.enum(['pending', 'done', 'rejected'])
 export type ZatcaSubmissionStatus = z.infer<typeof zatcaSubmissionStatus>
+
+/** The authority's answer settles a submission for good. A failure to reach it
+ *  is not an answer: the submission stays `pending` and is retried. */
+export const ZATCA_SUBMISSION_STATUS_TRANSITIONS: Readonly<Record<ZatcaSubmissionStatus, readonly ZatcaSubmissionStatus[]>> = {
+  pending: ['done', 'rejected'],
+  done: [],
+  rejected: [],
+}
 
 export const zatcaSubmissionMode = z.enum(['clearance', 'reporting'])
 export type ZatcaSubmissionMode = z.infer<typeof zatcaSubmissionMode>

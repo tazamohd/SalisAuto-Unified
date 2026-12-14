@@ -14,6 +14,7 @@ import { orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './daily-close.repository'
 import type { DailyCloseRecord } from './daily-close.repository'
 
@@ -145,6 +146,7 @@ export async function save(
   const counted = body.countedCashHalalas ?? null
   const variance = counted === null ? null : counted - expected.cashHalalas
   const closing = body.action === 'close'
+  assertTransition('dailyClose', before.status, closing ? 'closed' : 'open')
   if (closing && variance !== 0 && !note) {
     throw ruleViolated('Explain the difference between the counted and the expected cash.', 'note')
   }

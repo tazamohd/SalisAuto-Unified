@@ -303,6 +303,13 @@ export type StoredItemKind = z.infer<typeof storedItemKind>
 export const storedItemStatus = z.enum(['stored', 'released'])
 export type StoredItemStatus = z.infer<typeof storedItemStatus>
 
+/** Releasing an item fixes its storage fee, so it is final; the same car or
+ *  tyre set coming back is a new check-in. */
+export const STORED_ITEM_STATUS_TRANSITIONS: Readonly<Record<StoredItemStatus, readonly StoredItemStatus[]>> = {
+  stored: ['released'],
+  released: [],
+}
+
 /** `POST /vehicle-storage/items` — check an item into a slot. */
 export const storageCheckInBody = z
   .object({
@@ -354,6 +361,14 @@ export type LoanerVehicleUpdate = z.infer<typeof loanerVehicleUpdate>
 
 export const loanerAgreementStatus = z.enum(['out', 'returned', 'cancelled'])
 export type LoanerAgreementStatus = z.infer<typeof loanerAgreementStatus>
+
+/** A loan ends when the car comes back. `cancelled` is in the enum but nothing
+ *  writes it, so no move leads there. */
+export const LOANER_AGREEMENT_STATUS_TRANSITIONS: Readonly<Record<LoanerAgreementStatus, readonly LoanerAgreementStatus[]>> = {
+  out: ['returned'],
+  returned: [],
+  cancelled: [],
+}
 
 /** `POST /loaners/agreements` — hand a loaner to a customer. Out-mileage and
  *  out-fuel are read from the car's record, not typed: they are the figures

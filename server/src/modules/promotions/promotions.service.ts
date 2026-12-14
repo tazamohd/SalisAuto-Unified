@@ -26,6 +26,7 @@ import { driverErrorOf } from '../../db/driver-error'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './promotions.repository'
 import type { CodeRow, DocumentKind, DocumentTotals } from './promotions.repository'
 
@@ -245,6 +246,7 @@ export async function updateCode(
 ): Promise<DiscountCodeRow> {
   const before = await codeById(tx, principal.orgId, id)
   const input = readInput()
+  if (input.status !== undefined) assertTransition('discountCode', before.status, input.status, { via: 'edit' })
   const patched = await repo.updateCode(tx, before.id, {
     ...(input.label !== undefined ? { label: input.label } : {}),
     ...(input.labelAr !== undefined ? { labelAr: input.labelAr } : {}),

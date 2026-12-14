@@ -31,6 +31,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound } from '../../http/errors'
 import { requireApproval } from '../../security/permissions'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './insurance-incidents.repository'
 import type {
   CaseEventRecord,
@@ -618,6 +619,7 @@ export async function respondToSupplement(
 
   /* partial approves a reduced figure — still approved */
   const status = input.insurerResponse === 'rejected' ? 'rejected' : 'approved'
+  assertTransition('insuranceSupplement', before.status, status)
 
   const after = await repo.recordSupplementResponse(tx, before.id, before.version, {
     status,
