@@ -61,12 +61,18 @@ afterAll(async () => {
 
 /** The resend cooldown is a minute per phone number; this stands in for waiting
  *  it out. On the admin connection: the application role may not rewrite when a
- *  code was issued (0172), and nothing in the product does. */
+ *  code was issued (0172), and nothing in the product does. In platform scope:
+ *  the table forces row-level security, so an owner that is not a superuser
+ *  would otherwise match no rows. */
 async function letCooldownPass(): Promise<void> {
   const { DATABASE_ADMIN_URL, DATABASE_URL } = harness.env
   const admin = postgres(DATABASE_ADMIN_URL ?? DATABASE_URL, { max: 1, onnotice: () => {} })
   try {
-    await admin`update otp_challenges set created_at = created_at - interval '5 minutes' where destination = ${HOLDER_PHONE}`
+    const aged = await admin.begin(async (tx) => {
+      await tx`select set_config('app.scope', 'platform', true)`
+      return tx`update otp_challenges set created_at = created_at - interval '5 minutes' where destination = ${HOLDER_PHONE}`
+    })
+    expect(aged.count).toBeGreaterThan(0)
   } finally {
     await admin.end({ timeout: 5 })
   }
