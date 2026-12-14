@@ -13,7 +13,8 @@ import { AggregateGapNotice, ServerTotalsNote } from '@/screens/accounting/Repor
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
 import { useTaxReturn } from '@/screens/accounting/useFinanceReports'
 import { VAT_RATE_BPS, fromHalalas } from '@/screens/finance/money'
-import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow, percentOfBps } from './taxIdentity'
+import { ORG_TAX_PROFILE_KEY } from '@/data/query-keys'
+import { NoteLine, RecordedValue, TaxRow, percentOfBps } from './taxIdentity'
 
 /** VAT settings — the enforced rate, the recorded registration, and the VAT the
  *  server actually computed.

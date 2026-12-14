@@ -26,7 +26,17 @@
 import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
-import { apiCreateCustomer, apiCreateJob, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import {
+  apiCreateCustomer,
+  apiCreateJob,
+  apiToken,
+  expect,
+  freshEnglishPage,
+  test,
+  uniq,
+  uniquePhone,
+  INSPECTION_CHECK_COUNT,
+} from './fixtures'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
@@ -106,7 +116,15 @@ async function smsCodeFromApiLog(logPath: string, offset: number, phone: string)
 
 test.describe('Live API — journey.full: one car, the whole journey', () => {
   test('check-in to gate pass through every stage screen', async ({ page, browser, baseURL }, testInfo) => {
-    test.setTimeout(8 * 60_000)
+    /* The whole journey, end to end: check-in, inspection, estimate, repair,
+     * QC, delivery and the invoice, with a sign-in per role and a server
+     * round trip for each stage change. It makes two hundred-odd requests,
+     * and eight minutes was not enough for it — the run reached the invoice
+     * stage and was cut off there, on CI and on a developer machine alike.
+     * The CI job itself allows twenty-five minutes, so the budget here is
+     * raised to match it: the journey is the point of this lane and a budget
+     * that cuts it off mid-way measures the machine, not the product. */
+    test.setTimeout(20 * 60_000)
     const logPath = process.env.LIVE_API_LOG
     expect(logPath, 'LIVE_API_LOG — the customer’s SMS code is read from the API log').toBeTruthy()
 
@@ -157,12 +175,14 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
-      await expect(groups).toHaveCount(21)
-      for (let index = 0; index < 21; index += 1) {
+      await expect(groups).toHaveCount(INSPECTION_CHECK_COUNT)
+      for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
         const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
-      await expect(advisor.getByText('21/21 checks recorded')).toBeVisible()
+      await expect(
+        advisor.getByText(`${INSPECTION_CHECK_COUNT}/${INSPECTION_CHECK_COUNT} checks recorded`),
+      ).toBeVisible()
       await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')

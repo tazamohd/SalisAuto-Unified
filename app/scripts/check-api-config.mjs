@@ -119,7 +119,7 @@ if (config.apiUrl === undefined) {
         `live build against a local API (${origin}, ${kind}) — fine for a dev or E2E ` +
           'preview; a built bundle served from any OTHER origin will have these calls ' +
           'blocked by connect-src unless a proxy forwards /api/ ' +
-          '(deploy/staging/README.md §7)'
+          '(deploy/stack/README.md §7)'
       )
     }
   } else if (!origin.startsWith('https://')) {
@@ -141,7 +141,7 @@ if (config.apiUrl === undefined) {
         '. The browser refuses every request the CSP does not name, so this build would ' +
         'ship with its API silently blocked. Set the list to exactly ' +
         `["${origin}"], run \`npm run gen:headers\`, and set CORS_ORIGINS=${origin} on ` +
-        'the API (deploy/staging/README.md §7b).'
+        'the API (deploy/stack/README.md §7b).'
     )
   } else {
     notes.push(`live build, cross-origin API ${origin} — named in the shipped CSP`)

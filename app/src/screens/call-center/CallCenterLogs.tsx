@@ -15,7 +15,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate } from '@/data/useCollection'
-import { API_URL, ENDPOINTS, apiUrl, getAccessToken, isLive, type CallLogRow } from '@/data/repository'
+import { API_URL, ENDPOINTS, RepositoryError, apiUrl, isLive, request, type CallLogRow } from '@/data/repository'
 import {
   CALL_DIRECTIONS,
   CALL_DIRECTION_LABEL,
@@ -149,13 +149,14 @@ export function CallCenterLogs() {
   const exportCsv = async () => {
     setExporting(true)
     try {
-      const token = getAccessToken()
-      const response = await fetch(exportUrl(q, filter), {
-        headers: token ? { authorization: `Bearer ${token}` } : {},
-        credentials: 'include',
+      const blob = await request<Blob>(exportUrl(q, filter), {
+        headers: { accept: '*/*' },
+        responseType: 'blob',
+      }).catch((error: unknown) => {
+        /* The toast has always said the status line, not the server's prose. */
+        if (error instanceof RepositoryError && error.status) throw new Error(`HTTP ${error.status}`)
+        throw error
       })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const blob = await response.blob()
       const href = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = href

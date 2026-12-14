@@ -5,7 +5,7 @@
 | Document ID | SA-ENG-NOT-001 |
 | Type | Normative |
 | Owner | 06 Auth & Security (facts) / 24 Documentation (structure) |
-| Source of truth | `server/src/auth/otp.ts`, `server/src/auth/config.ts`, `server/src/notify/` |
+| Source of truth | `server/src/auth/otp.ts`, `server/src/auth/config.ts`, `server/src/notifications/` |
 | Generated | No |
 | Last verified | 2026-10-03 |
 
@@ -18,7 +18,7 @@ Related: [Error Handling](ERROR_HANDLING.md) · [Operations](OPERATIONS.md) · [
 **No email sender or SMS gateway is configured in any environment this code
 has run in.** The one SMS the server needs to send is a one-time code (§4).
 
-**Push exists, unconfigured by default.** `server/src/notify/` registers
+**Push exists, unconfigured by default.** `server/src/notifications/` registers
 device tokens (`device_tokens`, own-scope RLS), keeps a per-user, per-category
 push preference, and delivers through Firebase Cloud Messaging (Android) and
 the Apple Push Notification service (iOS). Without their keys the transport is
@@ -27,7 +27,7 @@ the Apple Push Notification service (iOS). Without their keys the transport is
 The Notification Center reads the tenant `notifications` feed
 (`drizzle/0023`), which four product events now write to (§6). A push carries
 only a per-category template in the device's language and the row's id — never
-a name, a plate, an amount or a code (`notify/templates.ts`).
+a name, a plate, an amount or a code (`notifications/templates.ts`).
 
 This document describes the delivery contract that exists, and lists what a
 real notification capability would require. It does not describe features that
@@ -111,7 +111,7 @@ Not present today. Listed so the gap is specified rather than implied:
 |-------------|------|
 | Provider adapters | Email and SMS, each reporting `configured` honestly |
 | Saudi SMS sender registration | Regulatory, not technical |
-| Template catalogue | Push: bilingual per category (`notify/templates.ts`). Email/SMS: none |
+| Template catalogue | Push: bilingual per category (`notifications/templates.ts`). Email/SMS: none |
 | Delivery record | A notification with no persisted delivery attempt cannot be audited or retried |
 | Retry and dead-letter policy | Currently undefined |
 | Rate limiting per recipient | Distinct from the per-IP limits already in place |
@@ -126,7 +126,7 @@ is describing behaviour the system does not have.
 
 ## 6. Product events
 
-`server/src/notify/events.ts`. Each event writes one row to the
+`server/src/notifications/events.ts`. Each event writes one row to the
 `notifications` feed and pushes it to the recipients who want it. Recipients
 are active staff of the record's branch holding one of the listed roles,
 minus the person who acted.

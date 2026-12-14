@@ -20,7 +20,7 @@ import {
 } from '@/screens/accounting/PeriodControls'
 import { ExportPrintActions, ServerTotalsNote } from '@/screens/accounting/ReportControls'
 import { NotAvailable } from '@/components/shell/NotAvailable'
-import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
 import { BarList } from './BiViews'
 import { DataModeBadge } from '@/components/shell/DataModeBadge'

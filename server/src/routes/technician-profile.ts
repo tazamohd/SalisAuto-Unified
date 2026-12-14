@@ -24,55 +24,28 @@
  *  The session user's name and email are not repeated here: the screens
  *  already hold them from the session (`/auth/me`), and a second copy is a
  *  second owner of the same fact.
+ *
+ *  The rules live in `modules/technician-profile/technician-profile.service.ts`,
+ *  the queries in its repository.
  */
-import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { technicianProfileSelfUpdate } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { technicianProfiles, technicians } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, ruleViolated } from '../http/errors'
+import { withTenant } from '../db/tenant'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
+import * as technicianProfile from '../modules/technician-profile/technician-profile.service'
+import { presentProfile } from '../modules/technician-profile/technician-profile.service'
 
 const MODULE = 'portaltech'
-
-async function ownTechnician(tx: Tx, principal: Principal) {
-  const [row] = await tx
-    .select()
-    .from(technicians)
-    .where(and(eq(technicians.userId, principal.userId), isNull(technicians.deletedAt)))
-    .limit(1)
-  return row ?? null
-}
-
-async function ownProfile(tx: Tx, technicianId: string) {
-  const [row] = await tx
-    .select()
-    .from(technicianProfiles)
-    .where(and(eq(technicianProfiles.technicianId, technicianId), isNull(technicianProfiles.deletedAt)))
-    .limit(1)
-  return row ?? null
-}
-
-function presentProfile(row: typeof technicianProfiles.$inferSelect | null) {
-  if (!row) return null
-  return {
-    phone: row.phone ?? null,
-    emergencyContactName: row.emergencyContactName ?? null,
-    emergencyContactPhone: row.emergencyContactPhone ?? null,
-    updatedAt: row.updatedAt.toISOString(),
-  }
-}
 
 export function registerTechnicianProfileRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/technician-profile/me', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     return withTenant(deps.db, principal, async (tx) => {
-      const technician = await ownTechnician(tx, principal)
+      const technician = await technicianProfile.ownTechnician(tx, principal)
       if (!technician) return { linked: false, technician: null, profile: null }
       return {
         linked: true,
@@ -83,7 +56,7 @@ export function registerTechnicianProfileRoutes(app: FastifyInstance, deps: Rout
           rating: technician.rating == null ? null : Number(technician.rating),
           activeJobs: Number(technician.activeJobs ?? 0),
         },
-        profile: presentProfile(await ownProfile(tx, technician.id)),
+        profile: presentProfile(await technicianProfile.ownProfile(tx, technician.id)),
       }
     })
   })
@@ -98,50 +71,8 @@ export function registerTechnicianProfileRoutes(app: FastifyInstance, deps: Rout
     }
     const input = parsed.data
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const technician = await ownTechnician(tx, principal)
-      if (!technician) throw ruleViolated('This account is not linked to a technician record.', 'technician')
-      const before = await ownProfile(tx, technician.id)
-      /* Only the keys the body carried: an omitted field is left alone, an
-       * explicit null clears it. */
-      const values: Record<string, unknown> = {}
-      for (const key of ['phone', 'emergencyContactName', 'emergencyContactPhone'] as const) {
-        if (input[key] !== undefined) values[key] = input[key] === '' ? null : input[key]
-      }
-      let after: typeof technicianProfiles.$inferSelect | undefined
-      if (before) {
-        ;[after] = await tx
-          .update(technicianProfiles)
-          .set({ ...values, updatedBy: principal.userId } as never)
-          .where(and(eq(technicianProfiles.id, before.id), eq(technicianProfiles.version, before.version)))
-          .returning()
-        if (!after) throw conflict('Your profile changed since it was loaded.')
-      } else {
-        ;[after] = await tx
-          .insert(technicianProfiles)
-          .values({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: principal.branchId,
-            technicianId: technician.id,
-            userId: principal.userId,
-            ...values,
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          } as never)
-          .returning()
-      }
-      if (!after) throw conflict('Your profile could not be saved.')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: 'technician_profile',
-        entityId: after.id,
-        before: presentProfile(before),
-        after: presentProfile(after),
-        ...metaOf(request),
-      })
-      return presentProfile(after)
-    })
+    return withTenant(deps.db, principal, async (tx) =>
+      presentProfile(await technicianProfile.updateOwnProfile(tx, principal, input, metaOf(request))),
+    )
   })
 }

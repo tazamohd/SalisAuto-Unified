@@ -108,7 +108,14 @@ export * from './repository/collections'
  * them back to this barrel puts the tables back on first paint and fails
  * `check-bundle`. */
 export { deferredFixtureRepository } from './repository/deferred-fixtures'
-export { apiUrl, createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
+export {
+  apiUrl,
+  createHttpRepository,
+  getAccessToken,
+  request,
+  setAccessTokenProvider,
+  type RequestOptions,
+} from './repository/http'
 export {
   createApprovalLinksApi,
   createApprovalsApi,

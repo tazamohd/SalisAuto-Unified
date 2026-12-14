@@ -1,6 +1,6 @@
 /** Add / Edit Department modal.
  *
- *  `head`/`costCenter` are the real columns `server/src/db/schema.ts`'s
+ *  `head`/`costCenter` are the real columns `server/src/db/schema/tenancy.ts`'s
  *  `departments` table carries (`packages/contract/src/entities/department.ts`
  *  is what the API validates against, so it is what this form validates
  *  against). Before F-039 gave the collection a writer at all, this form sent

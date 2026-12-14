@@ -8,7 +8,7 @@
       "what": "Name of staff users and of workshop customers",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/tenancy.ts",
           "contains": "name: varchar('name', { length: 200 }).notNull()"
         }
       ],
@@ -22,7 +22,7 @@
       "what": "Email address of staff users (sign-in) and, optionally, of customers",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/tenancy.ts",
           "contains": "email: varchar('email', { length: 254 }).notNull()"
         }
       ],
@@ -36,7 +36,7 @@
       "what": "Customer phone number (booking, one-time codes for estimate approval)",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/customers-vehicles.ts",
           "contains": "phone: varchar('phone', { length: 32 }).notNull()"
         }
       ],
@@ -50,7 +50,7 @@
       "what": "Account identifier of each signed-in user",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/tenancy.ts",
           "contains": "export const users = pgTable("
         }
       ],
@@ -64,7 +64,7 @@
       "what": "Push token (FCM on Android, APNs on iOS) of a device whose user allowed notifications",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/messaging.ts",
           "contains": "export const deviceTokens = pgTable("
         },
         {
@@ -82,11 +82,11 @@
       "what": "IP address and browser/device string of each sign-in session and audited change, for security",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/auth.ts",
           "contains": "userAgent: text('user_agent')"
         },
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/auth.ts",
           "contains": "ip: varchar('ip', { length: 64 })"
         }
       ],
@@ -100,11 +100,11 @@
       "what": "Walkaround photos taken with the camera at check-in, inspection photos and videos a technician attaches, and the customer's delivery sign-off signature image. Barcode and VIN scanning reads the code only; no camera frame is kept",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/jobs.ts",
           "contains": "export const inspectionMedia = pgTable("
         },
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/jobs.ts",
           "contains": "export const deliverySignoffs = pgTable("
         },
         {
@@ -126,15 +126,15 @@
       "what": "Invoice and payment amounts, VAT numbers, staff salary (HR)",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/payments.ts",
           "contains": "export const payments = pgTable("
         },
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/invoicing.ts",
           "contains": "buyerVatNumber: varchar('buyer_vat_number', { length: 20 })"
         },
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/hr.ts",
           "contains": "salaryHalalas: money('salary_halalas')"
         }
       ],
@@ -148,7 +148,7 @@
       "what": "A customer's service history: estimates and invoices issued to them",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/invoicing.ts",
           "contains": "export const invoices = pgTable("
         }
       ],
@@ -162,7 +162,7 @@
       "what": "Support tickets: subject and body",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/platform.ts",
           "contains": "export const supportTickets = pgTable('support_tickets'"
         }
       ],
@@ -176,11 +176,11 @@
       "what": "Vehicle plate and VIN, job and customer notes",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/customers-vehicles.ts",
           "contains": "plate: varchar('plate', { length: 16 }).notNull()"
         },
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/customers-vehicles.ts",
           "contains": "vin: varchar('vin', { length: 17 })"
         }
       ],
@@ -194,7 +194,7 @@
       "what": "Audit trail of who changed which record, and when",
       "evidence": [
         {
-          "file": "server/src/db/schema.ts",
+          "file": "server/src/db/schema/platform.ts",
           "contains": "export const auditLog = pgTable("
         }
       ],
@@ -242,7 +242,7 @@
     {
       "who": "Google Firebase Cloud Messaging (Android)",
       "role": "service provider",
-      "data": "push token; a fixed category sentence and an opaque notification id — no personal data (server/src/notify/templates.ts)"
+      "data": "push token; a fixed category sentence and an opaque notification id — no personal data (server/src/notifications/templates.ts)"
     },
     {
       "who": "Apple Push Notification service (iOS)",

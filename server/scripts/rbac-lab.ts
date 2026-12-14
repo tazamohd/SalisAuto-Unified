@@ -385,84 +385,84 @@ function s(
  *  principal's *scope*, not only the role matrix — the matrix-only oracle
  *  would mislabel them (the grant exists, a scope guard still refuses):
  *    – `/portal/chat/threads(/:id)` and `/portal/loyalty`: `requireCustomerPortal`
- *      refuses every non-`self` scope (chat.ts:281,290; loyalty.ts:636) although
+ *      refuses every non-`self` scope (chat.ts:95,104; loyalty.ts:155) although
  *      staff hold `portalcustomer:v` for the preview nav.
  *    – `/appointment-reminders` (+ its writes): `requireStaff` refuses `self`
- *      scope (appointment-reminders.ts:112,213,279) although the customer holds
+ *      scope (appointment-reminders.ts:76,127,142) although the customer holds
  *      `appointments:v`.
  *    – `/zatca/chain/verify` and `/zatca/submissions`(+drain): `requireOrgWide`
- *      refuses branch scope (zatca.ts:436,446,478) although manager/advisor/
+ *      refuses branch scope (zatca.ts:188,198,208) although manager/advisor/
  *      frontdesk hold the module grant.
  *    – `/customer-app/payment-methods|notifications`: `requireCustomer` refuses
- *      staff scopes (customer-app.ts:137–361).
+ *      staff scopes (customer-app.ts:120–205).
  *  Those guards are deliberate (scope is a second, orthogonal axis); probing
  *  them against `granted()` alone would manufacture false UNEXPECTEDs. The
  *  ungated trio (`/organization`, `/security/summary`, `/org-settings/effective`)
  *  is probed separately by `UNGATED_SURFACES` below. */
 const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
   /* ── reads (v) ─────────────────────────────────────────────────────── */
-  s('ai', 'v', 'GET', '/ai/reports/usage-summary'), // ai-reports.ts:63
-  s('ai', 'v', 'GET', '/ai/settings'), // ai.ts:151
+  s('ai', 'v', 'GET', '/ai/reports/usage-summary'), // ai-reports.ts:46
+  s('ai', 'v', 'GET', '/ai/settings'), // ai.ts:118
   s('ai', 'v', 'GET', '/ai/templates'), // ai.ts:171
-  s('aiadmin', 'v', 'GET', '/ai/outputs'), // ai.ts:215
-  s('ai', 'v', 'GET', '/ai/assistant/threads'), // ai.ts:232
-  s('ai', 'v', 'GET', `/ai/assistant/threads/${ABSENT_ID}`), // ai.ts:246
-  s('estimates', 'v', 'GET', '/ai/recommend/parts'), // ai.ts:278
-  s('jobcards', 'v', 'GET', '/ai/recommend/assignment'), // ai.ts:286
-  s('appointments', 'v', 'GET', '/ai/recommend/schedule'), // ai.ts:294
-  s('vehicles', 'v', 'GET', '/ai/predict/maintenance'), // ai.ts:305
-  s('jobcards', 'v', 'GET', '/ai/predict/diagnostics'), // ai.ts:313
-  s('inventory', 'v', 'GET', '/ai/predict/inventory'), // ai.ts:321
-  s('jobcards', 'v', 'GET', '/ai/damage-assessments'), // ai.ts:346
-  s('aiadmin', 'v', 'GET', '/ai/automation/rules'), // ai.ts:370
-  s('aiadmin', 'v', 'GET', '/ai/automation/runs'), // ai.ts:470
-  s('audit', 'v', 'GET', '/audit-log'), // audit-log.ts:149
-  s('callcenter', 'v', 'GET', '/call-center/follow-ups'), // call-center.ts:40
-  s('estimates', 'v', 'GET', `/canned-jobs/${ABSENT_ID}/lines`), // canned-jobs.ts:188
-  s('callcenter', 'v', 'GET', '/support/chat/threads'), // chat.ts:164
-  s('callcenter', 'v', 'GET', `/support/chat/threads/${ABSENT_ID}`), // chat.ts:224
-  s('crm', 'v', 'GET', '/crm/reports/feedback-summary'), // crm-reports.ts:55
-  s('portalcustomer', 'v', 'GET', '/customer-app/marketplace'), // customer-app.ts:431
-  s('invoices', 'v', 'GET', `/debit-notes/${ABSENT_ID}`), // debit-notes.ts:299
-  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/debit-notes`), // debit-notes.ts:309
-  s('invoices', 'v', 'GET', `/debit-notes/${ABSENT_ID}/credit-notes`), // debit-notes.ts:738
-  s('estimates', 'v', 'GET', '/reports/declined-jobs'), // declined-jobs-report.ts:47
-  s('jobcards', 'v', 'GET', `/delivery-signoffs/${ABSENT_ID}/signature`), // delivery.ts:128
-  s('jobcards', 'v', 'GET', '/diagnostics/hub-summary'), // diagnostics-hub.ts:46
-  s('estimates', 'v', 'GET', `/estimate-videos/${ABSENT_ID}/file`), // estimate-videos.ts:133
-  s('estimates', 'v', 'GET', '/video-estimates'), // estimate-videos.ts:145
-  s('estimates', 'v', 'GET', `/estimates/${ABSENT_ID}/lines`), // estimates.ts:194
-  s('invoices', 'v', 'GET', '/invoices/summary'), // finance-reports.ts:131
-  s('accounting', 'v', 'GET', '/accounting/tax/return'), // finance-reports.ts:267
-  s('accounting', 'v', 'GET', '/accounting/reports/trial-balance'), // finance-reports.ts:413
-  s('accounting', 'v', 'GET', '/accounting/reports/net-income-by-year'), // finance-reports.ts:568
-  s('admin', 'v', 'GET', '/franchise/royalty-summary'), // franchise.ts:84
-  s('hr', 'v', 'GET', '/hr/reports/timesheet-summary'), // hr-reports.ts:64
-  s('jobcards', 'v', 'GET', `/inspection-media/${ABSENT_ID}/file`), // inspection.ts:189
-  s('jobcards', 'v', 'GET', `/jobs/${ABSENT_ID}/health-check-report`), // inspection.ts:211
-  s('inventory', 'v', 'GET', `/inventory/${ABSENT_ID}/movements`), // inventory.ts:278
-  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/lines`), // invoices.ts:794
-  s('payments', 'v', 'GET', `/invoices/${ABSENT_ID}/payments`), // invoices.ts:853
-  s('invoices', 'v', 'GET', `/credit-notes/${ABSENT_ID}`), // invoices.ts:1461
-  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/credit-notes`), // invoices.ts:1478
-  s('invoices', 'v', 'GET', '/credit-notes'), // invoices.ts:1562
-  s('crm', 'v', 'GET', '/crm/loyalty/settings'), // loyalty.ts:294
-  s('crm', 'v', 'GET', '/crm/loyalty/summary'), // loyalty.ts:372
-  s('crm', 'v', 'GET', '/crm/loyalty/members'), // loyalty.ts:406
-  s('crm', 'v', 'GET', `/crm/loyalty/customers/${ABSENT_ID}`), // loyalty.ts:471
-  s('crm', 'v', 'GET', '/crm/automation/rules'), // marketing-automation.ts:162
-  s('crm', 'v', 'GET', '/crm/automation/runs'), // marketing-automation.ts:270
-  s('jobcards', 'v', 'GET', `/diagnostics/devices/${ABSENT_ID}/readings`), // obd.ts:169
-  s('jobcards', 'v', 'GET', '/diagnostics/integrations'), // obd.ts:188
-  s('insurance', 'v', 'GET', '/insurance/claims/summary'), // product-reports.ts:38
-  s('insurance', 'v', 'GET', '/loans/summary'), // product-reports.ts:96
-  s('crm', 'v', 'GET', '/crm/referrals'), // referrals.ts:92
-  s('callcenter', 'v', 'GET', '/support/reports/queue-summary'), // support-reports.ts:53
-  s('hr', 'v', 'GET', '/reports/technician-leaderboard'), // technician-leaderboard.ts:78
-  s('jobcards', 'v', 'GET', '/towing/summary'), // towing.ts:48
-  s('jobcards', 'v', 'GET', '/towing/route-plan'), // towing.ts:120
-  s('vehicles', 'v', 'GET', '/vehicle-health'), // vehicle-health.ts:67
-  s('vehicles', 'v', 'GET', '/vin/decodes/summary'), // vin.ts:111
+  s('aiadmin', 'v', 'GET', '/ai/outputs'), // ai.ts:161
+  s('ai', 'v', 'GET', '/ai/assistant/threads'), // ai.ts:171
+  s('ai', 'v', 'GET', `/ai/assistant/threads/${ABSENT_ID}`), // ai.ts:185
+  s('estimates', 'v', 'GET', '/ai/recommend/parts'), // ai.ts:217
+  s('jobcards', 'v', 'GET', '/ai/recommend/assignment'), // ai.ts:225
+  s('appointments', 'v', 'GET', '/ai/recommend/schedule'), // ai.ts:233
+  s('vehicles', 'v', 'GET', '/ai/predict/maintenance'), // ai.ts:244
+  s('jobcards', 'v', 'GET', '/ai/predict/diagnostics'), // ai.ts:252
+  s('inventory', 'v', 'GET', '/ai/predict/inventory'), // ai.ts:260
+  s('jobcards', 'v', 'GET', '/ai/damage-assessments'), // ai.ts:285
+  s('aiadmin', 'v', 'GET', '/ai/automation/rules'), // ai.ts:309
+  s('aiadmin', 'v', 'GET', '/ai/automation/runs'), // ai.ts:352
+  s('audit', 'v', 'GET', '/audit-log'), // audit-log.ts:53
+  s('callcenter', 'v', 'GET', '/call-center/follow-ups'), // call-center.ts:39
+  s('estimates', 'v', 'GET', `/canned-jobs/${ABSENT_ID}/lines`), // canned-jobs.ts:78
+  s('callcenter', 'v', 'GET', '/support/chat/threads'), // chat.ts:48
+  s('callcenter', 'v', 'GET', `/support/chat/threads/${ABSENT_ID}`), // chat.ts:66
+  s('crm', 'v', 'GET', '/crm/reports/feedback-summary'), // crm-reports.ts:43
+  s('portalcustomer', 'v', 'GET', '/customer-app/marketplace'), // customer-app.ts:226
+  s('invoices', 'v', 'GET', `/debit-notes/${ABSENT_ID}`), // debit-notes.ts:151
+  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/debit-notes`), // debit-notes.ts:161
+  s('invoices', 'v', 'GET', `/debit-notes/${ABSENT_ID}/credit-notes`), // debit-notes.ts:258
+  s('estimates', 'v', 'GET', '/reports/declined-jobs'), // declined-jobs-report.ts:36
+  s('jobcards', 'v', 'GET', `/delivery-signoffs/${ABSENT_ID}/signature`), // delivery.ts:82
+  s('jobcards', 'v', 'GET', '/diagnostics/hub-summary'), // diagnostics-hub.ts:44
+  s('estimates', 'v', 'GET', `/estimate-videos/${ABSENT_ID}/file`), // estimate-videos.ts:91
+  s('estimates', 'v', 'GET', '/video-estimates'), // estimate-videos.ts:103
+  s('estimates', 'v', 'GET', `/estimates/${ABSENT_ID}/lines`), // estimates.ts:87
+  s('invoices', 'v', 'GET', '/invoices/summary'), // finance-reports.ts:77
+  s('accounting', 'v', 'GET', '/accounting/tax/return'), // finance-reports.ts:137
+  s('accounting', 'v', 'GET', '/accounting/reports/trial-balance'), // finance-reports.ts:154
+  s('accounting', 'v', 'GET', '/accounting/reports/net-income-by-year'), // finance-reports.ts:193
+  s('admin', 'v', 'GET', '/franchise/royalty-summary'), // franchise.ts:61
+  s('hr', 'v', 'GET', '/hr/reports/timesheet-summary'), // hr-reports.ts:51
+  s('jobcards', 'v', 'GET', `/inspection-media/${ABSENT_ID}/file`), // inspection.ts:132
+  s('jobcards', 'v', 'GET', `/jobs/${ABSENT_ID}/health-check-report`), // inspection.ts:239
+  s('inventory', 'v', 'GET', `/inventory/${ABSENT_ID}/movements`), // inventory.ts:162
+  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/lines`), // invoices.ts:365
+  s('payments', 'v', 'GET', `/invoices/${ABSENT_ID}/payments`), // invoices.ts:425
+  s('invoices', 'v', 'GET', `/credit-notes/${ABSENT_ID}`), // invoices.ts:556
+  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/credit-notes`), // invoices.ts:568
+  s('invoices', 'v', 'GET', '/credit-notes'), // invoices.ts:595
+  s('crm', 'v', 'GET', '/crm/loyalty/settings'), // loyalty.ts:82
+  s('crm', 'v', 'GET', '/crm/loyalty/summary'), // loyalty.ts:98
+  s('crm', 'v', 'GET', '/crm/loyalty/members'), // loyalty.ts:105
+  s('crm', 'v', 'GET', `/crm/loyalty/customers/${ABSENT_ID}`), // loyalty.ts:113
+  s('crm', 'v', 'GET', '/crm/automation/rules'), // marketing-automation.ts:94
+  s('crm', 'v', 'GET', '/crm/automation/runs'), // marketing-automation.ts:136
+  s('jobcards', 'v', 'GET', `/diagnostics/devices/${ABSENT_ID}/readings`), // obd.ts:97
+  s('jobcards', 'v', 'GET', '/diagnostics/integrations'), // obd.ts:109
+  s('insurance', 'v', 'GET', '/insurance/claims/summary'), // product-reports.ts:29
+  s('insurance', 'v', 'GET', '/loans/summary'), // product-reports.ts:41
+  s('crm', 'v', 'GET', '/crm/referrals'), // referrals.ts:48
+  s('callcenter', 'v', 'GET', '/support/reports/queue-summary'), // support-reports.ts:45
+  s('hr', 'v', 'GET', '/reports/technician-leaderboard'), // technician-leaderboard.ts:85
+  s('jobcards', 'v', 'GET', '/towing/summary'), // towing.ts:37
+  s('jobcards', 'v', 'GET', '/towing/route-plan'), // towing.ts:43
+  s('vehicles', 'v', 'GET', '/vehicle-health'), // vehicle-health.ts:43
+  s('vehicles', 'v', 'GET', '/vin/decodes/summary'), // vin.ts:95
   s('vehicles', 'v', 'GET', '/loaners/summary'), // workshop-ops/loaners.ts:196
   s('jobcards', 'v', 'GET', '/workshop/bays/board'), // workshop-ops/service-bays.ts:41
   s('estimates', 'v', 'GET', '/workshop/service-templates/summary'), // workshop-ops/service-templates.ts:27
@@ -472,33 +472,33 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
   s('jobcards', 'v', 'GET', '/workshop/walkarounds/summary'), // workshop-ops/walkarounds.ts:151
   s('jobcards', 'v', 'GET', '/workshop/qc/results'), // workshop-ops/workshop-qc.ts:58
   s('jobcards', 'v', 'GET', `/workshop-photos/${ABSENT_ID}/file`), // workshop-ops/workshop-qc.ts:223
-  s('jobcards', 'v', 'GET', '/reports/workshop'), // workshop-reports.ts:56
-  s('admin', 'v', 'GET', '/zatca/status'), // zatca.ts:158
-  s('invoices', 'v', 'GET', `/zatca/documents/invoice/${ABSENT_ID}`), // zatca.ts:488
+  s('jobcards', 'v', 'GET', '/reports/workshop'), // workshop-reports.ts:48
+  s('admin', 'v', 'GET', '/zatca/status'), // zatca.ts:111
+  s('invoices', 'v', 'GET', `/zatca/documents/invoice/${ABSENT_ID}`), // zatca.ts:218
   /* ── writes aimed at ABSENT_ID (side-effect-free past the gate) ────── */
-  s('jobcards', 'e', 'POST', `/ai/damage-assessments/${ABSENT_ID}/discard`, {}), // ai.ts:361
-  s('aiadmin', 'e', 'PATCH', `/ai/automation/rules/${ABSENT_ID}`, {}), // ai.ts:422
-  s('aiadmin', 'd', 'DELETE', `/ai/automation/rules/${ABSENT_ID}`), // ai.ts:447
-  s('aiadmin', 'e', 'POST', `/ai/automation/rules/${ABSENT_ID}/test`, {}), // ai.ts:462
-  s('estimates', 'e', 'PATCH', `/canned-jobs/${ABSENT_ID}`, {}), // canned-jobs.ts:118
-  s('callcenter', 'c', 'POST', `/support/chat/threads/${ABSENT_ID}/messages`, {}), // chat.ts:231
-  s('callcenter', 'e', 'POST', `/support/chat/threads/${ABSENT_ID}/status`, {}), // chat.ts:254
-  /* convert is dual-gated `crm:c` *then* `crm:e` (crm.ts:59-60); the matrix
+  s('jobcards', 'e', 'POST', `/ai/damage-assessments/${ABSENT_ID}/discard`, {}), // ai.ts:300
+  s('aiadmin', 'e', 'PATCH', `/ai/automation/rules/${ABSENT_ID}`, {}), // ai.ts:326
+  s('aiadmin', 'd', 'DELETE', `/ai/automation/rules/${ABSENT_ID}`), // ai.ts:336
+  s('aiadmin', 'e', 'POST', `/ai/automation/rules/${ABSENT_ID}/test`, {}), // ai.ts:344
+  s('estimates', 'e', 'PATCH', `/canned-jobs/${ABSENT_ID}`, {}), // canned-jobs.ts:58
+  s('callcenter', 'c', 'POST', `/support/chat/threads/${ABSENT_ID}/messages`, {}), // chat.ts:73
+  s('callcenter', 'e', 'POST', `/support/chat/threads/${ABSENT_ID}/status`, {}), // chat.ts:85
+  /* convert is dual-gated `crm:c` *then* `crm:e` (crm.ts:85-86); the matrix
    * grants the two together for every role today, so the `c` oracle holds. */
-  s('crm', 'c', 'POST', `/crm/leads/${ABSENT_ID}/convert`, {}), // crm.ts:59
-  s('crm', 'e', 'POST', `/crm/campaigns/${ABSENT_ID}/send`, {}), // crm.ts:146
+  s('crm', 'c', 'POST', `/crm/leads/${ABSENT_ID}/convert`, {}), // crm.ts:85
+  s('crm', 'e', 'POST', `/crm/campaigns/${ABSENT_ID}/send`, {}), // crm.ts:112
   s('dashboard', 'e', 'PUT', `/dashboard-widgets/${ABSENT_ID}`, {}), // dashboard-widgets.ts:39
-  s('invoices', 'e', 'POST', `/invoices/${ABSENT_ID}/debit-notes`, {}), // debit-notes.ts:216
-  s('invoices', 'e', 'POST', `/debit-notes/${ABSENT_ID}/issue`, {}), // debit-notes.ts:334
-  s('jobcards', 'e', 'POST', `/job-cards/${ABSENT_ID}/delivery-signoff`, {}), // delivery.ts:48
-  s('estimates', 'a', 'POST', `/estimates/${ABSENT_ID}/reject`, {}), // estimates.ts:262
-  s('customers', 'e', 'POST', `/fleets/${ABSENT_ID}/renew`, {}), // fleets.ts:31
-  s('inventory', 'e', 'POST', `/inventory/${ABSENT_ID}/reservation`, {}), // inventory.ts:236
-  s('inventory', 'e', 'DELETE', `/inventory/${ABSENT_ID}/reservation`), // inventory.ts:259
-  s('invoices', 'c', 'POST', `/estimates/${ABSENT_ID}/invoice`, {}), // invoices.ts:421
-  s('crm', 'e', 'POST', `/crm/loyalty/entries/${ABSENT_ID}/reverse`, {}), // loyalty.ts:599
-  s('crm', 'e', 'PATCH', `/crm/automation/rules/${ABSENT_ID}`, {}), // marketing-automation.ts:234
-  s('jobcards', 'e', 'POST', `/diagnostics/devices/${ABSENT_ID}/rescan`, {}), // obd.ts:92
+  s('invoices', 'e', 'POST', `/invoices/${ABSENT_ID}/debit-notes`, {}), // debit-notes.ts:134
+  s('invoices', 'e', 'POST', `/debit-notes/${ABSENT_ID}/issue`, {}), // debit-notes.ts:177
+  s('jobcards', 'e', 'POST', `/job-cards/${ABSENT_ID}/delivery-signoff`, {}), // delivery.ts:42
+  s('estimates', 'a', 'POST', `/estimates/${ABSENT_ID}/reject`, {}), // estimates.ts:107
+  s('customers', 'e', 'POST', `/fleets/${ABSENT_ID}/renew`, {}), // fleets.ts:68
+  s('inventory', 'e', 'POST', `/inventory/${ABSENT_ID}/reservation`, {}), // inventory.ts:129
+  s('inventory', 'e', 'DELETE', `/inventory/${ABSENT_ID}/reservation`), // inventory.ts:140
+  s('invoices', 'c', 'POST', `/estimates/${ABSENT_ID}/invoice`, {}), // invoices.ts:313
+  s('crm', 'e', 'POST', `/crm/loyalty/entries/${ABSENT_ID}/reverse`, {}), // loyalty.ts:139
+  s('crm', 'e', 'PATCH', `/crm/automation/rules/${ABSENT_ID}`, {}), // marketing-automation.ts:125
+  s('jobcards', 'e', 'POST', `/diagnostics/devices/${ABSENT_ID}/rescan`, {}), // obd.ts:68
   /* ── branch creation (bespoke; the collection's own create is skipped) ──
    *
    *  `POST /branches` is owned by `routes/branches.ts`, which gates it on
@@ -510,13 +510,13 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
    *  name), so a granted role writes nothing and a denied role is refused
    *  first — the same discipline as the `ABSENT_ID` rows above. */
   s('admin', 'c', 'POST', '/branches', {}), // branches.ts:121
-  s('network', 'a', 'POST', `/parts-network/quotations/${ABSENT_ID}/accept`, {}), // parts-network.ts:82
-  s('vehicles', 'e', 'POST', `/vin/decodes/${ABSENT_ID}/save-to-vehicle`, {}), // vin.ts:149
+  s('network', 'a', 'POST', `/parts-network/quotations/${ABSENT_ID}/accept`, {}), // parts-network.ts:77
+  s('vehicles', 'e', 'POST', `/vin/decodes/${ABSENT_ID}/save-to-vehicle`, {}), // vin.ts:101
   s('vehicles', 'e', 'POST', `/loaners/agreements/${ABSENT_ID}/return`, {}), // workshop-ops/loaners.ts:123
   s('jobcards', 'e', 'PUT', `/jobs/${ABSENT_ID}/bay`, {}), // workshop-ops/service-bays.ts:139
   s('vehicles', 'e', 'POST', `/vehicle-storage/items/${ABSENT_ID}/release`, {}), // workshop-ops/vehicle-storage.ts:146
-  s('jobcards', 'c', 'POST', `/appointments/${ABSENT_ID}/job-card`, {}), // workshop.ts:210
-  s('invoices', 'e', 'POST', `/zatca/invoices/${ABSENT_ID}/cancel`, {}), // zatca.ts:526
+  s('jobcards', 'c', 'POST', `/appointments/${ABSENT_ID}/job-card`, {}), // workshop.ts:226
+  s('invoices', 'e', 'POST', `/zatca/invoices/${ABSENT_ID}/cancel`, {}), // zatca.ts:232
   /* ── the RBAC matrix editor (bespoke; skipped by `collectionSurfaces`) ──
    *
    *  Gated on `admin` through **static** `PERMS` (`requireStaticPermission`),
@@ -531,13 +531,13 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
    *  400 on the empty write bodies) after the gate has passed, and nothing is
    *  mutated — the same discipline as `ABSENT_ID` above, which cannot be used
    *  here because these routes key on `(module, role)` rather than an id. */
-  s('admin', 'v', 'GET', '/admin/rbac-matrix'), // rbac-matrix.ts:63
-  s('admin', 'v', 'GET', '/admin/rbac-matrix/superadmin'), // rbac-matrix.ts:71
-  s('admin', 'v', 'GET', '/admin/rbac-matrix/superadmin/test'), // rbac-matrix.ts:82
-  s('admin', 'c', 'POST', '/admin/rbac-matrix', {}), // rbac-matrix.ts:94
-  s('admin', 'e', 'PATCH', '/admin/rbac-matrix/superadmin/test', {}), // rbac-matrix.ts:139
-  s('admin', 'd', 'DELETE', '/admin/rbac-matrix/superadmin/test'), // rbac-matrix.ts:179
-  s('admin', 'e', 'POST', '/admin/rbac-matrix/bulk', {}), // rbac-matrix.ts:215
+  s('admin', 'v', 'GET', '/admin/rbac-matrix'), // rbac-matrix.ts:42
+  s('admin', 'v', 'GET', '/admin/rbac-matrix/superadmin'), // rbac-matrix.ts:50
+  s('admin', 'v', 'GET', '/admin/rbac-matrix/superadmin/test'), // rbac-matrix.ts:61
+  s('admin', 'c', 'POST', '/admin/rbac-matrix', {}), // rbac-matrix.ts:73
+  s('admin', 'e', 'PATCH', '/admin/rbac-matrix/superadmin/test', {}), // rbac-matrix.ts:90
+  s('admin', 'd', 'DELETE', '/admin/rbac-matrix/superadmin/test'), // rbac-matrix.ts:108
+  s('admin', 'e', 'POST', '/admin/rbac-matrix/bulk', {}), // rbac-matrix.ts:123
 ]
 
 export function allSurfaces(): Surface[] {
@@ -562,12 +562,12 @@ interface UngatedSurface {
 }
 
 const UNGATED_SURFACES: readonly UngatedSurface[] = [
-  /* organization.ts:73 — "Deliberately no requirePermission (S0-T13)". */
+  /* organization.ts:69 — "Deliberately no requirePermission (S0-T13)". */
   { label: 'GET /organization', method: 'GET', url: '/organization', refusedRoles: [] },
-  /* security.ts:66 — ungated; `settings:v` only widens the count org-wide. */
+  /* security.ts:120 — ungated; `settings:v` only widens the count org-wide. */
   { label: 'GET /security/summary', method: 'GET', url: '/security/summary', refusedRoles: [] },
-  /* org-settings.ts:259 — ungated shell read, but OUTSIDE_SCOPES (`self`,
-   * `external`) are refused at org-settings.ts:261-263: a portal login is not
+  /* org-settings.ts:145 — ungated shell read, but OUTSIDE_SCOPES (`self`,
+   * `external`) are refused at org-settings.ts:147-149: a portal login is not
    * staff of the organization. Derived live from `scopeOf` so a matrix scope
    * change re-derives the expectation. */
   {

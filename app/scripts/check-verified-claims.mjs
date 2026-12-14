@@ -170,7 +170,7 @@ function locate(raw, index) {
  * the registry already said 39, and because 38 was absent here the gate
  * reported it clean on seven public surfaces and five dictionary entries. The
  * two rendered figures now derive the count from the matrix itself
- * (`src/lib/platform-figures.ts`), so only the copy that spells the number out
+ * (`src/data/generated/platform-figures.ts`), so only the copy that spells the number out
  * in a translated string still needs this list. */
 const STALE_NUMBERS = [
   'twenty-eight',

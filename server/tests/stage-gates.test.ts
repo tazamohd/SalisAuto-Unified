@@ -18,7 +18,7 @@ import { ulid } from 'ulid'
 import { presetOrgDecisions, startHarness, SEED, type Harness } from './harness'
 import { withTenant } from '../src/db/tenant'
 import { publicPrincipal } from '../src/services/approval-link-service'
-import { autoAdvanceJob } from '../src/routes/stage-gates'
+import { autoAdvanceJob } from '../src/modules/stage-gates/stage-gates.service'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>

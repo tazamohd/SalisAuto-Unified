@@ -32,7 +32,7 @@ function amountSarOf(row: ExpenseApiRow): number {
  *  be eight hand-written rows with a fabricated description, payment method
  *  and submitter for each.
  *
- *  `expenses` (`server/src/db/schema.ts`) carries `code`, `expenseDate`,
+ *  `expenses` (`server/src/db/schema/finance-ops.ts`) carries `code`, `expenseDate`,
  *  `category`, `vendor`, `amountHalalas` and `status` — no free-text
  *  description, no payment method, and no submitter column, so this screen
  *  shows `vendor` (a real field the old rows didn't) in place of those three

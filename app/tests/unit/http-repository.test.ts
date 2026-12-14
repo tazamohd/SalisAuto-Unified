@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createHttpRepository, RepositoryError, setAccessTokenProvider } from '@/data/repository'
+import { apiHref } from '@/data/api-call'
+import { createHttpRepository, RepositoryError, request, setAccessTokenProvider } from '@/data/repository'
 
 /** The live HTTP repository (`createHttpRepository` in src/data/repository.ts):
  *  what each collection call puts on the wire, and how a server answer comes
@@ -161,5 +162,47 @@ describe('http repository — errors', () => {
     const failure = await repo.jobs.list().catch((error: unknown) => error)
     expect(failure).toBeInstanceOf(RepositoryError)
     expect((failure as RepositoryError).code).toBe('internal')
+  })
+})
+
+/* The calls that are not collection CRUD — actions, downloads, uploads and
+ * public forms — go through the same `request()`. What each extra option puts
+ * on the wire, and how it reads the answer. */
+describe('request() — actions, downloads and public calls', () => {
+  it('sends a multipart body as it is, without claiming JSON', async () => {
+    const form = new FormData()
+    form.append('file', new Blob(['x']), 'x.png')
+    await request(`${BASE}/upload`, { method: 'POST', body: form })
+    expect(calls[0]!.init.body).toBe(form)
+    expect(header(calls[0]!, 'content-type')).toBeNull()
+  })
+
+  it('reads a download as bytes, and a CSV as text, with the accept the caller asked for', async () => {
+    respond = () => new Response('a,b\n1,2', { status: 200 })
+    const blob = await request<Blob>(`${BASE}/export`, { responseType: 'blob' })
+    expect(await blob.text()).toBe('a,b\n1,2')
+    const text = await request<string>(`${BASE}/export`, { responseType: 'text', headers: { accept: 'text/csv' } })
+    expect(text).toBe('a,b\n1,2')
+    expect(header(calls[1]!, 'accept')).toBe('text/csv')
+  })
+
+  it('sends no token and no cookies on an anonymous call', async () => {
+    setAccessTokenProvider(() => 'staff-token')
+    respond = () => json({ status: 'accepted' }, 202)
+    await request(`${BASE}/public/leads`, { method: 'POST', body: '{}', anonymous: true })
+    expect(header(calls[0]!, 'authorization')).toBeNull()
+    expect(calls[0]!.init.credentials).toBe('omit')
+  })
+
+  it("words a refusal with no envelope by the caller's fallback, and keeps Retry-After", async () => {
+    respond = () => new Response('<html>busy</html>', { status: 429, headers: { 'retry-after': '30' } })
+    const failure = await request(`${BASE}/x`, { fallbackMessage: '' }).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(RepositoryError)
+    expect(failure).toMatchObject({ message: '', status: 429, retryAfterSeconds: 30 })
+  })
+
+  it('names an action by its path under the API', async () => {
+    expect(apiHref('jobs/J1/transition')).toBe(apiHref('/jobs/J1/transition'))
+    expect(apiHref('x', { a: 1, b: undefined, c: 'y z' })).toMatch(/\/x\?a=1&c=y\+z$/)
   })
 })
