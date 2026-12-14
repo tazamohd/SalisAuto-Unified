@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -2345,8 +2345,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/PRODUCTION_SETUP_CHECKLIST.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 22921,
-      "lines": 419,
+      "bytes": 23698,
+      "lines": 431,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

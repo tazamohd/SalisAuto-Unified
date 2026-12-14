@@ -20,6 +20,18 @@ region (`me-central2`)**, purchased through the reseller **CNTXT**, and SMS goes
 the only deploy path the repository actually ships — one VPS, Caddy for TLS, an external
 PostgreSQL 16, and a guarded migrator. There is no separate production stack to build.
 
+> **Settle this before Step 1 (found 2026-12-14).** Staging went live after this page was
+> written and already uses names this page gives to production. Following the steps as they
+> stand would overwrite staging:
+>
+> - **Hostname.** `api.salisauto.app` answers from the staging VPS today. Production needs its
+>   own name, or staging has to move first.
+> - **GitHub secrets and variables.** Step 4 sets `STAGING_*` and `API_DOMAIN`, which hold the
+>   staging values. Keep the production values in a separate GitHub environment.
+> - **Deploy workflow.** `deploy-api-staging.yml` names no environment, so it cannot yet choose
+>   between the two. It needs that input before a production run. The `/opt/salis/staging` path
+>   can stay, because production is a different VM.
+
 ---
 
 ## Step 0 — Rent these five things
