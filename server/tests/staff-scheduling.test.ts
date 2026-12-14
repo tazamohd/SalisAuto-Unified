@@ -1,5 +1,5 @@
 /** Staff scheduling (BLK-013, pack U) — `staff_schedules` through the generic
- *  collection router, the writer in `src/staff-writers.ts`, and the database
+ *  collection router, the writer in `src/writers/staff-writers.ts`, and the database
  *  rules behind it (`drizzle/0040_staff_scheduling_reviews.sql`).
  *
  *  What is worth proving is the one rule with teeth — one employee's shifts

@@ -12,7 +12,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import type { SignInResult } from '@/providers/sign-in'
 import { destinationFor } from '@/data/rbac'
-import { API_URL } from '@/data/repository'
+import { RepositoryError } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { AuthBrandPanel } from './AuthBrandPanel'
@@ -98,12 +99,31 @@ function RefusalText({ refusal }: { refusal: CodeRefusal }) {
   )
 }
 
-const postJson = (path: string, body: unknown) =>
-  fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** A refusal of one of the code routes: its status (0 when the server could
+ *  not be reached), the server's own sentence when it sent one, and its
+ *  `Retry-After`. */
+interface AuthRefusal {
+  status: number
+  message?: string
+  retryAfterSeconds?: number
+}
+
+/** Posts to a public code route — no token, no cookies: the visitor has no
+ *  session yet. Answers null when the server accepted, the refusal otherwise.
+ *  The success body is not read, so it is taken as text and never parsed. */
+async function postCodeRoute(path: string, body: unknown): Promise<AuthRefusal | null> {
+  try {
+    await apiCall<string>('POST', path, { body, anonymous: true, responseType: 'text', fallbackMessage: '' })
+    return null
+  } catch (error) {
+    if (!(error instanceof RepositoryError)) return { status: 0 }
+    return {
+      status: error.status ?? 0,
+      message: error.message || undefined,
+      retryAfterSeconds: error.retryAfterSeconds,
+    }
+  }
+}
 
 /** The six-digit code check (`VerifyCode.dc.html` and its Dark and Mobile
  *  boards), then the board's second state.
@@ -178,13 +198,8 @@ export function OTPVerification() {
       setBusy(true)
       let outcome: CodeRefusal | null = null
       try {
-        const response = await postJson('auth/verify-otp', { destination, otp: entered })
-        if (!response.ok) {
-          const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null
-          outcome = verifyRefusal(response.status, body?.error?.message)
-        }
-      } catch {
-        outcome = verifyRefusal(0, undefined)
+        const refused = await postCodeRoute('auth/verify-otp', { destination, otp: entered })
+        if (refused) outcome = verifyRefusal(refused.status, refused.message)
       } finally {
         inFlight.current = false
         setBusy(false)
@@ -208,16 +223,16 @@ export function OTPVerification() {
       setRefusal({ key: 'This link is missing the number the code was sent to. Request a new code.' })
       return
     }
-    const response = await postJson('auth/request-otp', {
+    const refused = await postCodeRoute('auth/request-otp', {
       channel: toEmail ? 'email' : resendChannel,
       destination,
-    }).catch(() => null)
-    if (!response || !response.ok) {
-      const retry = Number(response?.headers.get('retry-after'))
+    })
+    if (refused) {
+      const retry = refused.retryAfterSeconds ?? NaN
       setCooldown(Number.isFinite(retry) && retry > 0 ? retry : RESEND_SECONDS)
       toast.show({
         title: t('Resend Code'),
-        description: t(resendRefusal(response?.status ?? 0).key),
+        description: t(resendRefusal(refused.status).key),
         error: true,
       })
       return

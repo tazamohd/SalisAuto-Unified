@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -128,7 +128,7 @@ _No lifecycle in the contract belongs to this domain._
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/auth/factor-routes.ts`, `server/src/auth/routes.ts`, `server/src/routes/platform-impersonation.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

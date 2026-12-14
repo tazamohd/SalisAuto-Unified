@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { BackLink } from '@/components/ui/BackLink'
-import { BreadcrumbNav, type Crumb } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs'
 import { Card } from '@/components/ui/Card'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
@@ -38,7 +38,7 @@ import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
  *
  *  `back`         breadcrumb link out. `{ to, label }`, label is an English
  *                 source string and is translated here.
- *  `breadcrumb`   the full trail (`BreadcrumbNav`) for a desktop page that
+ *  `breadcrumb`   the full trail (`Breadcrumbs`, slash) for a desktop page that
  *                 sits deeper than one level. Shown instead of `back` on
  *                 desktop; a phone keeps the single back link.
  *  `titleCode`    render the title as a Latin identifier — LTR and monospaced.
@@ -261,7 +261,7 @@ export function DetailPage({
 
   const backLink =
     breadcrumb?.length && !isMobile ? (
-      <BreadcrumbNav items={breadcrumb} />
+      <Breadcrumbs separator="slash" items={breadcrumb} />
     ) : back ? (
       <BackLink to={back.to} label={back.label} />
     ) : null

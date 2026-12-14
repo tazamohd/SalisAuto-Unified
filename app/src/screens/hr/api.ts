@@ -23,44 +23,13 @@
  *
  *  None is a registered collection, so — exactly as `screens/workshop/api.ts`
  *  and `screens/crm/api.ts` document — there is no base URL that turns
- *  `createHttpRepository` into them. This module makes the call itself and reads
- *  the bearer token from `getAccessToken`, the one source `repository.ts`
- *  attaches to every request, so a live action carries the caller's identity
- *  instead of returning a 401. `setHrAccessTokenProvider` remains for the tests,
- *  which override the reader directly so the request shape, the gating and the
- *  error mapping are proven without a session.
+ *  `createHttpRepository` into them. Each is named by its path and sent with
+ *  `apiCall` (`data/api-call.ts`), through the same `request()`, bearer token
+ *  and error envelope the collections use, so a live action carries the
+ *  caller's identity instead of returning a 401.
  */
-import { API_URL, RepositoryError, getAccessToken, isLive, type EntityMeta } from '@/data/repository'
-
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Supplies the bearer token to the calls that cannot go through the
- *  repository. See the module note. */
-export function setHrAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId },
-  )
-}
-
-function authHeaders(): Headers {
-  const headers = new Headers({ accept: 'application/json', 'content-type': 'application/json' })
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  return headers
-}
+import { RepositoryError, isLive, type EntityMeta } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 
 /** One request, one place. `body` is omitted for a read, so a GET carries no
  *  payload and no `content-type` claim it does not honour. */
@@ -71,22 +40,7 @@ async function send<TResult>(method: 'GET' | 'POST' | 'PATCH', path: string, bod
       'The fixture build cannot perform this action. Set VITE_API_URL to run against the API.',
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method,
-      headers: authHeaders(),
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>(method, path, { body })
 }
 
 function post<TResult>(path: string, body: unknown): Promise<TResult> {

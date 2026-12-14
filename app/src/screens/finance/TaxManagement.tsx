@@ -23,7 +23,8 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '@/screens/accounting/ReportControls'
-import { AGGREGATE_GAP, downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
+import { AGGREGATE_GAP, inDateRange, rowDateIso } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { useTaxReturn } from '@/screens/accounting/useFinanceReports'
 import { VAT_RATE_BPS } from './money'
 import { fromHalalas, invoiceMoney } from './money'

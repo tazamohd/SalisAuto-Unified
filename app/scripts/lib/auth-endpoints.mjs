@@ -5,21 +5,22 @@
  *  None of these goes through a collection hook or a `data/repository`
  *  accessor: `Login` signs in through `useSession()`'s `signInWithPassword`
  *  (`POST /auth/login`), `OTPVerification` posts to the two OTP routes with
- *  `fetch`, and so on. Matched on the call or the literal route, never on a
+ *  `postCodeRoute`, and so on. Matched on the call or the literal route, never on a
  *  word — and never on a bare path, because `Login` links to
  *  `/forgot-password` without calling it.
  */
 export const AUTH_ENDPOINT_CALLS = [
   [/\bsignInWithPassword\(/, 'auth/login'],
-  /* The OTP screen posts through the file-local `postJson`, which prefixes
-   * the API root itself, so the route is named without its leading slash
-   * there. Both shapes are the same call. */
-  [/\bpostJson\(\s*['"]auth\/verify-otp['"]|\/auth\/verify-otp/, 'auth/verify-otp'],
-  [/\bpostJson\(\s*['"]auth\/request-otp['"]|\/auth\/request-otp/, 'auth/request-otp'],
+  /* The OTP screen posts through the file-local `postCodeRoute`, which goes
+   * through the shared `request()` and so names the route without its
+   * leading slash. Both shapes are the same call. */
+  [/\bpostCodeRoute\(\s*['"]auth\/verify-otp['"]|\/auth\/verify-otp/, 'auth/verify-otp'],
+  [/\bpostCodeRoute\(\s*['"]auth\/request-otp['"]|\/auth\/request-otp/, 'auth/request-otp'],
   /* The website's lead forms (Book Demo, Contact, Request Demo) submit to the
-   * public, rate-limited `POST /public/leads`; reading them as content-only
-   * hid a real write behind the CONTENT_ONLY label. */
-  [/\/public\/leads/, 'public/leads'],
+   * public, rate-limited `POST /public/leads` through the one shared
+   * `submitPublicLead()` (`data/public-leads.ts`); reading them as
+   * content-only hid a real write behind the CONTENT_ONLY label. */
+  [/\/public\/leads|\bsubmitPublicLead\(/, 'public/leads'],
   /* Biometric Setup enrols a passkey through `lib/passkeyEnrolment.ts`
    * (`POST /auth/biometric/enrol` + `/enrol/verify`). */
   [/\benrolPasskey\(/, 'auth/biometric/enrol'],

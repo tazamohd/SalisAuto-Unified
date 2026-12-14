@@ -1,0 +1,74 @@
+name: Deploy API to stage
+
+# STAGE = internal testing. After CI finishes green on a push to main, deploy
+# exactly the commit CI tested (`head_sha`) to the stage host. The deploy itself
+# is deploy-api.yml; this file only decides whether to run it.
+#
+# Off until the repository variable STAGING_AUTO_DEPLOY is `true`, so merging
+# before the host exists cannot produce a red deploy run.
+#
+# `workflow_run` cannot filter on paths, so the first job checks whether the
+# tested commit touched the API, its contract, the generated tables the image
+# build copies, .dockerignore or the deploy files, and skips otherwise. It diffs
+# against the first parent, which is the whole of a pull request only when the
+# PR landed as ONE commit (a merge commit, or a squash commit titled
+# "... (#123)"). A single-parent commit without a PR number may be one of
+# several in a direct push, whose earlier commits that diff cannot see, so that
+# case always deploys (a redundant deploy is harmless; a skipped one is not).
+#
+# To deploy something else to stage by hand, or to roll back, run
+# "Deploy API" (deploy-api.yml) with environment `stage`.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  decide:
+    if: >-
+      vars.STAGING_AUTO_DEPLOY == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.changed.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+
+      - name: Did this commit change the API?
+        id: changed
+        run: |
+          paths="server/ packages/contract/ app/src/data/generated/ deploy/stack/ .dockerignore .github/workflows/deploy-api.yml .github/workflows/deploy-api-stage.yml"
+          # git diff --quiet: 0 = no change, 1 = change, anything else = it
+          # could not tell (e.g. no first parent) — never read that as "no change".
+          rc=0
+          git diff --quiet HEAD^1 HEAD -- $paths || rc=$?
+          parents="$(git show -s --format=%p HEAD | wc -w)"
+          subject="$(git log -1 --format=%s HEAD)"
+          if [ "$rc" -eq 0 ] && { [ "$parents" -ge 2 ] || [[ "$subject" =~ \(#[0-9]+\)$ ]]; }; then
+            echo "No API-relevant change in this merge/squash commit; nothing to deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 0 ]; then
+            echo "Direct push: earlier commits of the push are invisible to a first-parent diff; deploying to be safe."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: decide
+    if: needs.decide.outputs.deploy == 'true'
+    uses: ./.github/workflows/deploy-api.yml
+    with:
+      environment: stage
+      ref: ${{ github.event.workflow_run.head_sha }}
+    secrets: inherit
