@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30 · 37 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 37 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,11 +29,11 @@
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 66 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 67 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 25 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 9 | `server/src/routes/invoices.ts` |
-| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | — | `server/src/routes/promotions.ts` |
-| POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
+| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
+| POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | token | — | yes | 11 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |

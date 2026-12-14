@@ -23,6 +23,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { count } from '../../present'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './ledger.repository'
 import type { EntryRow, LineRow } from './ledger.repository'
 
@@ -338,6 +339,7 @@ export async function setPeriod(
         : `${input.period} is already open.`,
     )
   }
+  assertTransition('fiscalPeriod', current, input.status)
 
   const now = new Date()
   const locking = input.status === 'locked'
