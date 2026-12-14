@@ -12,6 +12,8 @@
  *    GET  /platform/registrations/:id        one registration in full
  *    POST /platform/registrations/:id/verification/:state   decide one state
  *    POST /platform/registrations/:id/registry-check        the automatic check
+ *    POST /platform/registrations/:id/cr-number/release     end a CR number's hold
+ *    POST /platform/registrations/:id/cr-dispute            rule on a dispute
  *
  *  **Six states, decided one at a time.** Each of the six moves on its own
  *  evidence through `LIFECYCLES.verificationState`; there is no endpoint that
@@ -55,11 +57,15 @@ import {
   LEGAL_ENTITY_TYPE_LABELS,
   VERIFICATION_STATES,
   activityForPath,
+  crClaimStateOf,
+  crDisputeRuling,
+  crNumberRelease,
   platformRegistrationListQuery,
   registrationSubmit,
   ulid as ulidSchema,
   verificationDecision,
   verificationState as verificationStateSchema,
+  type CrClaimPolicy,
   type VerificationState,
 } from '@salis/contract'
 import type { Database } from '../db/client'
@@ -68,11 +74,14 @@ import { metaOf, principalOf } from '../http/context'
 import { ApiError, badRequest, forbidden } from '../http/errors'
 import { commercialRegistryAvailability } from '../gov/ports/commercial-registry'
 import {
+  claimNoteOf,
   decideVerificationState,
   ownRegistration,
   registrationForReview,
   registrationForm,
   registrationQueue,
+  releaseCrNumber,
+  ruleOnCrDispute,
   runRegistryCheck,
   submitRegistration,
 } from '../modules/registration/registration.service'
@@ -87,6 +96,9 @@ import {
 
 export interface RegistrationDeps {
   db: Database
+  /** When a CR number becomes held (`CR_CLAIM_POLICY`). Absent means the default
+   *  policy, `verified_only`. */
+  crClaimPolicy?: CrClaimPolicy
 }
 
 /** The module the registration is administered under. A legal identity is
@@ -103,12 +115,14 @@ function requireStaff(principal: Principal): void {
   }
 }
 
-/** The body or query, or a 400 naming the first field that failed. */
-function parse<T>(schema: ZodType<T>, value: unknown, fallback: string): T {
+/** The body or query, or a 400 naming the first field that failed — or
+ *  `field`, when given, if the failure names none (a missing body). */
+function parse<T>(schema: ZodType<T>, value: unknown, fallback: string, field?: string): T {
   const parsed = schema.safeParse(value)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
-    throw badRequest(issue?.message ?? fallback, issue?.path.join('.'))
+    const path = issue?.path.join('.')
+    throw badRequest(issue?.message ?? fallback, field ? path || field : path)
   }
   return parsed.data
 }
@@ -119,7 +133,7 @@ function parse<T>(schema: ZodType<T>, value: unknown, fallback: string): T {
  *  number comes back as its last four characters only: the whole number is
  *  personal data neither screen needs, and the operator deciding
  *  `representative` reads the document, not this field. */
-async function present(tx: Tx, loaded: LoadedRegistration) {
+async function present(tx: Tx, loaded: LoadedRegistration, policy: CrClaimPolicy) {
   const app = loaded.application
   const activities = await presentActivities(tx, loaded)
   const rep = loaded.representative
@@ -134,6 +148,14 @@ async function present(tx: Tx, loaded: LoadedRegistration) {
       ? LEGAL_ENTITY_TYPE_LABELS[app.legalEntityType as keyof typeof LEGAL_ENTITY_TYPE_LABELS] ?? app.legalEntityType
       : null,
     crNumber: app.crNumber,
+    crClaim: {
+      state: crClaimStateOf(app),
+      note: claimNoteOf(crClaimStateOf(app)),
+      policy,
+      releasedAt: app.crReleasedAt?.toISOString() ?? null,
+      releaseReason: app.crReleaseReason,
+      disputeOpenedAt: app.crDisputeOpenedAt?.toISOString() ?? null,
+    },
     crStanding: app.crStanding,
     crIssuedOn: app.crIssuedOn,
     crExpiresOn: app.crExpiresOn,
@@ -200,6 +222,7 @@ async function present(tx: Tx, loaded: LoadedRegistration) {
 /* ------------------------------------------------------------- the routes */
 
 export function registerRegistrationRoutes(app: FastifyInstance, deps: RegistrationDeps): void {
+  const policy: CrClaimPolicy = deps.crClaimPolicy ?? 'verified_only'
   /* ---------------------------------------------------- the form to fill in */
   app.get('/registration/form', async (request) => {
     const principal = principalOf(request)
@@ -235,7 +258,7 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     return withTenant(deps.db, principal, async (tx) => {
       const { loaded, organizationKind } = await ownRegistration(tx, principal.orgId)
       return {
-        registration: loaded ? await present(tx, loaded) : null,
+        registration: loaded ? await present(tx, loaded, policy) : null,
         organizationKind,
       }
     })
@@ -249,7 +272,7 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     const input = parse(registrationSubmit, request.body, 'Invalid registration.')
 
     const created = await withTenant(deps.db, principal, async (tx) =>
-      present(tx, await submitRegistration(tx, principal, input, metaOf(request))),
+      present(tx, await submitRegistration(tx, principal, input, policy, metaOf(request)), policy),
     )
     reply.code(201)
     return { registration: created }
@@ -275,11 +298,14 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     return withTenant(deps.db, principal, async (tx) => {
       const found = await registrationForReview(tx, principal, id, metaOf(request))
       return {
-        registration: await present(tx, found.loaded),
+        registration: await present(tx, found.loaded, policy),
         organization: found.organization,
         /* So the screen can disable the automatic check *with a reason*
          * instead of offering an action that always fails. */
         registryCheck: commercialRegistryAvailability(),
+        /* Who else names this number. An operator's view only: the tenant's own
+         * registration never carries it. */
+        crContenders: found.crContenders,
       }
     })
   })
@@ -299,7 +325,8 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     return withTenant(deps.db, principal, async (tx) => ({
       registration: await present(
         tx,
-        await decideVerificationState(tx, principal, id, state, decision, metaOf(request)),
+        await decideVerificationState(tx, principal, id, state, decision, policy, metaOf(request)),
+        policy,
       ),
     }))
   })
@@ -313,6 +340,38 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     return withTenant(deps.db, principal, (tx) =>
       runRegistryCheck(tx, principal, id, metaOf(request)),
     )
+  })
+
+  /* --------------------------------------------- end a hold on a CR number */
+  app.post('/platform/registrations/:id/cr-number/release', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'e')
+    const id = idOf(request.params)
+    const { reason } = parse(crNumberRelease, request.body, 'Give the reason for the release.', 'reason')
+
+    return withTenant(deps.db, principal, async (tx) => ({
+      registration: await present(
+        tx,
+        await releaseCrNumber(tx, principal, id, reason, metaOf(request)),
+        policy,
+      ),
+    }))
+  })
+
+  /* ------------------------------------------------------ rule on a dispute */
+  app.post('/platform/registrations/:id/cr-dispute', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'e')
+    const id = idOf(request.params)
+    const { ruling, reason } = parse(crDisputeRuling, request.body, 'Invalid ruling.')
+
+    return withTenant(deps.db, principal, async (tx) => ({
+      registration: await present(
+        tx,
+        await ruleOnCrDispute(tx, principal, id, ruling, reason, metaOf(request)),
+        policy,
+      ),
+    }))
   })
 }
 

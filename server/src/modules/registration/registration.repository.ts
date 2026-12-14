@@ -7,8 +7,8 @@
  *  which the activity gate shares; this file holds the reads and writes only
  *  the registration routes need.
  */
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
-import type { VerificationState } from '@salis/contract'
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
+import type { CrContenderRow, VerificationState } from '@salis/contract'
 import {
   branches,
   garageApplications,
@@ -220,6 +220,127 @@ export async function setApplicationReview(
     .update(garageApplications)
     .set(fields)
     .where(eq(garageApplications.id, applicationId))
+}
+
+/* ───────────────────────────────────────────── who holds a CR number */
+
+/** The unique index that lets a commercial registration number be *held* by
+ *  only one live registration (`drizzle/0180`, after `0179` checked the data). */
+const CR_NUMBER_INDEX = 'garage_applications_cr_number_hold_key'
+
+/** Did this failure come from that index?
+ *
+ *  A tenant-scoped read cannot see another tenant's registration — RLS hides
+ *  it — so a "does anyone hold this number" query in the route would always
+ *  answer no. The index compares against every row, so the insert itself is
+ *  the check, and it is also the only check that holds when two submissions
+ *  race. The driver error is found by walking the cause chain, as `app.ts`'s
+ *  `driverErrorOf` does, because drizzle wraps what the driver throws. */
+export function isCrNumberTaken(error: unknown): boolean {
+  let current: unknown = error
+  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
+    const candidate = current as { code?: unknown; constraint_name?: unknown }
+    if (candidate.code === '23505') return candidate.constraint_name === CR_NUMBER_INDEX
+    current = (current as { cause?: unknown }).cause
+  }
+  return false
+}
+
+/** Makes this registration the holder of its number. Throws the index's 23505
+ *  when another live registration already holds it; the caller decides what
+ *  that means. */
+export async function holdCrNumber(tx: Tx, applicationId: string): Promise<void> {
+  await tx
+    .update(garageApplications)
+    .set({ crNumberHold: true, updatedAt: new Date() })
+    .where(
+      and(
+        eq(garageApplications.id, applicationId),
+        isNotNull(garageApplications.crNumber),
+        eq(garageApplications.crNumberHold, false),
+      ),
+    )
+}
+
+/** Ends a registration's hold without recording a release (a rejection). */
+export async function dropCrNumberHold(tx: Tx, applicationId: string, now: Date): Promise<void> {
+  await tx
+    .update(garageApplications)
+    .set({ crNumberHold: false, updatedAt: now })
+    .where(eq(garageApplications.id, applicationId))
+}
+
+/** Ends a registration's hold and records who released it, when and why. */
+export async function releaseCrNumberHold(
+  tx: Tx,
+  applicationId: string,
+  fields: { releasedBy: string; reason: string; now: Date },
+): Promise<void> {
+  await tx
+    .update(garageApplications)
+    .set({
+      crNumberHold: false,
+      crReleasedAt: fields.now,
+      crReleasedBy: fields.releasedBy,
+      crReleaseReason: fields.reason,
+      updatedAt: fields.now,
+    })
+    .where(eq(garageApplications.id, applicationId))
+}
+
+/** Records an operator's ruling on a registration's dispute. */
+export async function setCrDisputeState(
+  tx: Tx,
+  applicationId: string,
+  state: string,
+  now: Date,
+): Promise<void> {
+  await tx
+    .update(garageApplications)
+    .set({ crDisputeState: state, updatedAt: now })
+    .where(eq(garageApplications.id, applicationId))
+}
+
+/** The other live registrations naming the same number, for an operator. */
+export async function listCrContenders(
+  tx: Tx,
+  app: typeof garageApplications.$inferSelect,
+): Promise<CrContenderRow[]> {
+  if (!app.crNumber) return []
+  const rows = await tx
+    .select({
+      id: garageApplications.id,
+      orgId: garageApplications.orgId,
+      legalName: garageApplications.legalName,
+      status: garageApplications.status,
+      holdsNumber: garageApplications.crNumberHold,
+      disputeState: garageApplications.crDisputeState,
+      legal: organizationVerificationStates.status,
+    })
+    .from(garageApplications)
+    .leftJoin(
+      organizationVerificationStates,
+      and(
+        eq(organizationVerificationStates.applicationId, garageApplications.id),
+        eq(organizationVerificationStates.state, 'legal_registration'),
+      ),
+    )
+    .where(
+      and(
+        eq(garageApplications.crNumber, app.crNumber),
+        isNull(garageApplications.deletedAt),
+        ne(garageApplications.id, app.id),
+      ),
+    )
+  return rows.map((row) => ({
+    id: row.id,
+    orgId: row.orgId ?? '',
+    legalName: row.legalName,
+    status: row.status,
+    holdsNumber: row.holdsNumber,
+    legalRegistrationVerified: row.legal === 'verified',
+    disputeState: row.disputeState,
+  }))
 }
 
 /* ────────────────────────────────────────────────────────── the platform queue */

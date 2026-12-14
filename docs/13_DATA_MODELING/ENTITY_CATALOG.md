@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
 
 288 tables. 277 are tenant-scoped (carry `org_id`) and 286 have row-level security enabled and forced.
 
@@ -285,7 +285,7 @@
 | ENT-BRAND-BRANCH-DETAILS | `brand_branch_details` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-BRANDED-DOCUMENTS | `branded_documents` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FRANCHISE-UNITS | `franchise_units` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-GARAGE-APPLICATIONS | `garage_applications` | 36 | yes | no | yes | yes | no | yes | — | 0 |
+| ENT-GARAGE-APPLICATIONS | `garage_applications` | 42 | yes | no | yes | yes | no | yes | — | 0 |
 | ENT-ORGANIZATION-ACTIVITIES | `organization_activities` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ORGANIZATION-LICENCES | `organization_licences` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ORGANIZATION-REPRESENTATIVES | `organization_representatives` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |

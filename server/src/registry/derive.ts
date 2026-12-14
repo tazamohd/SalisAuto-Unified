@@ -63,6 +63,37 @@ export async function withPartnerIds(tx: Tx, rows: DbRow[], side: 'customer' | '
 export const partnerIdOfRow = (row: object): string | null =>
   (row as { partnerRowId?: string | null }).partnerRowId ?? null
 
+/** The name of the technician each card is assigned to, read from the roster
+ *  once for the whole page.
+ *
+ *  A role that may read a job card does not necessarily hold the technician
+ *  roster — the accountant bills the card and holds no roster grant at all —
+ *  so the name is resolved here, inside the caller's transaction, and travels
+ *  on the card itself. Resolving it in the browser meant that such a role saw
+ *  a card with a technician on it and was told there was none. */
+export async function withAssignedTechNames(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {
+  const ids = [
+    ...new Set(
+      rows
+        .map((row) => (row as { assignedTechId?: string | null }).assignedTechId)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0),
+    ),
+  ]
+  if (ids.length === 0) return rows
+  const found = await tx
+    .select({ id: s.technicians.id, name: s.technicians.name })
+    .from(s.technicians)
+    .where(inArray(s.technicians.id, ids))
+  const byId = new Map(found.map((t) => [String(t.id), t.name]))
+  return rows.map((row) => {
+    const techId = (row as { assignedTechId?: string | null }).assignedTechId
+    return { ...row, assignedTechName: techId ? (byId.get(String(techId)) ?? null) : null }
+  })
+}
+
+export const assignedTechNameOfRow = (row: object): string | null =>
+  (row as { assignedTechName?: string | null }).assignedTechName ?? null
+
 /* ── BLK-013 pack T: time & attendance ── */
 /** A `timestamptz` as ISO-8601. The driver hands back a `Date` from a drizzle
  *  select and a string from raw SQL; both are normalised here. */

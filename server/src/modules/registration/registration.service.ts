@@ -19,8 +19,16 @@
 import { ulid } from 'ulid'
 import {
   BUSINESS_ACTIVITIES,
+  CR_CLAIM_NOTES,
+  CR_HOLD_VERIFIED_MESSAGE,
+  CR_NUMBER_HELD_MESSAGE,
+  CR_NUMBER_TAKEN_MESSAGE,
   registrationFormDefinition,
   validateRegistrationAnswers,
+  type CrClaimPolicy,
+  type CrClaimState,
+  type CrContenderRow,
+  type CrDisputeRuling,
   type PlatformRegistrationListQuery,
   type RegistrationFormDefinition,
   type RegistrationSubmit,
@@ -60,6 +68,40 @@ export type { BranchRecord } from './registration.repository'
 export type AuditMeta = Partial<RequestMeta>
 
 const ENTITY = 'business_registration'
+
+/* ──────────────────────────────────────────────── who holds a CR number */
+
+/** What the tenant is told about a number it does not hold. */
+export function claimNoteOf(state: CrClaimState) {
+  return state === 'unheld' || state === 'disputed' || state === 'released' ? CR_CLAIM_NOTES[state] : null
+}
+
+/** Makes this registration the holder of its number, or says who stands in the
+ *  way. The 23505 aborts the transaction, so the caller's only move is to
+ *  throw, which rolls everything back: nothing is half-held. Used where a
+ *  registration earns the hold — a legal-registration verification, a reopened
+ *  rejection, an upheld dispute. */
+async function acquireHold(tx: Tx, applicationId: string): Promise<void> {
+  try {
+    await repo.holdCrNumber(tx, applicationId)
+  } catch (error) {
+    if (repo.isCrNumberTaken(error)) {
+      throw new ApiError('conflict', CR_NUMBER_HELD_MESSAGE.en, {
+        field: 'crNumber',
+        messages: CR_NUMBER_HELD_MESSAGE,
+      })
+    }
+    throw error
+  }
+}
+
+/** A verified number is the exclusive one; taking it away is not this call's. */
+function holdVerifiedError(): ApiError {
+  return new ApiError('conflict', CR_HOLD_VERIFIED_MESSAGE.en, {
+    field: 'crNumber',
+    messages: CR_HOLD_VERIFIED_MESSAGE,
+  })
+}
 
 /* ──────────────────────────────────────────────────────────────── the form */
 
@@ -138,11 +180,13 @@ export async function ownRegistration(
 
 /** Submits the registration, or replaces the live one. Replacing, not
  *  merging: one legal identity per organization. The new registration gets
- *  six fresh `pending` states. */
+ *  six fresh `pending` states. Whether it holds its CR number follows
+ *  `policy`; a number another live registration holds is a 409. */
 export async function submitRegistration(
   tx: Tx,
   principal: Principal,
   input: RegistrationSubmit,
+  policy: CrClaimPolicy,
   meta: AuditMeta = {},
 ): Promise<LoadedRegistration> {
   const org = await repo.findOrganizationKind(tx, principal.orgId)
@@ -196,7 +240,7 @@ export async function submitRegistration(
 
   const id = ulid()
   const address = input.nationalAddress
-  await repo.insertApplication(tx, {
+  const application = {
     id,
     orgId: principal.orgId,
     kind: org.kind,
@@ -227,7 +271,47 @@ export async function submitRegistration(
     status: 'pending',
     submittedAt: now,
     submittedBy: principal.userId,
-  })
+  }
+  try {
+    /* Claiming a number is not the same as holding it. `first_claim` holds on
+     * submission; `verified_only` holds nothing until an operator verifies
+     * the legal registration; `dispute` tries to hold and, when another
+     * registration already does, is accepted as an open dispute instead of
+     * refused. The attempt runs in a savepoint so a refused hold does not
+     * abort the registration being filed. */
+    if (!input.crNumber || policy === 'verified_only') {
+      await repo.insertApplication(tx, { ...application, crNumberHold: false })
+    } else if (policy === 'first_claim') {
+      await repo.insertApplication(tx, { ...application, crNumberHold: true })
+    } else {
+      try {
+        await tx.transaction(async (sp) => {
+          await repo.insertApplication(sp, { ...application, crNumberHold: true })
+        })
+      } catch (error) {
+        if (!repo.isCrNumberTaken(error)) throw error
+        await repo.insertApplication(tx, {
+          ...application,
+          crNumberHold: false,
+          crDisputeState: 'open',
+          crDisputeOpenedAt: now,
+        })
+      }
+    }
+  } catch (error) {
+    /* The number belongs to another live registration. 409, both languages,
+     * bound to the CR field — and nothing about whose it is: this is the
+     * answer a stranger would get, so it must not work as a directory of
+     * other workshops. The transaction rolls back, so the organization's own
+     * earlier registration is exactly as it was. */
+    if (repo.isCrNumberTaken(error)) {
+      throw new ApiError('conflict', CR_NUMBER_TAKEN_MESSAGE.en, {
+        field: 'crNumber',
+        messages: CR_NUMBER_TAKEN_MESSAGE,
+      })
+    }
+    throw error
+  }
 
   if (input.activities.length > 0) {
     await repo.insertActivities(
@@ -385,6 +469,7 @@ export async function registrationForReview(
 ): Promise<{
   loaded: LoadedRegistration
   organization: { name: string; nameAr: string | null; status: string } | null
+  crContenders: CrContenderRow[]
 }> {
   const loaded = await loadRegistrationById(tx, id)
   if (!loaded) throw notFound('Registration')
@@ -401,18 +486,23 @@ export async function registrationForReview(
   return {
     loaded,
     organization: org ? { name: org.name, nameAr: org.nameAr, status: org.status } : null,
+    /* Who else names this number. An operator's view only: the tenant's own
+     * registration never carries it. */
+    crContenders: await repo.listCrContenders(tx, loaded.application),
   }
 }
 
 /** Decides one verification state. Verifying `legal_registration` or `tax`
  *  copies the CR or VAT number onto the organization; `platform_approval` is
- *  also the registration's headline status. */
+ *  also the registration's headline status. The CR number's hold follows the
+ *  decision, under `policy`. */
 export async function decideVerificationState(
   tx: Tx,
   principal: Principal,
   id: string,
   state: VerificationState,
   decision: VerificationDecision,
+  policy: CrClaimPolicy,
   meta: AuditMeta = {},
 ): Promise<LoadedRegistration> {
   const loaded = await loadRegistrationById(tx, id)
@@ -457,6 +547,33 @@ export async function decideVerificationState(
     })
   }
 
+  /* The hold follows the decision. A rejection ends it — a rejected claim
+   * must not keep a number from the business that owns it. Verifying the
+   * legal registration earns it, under every policy: it is the one basis
+   * that is exclusive. Reopening a rejection earns it back only under
+   * `first_claim`, where a submission holds; a collision refuses the
+   * decision with the operator's message and rolls the whole thing back. */
+  const legalNow = loaded.states.find((row) => row.state === 'legal_registration')
+  if (
+    state === 'platform_approval' &&
+    decision.status === 'rejected' &&
+    legalNow?.status !== 'verified'
+  ) {
+    /* A verified number stays held: rejecting the platform approval does
+     * not undo the legal verification, and releasing here would let a
+     * second registration verify the same number. */
+    await repo.dropCrNumberHold(tx, loaded.application.id, now)
+  }
+  if (
+    (state === 'legal_registration' && decision.status === 'verified') ||
+    (state === 'platform_approval' &&
+      decision.status !== 'rejected' &&
+      existing.status === 'rejected' &&
+      policy === 'first_claim')
+  ) {
+    await acquireHold(tx, loaded.application.id)
+  }
+
   const after = await loadRegistrationById(tx, id)
   if (!after) throw new ApiError('internal', 'The registration vanished mid-decision.')
   const copied = await applyVerifiedStateToOrganization(tx, after, state, decision.status)
@@ -474,6 +591,102 @@ export async function decideVerificationState(
       (decision.status === 'in_review' ? 'picked up for review' : 'returned to the queue'),
     ...meta,
   })
+  return after
+}
+
+/** Ends one registration's hold on its CR number, with the operator's reason.
+ *  A verified number cannot be released here. */
+export async function releaseCrNumber(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  reason: string,
+  meta: AuditMeta = {},
+): Promise<LoadedRegistration> {
+  const loaded = await loadRegistrationById(tx, id)
+  if (!loaded) throw notFound('Registration')
+  const app = loaded.application
+  if (!app.crNumberHold) throw conflict('This registration does not hold its commercial registration number.')
+  /* A verified number is the exclusive one. Taking it away is changing a
+   * verification, which has its own route and its own reasons. */
+  const legal = loaded.states.find((row) => row.state === 'legal_registration')
+  if (legal?.status === 'verified') throw holdVerifiedError()
+
+  const now = new Date()
+  await repo.releaseCrNumberHold(tx, app.id, { releasedBy: principal.userId, reason, now })
+
+  await writePlatformAudit(tx, {
+    actor: principal,
+    action: 'update',
+    entity: ENTITY,
+    entityId: id,
+    before: { crNumber: app.crNumber, crNumberHold: true },
+    after: { crNumber: app.crNumber, crNumberHold: false },
+    reason: `commercial registration number released: ${reason}`,
+    ...meta,
+  })
+
+  const after = await loadRegistrationById(tx, id)
+  if (!after) throw new ApiError('internal', 'The registration vanished mid-release.')
+  return after
+}
+
+/** Rules on a registration's open CR number dispute. `uphold` takes the
+ *  number from its current holder for this claim; `dismiss` closes the claim. */
+export async function ruleOnCrDispute(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  ruling: CrDisputeRuling['ruling'],
+  reason: string,
+  meta: AuditMeta = {},
+): Promise<LoadedRegistration> {
+  const loaded = await loadRegistrationById(tx, id)
+  if (!loaded) throw notFound('Registration')
+  const claim = loaded.application
+  if (claim.crDisputeState !== 'open') throw conflict('This registration has no open dispute.')
+  const now = new Date()
+
+  if (ruling === 'uphold') {
+    /* The holder loses the number, unless a verification stands behind it:
+     * a verified number is exclusive, and that is not this route's call. */
+    const others = (await repo.listCrContenders(tx, claim)).filter((row) => row.holdsNumber)
+    if (others.some((row) => row.legalRegistrationVerified)) throw holdVerifiedError()
+    for (const holder of others) {
+      await repo.releaseCrNumberHold(tx, holder.id, {
+        releasedBy: principal.userId,
+        reason: `lost a dispute: ${reason}`,
+        now,
+      })
+      await writePlatformAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: ENTITY,
+        entityId: holder.id,
+        before: { crNumber: claim.crNumber, crNumberHold: true },
+        after: { crNumber: claim.crNumber, crNumberHold: false },
+        reason: `commercial registration number awarded to another claim: ${reason}`,
+        ...meta,
+      })
+    }
+    await acquireHold(tx, claim.id)
+  }
+  const outcome = ruling === 'uphold' ? 'upheld' : 'dismissed'
+  await repo.setCrDisputeState(tx, claim.id, outcome, now)
+
+  await writePlatformAudit(tx, {
+    actor: principal,
+    action: 'update',
+    entity: ENTITY,
+    entityId: id,
+    before: { crDisputeState: 'open' },
+    after: { crDisputeState: outcome },
+    reason: `commercial registration number dispute ${outcome}: ${reason}`,
+    ...meta,
+  })
+
+  const after = await loadRegistrationById(tx, id)
+  if (!after) throw new ApiError('internal', 'The registration vanished mid-ruling.')
   return after
 }
 

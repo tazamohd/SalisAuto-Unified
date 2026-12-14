@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 266,
     "withMoneyColumns": 83,
     "rlsEnabled": 286,
-    "columns": 5284
+    "columns": 5290
   },
   "entities": [
     {
@@ -28411,6 +28411,7 @@
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-CALENDAR-HONESTY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
         "TS-APP-TESTS-FLEET-BULK-MAINTENANCE-TEST-TSX",
@@ -32588,6 +32589,7 @@
         "TS-APP-E2E-QUADRANTS-REVENUEREPORT-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-PORTAL-PHONE-TEST-TSX",
@@ -48874,6 +48876,7 @@
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-EXPENSES-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-PROFITLOSS-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
         "TS-APP-TESTS-FINANCE-REPORT-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -66462,6 +66465,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-UNIT-DERIVATIONS-TEST-TS",
@@ -66855,6 +66859,7 @@
       "tests": [
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-CAMPAIGNS-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-SCREEN-SEAM-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
@@ -67137,6 +67142,7 @@
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CHARTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-CAMPAIGN-SEGMENT-SEND-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
@@ -87163,6 +87169,7 @@
       "tests": [
         "TS-APP-E2E-QUADRANTS-INBOX-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CHAT-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
         "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
@@ -89251,7 +89258,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-AI-PLATFORM-SCREENS-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-AUTOMATION-EVENTS",
@@ -93601,6 +93610,96 @@
           "presentational": false
         },
         {
+          "property": "crNumberHold",
+          "column": "cr_number_hold",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crDisputeState",
+          "column": "cr_dispute_state",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crDisputeOpenedAt",
+          "column": "cr_dispute_opened_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crReleasedAt",
+          "column": "cr_released_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crReleasedBy",
+          "column": "cr_released_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crReleaseReason",
+          "column": "cr_release_reason",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "reviewedBy",
           "column": "reviewed_by",
           "type": "varchar",
@@ -93736,7 +93835,15 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "garage_applications_cr_number_hold_key",
+          "unique": true,
+          "columns": [
+            "crNumber"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
