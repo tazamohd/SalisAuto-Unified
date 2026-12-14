@@ -8,18 +8,18 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-13
+**Sources as of:** 2026-12-10
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2161 |
-| In the numbered architecture | 292 |
+| Documents in `docs/` | 2145 |
+| In the numbered architecture | 276 |
 | In the pre-existing folders (classified, not yet migrated) | 1869 |
 | Machine-generated from source | 137 |
 | Authored | 729 |
-| Substantive (> 1.2 kB) | 2025 |
+| Substantive (> 1.2 kB) | 2009 |
 | Thin — placeholder or stub | 136 |
 | Required documents present | 37 of 37 |
 
@@ -34,7 +34,7 @@
 | Business rules | `packages/contract/src/rules/*.ts` | 139 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1038 policies |
-| Test catalogue | the spec files | 1111 suites |
+| Test catalogue | the spec files | 1119 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
 | Capability map, requirements, traceability | all of the above | 395 requirements |
 

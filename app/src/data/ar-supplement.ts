@@ -4996,4 +4996,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Needs connection": "تحتاج إلى اتصال",
   "No AR repair guides available": "لا توجد أدلة إصلاح AR متاحة",
   "Connect an AR headset and upload repair guides to get started.": "وصّل نظارة AR وارفع أدلة الإصلاح للبدء.",
+  // The remaining feature-map strings: empty states and stat captions on the
+  // contract, portal-communication, KPI and parts-availability boards.
+  "No contracts": "لا عقود",
+  "No messages": "لا رسائل",
+  "NPS": "مؤشر رضا العملاء",
+  "Availability": "التوفّر",
 }
