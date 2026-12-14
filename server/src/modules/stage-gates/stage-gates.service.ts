@@ -16,7 +16,6 @@
  *  garage's `workshop.gate*` decisions, which are **on** when unset (D-214..218).
  *  Queries live in `stage-gates.repository.ts`.
  */
-import { sql } from 'drizzle-orm'
 import type { JobStage, JobWorkLine } from '@salis/contract'
 import {
   NO_STAGE_GATE_FACTS,
@@ -189,10 +188,7 @@ export async function moveJobStage(
     stage: to,
     status: STATUS_FOR_STAGE[to] ?? before.status,
     qcPassedBy: to === 'delivery' ? principal.userId : before.qcPassedBy,
-    /* The stage clock (0182): a new stay starts now, and has not been
-     * escalated yet. */
-    stageEnteredAt: sql`now()`,
-    stageEscalatedAt: null,
+    ...repo.freshStageClock(),
     updatedBy: actorId,
     ...(options.intake ?? {}),
   })

@@ -172,6 +172,12 @@ export type CheckInIntakeColumns = Partial<
   >
 >
 
+/** The stage clock (0182): a new stay at a stage starts now, by the database's
+ *  clock, and has not been escalated yet. */
+export function freshStageClock() {
+  return { stageEnteredAt: sql`now()`, stageEscalatedAt: null }
+}
+
 export async function updateJobAtVersion(
   tx: Tx,
   before: Pick<JobRow, 'id' | 'version'>,
