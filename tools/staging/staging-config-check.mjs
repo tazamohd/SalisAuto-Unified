@@ -101,6 +101,11 @@ export const INVENTORY = Object.freeze([
   { name: 'IOS_TEAM_ID', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Apple team identifier.' },
   // Provided by GitHub, listed so "every referenced name is inventoried" is true.
   { name: 'GITHUB_TOKEN', kind: 'secret', scope: 'builtin', required: 'provided', purpose: 'Supplied by Actions to the run that asks for it; never set by hand.' },
+  // Nightly GLM coding job (.github/glm-nightly/README.md; not staging).
+  { name: 'GLM_API_KEY', kind: 'secret', scope: 'glm-nightly', required: 'conditional', purpose: 'GLM Coding Plan key for the nightly job; the job stops at its first step without it.' },
+  { name: 'GLM_NIGHTLY_ENABLED', kind: 'variable', scope: 'glm-nightly', required: 'optional', purpose: 'true lets the schedule run; unset leaves only a manual Run workflow.' },
+  { name: 'GLM_MODEL', kind: 'variable', scope: 'glm-nightly', required: 'optional', purpose: 'Main GLM model for the nightly job; defaults to glm-5.3.' },
+  { name: 'GLM_FAST_MODEL', kind: 'variable', scope: 'glm-nightly', required: 'optional', purpose: 'Small GLM model for quick sub-tasks; defaults to glm-5.3-flash.' },
 ])
 
 const REQUIRED_SCHEME = /^postgres(ql)?:\/\//i
