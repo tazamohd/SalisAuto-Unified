@@ -67,3 +67,55 @@ export async function bodyText(page: Page): Promise<string> {
 export function onMobile(info: TestInfo): boolean {
   return info.project.name === 'mobile'
 }
+
+/** Seed the persisted preferences the providers read at first render. Keys
+ *  mirror `src/lib/storage.ts`.
+ *
+ *  This export was lost in a merge, with `HERO_ROUTES` below. A named import
+ *  the module does not provide is a `SyntaxError` at collection time, so the
+ *  whole Playwright suite failed to start — and nothing noticed, because CI
+ *  runs `a11y.spec.ts`, `a11y-inventory` and `rtl-layout`, never the three
+ *  sweeps that import from here, and every other command that walks the specs
+ *  stopped before reaching them. */
+export async function seedPrefs(
+  context: BrowserContext,
+  prefs: { theme?: 'light' | 'dark'; lang?: 'en' | 'ar'; density?: 'comfortable' | 'compact' },
+) {
+  await context.addInitScript((p) => {
+    if (p.theme) window.localStorage.setItem('salis-theme', p.theme)
+    if (p.lang) window.localStorage.setItem('salis-lang', p.lang)
+    if (p.density) window.localStorage.setItem('salis-density', p.density)
+  }, prefs)
+}
+
+/** The routes the UX upgrade treats as heroes — the ones the axe, RTL and
+ *  visual sweeps cover.
+ *
+ *  This export was lost in a merge, with `seedPrefs` above. A named import
+ *  the module does not provide is a `SyntaxError` at collection time, so the
+ *  whole Playwright suite failed to start — and nothing noticed, because CI
+ *  runs `a11y.spec.ts`, `a11y-inventory` and `rtl-layout`, never the three
+ *  sweeps that import from here, and every other command that walks the specs
+ *  stopped before reaching them. */
+export const HERO_ROUTES = [
+  '/dashboard',
+  '/job-cards',
+  '/job-detail',
+  '/customers',
+  '/customer-detail',
+  '/vehicles',
+  '/invoices',
+  '/invoice-create',
+  '/invoice-detail',
+  '/estimates',
+  '/appointments',
+  '/inventory',
+  '/chart-of-accounts',
+  '/lead-pipeline',
+  '/settings',
+  '/profile',
+  '/notification-center',
+  '/login',
+  '/welcome',
+  '/public-portal/landing',
+] as const

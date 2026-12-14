@@ -122,9 +122,18 @@ export function JobDetail() {
   }
 
   const hideCosts = fieldHidden('Part cost / margin')
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster — the accountant, who bills the
+   * card and holds no roster grant — still sees who is working on it. The
+   * roster read remains the fallback for the offline fixture. */
   const technician = job.assignedTechId
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster — the accountant, who bills the
+   * card and holds no roster grant — still sees who is working on it. The
+   * roster read stays as the fallback for the offline fixture. */
+  const technicianName = job.assignedTechName ?? technician?.name
   const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
 
   const evidence: AttachmentFile[] = ((media.data ?? []) as readonly InspectionMediaRow[]).map((row, index) => ({
@@ -253,10 +262,10 @@ export function JobDetail() {
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4" aria-label={t('Job Card')}>
           <Card padded>
             <h2 className="m-0 mb-3 text-base font-bold text-heading">{t('Assigned Technician')}</h2>
-            {technician ? (
+            {technicianName ? (
               <div className="flex items-center gap-2.5">
-                <Avatar name={technician.name} size={36} />
-                <span className="text-sm text-body">{technician.name}</span>
+                <Avatar name={technicianName ?? ''} size={36} />
+                <span className="text-sm text-body">{technicianName}</span>
               </div>
             ) : (
               <p className="text-[13px] text-muted">{t('No technician assigned yet')}</p>
