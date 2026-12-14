@@ -33,8 +33,8 @@ import {
 } from '@salis/contract'
 import { sweepExpiry } from '../src/expiry/engine'
 import { runExpirySweepTick } from '../src/jobs/document-expiry'
-import { createNotifier } from '../src/notify/events'
-import { createMockPushTransport } from '../src/notify/push'
+import { createNotifier } from '../src/notifications/events'
+import { createMockPushTransport } from '../src/notifications/push'
 import { SEED, startHarness, type Harness } from './harness'
 import { asPlatform, requester } from './workshop-ops-b-helpers'
 

@@ -8,6 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
+    "check-layers": "node scripts/check-layers.mjs",
     "db:generate": "drizzle-kit generate",
     "db:snapshot": "tsx scripts/snapshot-tip.ts",
     "check-migrations": "node scripts/check-migrations.mjs",

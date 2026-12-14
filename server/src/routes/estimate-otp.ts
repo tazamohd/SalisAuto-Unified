@@ -74,18 +74,19 @@
  *  keeps them apart in both directions: `/auth/verify-otp` never searches it,
  *  and this route never accepts a login row. Delivery is still SMS, which is
  *  what `customer_signature_channel` records.
+
+ *
+ *  The rules live in `modules/estimate-otp/estimate-otp.service.ts` and the
+ *  queries in its repository; this file keeps the HTTP, the grant, and the
+ *  auth-plane challenge steps in their order.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { ulid } from 'ulid'
-import { approvalEvidence, customers, estimateLines, estimates } from '../db/schema'
 import { settleFindingsForLines } from '../services/finding-review'
-import { writeAudit } from '../audit/audit'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound } from '../http/errors'
+import { withTenant, type Principal } from '../db/tenant'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { autoAdvanceJob } from './stage-gates'
+import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { estimateCustomerSign, ulid as ulidSchema } from '@salis/contract'
 import {
@@ -98,7 +99,9 @@ import {
   TransportUnavailable,
 } from '../auth/otp'
 import type { RouteDeps } from './collections'
-import { events } from '../notify/events'
+import { events } from '../notifications/events'
+import * as estimateOtp from '../modules/estimate-otp/estimate-otp.service'
+import { maskPhone, type SettleFindings } from '../modules/estimate-otp/estimate-otp.service'
 
 /** The challenge id from the request's 202 is required: it is what binds the
  *  code to this estimate. A bare `{ code }` (the pre-DEF-004 body) is a 400,
@@ -124,55 +127,29 @@ function tooSoon(reply: FastifyReply, request: FastifyRequest, error: ResendTooS
   })
 }
 
-/** Last three digits only — enough for the customer to recognise their number,
- *  not enough to be the number. */
-function maskPhone(phone: string): string {
-  const digits = phone.replace(/\s+/g, '')
-  return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
-}
-
-async function loadEstimate(tx: Tx, ref: string) {
-  const [row] = await tx
-    .select()
-    .from(estimates)
-    .where(and(isNull(estimates.deletedAt), sql`(${estimates.id} = ${ref} or ${estimates.code} = ${ref})`))
-    .limit(1)
-  if (!row) throw notFound('Estimate')
-  return row
-}
-
-/** The customer's phone for this estimate, resolved under RLS. The OTP goes to
- *  the customer on record, never a number the caller types, so the endpoint
- *  cannot be turned into an SMS cannon. */
-async function customerPhone(tx: Tx, customerId: string | null): Promise<string | null> {
-  if (!customerId) return null
-  const [row] = await tx
-    .select({ phone: customers.phone })
-    .from(customers)
-    .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
-    .limit(1)
-  return row?.phone ?? null
-}
-
 /** A portal customer signing their own estimate: data scope `self` plus
  *  `estimates:v`, which is exactly what the contract gives the customer role.
  *  No `estimates:e` is granted for it — the only writes this path makes are
- *  the signature columns and the evidence row, and `r_self` plus
- *  `requireOwnEstimate` keep those to the customer's own estimate. Keyed on
- *  the scope rather than the role name, so the rule follows ROLE_META instead
- *  of a string compare that could drift. */
+ *  the signature columns and the evidence row, and `r_self` plus the
+ *  service's ownership check keep those to the customer's own estimate. Keyed on the scope rather than the role
+ *  name, so the rule follows ROLE_META instead of a string compare that could
+ *  drift. */
 function signsAsCustomer(principal: Principal): boolean {
   return principal.scope === 'self' && hasPermission(principal, 'estimates', 'v')
 }
 
-/** Defence in depth over `r_self`: the estimate must name this principal as
- *  its customer, and a principal with no customer link owns nothing (fail
- *  closed). 404, not 403, so a customer cannot probe which estimate ids exist
- *  — the same answer customer-self-scope.test.ts pins for every other read.
- *  Runs before the phone lookup and the challenge, so a refusal never writes a
- *  challenge, sends an SMS or records a signature. */
-function requireOwnEstimate(principal: Principal, estimate: { customerId: string | null }): void {
-  if (!principal.customerId || estimate.customerId !== principal.customerId) throw notFound('Estimate')
+/** GL-06: the signature settles the released findings on every live line,
+ *  stamped by who recorded it, with this request on their audit. */
+function settleFindingsFor(principal: Principal, request: FastifyRequest, asCustomer: boolean): SettleFindings {
+  return (tx, acceptedLineIds) =>
+    settleFindingsForLines(tx, {
+      acceptedLineIds,
+      declinedLineIds: [],
+      source: asCustomer ? 'portal' : 'staff',
+      actor: principal,
+      decidedBy: principal.userId,
+      request,
+    })
 }
 
 export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps): void {
@@ -197,15 +174,9 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
        * committed on its own, then delivered, then audited — the order
        * `registerCustomer` already uses, where a delivered code always leaves
        * its cooldown behind even if a later write refuses. */
-      const { estimateId, phone } = await withTenant(deps.db, principal, async (tx) => {
-        const estimate = await loadEstimate(tx, id)
-        if (asCustomer) requireOwnEstimate(principal, estimate)
-        const phone = await customerPhone(tx, estimate.customerId)
-        if (!phone) {
-          throw badRequest('This estimate has no customer phone on record to send a code to.', 'customerId')
-        }
-        return { estimateId: estimate.id, phone }
-      })
+      const { estimateId, phone } = await withTenant(deps.db, principal, (tx) =>
+        estimateOtp.requestTarget(tx, principal, id, asCustomer),
+      )
       /* Bound to this estimate on its own row channel (DEF-004); still
        * delivered as an SMS below. */
       /* Refuse before the row exists: a committed challenge starts the resend
@@ -222,22 +193,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
 
       await withTenant(deps.db, principal, (tx) =>
-        writeAudit(tx, {
-          actor: principal,
-          action: 'command',
-          entity: 'estimate',
-          entityId: estimateId,
-          /* `via` only on the customer path, so staff rows stay exactly as
-           * they were and a self-served signature is distinguishable. */
-          after: {
-            command: 'request_approval_otp',
-            channel: 'sms',
-            purpose: 'estimate_approval',
-            destination: maskPhone(phone),
-            ...(asCustomer ? { via: 'customer_portal' } : {}),
-          },
-          ...metaOf(request),
-        }),
+        estimateOtp.recordCodeRequested(tx, principal, estimateId, phone, asCustomer, metaOf(request)),
       )
       reply.code(202)
       return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: maskPhone(phone) }
@@ -261,13 +217,9 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
     /* Load and check under the caller's own scope, then verify the bound
      * challenge on the auth plane (its own committed transaction, so a code
      * that verified once stays consumed whatever happens next). */
-    const { estimate, phone } = await withTenant(deps.db, principal, async (tx) => {
-      const row = await loadEstimate(tx, id)
-      if (asCustomer) requireOwnEstimate(principal, row)
-      const tel = await customerPhone(tx, row.customerId)
-      if (!tel) throw badRequest('This estimate has no customer phone on record.', 'customerId')
-      return { estimate: row, phone: tel }
-    })
+    const { estimate, phone } = await withTenant(deps.db, principal, (tx) =>
+      estimateOtp.verifyTarget(tx, principal, id, asCustomer),
+    )
 
     const verdict = await verifyBoundChallengeOnAuthPlane(
       deps.db,
@@ -311,19 +263,13 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       throw badRequest(issue?.message ?? 'Invalid body.', issue?.path.join('.'))
     }
     const { id } = request.params as { id: string }
-    /* Set once the signature is written; read only after the commit. */
-    let signed = null as { code: string; branchId: string | null } | null
 
     /* The estimate and its phone under the caller's own scope, then the proof
      * on the auth plane — before anything is written, so a sign that skipped
      * or outlived the code step leaves no evidence row and no audit line. */
-    const { estimate, phone } = await withTenant(deps.db, principal, async (tx) => {
-      const row = await loadEstimate(tx, id)
-      if (asCustomer) requireOwnEstimate(principal, row)
-      const tel = await customerPhone(tx, row.customerId)
-      if (!tel) throw badRequest('This estimate has no customer phone on record.', 'customerId')
-      return { estimate: row, phone: tel }
-    })
+    const { estimate, phone } = await withTenant(deps.db, principal, (tx) =>
+      estimateOtp.verifyTarget(tx, principal, id, asCustomer),
+    )
 
     const proved = await verifiedBoundChallengeOnAuthPlane(deps.db, {
       challengeId: parsed.data.challengeId,
@@ -338,120 +284,25 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       )
     }
 
-    const { challengeId, signatureShape } = parsed.data
-    const outcome = await withTenant(deps.db, principal, async (tx) => {
-      /* Locked, so two Approve presses on the same screen cannot both write. */
-      const [current] = await tx
-        .select()
-        .from(estimates)
-        .where(and(eq(estimates.id, estimate.id), isNull(estimates.deletedAt)))
-        .limit(1)
-        .for('update')
-      if (!current) throw notFound('Estimate')
-
-      /* One code, one signature. A code that has already signed this estimate
-       * is spent; signing again takes a fresh code and a fresh signature. */
-      if (current.customerSignatureChallengeId === challengeId) {
-        throw conflict('This code has already been used to sign this estimate.')
-      }
-
-      /* The signature itself, kept before the estimate is touched: append-only
-       * (0011), with no link to name because the signer was signed in — the
-       * verified challenge stands in for the token (0175). */
-      const evidenceId = ulid()
-      await tx.insert(approvalEvidence).values({
-        id: evidenceId,
-        orgId: current.orgId,
-        branchId: current.branchId,
-        approvalLinkId: null,
-        estimateId: current.id,
-        estimateVersion: current.version,
-        signatureShape,
-        signatureSvgPath: signatureShape === 'drawn' ? parsed.data.signatureSvgPath ?? null : null,
-        fullName: signatureShape === 'typed' ? parsed.data.fullName ?? null : null,
-        action: 'approve',
-        acceptedLineIds: null,
-        reason: null,
-        ip: request.ip,
-        userAgent: request.headers['user-agent'] ?? null,
-        challengeId,
-        createdBy: principal.userId,
-        updatedBy: principal.userId,
-      })
-
-      /* The e-signature, written back to the estimate itself (DF-007). Only
-       * the signature fields move; `status`, `approvedBy` and `approvedAt` are
-       * untouched, because the internal ceiling/SOD approval remains the
-       * separate `/approve` route — this is the customer saying yes, not the
-       * shop authorising the spend.
-       *
-       * A later sign with a fresh code restamps the signature rather than
-       * conflicting: the customer signing again is not an error, and the
-       * latest acceptance is the one that stands. Every one of them is on the
-       * audit trail and in the evidence. */
-      const [stamp] = await tx
-        .update(estimates)
-        .set({
-          customerSignedAt: sql`now()`,
-          customerSignatureChannel: 'sms',
-          customerSignatureChallengeId: challengeId,
-          updatedBy: principal.userId,
-        })
-        .where(eq(estimates.id, current.id))
-        .returning({ signedAt: estimates.customerSignedAt })
-      if (!stamp) throw notFound('Estimate')
-      signed = { code: current.code, branchId: current.branchId }
-
-      /* GL-06: the signature accepts every live line, so every finding an
-       * advisor released onto them is approved — by the customer in the
-       * portal, or recorded by staff on the shop's device. */
-      const liveLines = await tx
-        .select({ id: estimateLines.id })
-        .from(estimateLines)
-        .where(and(eq(estimateLines.estimateId, current.id), isNull(estimateLines.deletedAt)))
-      await settleFindingsForLines(tx, {
-        acceptedLineIds: liveLines.map((line) => line.id),
-        declinedLineIds: [],
-        source: asCustomer ? 'portal' : 'staff',
-        actor: principal,
-        decidedBy: principal.userId,
-        request,
-      })
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'approve',
-        entity: 'estimate',
-        entityId: current.id,
-        reason: 'customer_signature',
-        after: {
-          /* Which surface the customer signed on, and what proved it was
-           * them: the one-time code. */
-          signature: signatureShape,
-          provedBy: 'otp',
-          channel: 'sms',
+    const { challengeId, signatureShape, signatureSvgPath, fullName } = parsed.data
+    /* `signed` is set once the signature is written; read only after the commit. */
+    const { outcome, signed } = await withTenant(deps.db, principal, (tx) =>
+      estimateOtp.recordSignature(
+        tx,
+        principal,
+        {
+          estimate,
+          phone,
           challengeId,
-          evidenceId,
-          destination: maskPhone(phone),
-          ...(asCustomer ? { via: 'customer_portal' } : {}),
+          asCustomer,
+          artefact: { signatureShape, signatureSvgPath, fullName },
+          origin: { ip: request.ip, userAgent: request.headers['user-agent'] ?? null },
         },
-        ...metaOf(request),
-      })
-      /* Workshop flow: the customer's signature on an estimate the shop has
-       * already approved is the last thing repair waits on. */
-      if (current.status === 'approved') {
-        await autoAdvanceJob(tx, principal, current.jobCardId, 'estimate', 'repair', 'estimate approved and signed', metaOf(request))
-      }
-      return {
-        signed: true as const,
-        challengeId,
-        customerSignedAt: (stamp.signedAt as Date).toISOString(),
-        /* Named so a client cannot mistake the signature for the internal
-         * approval: the estimate is still whatever it was. */
-        estimateStatus: current.status,
-        evidenceId,
-      }
-    })
+        settleFindingsFor(principal, request, asCustomer),
+        autoAdvanceJob,
+        metaOf(request),
+      ),
+    )
 
     /* The customer said yes: the advisor can start the work. Filed by the
      * system after the commit — a customer principal cannot read, and so

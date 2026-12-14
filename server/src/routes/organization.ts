@@ -49,14 +49,15 @@
  *  scoped to `principal.orgId` inside the caller's `withTenant` transaction,
  *  not through the generic collection router (whose every entry requires an
  *  RBAC module).
+ *
+ *  The rules live in `modules/organization/organization.service.ts` and the
+ *  queries in `organization.repository.ts`; this file is HTTP only.
  */
-import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { organizations } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
-import { notFound } from '../http/errors'
 import type { Database } from '../db/client'
+import * as organization from '../modules/organization/organization.service'
 import type { Env } from '../env'
 
 export interface OrganizationDeps {
@@ -74,39 +75,25 @@ export function registerOrganizationRoutes(app: FastifyInstance, deps: Organizat
   app.get('/organization', async (request) => {
     const principal = principalOf(request)
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [row] = await tx
-        .select({
-          name: organizations.name,
-          nameAr: organizations.nameAr,
-          kind: organizations.kind,
-          vatNumber: organizations.vatNumber,
-          crNumber: organizations.crNumber,
-        })
-        .from(organizations)
-        .where(and(eq(organizations.id, principal.orgId), isNull(organizations.deletedAt)))
-        .limit(1)
-      if (!row) throw notFound('Organization')
-
-      return {
-        name: row.name,
-        nameAr: row.nameAr,
-        /* What the tenant registered as (`ORGANIZATION_KINDS`): garage unless
-         * it said otherwise on the registration form. */
-        kind: row.kind,
-        /* Null when the organization has recorded none. The screen says
-         * "not recorded" and names the consequence; it does not substitute a
-         * number, and neither does this. */
-        vatNumber: row.vatNumber,
-        crNumber: row.crNumber,
-        /* The rate the pricing rule charges at, read from the one place it is
-         * configured. Reported in basis points, like every other rate on this
-         * API, so the client never has to reconstruct it from a percentage. */
-        vatRateBps: deps.env.VAT_RATE_BPS,
-        /* Says out loud where that number came from, so a screen can label it
-         * as deployment configuration rather than as an editable setting. */
-        vatRateSource: 'deployment-configuration' as const,
-      }
-    })
+    const row = await withTenant(deps.db, principal, (tx) => organization.ownIdentity(tx, principal))
+    return {
+      name: row.name,
+      nameAr: row.nameAr,
+      /* What the tenant registered as (`ORGANIZATION_KINDS`): garage unless
+       * it said otherwise on the registration form. */
+      kind: row.kind,
+      /* Null when the organization has recorded none. The screen says
+       * "not recorded" and names the consequence; it does not substitute a
+       * number, and neither does this. */
+      vatNumber: row.vatNumber,
+      crNumber: row.crNumber,
+      /* The rate the pricing rule charges at, read from the one place it is
+       * configured. Reported in basis points, like every other rate on this
+       * API, so the client never has to reconstruct it from a percentage. */
+      vatRateBps: deps.env.VAT_RATE_BPS,
+      /* Says out loud where that number came from, so a screen can label it
+       * as deployment configuration rather than as an editable setting. */
+      vatRateSource: 'deployment-configuration' as const,
+    }
   })
 }

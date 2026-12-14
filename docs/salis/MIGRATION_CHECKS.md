@@ -39,7 +39,7 @@ journal matched the repository's 90 entries.
 - **Production path:** `npm run db:migrate:deploy`
   (`scripts/deploy-migrate.ts`) is the only supported migrator for a database
   holding real data — advisory lock, pre-migration `pg_dump`, distinct
-  owner/app roles, post-migration FORCE-RLS verification. `deploy/staging/deploy.sh`
+  owner/app roles, post-migration FORCE-RLS verification. `deploy/stack/deploy.sh`
   runs it before the API container is touched.
 
 ## Rule for new migrations

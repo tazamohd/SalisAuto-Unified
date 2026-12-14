@@ -10,7 +10,7 @@ import { StatusBadge, type StatusKind } from './sections/StatusBadge'
  *  Every entry carries an honest status, checked against this repository
  *  rather than asserted:
  *  - ZATCA: `server/src/routes/invoices.ts`, `finance-reports.ts` and
- *    `db/schema.ts` implement ZATCA-compliant invoice generation (UBL
+ *    `db/schema/invoicing.ts` implement ZATCA-compliant invoice generation (UBL
  *    structure, hash chain, digital signature). No live connection to
  *    ZATCA's own government clearance API is evidenced in this codebase, so
  *    this is "in testing", not "live".

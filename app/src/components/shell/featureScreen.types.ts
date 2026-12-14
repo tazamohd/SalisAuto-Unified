@@ -1,12 +1,9 @@
 /** Types shared by the feature-screen shell.
  *
  *  `Stat` lives here rather than in `FeatureScreen.tsx` because the feature
- *  definitions describe screens as data, and `app/src/data/feature-rows.ts`
- *  derives seed rows from those definitions. `server/scripts/seed.ts` imports
- *  that data module, so anything it can reach transitively is compiled by the
- *  server's `tsc` too — which has no JSX and no DOM lib, and should not need
- *  them to seed a database. Keeping the type in a component-free module keeps
- *  the data layer free of a dependency on React.
+ *  definitions describe screens as data and only need the type. Keeping it in
+ *  a component-free module lets a data-only reader (a script, a test) load the
+ *  definitions without pulling in JSX or the DOM.
  *
  *  `FeatureScreen.tsx` re-exports `Stat`, so every existing
  *  `import { type Stat } from '@/components/shell/FeatureScreen'` keeps working.

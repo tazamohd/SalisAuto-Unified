@@ -33,7 +33,7 @@ import {
 } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ApiError } from '../http/errors'
-import { assertTransition } from '../writers'
+import { assertTransition } from '../writers/writers'
 import { ulid } from 'ulid'
 import { paymentMethodLineFor } from './payment-methods'
 import { postJournalEntry, type PostingLine } from './posting'
