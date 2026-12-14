@@ -50,6 +50,7 @@ import {
   updateRbacCell,
   type RbacMatrix,
 } from './api'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 
 /** Human labels for the enforced modules. This is a naming table, not the list
  *  of what exists: the list comes from `PERMS` below.
@@ -338,7 +339,7 @@ export function PermissionMatrixEditor({ roleId }: { roleId: string }) {
           <p className="m-0 text-xs text-muted">
             {roleName} · {visibleCount} {t('of')} {MODULES.length} {t('modules')}
           </p>
-          <div className="overflow-x-auto">
+          <ScrollRegion label="Permission Matrix">
             <table className="w-full min-w-[420px] border-collapse text-[13px]">
               <thead>
                 <tr>
@@ -434,7 +435,7 @@ export function PermissionMatrixEditor({ roleId }: { roleId: string }) {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
 
           {refusal ? (
             <p role="alert" className="m-0 text-[12.5px] text-salis-orange">
