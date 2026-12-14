@@ -234,10 +234,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 7 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
-| GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
+| GET | `/api/v1/jobs` | jobcards:? | generated | — | 19 |
 | POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 8 |
-| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 21 |
+| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 22 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | explicit | — | 1 |
@@ -256,7 +256,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 7 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 7 |
-| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 21 |
+| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 22 |
 | GET | `/api/v1/kb/dtc` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/kb/dtc/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/kb/dtc/:id/history` | jobcards:v | explicit | — | 1 |
