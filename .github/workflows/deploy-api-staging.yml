@@ -87,10 +87,10 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || inputs.ref }}
           fetch-depth: 2
 
-      - name: Did this commit change the API?
+      - name: Did this commit change the API or the web app?
         id: changed
         run: |
-          paths="server/ packages/contract/ app/src/data/generated/ deploy/staging/ .dockerignore .github/workflows/deploy-api-staging.yml"
+          paths="server/ packages/contract/ app/ Dockerfile nginx.conf deploy/staging/ .dockerignore .github/workflows/deploy-api-staging.yml"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -166,8 +166,9 @@ jobs:
       # and no clone to keep clean — only ssh and tar, which any host has — and
       # the bytes built are provably the bytes CI tested. (rsync would also
       # work but is not guaranteed on a minimal VPS.) These paths are server/
-      # Dockerfile's COPY set (packages/contract, server, app/src/data/generated)
-      # plus the compose file and .dockerignore.
+      # Dockerfile's COPY set (packages/contract, server, app/src/data/generated),
+      # the root Dockerfile's set for the web service (Dockerfile, nginx.conf,
+      # app/, packages/contract) plus the compose file and .dockerignore.
       - name: Ship the tested commit to the VPS
         if: steps.changed.outputs.deploy == 'true'
         id: ship
@@ -176,7 +177,7 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "Deploying $sha"
           git archive --format=tar "$sha" \
-            server packages/contract app/src/data/generated deploy/staging .dockerignore \
+            server packages/contract app Dockerfile nginx.conf deploy/staging .dockerignore \
             | ssh staging-vps "set -euo pipefail
               rm -rf '$REMOTE_ROOT/src.new'
               mkdir -p '$REMOTE_ROOT/src.new'
