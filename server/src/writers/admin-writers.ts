@@ -186,6 +186,7 @@ export const AH2_WRITERS: Readonly<Record<string, Writer>> = {
   workshopTools: {
     create: workshopToolCreate,
     update: workshopToolUpdate,
+    lifecycle: 'workshopTool',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing && !value.code) value.code = toolCode()

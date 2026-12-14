@@ -2,7 +2,7 @@ import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
 import { expectShellAppBar, say } from '../shell-app-bar'
 import { expectNoEndpointText } from '../not-available'
-import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/WorkshopInspection'
+import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/inspection-points'
 
 /** Inspection, in all four theme × direction quadrants.
  *

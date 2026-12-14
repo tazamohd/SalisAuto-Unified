@@ -8,11 +8,11 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-14
 
 ## What is and is not declared
 
-106 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 46 declare a set of states with no table of legal moves.
+106 lifecycles exist in the contract. **76 declares a machine-readable transition table**; the other 30 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -99,6 +99,25 @@ stateDiagram-v2
 | `resolved` | _terminal_ |
 
 Terminal states: `resolved`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## commission — `COMMISSION_LINE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/commission.ts` · 2 states, 0 legal transitions
+
+A commission line never changes state. A reversal is a second, negative line inserted as `reversed`; the accrued line it answers stays as it was, so the statement shows both.
+
+```mermaid
+stateDiagram-v2
+  accrued --> [*]
+  reversed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `accrued` | _terminal_ |
+| `reversed` | _terminal_ |
+
+Terminal states: `accrued`, `reversed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## compliance — `COMPLIANCE_OBLIGATION_TRANSITIONS`
 
@@ -283,6 +302,29 @@ stateDiagram-v2
 
 Terminal states: `issued`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
+## crm-loyalty — `REFERRAL_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm-loyalty.ts` · 3 states, 2 legal transitions
+
+A referral is rewarded once, which puts points in the referrer's ledger, or cancelled before that. Neither is undone.
+
+```mermaid
+stateDiagram-v2
+  pending --> rewarded
+  pending --> cancelled
+  rewarded --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `rewarded` |
+| `pending` | `cancelled` |
+| `rewarded` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `rewarded`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
 ## crm — `CRM_TASK_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm.ts` · 3 states, 6 legal transitions
@@ -309,6 +351,25 @@ stateDiagram-v2
 | `done` | `in_progress` |
 
 Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## daily-close — `DAILY_CLOSE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/daily-close.ts` · 2 states, 1 legal transitions
+
+A day is counted as often as needed while open, and closed once. There is no reopening: a closed day is the record of what was in the drawer.
+
+```mermaid
+stateDiagram-v2
+  open --> closed
+  closed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `open` | `closed` |
+| `closed` | _terminal_ |
+
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## debitNote — `DEBIT_NOTE_STATUS_TRANSITIONS`
 
@@ -536,6 +597,29 @@ stateDiagram-v2
 
 Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
+## fleet — `FLEET_VERSION_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/fleet.ts` · 3 states, 2 legal transitions
+
+A proposed contract version is decided once. Changing an approved one means proposing the next version.
+
+```mermaid
+stateDiagram-v2
+  draft --> approved
+  draft --> rejected
+  approved --> [*]
+  rejected --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `approved` |
+| `draft` | `rejected` |
+| `approved` | _terminal_ |
+| `rejected` | _terminal_ |
+
+Terminal states: `approved`, `rejected`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
 ## hr — `EMPLOYMENT_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 3 states, 4 legal transitions
@@ -731,6 +815,56 @@ stateDiagram-v2
 | `paid` | _terminal_ |
 
 Terminal states: `rejected`, `paid`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## insurance — `INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/insurance.ts` · 5 states, 1 legal transitions
+
+A new authorization on the same claim supersedes the live one. The enum also names `revoked`, `exhausted` and `expired`; nothing writes them, so no move leads there.
+
+```mermaid
+stateDiagram-v2
+  authorized --> superseded
+  superseded --> [*]
+  revoked --> [*]
+  exhausted --> [*]
+  expired --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `authorized` | `superseded` |
+| `revoked` | _terminal_ |
+| `exhausted` | _terminal_ |
+| `expired` | _terminal_ |
+| `superseded` | _terminal_ |
+
+Terminal states: `superseded`, `revoked`, `exhausted`, `expired`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## insurance — `INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/insurance.ts` · 4 states, 2 legal transitions
+
+The insurer answers a supplement once; a partial answer approves the reduced amount. `withdrawn` is in the enum but nothing writes it.
+
+```mermaid
+stateDiagram-v2
+  submitted --> approved
+  submitted --> rejected
+  approved --> [*]
+  rejected --> [*]
+  withdrawn --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `submitted` | `approved` |
+| `submitted` | `rejected` |
+| `approved` | _terminal_ |
+| `rejected` | _terminal_ |
+| `withdrawn` | _terminal_ |
+
+Terminal states: `approved`, `rejected`, `withdrawn`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## invoice — `INVOICE_STATUS_TRANSITIONS`
 
@@ -959,6 +1093,25 @@ stateDiagram-v2
 
 Terminal states: `accepted`, `rejected`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
+## ledger — `FISCAL_PERIOD_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/ledger.ts` · 2 states, 2 legal transitions
+
+A month is locked, and may be reopened with a reason — unless its fiscal year has been closed, which the period route refuses separately. A month with no row at all is open.
+
+```mermaid
+stateDiagram-v2
+  open --> locked
+  locked --> open
+```
+
+| From | To |
+| --- | --- |
+| `open` | `locked` |
+| `locked` | `open` |
+
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
 ## loan — `LOAN_CONTRACT_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/loan.ts` · 4 states, 4 legal transitions
@@ -1027,6 +1180,25 @@ stateDiagram-v2
 | `suspended` | `active` |
 
 Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## partWarranty — `PART_WARRANTY_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/partWarranty.ts` · 2 states, 1 legal transitions
+
+A part line is closed once, when the part is fitted; that is the moment the customer's warranty starts, so it is never undone.
+
+```mermaid
+stateDiagram-v2
+  pending --> fitted
+  fitted --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `fitted` |
+| `fitted` | _terminal_ |
+
+Terminal states: `fitted`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## partWarranty — `PART_WARRANTY_CLAIM_TRANSITIONS`
 
@@ -1175,6 +1347,25 @@ stateDiagram-v2
 
 Terminal states: `received`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
+## payment-token — `PAYMENT_TOKEN_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/payment-token.ts` · 2 states, 1 legal transitions
+
+A removed card is gone: the customer adds it again as a new token.
+
+```mermaid
+stateDiagram-v2
+  active --> removed
+  removed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `removed` |
+| `removed` | _terminal_ |
+
+Terminal states: `removed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
 ## pdpl — `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/pdpl.ts` · 6 states, 9 legal transitions
@@ -1294,6 +1485,25 @@ stateDiagram-v2
 | `closed` | _terminal_ |
 
 Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## promotion — `DISCOUNT_CODE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/promotion.ts` · 2 states, 2 legal transitions
+
+A code is paused and resumed at will. Running out of time or redemptions is worked out from its dates and caps, never stored as a status.
+
+```mermaid
+stateDiagram-v2
+  active --> paused
+  paused --> active
+```
+
+| From | To |
+| --- | --- |
+| `active` | `paused` |
+| `paused` | `active` |
+
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## registration — `VERIFICATION_STATUS_TRANSITIONS`
 
@@ -1753,6 +1963,160 @@ stateDiagram-v2
 
 Terminal states: `left`, `served`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
+## workshop-ops — `STORED_ITEM_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-ops.ts` · 2 states, 1 legal transitions
+
+Releasing an item fixes its storage fee, so it is final; the same car or tyre set coming back is a new check-in.
+
+```mermaid
+stateDiagram-v2
+  stored --> released
+  released --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `stored` | `released` |
+| `released` | _terminal_ |
+
+Terminal states: `released`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## workshop-ops — `LOANER_AGREEMENT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-ops.ts` · 3 states, 1 legal transitions
+
+A loan ends when the car comes back. `cancelled` is in the enum but nothing writes it, so no move leads there.
+
+```mermaid
+stateDiagram-v2
+  out --> returned
+  returned --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `out` | `returned` |
+| `returned` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `returned`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## workshop-tool — `TOOL_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-tool.ts` · 4 states, 8 legal transitions
+
+Where a tool may go. `checked_out` is entered only by a checkout and left only by a return, each of which writes its log row. A retired tool can be brought back by an edit, but it cannot be lent until it has been.
+
+```mermaid
+stateDiagram-v2
+  available --> checked_out
+  available --> maintenance
+  available --> retired
+  checked_out --> available
+  maintenance --> available
+  maintenance --> retired
+  retired --> available
+  retired --> maintenance
+```
+
+| From | To |
+| --- | --- |
+| `available` | `checked_out` |
+| `available` | `maintenance` |
+| `available` | `retired` |
+| `checked_out` | `available` |
+| `maintenance` | `available` |
+| `maintenance` | `retired` |
+| `retired` | `available` |
+| `retired` | `maintenance` |
+
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## workshop-tool — `TOOL_REQUEST_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-tool.ts` · 5 states, 4 legal transitions
+
+A request is decided or withdrawn once. Only an approved one can be fulfilled, and only by the checkout that hands the tool over.
+
+```mermaid
+stateDiagram-v2
+  pending --> approved
+  pending --> rejected
+  pending --> cancelled
+  approved --> fulfilled
+  rejected --> [*]
+  cancelled --> [*]
+  fulfilled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `approved` |
+| `pending` | `rejected` |
+| `pending` | `cancelled` |
+| `approved` | `fulfilled` |
+| `rejected` | _terminal_ |
+| `cancelled` | _terminal_ |
+| `fulfilled` | _terminal_ |
+
+Terminal states: `rejected`, `cancelled`, `fulfilled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## zatca-admin — `ZATCA_UNIT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/zatca-admin.ts` · 5 states, 7 legal transitions
+
+Onboarding goes one step at a time, and a unit can be revoked from any of them. Failed compliance checks leave it at `compliance_issued`. A revoked unit never comes back: onboarding again creates a new one with a new key.
+
+```mermaid
+stateDiagram-v2
+  csr_generated --> compliance_issued
+  csr_generated --> revoked
+  compliance_issued --> compliance_checked
+  compliance_issued --> revoked
+  compliance_checked --> active
+  compliance_checked --> revoked
+  active --> revoked
+  revoked --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `csr_generated` | `compliance_issued` |
+| `csr_generated` | `revoked` |
+| `compliance_issued` | `compliance_checked` |
+| `compliance_issued` | `revoked` |
+| `compliance_checked` | `active` |
+| `compliance_checked` | `revoked` |
+| `active` | `revoked` |
+| `revoked` | _terminal_ |
+
+Terminal states: `revoked`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## zatca-admin — `ZATCA_SUBMISSION_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/zatca-admin.ts` · 3 states, 2 legal transitions
+
+The authority's answer settles a submission for good. A failure to reach it is not an answer: the submission stays `pending` and is retried.
+
+```mermaid
+stateDiagram-v2
+  pending --> done
+  pending --> rejected
+  done --> [*]
+  rejected --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `done` |
+| `pending` | `rejected` |
+| `done` | _terminal_ |
+| `rejected` | _terminal_ |
+
+Terminal states: `done`, `rejected`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
 ## Lifecycles with states but no declared transition table
 
 Each lifecycle is classified below only where it has been reviewed; an unclassified lifecycle remains unassessed and must not be counted as a PR-14 closure.
@@ -1766,26 +2130,6 @@ States: `pending` · `confirmed` · `rejected` · `failed`
 Money or stock: no — an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it.
 
 Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
-
-### commission — `commissionLineStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/commission.ts`
-
-States: `accrued` · `reversed`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
-
-Guarded by: `commissionAmountHalalas` (packages/contract/src/rules/commissions.ts), `commissionBaseHalalas` (packages/contract/src/rules/commissions.ts), `commissionReversalHalalas` (packages/contract/src/rules/commissions.ts), `netCommissionHalalas` (packages/contract/src/rules/commissions.ts).
-
-### crm-loyalty — `referralStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
-
-States: `pending` · `rewarded` · `cancelled`
-
-Money or stock: no — a referral’s progress (pending/rewarded/cancelled) — the reward is recorded, paying it out is outside the system.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### crm-loyalty — `automationRunStatus`
 
@@ -1814,16 +2158,6 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 States: `open` · `closed`
 
 Money or stock: no — a support thread being open or closed — no money or stock changes with it.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### daily-close — `dailyCloseStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/daily-close.ts`
-
-States: `open` · `closed`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1866,16 +2200,6 @@ States: `In Progress` · `Planned` · `Research`
 Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### fleet — `fleetVersionStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/fleet.ts`
-
-States: `draft` · `approved` · `rejected`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
-
-Guarded by: `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts).
 
 ### franchise — `franchiseStatus`
 
@@ -1927,26 +2251,6 @@ Money or stock: no — a coverage assessment on a claim — no money moves with 
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### insurance — `insuranceRepairAuthStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
-
-States: `authorized` · `revoked` · `exhausted` · `expired` · `superseded`
-
-Money or stock: no — a repair authorisation’s standing — an incorporates-once flag, not a money mover.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### insurance — `insuranceSupplementStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
-
-States: `submitted` · `approved` · `rejected` · `withdrawn`
-
-Money or stock: no — a supplement’s review state — no money moves with the assessment itself.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
 ### integration-center — `integrationStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/integration-center.ts`
@@ -1967,16 +2271,6 @@ Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 pro
 
 Guarded by: `elapsedWholeMinutes` (packages/contract/src/rules/job-timer.ts), `JOB_TIMER_SETTINGS_DEFAULTS` (packages/contract/src/rules/job-timer.ts), `jobNetMinutes` (packages/contract/src/rules/job-timer.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts).
 
-### ledger — `fiscalPeriodStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ledger.ts`
-
-States: `open` · `locked`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
-
-Guarded by: `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts).
-
 ### oem-subscription — `oemSubscriptionStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/oem-subscription.ts`
@@ -1984,36 +2278,6 @@ Guarded by: `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `
 States: `active` · `trial` · `expired` · `cancelled`
 
 Money or stock: no — a diagnostic subscription’s standing — no money or stock changes with it.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### partWarranty — `partWarrantyStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/partWarranty.ts`
-
-States: `pending` · `fitted`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### payment-token — `paymentTokenStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/payment-token.ts`
-
-States: `active` · `removed`
-
-Money or stock: no — a token’s validity (active/removed) — a credential flag; payments move the money, under their own routes.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### promotion — `discountCodeStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/promotion.ts`
-
-States: `active` · `paused`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2137,16 +2401,6 @@ Money or stock: no — a storage slot’s state (active/closed) — capacity, no
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### workshop-ops — `storedItemStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
-
-States: `stored` · `released`
-
-Money or stock: no — a stored item’s custody flag (stored/released) — custody, not a stock quantity movement.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
 ### workshop-ops — `loanerStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
@@ -2157,26 +2411,6 @@ Money or stock: no — a loaner car’s fleet state — a car is an asset, not s
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### workshop-ops — `loanerAgreementStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
-
-States: `out` · `returned` · `cancelled`
-
-Money or stock: no — a loan-out agreement’s custody state (out/returned/cancelled) — custody of one car, not a stock movement.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### workshop-tool — `toolStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
-
-States: `available` · `checked_out` · `maintenance` · `retired`
-
-Money or stock: no — a tool availability flag — no money or stock changes with it.
-
-Guarded by: `countToolLoans` (packages/contract/src/rules/tools.ts).
-
 ### workshop-tool — `toolWritableStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
@@ -2186,33 +2420,3 @@ States: `available` · `maintenance` · `retired`
 Money or stock: no — the writable subset of the above — see above.
 
 Guarded by: `countToolLoans` (packages/contract/src/rules/tools.ts).
-
-### workshop-tool — `toolRequestStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
-
-States: `pending` · `approved` · `rejected` · `cancelled` · `fulfilled`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
-
-Guarded by: `countToolLoans` (packages/contract/src/rules/tools.ts).
-
-### zatca-admin — `zatcaUnitStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/zatca-admin.ts`
-
-States: `csr_generated` · `compliance_issued` · `compliance_checked` · `active` · `revoked`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### zatca-admin — `zatcaSubmissionStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/zatca-admin.ts`
-
-States: `pending` · `done` · `rejected`
-
-Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
