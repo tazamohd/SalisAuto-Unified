@@ -784,6 +784,51 @@ describe('who holds a commercial registration number', () => {
     })
   })
 
+  describe('the CR number at sign-up', () => {
+    const signUp = (extra: Record<string, unknown>, email: string) =>
+      pinned.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        headers: { 'content-type': 'application/json' },
+        payload: JSON.stringify({
+          name: 'Sign Up Owner',
+          email,
+          password: 'a-long-enough-passphrase-1',
+          ...extra,
+        }),
+      })
+
+    it('refuses a number another registration holds, in both languages, and creates nothing', async () => {
+      await clearRegistrations()
+      expect((await second({ crNumber: '3030303030' })).statusCode).toBe(201)
+
+      const refused = await signUp({ crNumber: '3030303030' }, 'cr-held-signup@example.test')
+      expect(refused.statusCode, refused.body).toBe(409)
+      const error = refused.json().error
+      expect(error.field).toBe('crNumber')
+      expect(error.messages).toEqual(CR_NUMBER_TAKEN_MESSAGE)
+
+      /* The account was not created: the same address can sign up once the
+       * number is dropped. */
+      const retry = await signUp({}, 'cr-held-signup@example.test')
+      expect(retry.statusCode, retry.body).toBe(201)
+    })
+
+    it('accepts a free number without storing it as a claim', async () => {
+      await clearRegistrations()
+      const before = await withAuthPlane(harness.handle.db, (tx) => tx.select().from(garageApplications))
+      const ok = await signUp({ crNumber: '4040404040' }, 'cr-free-signup@example.test')
+      expect(ok.statusCode, ok.body).toBe(201)
+      const after = await withAuthPlane(harness.handle.db, (tx) => tx.select().from(garageApplications))
+      expect(after).toHaveLength(before.length)
+    })
+
+    it('refuses a number that is not 10 digits', async () => {
+      const bad = await signUp({ crNumber: '12345' }, 'cr-bad-signup@example.test')
+      expect(bad.statusCode, bad.body).toBe(400)
+    })
+  })
+
   describe('first_claim (the pinned policy for the 0179 cases)', () => {
     it('lets a rejection release the number to the business that owns it', async () => {
       await clearRegistrations()

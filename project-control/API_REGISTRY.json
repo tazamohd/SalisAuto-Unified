@@ -13113,13 +13113,15 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "organization.organizationKind"
+        "organization.organizationKind",
+        "registration.CR_NUMBER_TAKEN_MESSAGE"
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-TESTS-REGISTER-LIVE-TEST-TSX",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-BUSINESS-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS"
       ]
