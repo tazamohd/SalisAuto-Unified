@@ -141,17 +141,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `GOLDEN_PATHS.json` at 2026-12-13; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-12-14; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 83 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 80 |
-| `project-control/BASELINE.json` | 2026-09-26 | 79 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 70 |
-| `project-control/BLOCKERS.json` | 2026-12-01 | 13 |
-| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 4 |
-| `project-control/STATUS.json` | 2026-12-10 | 4 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 84 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 81 |
+| `project-control/BASELINE.json` | 2026-09-26 | 80 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 71 |
+| `project-control/BLOCKERS.json` | 2026-12-01 | 14 |
+| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 5 |
+| `project-control/STATUS.json` | 2026-12-10 | 5 |
 
 _No cross-register contradictions detected._
 
