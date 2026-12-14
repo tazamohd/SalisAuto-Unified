@@ -200,6 +200,43 @@ describe('the employee cost breakdown', () => {
     }
   })
 
+  it('refuses every save from a salary-hidden role granted hr:ve, whatever the amounts, so the outcome reveals no salary', async () => {
+    const cellId = '01JRBACHRCOSTADVE000000000'
+    const asSystem = <T,>(work: Parameters<typeof withTenant<T>>[2]) =>
+      withTenant(harness.handle.db, systemPrincipal(SEED.orgId, principalId('hr')), work)
+    await asSystem((tx) =>
+      tx.insert(rbacMatrix).values({
+        id: cellId,
+        orgId: SEED.orgId,
+        branchId: null,
+        module: 'hr',
+        role: 'advisor',
+        actions: 've',
+        updatedBy: principalId('hr'),
+      }),
+    )
+    invalidatePermissionMatrix(SEED.orgId)
+    try {
+      const hr = await harness.token('hr')
+      const before = (await harness.app.inject({ method: 'GET', url: url(), ...json(hr) })).json() as EmployeeCostBreakdownRow
+      const advisor = await harness.token('advisor')
+      for (const overheadHalalas of [0, 50_000, Number.MAX_SAFE_INTEGER - 1_000, Number.MAX_SAFE_INTEGER]) {
+        const res = await harness.app.inject({
+          method: 'PUT',
+          url: url(),
+          ...json(advisor, save(before.version, STANDARD_COST_TEMPLATE, { ...STANDARD_COST_PROFILE, overheadHalalas })),
+        })
+        expect(res.statusCode, `${overheadHalalas}: ${res.body}`).toBe(403)
+      }
+      const after = (await harness.app.inject({ method: 'GET', url: url(), ...json(hr) })).json() as EmployeeCostBreakdownRow
+      expect(after.version).toBe(before.version)
+      expect(after.profile.overheadHalalas).toBe(before.profile.overheadHalalas)
+    } finally {
+      await asSystem((tx) => tx.delete(rbacMatrix).where(eq(rbacMatrix.id, cellId)))
+      invalidatePermissionMatrix(SEED.orgId)
+    }
+  })
+
   it('lists every employee in the summary, costed or not, and totals only saved breakdowns', async () => {
     const hr = await harness.token('hr')
     const res = await harness.app.inject({ method: 'GET', url: '/api/v1/employee-cost-breakdowns', ...json(hr) })

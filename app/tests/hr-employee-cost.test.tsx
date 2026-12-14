@@ -147,6 +147,25 @@ describe('the employee cost breakdown editor', () => {
     expect(within(dialog).getByRole('alert')).toBeInTheDocument()
   })
 
+  it('keeps the preview working while a percentage is typed from a leading decimal point', async () => {
+    renderWithProviders(<EmployeeCostBreakdown employeeId="01EMP0001" onClose={() => undefined} />, { role: 'hr' })
+    const dialog = await loaded()
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Use the standard lines' }))
+    const gosi = STANDARD_COST_TEMPLATE.findIndex((line) => line.code === 'GOSI')
+    fireEvent.change(within(dialog).getAllByLabelText('How this cost is worked out')[gosi], { target: { value: 'percent_of_wage' } })
+    const rate = () => within(screen.getByRole('dialog')).getByLabelText('Percentage of wage')
+
+    fireEvent.change(rate(), { target: { value: '.' } })
+    expect(within(screen.getByRole('dialog')).queryByText('Enter amounts, days and percentages as numbers only.')).toBeNull()
+    fireEvent.change(rate(), { target: { value: '.5' } })
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save breakdown' })).toBeEnabled()
+
+    fireEvent.change(rate(), { target: { value: 'ten' } })
+    const current = screen.getByRole('dialog')
+    expect(within(current).getByText('Enter amounts, days and percentages as numbers only.')).toBeInTheDocument()
+    expect(within(current).getByRole('button', { name: 'Save breakdown' })).toBeDisabled()
+  })
+
   it('keeps the draft when someone else saved first, and saves against their version', async () => {
     save.mockRejectedValueOnce(new RepositoryError('version_conflict', 'The breakdown changed.', { status: 409 }))
     renderWithProviders(<EmployeeCostBreakdown employeeId="01EMP0001" onClose={() => undefined} />, { role: 'hr' })

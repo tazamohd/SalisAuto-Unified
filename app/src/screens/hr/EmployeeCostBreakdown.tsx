@@ -87,10 +87,12 @@ function asciiNumber(text: string): string {
 }
 
 /** The number HR typed: null when the box is blank, NaN when it holds
- *  something that is not a plain non-negative number. */
+ *  something that is not a plain non-negative number. A lone decimal point,
+ *  the first key of ".5", reads as 0 rather than as a mistake. */
 function numberOf(text: string): number | null {
   const plain = asciiNumber(text)
   if (!plain) return null
+  if (plain === '.') return 0
   return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : Number.NaN
 }
 
@@ -105,11 +107,15 @@ function halalasOf(text: string): number {
   return Math.min(Number.MAX_SAFE_INTEGER, Math.round(value * 100))
 }
 
-/** Basis points (100 = 1%) from a percentage, unclamped: the problem line
- *  checks the range. NaN stays NaN. */
+/** Basis points (100 = 1%) from a percentage, for the preview and the save.
+ *  Blank or unreadable is 0 and anything past the exact range is held at its
+ *  edge, so the preview's arithmetic never throws; `textProblem` reports
+ *  unreadable text and the problem line an out-of-range percentage, and both
+ *  block the save. */
 function basisPointsOf(text: string): number {
   const value = numberOf(text)
-  return value === null ? 0 : Math.round(value * 100)
+  if (value === null || !Number.isFinite(value)) return 0
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.round(value * 100))
 }
 
 const wholeOf = (text: string) => {
@@ -227,7 +233,7 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
   const markupRequested = basisPointsOf(markupPercent)
   /* Held to the allowed range for the preview; the problem line reports a
    * markup past it and blocks the save. */
-  const markupBasisPoints = Number.isFinite(markupRequested) ? Math.min(100_000, Math.max(0, markupRequested)) : 0
+  const markupBasisPoints = Math.min(100_000, Math.max(0, markupRequested))
 
   /* The provisional preview. Without the salary (hidden for this role) there
    * is nothing honest to preview, so the saved figures — themselves null —

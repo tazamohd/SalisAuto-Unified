@@ -43,7 +43,7 @@ import { ulid } from 'ulid'
 import { writeAudit } from '../audit/audit'
 import { employeeCostLines, employeeCostProfiles, employees } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, notFound, versionConflict } from '../http/errors'
+import { badRequest, forbidden, notFound, versionConflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { redact, requirePermission, type RedactionRule } from '../security/permissions'
 import type { RouteDeps } from './collections'
@@ -235,6 +235,12 @@ export function registerEmployeeCostRoutes(app: FastifyInstance, deps: RouteDeps
   app.put('/employees/:id/cost-breakdown', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, HR_MODULE, 'e')
+    /* A role that may not see salaries may not save a breakdown either: the
+     * screen shows it zeros, so a save would overwrite real figures, and any
+     * outcome that depends on the hidden salary would reveal it. */
+    if (fieldHidden(SALARY_RULE, principal.role)) {
+      throw forbidden('Your role cannot see salaries, so it cannot change a cost breakdown.')
+    }
     const { id } = request.params as { id: string }
     const parsed = employeeCostBreakdownSave.safeParse(request.body ?? {})
     if (!parsed.success) {
