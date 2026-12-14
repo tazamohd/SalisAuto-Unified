@@ -253,7 +253,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/payments.ts`, `server/src/routes/daily-close.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

@@ -23,10 +23,11 @@
  *
  *  **This does not send anything.** Dispatching a campaign to an audience is a
  *  separate decision about messaging providers; nothing here calls one.
+ *
+ *  The rules live in `modules/customer-segments/customer-segments.service.ts`
+ *  and the queries in its repository; this file is HTTP only.
  */
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
-import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   customerNotificationChannel,
   describeSegment,
@@ -34,24 +35,18 @@ import {
   segmentCriteria,
   segmentPreviewBody,
   segmentUpsert,
-  type SegmentCriteria,
   type SegmentMembersPage,
-  type SegmentPreview,
   type SegmentView,
 } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { audience, countMembers, listMembers, reachableCounts } from '../crm/segments'
-import { segments } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound, ruleViolated, versionConflict } from '../http/errors'
+import { withTenant } from '../db/tenant'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
+import * as segmentsService from '../modules/customer-segments/customer-segments.service'
+import type { SegmentRow } from '../modules/customer-segments/customer-segments.service'
 
 const MODULE = 'crm'
-const SAMPLE_SIZE = 10
-
-type Row = typeof segments.$inferSelect
 
 function parse<T>(
   schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } },
@@ -65,7 +60,7 @@ function parse<T>(
   return parsed.data
 }
 
-function present(row: Row): SegmentView {
+function present(row: SegmentRow): SegmentView {
   const stored = segmentCriteria.safeParse(row.criteria)
   const criteria = stored.success ? stored.data : null
   return {
@@ -80,45 +75,11 @@ function present(row: Row): SegmentView {
   }
 }
 
-async function load(tx: Tx, orgId: string, id: string): Promise<Row> {
-  const [row] = await tx
-    .select()
-    .from(segments)
-    .where(and(eq(segments.id, id), eq(segments.orgId, orgId), isNull(segments.deletedAt)))
-    .limit(1)
-  if (!row) throw notFound('Segment')
-  return row
-}
-
-/** The stored criteria of a segment, or a 422 saying it has none. */
-function criteriaOf(row: Row): SegmentCriteria {
-  const stored = segmentCriteria.safeParse(row.criteria)
-  if (!stored.success) {
-    throw ruleViolated('This segment has typed-in rules but no criteria, so nothing can be computed. Edit it and choose criteria.', 'criteria')
-  }
-  return stored.data
-}
-
-async function assertNameFree(tx: Tx, orgId: string, name: string, exceptId?: string): Promise<void> {
-  const rows = await tx
-    .select({ id: segments.id, name: segments.name })
-    .from(segments)
-    .where(and(eq(segments.orgId, orgId), isNull(segments.deletedAt)))
-  const taken = rows.some((r) => r.id !== exceptId && r.name.trim().toLowerCase() === name.trim().toLowerCase())
-  if (taken) throw conflict(`A segment named "${name}" already exists.`)
-}
-
 export function registerCustomerSegmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/crm/customer-segments', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
-    const rows = await withTenant(deps.db, principal, (tx) =>
-      tx
-        .select()
-        .from(segments)
-        .where(and(eq(segments.orgId, principal.orgId), isNull(segments.deletedAt)))
-        .orderBy(asc(segments.createdAt), asc(segments.id)),
-    )
+    const rows = await withTenant(deps.db, principal, (tx) => segmentsService.listSegments(tx, principal))
     return { rows: rows.map(present) }
   })
 
@@ -126,31 +87,15 @@ export function registerCustomerSegmentRoutes(app: FastifyInstance, deps: RouteD
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     const { criteria } = parse(segmentPreviewBody, request.body)
-    return withTenant(deps.db, principal, async (tx): Promise<SegmentPreview> => {
-      const [count, reachable, sample] = await Promise.all([
-        countMembers(tx, principal.orgId, criteria),
-        reachableCounts(tx, principal.orgId, criteria),
-        listMembers(tx, principal.orgId, criteria, { limit: SAMPLE_SIZE, offset: 0 }),
-      ])
-      return { count, reachable, sample }
-    })
+    return withTenant(deps.db, principal, (tx) => segmentsService.preview(tx, principal, criteria))
   })
 
   app.get('/crm/customer-segments/:id', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
-      const row = await load(tx, principal.orgId, id)
-      const view = present(row)
-      if (!view.criteria) return { segment: view, live: null }
-      const [count, reachable, sample] = await Promise.all([
-        countMembers(tx, principal.orgId, view.criteria),
-        reachableCounts(tx, principal.orgId, view.criteria),
-        listMembers(tx, principal.orgId, view.criteria, { limit: SAMPLE_SIZE, offset: 0 }),
-      ])
-      return { segment: view, live: { count, reachable, sample } satisfies SegmentPreview }
-    })
+    const { row, live } = await withTenant(deps.db, principal, (tx) => segmentsService.getSegment(tx, principal, id))
+    return { segment: present(row), live }
   })
 
   app.post('/crm/customer-segments', async (request, reply) => {
@@ -159,35 +104,9 @@ export function registerCustomerSegmentRoutes(app: FastifyInstance, deps: RouteD
     const input = parse(segmentUpsert, request.body)
     if (input.expectedVersion !== undefined) throw badRequest('A new segment has no version to expect.', 'expectedVersion')
 
-    const row = await withTenant(deps.db, principal, async (tx) => {
-      await assertNameFree(tx, principal.orgId, input.name)
-      const count = await countMembers(tx, principal.orgId, input.criteria)
-      const [created] = await tx
-        .insert(segments)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-          name: input.name.trim(),
-          criteria: input.criteria,
-          rules: null,
-          memberCount: count,
-          countedAt: new Date(),
-        })
-        .returning()
-      if (!created) throw notFound('Segment')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'segment',
-        entityId: created.id,
-        after: { name: created.name, criteria: input.criteria, summary: describeSegment(input.criteria).en, memberCount: count },
-        ...metaOf(request),
-      })
-      return created
-    })
+    const row = await withTenant(deps.db, principal, (tx) =>
+      segmentsService.createSegment(tx, principal, input, metaOf(request)),
+    )
     reply.code(201)
     return present(row)
   })
@@ -198,53 +117,17 @@ export function registerCustomerSegmentRoutes(app: FastifyInstance, deps: RouteD
     const { id } = request.params as { id: string }
     const input = parse(segmentUpsert, request.body)
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await load(tx, principal.orgId, id)
-      if (input.expectedVersion !== before.version) throw versionConflict()
-      await assertNameFree(tx, principal.orgId, input.name, id)
-      const count = await countMembers(tx, principal.orgId, input.criteria)
-      const [updated] = await tx
-        .update(segments)
-        .set({
-          name: input.name.trim(),
-          criteria: input.criteria,
-          rules: null,
-          memberCount: count,
-          countedAt: new Date(),
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(segments.id, id), eq(segments.version, before.version)))
-        .returning()
-      if (!updated) throw versionConflict()
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: 'segment',
-        entityId: id,
-        before: { name: before.name, criteria: before.criteria, rules: before.rules, memberCount: before.memberCount },
-        after: { name: updated.name, criteria: input.criteria, summary: describeSegment(input.criteria).en, memberCount: count },
-        ...metaOf(request),
-      })
-      return present(updated)
-    })
+    const updated = await withTenant(deps.db, principal, (tx) =>
+      segmentsService.replaceSegment(tx, principal, id, input, metaOf(request)),
+    )
+    return present(updated)
   })
 
   app.delete('/crm/customer-segments/:id', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'd')
     const { id } = request.params as { id: string }
-    await withTenant(deps.db, principal, async (tx) => {
-      const before = await load(tx, principal.orgId, id)
-      await tx.update(segments).set({ deletedAt: new Date(), updatedBy: principal.userId }).where(eq(segments.id, id))
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'delete',
-        entity: 'segment',
-        entityId: id,
-        before: { name: before.name, criteria: before.criteria },
-        ...metaOf(request),
-      })
-    })
+    await withTenant(deps.db, principal, (tx) => segmentsService.deleteSegment(tx, principal, id, metaOf(request)))
     reply.code(204)
     return null
   })
@@ -256,39 +139,17 @@ export function registerCustomerSegmentRoutes(app: FastifyInstance, deps: RouteD
     const query = (request.query ?? {}) as { page?: string; pageSize?: string }
     const page = Math.max(1, Number.parseInt(query.page ?? '1', 10) || 1)
     const pageSize = Math.min(SEGMENT_PAGE_MAX, Math.max(1, Number.parseInt(query.pageSize ?? '25', 10) || 25))
-    return withTenant(deps.db, principal, async (tx) => {
-      const criteria = criteriaOf(await load(tx, principal.orgId, id))
-      const [total, rows] = await Promise.all([
-        countMembers(tx, principal.orgId, criteria),
-        listMembers(tx, principal.orgId, criteria, { limit: pageSize, offset: (page - 1) * pageSize }),
-      ])
-      return { total, page, pageSize, rows }
-    })
+    return withTenant(deps.db, principal, (tx) => segmentsService.members(tx, principal, id, page, pageSize))
   })
 
   app.post('/crm/customer-segments/:id/refresh', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await load(tx, principal.orgId, id)
-      const count = await countMembers(tx, principal.orgId, criteriaOf(before))
-      const [updated] = await tx
-        .update(segments)
-        .set({ memberCount: count, countedAt: new Date(), updatedBy: principal.userId })
-        .where(eq(segments.id, id))
-        .returning()
-      if (!updated) throw notFound('Segment')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'command',
-        entity: 'segment',
-        entityId: id,
-        after: { command: 'refresh', memberCount: count, previous: before.memberCount },
-        ...metaOf(request),
-      })
-      return present(updated)
-    })
+    const updated = await withTenant(deps.db, principal, (tx) =>
+      segmentsService.refreshSegment(tx, principal, id, metaOf(request)),
+    )
+    return present(updated)
   })
 
   app.get('/crm/customer-segments/:id/audience', async (request) => {
@@ -299,18 +160,8 @@ export function registerCustomerSegmentRoutes(app: FastifyInstance, deps: RouteD
     if (!channelParsed.success) throw badRequest('Choose a channel: email, sms or whatsapp.', 'channel')
     const channel = channelParsed.data
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const criteria = criteriaOf(await load(tx, principal.orgId, id))
-      const result = await audience(tx, principal.orgId, criteria, channel)
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'command',
-        entity: 'segment',
-        entityId: id,
-        after: { command: 'audience', channel, matched: result.matched, consented: result.consented, truncated: result.truncated },
-        ...metaOf(request),
-      })
-      return result
-    })
+    return withTenant(deps.db, principal, (tx) =>
+      segmentsService.audienceOf(tx, principal, id, channel, metaOf(request)),
+    )
   })
 }

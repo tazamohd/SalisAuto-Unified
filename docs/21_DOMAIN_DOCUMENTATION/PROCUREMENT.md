@@ -109,6 +109,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
+### `PART_WARRANTY_STATUS_TRANSITIONS` (partWarranty)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> fitted
+```
+
 ### `PART_WARRANTY_CLAIM_TRANSITIONS` (partWarranty)
 
 **Declared transition table** — 6 states, 6 legal transitions, enforced for every caller.
@@ -193,7 +202,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/part-warranties.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/procurement-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/procurement.ts` |

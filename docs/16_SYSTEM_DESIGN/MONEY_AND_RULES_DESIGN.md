@@ -3,7 +3,7 @@
      Regenerate: node tools/docs/generate.mjs
      Derived from:
        - packages/contract/src/rules/*.ts
-       - server/src/db/schema.ts
+       - server/src/db/schema/
 -->
 
 # Money and business-rule design

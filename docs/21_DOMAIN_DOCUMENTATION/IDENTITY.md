@@ -127,7 +127,7 @@ _No lifecycle in the contract belongs to this domain._
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/auth/factor-routes.ts`, `server/src/auth/routes.ts`, `server/src/routes/platform-impersonation.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

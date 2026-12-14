@@ -47,8 +47,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `branches` | 30 | yes | yes | yes | yes | — |
 | `departments` | 15 | yes | yes | yes | yes | — |
 | `notifications` | 15 | yes | yes | yes | yes | — |
-| `integrations` | 29 | yes | yes | yes | yes | — |
 | `documents` | 19 | yes | yes | yes | yes | — |
+| `integrations` | 29 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -60,10 +60,10 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `departments` | `branch_id` | `branches` | optional | **convention only** |
 | `notifications` | `org_id` | `organizations` | mandatory | FK |
 | `notifications` | `branch_id` | `branches` | optional | **convention only** |
-| `integrations` | `org_id` | `organizations` | mandatory | FK |
-| `integrations` | `branch_id` | `branches` | optional | **convention only** |
 | `documents` | `org_id` | `organizations` | mandatory | FK |
 | `documents` | `branch_id` | `branches` | optional | **convention only** |
+| `integrations` | `org_id` | `organizations` | mandatory | FK |
+| `integrations` | `branch_id` | `branches` | optional | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -536,7 +536,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/access-policy.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/feature-flags.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

@@ -26,12 +26,14 @@ test.describe('Live API — branch creation', () => {
      * reader clicks, and it is the last of the two. */
     await dialog.getByRole('button', { name: 'Create Branch' }).last().click()
 
-    /* The card, by its heading: the toast that confirms the save carries the
-     * same name while it is up. */
-    await expect(page.getByRole('heading', { name })).toBeVisible()
+    /* The branch's card heading, not any text: the "Branch created" toast
+     * repeats the name as its description, so a bare `getByText(name)`
+     * matches two elements while the toast is up and fails strict mode. */
+    const card = page.getByRole('heading', { name, exact: true })
+    await expect(card).toBeVisible()
     /* And after a reload — a branch that only the client knew about would
      * be gone. */
     await page.reload()
-    await expect(page.getByRole('heading', { name })).toBeVisible()
+    await expect(card).toBeVisible()
   })
 })

@@ -7,24 +7,77 @@ import { Icon } from './Icon'
 
 export type { BreadcrumbItem }
 
-/** Where the page sits in the product.
+export interface Crumb extends BreadcrumbItem {
+  /** A record's own code (a job card's id): shown as it is rather than
+   *  translated, and pinned left-to-right so an Arabic trail cannot reverse it. */
+  code?: boolean
+}
+
+/** Where the page sits in the product — the one breadcrumb trail.
  *
  *  Every operational route is at least two levels deep (group › screen), and
  *  detail pages are three, so a trail is orientation the sidebar's highlight
  *  cannot give once the group is scrolled out of view. The last item is the
- *  page itself: not a link, marked `aria-current`. Separators are decorative
- *  glyphs that flip with the document direction. */
+ *  page itself: not a link, marked `aria-current`. Labels are English source
+ *  strings, translated here, except a `code` crumb, which is shown as it is.
+ *
+ *  Two looks, by `separator`:
+ *  - `chevron` (default): the 12px route trail `PageHeader` derives from the
+ *    navigation, chevrons flipping with the document direction.
+ *  - `slash`: the 14px trail above a detail page's title
+ *    (`لوحة التحكم / بطاقات العمل`), the current page in heading ink.
+ *  Separators are `aria-hidden` either way: a screen reader already announces
+ *  the list structure. */
 export function Breadcrumbs({
   items,
   className,
-  testId = 'page-header-breadcrumbs',
+  separator = 'chevron',
+  testId = separator === 'chevron' ? 'page-header-breadcrumbs' : undefined,
 }: {
-  items: readonly BreadcrumbItem[]
+  items: readonly Crumb[]
   className?: string
+  separator?: 'chevron' | 'slash'
   testId?: string
 }) {
   const { t, rtl } = usePreferences()
   if (items.length === 0) return null
+  const text = (item: Crumb) => (item.code ? item.label : t(item.label))
+  const dir = (item: Crumb) => (item.code ? 'ltr' : undefined)
+
+  if (separator === 'slash') {
+    return (
+      <nav aria-label={t('Breadcrumb')} data-testid={testId} className={cn('text-sm text-muted', className)}>
+        <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+          {items.map((item, index) => {
+            const last = index === items.length - 1
+            return (
+              <li key={`${item.label}-${index}`} className="flex items-center gap-2">
+                {item.to && !last ? (
+                  <Link
+                    to={item.to}
+                    dir={dir(item)}
+                    className="rounded-sm text-muted no-underline hover:text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+                  >
+                    {text(item)}
+                  </Link>
+                ) : (
+                  <span
+                    aria-current={last ? 'page' : undefined}
+                    dir={dir(item)}
+                    className={last ? 'font-semibold text-heading' : undefined}
+                  >
+                    {text(item)}
+                  </span>
+                )}
+                {last ? null : <span aria-hidden="true">/</span>}
+              </li>
+            )
+          })}
+        </ol>
+      </nav>
+    )
+  }
+
   return (
     <nav aria-label={t('Breadcrumb')} data-testid={testId} className={className}>
       <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-[12px] text-muted">
@@ -41,19 +94,21 @@ export function Breadcrumbs({
                 {item.to && !last ? (
                   <Link
                     to={item.to}
+                    dir={dir(item)}
                     className={cn(
                       'truncate rounded px-0.5 no-underline transition-colors hover:text-salis-blue hover:no-underline',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue'
                     )}
                   >
-                    {t(item.label)}
+                    {text(item)}
                   </Link>
                 ) : (
                   <span
                     aria-current={last ? 'page' : undefined}
+                    dir={dir(item)}
                     className={cn('truncate px-0.5', last && 'font-medium text-heading')}
                   >
-                    {t(item.label)}
+                    {text(item)}
                   </span>
                 )}
               </li>

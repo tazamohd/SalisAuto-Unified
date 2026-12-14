@@ -229,9 +229,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 7 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
-| GET | `/api/v1/jobs` | jobcards:? | generated | — | 19 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 32 |
-| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 8 |
+| GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
+| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 22 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |
@@ -245,7 +245,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
 | POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 22 |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 23 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
@@ -497,15 +497,6 @@ stateDiagram-v2
   change_requested --> rejected
 ```
 
-### `PART_WARRANTY_STATUS_TRANSITIONS` (partWarranty)
-
-**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  pending --> fitted
-```
-
 ### `DISCOUNT_CODE_STATUS_TRANSITIONS` (promotion)
 
 **Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
@@ -638,7 +629,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/appointment-reminders.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/appointment-series.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

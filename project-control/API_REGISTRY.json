@@ -5529,6 +5529,7 @@
       "validates": true,
       "contracts": [
         "account.accountCode",
+        "ledger.JournalEntryCreate",
         "ledger.journalEntryCreate",
         "ledger.periodOf"
       ],
@@ -5686,6 +5687,7 @@
       "validates": true,
       "contracts": [
         "account.accountCode",
+        "ledger.JournalEntryReverse",
         "ledger.journalEntryReverse",
         "ledger.periodOf",
         "year-end.YEAR_END_CLOSE_SOURCE"
@@ -5772,6 +5774,7 @@
       "validates": true,
       "contracts": [
         "account.accountCode",
+        "journal.JournalDocumentKind",
         "journal.journalDocumentKind"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -6130,6 +6133,7 @@
       "contracts": [
         "account.accountCode",
         "account.accountType",
+        "opening-balance.OpeningBalanceRequest",
         "opening-balance.OpeningBalanceState",
         "opening-balance.openingBalanceRequest"
       ],
@@ -6164,8 +6168,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "supplierBill.AP_AGING_BUCKETS",
-        "supplierBill.ApAgingBucket"
+        "supplierBill.AP_AGING_BUCKETS"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -7274,6 +7277,7 @@
       "validates": false,
       "contracts": [
         "account.ACCOUNT_CLASSES",
+        "account.AccountClass",
         "account.accountCode"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -7345,9 +7349,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
@@ -7385,6 +7387,7 @@
         "journal.journalCode",
         "ledger-report.GENERAL_LEDGER_MAX_LINES",
         "ledger-report.GeneralLedger",
+        "ledger-report.generalLedger",
         "ledger-report.generalLedgerQuery",
         "ledger-report.signedBalanceOf"
       ],
@@ -7419,9 +7422,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
@@ -7493,8 +7494,7 @@
       "validates": false,
       "contracts": [
         "account.ACCOUNT_CLASSES",
-        "account.AccountClass",
-        "account.accountCode"
+        "account.AccountClass"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -7944,7 +7944,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "payment.PaymentRow",
+        "supplierBill.SupplierBillPaymentCreate",
         "supplierBill.supplierBillPaymentCreate"
       ],
       "capability": "CAP-BILLING",
@@ -8040,6 +8040,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "supplierBill.SupplierBillVoid",
         "supplierBill.supplierBillVoid"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -8273,9 +8274,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "invoice.zatcaStatus"
-      ],
+      "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
@@ -8716,6 +8715,7 @@
         "account.accountCode",
         "year-end.RETAINED_EARNINGS_CODE",
         "year-end.YEAR_END_CLOSE_SOURCE",
+        "year-end.YearEndCloseCreate",
         "year-end.yearEndCloseCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -8750,8 +8750,7 @@
       "validates": false,
       "contracts": [
         "account.accountCode",
-        "year-end.RETAINED_EARNINGS_CODE",
-        "year-end.YEAR_END_CLOSE_SOURCE"
+        "year-end.RETAINED_EARNINGS_CODE"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -8822,6 +8821,7 @@
       "validates": true,
       "contracts": [
         "user-access.ACTIVE_ACCESS_MODELS",
+        "user-access.AccessModel",
         "user-access.DEFAULT_ACCESS_POLICY",
         "user-access.INACTIVE_ACCESS_MODEL_MESSAGE",
         "user-access.accessModel",
@@ -10254,7 +10254,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "ai.AutomationRule"
+      ],
       "capability": "CAP-AI",
       "tests": [
         "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",
@@ -10288,6 +10290,7 @@
       "validates": true,
       "contracts": [
         "ai.AutomationRule",
+        "ai.AutomationRuleCreate",
         "ai.automationRuleCreate"
       ],
       "capability": "CAP-AI",
@@ -10421,7 +10424,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "ai.AutomationRun"
+      ],
       "capability": "CAP-AI",
       "tests": [
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
@@ -11022,6 +11027,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "ai.AiSettingsUpdate",
         "ai.aiSettingsUpdate"
       ],
       "capability": "CAP-AI",
@@ -11091,6 +11097,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "ai.AiTemplateCreate",
         "ai.aiTemplateCreate"
       ],
       "capability": "CAP-AI",
@@ -11165,6 +11172,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "appointment.AppointmentRow",
         "appointment.timeLabel",
         "crm-loyalty.appointmentStartsAt"
       ],
@@ -11252,6 +11260,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "appointment.AppointmentSeriesCreate",
         "appointment.appointmentSeriesCreate",
         "appointment.minuteOfDay",
         "appointment.recurrenceDates",
@@ -11979,6 +11988,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "appointment.AppointmentRow",
+        "crm-loyalty.ReminderCreate",
         "crm-loyalty.appointmentStartsAt",
         "crm-loyalty.reminderCreate",
         "crm-loyalty.reminderSendAt"
@@ -13965,9 +13976,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-REPORTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS"
@@ -13998,9 +14007,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-REPORTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
@@ -14117,9 +14124,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "branch.branchCreate",
-        "towing.latMicro",
-        "towing.lngMicro"
+        "branch.branchCreate"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
@@ -14482,7 +14487,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "brand-profile.BrandedKind"
+      ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS"
@@ -14635,7 +14642,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "brand-profile.BrandedKind",
+        "brand-profile.BrandedDocumentPreview",
         "brand-profile.BrandedLocale",
         "brand-profile.brandedDocumentRequest",
         "brand-profile.renderBrandedDocument",
@@ -14708,6 +14715,7 @@
       "contracts": [
         "account.accountCode",
         "account.accountType",
+        "budget.BudgetCreate",
         "budget.budgetCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -14744,6 +14752,7 @@
       "contracts": [
         "account.accountCode",
         "account.accountType",
+        "budget.BudgetUpdate",
         "budget.budgetUpdate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -14767,7 +14776,7 @@
           "kind": "permission",
           "module": "accounting",
           "action": "v",
-          "via": "transitionColumns"
+          "via": "requireStep"
         },
         {
           "kind": "approval",
@@ -14789,6 +14798,7 @@
         "account.accountCode",
         "account.accountType",
         "budget.BudgetStatus",
+        "budget.BudgetTransition",
         "budget.budgetTransition",
         "budget.canBudgetTransition"
       ],
@@ -15390,6 +15400,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "cannedJob.CannedJobCreate",
+        "cannedJob.CannedJobRow",
         "cannedJob.cannedJobCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -15467,6 +15479,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "cannedJob.CannedJobRow",
+        "cannedJob.CannedJobUpdate",
         "cannedJob.cannedJobUpdate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -15532,7 +15546,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "cannedJob.CannedJobRow"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
@@ -15994,6 +16010,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "commission.CommissionRuleCreate",
         "commission.commissionRuleCreate"
       ],
       "capability": "CAP-HR",
@@ -16027,6 +16044,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "commission.CommissionRuleUpdate",
         "commission.commissionRuleUpdate"
       ],
       "capability": "CAP-HR",
@@ -16498,7 +16516,6 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "compliance.RECYCLING_METHODS",
         "compliance.WasteMonthlyLimit",
         "compliance.wasteType",
         "org-decisions.ORG_DECISIONS"
@@ -16992,8 +17009,10 @@
       "idempotent": false,
       "audited": false,
       "transactional": false,
-      "validates": false,
-      "contracts": [],
+      "validates": true,
+      "contracts": [
+        "creditNote.creditNoteStatus"
+      ],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
@@ -17260,6 +17279,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.MarketingAutomationRuleCreate",
         "crm-loyalty.marketingAutomationRuleCreate"
       ],
       "capability": "CAP-CRM",
@@ -17294,6 +17314,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.MarketingAutomationRuleUpdate",
         "crm-loyalty.marketingAutomationRuleUpdate"
       ],
       "capability": "CAP-CRM",
@@ -17867,6 +17888,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentUpsert",
         "customer-segment.SegmentView",
         "customer-segment.describeSegment",
         "customer-segment.segmentCriteria",
@@ -17935,6 +17957,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentCriteria",
         "customer-segment.SegmentPreview",
         "customer-segment.SegmentView",
         "customer-segment.describeSegment",
@@ -17971,6 +17994,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentUpsert",
         "customer-segment.SegmentView",
         "customer-segment.describeSegment",
         "customer-segment.segmentCriteria",
@@ -18007,7 +18031,9 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-notification-preferences.CustomerNotificationChannel",
         "customer-notification-preferences.customerNotificationChannel",
+        "customer-segment.SegmentAudience",
         "customer-segment.SegmentCriteria",
         "customer-segment.segmentCriteria"
       ],
@@ -18114,6 +18140,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentCriteria",
         "customer-segment.SegmentPreview",
         "customer-segment.segmentPreviewBody"
       ],
@@ -18377,7 +18404,9 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "crm.LeadConvertBody",
         "crm.LeadRow",
+        "crm.OpportunityRow",
         "crm.leadConvertBody"
       ],
       "capability": "CAP-CRM",
@@ -18610,10 +18639,11 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.LoyaltyEntryCreate",
         "crm-loyalty.loyaltyEntryCreate",
         "crm-loyalty.pointsForSpend"
       ],
@@ -18644,10 +18674,11 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.LoyaltyReversalCreate",
         "crm-loyalty.loyaltyReversalCreate"
       ],
       "capability": "CAP-CRM",
@@ -18746,6 +18777,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.LoyaltySettingsUpdate",
         "crm-loyalty.loyaltySettingsUpdate"
       ],
       "capability": "CAP-PLATFORM",
@@ -19219,6 +19251,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "portal.PortalStaffReply",
         "portal.portalStaffReply"
       ],
       "capability": "CAP-CRM",
@@ -19377,6 +19410,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.ReferralCreate",
         "crm-loyalty.normalizeReferralCode",
         "crm-loyalty.referralCreate"
       ],
@@ -19442,6 +19476,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.ReferralReward",
         "crm-loyalty.referralReward"
       ],
       "capability": "CAP-CRM",
@@ -19476,6 +19511,7 @@
       "validates": false,
       "contracts": [
         "crm-loyalty.REFERRAL_CODE_ALPHABET",
+        "crm-loyalty.ReferralCodeCreate",
         "crm-loyalty.referralCodeCreate"
       ],
       "capability": "CAP-CRM",
@@ -20204,6 +20240,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "erasure-request.CustomerErasureRequestCreate",
         "erasure-request.customerErasureRequestCreate"
       ],
       "capability": "CAP-CUSTOMERAPP",
@@ -20279,6 +20316,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-app.CustomerInsuranceIncidentCreate",
         "customer-app.customerInsuranceIncidentCreate"
       ],
       "capability": "CAP-CUSTOMERAPP",
@@ -20517,6 +20555,7 @@
       "contracts": [
         "customer-notification-preferences.CONSENT_EVENT",
         "customer-notification-preferences.MARKETING_CONSENT_POLICY_VERSION",
+        "customer-notification-preferences.MarketingConsentDecision",
         "customer-notification-preferences.MarketingConsentView",
         "customer-notification-preferences.marketingConsentDecision"
       ],
@@ -20589,6 +20628,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-app.CustomerNotificationCreate",
         "customer-app.CustomerNotificationView",
         "customer-app.customerNotificationCreate"
       ],
@@ -20734,7 +20774,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "pdpl.DATA_SUBJECT_REQUEST_OPEN_STATUSES",
+        "pdpl.DataSubjectRequestCreate",
         "pdpl.DataSubjectRequestRow",
         "pdpl.DataSubjectRequestStatus",
         "pdpl.dataSubjectRequestCreate"
@@ -20808,7 +20848,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "payment-token.PaymentMethodView"
+      ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
@@ -21953,6 +21995,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "daily-close.DailyCloseBody",
         "daily-close.DailyCloseExpected",
         "daily-close.DailyCloseRow",
         "daily-close.DailyCloseView",
@@ -22176,12 +22219,18 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "csv.parseCsv",
         "data-import.GenericImportEntity",
         "data-import.IMPORT_MAX_CHARS",
+        "data-import.IMPORT_MAX_ROWS",
         "data-import.IMPORT_SPECS",
         "data-import.ImportResult",
+        "data-import.ImportRowError",
+        "data-import.checkImportHeaders",
         "data-import.importEntity",
         "data-import.importRequest",
+        "data-import.validateImportRow",
+        "odoo-import.OdooImportEntity",
         "odoo-import.isOdooImportEntity"
       ],
       "capability": "CAP-PLATFORM",
@@ -22316,6 +22365,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "debitNote.DebitNoteReversalCreate",
         "debitNote.debitNoteReversalCreate"
       ],
       "capability": "CAP-BILLING",
@@ -22356,6 +22406,7 @@
       "validates": false,
       "contracts": [
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
+        "invoice.InvoiceRow",
         "invoice.buyerAddress",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus"
@@ -22394,6 +22445,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "debitNote.DebitNotePaymentCreate",
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
         "debitNote.debitNotePaymentCreate",
         "invoice.zatcaProfile",
@@ -23223,6 +23275,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "push.DeviceTokenRegister",
         "push.DeviceTokenRow",
         "push.deviceTokenRegister"
       ],
@@ -24548,7 +24601,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "promotion.DiscountCodeRow"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS"
@@ -24580,6 +24635,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "promotion.DiscountCodeCreate",
         "promotion.DiscountCodeRow",
         "promotion.discountCodeCreate"
       ],
@@ -24616,6 +24672,7 @@
       "validates": false,
       "contracts": [
         "promotion.DiscountCodeRow",
+        "promotion.DiscountCodeUpdate",
         "promotion.discountCodeUpdate"
       ],
       "capability": "CAP-PLATFORM",
@@ -24683,6 +24740,7 @@
       "validates": false,
       "contracts": [
         "promotion.DiscountCodeRow",
+        "promotion.DiscountCodeValidateBody",
         "promotion.discountCodeValidateBody"
       ],
       "capability": "CAP-WORKSHOP",
@@ -24828,6 +24886,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-expiry.ExpiryLeadTime",
         "document-expiry.expirySettingsUpdate",
         "document-expiry.normaliseLeadTimes"
       ],
@@ -27643,6 +27702,7 @@
       "validates": true,
       "contracts": [
         "erasure-request.ErasureRequestChannel",
+        "erasure-request.ErasureRequestCreate",
         "erasure-request.ErasureRequestItemRow",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
@@ -27730,6 +27790,7 @@
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
         "erasure-request.canTransitionErasureRequest",
+        "erasure-request.erasureOutcome",
         "retention.DATA_CLASSES"
       ],
       "capability": "CAP-PLATFORM",
@@ -27770,6 +27831,7 @@
       "validates": true,
       "contracts": [
         "erasure-request.ErasureRequestChannel",
+        "erasure-request.ErasureRequestIdentify",
         "erasure-request.ErasureRequestItemRow",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
@@ -27812,6 +27874,7 @@
       "contracts": [
         "erasure-request.ErasureRequestChannel",
         "erasure-request.ErasureRequestItemRow",
+        "erasure-request.ErasureRequestRefuse",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
         "erasure-request.canTransitionErasureRequest",
@@ -27856,6 +27919,7 @@
         "erasure-request.ErasureRequestItemRow",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
+        "erasure-request.ErasureRequestVerifyIdentity",
         "erasure-request.canTransitionErasureRequest",
         "erasure-request.erasureRequestVerifyIdentity",
         "retention.DATA_CLASSES"
@@ -28156,6 +28220,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "estimate.EstimateCreate",
+        "estimate.EstimateRow",
         "estimate.estimateCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -28268,6 +28334,7 @@
       "validates": true,
       "contracts": [
         "estimate.EstimateRow",
+        "estimate.EstimateUpdate",
         "estimate.estimateUpdate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -28444,6 +28511,7 @@
         "approval.estimateCustomerSign",
         "approval.signatureShape",
         "approval.signatureSvgPath",
+        "estimate.EstimateRow",
         "estimate.estimateStatus"
       ],
       "capability": "CAP-WORKSHOP",
@@ -28512,6 +28580,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "invoice.InvoiceRow",
         "invoice.buyerAddress"
       ],
       "capability": "CAP-BILLING",
@@ -28635,6 +28704,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "declined-job.DeclinedJobDeclineBody",
         "declined-job.declinedJobDeclineBody",
         "estimate.EstimateRow"
       ],
@@ -28709,7 +28779,9 @@
       "audited": true,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "estimate.EstimateRow"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
@@ -28777,7 +28849,9 @@
       "audited": false,
       "transactional": false,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "estimate.EstimateRow"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
@@ -29305,6 +29379,7 @@
       "validates": true,
       "contracts": [
         "fleet-portal.FleetPortalSettingsRow",
+        "fleet-portal.FleetPortalSettingsUpdate",
         "fleet-portal.fleetPortalSettingsUpdate"
       ],
       "capability": "CAP-CUSTOMERS",
@@ -29342,6 +29417,7 @@
         "compliance.contractStatus",
         "compliance.contractType",
         "fleet.FLEET_CONTRACT_STATUS_TRANSITIONS",
+        "fleet.FleetRenewBody",
         "fleet.FleetRow",
         "fleet.fleetRenewBody"
       ],
@@ -29415,6 +29491,7 @@
       "contracts": [
         "compliance.contractType",
         "fleet.FleetRow",
+        "fleet.FleetVersionCreate",
         "fleet.fleetVersionCreate"
       ],
       "capability": "CAP-CUSTOMERS",
@@ -29454,6 +29531,7 @@
       "contracts": [
         "compliance.contractType",
         "fleet.FleetRow",
+        "fleet.FleetVersionDecision",
         "fleet.fleetVersionDecision"
       ],
       "capability": "CAP-CUSTOMERS",
@@ -30096,6 +30174,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "fuel-log.FuelLogCreate",
         "fuel-log.fuelLogCreate",
         "fuel-log.fuelTotalHalalas",
         "fuel-log.toLitresMilli",
@@ -30529,7 +30608,7 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": false,
       "contracts": [
@@ -31974,6 +32053,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceClaimCreate",
         "insurance.insuranceClaimCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32076,6 +32156,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceClaimApproveBody",
         "insurance.insuranceClaimApproveBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32117,6 +32198,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceRepairAuthorizationCreate",
         "insurance.insuranceRepairAuthorizationCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32183,6 +32265,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceCaseEventCreate",
         "insurance.insuranceCaseEventCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32314,6 +32397,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceSupplementCreate",
         "insurance.insuranceSupplementCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32614,6 +32698,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceIncidentCreate",
         "insurance.insuranceIncidentCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32694,6 +32779,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceClaimCreate",
         "insurance.insuranceClaimCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32727,6 +32813,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceCaseEventCreate",
         "insurance.insuranceCaseEventCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32791,6 +32878,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceIncidentPartyCreate",
         "insurance.insuranceIncidentPartyCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -33624,6 +33712,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceSupplementRespondBody",
         "insurance.insuranceSupplementRespondBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -35040,9 +35129,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "part.PartRow"
-      ],
+      "contracts": [],
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
@@ -35074,7 +35161,6 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "part.LowStockRow",
         "part.lowStockRow"
       ],
       "capability": "CAP-INVENTORY",
@@ -35363,6 +35449,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "invoice.InvoiceCreate",
+        "invoice.InvoiceRow",
         "invoice.buyerAddress",
         "invoice.invoiceCreate"
       ],
@@ -35536,6 +35624,7 @@
       "validates": true,
       "contracts": [
         "invoice.InvoiceRow",
+        "invoice.InvoiceUpdate",
         "invoice.buyerAddress",
         "invoice.invoiceUpdate"
       ],
@@ -35716,6 +35805,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "creditNote.CreditNoteCreate",
         "creditNote.ZATCA_CREDIT_NOTE_TYPE_CODE",
         "creditNote.creditNoteCreate",
         "invoice.InvoiceRow",
@@ -35764,6 +35854,7 @@
       "validates": false,
       "contracts": [
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
+        "invoice.InvoiceRow",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus"
       ],
@@ -35798,8 +35889,10 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "debitNote.DebitNoteCreate",
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
         "debitNote.debitNoteCreate",
+        "invoice.InvoiceRow",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus"
       ],
@@ -35836,9 +35929,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "invoice.InvoiceRow"
-      ],
+      "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
@@ -36060,11 +36151,12 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": true,
       "contracts": [
         "invoice.InvoiceRow",
+        "invoice.invoiceStatus",
         "payment.paymentCreate"
       ],
       "capability": "CAP-BILLING",
@@ -36254,7 +36346,9 @@
       "validates": false,
       "contracts": [
         "deliverySignoff.DELIVERY_SIGNATURE_MAX_BYTES",
-        "deliverySignoff.DELIVERY_SIGNATURE_MIME_TYPE"
+        "deliverySignoff.DELIVERY_SIGNATURE_MIME_TYPE",
+        "jobCard.JobStage",
+        "jobCard.JobWorkLine"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -36370,7 +36464,9 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "partWarranty.partWarrantyCreate"
+        "partWarranty.PartWarrantyCreate",
+        "partWarranty.partWarrantyCreate",
+        "warranty.WarrantyRow"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -36408,6 +36504,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-floor.JobHoldRelease",
         "workshop-floor.jobHoldRelease"
       ],
       "capability": "CAP-WORKSHOP",
@@ -36829,7 +36926,6 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -36901,7 +36997,6 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -36985,7 +37080,6 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -37232,6 +37326,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "jobCard.JobAssignmentAnswerBody",
         "jobCard.JobAssignmentStatus",
         "jobCard.jobAssignmentAnswerBody"
       ],
@@ -37266,6 +37361,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "jobCard.JobAssignmentRespondBody",
         "jobCard.JobAssignmentStatus",
         "jobCard.jobAssignmentRespondBody"
       ],
@@ -37334,6 +37430,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "jobCard.JobCardRow",
         "jobCard.jobComebackBody"
       ],
       "capability": "CAP-WORKSHOP",
@@ -37368,6 +37465,7 @@
       "validates": true,
       "contracts": [
         "jobCard.ExpectedSource",
+        "jobCard.JobCardRow",
         "jobCard.expectedDurationAdvice"
       ],
       "capability": "CAP-WORKSHOP",
@@ -37401,12 +37499,12 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "inspection.CUSTOMER_VISIBLE_REVIEW_STATUSES",
         "inspection.HealthCheckReport",
         "inspection.InspectionAnnotation",
         "inspection.InspectionMediaKind",
         "inspection.InspectionMediaStage",
-        "inspection.InspectionSeverity"
+        "inspection.InspectionSeverity",
+        "inspection.healthCheckReport"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -37486,6 +37584,7 @@
       "validates": true,
       "contracts": [
         "jobCard.JobStage",
+        "workshop-floor.JobHoldCreate",
         "workshop-floor.jobHoldCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -37520,6 +37619,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "jobCard.DEFAULT_QC_CHECKLIST",
         "jobCard.QcChecklistItem",
         "jobCard.qcResultBody"
       ],
@@ -37574,6 +37674,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
+        "TS-APP-TESTS-UNIT-HTTP-REPOSITORY-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
@@ -39552,6 +39653,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "workshop-ops.LoanerIssueBody",
         "workshop-ops.fuelEighths",
         "workshop-ops.loanerIssueBody"
       ],
@@ -39587,6 +39689,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "workshop-ops.LoanerReturnBody",
         "workshop-ops.fuelEighths",
         "workshop-ops.loanerReturnBody"
       ],
@@ -39672,8 +39775,7 @@
         {
           "kind": "permission",
           "module": "vehicles",
-          "action": "e",
-          "via": "mutate"
+          "action": "e"
         },
         {
           "kind": "staff-only"
@@ -39713,8 +39815,7 @@
         {
           "kind": "permission",
           "module": "vehicles",
-          "action": "e",
-          "via": "mutate"
+          "action": "e"
         },
         {
           "kind": "staff-only"
@@ -39755,8 +39856,7 @@
         {
           "kind": "permission",
           "module": "vehicles",
-          "action": "e",
-          "via": "mutate"
+          "action": "e"
         },
         {
           "kind": "staff-only"
@@ -39880,6 +39980,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "document-template.TemplateCreate",
         "maintenance-schedule.maintenanceTemplateCreate"
       ],
       "capability": "CAP-VEHICLES",
@@ -39917,6 +40018,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "document-template.TemplateUpdate",
         "maintenance-schedule.maintenanceTemplateUpdate"
       ],
       "capability": "CAP-VEHICLES",
@@ -40136,6 +40238,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "notification.NotificationCategory",
         "notification.notificationCategory",
         "push.NotificationPreferenceRow",
         "push.notificationPreferenceUpsert"
@@ -40931,7 +41034,7 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": true,
       "contracts": [
@@ -40962,10 +41065,6 @@
         },
         {
           "kind": "tenant-scoped"
-        },
-        {
-          "kind": "local-guard-helper",
-          "helper": "assertOwnBranch"
         }
       ],
       "requiresApproval": false,
@@ -41007,7 +41106,7 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": true,
       "contracts": [
@@ -41366,6 +41465,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "partWarranty.PartWarrantyClaimCreate",
         "partWarranty.partWarrantyClaimCreate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -41401,9 +41501,9 @@
       "validates": false,
       "contracts": [
         "partWarranty.PART_PHOTO_PURPOSE",
-        "partWarranty.PART_WARRANTY_PHOTOS_FLAG",
         "partWarranty.PartPhotoKind",
-        "partWarranty.missingPartPhotos"
+        "partWarranty.missingPartPhotos",
+        "warranty.WarrantyRow"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -41480,7 +41580,9 @@
       "validates": true,
       "contracts": [
         "partWarranty.PART_PHOTO_PURPOSE",
-        "partWarranty.partPhotoKind"
+        "partWarranty.PartPhotoKind",
+        "partWarranty.partPhotoKind",
+        "warranty.WarrantyRow"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -41688,6 +41790,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "partWarranty.PartWarrantyClaimTransition",
         "partWarranty.partWarrantyClaimTransition"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -41763,9 +41866,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "partWarranty.PART_WARRANTY_PHOTOS_FLAG"
-      ],
+      "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
@@ -41801,6 +41902,7 @@
       "validates": false,
       "contracts": [
         "partWarranty.PART_WARRANTY_PHOTOS_FLAG",
+        "partWarranty.PartWarrantySettings",
         "partWarranty.partWarrantySettings"
       ],
       "capability": "CAP-PLATFORM",
@@ -42182,7 +42284,6 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
         "parts-catalog.PartsCatalogLookupList"
       ],
       "capability": "CAP-INVENTORY",
@@ -42220,9 +42321,11 @@
       "validates": true,
       "contracts": [
         "integration-center.IntegrationStatusValue",
+        "integration-center.integrationStatus",
         "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
         "parts-catalog.PartsCatalogArticle",
         "parts-catalog.PartsCatalogLookupKind",
+        "parts-catalog.PartsCatalogSearchQuery",
         "parts-catalog.PartsCatalogSearchResult",
         "parts-catalog.PartsCatalogSearchType",
         "parts-catalog.PartsCatalogSource",
@@ -42261,7 +42364,7 @@
       "idempotent": false,
       "audited": false,
       "transactional": false,
-      "validates": false,
+      "validates": true,
       "contracts": [
         "integration-center.IntegrationStatusValue",
         "integration-center.integrationStatus",
@@ -42304,13 +42407,14 @@
       "validates": true,
       "contracts": [
         "integration-center.IntegrationStatusValue",
-        "jobCard.vehicleYear",
+        "integration-center.integrationStatus",
         "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
         "parts-catalog.PartsCatalogArticle",
         "parts-catalog.PartsCatalogLookupKind",
         "parts-catalog.PartsCatalogSearchResult",
         "parts-catalog.PartsCatalogSearchType",
         "parts-catalog.PartsCatalogSource",
+        "parts-catalog.PartsCatalogVehicleQuery",
         "parts-catalog.PartsCatalogVehicleRef",
         "parts-catalog.PartsCatalogVehicleResult",
         "parts-catalog.normalizePartNumber",
@@ -44197,6 +44301,7 @@
       "validates": true,
       "contracts": [
         "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartCatalogReferenceInput",
         "parts-catalog.PartCatalogReferenceRow",
         "parts-catalog.PartsCatalogArticle",
         "parts-catalog.normalizePartNumber",
@@ -45252,6 +45357,7 @@
       "validates": true,
       "contracts": [
         "pdpl.CONSENT_TEXT_VERSION",
+        "pdpl.ConsentRecordCreate",
         "pdpl.ConsentRegisterRow",
         "pdpl.consentRecordCreate"
       ],
@@ -45358,6 +45464,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "pdpl.DataSubjectRequestAdvance",
         "pdpl.DataSubjectRequestRow",
         "pdpl.DataSubjectRequestStatus",
         "pdpl.dataSubjectRequestAdvance"
@@ -45426,6 +45533,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "pdpl.PdplSettingsPatch",
         "pdpl.PdplSettingsView",
         "pdpl.pdplSettingsPatch"
       ],
@@ -46291,6 +46399,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "organization.PlatformAuditQuery",
         "organization.platformAuditQuery"
       ],
       "capability": "CAP-PLATFORM",
@@ -46597,6 +46706,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "registration.PlatformRegistrationListQuery",
         "registration.platformRegistrationListQuery"
       ],
       "capability": "CAP-PLATFORM",
@@ -46634,6 +46744,7 @@
       "contracts": [
         "registration.CR_CLAIM_NOTES",
         "registration.CrClaimPolicy",
+        "registration.CrClaimState",
         "registration.CrContenderRow",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.VERIFICATION_STATES",
@@ -46678,7 +46789,8 @@
         "registration.CR_HOLD_VERIFIED_MESSAGE",
         "registration.CR_NUMBER_HELD_MESSAGE",
         "registration.CrClaimPolicy",
-        "registration.CrContenderRow",
+        "registration.CrClaimState",
+        "registration.CrDisputeRuling",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.VERIFICATION_STATES",
         "registration.crClaimStateOf",
@@ -46722,6 +46834,7 @@
         "registration.CR_CLAIM_NOTES",
         "registration.CR_HOLD_VERIFIED_MESSAGE",
         "registration.CrClaimPolicy",
+        "registration.CrClaimState",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.VERIFICATION_STATES",
         "registration.crClaimStateOf",
@@ -46798,8 +46911,10 @@
         "registration.CR_CLAIM_NOTES",
         "registration.CR_NUMBER_HELD_MESSAGE",
         "registration.CrClaimPolicy",
+        "registration.CrClaimState",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.VERIFICATION_STATES",
+        "registration.VerificationDecision",
         "registration.VerificationState",
         "registration.crClaimStateOf",
         "registration.legalEntityType",
@@ -46968,6 +47083,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "portal.PortalMessageCreate",
         "portal.portalMessageCreate"
       ],
       "capability": "CAP-PORTALS",
@@ -47102,9 +47218,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "portal.REVIEWABLE_JOB_STATUSES"
-      ],
+      "contracts": [],
       "capability": "CAP-PORTALS",
       "tests": [
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
@@ -47137,6 +47251,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "portal.PortalReviewCreate",
         "portal.REVIEWABLE_JOB_STATUSES",
         "portal.portalReviewCreate"
       ],
@@ -47209,6 +47324,7 @@
       "validates": true,
       "contracts": [
         "fleet-portal.FleetPortalBudget",
+        "fleet-portal.FleetPortalDecisionBody",
         "fleet-portal.FleetPortalDecisionKind",
         "fleet-portal.FleetPortalDecisionResult",
         "fleet-portal.fleetBudgetOf",
@@ -47390,6 +47506,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-part-request.JobPartRequestCreate",
         "job-part-request.JobPartRequestRow",
         "job-part-request.JobPartRequestStatus",
         "job-part-request.jobPartRequestCreate"
@@ -47426,6 +47543,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "job-part-request.JobPartRequestRow",
         "jobCard.jobStatus"
       ],
       "capability": "CAP-PORTALS",
@@ -47645,8 +47763,9 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "procurement.PurchaseOrderCreate",
+        "procurement.PurchaseOrderRow",
         "procurement.RequisitionRow",
-        "procurement.SupplierRow",
         "procurement.purchaseOrderCreate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -47744,7 +47863,7 @@
       "validates": true,
       "contracts": [
         "procurement.PurchaseOrderRow",
-        "procurement.SupplierRow",
+        "procurement.PurchaseOrderUpdate",
         "procurement.purchaseOrderUpdate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -47923,6 +48042,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "procurement.PurchaseOrderReceiveBody",
         "procurement.PurchaseOrderRow",
         "procurement.purchaseOrderReceiveBody"
       ],
@@ -48281,6 +48401,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "procurement.RequisitionCreate",
+        "procurement.RequisitionRow",
         "procurement.requisitionCreate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -48371,6 +48493,7 @@
       "validates": true,
       "contracts": [
         "procurement.RequisitionRow",
+        "procurement.RequisitionUpdate",
         "procurement.requisitionUpdate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -49180,7 +49303,7 @@
       "branchScope": "n/a",
       "idempotent": false,
       "audited": false,
-      "transactional": false,
+      "transactional": true,
       "validates": true,
       "contracts": [],
       "capability": "CAP-PLATFORM",
@@ -49215,7 +49338,7 @@
       "branchScope": "n/a",
       "idempotent": false,
       "audited": false,
-      "transactional": false,
+      "transactional": true,
       "validates": true,
       "contracts": [
         "approval.approvalLinkQuote"
@@ -49246,7 +49369,7 @@
       "branchScope": "n/a",
       "idempotent": false,
       "audited": true,
-      "transactional": false,
+      "transactional": true,
       "validates": true,
       "contracts": [],
       "capability": "CAP-PLATFORM",
@@ -49278,12 +49401,14 @@
       "branchScope": "n/a",
       "idempotent": false,
       "audited": true,
-      "transactional": false,
+      "transactional": true,
       "validates": true,
       "contracts": [
+        "approval.ApprovalLinkSign",
         "approval.approvalLinkSign",
         "approval.signatureShape",
         "approval.signatureSvgPath",
+        "estimate.EstimateRow",
         "estimate.estimateStatus"
       ],
       "capability": "CAP-PLATFORM",
@@ -49314,7 +49439,7 @@
       "branchScope": "n/a",
       "idempotent": false,
       "audited": false,
-      "transactional": false,
+      "transactional": true,
       "validates": true,
       "contracts": [],
       "capability": "CAP-PLATFORM",
@@ -50380,7 +50505,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "org-decisions.ORG_DECISIONS"
+      ],
       "capability": "CAP-GOVERNANCE",
       "tests": [
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
@@ -50811,7 +50938,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "org-decisions.ORG_DECISIONS"
+      ],
       "capability": "CAP-GOVERNANCE",
       "tests": [
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
@@ -50889,11 +51018,12 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": true,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": true,
       "contracts": [
-        "invoice.InvoiceRow"
+        "invoice.InvoiceRow",
+        "invoice.invoiceStatus"
       ],
       "capability": "CAP-BILLING",
       "tests": [
@@ -51127,6 +51257,7 @@
         "workshop-floor.ReceptionQueueEntry",
         "workshop-floor.ReceptionQueueSource",
         "workshop-floor.ReceptionQueueStatus",
+        "workshop-floor.ReceptionWalkInCreate",
         "workshop-floor.receptionWalkInCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -51166,6 +51297,7 @@
         "workshop-floor.ReceptionQueueEntry",
         "workshop-floor.ReceptionQueueSource",
         "workshop-floor.ReceptionQueueStatus",
+        "workshop-floor.ReceptionQueueTransition",
         "workshop-floor.canMoveQueueEntry",
         "workshop-floor.receptionQueueTransition"
       ],
@@ -51206,6 +51338,7 @@
         "organization.organizationKind",
         "registration.CR_CLAIM_NOTES",
         "registration.CrClaimPolicy",
+        "registration.CrClaimState",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.VERIFICATION_STATES",
         "registration.crClaimStateOf",
@@ -51250,8 +51383,10 @@
         "registration.CR_CLAIM_NOTES",
         "registration.CR_NUMBER_TAKEN_MESSAGE",
         "registration.CrClaimPolicy",
+        "registration.CrClaimState",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.RegistrationFormDefinition",
+        "registration.RegistrationSubmit",
         "registration.VERIFICATION_STATES",
         "registration.crClaimStateOf",
         "registration.legalEntityType",
@@ -52211,6 +52346,7 @@
       "validates": true,
       "contracts": [
         "jobCard.vehicleYear",
+        "repair-case.RepairCaseCreate",
         "repair-case.repairCaseCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -52370,6 +52506,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "repair-case.RepairCaseReferencesBody",
         "repair-case.repairCaseReferencesBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -52543,6 +52680,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "repair-case.RepairCaseDecisionBody",
         "repair-case.repairCaseDecisionBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -52642,6 +52780,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "repair-case.RepairCaseLinesReplaceBody",
         "repair-case.repairCaseLinesReplaceBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -52677,6 +52816,7 @@
       "validates": true,
       "contracts": [
         "invoice.zatcaProfile",
+        "repair-case.RepairCaseLinkInvoicesBody",
         "repair-case.repairCaseLinkInvoicesBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -53338,8 +53478,10 @@
       "validates": true,
       "contracts": [
         "retention.DATA_CLASSES",
+        "retention.DataClass",
         "retention.RetentionAction",
         "retention.RetentionPolicyRow",
+        "retention.RetentionPolicyUpsert",
         "retention.RetentionPolicyView",
         "retention.dataClassOf",
         "retention.retentionPolicyActive",
@@ -54284,6 +54426,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "sales-target.SalesTargetCreate",
         "sales-target.salesTargetCreate"
       ],
       "capability": "CAP-BILLING",
@@ -54348,6 +54491,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "sales-target.SalesTargetUpdate",
         "sales-target.salesTargetUpdate"
       ],
       "capability": "CAP-BILLING",
@@ -54759,7 +54903,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist",
+        "admin-ip-allowlist.AdminIpAllowlistUpdate",
         "admin-ip-allowlist.adminIpAllowlistUpdate"
       ],
       "capability": "CAP-PLATFORM",
@@ -54793,7 +54937,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist",
+        "admin-ip-allowlist.AdminIpAllowlistRuleCreate",
         "admin-ip-allowlist.adminIpAllowlistRuleCreate"
       ],
       "capability": "CAP-PLATFORM",
@@ -54826,9 +54970,7 @@
       "audited": true,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist"
-      ],
+      "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-IP-ALLOWLIST-TEST-TS"
@@ -54857,9 +54999,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist"
-      ],
+      "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-IP-ALLOWLIST-TEST-TS",
@@ -55301,6 +55441,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "service-reminder.ServiceReminderCreate",
         "service-reminder.serviceReminderCreate",
         "service-reminder.serviceReminderDue"
       ],
@@ -55375,6 +55516,7 @@
       "contracts": [
         "service-reminder.SERVICE_REMINDER_STATUS_TRANSITIONS",
         "service-reminder.ServiceReminderStatus",
+        "service-reminder.ServiceReminderStatusPatch",
         "service-reminder.serviceReminderStatusPatch"
       ],
       "capability": "CAP-VEHICLES",
@@ -56704,6 +56846,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.ChatThreadCreate",
         "crm-loyalty.chatThreadCreate"
       ],
       "capability": "CAP-CRM",
@@ -56801,7 +56944,9 @@
       "audited": true,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "crm-loyalty.ChatThreadStatus"
+      ],
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-CHAT-TEST-TS"
@@ -61123,6 +61268,7 @@
       "contracts": [
         "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem",
+        "workshop-ops.VehicleChecklistCreate",
         "workshop-ops.mergeChecklistAnswers",
         "workshop-ops.tallyChecklist",
         "workshop-ops.vehicleChecklistCreate"
@@ -61216,6 +61362,7 @@
       "contracts": [
         "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem",
+        "workshop-ops.VehicleChecklistAnswerBody",
         "workshop-ops.mergeChecklistAnswers",
         "workshop-ops.tallyChecklist",
         "workshop-ops.vehicleChecklistAnswerBody"
@@ -61327,7 +61474,12 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "vehicle-cost.VehicleCostBuckets",
+        "vehicle-cost.vehicleCostPerKmHalalas",
+        "vehicle-cost.vehicleTotalCostHalalas",
+        "vehicle-cost.vehicleWorkTie"
+      ],
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS"
@@ -61358,7 +61510,12 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "vehicle-cost.VehicleCostBuckets",
+        "vehicle-cost.vehicleCostPerKmHalalas",
+        "vehicle-cost.vehicleTotalCostHalalas",
+        "vehicle-cost.vehicleWorkTie"
+      ],
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS"
@@ -61431,6 +61588,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-expiry.VehicleDocumentCreate",
         "document-expiry.vehicleDocumentCreate"
       ],
       "capability": "CAP-VEHICLES",
@@ -61502,6 +61660,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-expiry.VehicleDocumentUpdate",
         "document-expiry.vehicleDocumentUpdate"
       ],
       "capability": "CAP-VEHICLES",
@@ -61576,6 +61735,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-verification.VehicleDriverDocumentCreate",
         "document-verification.VehicleDriverDocumentRow",
         "document-verification.VehicleDriverDocumentType",
         "document-verification.subjectForDocumentType",
@@ -62101,6 +62261,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "workshop-ops.StorageCheckInBody",
         "workshop-ops.storageCheckInBody"
       ],
       "capability": "CAP-VEHICLES",
@@ -62534,7 +62695,6 @@
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-VEHICLES-SPEC-TS",
         "TS-APP-E2E-SAL-BATCH-1-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-APP-TESTS-SESSION-CACHE-ISOLATION-TEST-TSX",
@@ -62954,6 +63114,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "maintenance-schedule.MaintenanceVehicleType",
         "maintenance-schedule.maintenanceVehicleType",
         "vehicle.VehicleRow"
       ],
@@ -63465,7 +63626,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "workshop-floor.WaitingRoomDisplay"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
@@ -63501,6 +63664,7 @@
       "validates": true,
       "contracts": [
         "workshop-floor.WaitingRoomDisplay",
+        "workshop-floor.WaitingRoomDisplayCreate",
         "workshop-floor.waitingRoomDisplayCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -63539,6 +63703,7 @@
       "validates": true,
       "contracts": [
         "workshop-floor.WaitingRoomDisplay",
+        "workshop-floor.WaitingRoomDisplayRevoke",
         "workshop-floor.waitingRoomDisplayRevoke"
       ],
       "capability": "CAP-WORKSHOP",
@@ -63991,7 +64156,7 @@
       "tenantScope": "none — unauthenticated surface",
       "branchScope": "n/a",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": true,
       "validates": false,
       "contracts": [
@@ -65079,6 +65244,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestDecisionBody",
         "workshop-tool.toolRequestDecisionBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -65112,6 +65278,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestDecisionBody",
         "workshop-tool.toolRequestDecisionBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -65177,6 +65344,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestDecisionBody",
         "workshop-tool.toolRequestDecisionBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -65505,6 +65673,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolCheckoutBody",
         "workshop-tool.toolCheckoutBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -65571,6 +65740,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestCreate",
         "workshop-tool.toolRequestCreate"
       ],
       "capability": "CAP-INVENTORY",
@@ -65605,6 +65775,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolReturnBody",
         "workshop-tool.toolReturnBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -65639,6 +65810,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolServiceBody",
         "workshop-tool.toolServiceBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -66055,6 +66227,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "jobCard.DEFAULT_QC_CHECKLIST",
         "jobCard.QcChecklistItem"
       ],
       "capability": "CAP-WORKSHOP",
@@ -66211,6 +66384,7 @@
         "quality-control.QC_SUMMARY_DEFAULT_LIMIT",
         "quality-control.QcCheck",
         "quality-control.QcSummary",
+        "quality-control.QcSummaryQuery",
         "quality-control.qcPercent",
         "quality-control.qcSummaryQuery"
       ],
@@ -66338,7 +66512,6 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "invoice.zatcaProfile",
         "invoice.zatcaStatus"
       ],
       "capability": "CAP-BILLING",

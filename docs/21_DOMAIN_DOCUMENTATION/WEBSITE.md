@@ -12,7 +12,7 @@
 
 # Domain — Public website and acquisition
 
-**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -104,7 +104,7 @@ _No lifecycle in the contract belongs to this domain._
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/auth/routes.ts`, `server/src/routes/public.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

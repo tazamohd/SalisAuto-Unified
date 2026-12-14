@@ -49,7 +49,7 @@ import {
 } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { zatcaBaseUrl, type IntegrationConfig } from '../integrations/config'
-import { assertTransition } from '../writers'
+import { assertTransition } from '../writers/writers'
 import { createFatooraClient, type CsidCredentials, type FatooraClient, type FatooraResult } from './fatoora'
 import { certificateFromToken, parseKek, privateKeyFrom, unseal } from './keys'
 import type { ZatcaDocument, ZatcaProfile, ZatcaSeller } from './ubl'

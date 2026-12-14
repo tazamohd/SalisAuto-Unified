@@ -41,20 +41,20 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `vehicles` | 24 | yes | yes | yes | yes | — |
 | `drivers` | 21 | yes | yes | yes | yes | — |
+| `vehicles` | 24 | yes | yes | yes | yes | — |
 | `tyres` | 17 | yes | yes | yes | yes | — |
 
 ### Relationships
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
-| `vehicles` | `org_id` | `customers` | mandatory | FK |
-| `vehicles` | `branch_id` | `branches` | optional | **convention only** |
-| `vehicles` | `customer_id` | `customers` | optional | FK |
 | `drivers` | `org_id` | `organizations` | mandatory | FK |
 | `drivers` | `branch_id` | `branches` | optional | **convention only** |
 | `drivers` | `vehicle_id` | `vehicles` | optional | **convention only** |
+| `vehicles` | `org_id` | `customers` | mandatory | FK |
+| `vehicles` | `branch_id` | `branches` | optional | **convention only** |
+| `vehicles` | `customer_id` | `customers` | optional | FK |
 | `tyres` | `org_id` | `organizations` | mandatory | FK |
 | `tyres` | `branch_id` | `branches` | optional | **convention only** |
 | `tyres` | `tyre_set_id` | `tyre_sets` | mandatory | **convention only** |
@@ -179,7 +179,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:? | generated | — | 24 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 34 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 33 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |
@@ -331,7 +331,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/document-expiry.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

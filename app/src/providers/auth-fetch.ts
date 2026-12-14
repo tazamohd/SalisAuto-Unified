@@ -1,8 +1,11 @@
 /** The one transport `SessionProvider` uses for `/auth/*`: JSON in and out,
  *  credentials included for the cookie transport, the CSRF header on request.
- *  Its own file for the 1,000-line budget `check-ux-ratchet` holds every
- *  source file to; nothing outside the provider calls it. */
-import { API_URL } from '@/data/repository'
+ *  It goes through the shared `request()` like every other call; what it adds
+ *  is the session's own token (passed in, not read from the provider it is
+ *  about to set) and an answer the provider reads as a verdict rather than a
+ *  thrown error. Its own file for the 1,000-line budget `check-ux-ratchet`
+ *  holds every source file to; nothing outside the provider calls it. */
+import { API_URL, RepositoryError, request } from '@/data/repository'
 
 /** The server's error envelope, `{ error: { code, message } }`, read off an
  *  `authFetch` body; `fallback` when the body carries none. */
@@ -26,28 +29,26 @@ export async function authFetch(
 ): Promise<{ ok: boolean; status: number; body: unknown; retryAfter?: number }> {
   const { token, csrf, ...rest } = init
   const headers = new Headers(rest.headers)
-  headers.set('accept', 'application/json')
-  if (rest.body) headers.set('content-type', 'application/json')
-  if (token) headers.set('authorization', `Bearer ${token}`)
   /* The server's cookie transport refuses refresh and logout without it: a
    * custom header forces a CORS preflight that only allowed origins pass. Sent
    * in body mode too, where it is ignored, so switching the server over needs
    * no client release. */
   if (csrf) headers.set('x-salis-csrf', '1')
-  let response: Response
   try {
-    response = await fetch(authUrl(path), { ...rest, headers, credentials: 'include' })
-  } catch {
-    return { ok: false, status: 0, body: null }
-  }
-  const text = await response.text()
-  /* Present only when the server sent one — the brute-force lockout's 429
-   * says how long it lasts, and nothing here guesses at it. */
-  const retryAfter = Number(response.headers?.get('retry-after') ?? NaN)
-  return {
-    ok: response.ok,
-    status: response.status,
-    body: text ? (JSON.parse(text) as unknown) : null,
-    ...(Number.isFinite(retryAfter) && retryAfter > 0 ? { retryAfter } : {}),
+    const body = await request<unknown>(authUrl(path), { ...rest, headers, token: token ?? null })
+    /* `status` matters only on a refusal (0, 401, 409, 429); every success
+     * reads the same to the provider, so it is reported as 200. */
+    return { ok: true, status: 200, body: body ?? null }
+  } catch (error) {
+    if (!(error instanceof RepositoryError) || !error.status) return { ok: false, status: 0, body: null }
+    /* Present only when the server sent one — the brute-force lockout's 429
+     * says how long it lasts, and nothing here guesses at it. */
+    const retryAfter = error.retryAfterSeconds
+    return {
+      ok: false,
+      status: error.status,
+      body: error.body ?? null,
+      ...(retryAfter !== undefined && retryAfter > 0 ? { retryAfter } : {}),
+    }
   }
 }

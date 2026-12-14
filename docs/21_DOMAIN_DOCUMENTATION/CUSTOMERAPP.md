@@ -117,7 +117,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/customer-work.ts`, `server/src/routes/customer-notification-preferences.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

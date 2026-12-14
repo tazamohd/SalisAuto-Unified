@@ -4,7 +4,7 @@
  *  and the waiting-room displays. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
-import { calendarDay } from '../src/routes/maintenance-schedules'
+import { calendarDay } from '../src/modules/maintenance-schedules/maintenance-schedules.service'
 import { SEED, startHarness, type Harness } from './harness'
 import { OTHER, insertVehicle } from './endpoint-fixtures'
 import { client, expectStatus } from './route-client'
