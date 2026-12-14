@@ -1,9 +1,10 @@
 -- 0180 — who holds a commercial registration number is a recorded fact, not a
 -- side effect of submitting it.
 --
--- 0179 made every submitted CR number exclusive. The Security Review (finding
--- #17) is right that this lets one tenant lock out the real owner by submitting
--- the number first, and that a platform rejection did not release it. This
+-- An earlier draft (0179 as first written) made every submitted CR number
+-- exclusive. The Security Review (finding #17) is right that this lets one
+-- tenant lock out the real owner by submitting the number first, and that a
+-- platform rejection did not release it. This
 -- migration separates *claiming* a number from *holding* it.
 --
 --   * `cr_number_hold` — this registration currently holds its number. The one
@@ -24,9 +25,11 @@
 -- `r_self` and `r_external` (0114). A unique index is not subject to RLS, which
 -- is why enforcement stays in the database.
 --
--- Existing data: every live, non-rejected registration that carries a number
--- becomes its holder, which is what 0179 enforced, so nothing changes for it.
--- A rejected one no longer holds, which is the point of this migration.
+-- Existing data: a live registration holds its number only if an operator has
+-- verified its legal registration, which is what `verified_only` does for new
+-- submissions. A pending claim, even an old one, holds nothing, so it cannot
+-- block the real owner's verification (Security Review finding #28). 0179
+-- already refused two verified registrations with one number.
 
 ALTER TABLE "garage_applications"
   ADD COLUMN IF NOT EXISTS "cr_number_hold" boolean NOT NULL DEFAULT false,
@@ -58,23 +61,20 @@ BEGIN
   END IF;
 END $$;
 
-/* Hold what 0179 enforced, except what a rejection should have released. A
- * rejected registration whose legal registration is verified still holds: that
- * number is the exclusive one, and 0179 already kept it unique. The platform
+/* Hold only what an operator verified. This holds for every policy: under
+ * `first_claim` new submissions hold at once, but an old claim made before any
+ * policy existed was never reviewed, so it starts as a claim. The platform
  * scope is set so RLS lets the update see every tenant's row. */
 SELECT set_config('app.scope', 'platform', true);
 UPDATE "garage_applications" AS ga
    SET "cr_number_hold" = true
  WHERE ga."deleted_at" IS NULL
    AND ga."cr_number" IS NOT NULL
-   AND (
-     ga."status" <> 'rejected'
-     OR EXISTS (
-       SELECT 1 FROM "organization_verification_states" AS ovs
-        WHERE ovs."application_id" = ga."id"
-          AND ovs."state" = 'legal_registration'
-          AND ovs."status" = 'verified'
-     )
+   AND EXISTS (
+     SELECT 1 FROM "organization_verification_states" AS ovs
+      WHERE ovs."application_id" = ga."id"
+        AND ovs."state" = 'legal_registration'
+        AND ovs."status" = 'verified'
    );
 
 DROP INDEX IF EXISTS "garage_applications_cr_number_key";

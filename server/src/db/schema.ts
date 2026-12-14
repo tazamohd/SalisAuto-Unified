@@ -5701,7 +5701,7 @@ export const garageApplications = pgTable('garage_applications', {
   version: integer('version').notNull().default(1),
 }, (t) => ({
   /* One live registration per commercial registration number, platform-wide
-   * (`drizzle/0179`, on holders since `0180`). A database index and not a route-side lookup because RLS
+   * (`drizzle/0180`, after `0179` checked the data). A database index and not a route-side lookup because RLS
    * hides other tenants' rows from a tenant-scoped read, and because only an
    * index holds when two submissions race. Not named `_org_<column>_idx`, so
    * `app.ts` does not guess a field from it: the registration route catches
