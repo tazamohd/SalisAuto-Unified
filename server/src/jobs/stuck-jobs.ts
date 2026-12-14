@@ -211,7 +211,7 @@ export async function escalateStuckJobsForOrg(
   for (const item of escalated) {
     await deps.notifier?.emit(
       { orgId, branchId: item.branchId, actorUserId: null },
-      events.jobStuck(item.jobCode, item.stage, item.ageMinutes),
+      events.jobStuck(item.jobCode),
     )
   }
   return escalated.map(({ branchId: _branchId, ...item }) => item)

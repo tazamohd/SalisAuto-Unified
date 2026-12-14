@@ -95,17 +95,6 @@ export function createNotifier(deps: { db: Database; push: PushTransport }, log?
 
 /** The four events, as the inbox records them. Recipients by role: who has
  *  something to do once it happens. */
-/** `95` → `1h 35m`, `3000` → `2d 2h`. Digits and unit letters only, so the
- *  message reads the same in both languages. */
-export function formatAge(minutes: number): string {
-  const days = Math.floor(minutes / 1440)
-  const hours = Math.floor((minutes % 1440) / 60)
-  const mins = minutes % 60
-  if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`
-  if (hours > 0) return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
-  return `${mins}m`
-}
-
 export const events = {
   /** QC passed: the car can go back to its owner. */
   jobReady: (jobCode: string): NotificationEvent => ({
@@ -122,11 +111,15 @@ export const events = {
    *  long it has been there; the title carries the meaning in both
    *  languages. Managers and the owner, who can unblock it, and the advisor
    *  who answers for the car. */
-  jobStuck: (jobCode: string, stage: string, ageMinutes: number): NotificationEvent => ({
+  /* The message is the job code alone, like the other events: the inbox shows
+   * it verbatim, so a stage key or an English duration would reach Arabic
+   * readers untranslated. The stage and how long are on Blocked Work, where
+   * the link lands and both are rendered in the reader's language. */
+  jobStuck: (jobCode: string): NotificationEvent => ({
     category: 'job',
     severity: 'warning',
     title: EVENT_TITLES.jobStuck,
-    message: `${jobCode} · ${stage} · ${formatAge(ageMinutes)}`,
+    message: jobCode,
     link: '/blocked-work',
     recipientRoles: ['owner', 'manager', 'advisor'],
   }),
