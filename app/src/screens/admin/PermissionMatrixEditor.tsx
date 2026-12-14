@@ -42,6 +42,7 @@ import { isLive, RepositoryError } from '@/data/repository'
 import { PERMS, ROLES, can as staticCan } from '@/data/rbac'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import {
   actionFailureMessage,
   createRbacCell,
@@ -50,7 +51,6 @@ import {
   updateRbacCell,
   type RbacMatrix,
 } from './api'
-import { ScrollRegion } from '@/components/ui/ScrollRegion'
 
 /** Human labels for the enforced modules. This is a naming table, not the list
  *  of what exists: the list comes from `PERMS` below.
