@@ -4,7 +4,7 @@ import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
 import { SectionIntro } from './sections/SectionIntro'
 import { StatBand } from './sections/StatBand'
-import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/lib/platform-figures'
+import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/data/generated/platform-figures'
 
 type T = (source: string) => string
 

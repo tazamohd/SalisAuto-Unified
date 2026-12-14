@@ -66,7 +66,7 @@ The invariants the code already keeps, and where:
 | Money the invoice cannot accept is not booked | `unapplied`, with the reason recorded and the provider payment id kept |
 | A refund is reserved before the gateway is called | `gateway_refunds` row `processing` written first |
 | A refund the gateway paid but the books could not record is never retried blind | the `processing` row keeps `provider_refund_ref` and is refused on replay with a pointer to reconcile |
-| Money is integer halalas, posted through the same functions as the counter | `settleInvoice` (`routes/invoices.ts:1773`) and `recordCreditNoteRefund` |
+| Money is integer halalas, posted through the same functions as the counter | `settleInvoice` (`server/src/modules/invoices/invoices.service.ts`) and `recordCreditNoteRefund` |
 | Tenant isolation on every gateway row | RLS policies `p_tenant` / `r_branch` / `r_self`, `drizzle/0065` |
 
 ### 2.2 What is **not** there — read this before planning a live run

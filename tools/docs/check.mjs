@@ -218,16 +218,13 @@ const LIVE_COUNTS = [
 // needs care, because "12 of 16 screens data-backed" is a legitimate subset
 // and its denominator is nobody's total. The rule: flag a denominator only
 // when it is close enough to the real total to be attempting it, and wrong.
-/** An archived document records what was true on its date. Updating its
- *  counts would falsify the record, so the live-count rules skip it. */
-const ARCHIVE_SECTION = '99_ARCHIVE'
 const DENOMINATORS = [
   { name: 'registered screens', value: model.screens.length, pattern: /\b\d{1,4} of (\d{2,4}) screens\b/gi },
   { name: 'endpoints', value: model.api.length, pattern: /\b\d{1,4} of (\d{2,4}) endpoints\b/gi },
   { name: 'tables', value: model.entities.length, pattern: /\b\d{1,4} of (\d{2,4}) tables\b/gi },
 ]
 for (const doc of docs) {
-  if (!/^\d\d_/.test(doc.section) || doc.section === ARCHIVE_SECTION) continue
+  if (!/^\d\d_/.test(doc.section)) continue
   const content = readFileSync(doc.abs, 'utf8')
   if (content.includes('GENERATED FILE — DO NOT EDIT BY HAND')) continue
   for (const d of DENOMINATORS) {
@@ -244,7 +241,7 @@ for (const doc of docs) {
 }
 
 for (const doc of docs) {
-  if (!/^\d\d_/.test(doc.section) || doc.section === ARCHIVE_SECTION) continue
+  if (!/^\d\d_/.test(doc.section)) continue
   const content = readFileSync(doc.abs, 'utf8')
   if (content.includes('GENERATED FILE — DO NOT EDIT BY HAND')) continue
   for (const count of LIVE_COUNTS) {

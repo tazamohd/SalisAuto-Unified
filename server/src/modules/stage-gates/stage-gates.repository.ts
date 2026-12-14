@@ -1,0 +1,210 @@
+/** Stage gates: every query behind the workshop flow's gate facts, the stage
+ *  move itself, the vehicle's last-service write at close, and the approved
+ *  work lines the repair → qc gate counts.
+ *
+ *  Each function takes the caller's `tx` (opened by `withTenant()`) and
+ *  returns rows, counts, or `undefined` when nothing matched. Reads run under
+ *  whatever principal the caller has applied to `tx`, so RLS decides what is
+ *  visible exactly as it did when the queries sat in the route file.
+ */
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
+import {
+  deliverySignoffs,
+  estimateLines,
+  estimates,
+  inspectionFindings,
+  jobCards,
+  jobHolds,
+  jobLineProgress,
+  jobTimeEntries,
+  qualityControl,
+  vehicles,
+} from '../../db/schema'
+import type { Tx } from '../../db/tenant'
+
+export type JobRow = typeof jobCards.$inferSelect
+
+const count = sql<string>`count(*)`
+
+/* ─────────────────────────────────────────────────────────── gate facts */
+
+/** Findings on the card still waiting for the manager's check. */
+export async function countFindingsAwaitingCheck(tx: Tx, jobCardId: string): Promise<number> {
+  const [row] = await tx
+    .select({ n: count })
+    .from(inspectionFindings)
+    .where(
+      and(
+        eq(inspectionFindings.jobCardId, jobCardId),
+        eq(inspectionFindings.reviewStatus, 'check_requested'),
+        isNull(inspectionFindings.deletedAt),
+      ),
+    )
+  return Number(row?.n ?? 0)
+}
+
+/** Estimates on the card that are approved and carry the customer's signature. */
+export async function countApprovedSignedEstimates(tx: Tx, jobCardId: string): Promise<number> {
+  const [row] = await tx
+    .select({ n: count })
+    .from(estimates)
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        eq(estimates.status, 'approved'),
+        isNotNull(estimates.customerSignedAt),
+        isNull(estimates.deletedAt),
+      ),
+    )
+  return Number(row?.n ?? 0)
+}
+
+/** Estimates on the card still in draft or sent. */
+export async function countOpenEstimates(tx: Tx, jobCardId: string): Promise<number> {
+  const [open] = await tx
+    .select({ n: count })
+    .from(estimates)
+    .where(
+      and(eq(estimates.jobCardId, jobCardId), inArray(estimates.status, ['draft', 'sent']), isNull(estimates.deletedAt)),
+    )
+  return Number(open?.n ?? 0)
+}
+
+/** Time entries on the card that are running or paused. */
+export async function countLiveTimers(tx: Tx, jobCardId: string): Promise<number> {
+  const [timers] = await tx
+    .select({ n: count })
+    .from(jobTimeEntries)
+    .where(
+      and(
+        eq(jobTimeEntries.jobCardId, jobCardId),
+        inArray(jobTimeEntries.status, ['running', 'paused']),
+        isNull(jobTimeEntries.deletedAt),
+      ),
+    )
+  return Number(timers?.n ?? 0)
+}
+
+/** Holds on the card not yet released. */
+export async function countOpenHolds(tx: Tx, jobCardId: string): Promise<number> {
+  const [holds] = await tx
+    .select({ n: count })
+    .from(jobHolds)
+    .where(and(eq(jobHolds.jobCardId, jobCardId), isNull(jobHolds.releasedAt), isNull(jobHolds.deletedAt)))
+  return Number(holds?.n ?? 0)
+}
+
+/** The card's most recent quality-control record, newest first. */
+export async function findLatestQc(tx: Tx, jobCardId: string) {
+  const [latest] = await tx
+    .select({ result: qualityControl.result, passed: qualityControl.passed })
+    .from(qualityControl)
+    .where(and(eq(qualityControl.jobCardId, jobCardId), isNull(qualityControl.deletedAt)))
+    .orderBy(desc(qualityControl.createdAt), desc(qualityControl.id))
+    .limit(1)
+  return latest
+}
+
+/** Delivery sign-offs recorded on the card. */
+export async function countSignoffs(tx: Tx, jobCardId: string): Promise<number> {
+  const [row] = await tx
+    .select({ n: count })
+    .from(deliverySignoffs)
+    .where(and(eq(deliverySignoffs.jobCardId, jobCardId), isNull(deliverySignoffs.deletedAt)))
+  return Number(row?.n ?? 0)
+}
+
+/* ─────────────────────────────────────────────────────── approved work */
+
+/** The live lines of the card's approved estimates, each joined to its live
+ *  progress row if any. */
+export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
+  return tx
+    .select({
+      lineId: estimateLines.id,
+      estimateId: estimates.id,
+      estimateCode: estimates.code,
+      description: estimateLines.description,
+      descriptionAr: estimateLines.descriptionAr,
+      kind: estimateLines.kind,
+      qty: estimateLines.qty,
+      doneAt: jobLineProgress.doneAt,
+      doneBy: jobLineProgress.doneBy,
+      note: jobLineProgress.note,
+    })
+    .from(estimateLines)
+    .innerJoin(estimates, eq(estimates.id, estimateLines.estimateId))
+    .leftJoin(
+      jobLineProgress,
+      and(eq(jobLineProgress.estimateLineId, estimateLines.id), isNull(jobLineProgress.deletedAt)),
+    )
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        eq(estimates.status, 'approved'),
+        isNull(estimates.deletedAt),
+        isNull(estimateLines.deletedAt),
+      ),
+    )
+    .orderBy(asc(estimates.createdAt), asc(estimateLines.sort))
+}
+
+/* ──────────────────────────────────────────────────────────── the move */
+
+/** The live card, locked for the move. */
+export async function findJobForUpdate(tx: Tx, jobCardId: string): Promise<JobRow | undefined> {
+  const [job] = await tx
+    .select()
+    .from(jobCards)
+    .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+    .limit(1)
+    .for('update')
+  return job
+}
+
+/** Writes the move, only if the card is still at the version that was read. */
+/** The check-in intake columns a stage move may write alongside the stage. */
+export type CheckInIntakeColumns = Partial<
+  Pick<
+    typeof jobCards.$inferInsert,
+    'fuelEighths' | 'belongings' | 'addOnsAccepted' | 'reportedIssues' | 'odometerKm'
+  >
+>
+
+export async function updateJobAtVersion(
+  tx: Tx,
+  before: Pick<JobRow, 'id' | 'version'>,
+  values: Partial<typeof jobCards.$inferInsert>,
+): Promise<JobRow | undefined> {
+  const [after] = await tx
+    .update(jobCards)
+    .set(values)
+    .where(and(eq(jobCards.id, before.id), eq(jobCards.version, before.version)))
+    .returning()
+  return after
+}
+
+/* ────────────────────────────────────────────────────── vehicle service */
+
+export async function findVehicle(tx: Tx, vehicleId: string) {
+  const [vehicle] = await tx
+    .select({ id: vehicles.id, lastServiceAt: vehicles.lastServiceAt })
+    .from(vehicles)
+    .where(and(eq(vehicles.id, vehicleId), isNull(vehicles.deletedAt)))
+    .limit(1)
+  return vehicle
+}
+
+/** Moves `last_service_at` to now. `greatest(...)` so a later service already
+ *  on the record is never moved backwards. */
+export async function touchVehicleLastService(tx: Tx, vehicleId: string, actorId: string | null) {
+  const [updated] = await tx
+    .update(vehicles)
+    .set({
+      lastServiceAt: sql`greatest(coalesce(${vehicles.lastServiceAt}, now()), now())`,
+      updatedBy: actorId,
+    })
+    .where(eq(vehicles.id, vehicleId))
+    .returning({ lastServiceAt: vehicles.lastServiceAt })
+  return updated
+}

@@ -23,7 +23,7 @@ This is not a greenfield documentation task. `docs/` is a mature, largely
 evidence-grounded, actively-maintained library with its own governing index
 (`docs/DOCS_INDEX.md`), its own generated/hand-maintained convention, its own
 ratcheting quality gates, and its own 24-agent orchestration plan
-(`docs/99_ARCHIVE/session-records/SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md`) that already names
+(`SALIS_AUTO_ULTRA_LEAN_CLAUDE_CODE_MASTER_PROMPT.md`) that already names
 most of what a fresh master prompt would ask for. The dominant classification
 below is **KEEP**. The real work this repository needs is reconciliation,
 automation and a small number of genuinely missing documents — not a rewrite.

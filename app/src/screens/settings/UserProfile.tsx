@@ -16,7 +16,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
  *  Completed", "4.8 Avg Rating") with no collection behind either number.
  *  `useSession()` already carries the real identity: name, email, role and
  *  branch. `department`, `joinedDate` and `lastLogin` have no column on
- *  `users` (`server/src/db/schema.ts`) to read them from, and the stats have
+ *  `users` (`server/src/db/schema/tenancy.ts`) to read them from, and the stats have
  *  no collection at all, so all five are dropped rather than re-invented. */
 export function UserProfile() {
   const { t } = usePreferences()

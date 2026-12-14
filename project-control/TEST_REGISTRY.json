@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1119,
-    "cases": 10860,
+    "suites": 1118,
+    "cases": 10840,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8028,
+      "UNIT_OR_API": 8008,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6426,98 +6426,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
-      "file": "app/src/data/http/client.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "buildQuery — the contract’s list parameters",
-        "ApiClient — requests",
-        "ApiClient — errors"
-      ],
-      "cases": [
-        "is empty when nothing is asked for, so URLs stay clean",
-        "serialises paging, sort and search",
-        "nests filters as filter[field], per API_ENDPOINTS.md",
-        "drops undefined and null filters so optional filters need no branching",
-        "keeps page 0 and false, which are values rather than absences",
-        "joins base and path without doubling the slash",
-        "sends the bearer token, re-reading it per request",
-        "omits Authorization entirely when there is no token",
-        "only sets Content-Type when there is a body to describe",
-        "returns undefined for 204 rather than trying to parse an empty body",
-        "maps the documented envelope onto ApiError",
-        "still reports the status when the body is not the envelope (a gateway HTML page)",
-        "flags auth failures so the UI can tell them from a server fault"
-      ],
-      "caseCount": 13,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/jobs",
-          "norm": "jobs"
-        },
-        {
-          "method": "POST",
-          "path": "/jobs",
-          "norm": "jobs"
-        },
-        {
-          "method": "DELETE",
-          "path": "/jobs/1",
-          "norm": "jobs/*"
-        },
-        {
-          "method": "POST",
-          "path": "/vehicles",
-          "norm": "vehicles"
-        },
-        {
-          "method": "GET",
-          "path": "/hr/employees",
-          "norm": "hr/employees"
-        }
-      ],
-      "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-SRC-DATA-HTTP-REPOSITORY-TEST-TS",
-      "file": "app/src/data/http/repository.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "http repository — shape parity with the mock",
-        "http repository — reading",
-        "http repository — collections the contract does not cover",
-        "http repository — writing",
-        "mock repository — refuses to fake persistence"
-      ],
-      "cases": [
-        "exposes exactly the collections the Repository interface declares",
-        "every collection is a decision, not an omission",
-        "calls the documented path for the collection",
-        "reads CRM collections from their namespaced routes",
-        "accepts a bare array and wraps it into a Paged envelope",
-        "unwraps a paginated {data} envelope",
-        "yields an empty list rather than undefined when the payload is empty",
-        "rejects loudly instead of quietly serving design fixtures",
-        "names the collection and where to look",
-        "agrees with servedByApi about which collections are live",
-        "create POSTs the body to the collection path and returns the row",
-        "update PATCHes the id path with the partial body",
-        "delete DELETEs the id path",
-        "url-encodes an id so a slash or space cannot escape its path segment",
-        "writes to a namespaced collection use its namespaced path",
-        "writing a collection with no contract route rejects loudly",
-        "create/update/delete all throw RepositoryError instead of pretending to save",
-        "the error names the operation",
-        "reads still work on the mock"
-      ],
-      "caseCount": 19,
-      "touches": [],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-APP-SRC-DATA-REPOSITORY-TEST-TS",
       "file": "app/src/data/repository.test.ts",
       "kind": "UNIT_OR_API",
@@ -9272,7 +9180,7 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "NotAvailableYet (kept for existing imports)",
+        "NotAvailable — a nested region",
         "NotAvailable — the canonical region",
         "Unavailable — one value slot",
         "BoardPage — the canonical frame",
@@ -23012,7 +22920,8 @@
         "http repository — reading",
         "http repository — headers",
         "http repository — writing",
-        "http repository — errors"
+        "http repository — errors",
+        "request() — actions, downloads and public calls"
       ],
       "cases": [
         "GETs the documented path for the collection, and a namespaced one for CRM",
@@ -23026,10 +22935,21 @@
         "update PATCHes the url-encoded id path and sends the expected version",
         "delete DELETEs the id path and resolves undefined on 204",
         "maps the documented error envelope onto RepositoryError",
-        "refuses a malformed list payload as internal rather than wrapping it"
+        "refuses a malformed list payload as internal rather than wrapping it",
+        "sends a multipart body as it is, without claiming JSON",
+        "reads a download as bytes, and a CSV as text, with the accept the caller asked for",
+        "sends no token and no cookies on an anonymous call",
+        "words a refusal with no envelope by the caller's fallback, and keeps Retry-After",
+        "names an action by its path under the API"
       ],
-      "caseCount": 12,
-      "touches": [],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jobs/J1/transition",
+          "norm": "jobs/J1/transition"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -34113,12 +34033,18 @@
         "refuses to start in production without JWT_SECRET",
         "refuses a missing DATABASE_URL",
         "refuses an out-of-range value instead of silently defaulting it",
+        "derives APP_ENV from NODE_ENV when it is not set",
+        "accepts only the five named environments",
+        "refuses a deployed APP_ENV without production hardening",
+        "carries METRICS_TOKEN in the validated environment, empty by default",
         "has no AUTH_BYPASS knob: the variable is dropped, not honoured",
         "will not build the app without a JWT secret, whatever NODE_ENV says"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
@@ -43649,6 +43575,26 @@
         "owner",
         "customer",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PLATFORM-CONFIG-TEST-TS",
+      "file": "server/tests/platform-config.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "loadConfig",
+        "isDeployed"
+      ],
+      "cases": [
+        "returns every configuration group from the one source",
+        "stops on an invalid value in the base environment",
+        "is true for stage, delivery and production only"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {

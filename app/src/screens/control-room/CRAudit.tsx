@@ -10,7 +10,7 @@ import { platformApi, type PlatformAuditRow, type PlatformOrganizationList } fro
 import { DATE_TIME, TIME, formatDate, formatDualDate, formatTime } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { CrPanel, CrStatRow, useUndoToast } from './parts'
 import { fill } from './text'
 

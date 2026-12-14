@@ -2,13 +2,13 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # INSURANCE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-12 · 2 tables
 
 ### INSURANCE
 

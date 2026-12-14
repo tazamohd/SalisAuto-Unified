@@ -15,11 +15,11 @@ const {
   transitionJob,
   assignJob,
   recordDiagnostic,
-  setWorkshopAccessTokenProvider,
   transitionFailureMessage,
   isRefusal,
   RepositoryError,
 } = await import('@/screens/workshop/api')
+const { setAccessTokenProvider } = await import('@/data/repository')
 
 function respond(status: number, body: unknown) {
   return Promise.resolve({
@@ -30,11 +30,11 @@ function respond(status: number, body: unknown) {
 }
 
 beforeEach(() => {
-  setWorkshopAccessTokenProvider(() => 'token-abc')
+  setAccessTokenProvider(() => 'token-abc')
 })
 
 afterEach(() => {
-  setWorkshopAccessTokenProvider(() => null)
+  setAccessTokenProvider(() => null)
 })
 
 describe('transitionJob', () => {

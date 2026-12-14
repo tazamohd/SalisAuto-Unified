@@ -10,32 +10,21 @@
  *  not collected and has not given up on either. "Recovered" is
  *  `approved_later`: a customer who said no and then said yes. The two are
  *  never summed together; a shop wants to know both, not their difference.
+ *
+ *  The rules live in `modules/declined-jobs-report/declined-jobs-report.service.ts`
+ *  and the queries in its repository; this file is HTTP only.
  */
-import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { declinedJobs } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
+import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { Database } from '../db/client'
 import type { Env } from '../env'
+import * as declinedJobAnalytics from '../modules/declined-jobs-report/declined-jobs-report.service'
 
 export interface DeclinedJobsReportDeps {
   db: Database
   env: Env
-}
-
-const ACTIVE_STATUSES = sql`('declined','follow_up_scheduled','contacted','reconsidering')`
-const RESOLVED_STATUSES = sql`('approved_later','permanently_declined','expired')`
-
-async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
-  return (await tx.execute(query)) as unknown as T[]
-}
-
-/** The driver returns bigint/numeric sums as strings and counts as numbers. */
-function num(value: number | string | null | undefined): number {
-  if (value == null) return 0
-  return typeof value === 'number' ? value : Number(value)
 }
 
 export function registerDeclinedJobsReportRoutes(app: FastifyInstance, deps: DeclinedJobsReportDeps): void {
@@ -46,63 +35,6 @@ export function registerDeclinedJobsReportRoutes(app: FastifyInstance, deps: Dec
     const principal = principalOf(request)
     requirePermission(principal, 'estimates', 'v')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [lost] = await rows<{ total: string | null }>(
-        tx,
-        sql`select coalesce(sum(${declinedJobs.valueHalalas}), 0) as total from ${declinedJobs}
-            where ${declinedJobs.deletedAt} is null and ${declinedJobs.status} in ${ACTIVE_STATUSES}`,
-      )
-      const [recovered] = await rows<{ total: string | null }>(
-        tx,
-        sql`select coalesce(sum(${declinedJobs.valueHalalas}), 0) as total from ${declinedJobs}
-            where ${declinedJobs.deletedAt} is null and ${declinedJobs.status} = 'approved_later'`,
-      )
-      const [openCount] = await rows<{ count: number }>(
-        tx,
-        sql`select count(*)::int as count from ${declinedJobs}
-            where ${declinedJobs.deletedAt} is null and ${declinedJobs.status} in ${ACTIVE_STATUSES}`,
-      )
-      const [resolvedCount] = await rows<{ count: number }>(
-        tx,
-        sql`select count(*)::int as count from ${declinedJobs}
-            where ${declinedJobs.deletedAt} is null and ${declinedJobs.status} in ${RESOLVED_STATUSES}`,
-      )
-      const byReason = await rows<{ reason: string; count: number; total: string | null }>(
-        tx,
-        sql`select ${declinedJobs.reasonCategory} as reason, count(*)::int as count,
-              coalesce(sum(${declinedJobs.valueHalalas}), 0) as total
-            from ${declinedJobs}
-            where ${declinedJobs.deletedAt} is null
-            group by ${declinedJobs.reasonCategory} order by ${declinedJobs.reasonCategory}`,
-      )
-      const byAdvisor = await rows<{
-        advisorId: string | null
-        declinedCount: number
-        recoveredCount: number
-        recoveredTotal: string | null
-      }>(
-        tx,
-        sql`select ${declinedJobs.advisorId} as "advisorId", count(*)::int as "declinedCount",
-              count(*) filter (where ${declinedJobs.status} = 'approved_later')::int as "recoveredCount",
-              coalesce(sum(${declinedJobs.valueHalalas}) filter (where ${declinedJobs.status} = 'approved_later'), 0) as "recoveredTotal"
-            from ${declinedJobs}
-            where ${declinedJobs.deletedAt} is null
-            group by ${declinedJobs.advisorId} order by "declinedCount" desc`,
-      )
-
-      return {
-        lostRevenueHalalas: num(lost?.total),
-        recoveredRevenueHalalas: num(recovered?.total),
-        openCount: num(openCount?.count),
-        resolvedCount: num(resolvedCount?.count),
-        byReason: byReason.map((r) => ({ reason: r.reason, count: num(r.count), valueHalalas: num(r.total) })),
-        byAdvisor: byAdvisor.map((a) => ({
-          advisorId: a.advisorId,
-          declinedCount: num(a.declinedCount),
-          recoveredCount: num(a.recoveredCount),
-          recoveredHalalas: num(a.recoveredTotal),
-        })),
-      }
-    })
+    return withTenant(deps.db, principal, (tx) => declinedJobAnalytics.declinedJobsAnalytics(tx))
   })
 }
