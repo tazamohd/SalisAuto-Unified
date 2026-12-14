@@ -785,6 +785,7 @@ describe('who holds a commercial registration number', () => {
   })
 
   describe('the CR number at sign-up', () => {
+    const SIGN_UP_PASSWORD = 'a-perfectly-ordinary-password'
     const signUp = (extra: Record<string, unknown>, email: string) =>
       pinned.inject({
         method: 'POST',
@@ -793,7 +794,7 @@ describe('who holds a commercial registration number', () => {
         payload: JSON.stringify({
           name: 'Sign Up Owner',
           email,
-          password: 'a-long-enough-passphrase-1',
+          password: SIGN_UP_PASSWORD,
           ...extra,
         }),
       })
