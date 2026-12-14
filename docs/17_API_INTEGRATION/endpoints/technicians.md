@@ -10,7 +10,7 @@
 
 # API — technicians
 
-**Status:** GENERATED · **Sources as of:** 2026-12-10 · 13 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 | DELETE | `/api/v1/staff-schedules/:id` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/:id` | technicians:? | token | `staffSchedules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/staff-schedules/:id` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | token | `staffSchedules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

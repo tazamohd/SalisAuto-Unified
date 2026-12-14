@@ -40,17 +40,17 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/2fa/confirm` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/2fa/disable` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/2fa/enrol` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | **0** |
+| POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/2fa/verify` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/biometric/credentials` | — | explicit | — | 1 |
-| DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | **0** |
+| DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | **0** |
+| POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/change-password` | — | explicit | — | 4 |
-| DELETE | `/api/v1/auth/customer/pin` | — | explicit | — | **0** |
+| DELETE | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
 | GET | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
 | PUT | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
 | GET | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
@@ -129,7 +129,6 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **4 of 47 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence

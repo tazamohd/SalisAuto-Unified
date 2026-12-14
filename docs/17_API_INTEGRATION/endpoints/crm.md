@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09 · 95 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 95 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,7 +105,7 @@
 | DELETE | `/api/v1/sales-playbook/:id` | crm:? | token | `salesPlaybookEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/sales-playbook/:id` | crm:? | token | `salesPlaybookEntries` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/sales-playbook/:id` | crm:? | token | `salesPlaybookEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/sales-playbook/:id/history` | crm:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/sales-playbook/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/sales-playbook/bulk-delete` | crm:? | token | `salesPlaybookEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/sales-playbook/bulk-update` | crm:? | token | `salesPlaybookEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/sales-playbook/export` | crm:? | token | `salesPlaybookEntries` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

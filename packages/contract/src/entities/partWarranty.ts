@@ -38,6 +38,13 @@ export const calendarDate = z
 export const partWarrantyStatus = z.enum(['pending', 'fitted'])
 export type PartWarrantyStatus = z.infer<typeof partWarrantyStatus>
 
+/** A part line is closed once, when the part is fitted; that is the moment the
+ *  customer's warranty starts, so it is never undone. */
+export const PART_WARRANTY_STATUS_TRANSITIONS: Readonly<Record<PartWarrantyStatus, readonly PartWarrantyStatus[]>> = {
+  pending: ['fitted'],
+  fitted: [],
+}
+
 /** The two photos a part line can carry. `new` — the replacement before it
  *  goes on; `old` — the part that came off. Stored as `workshop_photos.purpose`
  *  `part_new` / `part_old`. */

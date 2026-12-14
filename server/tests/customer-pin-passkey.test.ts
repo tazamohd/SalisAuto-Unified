@@ -505,6 +505,32 @@ describe('the PIN lockout', () => {
     expect(await pinRow()).toMatchObject({ lock_count: 0, locked_attempts: 0, reset_required: false, failed_attempts: 0 })
     expect((await tryPin('135790')).statusCode).toBe(200)
   })
+
+  /* Last in this block: it leaves Ahmed without a PIN. */
+  it('is removed by its owner alone, and takes every trusted device and signature with it', async () => {
+    const bearer = await ahmedToken()
+    expect((await call('DELETE', '/auth/customer/pin', await advisorToken())).statusCode).toBe(403)
+    /* Fatima has none to remove, and Ahmed's is untouched by her asking. */
+    expect((await call('DELETE', '/auth/customer/pin', await fatimaToken())).statusCode).toBe(404)
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken, pin: '135790' })).statusCode).toBe(200)
+
+    expect((await call('DELETE', '/auth/customer/pin', bearer)).statusCode).toBe(204)
+    expect((await call('GET', '/auth/customer/pin', bearer)).json()).toMatchObject({ hasPin: false, trustedDevices: 0 })
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken, pin: '135790' })).statusCode).toBe(401)
+
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    const signed = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, {
+      pin: '135790',
+      totalHalalas: estimate.totalHalalas,
+      version: estimate.version,
+    })
+    expect(signed.statusCode, signed.body).toBe(409)
+    expect(signed.json()).toEqual({ signed: false, reason: 'no_pin' })
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+
+    expect((await call('DELETE', '/auth/customer/pin', bearer)).statusCode).toBe(404)
+    expect((await pinEvents()).filter((event) => event === 'pin_removed')).toHaveLength(1)
+  })
 })
 
 /* -------------------------------------------------------------- passkey */
