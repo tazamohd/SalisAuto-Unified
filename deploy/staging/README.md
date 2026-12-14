@@ -73,6 +73,12 @@ Read by compose (`--env-file`) and by the api container. Placeholders only:
 # Public hostname Caddy serves and gets a certificate for. Must equal the
 # GitHub variable API_DOMAIN. Hostname only: no scheme, no path.
 API_DOMAIN=<api-hostname>
+# Optional (section 8). Hostnames that open the web app, comma-separated, and a
+# short link that redirects to DECK_URL. Defaults: salisauto.tech, www and app;
+# deck.salisauto.tech -> https://salisauto.tech/.
+# WEB_DOMAINS=salisauto.tech, www.salisauto.tech, app.salisauto.tech
+# DECK_DOMAIN=deck.salisauto.tech
+# DECK_URL=<https-url-the-short-link-opens>
 
 # --- API: required (server/src/env.ts refuses to boot without them) ---------
 NODE_ENV=production
@@ -258,3 +264,32 @@ browser app can reach this API only:
   blocks (`app/scripts/check-api-config.mjs`). Not done yet: tracked as MVP-05.
 
 curl and the workflow's own probes are unaffected (no browser, no CSP).
+
+## 8. The web app on the same VPS
+
+The stack also runs the SPA as the `web` service: the root `Dockerfile`
+(Vite build served by nginx, `nginx.conf`) built with `VITE_API_URL=/api/v1`,
+`SALIS_BUILD_KIND=production` and `SALIS_PRODUCTION_DELIVERY=1`. That is
+option (a) of section 7: nginx forwards `/api/` to the `api` service, so the
+browser only calls its own origin, `connect-src 'self'` holds and the security
+headers come from the generated `nginx.conf`. Leave `CORS_ORIGINS` empty for it.
+
+Caddy routes three groups of hostnames:
+
+| Hostnames | Goes to |
+| --- | --- |
+| `API_DOMAIN` | `api:3001` (unchanged) |
+| `WEB_DOMAINS` (default `salisauto.tech, www.salisauto.tech, app.salisauto.tech`) | `web:80` |
+| `DECK_DOMAIN` (default `deck.salisauto.tech`) | a 302 redirect to `DECK_URL` |
+
+Each hostname's DNS must point at the VPS (A and AAAA) before Caddy can get its
+certificate; until then Caddy keeps retrying and the other sites are unaffected.
+The normal deploy (`deploy.sh`, so the "Deploy API to staging VPS" workflow)
+builds and starts `web` with everything else. The rollback tags in section 6
+cover the api image only; a bad web build is rolled back by redeploying the
+previous revision.
+
+The `web` service talks to this stack's API, so it shows this stack's data.
+A production web app needs a production API and database of its own (its own
+`.env`, its own database); this service does not create one.
+
