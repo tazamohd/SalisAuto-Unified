@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1119,
-    "cases": 10853,
+    "suites": 1126,
+    "cases": 10878,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8021,
+      "UNIT_OR_API": 8046,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -24624,6 +24624,107 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+      "file": "server/tests/accounting-opening-and-commissions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "opening balances",
+        "commission rules",
+        "DELETE /invoices/:id/apply-discount-code",
+        "the permission matrix, replaced whole"
+      ],
+      "cases": [
+        "opens the books once, with a balanced entry, by a principal who may administer them",
+        "are written by HR, read by whoever may, and never left without a rate",
+        "answer a month at a time",
+        "takes the code off a draft invoice and gives its redemption back",
+        "is refused when any cell is wrong, and is otherwise what the module then reads"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/commissions/rules/:id",
+          "norm": "commissions/rules/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/commissions/statement",
+          "norm": "commissions/statement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/discount-codes",
+          "norm": "discount-codes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/apply-discount-code",
+          "norm": "invoices/*/apply-discount-code"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/invoices/:id/apply-discount-code",
+          "norm": "invoices/*/apply-discount-code"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/rbac-matrix/:module",
+          "norm": "admin/rbac-matrix/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "test",
+        "technician",
+        "manager",
+        "hr",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
       "file": "server/tests/accounting-settings.test.ts",
       "kind": "UNIT_OR_API",
@@ -28729,6 +28830,296 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+      "file": "server/tests/collection-history.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the audit trail of one record"
+      ],
+      "cases": [
+        "answers for the records the seed carries, and only inside their own organization"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/tax-grids/:id/history",
+          "norm": "accounting/tax-grids/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-case-events/:id/history",
+          "norm": "insurance-case-events/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incident-parties/:id/history",
+          "norm": "insurance-incident-parties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents/:id/history",
+          "norm": "insurance-incidents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-providers/:id/history",
+          "norm": "insurance-providers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payments/:id/history",
+          "norm": "accounting/payments/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/supplier-bills/:id/history",
+          "norm": "accounting/supplier-bills/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/rbac-matrix/:id/history",
+          "norm": "admin/rbac-matrix/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/:id/history",
+          "norm": "appointment-series/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/call-logs/:id/history",
+          "norm": "call-logs/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/compliance/obligations/:id/history",
+          "norm": "compliance/obligations/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/contracts/:id/history",
+          "norm": "contracts/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/document-templates/:id/history",
+          "norm": "document-templates/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/documents/:id/history",
+          "norm": "documents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/emerging-technologies/:id/history",
+          "norm": "emerging-technologies/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/environment/waste-disposals/:id/history",
+          "norm": "environment/waste-disposals/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimate-videos/:id/history",
+          "norm": "estimate-videos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/franchise/units/:id/history",
+          "norm": "franchise/units/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/:id/history",
+          "norm": "fuel-logs/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/gate-passes/:id/history",
+          "norm": "gate-passes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claim-supplements/:id/history",
+          "norm": "insurance-claim-supplements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-repair-authorizations/:id/history",
+          "norm": "insurance-repair-authorizations/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/:id/history",
+          "norm": "loaner-agreements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/next-gen-technologies/:id/history",
+          "norm": "next-gen-technologies/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/:id/history",
+          "norm": "odometer-readings/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranties/:id/history",
+          "norm": "part-warranties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/:id/history",
+          "norm": "part-warranty-claims/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/performance-reviews/:id/history",
+          "norm": "performance-reviews/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/performance/criteria/:id/history",
+          "norm": "performance/criteria/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality-control/:id/history",
+          "norm": "quality-control/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/calibration/equipment/:id/history",
+          "norm": "quality/calibration/equipment/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/calibration/records/:id/history",
+          "norm": "quality/calibration/records/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/nonconformities/:id/history",
+          "norm": "quality/nonconformities/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/reorder-rules/:id/history",
+          "norm": "reorder-rules/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/:id/history",
+          "norm": "repair-case-decisions/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/:id/history",
+          "norm": "repair-case-lines/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id/history",
+          "norm": "repair-case-photos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/history",
+          "norm": "repair-cases/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/safety/incidents/:id/history",
+          "norm": "safety/incidents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/sales-playbook/:id/history",
+          "norm": "sales-playbook/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/staff-schedules/:id/history",
+          "norm": "staff-schedules/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/:id/history",
+          "norm": "stored-items/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/time-clock/entries/:id/history",
+          "norm": "time-clock/entries/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/providers/:id/history",
+          "norm": "towing/providers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/requests/:id/history",
+          "norm": "towing/requests/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/trucks/:id/history",
+          "norm": "towing/trucks/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/:id/history",
+          "norm": "tyre-measurements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/:id/history",
+          "norm": "vehicle-checklists/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-walkarounds/:id/history",
+          "norm": "vehicle-walkarounds/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vin/decodes/:id/history",
+          "norm": "vin/decodes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/:id/history",
+          "norm": "workshop-photos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-checkouts/:id/history",
+          "norm": "workshop-tool-checkouts/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/:id/history",
+          "norm": "workshop-tool-requests/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tools/:id/history",
+          "norm": "workshop-tools/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "supplier",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
       "file": "server/tests/collections-crm-bulk.test.ts",
       "kind": "UNIT_OR_API",
@@ -29326,6 +29717,299 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+      "file": "server/tests/collections-reads-operations.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a register written only by its action",
+        "GET /workshop-photos/:id/file",
+        "POST /fuel-logs/import"
+      ],
+      "cases": [
+        "carries the action into the record’s own history",
+        "serves the bytes to whoever may read the job, and the storage key to nobody",
+        "lets the front desk try a file but not write it"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/loaner-vehicles",
+          "norm": "loaner-vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/loaners/agreements",
+          "norm": "loaners/agreements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyres",
+          "norm": "tyres"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyres/:id/measurements",
+          "norm": "tyres/*/measurements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/storage-slots",
+          "norm": "storage-slots"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-storage/items",
+          "norm": "vehicle-storage/items"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fuel-logs/import",
+          "norm": "fuel-logs/import"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/checklist-templates",
+          "norm": "checklist-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-walkarounds",
+          "norm": "vehicle-walkarounds"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-walkarounds/:id/photos",
+          "norm": "vehicle-walkarounds/*/photos"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/part-warranty-settings",
+          "norm": "part-warranty-settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-cards/:id/part-warranties",
+          "norm": "job-cards/*/part-warranties"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/part-warranties/:id/close",
+          "norm": "part-warranties/*/close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/part-warranties/:id/claims",
+          "norm": "part-warranties/*/claims"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workshop-tools",
+          "norm": "workshop-tools"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workshop-tools/:id/requests",
+          "norm": "workshop-tools/*/requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements",
+          "norm": "loaner-agreements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/:id",
+          "norm": "loaner-agreements/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/export",
+          "norm": "loaner-agreements/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/:id",
+          "norm": "odometer-readings/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/export",
+          "norm": "odometer-readings/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements",
+          "norm": "tyre-measurements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/:id",
+          "norm": "tyre-measurements/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/export",
+          "norm": "tyre-measurements/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs",
+          "norm": "fuel-logs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/:id",
+          "norm": "fuel-logs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/export",
+          "norm": "fuel-logs/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items",
+          "norm": "stored-items"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/:id",
+          "norm": "stored-items/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/export",
+          "norm": "stored-items/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/:id",
+          "norm": "vehicle-checklists/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/export",
+          "norm": "vehicle-checklists/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos",
+          "norm": "workshop-photos"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/:id",
+          "norm": "workshop-photos/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/export",
+          "norm": "workshop-photos/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims",
+          "norm": "part-warranty-claims"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/:id",
+          "norm": "part-warranty-claims/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/export",
+          "norm": "part-warranty-claims/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/:id",
+          "norm": "appointment-series/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/export",
+          "norm": "appointment-series/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests",
+          "norm": "workshop-tool-requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/:id",
+          "norm": "workshop-tool-requests/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/export",
+          "norm": "workshop-tool-requests/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/stored-items/:id/history",
+          "norm": "stored-items/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop-tool-requests/:id/history",
+          "norm": "workshop-tool-requests/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop-photos/:id/file",
+          "norm": "workshop-photos/*/file"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "parts",
+        "advisor",
+        "manager",
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
       "file": "server/tests/collections-reads-workshop.test.ts",
       "kind": "UNIT_OR_API",
@@ -29519,6 +30203,526 @@
         "advisor",
         "hr",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+      "file": "server/tests/collections-writable-accounting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "an accounting or workflow register, from its first row to its last"
+      ],
+      "cases": [
+        "${spec.name}: created, read, edited, exported, audited and removed by the roles that may",
+        "approval workflows: edited in bulk and audited, for administrators only"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups",
+          "norm": "accounting/account-groups"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/:id",
+          "norm": "accounting/account-groups/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/:id/history",
+          "norm": "accounting/account-groups/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/bulk-update",
+          "norm": "accounting/account-groups/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/bulk-delete",
+          "norm": "accounting/account-groups/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/export",
+          "norm": "accounting/account-groups/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/:id",
+          "norm": "accounting/journals/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/:id/history",
+          "norm": "accounting/journals/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/bulk-update",
+          "norm": "accounting/journals/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/export",
+          "norm": "accounting/journals/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/:id",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/:id/history",
+          "norm": "accounting/payment-terms/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/bulk-update",
+          "norm": "accounting/payment-terms/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/bulk-delete",
+          "norm": "accounting/payment-terms/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/export",
+          "norm": "accounting/payment-terms/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/:id",
+          "norm": "accounting/payment-method-lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/:id/history",
+          "norm": "accounting/payment-method-lines/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/bulk-update",
+          "norm": "accounting/payment-method-lines/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/bulk-delete",
+          "norm": "accounting/payment-method-lines/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/export",
+          "norm": "accounting/payment-method-lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/:id",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/:id/history",
+          "norm": "accounting/taxes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/bulk-update",
+          "norm": "accounting/taxes/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/bulk-delete",
+          "norm": "accounting/taxes/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/export",
+          "norm": "accounting/taxes/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners",
+          "norm": "partners"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/:id",
+          "norm": "partners/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/:id/history",
+          "norm": "partners/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/bulk-update",
+          "norm": "partners/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/export",
+          "norm": "partners/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/:id",
+          "norm": "workflow-definitions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/:id/history",
+          "norm": "workflow-definitions/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/bulk-update",
+          "norm": "workflow-definitions/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/bulk-delete",
+          "norm": "workflow-definitions/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/export",
+          "norm": "workflow-definitions/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-builder/bulk-update",
+          "norm": "workflow-builder/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-builder/:id/history",
+          "norm": "workflow-builder/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager",
+        "advisor",
+        "owner",
+        "superadmin",
+        "hr",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
+      "file": "server/tests/collections-writable-workshop.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a workshop register, from its first row to its last"
+      ],
+      "cases": [
+        "${spec.name}: created, read, edited, exported, audited and deleted by the roles that may"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/:id",
+          "norm": "service-bays/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/:id/history",
+          "norm": "service-bays/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/bulk-update",
+          "norm": "service-bays/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/bulk-delete",
+          "norm": "service-bays/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/export",
+          "norm": "service-bays/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates",
+          "norm": "checklist-templates"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/:id",
+          "norm": "checklist-templates/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/:id/history",
+          "norm": "checklist-templates/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/bulk-update",
+          "norm": "checklist-templates/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/bulk-delete",
+          "norm": "checklist-templates/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/export",
+          "norm": "checklist-templates/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/:id",
+          "norm": "tyre-sets/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/:id/history",
+          "norm": "tyre-sets/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/bulk-update",
+          "norm": "tyre-sets/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/bulk-delete",
+          "norm": "tyre-sets/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/export",
+          "norm": "tyre-sets/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres",
+          "norm": "tyres"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/:id",
+          "norm": "tyres/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/:id/history",
+          "norm": "tyres/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/bulk-update",
+          "norm": "tyres/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/bulk-delete",
+          "norm": "tyres/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/export",
+          "norm": "tyres/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots",
+          "norm": "storage-slots"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/:id",
+          "norm": "storage-slots/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/:id/history",
+          "norm": "storage-slots/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/bulk-update",
+          "norm": "storage-slots/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/bulk-delete",
+          "norm": "storage-slots/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/export",
+          "norm": "storage-slots/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles",
+          "norm": "loaner-vehicles"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/:id",
+          "norm": "loaner-vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/:id/history",
+          "norm": "loaner-vehicles/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/bulk-update",
+          "norm": "loaner-vehicles/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/bulk-delete",
+          "norm": "loaner-vehicles/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/export",
+          "norm": "loaner-vehicles/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers",
+          "norm": "drivers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/:id",
+          "norm": "drivers/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/:id/history",
+          "norm": "drivers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/bulk-update",
+          "norm": "drivers/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/bulk-delete",
+          "norm": "drivers/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/export",
+          "norm": "drivers/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties",
+          "norm": "vehicle-parties"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/:id",
+          "norm": "vehicle-parties/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/:id/history",
+          "norm": "vehicle-parties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/bulk-update",
+          "norm": "vehicle-parties/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/bulk-delete",
+          "norm": "vehicle-parties/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/export",
+          "norm": "vehicle-parties/export"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "hr",
+        "advisor",
+        "accountant",
+        "qc",
+        "manager",
+        "customer"
       ]
     },
     {
@@ -40466,6 +41670,11 @@
         },
         {
           "method": "POST",
+          "path": "/auth/2fa/recovery-codes",
+          "norm": "auth/2fa/recovery-codes"
+        },
+        {
+          "method": "POST",
           "path": "/auth/2fa/disable",
           "norm": "auth/2fa/disable"
         },
@@ -40495,6 +41704,16 @@
           "norm": "auth/biometric/verify"
         },
         {
+          "method": "POST",
+          "path": "/auth/biometric/punch-challenge",
+          "norm": "auth/biometric/punch-challenge"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/credentials/:id",
+          "norm": "auth/biometric/credentials/*"
+        },
+        {
           "method": "PUT",
           "path": "/admin/sso",
           "norm": "admin/sso"
@@ -40513,6 +41732,11 @@
           "method": "GET",
           "path": "/auth/providers",
           "norm": "auth/providers"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/biometric/credentials/:id",
+          "norm": "auth/biometric/credentials/*"
         }
       ],
       "touchesRoles": [
@@ -48905,6 +50129,184 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
+      "file": "server/tests/repair-case-evidence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the policyholder’s consent code",
+        "the case photos",
+        "the sign-off code",
+        "the case on file"
+      ],
+      "cases": [
+        "is sent to the number on the file, and only the right code verifies",
+        "are taken in their own stage, served to whoever may read the case, and withdrawn before submission",
+        "make the case ready to submit and decide",
+        "is asked for only once the work is finished, and is not the consent code"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/confirm-references",
+          "norm": "repair-cases/*/confirm-references"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/photos",
+          "norm": "repair-cases/*/photos"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent-otp/request",
+          "norm": "repair-cases/*/consent-otp/request"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent-otp/verify",
+          "norm": "repair-cases/*/consent-otp/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent",
+          "norm": "repair-cases/*/consent"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verify-holder",
+          "norm": "repair-cases/*/verify-holder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verification-complete",
+          "norm": "repair-cases/*/verification-complete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-case-photos/:id/file",
+          "norm": "repair-case-photos/*/file"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/photos/:photoId/remove",
+          "norm": "repair-cases/*/photos/*/remove"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/lines",
+          "norm": "repair-cases/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/submit",
+          "norm": "repair-cases/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/decision",
+          "norm": "repair-cases/*/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/signoff-otp/request",
+          "norm": "repair-cases/*/signoff-otp/request"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/start-repair",
+          "norm": "repair-cases/*/start-repair"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/finish",
+          "norm": "repair-cases/*/finish"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/signoff",
+          "norm": "repair-cases/*/signoff"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-cases/:id",
+          "norm": "repair-cases/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id",
+          "norm": "repair-cases/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/export",
+          "norm": "repair-cases/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines",
+          "norm": "repair-case-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/:id",
+          "norm": "repair-case-lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/export",
+          "norm": "repair-case-lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions",
+          "norm": "repair-case-decisions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/:id",
+          "norm": "repair-case-decisions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/export",
+          "norm": "repair-case-decisions/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos",
+          "norm": "repair-case-photos"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id",
+          "norm": "repair-case-photos/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/export",
+          "norm": "repair-case-photos/export"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner",
+        "manager",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS",
       "file": "server/tests/repair-cases.test.ts",
       "kind": "UNIT_OR_API",
@@ -50885,6 +52287,7 @@
       "surface": "server",
       "describes": [
         "attendance location at punch",
+        "POST /time-clock/entries/:id/location-approval",
         "device biometric at punch"
       ],
       "cases": [
@@ -50892,18 +52295,26 @@
         "records an outside punch with a reason as pending approval",
         "refuses an outside punch without a reason",
         "refuses a punch with no location when the garage requires it",
+        "lets a manager decide an outside punch once, with a reason when it is refused",
+        "refuses a punch that needed no approval, and a manager deciding their own",
         "refuses a punch whose device verification fails"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",
           "path": "/time-clock/clock-in",
           "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/entries/:id/location-approval",
+          "norm": "time-clock/entries/*/location-approval"
         }
       ],
       "touchesRoles": [
-        "technician"
+        "technician",
+        "manager"
       ]
     },
     {
@@ -51673,6 +53084,122 @@
       "touchesRoles": [
         "accountant",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
+      "file": "server/tests/vehicle-care-routes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a vehicle’s papers",
+        "a vehicle’s upkeep",
+        "workshop read-outs"
+      ],
+      "cases": [
+        "are listed for one vehicle, corrected, and removed once",
+        "raise an alert inside the lead time, which leaves the list once acknowledged",
+        "records the type a maintenance template is matched on, and clears it",
+        "edits a maintenance template but never leaves it without an interval",
+        "lists one vehicle’s reminders, and flips one that has fallen due",
+        "serves the job timer’s pause reasons in both languages, and its settings",
+        "lists the waiting-room displays without the token that opens them"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/vehicle-documents/:id",
+          "norm": "vehicle-documents/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/vehicle-documents/:id",
+          "norm": "vehicle-documents/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiry/settings",
+          "norm": "document-expiry/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiry/sweep",
+          "norm": "document-expiry/sweep"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiries/:id/acknowledge",
+          "norm": "document-expiries/*/acknowledge"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/vehicles/:id/vehicle-type",
+          "norm": "vehicles/*/vehicle-type"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/maintenance-templates",
+          "norm": "maintenance-templates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/maintenance-templates/:id",
+          "norm": "maintenance-templates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/reasons",
+          "norm": "job-timer/reasons"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/settings",
+          "norm": "job-timer/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/waiting-room/displays",
+          "norm": "waiting-room/displays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/waiting-room/displays",
+          "norm": "waiting-room/displays"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "parts",
+        "qc",
+        "owner",
+        "technician",
+        "hr"
       ]
     },
     {

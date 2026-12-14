@@ -10,14 +10,14 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12 · 81 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 81 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/commissions/rules` | hr:v | token | — | — | — | `server/src/routes/commissions.ts` |
-| POST | `/api/v1/commissions/rules` | hr:c | token | — | — | — | `server/src/routes/commissions.ts` |
-| PATCH | `/api/v1/commissions/rules/:id` | hr:e | token | — | — | — | `server/src/routes/commissions.ts` |
-| GET | `/api/v1/commissions/statement` | hr:v | token | — | — | — | `server/src/routes/commissions.ts` |
+| GET | `/api/v1/commissions/rules` | hr:v | token | — | — | 1 | `server/src/routes/commissions.ts` |
+| POST | `/api/v1/commissions/rules` | hr:c | token | — | — | 1 | `server/src/routes/commissions.ts` |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e | token | — | — | 1 | `server/src/routes/commissions.ts` |
+| GET | `/api/v1/commissions/statement` | hr:v | token | — | — | 1 | `server/src/routes/commissions.ts` |
 | GET | `/api/v1/employees` | hr:? | token | `employees` | — | 20 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/employees` | hr:? | token | `employees` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/employees/:id` | hr:? | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -63,7 +63,7 @@
 | DELETE | `/api/v1/performance/criteria/:id` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/performance/criteria/:id` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/performance/criteria/:id` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/performance/criteria/:id/history` | hr:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/performance/criteria/:id/history` | hr:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/performance/criteria/export` | hr:? | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
