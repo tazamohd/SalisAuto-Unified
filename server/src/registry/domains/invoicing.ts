@@ -1,0 +1,200 @@
+/** Invoicing: invoices, their lines and payments, receipts.
+ *
+ *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
+ *  place, so the order below is the order of the final list. */
+import { isCorporateCustomerKind } from '@salis/contract'
+import { inArray } from 'drizzle-orm'
+import * as s from '../../db/schema'
+import { zatcaShareable as zatcaQrVisible } from '../../zatca/share'
+import { NO_MOVE, moveFactsOf, type MoveFacts } from '../../accounting/document-postings'
+import { count, dateGB, dateUS, meta, sarNumber, sarString } from '../../present'
+import { matchedPaymentsOf, type MatchedPayment } from './payments'
+import { define, type CollectionDef } from '../types'
+
+/** A corporate, insurer or fleet customer an invoice is open on (finance F1-07, D1). */
+interface AccountCustomer {
+  name: string
+  nameAr: string | null
+}
+
+export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
+  /* ------------------------------------------------------------- invoicing */
+  define({
+    key: 'invoices',
+    path: 'invoices',
+    table: s.invoices,
+    module: 'invoices',
+    entity: 'invoice',
+    search: ['code', 'customerName'],
+    sortable: ['code', 'customerName', 'dueDate', 'totalHalalas', 'status', 'createdAt'],
+    filterable: ['status', 'customerId', 'jobCardId'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    codeColumn: 'code',
+    /* Finance F1-06: the invoice's move (`out_invoice`), its payment state and
+     * its residual, from the entry's mutable twin. One query per page; an
+     * invoice with no posted entry has none. */
+    augment: async (tx, rows) => {
+      const facts = await moveFactsOf(
+        tx,
+        'invoice',
+        rows.map((row) => String(row.id)),
+      )
+      /* Finance F1-07: the payments matched against each move, and whether a
+       * still-open invoice is the account of a corporate, insurer or fleet
+       * customer (released on account at the gate, D1). */
+      const matched = await matchedPaymentsOf(
+        tx,
+        [...facts.values()].flatMap((f) => (f.moveId ? [f.moveId] : [])),
+      )
+      const customerIds = [...new Set(rows.flatMap((row) => (typeof row.customerId === 'string' ? [row.customerId] : [])))]
+      const accountCustomers = new Map(
+        customerIds.length
+          ? (
+              await tx
+                .select({ customerId: s.partners.customerId, kind: s.partners.customerKind, name: s.partners.name, nameAr: s.partners.nameAr })
+                .from(s.partners)
+                .where(inArray(s.partners.customerId, customerIds))
+            )
+              .filter((p) => isCorporateCustomerKind(p.kind))
+              .map((p) => [String(p.customerId), { name: p.name, nameAr: p.nameAr ?? null }] as const)
+          : [],
+      )
+      return rows.map((row) => {
+        const move = facts.get(String(row.id)) ?? NO_MOVE
+        return {
+          ...row,
+          move,
+          matchedPayments: move.moveId ? (matched.get(move.moveId) ?? []) : [],
+          onAccountCustomer: typeof row.customerId === 'string' ? (accountCustomers.get(row.customerId) ?? null) : null,
+        }
+      })
+    },
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      moveId: (row as { move?: MoveFacts }).move?.moveId ?? null,
+      matchedPayments: (row as { matchedPayments?: MatchedPayment[] }).matchedPayments ?? [],
+      onAccount:
+        Boolean((row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer) &&
+        !['paid', 'draft', 'cancelled', 'credited'].includes(String(row.status)) &&
+        !['paid', 'in_payment', 'reversed'].includes(String((row as { move?: MoveFacts }).move?.paymentState ?? '')),
+      /* The account the vehicle is released on (D1): the partner's name in both
+       * languages, for the delivery desk. */
+      onAccountPartnerName: (row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer?.name ?? null,
+      onAccountPartnerNameAr: (row as { onAccountCustomer?: AccountCustomer | null }).onAccountCustomer?.nameAr ?? null,
+      paymentState: (row as { move?: MoveFacts }).move?.paymentState ?? null,
+      residualHalalas: (row as { move?: MoveFacts }).move?.residualHalalas ?? null,
+      cust: row.customerName,
+      /* Finance F1-07: the billed customer, so the Register Payment wizard can
+       * offer a partner's open invoices. */
+      customerId: row.customerId ?? null,
+      amount: sarString(row.totalHalalas),
+      due: dateUS(row.dueDate),
+      status: row.status,
+      subtotalHalalas: count(row.subtotalHalalas),
+      taxHalalas: count(row.taxHalalas),
+      discountHalalas: count(row.discountHalalas),
+      totalHalalas: count(row.totalHalalas),
+      paidHalalas: count(row.paidHalalas),
+      /* Issued credit notes (`drizzle/0032`): the total credited, and the part
+       * of it that reduced the receivable. The balance is net of the latter —
+       * the rest of a credit was already paid and is refundable instead. */
+      creditedHalalas: count(row.creditedHalalas),
+      creditAppliedHalalas: count(row.creditAppliedHalalas),
+      balanceHalalas:
+        count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
+      issuedAt: row.issuedAt ? new Date(row.issuedAt).toISOString() : null,
+      /* ZATCA Phase 2: a standard invoice is not shareable until cleared, so
+       * its QR is withheld while it is pending clearance or was rejected. */
+      qrCode: zatcaQrVisible(row) ? row.qrCode : null,
+      zatcaStatus: row.zatcaStatus ?? null,
+      zatcaProfile: row.zatcaProfile ?? null,
+      zatcaUuid: row.zatcaUuid ?? null,
+      icv: row.icv ?? null,
+      jobCardId: row.jobCardId ?? null,
+      /* The estimate this was raised from (DF-007), so a screen can walk the
+       * chain back without a second lookup. */
+      estimateId: row.estimateId ?? null,
+      /* The buyer's VAT number was already on the wire; the seller's was not,
+       * so no screen could show the real registration a document was actually
+       * issued under — only a literal a screen hardcoded. Null until issued:
+       * `POST /invoices/:id/issue` is what captures it, from the organization,
+       * onto the row. */
+      buyerVatNumber: row.buyerVatNumber ?? null,
+      sellerVatNumber: row.sellerVatNumber ?? null,
+    }),
+  }),
+
+  define({
+    key: 'invoiceLines',
+    path: 'invoice-lines',
+    table: s.invoiceLines,
+    module: 'invoices',
+    entity: 'invoice_line',
+    search: ['description', 'partSku'],
+    sortable: ['sort', 'createdAt'],
+    filterable: ['invoiceId', 'kind'],
+    defaultSort: { column: 'sort', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      desc: row.description,
+      ar: row.descriptionAr ?? '',
+      kind: row.kind,
+      qty: row.qty,
+      unit: sarNumber(row.unitPriceHalalas),
+      part: row.partSku ?? '',
+      unitPriceHalalas: count(row.unitPriceHalalas),
+      invoiceId: row.invoiceId,
+      /* Finance F1-06: the line's tax and income-account override (null = the
+       * defaults). */
+      taxId: row.taxId ?? null,
+      incomeAccountId: row.incomeAccountId ?? null,
+    }),
+  }),
+
+  define({
+    key: 'invoicePayments',
+    path: 'payments',
+    table: s.payments,
+    module: 'payments',
+    entity: 'payment',
+    search: ['reference', 'method'],
+    sortable: ['paidOn', 'amountHalalas', 'createdAt'],
+    filterable: ['invoiceId', 'method'],
+    defaultSort: { column: 'paidOn', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      date: dateGB(row.paidOn),
+      method: row.method,
+      ar_method: row.methodAr ?? '',
+      ref: row.reference ?? '',
+      amount: sarNumber(row.amountHalalas),
+      amountHalalas: count(row.amountHalalas),
+      invoiceId: row.invoiceId,
+    }),
+  }),
+
+  define({
+    key: 'receipts',
+    path: 'receipts',
+    table: s.receipts,
+    module: 'payments',
+    entity: 'receipt',
+    search: ['code', 'customerName', 'invoiceCode'],
+    sortable: ['code', 'receiptDate', 'amountHalalas', 'createdAt'],
+    filterable: ['status', 'method'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    codeColumn: 'code',
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      date: dateUS(row.receiptDate),
+      customer: row.customerName,
+      invoice: row.invoiceCode ?? '',
+      method: row.method,
+      amount: sarString(row.amountHalalas),
+      status: row.status,
+      amountHalalas: count(row.amountHalalas),
+    }),
+  }),
+]

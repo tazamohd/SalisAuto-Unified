@@ -42,125 +42,28 @@
  *
  *  **Limits.** 1,000 rows and 1,000,000 characters per file
  *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
+ *
+ *  The rules live in `modules/data-import/data-import.service.ts` and the
+ *  queries in `data-import.repository.ts`; this file is the HTTP layer.
  */
-import { inArray } from 'drizzle-orm'
-import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import {
-  CsvParseError,
   IMPORT_MAX_CHARS,
-  IMPORT_MAX_ROWS,
   IMPORT_SPECS,
-  checkImportHeaders,
   importEntity,
   importRequest,
   isOdooImportEntity,
-  parseCsv,
-  validateImportRow,
-  type GenericImportEntity,
-  type ImportResult,
-  type ImportRowError,
 } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { customers, parts, vehicles } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
+import { withTenant } from '../db/tenant'
 import { env } from '../env'
 import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { importOdooAccounts } from '../odoo-import/accounts'
-import { importOdooPartners } from '../odoo-import/partners'
-import { collectionByKey } from '../registry'
 import { granted, requirePermission } from '../security/permissions'
-import { WRITERS } from '../writers'
+import * as dataImport from '../modules/data-import/data-import.service'
 
 export interface DataImportDeps {
   db: Database
-}
-
-/** The columns a record must be unique on, per entity, and where to look. */
-const UNIQUE_KEYS: Record<GenericImportEntity, { field: string; column: PgColumn; table: PgTable }[]> = {
-  customers: [{ field: 'phone', column: customers.phone, table: customers }],
-  vehicles: [
-    { field: 'plate', column: vehicles.plate, table: vehicles },
-    { field: 'vin', column: vehicles.vin, table: vehicles },
-  ],
-  parts: [{ field: 'sku', column: parts.sku, table: parts }],
-}
-
-interface ValidRow {
-  line: number
-  input: Record<string, unknown>
-}
-
-async function judge(
-  tx: Tx,
-  entity: GenericImportEntity,
-  csv: string,
-): Promise<{ result: Omit<ImportResult, 'dryRun' | 'created'>; valid: ValidRow[] }> {
-  const spec = IMPORT_SPECS[entity]
-  let doc
-  try {
-    doc = parseCsv(csv, { maxRows: IMPORT_MAX_ROWS, maxChars: IMPORT_MAX_CHARS })
-  } catch (error) {
-    if (error instanceof CsvParseError) throw badRequest(error.message, 'csv')
-    throw error
-  }
-  const headerProblems = checkImportHeaders(spec, doc.headers)
-  if (headerProblems.length > 0) {
-    throw badRequest(
-      `${headerProblems.join('; ')}. Accepted columns: ${spec.columns.map((c) => c.name).join(', ')}.`,
-      'csv',
-    )
-  }
-
-  const errors: ImportRowError[] = []
-  const valid: ValidRow[] = []
-  doc.rows.forEach((cells, index) => {
-    const line = doc.lines[index] ?? index + 2
-    const judged = validateImportRow(spec, doc.headers, cells, line)
-    if (judged.input) valid.push({ line, input: judged.input })
-    else errors.push(...judged.errors)
-  })
-
-  /* Duplicates, within the file and against what already exists. */
-  const rejected = new Set<number>()
-  for (const key of UNIQUE_KEYS[entity]) {
-    const firstSeen = new Map<string, number>()
-    for (const row of valid) {
-      const value = row.input[key.field]
-      if (typeof value !== 'string' || value === '') continue
-      const prior = firstSeen.get(value)
-      if (prior !== undefined) {
-        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${value}")` })
-        rejected.add(row.line)
-      } else {
-        firstSeen.set(value, row.line)
-      }
-    }
-    const values = [...firstSeen.keys()]
-    if (values.length === 0) continue
-    const existing = (await tx
-      .select({ value: key.column })
-      .from(key.table)
-      .where(inArray(key.column, values))) as { value: string | null }[]
-    const taken = new Set(existing.map((row) => row.value))
-    for (const row of valid) {
-      const value = row.input[key.field]
-      if (typeof value === 'string' && taken.has(value) && !rejected.has(row.line)) {
-        errors.push({ line: row.line, column: key.field, message: `a record with ${key.field} "${value}" already exists` })
-        rejected.add(row.line)
-      }
-    }
-  }
-
-  const accepted = valid.filter((row) => !rejected.has(row.line))
-  errors.sort((a, b) => a.line - b.line)
-  return {
-    result: { entity, rows: doc.rows.length, valid: accepted.length, errors },
-    valid: accepted,
-  }
 }
 
 export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportDeps): void {
@@ -213,69 +116,15 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
      * second run updates and never duplicates. Same switch, same grants, same
      * all-or-nothing real run. */
     if (isOdooImportEntity(entity)) {
-      return withTenant(deps.db, principal, async (tx) => {
-        const run = entity === 'odoo-accounts' ? importOdooAccounts : importOdooPartners
-        const result = await run(tx, principal, metaOf(request), body.data.csv, dryRun)
-        if (!dryRun && result.errors.length > 0) {
-          throw new ApiError(
-            'validation_failed',
-            `${result.errors.length} problem(s) in ${result.rows} row(s); nothing was imported. Run a dry run to see each one.`,
-          )
-        }
-        if (!dryRun) {
-          await writeAudit(tx, {
-            actor: principal,
-            action: 'import',
-            entity: entity === 'odoo-accounts' ? 'account' : 'partner',
-            entityId: null,
-            after: { entity, rows: result.rows, created: result.created, groupsCreated: result.groupsCreated, updated: result.updated, unchanged: result.unchanged, skipped: result.skipped, archived: result.archived },
-            source: 'import',
-            ...metaOf(request),
-          })
-        }
-        return result
-      })
+      return withTenant(deps.db, principal, (tx) =>
+        dataImport.importOdoo(tx, principal, entity, body.data.csv, dryRun, metaOf(request)),
+      )
     }
 
-    const def = collectionByKey(entity)
-    const writer = WRITERS[entity]
-    if (!def || !writer) throw new Error(`import entity "${entity}" has no collection or writer`)
+    const target = dataImport.importTarget(entity)
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const { result, valid } = await judge(tx, entity, body.data.csv)
-      if (dryRun) return { ...result, dryRun: true, created: 0 } satisfies ImportResult
-      if (result.errors.length > 0) {
-        throw new ApiError(
-          'validation_failed',
-          `${result.errors.length} problem(s) in ${result.rows} row(s); nothing was imported. Run a dry run to see each one.`,
-        )
-      }
-
-      for (const row of valid) {
-        const columns = await writer.toColumns(row.input, { tx, principal }, null)
-        const [inserted] = (await tx
-          .insert(def.table)
-          .values({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: principal.branchId,
-            ...columns,
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          } as never)
-          .returning()) as unknown as Record<string, unknown>[]
-        if (!inserted) throw notFound(def.entity)
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'create',
-          entity: def.entity,
-          entityId: String(inserted.id),
-          after: inserted,
-          source: 'import',
-          ...metaOf(request),
-        })
-      }
-      return { ...result, dryRun: false, created: valid.length } satisfies ImportResult
-    })
+    return withTenant(deps.db, principal, (tx) =>
+      dataImport.importRows(tx, principal, entity, target, body.data.csv, dryRun, metaOf(request)),
+    )
   })
 }

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  AGGREGATE_GAP,
-  inDateRange,
-  rowDateIso,
-  toCsv,
-} from '@/screens/accounting/reporting'
+import { AGGREGATE_GAP, inDateRange, rowDateIso } from '@/screens/accounting/reporting'
+import { toCsv } from '@/lib/csv'
 
 /** The reporting helpers, proven where they earn their keep: the CSV escaping a
  *  spreadsheet trusts, the date filter that must not drop an undated fixture

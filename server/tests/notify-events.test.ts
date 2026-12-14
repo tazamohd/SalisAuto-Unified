@@ -1,4 +1,4 @@
-/** Product events → inbox + push (`notify/events.ts`).
+/** Product events → inbox + push (`notifications/events.ts`).
  *
  *  What is proved here, through the real routes:
  *    - paying an invoice in full files one "Invoice paid in full" row, as the
@@ -17,9 +17,9 @@ import { and, eq, sql } from 'drizzle-orm'
 import { createDb } from '../src/db/client'
 import type { Database } from '../src/db/client'
 import { notifications, parts, users } from '../src/db/schema'
-import { createMockPushTransport, type MockPushTransport } from '../src/notify/push'
-import { createNotifier, crossedReorderPoint, EVENT_TITLES, events, NOTIFIER_USER_ID } from '../src/notify/events'
-import { PUSH_TEMPLATES } from '../src/notify/templates'
+import { createMockPushTransport, type MockPushTransport } from '../src/notifications/push'
+import { createNotifier, crossedReorderPoint, EVENT_TITLES, events, NOTIFIER_USER_ID } from '../src/notifications/events'
+import { PUSH_TEMPLATES } from '../src/notifications/templates'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness

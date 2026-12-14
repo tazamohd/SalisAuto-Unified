@@ -11,12 +11,14 @@
  *  - `PUT` sets one key, checked against the key's own schema, and needs
  *    `<module>:e`. Audited with the before and after value.
  *
- *  Other routes read a key through `readOrgDecision`, which returns `null` when
- *  unset so the caller has to decide, visibly, what "not configured" means for
- *  the figure it is computing. */
-import { and, eq } from 'drizzle-orm'
+ *  Everything else reads a key through `readOrgDecision`
+ *  (`services/org-decisions.ts`), which returns `null` when unset so the caller
+ *  has to decide, visibly, what "not configured" means for the figure it is
+ *  computing.
+ *
+ *  The rules live in `modules/org-decisions/org-decisions.service.ts` and the
+ *  queries in `org-decisions.repository.ts`; this file is HTTP only. */
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import {
   ORG_DECISIONS,
   describeOrgDecisionInput,
@@ -24,21 +26,18 @@ import {
   orgDecisionPut,
   type OrgDecisionKey,
   type OrgDecisionRow,
-  type OrgDecisionValue,
 } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { orgDecisions } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
+import { withTenant } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import * as orgDecisions from '../modules/org-decisions/org-decisions.service'
+import type { StoredDecisionRow } from '../modules/org-decisions/org-decisions.service'
 import { hasPermission, requirePermission } from '../security/permissions'
 
 export interface OrgDecisionsDeps {
   db: Database
 }
-
-type StoredRow = typeof orgDecisions.$inferSelect
 
 /** One catalog key as the API serves it. `editable` and `input` (BLK-013 wave
  *  2, pack AH) are for the settings editor: whether this caller holds
@@ -47,7 +46,7 @@ type StoredRow = typeof orgDecisions.$inferSelect
  *  added to the catalog appears in it with no screen change. */
 function present(
   key: OrgDecisionKey,
-  row: StoredRow | undefined,
+  row: StoredDecisionRow | undefined,
   principal?: Parameters<typeof hasPermission>[0],
 ): OrgDecisionRow & { editable: boolean; input: ReturnType<typeof describeOrgDecisionInput> } {
   const def = ORG_DECISIONS[key]
@@ -65,26 +64,6 @@ function present(
   }
 }
 
-/** The organization's value for `key`, or `null` when it has not set one.
- *  Runs inside the caller's tenant transaction, so RLS scopes it. A stored
- *  value that no longer satisfies the key's schema (the catalog tightened
- *  after it was written) also reads as `null` rather than as a value the
- *  current code would refuse to accept. */
-export async function readOrgDecision<K extends OrgDecisionKey>(
-  tx: Tx,
-  orgId: string,
-  key: K,
-): Promise<OrgDecisionValue<K> | null> {
-  const [row] = await tx
-    .select({ value: orgDecisions.value })
-    .from(orgDecisions)
-    .where(and(eq(orgDecisions.orgId, orgId), eq(orgDecisions.key, key)))
-    .limit(1)
-  if (!row) return null
-  const parsed = ORG_DECISIONS[key].schema.safeParse(row.value)
-  return parsed.success ? (parsed.data as OrgDecisionValue<K>) : null
-}
-
 export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisionsDeps): void {
   app.get('/org-decisions', async (request) => {
     const principal = principalOf(request)
@@ -93,11 +72,8 @@ export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisi
     )
     if (visible.length === 0) requirePermission(principal, 'settings', 'v')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx.select().from(orgDecisions).where(eq(orgDecisions.orgId, principal.orgId))
-      const byKey = new Map(rows.map((row) => [row.key, row]))
-      return { rows: visible.map((key) => present(key, byKey.get(key), principal)) }
-    })
+    const byKey = await withTenant(deps.db, principal, (tx) => orgDecisions.storedDecisionsByKey(tx, principal))
+    return { rows: visible.map((key) => present(key, byKey.get(key), principal)) }
   })
 
   app.put<{ Params: { key: string } }>('/org-decisions/:key', async (request) => {
@@ -115,72 +91,21 @@ export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisi
     }
     const value = parsed.data as unknown
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [before] = await tx
-        .select()
-        .from(orgDecisions)
-        .where(and(eq(orgDecisions.orgId, principal.orgId), eq(orgDecisions.key, key)))
-        .limit(1)
-
-      const [row] = before
-        ? await tx
-            .update(orgDecisions)
-            .set({ value, updatedAt: new Date(), updatedBy: principal.userId })
-            .where(eq(orgDecisions.id, before.id))
-            .returning()
-        : await tx
-            .insert(orgDecisions)
-            .values({
-              id: ulid(),
-              orgId: principal.orgId,
-              key,
-              value,
-              createdBy: principal.userId,
-              updatedBy: principal.userId,
-            })
-            .returning()
-      if (!row) throw notFound('Setting')
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: before ? 'update' : 'create',
-        entity: 'org_setting',
-        entityId: row.id,
-        before: before ? { key, value: before.value } : undefined,
-        after: { key, value: row.value },
-        ...metaOf(request),
-      })
-      return present(key, row, principal)
-    })
+    const row = await withTenant(deps.db, principal, (tx) =>
+      orgDecisions.setDecision(tx, principal, key, value, metaOf(request)),
+    )
+    return present(key, row, principal)
   })
 
-  /** Returns a key to "not configured" (BLK-013 wave 2, pack AH). A decision
-   *  set by mistake has to be undoable without inventing a replacement value;
-   *  deleting the row is the only honest undo, and every screen that reads the
-   *  key falls back to its stated "not configured" behaviour. Audited with the
-   *  value it removed. */
+  /** Returns a key to "not configured" (BLK-013 wave 2, pack AH); the why is
+   *  at `orgDecisions.clearDecision`. */
   app.delete<{ Params: { key: string } }>('/org-decisions/:key', async (request) => {
     const principal = principalOf(request)
     const { key } = request.params
     if (!isOrgDecisionKey(key)) throw notFound('Setting')
     requirePermission(principal, ORG_DECISIONS[key].module, 'e')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [before] = await tx
-        .delete(orgDecisions)
-        .where(and(eq(orgDecisions.orgId, principal.orgId), eq(orgDecisions.key, key)))
-        .returning()
-      if (before) {
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'delete',
-          entity: 'org_setting',
-          entityId: before.id,
-          before: { key, value: before.value },
-          ...metaOf(request),
-        })
-      }
-      return present(key, undefined, principal)
-    })
+    await withTenant(deps.db, principal, (tx) => orgDecisions.clearDecision(tx, principal, key, metaOf(request)))
+    return present(key, undefined, principal)
   })
 }

@@ -4,7 +4,7 @@ import { useT } from '@/providers/PreferencesProvider'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { API_URL } from '@/data/repository'
+import { PUBLIC_LEADS_LIVE, submitPublicLead } from '@/data/public-leads'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePageMeta } from './usePageMeta'
@@ -34,7 +34,7 @@ import {
  *  Phone layout (inside `PublicShell`, which keeps its own header): 48px
  *  controls at 16px, a submit bar pinned to the bottom edge, and the first
  *  invalid field or the outcome scrolled into view. */
-const LIVE = API_URL !== ''
+const LIVE = PUBLIC_LEADS_LIVE
 
 type Status = 'idle' | 'sending' | 'sent' | 'unavailable' | 'error'
 
@@ -157,42 +157,34 @@ export function PublicBookDemo() {
     }
 
     setStatus('sending')
-    try {
-      const response = await fetch(`${API_URL.replace(/\/$/, '')}/public/leads`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          phone: normalizeLeadPhone(values.phone) ?? undefined,
-          company: values.company.trim(),
-          message: composeMessage(values) || undefined,
-          source: 'Website — Book a Demo',
-          /* The agreement to be contacted. The server refuses the
-           * submission without it, and it is never pre-selected. */
-          consent: values.consent,
-        }),
-      })
+    const result = await submitPublicLead({
+      name: values.name.trim(),
+      email: values.email.trim(),
+      phone: normalizeLeadPhone(values.phone) ?? undefined,
+      company: values.company.trim(),
+      message: composeMessage(values) || undefined,
+      source: 'Website — Book a Demo',
+      /* The agreement to be contacted. The checkbox is never
+       * pre-selected, the server refuses the submission without it, and
+       * validation has already refused an unticked box, so it is `true`
+       * here. */
+      consent: true,
+    })
 
-      if (response.status === 202) {
-        setValues(INITIAL_VALUES)
-        setStatus('sent')
-        return
-      }
-
-      if (response.status === 429) {
-        setErrorMessage(t('Too many requests from this address. Please wait a minute and try again.'))
-      } else {
-        const body = (await response.json().catch(() => null)) as {
-          error?: { message?: string }
-        } | null
-        setErrorMessage(body?.error?.message ?? t('We could not send your request. Please try again.'))
-      }
-      setStatus('error')
-    } catch {
-      setErrorMessage(t('We could not reach the server. Please try again, or contact us directly.'))
-      setStatus('error')
+    if (result.ok) {
+      setValues(INITIAL_VALUES)
+      setStatus('sent')
+      return
     }
+
+    if (result.reason === 'unreachable') {
+      setErrorMessage(t('We could not reach the server. Please try again, or contact us directly.'))
+    } else if (result.reason === 'rate_limited') {
+      setErrorMessage(t('Too many requests from this address. Please wait a minute and try again.'))
+    } else {
+      setErrorMessage(result.message ?? t('We could not send your request. Please try again.'))
+    }
+    setStatus('error')
   }
 
   const field = (

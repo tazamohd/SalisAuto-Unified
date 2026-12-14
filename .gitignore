@@ -85,6 +85,10 @@ audit-*/logs/
 # so a `git add -A` that swept it in would fail the push outright.
 graphify-out/
 
+# Agent runtime state: local only, never committed
+.swarm/
+.work/
+
 # bulky local video bundle (session deliverable, never commit)
 audits/video-series/renders/SALIS-AUTO-all-videos.zip
 qa-reports/Unreachable on purpose, and review.txt

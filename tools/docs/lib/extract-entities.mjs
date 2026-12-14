@@ -1,4 +1,4 @@
-/** Reverse-engineers the data model out of `server/src/db/schema.ts`.
+/** Reverse-engineers the data model out of `server/src/db/schema/`.
  *
  *  The schema file is the only place the physical model exists — the Drizzle
  *  table definitions are what `drizzle-kit` emits migrations from — so the
@@ -13,8 +13,7 @@
  *  Anything it cannot parse is reported rather than silently dropped, so the
  *  failure mode is a visible gap and not a quietly incomplete catalogue.
  */
-import { readFileSync } from 'node:fs'
-import { P } from './paths.mjs'
+import { readSchemaSource, SCHEMA_SOURCE } from './schema-source.mjs'
 
 /** Replaces every comment with spaces of the same length.
  *
@@ -222,7 +221,7 @@ function parseSpreads(source, aliases) {
 }
 
 export function extractEntities() {
-  const original = readFileSync(P.schema, 'utf8')
+  const original = readSchemaSource()
   const source = blankComments(original)
   const aliases = builderAliases(source)
   const spreads = parseSpreads(source, aliases)
@@ -345,5 +344,5 @@ export function extractEntities() {
     }
   }
 
-  return { entities, unparsed, source: 'server/src/db/schema.ts' }
+  return { entities, unparsed, source: SCHEMA_SOURCE }
 }
