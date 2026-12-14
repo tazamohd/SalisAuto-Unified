@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -89,11 +89,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 66 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 67 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 9 |
-| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
-| POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
+| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
+| POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 11 |
@@ -143,6 +143,15 @@ stateDiagram-v2
   draft --> cancelled
 ```
 
+### `DAILY_CLOSE_STATUS_TRANSITIONS` (daily-close)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  open --> closed
+```
+
 ### `DEBIT_NOTE_STATUS_TRANSITIONS` (debitNote)
 
 **Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
@@ -190,10 +199,6 @@ stateDiagram-v2
   pending_reporting --> rejected
 ```
 
-### `dailyCloseStatus` (daily-close)
-
-**State set only** — states: `open`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
-
 
 ## Screens
 
@@ -215,8 +220,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 13 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.

@@ -10,7 +10,7 @@
 
 # API — callcenter
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 20 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 20 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,7 +20,7 @@
 | DELETE | `/api/v1/call-logs/:id` | callcenter:? | token | `callLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/call-logs/:id` | callcenter:? | token | `callLogs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:? | token | `callLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/call-logs/:id/history` | callcenter:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/call-logs/:id/history` | callcenter:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | token | `callLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:? | token | `callLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/call-logs/export` | callcenter:? | token | `callLogs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
