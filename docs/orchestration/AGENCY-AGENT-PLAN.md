@@ -43,7 +43,7 @@ what stands between the code and a release. 12 of 15 production-readiness criter
 
 | | Condition |
 |---|---|
-| **SC1** | Every capability connected to a real collection and exercised against it. **Met:** the 115 that showed honest empty states in October are closed, and [`STATUS.json`](../../project-control/STATUS.json) reports `noBackend` 0 |
+| **SC1** | Every capability connected to a real collection and exercised against it. The 115 that showed honest empty states in October now have one: [`STATUS.json`](../../project-control/STATUS.json) reports `noBackend` 0. The condition's own wording and status are set in the console |
 | **SC2** | Endpoint test coverage driven to every endpoint, and the server suite producing certification artefacts in CI |
 | **SC3** | The foreign-key position settled — constraints added, or an ADR recording why not |
 | **SC4** | Staging provisioned and a backup/restore drill executed, so the recovery claim has evidence |
