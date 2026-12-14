@@ -23,6 +23,16 @@ export type ToolCategory = z.infer<typeof toolCategory>
 export const toolStatus = z.enum(['available', 'checked_out', 'maintenance', 'retired'])
 export type ToolStatus = z.infer<typeof toolStatus>
 
+/** Where a tool may go. `checked_out` is entered only by a checkout and left
+ *  only by a return, each of which writes its log row. A retired tool can be
+ *  brought back by an edit, but it cannot be lent until it has been. */
+export const TOOL_STATUS_TRANSITIONS: Readonly<Record<ToolStatus, readonly ToolStatus[]>> = {
+  available: ['checked_out', 'maintenance', 'retired'],
+  checked_out: ['available'],
+  maintenance: ['available', 'retired'],
+  retired: ['available', 'maintenance'],
+}
+
 /** The statuses a generic write may set. `checked_out` is reachable only
  *  through the checkout route, which also writes the log row. */
 export const toolWritableStatus = z.enum(['available', 'maintenance', 'retired'])
@@ -105,6 +115,16 @@ export const TOOL_CALIBRATION_WINDOW_DAYS = 30
 
 export const toolRequestStatus = z.enum(['pending', 'approved', 'rejected', 'cancelled', 'fulfilled'])
 export type ToolRequestStatus = z.infer<typeof toolRequestStatus>
+
+/** A request is decided or withdrawn once. Only an approved one can be
+ *  fulfilled, and only by the checkout that hands the tool over. */
+export const TOOL_REQUEST_STATUS_TRANSITIONS: Readonly<Record<ToolRequestStatus, readonly ToolRequestStatus[]>> = {
+  pending: ['approved', 'rejected', 'cancelled'],
+  approved: ['fulfilled'],
+  rejected: [],
+  cancelled: [],
+  fulfilled: [],
+}
 
 /** A technician asking for a tool. Posted to
  *  `POST /workshop-tools/:id/requests`; the tool is the path, never the body,
