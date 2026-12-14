@@ -42,7 +42,7 @@ export function fill(pattern: string, params: Params = {}): string {
 export function client(harness: Harness) {
   return (role: RoleId, overrides: Partial<TokenOverrides> = {}) => {
     async function send(
-      method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+      method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
       pattern: string,
       params: Params | undefined,
       body: unknown,
@@ -82,6 +82,8 @@ export function client(harness: Harness) {
         send('GET', pattern, params, undefined, options),
       post: (pattern: string, params: Params | undefined, body?: unknown, options?: SendOptions) =>
         send('POST', pattern, params, body ?? {}, options),
+      put: (pattern: string, params: Params | undefined, body: unknown, options?: SendOptions) =>
+        send('PUT', pattern, params, body, options),
       patch: (pattern: string, params: Params | undefined, body: unknown, options?: SendOptions) =>
         send('PATCH', pattern, params, body, options),
       delete: (pattern: string, params?: Params, body?: unknown, options?: SendOptions) =>

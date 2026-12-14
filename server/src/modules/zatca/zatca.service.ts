@@ -156,7 +156,10 @@ export async function generateKeyAndCsr(
 
   /* An unfinished earlier attempt is retired, not reused: a new key
    * means a new CSR and a new unit. */
-  if (existing) await repo.retireUnit(tx, existing.id, principal.userId)
+  if (existing) {
+    assertTransition('zatcaUnit', existing.status, 'revoked')
+    await repo.retireUnit(tx, existing.id, principal.userId)
+  }
 
   const { privateKeyPem } = generateEgsKeyPair()
   const csr = buildCsr(subject, privateKeyFrom(privateKeyPem))
@@ -358,6 +361,7 @@ export async function recordProductionCsid(
 export async function revokeUnit(tx: Tx, principal: Principal, reason: string, meta: AuditMeta = {}) {
   const unit = await liveUnit(tx)
   if (!unit) throw notFound('EGS unit')
+  assertTransition('zatcaUnit', unit.status, 'revoked')
   const after = await repo.updateUnitAtVersion(tx, unit.id, unit.version, {
     status: 'revoked',
     updatedBy: principal.userId,

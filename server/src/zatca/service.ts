@@ -519,13 +519,15 @@ export class ZatcaService {
       .for('update')
     if (!row || row.status !== 'pending') return
     const accepted = result.outcome === 'accepted'
+    const settled = accepted ? 'done' : 'rejected'
+    assertTransition('zatcaSubmission', row.status, settled)
     const zatcaNext = accepted ? (mode === 'clearance' ? 'cleared' : 'reported') : 'rejected'
     const messages = { status: result.status, warnings: result.warnings, errors: result.errors }
 
     await tx
       .update(zatcaSubmissions)
       .set({
-        status: accepted ? 'done' : 'rejected',
+        status: settled,
         mode,
         lastHttpStatus: result.httpStatus,
         lastError: accepted ? null : result.errors.join('; ').slice(0, 2000),
