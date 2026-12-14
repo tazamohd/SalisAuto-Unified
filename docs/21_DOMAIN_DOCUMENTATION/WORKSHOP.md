@@ -233,7 +233,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/jobs` | jobcards:? | generated | — | 32 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 22 |
-| PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |
+| PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 10 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e | explicit | — | 1 |

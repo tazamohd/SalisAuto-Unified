@@ -64,11 +64,12 @@
 -- filled in — the 0174 rule: a guessed link puts one car's history on another's
 -- record.
 --
---   * A vehicle's owner (`customer_id`), when it has none:
---       1. its one active `legal_owner` party that is a customer (V5-05, 0109);
---       2. otherwise, the one live customer in the org whose name is exactly
---          its `owner_name` (trimmed, case-insensitive) — skipped when two or
---          more customers share that name.
+--   * A vehicle's owner (`customer_id`), when it has none: its one active
+--     `legal_owner` party that is a customer (V5-05, 0109). A name alone is
+--     never enough: a customer can change their own name in the portal, so an
+--     `owner_name` that matches a customer's name is left for staff to confirm
+--     rather than granting that customer the car (and, through RLS, its VIN
+--     and odometer).
 --   * A job card's vehicle (`vehicle_id`), when it has none:
 --       1. the appointment it was opened from carries a plate; the one live,
 --          unflagged vehicle with that plate key;
@@ -235,7 +236,7 @@ CREATE UNIQUE INDEX "parts_org_sku_idx" ON "parts" ("org_id", "sku_key")
   WHERE "deleted_at" IS NULL AND "duplicate_of_id" IS NULL;
 --> statement-breakpoint
 -- ─────────────────────────────────────────── owners onto vehicles (certain only)
--- 1. The vehicle's one active legal owner that is a customer.
+-- The vehicle's one active legal owner that is a customer.
 WITH owner AS (
   SELECT vp."org_id", vp."vehicle_id", min(vp."party_id") AS customer_id
     FROM "vehicle_parties" vp
@@ -248,21 +249,6 @@ WITH owner AS (
 UPDATE "vehicles" v SET "customer_id" = o.customer_id
   FROM owner o
  WHERE v."org_id" = o."org_id" AND v."id" = o."vehicle_id" AND v."customer_id" IS NULL;
---> statement-breakpoint
--- 2. The one live customer whose name is the vehicle's owner name.
-WITH named AS (
-  SELECT "org_id", lower(btrim("name")) AS name_key, min("id") AS customer_id
-    FROM "customers"
-   WHERE "deleted_at" IS NULL AND "duplicate_of_id" IS NULL AND btrim("name") <> ''
-   GROUP BY "org_id", lower(btrim("name"))
-  HAVING count(*) = 1
-)
-UPDATE "vehicles" v SET "customer_id" = n.customer_id
-  FROM named n
- WHERE v."org_id" = n."org_id"
-   AND v."customer_id" IS NULL
-   AND v."owner_name" IS NOT NULL
-   AND lower(btrim(v."owner_name")) = n.name_key;
 --> statement-breakpoint
 -- ─────────────────────────────────────── vehicles onto job cards (certain only)
 -- 1. The plate on the appointment the card was opened from.

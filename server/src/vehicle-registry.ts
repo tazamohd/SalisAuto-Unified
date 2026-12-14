@@ -20,10 +20,14 @@
  *    gets the card opened without the link rather than refused at the counter;
  *    the label still says which car it is.
  *  - **The owner, when the car has none.** A card opened for a named customer
- *    on a registered car with no owner of record makes that customer the owner.
- *    A car that already has an owner keeps it: the customer on a card may be a
- *    driver or a fleet paying for somebody else's car, which `vehicle_parties`
- *    records, not this column.
+ *    on a registered car with no owner of record makes that customer the owner
+ *    — when the caller may edit vehicles (`vehicles:e`). Owning a car is what
+ *    shows it, with its VIN and odometer, to that customer in the portal, so it
+ *    is a vehicle edit, not a job-card edit: a technician (`jobcards:e`,
+ *    `vehicles:v`) editing a card still links the card to the car, but the car
+ *    stays ownerless for the counter to assign. A car that already has an owner
+ *    keeps it: the customer on a card may be a driver or a fleet paying for
+ *    somebody else's car, which `vehicle_parties` records, not this column.
  */
 import { ulid } from 'ulid'
 import { and, eq, isNull, sql } from 'drizzle-orm'
@@ -121,6 +125,7 @@ async function adoptOwner(
   customerName: string | null,
 ): Promise<void> {
   if (!customerId || vehicle.customerId) return
+  if (!hasPermission(principal, 'vehicles', 'e')) return
   const ownerName = vehicle.ownerName?.trim() ? vehicle.ownerName : (customerName ?? vehicle.ownerName)
   /* Guarded on the owner still being empty, so two counters opening cards for
    * the same car cannot overwrite each other's owner. The composite FK refuses

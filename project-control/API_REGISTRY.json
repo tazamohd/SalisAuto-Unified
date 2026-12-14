@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -37220,6 +37220,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",

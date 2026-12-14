@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1126,
-    "cases": 10875,
+    "cases": 10876,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8043,
+      "UNIT_OR_API": 8044,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -37766,11 +37766,12 @@
         "finds the registered car by plate, however it is typed, and gives it its owner",
         "registers a plate the register does not hold, owned by the card’s customer",
         "leaves an owned car’s owner alone",
+        "does not let a technician editing a card make a customer the car’s owner",
         "links a card opened from a booking to the car by the booking’s plate",
         "refuses a vehicle id this tenant does not hold",
         "flags the later of each colliding pair, rewrites phones, links what is certain and drops nothing"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": "POST",
@@ -37798,6 +37799,11 @@
           "norm": "jobs"
         },
         {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
           "method": "POST",
           "path": "/appointments",
           "norm": "appointments"
@@ -37807,6 +37813,7 @@
         "owner",
         "frontdesk",
         "advisor",
+        "technician",
         "customer"
       ]
     },

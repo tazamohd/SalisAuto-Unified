@@ -9,9 +9,10 @@
  *     the field, and a customer's phone is stored in E.164.
  *  3. A job card opened by plate links to the register — or registers the car
  *     — and a card opened for a customer gives an ownerless car its owner.
+ *     Only a caller who may edit vehicles assigns that owner.
  *  4. The migration itself, run over data that already collides, flags the
  *     later rows instead of failing or deleting anything, and back-fills only
- *     the links that are certain. */
+ *     the links that are certain — never an owner from a matching name. */
 import { readFileSync, readdirSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -206,6 +207,29 @@ describe('job cards link to the vehicle register', () => {
     expect((await vehicleRow(carId))?.customer_id).toBe(first.id)
   })
 
+  it('does not let a technician editing a card make a customer the car’s owner', async () => {
+    const owner = await h.token('owner')
+    const plate = freshPlate()
+    const car = await req('POST', '/vehicles', owner, { plate, makeModel: 'Mazda 6' })
+    expect(car.statusCode, car.body).toBe(201)
+    const carId = (car.json() as { _id: string })._id
+    const who = await customer(owner)
+    const [tech] = await admin`select id from technicians where org_id = ${SEED.orgId} and user_id = ${SEED.techUserId} and deleted_at is null limit 1`
+    expect(tech, 'the seed links a technician record to the demo technician').toBeDefined()
+    const opened = await openJob(owner, { customerId: who.id, customerName: who.name, assignedTechId: tech!.id })
+    expect(opened.statusCode, opened.body).toBe(201)
+    const jobId = (opened.json() as { _id: string })._id
+
+    const technician = await h.token('technician', { sub: SEED.techUserId })
+    const edited = await req('PATCH', `/jobs/${jobId}`, technician, { vehicleId: carId })
+    expect(edited.statusCode, edited.body).toBe(200)
+    expect(await jobVehicleId(jobId)).toBe(carId)
+    const after = await vehicleRow(carId)
+    expect(after?.customer_id).toBeNull()
+    const [linked] = await admin`select count(*)::int as n from audit_log where entity_id = ${carId} and after->>'event' = 'owner_linked_from_job_card'`
+    expect(linked?.n).toBe(0)
+  })
+
   it('links a card opened from a booking to the car by the booking’s plate', async () => {
     const owner = await h.token('owner')
     const plate = freshPlate()
@@ -352,7 +376,9 @@ describe('drizzle/0181 over data that already collides', () => {
     expect(vehicles.get(ids.vehB)?.duplicate_of_id).toBe(ids.vehA)
     /* A deleted car is outside the index: neither flagged nor chosen. */
     expect(vehicles.get(ids.vehDeleted)?.duplicate_of_id).toBeNull()
-    expect(vehicles.get(ids.vehOwnerless)?.customer_id).toBe(ids.custNamed)
+    /* A customer's name matching the car's owner name is not proof: a
+     * customer can rename themselves in the portal. Left for staff. */
+    expect(vehicles.get(ids.vehOwnerless)?.customer_id).toBeNull()
     expect(vehicles.get(ids.vehAmbiguous)?.customer_id).toBeNull()
     expect(vehicles.get(ids.vehParty)?.customer_id).toBe(ids.custNamed)
 

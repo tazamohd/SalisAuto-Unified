@@ -1256,7 +1256,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 34419,
+      "bytes": 34420,
       "lines": 255,
       "type": "GENERATED",
       "archived": false,
@@ -1806,7 +1806,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 36898,
+      "bytes": 36899,
       "lines": 637,
       "type": "GENERATED",
       "archived": false,
@@ -1905,7 +1905,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97304,
+      "bytes": 97316,
       "lines": 1172,
       "type": "GENERATED",
       "archived": false,
