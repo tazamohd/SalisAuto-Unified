@@ -159,7 +159,7 @@ describe('the employee cost breakdown', () => {
     }
   })
 
-  it('hides every pay figure, line amounts included, from a salary-hidden role granted hr:v', async () => {
+  it('hides every pay figure, line amounts and profile overhead included, from a salary-hidden role granted hr:v', async () => {
     const cellId = '01JRBACHRCOSTADVI000000000'
     const asSystem = <T,>(work: Parameters<typeof withTenant<T>>[2]) =>
       withTenant(harness.handle.db, systemPrincipal(SEED.orgId, principalId('hr')), work)
@@ -176,6 +176,10 @@ describe('the employee cost breakdown', () => {
     )
     invalidatePermissionMatrix(SEED.orgId)
     try {
+      const hr = await harness.token('hr')
+      const seen = await harness.app.inject({ method: 'GET', url: url(), ...json(hr) })
+      expect((seen.json() as EmployeeCostBreakdownRow).profile.overheadHalalas).toBe(50_000)
+
       const advisor = await harness.token('advisor')
       const res = await harness.app.inject({ method: 'GET', url: url(), ...json(advisor) })
       expect(res.statusCode).toBe(200)
@@ -188,6 +192,8 @@ describe('the employee cost breakdown', () => {
       }
       expect(body.basicSalaryHalalas ?? null).toBeNull()
       expect(body.totalMonthlyCostHalalas ?? null).toBeNull()
+      expect(body.overheadHalalas ?? null).toBeNull()
+      expect(body.profile.overheadHalalas).toBe(0)
     } finally {
       await asSystem((tx) => tx.delete(rbacMatrix).where(eq(rbacMatrix.id, cellId)))
       invalidatePermissionMatrix(SEED.orgId)

@@ -150,7 +150,9 @@ function presentBreakdown(
     profile: {
       nationality: profileInput.nationality,
       annualLeaveDays: profileInput.annualLeaveDays ?? null,
-      overheadHalalas: profileInput.overheadHalalas ?? 0,
+      // The saved overhead is a pay figure too, and redact() never reaches
+      // inside this nested object, so hide it here as the lines are hidden.
+      overheadHalalas: hidePay ? 0 : (profileInput.overheadHalalas ?? 0),
       markupBasisPoints: profileInput.markupBasisPoints ?? 0,
       notes: profile?.notes ?? null,
     },
