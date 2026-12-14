@@ -47,6 +47,8 @@ Where we stop: `server/src/routes/fuel-logs.ts`, `POST /fuel-logs/import`, which
 
 Where we stop: `server/src/routes/vin.ts`. `decodeVin` from `@salis/contract` decodes offline: the maker from WMI, the model year and the check digit. The VDS is not decoded.
 
+**Update, 2026-12-12:** since 2026-11-30 model, body and engine can come from the NHTSA vPIC API through `VinService` (`server/src/integrations/vin-service.ts`, register row G-35). It sits beside the offline decode and is unconfigured in every deployment. Its own questions are in `docs/gov-access/vin-service.md`. The questions below still stand for anything vPIC does not return.
+
 - Is model, engine and specification decoding wanted? The Workshop Flow boards show decoded specs the product cannot produce.
 - Would it come from TecDoc (`PartsCatalog`), an OEM service, or a dedicated VIN provider?
 - May a provider's decoded model overwrite the owner-entered `make_model`, or only be suggested?
@@ -96,3 +98,14 @@ Where we stop: `server/src/integrations/email.ts` (`EmailSender`) and `server/sr
 
 - Which email provider and sending domain will be used for staff invitations and receipts?
 - Which APNs and FCM accounts will the customer app use, and who owns them?
+
+## 13. The 7 MVP screens added after the snapshot (2026-11-30)
+
+These screens reuse rows G-06, G-16, G-19, G-21, G-24, G-26 and G-32 (REGISTER.md, section "MVP design canvas — 7 screens added after the snapshot"). They add no new dependency. D-Goods-Receipt and D-Purchase-Order-Detail have none.
+
+- **D-RecordPayment, G-06:** the screen blocks a payment while an invoice awaits ZATCA clearance. Is that the intended rule for a customer paying at the counter before clearance completes, or should payment be taken and the receipt held?
+- **D-RecordPayment, G-26:** should "Send receipt" use the same approved WhatsApp template as the other receipt messages, and does it need the customer's messaging consent first?
+- **D-FleetPortal, G-16:** if fleet payment from the portal is in scope, is it a card checkout through the same PSP account as the customer portal? Or is a fleet invoice settled by bank transfer against a statement, which would need no acquirer?
+- **D-Supplier-Bill-Detail, G-19:** should the supplier's VAT number be checked against the ZATCA register before input VAT on the bill is claimed? Today it is not even format-checked on this screen.
+- **D-Close-The-Month, G-24:** step 4 shows the month's VAT, but VAT returns are usually filed quarterly for smaller taxpayers. Is the filing period monthly or quarterly for the workshops in scope? Should the step show the open filing period instead of the calendar month?
+- **D-Close-The-Month, G-21:** step 2 counts every open imported statement line, because there is no live feed and the queue has no date filter. Once a feed exists, should the step only count lines dated in the month being closed?
