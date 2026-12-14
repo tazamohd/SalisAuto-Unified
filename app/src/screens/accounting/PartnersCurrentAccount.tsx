@@ -18,7 +18,7 @@ import { fromHalalas } from '@/screens/finance/money'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from './AccountingMenu'
 import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
 import { ExportPrintActions, ReportGap, ServerTotalsNote } from './ReportControls'
-import { downloadCsv, toCsv } from './reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { HalalasCell } from './StatementViews'
 import { useAccountActivity } from './useFinanceStatements'
 

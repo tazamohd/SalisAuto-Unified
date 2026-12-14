@@ -58,7 +58,7 @@ was checked with `grep`/`sed` on that base.
 - **Canned-job provenance stops at the estimate.** CC-07
   (`server/drizzle/0095_commissions.sql`) added `invoice_lines.canned_job_id`,
   and `canned_job`-scoped `commission_rules` match on it
-  (`server/src/commissions.ts`). `invoiceLine` in
+  (`server/src/modules/commissions/commissions.service.ts`). `invoiceLine` in
   `packages/contract/src/entities/invoice.ts` accepts `cannedJobId`, and
   `server/src/routes/invoices.ts` writes it. **But `estimate_lines` has no such
   column**, and `estimateLine` has no such field. A package applied on an
@@ -575,7 +575,7 @@ Behaviour for existing data is unchanged.
 7. **Commissions for assistants.** CC-07's technician commission is earned on
    the invoice. Should an assistant recorded on a step attempt share in it? This
    design records who worked, which makes a split possible, but it does not
-   change `server/src/commissions.ts`.
+   change `server/src/modules/commissions/commissions.service.ts`.
 
 ---
 

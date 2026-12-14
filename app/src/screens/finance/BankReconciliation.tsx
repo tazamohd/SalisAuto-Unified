@@ -6,7 +6,7 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -23,7 +23,8 @@ import {
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
-import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
+import { inDateRange, rowDateIso } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import {
   AccountSummary,
   groupByAccount,
@@ -208,7 +209,8 @@ export function BankReconciliation() {
   return (
     <div className="flex w-full max-w-[1240px] flex-col gap-5">
       <AccountingMenu active="accounting" />
-      <BreadcrumbNav
+      <Breadcrumbs
+        separator="slash"
         items={[{ label: 'Accounting', to: ACCOUNTING_DASHBOARD_ROUTE }, { label: 'Bank Reconciliation' }]}
       />
       <header className="flex flex-wrap items-start justify-between gap-3">

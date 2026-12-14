@@ -1,4 +1,0 @@
-404 demo account are not seeded run npm db:seed:demo  Salis2026!
-
-
-DATABASE_URL=postgresql://postgres:Salis2026!@localhost:5432/salis_audit

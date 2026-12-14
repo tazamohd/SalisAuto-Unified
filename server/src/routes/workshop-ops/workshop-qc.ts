@@ -19,23 +19,21 @@
  *  adapter (`integrations/vision.ts`) whose default refuses with a 503 naming
  *  the settings it lacks; its mock scores nothing and flags `mock: true`. No
  *  score is persisted anywhere.
+ *
+ *  The rules live in `modules/workshop-qc/workshop-qc.service.ts` and the
+ *  queries in its repository; this file is HTTP only.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
-import { writeAudit } from '../../audit/audit'
-import { auditLog, jobCards, users, workshopPhotos } from '../../db/schema'
 import { withTenant } from '../../db/tenant'
-import { notFound } from '../../http/errors'
 import { metaOf, principalOf } from '../../http/context'
 import type { IntegrationConfig } from '../../integrations/config'
 import { VisionScorerUnavailable, visionStatus, type VisionScorer } from '../../integrations/vision'
-import { findOne } from '../../query'
+import * as workshopQc from '../../modules/workshop-qc/workshop-qc.service'
 import { requirePermission } from '../../security/permissions'
 import type { MediaStore } from '../../storage/media'
 import { acceptWorkshopPhoto } from '../../storage/workshop-photos'
 import { presentRow, type RouteDeps } from '../collections'
-import { def, num, requireAnyPermission, rows, unavailable } from './shared'
+import { def, requireAnyPermission, unavailable } from './shared'
 
 export interface WorkshopQcDeps extends RouteDeps {
   mediaStore: MediaStore
@@ -59,96 +57,10 @@ export function registerWorkshopQcRoutes(app: FastifyInstance, deps: WorkshopQcD
     const limit = limitOf((request.query as { limit?: unknown }).limit)
 
     return withTenant(deps.db, principal, async (tx) => {
-      /* The join to job_cards runs under the caller's RLS, so a decision on a
-       * job the caller cannot see is not counted or listed. */
-      const [totals] = await rows<{ decisions: number; passes: number; returns: number; jobs: number }>(
-        tx,
-        sql`
-          select
-            count(*)::int as decisions,
-            count(*) filter (where a.after->>'stage' = 'delivery')::int as passes,
-            count(*) filter (where a.after->>'stage' <> 'delivery')::int as returns,
-            count(distinct j.id)::int as jobs
-          from ${auditLog} a
-          join ${jobCards} j on j.id = a.entity_id and j.deleted_at is null
-          where a.entity = 'job_card' and a.action = 'transition' and a.before->>'stage' = 'qc'
-        `,
-      )
-      /* Jobs that passed QC the first time they reached a decision — the
-       * right-first-time figure, from the same trail. */
-      const [firstTime] = await rows<{ passed_first_time: number }>(
-        tx,
-        sql`
-          select count(*)::int as passed_first_time from (
-            select distinct on (a.entity_id) a.after->>'stage' as outcome
-              from ${auditLog} a
-              join ${jobCards} j on j.id = a.entity_id and j.deleted_at is null
-             where a.entity = 'job_card' and a.action = 'transition' and a.before->>'stage' = 'qc'
-             order by a.entity_id, a.ts asc
-          ) first_decisions
-          where outcome = 'delivery'
-        `,
-      )
-      const [waiting] = await rows<{ awaiting: number }>(
-        tx,
-        sql`select count(*)::int as awaiting from ${jobCards} where ${jobCards.deletedAt} is null and ${jobCards.stage} = 'qc'`,
-      )
-      const [photos] = await rows<{ photos: number }>(
-        tx,
-        sql`select count(*)::int as photos from ${workshopPhotos} where ${workshopPhotos.deletedAt} is null and ${workshopPhotos.purpose} = 'qc'`,
-      )
-
-      const recent = await rows<{
-        id: string
-        job_id: string
-        job_code: string
-        vehicle_label: string
-        outcome: string | null
-        reason: string | null
-        actor_id: string | null
-        actor_name: string | null
-        actor_role: string | null
-        ts: string | Date
-        photos: number
-      }>(
-        tx,
-        sql`
-          select a.id, j.id as job_id, j.code as job_code, j.vehicle_label,
-                 a.after->>'stage' as outcome, a.reason, a.actor_id, u.name as actor_name, a.actor_role, a.ts,
-                 (select count(*)::int from ${workshopPhotos} p
-                   where p.job_card_id = j.id and p.purpose = 'qc' and p.deleted_at is null) as photos
-            from ${auditLog} a
-            join ${jobCards} j on j.id = a.entity_id and j.deleted_at is null
-            left join ${users} u on u.id = a.actor_id
-           where a.entity = 'job_card' and a.action = 'transition' and a.before->>'stage' = 'qc'
-           order by a.ts desc
-           limit ${limit}
-        `,
-      )
-
-      const decisions = num(totals?.decisions)
+      const results = await workshopQc.results(tx, limit)
       const vision = visionStatus(deps.config, deps.vision)
       return {
-        decisions,
-        passes: num(totals?.passes),
-        returns: num(totals?.returns),
-        jobsDecided: num(totals?.jobs),
-        passedFirstTime: num(firstTime?.passed_first_time),
-        awaitingQc: num(waiting?.awaiting),
-        qcPhotos: num(photos?.photos),
-        recent: recent.map((row) => ({
-          id: row.id,
-          jobId: row.job_id,
-          jobCode: row.job_code,
-          vehicle: row.vehicle_label,
-          outcome: row.outcome === 'delivery' ? 'passed' : 'returned',
-          reason: row.reason,
-          actorId: row.actor_id,
-          actorName: row.actor_name,
-          actorRole: row.actor_role,
-          at: new Date(row.ts).toISOString(),
-          photos: num(row.photos),
-        })),
+        ...results,
         /** Automated scoring, stated rather than implied. `configured` is false
          *  in every deployment today; `transport` is `mock` only in dev/test. */
         vision: {
@@ -178,38 +90,7 @@ export function registerWorkshopQcRoutes(app: FastifyInstance, deps: WorkshopQcD
     const photo = await acceptWorkshopPhoto(await request.file())
 
     const created = await withTenant(deps.db, principal, async (tx) => {
-      const job = await findOne(tx, def('jobs'), jobId)
-      const { storageKey, sizeBytes } = await deps.mediaStore.save({
-        orgId: principal.orgId,
-        mimeType: photo.mimeType,
-        bytes: photo.bytes,
-      })
-      const [row] = await tx
-        .insert(workshopPhotos)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: (job.branchId as string | null) ?? principal.branchId,
-          purpose: 'qc',
-          jobCardId: String(job.id),
-          caption,
-          storageKey,
-          mimeType: photo.mimeType,
-          sizeBytes,
-          uploadedBy: principal.userId,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
-      if (!row) throw notFound('Workshop photo')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'workshop_photo',
-        entityId: row.id,
-        after: row,
-        ...metaOf(request),
-      })
+      const row = await workshopQc.addPhoto(tx, principal, deps.mediaStore, jobId, photo, caption, metaOf(request))
       return presentRow(def('workshopPhotos'), principal, row as Record<string, unknown>)
     })
     reply.code(201)
@@ -222,7 +103,7 @@ export function registerWorkshopQcRoutes(app: FastifyInstance, deps: WorkshopQcD
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')
     const { id } = request.params as { id: string }
-    const row = await withTenant(deps.db, principal, (tx) => findOne(tx, def('workshopPhotos'), id))
+    const row = await withTenant(deps.db, principal, (tx) => workshopQc.photoRecord(tx, id))
     const stream = await deps.mediaStore.read(String(row.storageKey), principal.orgId)
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')
@@ -242,23 +123,9 @@ export function registerWorkshopQcRoutes(app: FastifyInstance, deps: WorkshopQcD
     const { id } = request.params as { id: string }
     /* Resolved under RLS first, so another tenant's photo id is a 404 before
      * the scorer is even consulted. */
-    const photo = await withTenant(deps.db, principal, async (tx) => {
-      const [row] = await tx
-        .select()
-        .from(workshopPhotos)
-        .where(and(eq(workshopPhotos.id, id), isNull(workshopPhotos.deletedAt)))
-        .limit(1)
-      if (!row) throw notFound('Workshop photo')
-      return row
-    })
+    const photo = await withTenant(deps.db, principal, (tx) => workshopQc.photoForScoring(tx, id))
     try {
-      /* The unconfigured scorer refuses whatever it is given, so the bytes are
-       * only read off disk for a transport that would look at them. */
-      const chunks: Buffer[] = []
-      if (deps.vision.name !== 'unconfigured') {
-        for await (const chunk of await deps.mediaStore.read(photo.storageKey, principal.orgId)) chunks.push(chunk as Buffer)
-      }
-      return await deps.vision.score({ photoId: photo.id, mimeType: photo.mimeType, bytes: Buffer.concat(chunks) })
+      return await workshopQc.scorePhoto(photo, principal.orgId, deps.mediaStore, deps.vision)
     } catch (error) {
       if (error instanceof VisionScorerUnavailable) return unavailable(reply, request, error)
       throw error

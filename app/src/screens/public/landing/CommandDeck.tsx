@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ROLE_MODULE_MATRIX } from '@/lib/platform-figures'
+import { ROLE_MODULE_MATRIX } from '@/data/generated/platform-figures'
 import type { T } from './types'
 
 /** The command deck (`#deck`) — a real controlled component, not a `<pre>`
@@ -315,7 +315,7 @@ export function CommandDeck({ t }: { t: T }) {
     <div>
       <div className="panel deck rise">
         <div className="deck-bar">
-          <i aria-hidden="true" /> <span translate="no">SALIS://riyadh</span> — {t('local shell, no network')}
+          <i aria-hidden="true" /> <span translate="no" dir="ltr">SALIS://riyadh</span> — {t('local shell, no network')}
         </div>
         <div className="deck-out mono" ref={outRef} role="log" aria-live="polite">
           {lines.map((line) => (

@@ -339,6 +339,10 @@ guardedEmit('rbac.ts', rbacBody, rbacRegressions)
 // `test` is excluded from the role count the same way the public pages and
 // `tests/public-pages.test.tsx` exclude it: it is a fixture, not an
 // operational role.
+//
+// The public pages import these straight from the generated module, along
+// with ROLE_MODULE_MATRIX (`roles × modules`); there is no hand-written
+// wrapper beside it.
 const operationalRoles = D.ROLES.filter((role) => role.id !== 'test').length
 const permissionModules = Object.keys(D.PERMS).length
 emit(
@@ -346,7 +350,10 @@ emit(
   `\n/** Roles the product ships, excluding the \`test\` fixture role. */\n` +
     `export const OPERATIONAL_ROLES = ${operationalRoles}\n\n` +
     `/** Modules in the permission matrix. */\n` +
-    `export const PERMISSION_MODULES = ${permissionModules}\n`
+    `export const PERMISSION_MODULES = ${permissionModules}\n\n` +
+    `/** \`roles × modules\`, as the proof HUD and command deck publish it.\n` +
+    ` *  \`dir="ltr"\` at the call site: the figure is LTR inside Arabic copy. */\n` +
+    `export const ROLE_MODULE_MATRIX = '${operationalRoles} × ${permissionModules}'\n`
 )
 
 // ── Navigation ───────────────────────────────────────────────────────────────

@@ -115,7 +115,7 @@ import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 /* ── BLK-013 pack R: call center ── */
 import { CALL_LOG_STATUS_TRANSITIONS, callLogStatus } from '@salis/contract'
 /* ── end pack R ── */
-import { WRITERS } from '../src/writers'
+import { WRITERS } from '../src/writers/writers'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/contract'
 /* ── end pack Q ── */

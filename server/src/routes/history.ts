@@ -24,17 +24,18 @@
  *     each row with the SOD activities it evidences, plus the conflicts a single
  *     actor holding both sides of a pair would create, so the client can flag a
  *     row rather than re-deriving the control from scratch.
+ *
+ *  The rules (resolving the record, the SOD conflicts) live in
+ *  `modules/history/history.service.ts` and the query in its repository.
  */
-import { and, asc, eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import type { ModuleId } from '@salis/contract'
-import { auditLog } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { withTenant, type Principal } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission, redact } from '../security/permissions'
-import { activitiesOf, sodCounterpart, sodRuleFor, type AuditFact } from '../security/sod'
+import { activitiesOf } from '../security/sod'
 import { collectionByKey, COLLECTIONS } from '../registry'
-import { findOne } from '../query'
+import * as history from '../modules/history/history.service'
 import type { RouteDeps } from './collections'
 
 /** One presented history entry — what a screen renders as a row in the trail. */
@@ -51,63 +52,21 @@ interface HistoryEntry {
   activities: string[]
 }
 
-/** A single actor holding both sides of a declared pair on this record. */
-interface SodConflict {
-  actorId: string
-  a: string
-  b: string
-  risk: string
-}
-
-async function readEntries(
-  tx: Tx,
-  principal: Principal,
-  entity: string,
-  entityId: string,
-): Promise<{ entries: HistoryEntry[]; facts: (AuditFact & { actorId: string | null })[] }> {
-  const rows = await tx
-    .select({
-      id: auditLog.id,
-      actorId: auditLog.actorId,
-      actorRole: auditLog.actorRole,
-      action: auditLog.action,
-      entity: auditLog.entity,
-      reason: auditLog.reason,
-      before: auditLog.before,
-      after: auditLog.after,
-      ts: auditLog.ts,
-    })
-    .from(auditLog)
-    .where(and(eq(auditLog.entity, entity), eq(auditLog.entityId, entityId)))
-    .orderBy(asc(auditLog.ts))
-
-  const entries: HistoryEntry[] = []
-  const facts: (AuditFact & { actorId: string | null })[] = []
-  for (const row of rows) {
-    const fact: AuditFact = {
-      actorId: row.actorId,
-      action: row.action,
-      entity: row.entity,
-      before: row.before,
-      after: row.after,
-    }
-    facts.push(fact)
-    entries.push({
-      id: row.id,
-      actorId: row.actorId,
-      actorRole: row.actorRole,
-      action: row.action,
-      at: row.ts ? new Date(row.ts).toISOString() : null,
-      reason: row.reason ?? null,
-      /* Defence in depth: the trail's snapshots pass through the same redaction
-       * the live rows do, so a field a role may not see on the record is not
-       * handed back through its history either. */
-      before: redact(principal, wrap(row.before)),
-      after: redact(principal, wrap(row.after)),
-      activities: activitiesOf(fact),
-    })
+function presentEntry(principal: Principal, row: history.AuditTrailRow): HistoryEntry {
+  return {
+    id: row.id,
+    actorId: row.actorId,
+    actorRole: row.actorRole,
+    action: row.action,
+    at: row.ts ? new Date(row.ts).toISOString() : null,
+    reason: row.reason ?? null,
+    /* Defence in depth: the trail's snapshots pass through the same redaction
+     * the live rows do, so a field a role may not see on the record is not
+     * handed back through its history either. */
+    before: redact(principal, wrap(row.before)),
+    after: redact(principal, wrap(row.after)),
+    activities: activitiesOf(history.trailFactOf(row)),
   }
-  return { entries, facts }
 }
 
 /** `redact` operates on an object; a scalar or null audit payload is wrapped so
@@ -117,38 +76,6 @@ function wrap(value: unknown): Record<string, unknown> {
     return value as Record<string, unknown>
   }
   return { value }
-}
-
-/** Every SOD conflict the trail evidences: an actor who performed both an
- *  activity and its declared counterpart on this record. This is the reporting
- *  form of `sodViolation` — it names the conflicts rather than throwing on the
- *  next attempt, so a screen can highlight the offending rows. */
-function conflictsIn(facts: (AuditFact & { actorId: string | null })[]): SodConflict[] {
-  /* actorId → the set of activities that actor evidenced on this record. */
-  const byActor = new Map<string, Set<string>>()
-  for (const fact of facts) {
-    if (!fact.actorId) continue
-    const set = byActor.get(fact.actorId) ?? new Set<string>()
-    for (const activity of activitiesOf(fact)) set.add(activity)
-    byActor.set(fact.actorId, set)
-  }
-
-  const seen = new Set<string>()
-  const conflicts: SodConflict[] = []
-  for (const [actorId, activities] of byActor) {
-    for (const activity of activities) {
-      const counterpart = sodCounterpart(activity)
-      if (!counterpart || !activities.has(counterpart)) continue
-      const rule = sodRuleFor(activity)
-      if (!rule) continue
-      /* One conflict per (actor, pair), not one per direction. */
-      const key = `${actorId}:${[rule.a, rule.b].sort().join('|')}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      conflicts.push({ actorId, a: rule.a, b: rule.b, risk: rule.risk })
-    }
-  }
-  return conflicts
 }
 
 function registerOne(
@@ -166,13 +93,9 @@ function registerOne(
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      /* Resolve the record under RLS first: another org's id or code is a 404
-       * here (findOne throws notFound), before a single audit row is read. The
-       * resolved ULID is what the audit log keys `entityId` on. */
-      const row = await findOne(tx, def, id)
-      const entityId = String(row.id)
-      const { entries, facts } = await readEntries(tx, principal, def.entity, entityId)
-      return { entityId, entries, sodConflicts: conflictsIn(facts) }
+      const { entityId, rows } = await history.readRecordTrail(tx, def, id)
+      const entries = rows.map((row) => presentEntry(principal, row))
+      return { entityId, entries, sodConflicts: history.trailConflictsIn(rows.map(history.trailFactOf)) }
     })
   })
 }

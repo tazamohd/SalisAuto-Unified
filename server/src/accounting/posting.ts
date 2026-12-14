@@ -527,8 +527,8 @@ export async function postOnce(
  *  on 3 January still belongs to December's net income.
  *
  *  `payrollPeriod` in the contract and the `payroll_runs_period_month_chk`
- *  constraint (drizzle/0179) now refuse a month outside 01–12. Before them a
- *  period such as `2026-13` was storable; 0179 soft-deletes such draft runs,
+ *  constraint (drizzle/0181) now refuse a month outside 01–12. Before them a
+ *  period such as `2026-13` was storable; 0181 soft-deletes such draft runs,
  *  but a run already posted with one is frozen and keeps it. Rather than throw
  *  and make such a legacy row unpostable or unreadable, an unparseable period
  *  falls back to today. */

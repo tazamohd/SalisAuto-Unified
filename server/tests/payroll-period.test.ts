@@ -11,9 +11,9 @@
  *   - the contract — `payrollPeriod` refuses month 00 and 13+;
  *   - the API — creating or re-labelling a run with such a period is a 400,
  *     while December and the following January are both accepted;
- *   - the database — `payroll_runs_period_month_chk` (drizzle/0179) refuses
+ *   - the database — `payroll_runs_period_month_chk` (drizzle/0181) refuses
  *     the row even from a writer that skips the contract;
- *   - the migration — 0179 soft-deletes a draft run with a bad period and its
+ *   - the migration — 0181 soft-deletes a draft run with a bad period and its
  *     lines, leaves a posted one frozen, and leaves good rows alone.
  */
 import { readFileSync } from 'node:fs'
@@ -125,7 +125,7 @@ describe('creating payroll runs through the API', () => {
 
 /* ---------------------------------------------------------- database */
 
-const MIGRATION = fileURLToPath(new URL('../drizzle/0179_payroll_period_month.sql', import.meta.url))
+const MIGRATION = fileURLToPath(new URL('../drizzle/0181_payroll_period_month.sql', import.meta.url))
 
 describe('the payroll_runs_period_month_chk constraint and its migration', () => {
   let admin: postgres.Sql
@@ -173,7 +173,7 @@ describe('the payroll_runs_period_month_chk constraint and its migration', () =>
 
     await admin
       .begin(async (tx) => {
-        /* Recreate the pre-0179 state: no constraint, then the rows it let in. */
+        /* Recreate the pre-0181 state: no constraint, then the rows it let in. */
         await tx`alter table payroll_runs drop constraint payroll_runs_period_month_chk`
         await tx`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true)`
         const [employee] = await tx<{ id: string; name: string }[]>`

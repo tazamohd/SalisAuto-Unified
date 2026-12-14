@@ -209,8 +209,8 @@ export function generateControl(model, requirements, trace) {
       table(
         ['Registry', 'Holds', 'Generated from'],
         [
-          ['`project-control/ENTITY_REGISTRY.json`', `${model.entities.length} tables with every column`, '`server/src/db/schema.ts`'],
-          ['`project-control/RELATIONSHIP_REGISTRY.json`', `${model.relationships.relationships.length} relationships, declared versus inferred`, '`server/src/db/schema.ts`'],
+          ['`project-control/ENTITY_REGISTRY.json`', `${model.entities.length} tables with every column`, '`server/src/db/schema/`'],
+          ['`project-control/RELATIONSHIP_REGISTRY.json`', `${model.relationships.relationships.length} relationships, declared versus inferred`, '`server/src/db/schema/`'],
           ['`project-control/API_REGISTRY.json`', `${model.api.length} endpoints with guards and scopes`, 'the route files'],
           ['`project-control/PERMISSION_REGISTRY.json`', `${model.rbac.totals.cells} permission cells, scopes, ceilings, SOD`, '`packages/contract/src/rbac.ts`'],
           ['`project-control/BUSINESS_RULES.json`', `${model.rules.length} rules, each naming its function`, '`packages/contract/src/rules/*.ts`'],
@@ -414,8 +414,8 @@ export function generateControl(model, requirements, trace) {
       table(
         ['Area', 'Derived from', 'Count'],
         [
-          ['Entity catalogue, data dictionary, ERDs', '`server/src/db/schema.ts`', `${model.entities.length} tables`],
-          ['Relationship catalogue', '`server/src/db/schema.ts`', `${model.relationships.relationships.length} relationships`],
+          ['Entity catalogue, data dictionary, ERDs', '`server/src/db/schema/`', `${model.entities.length} tables`],
+          ['Relationship catalogue', '`server/src/db/schema/`', `${model.relationships.relationships.length} relationships`],
           ['API reference', 'the route files', `${model.api.length} endpoints`],
           ['RBAC matrix, roles, SOD, field redaction', '`packages/contract/src/rbac.ts`', `${model.rbac.totals.cells} cells`],
           ['Business rules', '`packages/contract/src/rules/*.ts`', `${model.rules.length} rules`],

@@ -2,13 +2,13 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-06 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-13 · 12 tables
 
 ### WORKSHOP
 

@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
-import { Footer } from '@/screens/public/sections/Footer'
+import { Footer } from './PublicFooter'
 import { BrandLogo } from '@/components/shell/BrandLogo'
 
 /** The marketing chrome the nine remaining `PublicPortal.*.dc.html` designs

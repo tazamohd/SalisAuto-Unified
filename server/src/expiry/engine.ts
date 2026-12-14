@@ -44,7 +44,7 @@ import { ulid } from 'ulid'
 import type { Database } from '../db/client'
 import { documentExpirySettings, drivers, expiryAlerts, vehicleDocuments, vehicles } from '../db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../db/tenant'
-import { events, type Notifier } from '../notify/events'
+import { events, type Notifier } from '../notifications/events'
 
 /** A source of things that expire. The engine holds a list of these and
  *  sweeps them all; adding a subject means adding one of these, not editing

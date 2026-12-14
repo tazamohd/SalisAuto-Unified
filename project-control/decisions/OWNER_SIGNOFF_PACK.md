@@ -96,9 +96,9 @@ otherwise be signing the same judgement eight times over.
    `https://api.salisauto.app` and both `/health` and `/ready` answer 200. But
    staging has no demo passwords, and the repository has no
    `STAGING_UAT_PASSWORD` secret, so no acceptance journey can be run there by
-   a human today. See `deploy/staging/README.md` §3 (the optional
+   a human today. See `deploy/stack/README.md` §3 (the optional
    `STAGING_DEMO_PASSWORD` secret: "Without it those accounts have **no**
-   usable password") and `deploy/staging/CONFIGURATION_CHECKLIST.md`. This is
+   usable password") and `deploy/stack/CONFIGURATION_CHECKLIST.md`. This is
    item OPR-06.
 
 ---
@@ -406,7 +406,7 @@ connection string. No staging workflow can reach the database until they are
 re-set, and only the holder of the repository's secrets can set them. This is
 an action rather than a choice, but it is in this pack because nothing moves
 without it and because a checklist exists so you do not have to guess the
-shape: `deploy/staging/CONFIGURATION_CHECKLIST.md` validates both URLs by
+shape: `deploy/stack/CONFIGURATION_CHECKLIST.md` validates both URLs by
 shape — scheme, user, password, host, database, percent-encoding, distinct
 roles — and prints no part of any value, so its output is safe to paste into a
 run log. **If you do nothing:** `DEF-092` stays open and the staging path to
@@ -414,8 +414,8 @@ M4's smoke test stays blocked. **If you reject** — meaning you decide staging
 is not part of the pilot's evidence — then say which environment is, because
 the acceptance journeys have to run somewhere.
 *Sources: `project-control/mvp/M0_SCOPE_AND_DECISIONS_2026-11-14.md` §2.4
-(`DEF-092`) and Part 4; `deploy/staging/README.md` §3;
-`deploy/staging/CONFIGURATION_CHECKLIST.md`.*
+(`DEF-092`) and Part 4; `deploy/stack/README.md` §3;
+`deploy/stack/CONFIGURATION_CHECKLIST.md`.*
 
 `SIGN / REJECT: ____________________  (name, date)`
 
@@ -437,10 +437,10 @@ produced anywhere, and the certification items in `R-13` stay unrecorded. **If
 you accept:** name which of the two routes, and who receives the credential.
 **If you reject** both, the alternative is creating a single real organization
 and owner through the public sign-up path documented in
-`deploy/staging/README.md` §4 step 3, with no demo data — which is slower but
+`deploy/stack/README.md` §4 step 3, with no demo data — which is slower but
 exposes no shared password.
-*Sources: `deploy/staging/README.md` §3 and §4;
-`deploy/staging/CONFIGURATION_CHECKLIST.md`;
+*Sources: `deploy/stack/README.md` §3 and §4;
+`deploy/stack/CONFIGURATION_CHECKLIST.md`;
 `project-control/RISK_REGISTER.json` (`R-13`).*
 
 `SIGN / REJECT: ____________________  (name, date)`
