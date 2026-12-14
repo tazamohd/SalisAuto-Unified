@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { AgentDashboard, AgentRegistry, Campaigns, ConversationHistory, CRMTasks, CustomerSegments, EmailMarketing, Opportunities, SMSCampaigns } from '@/screens/crm/Crm'
 import { renderWithProviders } from '../helpers/render'
 import { arrange } from '../helpers/fixture-arrange'
@@ -84,6 +85,11 @@ describe('CRMTasks', () => {
 
     expect(await screen.findByText('Still to do')).toBeInTheDocument()
     expect(screen.getByText('Being worked on')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'todo 1' }))
+
+    expect(screen.getByText('Still to do')).toBeInTheDocument()
+    expect(screen.queryByText('Being worked on')).not.toBeInTheDocument()
   })
 })
 

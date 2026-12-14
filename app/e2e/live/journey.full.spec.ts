@@ -27,7 +27,7 @@ import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
 import { apiCreateCustomer, apiCreateJob, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
-import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/WorkshopInspection'
+import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/inspection-points'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'

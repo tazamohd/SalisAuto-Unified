@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1126,
-    "cases": 10863,
+    "cases": 10866,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8031,
+      "UNIT_OR_API": 8034,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8739,6 +8739,7 @@
         "Model Settings on a live build",
         "Prompt Library on a live build",
         "AI Analytics on a live build",
+        "Knowledge Base",
         "Automation Rules on a live build"
       ],
       "cases": [
@@ -8754,9 +8755,11 @@
         "says so when the server returns no template",
         "shows the server totals rather than a sum of the rows it holds",
         "names response time, satisfaction and tokens as unmeasured rather than zero",
+        "lists the recorded procedures and counts its categories from them",
+        "narrows the list to the search, and says so when nothing matches",
         "lists the rules the server returned"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -11969,10 +11972,17 @@
       ],
       "cases": [
         "shows the name the card carries, for a role that holds no roster grant",
+        "prints the card with that name when the roster record cannot be read",
         "says nobody is on a card that carries no name"
       ],
-      "caseCount": 2,
-      "touches": [],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/print/job-card",
+          "norm": "print/job-card"
+        }
+      ],
       "touchesRoles": [
         "accountant"
       ]
