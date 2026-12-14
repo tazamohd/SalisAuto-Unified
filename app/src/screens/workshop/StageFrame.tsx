@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader, type PageHeaderMeta } from '@/components/ui/PageHeader'
-import { BreadcrumbNav, type Crumb } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
@@ -276,7 +276,7 @@ export function StageTrail({ stage, title, job }: { stage: WorkshopStage; title:
   if (isMobile) {
     return <StageProgressBar current={WORKSHOP_STAGES.indexOf(stage) + 1} total={WORKSHOP_STAGES.length} className="px-0 py-0" />
   }
-  return <BreadcrumbNav items={stageCrumbs(title, job)} />
+  return <Breadcrumbs separator="slash" items={stageCrumbs(title, job)} />
 }
 
 /** The top of every workshop stage screen (stages 1, 2, 3, 5 and 6; repair

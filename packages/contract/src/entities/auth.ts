@@ -75,5 +75,5 @@ export type InviteAcceptance = z.infer<typeof inviteAcceptance>
 
 /** Canonical E.164 form for a login phone number — the same function as
  *  `normalizePhone` in `primitives.ts`, which is what the `customers` table
- *  stores since `drizzle/0179`. Kept under this name for its existing callers. */
+ *  stores since `drizzle/0181`. Kept under this name for its existing callers. */
 export const normalizeLoginPhone = normalizePhone

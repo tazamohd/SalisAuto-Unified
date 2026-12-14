@@ -13,8 +13,10 @@ export const P = {
   root: ROOT,
   docs: join(ROOT, 'docs'),
   control: join(ROOT, 'project-control'),
-  schema: join(ROOT, 'server', 'src', 'db', 'schema.ts'),
-  collections: join(ROOT, 'server', 'src', 'registry.ts'),
+  registryDir: join(ROOT, 'server', 'src', 'registry'),
+  /** One file per domain; `index.ts` re-exports them. Read through
+   *  `lib/schema-source.mjs`, which concatenates them. */
+  schemaDir: join(ROOT, 'server', 'src', 'db', 'schema'),
   routesDir: join(ROOT, 'server', 'src', 'routes'),
   authRoutes: join(ROOT, 'server', 'src', 'auth', 'routes.ts'),
   serverApp: join(ROOT, 'server', 'src', 'app.ts'),

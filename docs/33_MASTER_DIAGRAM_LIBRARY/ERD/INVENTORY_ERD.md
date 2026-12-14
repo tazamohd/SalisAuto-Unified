@@ -2,7 +2,7 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 

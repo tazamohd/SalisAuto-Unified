@@ -71,7 +71,7 @@ interface Planned {
 
 const norm = (text: string | null | undefined) => (text ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
 /** A phone as the name + phone match compares it: the E.164 key when it is a
- *  phone number (drizzle/0179 stores customer phones that way, and the partner
+ *  phone number (drizzle/0181 stores customer phones that way, and the partner
  *  mirror copies them), so `+966 55 …` in a file meets `+96655…` on file. */
 const phoneMatchKey = (text: string | null | undefined) => (text ? (phoneKey(text) ?? norm(text)) : '')
 const flag = (kind: OdooFindingDraft['kind'], en: string, ar: string): OdooFindingDraft => ({ kind, action: 'review', message: { en, ar } })

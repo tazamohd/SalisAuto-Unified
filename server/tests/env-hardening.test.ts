@@ -26,7 +26,7 @@ import { loadEnv } from '../src/env'
 
 const DEMO_ORG = '01JAAAAAAAAAAAAAAAAAAAAAA1'
 const REAL_ORG = '01JZZZZZZZZZZZZZZZZZZZZZZ9'
-/** The value `deploy/staging/README.md` and `PRODUCTION_SETUP_CHECKLIST.md`
+/** The value `deploy/stack/README.md` and `PRODUCTION_SETUP_CHECKLIST.md`
  *  tell an operator to write into `.env` before the first organization exists. */
 const PLACEHOLDER_ORG = '0'.repeat(26)
 

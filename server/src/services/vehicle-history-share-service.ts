@@ -33,7 +33,7 @@ import {
   vehicles,
 } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
-import { NOT_ISSUED } from '../routes/stage-gates'
+import { NOT_ISSUED } from './invoice-settlement'
 
 /** 32 bytes of URL-safe entropy — 256 bits, the same size the approval links
  *  use. The token is what a buyer clicks, so it must survive being forwarded

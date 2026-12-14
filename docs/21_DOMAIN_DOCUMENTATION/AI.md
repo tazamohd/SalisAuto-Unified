@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -185,7 +185,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/ai.ts`, `server/src/routes/ai-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

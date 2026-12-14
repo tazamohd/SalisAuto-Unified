@@ -23,10 +23,11 @@
  *  Gated on `admin:v` to read and `admin:e` to write, and the profile itself
  *  only by an org-wide scope — a branch manager edits their own branch's
  *  details, not the organization's identity.
+ *
+ *  The rules live in `modules/brand-profile/brand-profile.service.ts` and the
+ *  queries in its repository; this file parses, checks the grant and presents.
  */
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
-import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   brandBranchUpsert,
   brandProfileUpsert,
@@ -36,20 +37,17 @@ import {
   OPTIONAL_BLOCKS,
   type BrandBranchView,
 } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { branches, brandBranchDetails, brandProfiles } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, forbidden, notFound, versionConflict } from '../http/errors'
+import { withTenant, type Principal } from '../db/tenant'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import { assertBrandImage, loadProfile, presentProfile } from '../branding/assemble'
+import { presentProfile } from '../branding/assemble'
 import type { RouteDeps } from './collections'
+import * as brandProfile from '../modules/brand-profile/brand-profile.service'
 
 const MODULE = 'admin'
 const BRANCH_SCOPES: readonly string[] = ['branch', 'own', 'self', 'assigned', 'external']
 const orgWide = (p: Principal) => !BRANCH_SCOPES.includes(p.scope)
-
-const IMAGE_FIELDS = ['logoDocumentId', 'stampDocumentId', 'signatureDocumentId', 'letterheadDocumentId'] as const
 
 function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } }, body: unknown): T {
   const parsed = schema.safeParse(body ?? {})
@@ -60,35 +58,12 @@ function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | 
   return parsed.data
 }
 
-async function listBranches(tx: Tx, orgId: string): Promise<BrandBranchView[]> {
-  const rows = await tx
-    .select({ branch: branches, details: brandBranchDetails })
-    .from(branches)
-    .leftJoin(
-      brandBranchDetails,
-      and(eq(brandBranchDetails.branchId, branches.id), eq(brandBranchDetails.orgId, orgId), isNull(brandBranchDetails.deletedAt)),
-    )
-    .where(and(eq(branches.orgId, orgId), isNull(branches.deletedAt)))
-    .orderBy(asc(branches.createdAt))
-  return rows.map(({ branch, details }) => ({
-    branchId: branch.id,
-    branchName: branch.name,
-    addressAr: details?.addressAr ?? null,
-    addressEn: details?.addressEn ?? null,
-    phone: details?.phone ?? null,
-    email: details?.email ?? null,
-    hoursAr: details?.hoursAr ?? null,
-    hoursEn: details?.hoursEn ?? null,
-  }))
-}
-
 export function registerBrandProfileRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/brand-profile', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     return withTenant(deps.db, principal, async (tx) => ({
-      profile: await loadProfile(tx, principal.orgId),
-      branches: await listBranches(tx, principal.orgId),
+      ...(await brandProfile.readBrandIdentity(tx, principal)),
       defaults: {
         colours: DEFAULT_BRAND_COLOURS,
         layout: DEFAULT_LAYOUT,
@@ -104,63 +79,9 @@ export function registerBrandProfileRoutes(app: FastifyInstance, deps: RouteDeps
     if (!orgWide(principal)) throw forbidden('The brand identity is changed by an owner.')
     const input = parse(brandProfileUpsert, request.body)
 
-    const result = await withTenant(deps.db, principal, async (tx) => {
-      for (const field of IMAGE_FIELDS) {
-        const id = input[field]
-        if (id) await assertBrandImage(tx, principal.orgId, id, field)
-      }
-      const values = {
-        nameAr: input.nameAr,
-        nameEn: input.nameEn,
-        taglineAr: input.taglineAr || null,
-        taglineEn: input.taglineEn || null,
-        primaryColour: input.primaryColour.toUpperCase(),
-        accentColour: input.accentColour.toUpperCase(),
-        textColour: input.textColour.toUpperCase(),
-        fontFamily: input.fontFamily,
-        baseFontPt: input.baseFontPt,
-        paper: input.paper,
-        headerAlign: input.headerAlign,
-        logoDocumentId: input.logoDocumentId || null,
-        stampDocumentId: input.stampDocumentId || null,
-        signatureDocumentId: input.signatureDocumentId || null,
-        letterheadDocumentId: input.letterheadDocumentId || null,
-        signatoryNameAr: input.signatoryNameAr || null,
-        signatoryNameEn: input.signatoryNameEn || null,
-        signatoryTitleAr: input.signatoryTitleAr || null,
-        signatoryTitleEn: input.signatoryTitleEn || null,
-        footerNoteAr: input.footerNoteAr || null,
-        footerNoteEn: input.footerNoteEn || null,
-        layouts: input.layouts ?? {},
-        updatedBy: principal.userId,
-      }
-      const [existing] = await tx
-        .select()
-        .from(brandProfiles)
-        .where(and(eq(brandProfiles.orgId, principal.orgId), isNull(brandProfiles.deletedAt)))
-        .limit(1)
-
-      if (!existing) {
-        if (input.expectedVersion !== undefined && input.expectedVersion !== 0) throw versionConflict()
-        const [row] = await tx
-          .insert(brandProfiles)
-          .values({ id: ulid(), orgId: principal.orgId, branchId: null, createdBy: principal.userId, ...values })
-          .returning()
-        if (!row) throw notFound('Brand profile')
-        await writeAudit(tx, { actor: principal, action: 'create', entity: 'brand_profile', entityId: row.id, after: row, ...metaOf(request) })
-        return { row, created: true }
-      }
-
-      if (input.expectedVersion !== existing.version) throw versionConflict()
-      const [row] = await tx
-        .update(brandProfiles)
-        .set(values)
-        .where(and(eq(brandProfiles.id, existing.id), eq(brandProfiles.version, existing.version)))
-        .returning()
-      if (!row) throw versionConflict()
-      await writeAudit(tx, { actor: principal, action: 'update', entity: 'brand_profile', entityId: row.id, before: existing, after: row, ...metaOf(request) })
-      return { row, created: false }
-    })
+    const result = await withTenant(deps.db, principal, (tx) =>
+      brandProfile.saveBrandIdentity(tx, principal, input, metaOf(request)),
+    )
     reply.code(result.created ? 201 : 200)
     return presentProfile(result.row)
   })
@@ -174,41 +95,9 @@ export function registerBrandProfileRoutes(app: FastifyInstance, deps: RouteDeps
     }
     const input = parse(brandBranchUpsert, request.body)
 
-    const result = await withTenant(deps.db, principal, async (tx) => {
-      const [branch] = await tx
-        .select({ id: branches.id, name: branches.name })
-        .from(branches)
-        .where(and(eq(branches.id, branchId), eq(branches.orgId, principal.orgId), isNull(branches.deletedAt)))
-        .limit(1)
-      if (!branch) throw notFound('Branch')
-      const values = {
-        addressAr: input.addressAr || null,
-        addressEn: input.addressEn || null,
-        phone: input.phone || null,
-        email: input.email || null,
-        hoursAr: input.hoursAr || null,
-        hoursEn: input.hoursEn || null,
-        updatedBy: principal.userId,
-      }
-      const [existing] = await tx
-        .select()
-        .from(brandBranchDetails)
-        .where(and(eq(brandBranchDetails.orgId, principal.orgId), eq(brandBranchDetails.branchId, branchId), isNull(brandBranchDetails.deletedAt)))
-        .limit(1)
-      if (!existing) {
-        const [row] = await tx
-          .insert(brandBranchDetails)
-          .values({ id: ulid(), orgId: principal.orgId, branchId, createdBy: principal.userId, ...values })
-          .returning()
-        if (!row) throw notFound('Branch details')
-        await writeAudit(tx, { actor: principal, action: 'create', entity: 'brand_branch_details', entityId: row.id, after: row, ...metaOf(request) })
-        return { row, name: branch.name, created: true }
-      }
-      const [row] = await tx.update(brandBranchDetails).set(values).where(eq(brandBranchDetails.id, existing.id)).returning()
-      if (!row) throw notFound('Branch details')
-      await writeAudit(tx, { actor: principal, action: 'update', entity: 'brand_branch_details', entityId: row.id, before: existing, after: row, ...metaOf(request) })
-      return { row, name: branch.name, created: false }
-    })
+    const result = await withTenant(deps.db, principal, (tx) =>
+      brandProfile.saveBranchPrintDetails(tx, principal, branchId, input, metaOf(request)),
+    )
     reply.code(result.created ? 201 : 200)
     const view: BrandBranchView = {
       branchId,

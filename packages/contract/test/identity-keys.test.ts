@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { formatPhone, normalizeLoginPhone, normalizePhone, phoneKey, plateKey, skuKey } from '../src'
 import { PHONE_CASES, PLATE_CASES, SKU_CASES } from './identity-key-cases'
 
-describe('identity keys (drizzle/0179)', () => {
+describe('identity keys (drizzle/0181)', () => {
   it.each(PHONE_CASES)('phone %j → %j (key %j)', (input, e164, key) => {
     expect(normalizePhone(input)).toBe(e164)
     expect(phoneKey(input)).toBe(key)

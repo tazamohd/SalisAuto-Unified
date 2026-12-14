@@ -103,7 +103,7 @@ async function rowsInOrg<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
 /* ───────────────────────── Rule 1 — money is integer halalas, no floats ──── */
 
 describe('Rule 1 — money is stored as integer halalas, never a float', () => {
-  /** The convention `schema.ts` states: any column holding money is `bigint`
+  /** The convention `src/db/schema/` states: any column holding money is `bigint`
    *  and named `*_halalas`, so a `numeric` rounding surprise cannot reach a
    *  ledger. This scans the live columns the committed migrations actually
    *  built, not the schema file — the two can drift, and the money is in the

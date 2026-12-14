@@ -17,7 +17,7 @@ import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { MonoId } from '@/components/ui/MonoId'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -167,9 +167,15 @@ export function JobCardDetail() {
         vehicles.data as readonly VehicleRow[] | undefined,
         (row) => row.make === job.veh && row.owner === job.cust
       )
+  /* The technician is linked by id and fetched from the roster — but the
+   * roster is a module of its own, and a role that may read a job card need
+   * not hold it (the accountant bills the card and holds no roster grant).
+   * The name therefore comes off the card itself, and the roster read stays
+   * for the rest of the row — the rating and the specialty. */
   const technician = job.assignedTechId
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
+  const technicianName = job.assignedTechName ?? technician?.name
 
   const hideContact = fieldHidden('Customer contact details')
   /* The board status — the coarse word the board shows — and the stage, the
@@ -217,7 +223,8 @@ export function JobCardDetail() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
-        <BreadcrumbNav
+        <Breadcrumbs
+          separator="slash"
           items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Job Cards', to: '/job-cards' }, { label: job.id }]}
         />
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -264,7 +271,7 @@ export function JobCardDetail() {
             value={job.odometerKm !== null && job.odometerKm !== undefined ? formatKm(job.odometerKm) : vehicle?.mileage}
             code
           />
-          <Figure label={t('Technician')} value={technician?.name} hint={technician?.specialty} />
+          <Figure label={t('Technician')} value={technicianName} hint={technician?.specialty} />
           <ExpectedDone job={job} />
         </dl>
         <AssignmentPanel job={job} technician={technician} />
@@ -375,6 +382,9 @@ function MobileLayout({
   actions,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster still sees who is working on it. */
+  const technicianName = job.assignedTechName ?? technician?.name
 
   return (
     <div className="-mx-4 -my-4 flex flex-col">
@@ -421,14 +431,14 @@ function MobileLayout({
         </div>
 
         <Card dense className="flex items-center gap-3">
-          {technician ? (
+          {technicianName ? (
             <>
-              <Avatar name={technician.name} size={32} />
+              <Avatar name={technicianName} size={32} />
               <div className="min-w-0 flex-1">
-                <p className="m-0 truncate text-sm font-semibold text-heading">{technician.name}</p>
+                <p className="m-0 truncate text-sm font-semibold text-heading">{technicianName}</p>
                 <p className="m-0 mt-0.5 text-xs text-muted">{t('Assigned Technician')}</p>
               </div>
-              {technician.rating ? (
+              {technician?.rating ? (
                 <span className="font-mono text-xs font-semibold text-blue-ink" dir="ltr">
                   ★ {technician.rating}
                 </span>
@@ -441,7 +451,7 @@ function MobileLayout({
 
         {/* CC-03: the same offer the desktop panel shows, under the name. */}
         <AssignmentOfferPanel jobRef={job._id ?? job.id} />
-        <AssignTechnicianControl job={job} currentName={technician?.name} />
+        <AssignTechnicianControl job={job} currentName={technicianName} />
 
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
@@ -529,6 +539,9 @@ function CustomerPanel({
 
 function AssignmentPanel({ job, technician }: { job: JobRow; technician?: TechnicianRow }) {
   const { t } = usePreferences()
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster still sees who is working on it. */
+  const technicianName = job.assignedTechName ?? technician?.name
   const title = useBiLabel('Assignment & Schedule')
   const titleId = useId()
 
@@ -538,16 +551,16 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
      * rather than a seventh headed card. */
     <section aria-labelledby={titleId} className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-4">
       <p id={titleId} className="m-0 text-xs font-semibold text-muted">{title.both}</p>
-      {technician ? (
+      {technicianName ? (
         <div className="flex items-center gap-2.5 rounded-lg border border-border bg-inset p-3">
-          <Avatar name={technician.name} size={36} />
+          <Avatar name={technicianName} size={36} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-heading">{technician.name}</p>
+            <p className="truncate text-[13px] font-semibold text-heading">{technicianName}</p>
             <p className="m-0 mt-0.5 text-xs text-muted">
-              {technician.specialty || t('Lead Technician')}
+              {technician?.specialty || t('Lead Technician')}
             </p>
           </div>
-          {technician.rating ? (
+          {technician?.rating ? (
             <span className="font-mono text-xs font-semibold text-blue-ink" dir="ltr">
               ★ {technician.rating}
             </span>
@@ -567,7 +580,7 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
           waiting on an answer the office owes the technician. */}
       <AssignmentOfferPanel jobRef={job._id ?? job.id} />
 
-      <AssignTechnicianControl job={job} currentName={technician?.name} />
+      <AssignTechnicianControl job={job} currentName={technicianName} />
 
       <div className="grid grid-cols-2 gap-2.5">
         {/* Check-In Time is the record's own creation stamp. Est. Completion is

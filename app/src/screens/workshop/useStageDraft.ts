@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useDebounce } from '@/lib/useDebounce'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { clearStored, readStored, writeStored } from '@/lib/storage'
 
 /** Keeps a stage form's half-typed state per job card.
@@ -54,7 +54,7 @@ export function useStageDraft<T extends object>(screen: string, jobId: string | 
    * keystrokes under B's key: the timer fired after the key had changed but
    * before A's values had left the debounce. */
   const owned = useMemo(() => ({ key: draftFor, draft }), [draftFor, draft])
-  const settled = useDebounce(owned, 400)
+  const settled = useDebouncedValue(owned, 400)
   useEffect(() => {
     if (!key || settled.key !== key || loadedFor.current !== key) return
     if (settled.draft === initial) return

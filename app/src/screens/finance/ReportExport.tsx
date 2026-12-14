@@ -3,14 +3,15 @@ import { useState } from 'react'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { ExportCenter, type ExportFormat } from '@/components/ui/ExportCenter'
-import { NotAvailableYet } from '@/components/ui/NotAvailableYet'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { API_URL, ENDPOINTS, getAccessToken, repository, type CollectionKey } from '@/data/repository'
+import { API_URL, ENDPOINTS, repository, type CollectionKey } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import { MAX_PAGE_SIZE, RepositoryError, usePagedCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { downloadCsv, parseCsv, toCsv } from '../accounting/reporting'
+import { downloadCsv, parseCsv, toCsv } from '@/lib/csv'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /** Report export (ReportExport.dc.html, .Dark, .Mobile, .Mobile.Dark) — pick a
@@ -114,26 +115,19 @@ async function everyRow(key: CollectionKey): Promise<readonly Record<string, unk
 }
 
 async function fetchExportCsv(key: CollectionKey): Promise<string> {
-  const headers = new Headers({ accept: 'text/csv' })
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  let response: Response
   try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${ENDPOINTS[key]}/export`, { headers, credentials: 'include' })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  if (!response.ok) {
-    let message = `Export failed with status ${response.status}.`
-    try {
-      message = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? message
-    } catch {
-      /* Not an error envelope; keep the status line. */
+    return await apiCall<string>('GET', `${ENDPOINTS[key]}/export`, {
+      headers: { accept: 'text/csv' },
+      responseType: 'text',
+      fallbackMessage: (status) => `Export failed with status ${status}.`,
+    })
+  } catch (error) {
+    /* A refusal with no envelope still reads as forbidden when it was a 403. */
+    if (error instanceof RepositoryError && error.status === 403 && error.code === 'internal') {
+      throw new RepositoryError('forbidden', error.message, { status: 403, requestId: error.requestId })
     }
-    throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, { status: response.status })
+    throw error
   }
-  return text
 }
 
 /** One numbered board section heading: the step, then the bilingual title. */
@@ -270,20 +264,14 @@ export function ReportExport() {
           <section aria-labelledby="report-export-format">
             <Card padded className="flex flex-col gap-3">
               <SectionHeading id="report-export-format" step={2} en="Format and schedule" />
-              <NotAvailableYet title={t('Excel and PDF')}>
-                {t('Files are written as CSV. The app has no Excel or PDF writer.')}
-              </NotAvailableYet>
-              <NotAvailableYet title={t('Scheduled delivery')}>
-                {t('Reports are exported on demand. The server does not send scheduled reports.')}
-              </NotAvailableYet>
+              <NotAvailable level={3} title="Excel and PDF" reason="Files are written as CSV. The app has no Excel or PDF writer." />
+              <NotAvailable level={3} title="Scheduled delivery" reason="Reports are exported on demand. The server does not send scheduled reports." />
             </Card>
           </section>
           <section aria-labelledby="report-export-recipients">
             <Card padded className="flex flex-col gap-3">
               <SectionHeading id="report-export-recipients" step={3} en="Recipients" />
-              <NotAvailableYet title={t('Recipients')}>
-                {t('Reports are not emailed, so there is no recipient list.')}
-              </NotAvailableYet>
+              <NotAvailable level={3} title="Recipients" reason="Reports are not emailed, so there is no recipient list." />
             </Card>
           </section>
         </div>

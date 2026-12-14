@@ -200,7 +200,7 @@ describe('profile', () => {
 
     const [a] = await asPlatform((tx) => tx.select({ phone: customers.phone }).from(customers).where(eq(customers.id, ahmed.customerId)))
     const [f] = await asPlatform((tx) => tx.select({ phone: customers.phone }).from(customers).where(eq(customers.id, fatima.customerId)))
-    /* Stored in E.164 (drizzle/0179), whatever spacing it was typed with. */
+    /* Stored in E.164 (drizzle/0181), whatever spacing it was typed with. */
     expect(a!.phone).toBe('+966501112233')
     expect(f!.phone).not.toBe('+966501112233')
 

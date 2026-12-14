@@ -28,18 +28,19 @@
  *      screen — disaster-recovery evidence is the owner's.
  *  No cell of the permission matrix moves to express this: the role check is
  *  narrower than any module grant could be.
+ *
+ *  Recording a drill lives in `modules/backup-drills/backup-drills.service.ts`,
+ *  the queries in its repository.
  */
-import { desc } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { backupDrillCreate, type BackupDrillView } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { backupDrillResults } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
-import { badRequest, forbidden, notFound } from '../http/errors'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
+import * as backupDrills from '../modules/backup-drills/backup-drills.service'
+import type { DrillResultRow } from '../modules/backup-drills/backup-drills.service'
 
 const MODULE = 'superadmin'
 
@@ -55,9 +56,7 @@ export interface BackupDrillDeps {
   db: Database
 }
 
-type DrillRow = typeof backupDrillResults.$inferSelect
-
-function present(row: DrillRow): BackupDrillView {
+function present(row: DrillResultRow): BackupDrillView {
   return {
     id: row.id,
     drilledAt: new Date(row.drilledAt).toISOString(),
@@ -79,11 +78,7 @@ export function registerBackupDrillRoutes(app: FastifyInstance, deps: BackupDril
     requirePermission(principal, MODULE, 'v')
     requireOwner(principal)
     return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx
-        .select()
-        .from(backupDrillResults)
-        .orderBy(desc(backupDrillResults.drilledAt), desc(backupDrillResults.createdAt), desc(backupDrillResults.id))
-        .limit(200)
+      const rows = await backupDrills.listDrills(tx)
       const drills = rows.map(present)
       const lastPass = drills.find((d) => d.outcome === 'pass') ?? null
       return {
@@ -113,38 +108,9 @@ export function registerBackupDrillRoutes(app: FastifyInstance, deps: BackupDril
       throw badRequest('A drill cannot be recorded as having happened in the future.', 'drilledAt')
     }
 
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const [row] = await tx
-        .insert(backupDrillResults)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: null,
-          drilledAt: new Date(input.drilledAt),
-          /* The performer is the caller, never a name typed into the form. */
-          performedBy: principal.userId,
-          performedByName: principal.name ?? null,
-          backupLabel: input.backupLabel,
-          restoreTarget: input.restoreTarget,
-          durationSeconds: input.durationSeconds,
-          rowsVerified: input.rowsVerified,
-          outcome: input.outcome,
-          notes: input.notes ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
-      if (!row) throw notFound('Drill result')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'backup_drill_result',
-        entityId: row.id,
-        after: row,
-        ...metaOf(request),
-      })
-      return present(row)
-    })
+    const created = await withTenant(deps.db, principal, async (tx) =>
+      present(await backupDrills.recordDrill(tx, principal, input, metaOf(request))),
+    )
     reply.code(201)
     return created
   })
