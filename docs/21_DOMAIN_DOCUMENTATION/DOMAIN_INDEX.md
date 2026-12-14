@@ -31,7 +31,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 | 8 data-backed |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 17 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |
 | AI and automation | [CAP-AI](AI.md) | 22 | 51 | 6 | 13 of 22 | 13 data-backed, 9 external dependency |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 236 | 13 | 51 of 56 | 51 data-backed, 5 external dependency |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 238 | 13 | 51 of 56 | 51 data-backed, 5 external dependency |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 39 | 0 | 14 of 30 | 16 content only, 14 data-backed |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 7 of 43 | 36 content only, 7 data-backed |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 23 | 0 | 11 of 11 | 11 data-backed |

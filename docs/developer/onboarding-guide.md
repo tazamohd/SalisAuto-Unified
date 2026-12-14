@@ -95,7 +95,7 @@ npm install
 
 ```bash
 # Create app/.env.local
-VITE_API_BASE_URL=http://localhost:4000
+VITE_API_URL=http://localhost:3001/api/v1
 ```
 
 **Backend** -- No `.env` file is required for PGlite mode. For PostgreSQL:
@@ -115,7 +115,7 @@ DEMO_PASSWORD=Salis-Demo-2026
 # Terminal 1: Frontend (starts at http://localhost:5173)
 cd app && npm run dev
 
-# Terminal 2: Backend (starts at http://localhost:4000)
+# Terminal 2: Backend (starts at http://localhost:3001)
 cd server && npm run dev
 ```
 

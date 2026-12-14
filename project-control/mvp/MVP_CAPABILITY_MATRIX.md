@@ -1,13 +1,13 @@
 # MVP Capability Matrix
 
-Generated: 2026-12-12 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-12-10 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 360 | 76.4% |
-| NEEDS OWNERSHIP FIX | 50 | 10.6% |
+| DONE | 410 | 87.0% |
+| NEEDS OWNERSHIP FIX | 0 | 0.0% |
 | MVP GAP | 0 | 0.0% |
 | EXTERNAL DEPENDENCY | 9 | 1.9% |
 | POST-MVP | 28 | 5.9% |
@@ -28,9 +28,9 @@ Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
-| PRODUCTION_READY | 321 | DONE |
-| TESTED | 3 | DONE |
-| DATA_BACKED | 50 | NEEDS OWNERSHIP FIX |
+| PRODUCTION_READY | 374 | DONE |
+| TESTED | 0 | DONE |
+| DATA_BACKED | 0 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 36 | DONE (auth content) or MVP GAP |
 | BLOCKED | 33 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
@@ -63,7 +63,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 19 |
 | CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 14 | 39 |
 | CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 13 | 13 | 75 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 50 | 50 | 236 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 50 | 50 | 238 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 40 | 40 | 17 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 471 of 471 attributed. Endpoints: 1567 of 1567. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 471 of 471 attributed. Endpoints: 1569 of 1569. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

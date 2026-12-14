@@ -19,20 +19,19 @@
  *  no cell in the RBAC matrix moves. Rows go through the collection's own
  *  `presentRow`, so they are the exact wire shape the list serves, redaction
  *  included. Tenant isolation is the table's FORCE'd RLS under `withTenant`.
+ *
+ *  The rules live in `modules/call-center/call-center.service.ts` and the
+ *  queries in its repository; this file is HTTP only.
  */
-import { and, asc, eq, isNull, lte, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { isoDate } from '@salis/contract'
-import { callLogs } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
+import * as callCenter from '../modules/call-center/call-center.service'
 import { presentRow, type RouteDeps } from './collections'
-
-/** The most rows one response carries. The counts are not capped. */
-export const FOLLOW_UP_ROW_LIMIT = 200
 
 export function registerCallCenterRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/call-center/follow-ups', async (request) => {
@@ -47,41 +46,8 @@ export function registerCallCenterRoutes(app: FastifyInstance, deps: RouteDeps):
     const def = collectionByKey('callLogs')!
 
     return withTenant(deps.db, principal, async (tx) => {
-      const open = and(
-        eq(callLogs.status, 'follow_up_required'),
-        lte(callLogs.followUpDue, on),
-        isNull(callLogs.deletedAt),
-      )
-
-      /* Both counts in one pass over the same predicate as the rows, so the
-       * tiles and the list cannot disagree. The driver can hand counts back as
-       * strings, hence `Number()`. */
-      const [counts] = await tx
-        .select({
-          overdue: sql<number | string>`count(*) filter (where ${callLogs.followUpDue} < ${on})`,
-          dueToday: sql<number | string>`count(*) filter (where ${callLogs.followUpDue} = ${on})`,
-        })
-        .from(callLogs)
-        .where(open)
-
-      const rows = (await tx
-        .select()
-        .from(callLogs)
-        .where(open)
-        .orderBy(asc(callLogs.followUpDue), asc(callLogs.startedAt))
-        .limit(FOLLOW_UP_ROW_LIMIT)) as unknown as Record<string, unknown>[]
-
-      const overdue = Number(counts?.overdue ?? 0)
-      const dueToday = Number(counts?.dueToday ?? 0)
-      const total = overdue + dueToday
-      return {
-        on,
-        overdue,
-        dueToday,
-        total,
-        truncated: total > rows.length,
-        rows: rows.map((row) => presentRow(def, principal, row)),
-      }
+      const queue = await callCenter.followUpQueue(tx, on)
+      return { ...queue, rows: queue.rows.map((row) => presentRow(def, principal, row)) }
     })
   })
 }

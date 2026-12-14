@@ -4,7 +4,7 @@ import { Button } from './Button'
 import { Icon } from './Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { organizationApi } from '@/data/repository'
-import { ORG_TAX_PROFILE_KEY } from '@/screens/compliance/taxIdentity'
+import { ORG_TAX_PROFILE_KEY } from '@/data/query-keys'
 
 /** Reusable print-optimized wrapper for document views (invoices, estimates,
  *  job cards). Provides the issuing workshop's header, document title/number/

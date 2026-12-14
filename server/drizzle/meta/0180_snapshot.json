@@ -20571,6 +20571,43 @@
           "notNull": true,
           "default": "'pending'"
         },
+        "cr_number_hold": {
+          "name": "cr_number_hold",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "cr_dispute_state": {
+          "name": "cr_dispute_state",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cr_dispute_opened_at": {
+          "name": "cr_dispute_opened_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cr_released_at": {
+          "name": "cr_released_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cr_released_by": {
+          "name": "cr_released_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cr_release_reason": {
+          "name": "cr_release_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "reviewed_by": {
           "name": "reviewed_by",
           "type": "varchar(26)",
@@ -20629,7 +20666,24 @@
           "default": 1
         }
       },
-      "indexes": {},
+      "indexes": {
+        "garage_applications_cr_number_hold_key": {
+          "name": "garage_applications_cr_number_hold_key",
+          "columns": [
+            {
+              "expression": "cr_number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"garage_applications\".\"deleted_at\" is null and \"garage_applications\".\"cr_number_hold\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "garage_applications_org_id_organizations_id_fk": {
           "name": "garage_applications_org_id_organizations_id_fk",
@@ -25855,19 +25909,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "stage_entered_at": {
-          "name": "stage_entered_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "stage_escalated_at": {
-          "name": "stage_escalated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -25978,28 +26019,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "job_cards_stage_clock_idx": {
-          "name": "job_cards_stage_clock_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "stage_entered_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"job_cards\".\"deleted_at\" is null and \"job_cards\".\"stage\" <> 'closed' and \"job_cards\".\"stage_escalated_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -55844,6 +55863,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "4a59b1da-2229-4ba5-982b-977c67794ee2",
-  "prevId": "e7c5701e-bcb3-42d6-b909-7714bb045dc6"
+  "id": "e08bcebd-098c-4c44-9132-8703bd7ff98f",
+  "prevId": "05abcb57-8aac-45f4-92d4-521115ac75b9"
 }

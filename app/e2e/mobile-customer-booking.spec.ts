@@ -39,7 +39,12 @@ test.describe('Mobile booking lifecycle', () => {
     page,
   }) => {
     test.setTimeout(90_000)
-    await context.addInitScript(() => window.localStorage.setItem('salis-role', 'customer'))
+    /* The role *and* the language. `initialLanguage()` defaults an unseeded
+     * session to Arabic — the product default — and this test's selectors
+     * are the English labels ('Select Vehicle', 'Select Service'), so seeding
+     * the role alone left the page in Arabic and every `getByRole` matched
+     * nothing until the test timed out. `seedRole` pins both. */
+    await seedRole(context, 'customer')
     await page.setViewportSize({ width: 390, height: 844 })
     await gotoReady(page, '/customer-portal/booking')
 

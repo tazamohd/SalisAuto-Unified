@@ -169,8 +169,8 @@ describe('editing and cancelling', () => {
 
 describe('issuing', () => {
   it('posts to the invoice’s issue action with the bearer token', async () => {
-    const { api } = await loadWithApi()
-    api.setFinanceAccessTokenProvider(() => 'token-abc')
+    const { api, data } = await loadWithApi()
+    data.setAccessTokenProvider(() => 'token-abc')
     const calls = stubFetch(() => json({ ...INVOICE, status: 'unpaid', issuedAt: '2026-08-12T09:00:00.000Z' }))
 
     const issued = await api.issueInvoice('01JX0000000000000000000001')
@@ -183,7 +183,7 @@ describe('issuing', () => {
 
   it('surfaces the approval ceiling refusal in the server’s own words', async () => {
     const { api, data } = await loadWithApi()
-    api.setFinanceAccessTokenProvider(() => 'token-abc')
+    data.setAccessTokenProvider(() => 'token-abc')
     stubFetch(() =>
       json(
         {

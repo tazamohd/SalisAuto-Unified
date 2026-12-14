@@ -20,9 +20,9 @@ import type { DbHandle } from '../src/db/client'
 import { jobCards } from '../src/db/schema'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { escalateStuckJobsForOrg, runStuckJobTick } from '../src/jobs/stuck-jobs'
-import type { EventTarget, Notifier } from '../src/notify/events'
-import type { NotificationEvent } from '../src/notify/notify'
-import { moveJobStage } from '../src/routes/stage-gates'
+import type { EventTarget, Notifier } from '../src/notifications/events'
+import type { NotificationEvent } from '../src/notifications/notify'
+import { moveJobStage } from '../src/modules/stage-gates/stage-gates.service'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness

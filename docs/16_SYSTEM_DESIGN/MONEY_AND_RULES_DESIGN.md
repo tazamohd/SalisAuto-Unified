@@ -3,12 +3,12 @@
      Regenerate: node tools/docs/generate.mjs
      Derived from:
        - packages/contract/src/rules/*.ts
-       - server/src/db/schema.ts
+       - server/src/db/schema/
 -->
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12
+**Status:** GENERATED · **Sources as of:** 2026-12-13
 
 ## Money is an integer count of halalas
 

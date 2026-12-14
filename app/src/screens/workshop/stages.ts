@@ -45,6 +45,10 @@ export function isJobStage(value: unknown): value is JobStage {
 export type JobRow = RowOf<'jobs'> & {
   stage?: string
   assignedTechId?: string | null
+  /** The technician's name, carried on the card by the API so a role that may
+   *  read the card but not the technician roster still sees who is on it.
+   *  Absent on a fixture row, which is why the roster read remains a fallback. */
+  assignedTechName?: string | null
   /** The linked customer and vehicle records — null on a card opened with a
    *  name and label only, absent on a fixture row. */
   customerId?: string | null

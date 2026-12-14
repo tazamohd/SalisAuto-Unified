@@ -243,7 +243,7 @@ export function registerForPush(timeoutMs = 15_000): Promise<string | null> {
 export const unregisterPushDevice = (): void => onNative(() => PushNotifications.unregister())
 
 /** A push was tapped. `data` is the payload's data map — a notification id and
- *  a category, nothing else (`server/src/notify/templates.ts`). */
+ *  a category, nothing else (`server/src/notifications/templates.ts`). */
 export const listenPushTap = (handler: (data: Record<string, unknown>) => void): Unsubscribe =>
   listen(() =>
     PushNotifications.addListener('pushNotificationActionPerformed', (action) =>

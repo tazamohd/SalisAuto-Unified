@@ -7,20 +7,8 @@
  *  `OBDDiagnostics.tsx` meets a bridge that is not deployed, via
  *  `isExternalDependency`, never a fabricated "Sent".
  */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId },
-  )
-}
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 
 /** The consent arithmetic a segment-targeted send reports back (the
  *  `CampaignSegmentSend` shape in the contract): counts only — recipient
@@ -53,30 +41,7 @@ export async function sendCampaign(
   if (options.message) body.message = options.message
   const hasBody = Object.keys(body).length > 0
 
-  const headers = new Headers({ accept: 'application/json' })
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  if (hasBody) headers.set('content-type', 'application/json')
-
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/crm/campaigns/${encodeURIComponent(id)}/send`, {
-      method: 'POST',
-      headers,
-      credentials: 'include',
-      ...(hasBody ? { body: JSON.stringify(body) } : {}),
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as Record<string, unknown> & {
-    segment?: CampaignSegmentSendSummary
-    dispatch?: { accepted: number; refused: number; mock: boolean }
-  }
+  return apiCall('POST', `crm/campaigns/${encodeURIComponent(id)}/send`, hasBody ? { body } : {})
 }
 
 /** The messaging provider is an external dependency (§40): the server ships it

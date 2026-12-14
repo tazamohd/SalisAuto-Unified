@@ -12,7 +12,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { COLLECTIONS } from '../src/registry'
-import { WRITERS } from '../src/writers'
+import { WRITERS } from '../src/writers/writers'
 
 type ZodLike = any
 
