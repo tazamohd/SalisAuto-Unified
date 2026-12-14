@@ -51,10 +51,15 @@ stays with you.
 ## What the agent can and can't do
 
 - It edits files and runs `npm`, `npx`, `node` and read-only `git` commands.
-- It has no GitHub token and no web access, and the clone holds no push
-  credentials. The job commits and pushes after the agent stops.
+- It runs inside a Docker container that sees only a copy of the code and the
+  issue text. It has no GitHub token, no web tools, and no access to the
+  runner, its Actions files or later steps.
+- Only a patch and its summary leave that container. A separate job applies
+  the patch to a fresh checkout, checks it, and commits and pushes with Git
+  hooks off, so nothing the agent wrote outside the patch ever runs with the
+  push token.
 - Changes under `.github/`, `.claude/`, `deploy/` or to `.env` files are
-  refused.
+  refused, and so are symlinks and submodules. Nothing is pushed then.
 - The GLM key is in the agent's environment, because Claude Code needs it.
   GitHub hides secrets in logs, but logs on this public repository are public,
   so queue only issues you wrote.
