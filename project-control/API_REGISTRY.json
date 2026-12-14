@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -16,7 +16,7 @@
     "withPermissionGuard": 1468,
     "withOtherNamedGuard": 21,
     "idempotent": 20,
-    "withTests": 1371
+    "withTests": 1566
   },
   "collections": [
     {
@@ -4415,6 +4415,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS"
       ]
     },
@@ -4454,7 +4455,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
       ]
     },
     {
@@ -4493,7 +4495,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
       ]
     },
     {
@@ -4532,7 +4535,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
       ]
     },
     {
@@ -4570,7 +4574,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ACCOUNTING-ACCOUNT-GROUPS-ID-HISTORY",
@@ -4599,7 +4605,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTGROUPS-POSTBULK-DELETE",
@@ -4636,7 +4644,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
@@ -4673,7 +4683,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTGROUPS-GETEXPORT",
@@ -4711,7 +4723,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS"
+        "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
       ]
     },
     {
@@ -5806,6 +5819,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS"
       ]
     },
@@ -5849,6 +5863,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS"
       ]
     },
@@ -5890,7 +5905,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTJOURNALS-PATCHID",
@@ -5931,7 +5948,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
       ]
     },
     {
@@ -5961,7 +5979,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTJOURNALS-POSTBULK-UPDATE",
@@ -6001,7 +6021,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTJOURNALS-GETEXPORT",
@@ -6041,7 +6063,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ACCOUNTING-OPENING-BALANCES",
@@ -6074,7 +6098,9 @@
         "opening-balance.OpeningBalanceState"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-ACCOUNTING-OPENING-BALANCES",
@@ -6108,7 +6134,9 @@
         "opening-balance.openingBalanceRequest"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ACCOUNTING-PAYABLES-SUMMARY",
@@ -6187,6 +6215,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6231,6 +6260,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6275,6 +6305,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6318,7 +6349,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTMETHODLINES-PATCHID",
@@ -6361,6 +6394,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6391,7 +6425,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTMETHODLINES-POSTBULK-DELETE",
@@ -6433,7 +6469,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTMETHODLINES-POSTBULK-UPDATE",
@@ -6475,7 +6513,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTMETHODLINES-GETEXPORT",
@@ -6517,7 +6557,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTTERMS-GET-LIST",
@@ -6554,6 +6596,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -6592,6 +6635,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -6630,6 +6674,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -6667,7 +6712,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTTERMS-PATCHID",
@@ -6704,6 +6751,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -6734,7 +6782,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTTERMS-POSTBULK-DELETE",
@@ -6770,7 +6820,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTTERMS-POSTBULK-UPDATE",
@@ -6806,7 +6858,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PAYMENTTERMS-GETEXPORT",
@@ -6842,7 +6896,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTPAYMENTS-GET-LIST",
@@ -7040,7 +7096,9 @@
         "journal.journalCode"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTPAYMENTS-GETEXPORT",
@@ -7789,7 +7847,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-LINES",
@@ -8144,7 +8204,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-TAXGRIDS-GETEXPORT",
@@ -8265,6 +8327,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8310,6 +8373,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-EDGE-CASES-TEST-TS",
@@ -8358,6 +8422,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8403,6 +8468,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8448,6 +8514,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8480,7 +8547,9 @@
         "account.accountCode"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTTAXES-POSTBULK-DELETE",
@@ -8523,7 +8592,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTTAXES-POSTBULK-UPDATE",
@@ -8566,7 +8637,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-ACCOUNTTAXES-GETEXPORT",
@@ -8610,6 +8683,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -9291,7 +9365,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ADMIN-RBAC-MATRIX-MODULE",
@@ -9322,7 +9398,9 @@
         "rbac-matrix.rbacModule"
       ],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-DELETE-ADMIN-RBAC-MATRIX-MODULE-ROLE",
@@ -9355,6 +9433,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
       ]
@@ -9390,6 +9469,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS"
       ]
     },
@@ -9425,6 +9505,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
       ]
@@ -9460,7 +9541,9 @@
         "rbac-matrix.rbacRole"
       ],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-DELETE-ADMIN-SSO",
@@ -11136,7 +11219,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS"
+        "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
       ]
     },
     {
@@ -11176,7 +11260,8 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS"
+        "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
       ]
     },
     {
@@ -11224,7 +11309,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-APPOINTMENT-SERIES-ID-END",
@@ -11292,7 +11379,9 @@
         "jobCard.vehicleYear"
       ],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-APPOINTMENT-SERIES-ID-OCCURRENCES",
@@ -11450,7 +11539,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-APPOINTMENTS-GET-LIST",
@@ -12444,7 +12535,9 @@
       "validates": true,
       "contracts": [],
       "capability": "CAP-IDENTITY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-AUTH-2FA-VERIFY",
@@ -12553,7 +12646,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-IDENTITY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-AUTH-BIOMETRIC-ENROL",
@@ -12635,7 +12730,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-IDENTITY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-AUTH-BIOMETRIC-VERIFY",
@@ -15049,7 +15146,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-CRM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-CALLLOGS-POSTBULK-DELETE",
@@ -15519,7 +15618,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-CHECKLISTTEMPLATES-POST-LIST",
@@ -15558,6 +15659,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -15597,7 +15700,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-CHECKLISTTEMPLATES-GETID",
@@ -15635,7 +15740,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-CHECKLISTTEMPLATES-PATCHID",
@@ -15673,7 +15780,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-CHECKLIST-TEMPLATES-ID-HISTORY",
@@ -15704,7 +15813,9 @@
         "workshop-ops.ChecklistTemplateItem"
       ],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-CHECKLISTTEMPLATES-POSTBULK-DELETE",
@@ -15742,7 +15853,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-CHECKLISTTEMPLATES-POSTBULK-UPDATE",
@@ -15780,7 +15893,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-CHECKLISTTEMPLATES-GETEXPORT",
@@ -15818,7 +15933,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-COMMISSIONS-RULES",
@@ -15847,7 +15964,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-COMMISSIONS-RULES",
@@ -15878,7 +15997,9 @@
         "commission.commissionRuleCreate"
       ],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-PATCH-COMMISSIONS-RULES-ID",
@@ -15909,7 +16030,9 @@
         "commission.commissionRuleUpdate"
       ],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-COMMISSIONS-STATEMENT",
@@ -15938,7 +16061,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-COMPLIANCEOBLIGATIONS-GET-LIST",
@@ -16202,7 +16327,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-COMPLIANCEOBLIGATIONS-POSTBULK-DELETE",
@@ -16658,7 +16785,9 @@
         "compliance.contractType"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-CONTRACTS-POSTBULK-DELETE",
@@ -21280,6 +21409,7 @@
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-MATRIX-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
@@ -24455,6 +24585,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS"
       ]
     },
@@ -24596,6 +24727,7 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -24629,7 +24761,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-DOCUMENT-EXPIRY-SETTINGS",
@@ -24661,7 +24795,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-PUT-DOCUMENT-EXPIRY-SETTINGS",
@@ -24731,6 +24867,7 @@
       "contracts": [],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -25002,7 +25139,9 @@
         "document-template.checkTemplatePlaceholders"
       ],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-DOCUMENTTEMPLATES-POSTBULK-DELETE",
@@ -25457,7 +25596,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-DOCUMENTS-POSTBULK-DELETE",
@@ -25665,6 +25806,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
         "TS-SERVER-TESTS-DRIVERS-TEST-TS",
         "TS-SERVER-TESTS-FIELD-ENCRYPTION-AT-REST-TEST-TS"
@@ -25710,6 +25852,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
         "TS-SERVER-TESTS-DRIVERS-TEST-TS",
         "TS-SERVER-TESTS-FIELD-ENCRYPTION-AT-REST-TEST-TS"
@@ -25754,7 +25897,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-DRIVERS-GETID",
@@ -25796,6 +25941,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-DRIVERS-TEST-TS",
         "TS-SERVER-TESTS-FIELD-ENCRYPTION-AT-REST-TEST-TS"
       ]
@@ -25840,6 +25986,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-FIELD-ENCRYPTION-AT-REST-TEST-TS"
       ]
     },
@@ -25870,7 +26017,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-DRIVERS-POSTBULK-DELETE",
@@ -25911,7 +26060,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-DRIVERS-POSTBULK-UPDATE",
@@ -25952,7 +26103,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-DRIVERS-GETEXPORT",
@@ -25994,6 +26147,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-DRIVERS-TEST-TS",
         "TS-SERVER-TESTS-FIELD-ENCRYPTION-AT-REST-TEST-TS"
       ]
@@ -26109,7 +26263,9 @@
         "integration-center.integrationStatus"
       ],
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-EMERGINGTECHNOLOGIES-GETEXPORT",
@@ -26837,7 +26993,9 @@
         "compliance.wasteType"
       ],
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-WASTEDISPOSALS-POSTBULK-DELETE",
@@ -27878,7 +28036,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-ESTIMATEVIDEOS-GETEXPORT",
@@ -29726,7 +29886,9 @@
         "franchise.royaltyRateBps"
       ],
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-FRANCHISEUNITS-POSTBULK-DELETE",
@@ -29904,6 +30066,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS"
       ]
     },
@@ -29940,6 +30103,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS"
       ]
     },
@@ -29986,6 +30150,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS"
       ]
     },
@@ -30018,7 +30183,9 @@
         "jobCard.odometerKm"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-FUELLOGS-GETEXPORT",
@@ -30062,7 +30229,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-FUEL-LOGS-IMPORT",
@@ -30103,7 +30272,9 @@
         "jobCard.odometerKm"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-FUEL-LOGS-RECONCILIATION",
@@ -30139,6 +30310,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS"
       ]
     },
@@ -30255,7 +30427,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-GATEPASSES-GETEXPORT",
@@ -31512,7 +31686,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-INSURANCECASEEVENTS-GETEXPORT",
@@ -31671,7 +31847,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-INSURANCECLAIMSUPPLEMENTS-GETEXPORT",
@@ -32312,7 +32490,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-INSURANCEINCIDENTPARTIES-GETEXPORT",
@@ -32581,7 +32761,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-INSURANCE-INCIDENTS-ID-PARTIES",
@@ -33105,7 +33287,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-INSURANCEPROVIDERS-POSTBULK-DELETE",
@@ -33364,7 +33548,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-INSURANCEREPAIRAUTHORIZATIONS-GETEXPORT",
@@ -35194,6 +35380,7 @@
         "TS-APP-TESTS-NATIVE-DEEP-LINK-TEST-TS",
         "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -35392,7 +35579,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-BILLING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-INVOICES-ID-APPLY-DISCOUNT-CODE",
@@ -35425,6 +35614,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS"
       ]
     },
@@ -36184,6 +36374,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
       ]
@@ -36417,7 +36608,9 @@
         "job-timer.JOB_PAUSE_REASON_DEFAULTS"
       ],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-JOB-TIMER-RESUME",
@@ -36480,7 +36673,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-PUT-JOB-TIMER-SETTINGS",
@@ -36711,6 +36906,7 @@
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
@@ -38824,7 +39020,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-LOANERAGREEMENTS-GETID",
@@ -38865,7 +39063,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-LOANER-AGREEMENTS-ID-HISTORY",
@@ -38894,7 +39094,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-LOANERAGREEMENTS-GETEXPORT",
@@ -38935,7 +39137,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-LOANERVEHICLES-GET-LIST",
@@ -38978,6 +39182,7 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -39022,6 +39227,8 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -39064,7 +39271,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-LOANERVEHICLES-GETID",
@@ -39106,6 +39315,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -39149,6 +39359,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -39181,7 +39392,9 @@
         "workshop-ops.fuelEighths"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-LOANERVEHICLES-POSTBULK-DELETE",
@@ -39222,7 +39435,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-LOANERVEHICLES-POSTBULK-UPDATE",
@@ -39263,7 +39478,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-LOANERVEHICLES-GETEXPORT",
@@ -39305,6 +39522,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -39339,6 +39557,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -39665,7 +39884,8 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS"
+        "TS-SERVER-TESTS-MAINTENANCE-SCHEDULES-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
       ]
     },
     {
@@ -39700,7 +39920,9 @@
         "maintenance-schedule.maintenanceTemplateUpdate"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-NEXTGENTECHNOLOGIES-GET-LIST",
@@ -39813,7 +40035,9 @@
         "integration-center.integrationStatus"
       ],
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-NEXTGENTECHNOLOGIES-GETEXPORT",
@@ -40377,6 +40601,7 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS"
@@ -40419,7 +40644,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ODOMETER-READINGS-ID-HISTORY",
@@ -40448,7 +40675,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-ODOMETERREADINGS-GETEXPORT",
@@ -40487,7 +40716,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ORG-DECISIONS",
@@ -41139,6 +41370,7 @@
       ],
       "capability": "CAP-PROCUREMENT",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
       ]
     },
@@ -41175,6 +41407,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
       ]
     },
@@ -41205,7 +41438,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-PART-WARRANTIES-ID-PHOTOS",
@@ -41338,7 +41573,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-PROCUREMENT",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-PARTWARRANTYCLAIMS-GETID",
@@ -41379,7 +41616,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-PROCUREMENT",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-PART-WARRANTY-CLAIMS-ID-HISTORY",
@@ -41408,7 +41647,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-PROCUREMENT",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-PART-WARRANTY-CLAIMS-ID-TRANSITION",
@@ -41493,7 +41734,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-PROCUREMENT",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-PART-WARRANTY-SETTINGS",
@@ -41562,6 +41805,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
       ]
     },
@@ -41612,6 +41856,7 @@
       "audited": false,
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -41662,6 +41907,7 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -41714,6 +41960,7 @@
       "tests": [
         "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-AUTH-ENDPOINTS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -41768,6 +42015,7 @@
         "TS-APP-TESTS-UNIT-AUTH-ENDPOINTS-TEST-TS",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
@@ -41800,7 +42048,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-CUSTOMERS",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PARTNERS-POSTBULK-UPDATE",
@@ -41848,7 +42098,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-CUSTOMERS",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-PARTNERS-GETEXPORT",
@@ -41897,6 +42149,7 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS"
       ]
     },
@@ -45459,7 +45712,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-PERFORMANCE-REVIEWS-ID-SUBMIT",
@@ -45884,7 +46139,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-PERFORMANCECRITERIA-POSTBULK-DELETE",
@@ -49199,7 +49456,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-QUALITYCONTROL-GETEXPORT",
@@ -49493,7 +49752,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-CALIBRATIONEQUIPMENT-POSTBULK-DELETE",
@@ -49868,7 +50129,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-CALIBRATIONRECORDS-POSTBULK-DELETE",
@@ -50285,7 +50548,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-QUALITYNONCONFORMITIES-POSTBULK-DELETE",
@@ -51170,7 +51435,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-INVENTORY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-REORDERRULES-POSTBULK-DELETE",
@@ -51331,6 +51598,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -51368,7 +51636,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-REPAIR-CASE-DECISIONS-ID-HISTORY",
@@ -51397,7 +51667,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASEDECISIONS-GETEXPORT",
@@ -51433,7 +51705,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASELINES-GET-LIST",
@@ -51469,7 +51743,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASELINES-GETID",
@@ -51505,7 +51781,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-REPAIR-CASE-LINES-ID-HISTORY",
@@ -51534,7 +51812,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASELINES-GETEXPORT",
@@ -51570,7 +51850,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASEPHOTOS-GET-LIST",
@@ -51605,7 +51887,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASEPHOTOS-GETID",
@@ -51640,7 +51924,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-REPAIR-CASE-PHOTOS-ID-FILE",
@@ -51669,7 +51955,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-REPAIR-CASE-PHOTOS-ID-HISTORY",
@@ -51698,7 +51986,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASEPHOTOS-GETEXPORT",
@@ -51733,7 +52023,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-REPAIRCASES-GET-LIST",
@@ -51785,6 +52077,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -51819,6 +52112,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -51871,7 +52165,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-REPAIR-CASES-ID-CLOSE",
@@ -51975,6 +52271,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52008,6 +52305,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52038,7 +52336,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-REPAIR-CASES-ID-CONSENT-OTP-VERIFY",
@@ -52069,7 +52369,9 @@
         "repair-case.repairCaseConsentOtpVerifyBody"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-REPAIR-CASES-ID-CONSENT-WITHDRAW",
@@ -52142,6 +52444,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52173,6 +52476,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52205,7 +52509,9 @@
         "jobCard.vehicleYear"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-REPAIR-CASES-ID-LINES",
@@ -52237,6 +52543,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52369,7 +52676,9 @@
         "repair-case.repairCasePhotoPhase"
       ],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-REPAIR-CASES-ID-PHOTOS-PHOTOID-REMOVE",
@@ -52398,7 +52707,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-REPAIR-CASES-ID-SIGNOFF",
@@ -52430,6 +52741,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52460,7 +52772,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-REPAIR-CASES-ID-START-REPAIR",
@@ -52490,6 +52804,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52523,6 +52838,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52587,6 +52903,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52620,6 +52937,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS"
       ]
     },
@@ -52741,7 +53059,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-ACCOUNTING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-REPORTS-DECLINED-JOBS",
@@ -53263,7 +53583,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-SAFETYINCIDENTS-POSTBULK-DELETE",
@@ -53671,7 +53993,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-CRM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-SALESPLAYBOOKENTRIES-POSTBULK-DELETE",
@@ -54478,7 +54802,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-SERVICEBAYS-POST-LIST",
@@ -54519,6 +54845,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -54560,7 +54887,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-SERVICEBAYS-GETID",
@@ -54601,6 +54930,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -54643,6 +54973,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -54673,7 +55004,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-SERVICEBAYS-POSTBULK-DELETE",
@@ -54713,7 +55046,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-SERVICEBAYS-POSTBULK-UPDATE",
@@ -54753,7 +55088,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-SERVICEBAYS-GETEXPORT",
@@ -54794,6 +55131,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -54827,7 +55165,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-SERVICE-REMINDERS",
@@ -54863,7 +55203,8 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS"
+        "TS-SERVER-TESTS-SERVICE-REMINDERS-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
       ]
     },
     {
@@ -55322,7 +55663,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-STAFFSCHEDULES-POSTBULK-DELETE",
@@ -55491,7 +55834,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-STORAGESLOTS-POST-LIST",
@@ -55531,6 +55876,8 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -55571,7 +55918,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-STORAGESLOTS-GETID",
@@ -55610,7 +55959,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-STORAGESLOTS-PATCHID",
@@ -55649,7 +56000,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-STORAGE-SLOTS-ID-HISTORY",
@@ -55678,7 +56031,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-STORAGESLOTS-POSTBULK-DELETE",
@@ -55717,7 +56072,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-STORAGESLOTS-POSTBULK-UPDATE",
@@ -55756,7 +56113,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-STORAGESLOTS-GETEXPORT",
@@ -55795,7 +56154,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-STOREDITEMS-GET-LIST",
@@ -55835,7 +56196,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-STOREDITEMS-GETID",
@@ -55876,6 +56239,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -55906,7 +56270,10 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-STOREDITEMS-GETEXPORT",
@@ -55947,6 +56314,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -56948,7 +57316,9 @@
         "towing.lngMicro"
       ],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-TIME-CLOCK-ENTRIES-ID-LOCATION-APPROVAL",
@@ -56979,7 +57349,9 @@
         "time-clock.timeClockLocationApproval"
       ],
       "capability": "CAP-HR",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-ATTENDANCE-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-TIME-CLOCK-ENTRIES-ID-VOID",
@@ -57750,7 +58122,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-TOWPROVIDERS-POSTBULK-DELETE",
@@ -58134,7 +58508,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-TOWREQUESTS-POSTBULK-DELETE",
@@ -58578,7 +58954,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-TOWTRUCKS-POSTBULK-DELETE",
@@ -59588,7 +59966,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-TYREMEASUREMENTS-GETID",
@@ -59623,7 +60003,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-TYRE-MEASUREMENTS-ID-HISTORY",
@@ -59652,7 +60034,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-TYREMEASUREMENTS-GETEXPORT",
@@ -59687,7 +60071,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRESETS-GET-LIST",
@@ -59726,7 +60112,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRESETS-POST-LIST",
@@ -59766,6 +60154,8 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -59806,7 +60196,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRESETS-GETID",
@@ -59845,7 +60237,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRESETS-PATCHID",
@@ -59884,7 +60278,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-TYRE-SETS-ID-HISTORY",
@@ -59913,7 +60309,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRESETS-POSTBULK-DELETE",
@@ -59952,7 +60350,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRESETS-POSTBULK-UPDATE",
@@ -59991,7 +60391,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRESETS-GETEXPORT",
@@ -60030,7 +60432,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRES-GET-LIST",
@@ -60072,7 +60476,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRES-POST-LIST",
@@ -60115,6 +60521,8 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -60158,7 +60566,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRES-GETID",
@@ -60201,6 +60611,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -60244,7 +60655,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-TYRES-ID-HISTORY",
@@ -60275,7 +60688,9 @@
         "workshop-ops.dotCode"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-TYRES-ID-MEASUREMENTS",
@@ -60318,6 +60733,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -60361,7 +60777,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRES-POSTBULK-UPDATE",
@@ -60403,7 +60821,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-TYRES-GETEXPORT",
@@ -60446,6 +60866,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -60556,7 +60977,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLE-CHECKLISTS",
@@ -60603,6 +61026,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -60646,7 +61070,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLE-CHECKLISTS-ID-ANSWERS",
@@ -60725,7 +61151,9 @@
         "workshop-ops.ChecklistTemplateItem"
       ],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-VEHICLECHECKLISTS-GETEXPORT",
@@ -60767,7 +61195,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-VEHICLE-COSTS",
@@ -60865,7 +61295,9 @@
         "document-expiry.expirySeverityOf"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLE-DOCUMENTS",
@@ -60900,6 +61332,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -60933,7 +61366,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-PATCH-VEHICLE-DOCUMENTS-ID",
@@ -60967,7 +61402,9 @@
         "document-expiry.vehicleDocumentUpdate"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-VEHICLE-DRIVER-DOCUMENTS",
@@ -61205,6 +61642,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS"
       ]
     },
@@ -61247,6 +61685,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS"
       ]
     },
@@ -61288,7 +61727,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-VEHICLEPARTIES-GETID",
@@ -61328,7 +61769,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-VEHICLEPARTIES-PATCHID",
@@ -61368,7 +61811,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-VEHICLE-PARTIES-ID-HISTORY",
@@ -61397,7 +61842,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-VEHICLEPARTIES-POSTBULK-DELETE",
@@ -61437,7 +61884,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-VEHICLEPARTIES-POSTBULK-UPDATE",
@@ -61477,7 +61926,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-VEHICLEPARTIES-GETEXPORT",
@@ -61517,7 +61968,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLE-STORAGE-ITEMS",
@@ -61549,6 +62002,7 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -61694,6 +62148,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
@@ -61772,7 +62227,9 @@
         "workshop-ops.fuelEighths"
       ],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VEHICLE-WALKAROUNDS-ID-PHOTOS",
@@ -61804,6 +62261,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -62397,7 +62855,9 @@
         "vehicle.VehicleRow"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-VEHICLES-POSTBULK-DELETE",
@@ -62763,7 +63223,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-VIN-DECODES-ID-SAVE-TO-VEHICLE",
@@ -62902,7 +63364,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-WAITING-ROOM-DISPLAYS",
@@ -62938,6 +63402,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
@@ -63519,6 +63984,7 @@
       "tests": [
         "TS-APP-TESTS-COMPONENT-WORKFLOW-BUILDER-WIRING-TEST-TSX",
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
@@ -63635,7 +64101,9 @@
         "workflow.parseWorkflowSteps"
       ],
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKFLOWBUILDER-POSTBULK-UPDATE",
@@ -63673,7 +64141,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKFLOWBUILDER-GETEXPORT",
@@ -63751,6 +64221,7 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
@@ -63790,6 +64261,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-BUILDER-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
@@ -63829,6 +64301,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
     },
@@ -63867,6 +64340,7 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
     },
@@ -63905,6 +64379,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
     },
@@ -63935,7 +64410,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKFLOWDEFINITIONS-POSTBULK-DELETE",
@@ -63971,7 +64448,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKFLOWDEFINITIONS-POSTBULK-UPDATE",
@@ -64007,7 +64486,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKFLOWDEFINITIONS-GETEXPORT",
@@ -64044,6 +64525,7 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
       ]
     },
@@ -64083,6 +64565,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
@@ -64122,7 +64605,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-WORKSHOP-PHOTOS-ID-FILE",
@@ -64151,7 +64636,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-WORKSHOP-PHOTOS-ID-HISTORY",
@@ -64180,7 +64667,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKSHOPPHOTOS-GETEXPORT",
@@ -64217,7 +64706,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKSHOPTOOLCHECKOUTS-GET-LIST",
@@ -64328,7 +64819,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-INVENTORY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKSHOPTOOLCHECKOUTS-GETEXPORT",
@@ -64409,7 +64902,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-INVENTORY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKSHOPTOOLREQUESTS-GETID",
@@ -64451,6 +64946,7 @@
       "audited": false,
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-TOOL-REQUESTS-TEST-TS"
       ]
     },
@@ -64547,7 +65043,10 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-INVENTORY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-WORKSHOP-TOOL-REQUESTS-ID-REJECT",
@@ -64622,6 +65121,7 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-TOOL-REQUESTS-TEST-TS"
       ]
     },
@@ -64721,6 +65221,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-TOOL-REQUESTS-TEST-TS"
       ]
@@ -64937,7 +65438,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-INVENTORY",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-WORKSHOP-TOOLS-ID-REQUESTS",
@@ -64969,6 +65472,7 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-TOOL-REQUESTS-TEST-TS"
       ]
     },

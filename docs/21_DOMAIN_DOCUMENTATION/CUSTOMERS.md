@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 37 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 38 |
 | POST | `/api/v1/customers` | customers:? | generated | — | 47 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
@@ -94,13 +94,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fleets/bulk-delete` | customers:? | generated | — | 2 |
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/export` | customers:? | generated | — | 3 |
-| GET | `/api/v1/partners` | customers:? | generated | — | 1 |
-| POST | `/api/v1/partners` | customers:? | generated | — | 1 |
-| GET | `/api/v1/partners/:id` | customers:? | generated | — | 3 |
-| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 7 |
-| GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | **0** |
-| GET | `/api/v1/partners/export` | customers:? | generated | — | 1 |
+| GET | `/api/v1/partners` | customers:? | generated | — | 2 |
+| POST | `/api/v1/partners` | customers:? | generated | — | 2 |
+| GET | `/api/v1/partners/:id` | customers:? | generated | — | 4 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 8 |
+| GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | 1 |
+| GET | `/api/v1/partners/export` | customers:? | generated | — | 2 |
 
 ## Business rules
 
@@ -159,7 +159,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 34 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -56,12 +56,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims` | procurement:? | generated | — | **0** |
-| GET | `/api/v1/part-warranty-claims/:id` | procurement:? | generated | — | **0** |
-| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | **0** |
+| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 2 |
+| GET | `/api/v1/part-warranty-claims` | procurement:? | generated | — | 1 |
+| GET | `/api/v1/part-warranty-claims/:id` | procurement:? | generated | — | 1 |
+| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | 1 |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | 1 |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 15 |
@@ -187,7 +187,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 40 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

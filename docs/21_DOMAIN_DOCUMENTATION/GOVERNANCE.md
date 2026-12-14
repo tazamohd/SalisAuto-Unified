@@ -58,7 +58,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
 | GET | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
 | PATCH | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
-| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v | explicit | — | **0** |
+| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v | explicit | — | 1 |
 | POST | `/api/v1/compliance/obligations/bulk-delete` | compliance:? | generated | — | 2 |
 | POST | `/api/v1/compliance/obligations/bulk-update` | compliance:? | generated | — | 2 |
 | GET | `/api/v1/compliance/obligations/export` | compliance:? | generated | — | 2 |
@@ -68,7 +68,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
 | GET | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
 | PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
-| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v | explicit | — | **0** |
+| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v | explicit | — | 1 |
 | POST | `/api/v1/environment/waste-disposals/bulk-delete` | compliance:? | generated | — | 1 |
 | POST | `/api/v1/environment/waste-disposals/bulk-update` | compliance:? | generated | — | 1 |
 | GET | `/api/v1/environment/waste-disposals/export` | compliance:? | generated | — | 1 |
@@ -83,7 +83,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
-| GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v | explicit | — | **0** |
+| GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v | explicit | — | 1 |
 | POST | `/api/v1/quality/calibration/equipment/bulk-delete` | quality:? | generated | — | 1 |
 | POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment/export` | quality:? | generated | — | 1 |
@@ -92,7 +92,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
-| GET | `/api/v1/quality/calibration/records/:id/history` | quality:v | explicit | — | **0** |
+| GET | `/api/v1/quality/calibration/records/:id/history` | quality:v | explicit | — | 1 |
 | POST | `/api/v1/quality/calibration/records/bulk-delete` | quality:? | generated | — | 1 |
 | POST | `/api/v1/quality/calibration/records/bulk-update` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/records/export` | quality:? | generated | — | 1 |
@@ -102,7 +102,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
-| GET | `/api/v1/quality/nonconformities/:id/history` | quality:v | explicit | — | **0** |
+| GET | `/api/v1/quality/nonconformities/:id/history` | quality:v | explicit | — | 1 |
 | POST | `/api/v1/quality/nonconformities/bulk-delete` | quality:? | generated | — | 1 |
 | POST | `/api/v1/quality/nonconformities/bulk-update` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/nonconformities/export` | quality:? | generated | — | 1 |
@@ -112,7 +112,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
 | PATCH | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
-| GET | `/api/v1/safety/incidents/:id/history` | safety:v | explicit | — | **0** |
+| GET | `/api/v1/safety/incidents/:id/history` | safety:v | explicit | — | 1 |
 | POST | `/api/v1/safety/incidents/bulk-delete` | safety:? | generated | — | 1 |
 | POST | `/api/v1/safety/incidents/bulk-update` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/incidents/export` | safety:? | generated | — | 1 |
@@ -236,7 +236,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **6 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._
 
 ## Evidence
 

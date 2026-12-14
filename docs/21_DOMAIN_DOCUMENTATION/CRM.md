@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 2 |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
-| GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | **0** |
+| GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | generated | — | 1 |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/export` | callcenter:? | generated | — | 2 |
@@ -161,7 +161,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 1 |
 | GET | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 1 |
-| GET | `/api/v1/sales-playbook/:id/history` | crm:v | explicit | — | **0** |
+| GET | `/api/v1/sales-playbook/:id/history` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/sales-playbook/bulk-delete` | crm:? | generated | — | 1 |
 | POST | `/api/v1/sales-playbook/bulk-update` | crm:? | generated | — | 1 |
 | GET | `/api/v1/sales-playbook/export` | crm:? | generated | — | 2 |
@@ -263,7 +263,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 114 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
