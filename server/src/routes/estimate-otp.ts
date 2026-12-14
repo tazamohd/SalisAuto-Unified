@@ -397,7 +397,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
           customerSignatureChallengeId: challengeId,
           /* A restamp by the customer's own code replaces a signature staff
            * recorded on their behalf, so the who/why of that one goes too
-           * (0179's CHECK pairs them with `staff_on_behalf` only). */
+           * (0181's CHECK pairs them with `staff_on_behalf` only). */
           customerSignedByUserId: null,
           customerSignatureNote: null,
           customerSignatureMethod: null,

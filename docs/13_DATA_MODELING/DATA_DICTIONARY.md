@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-10
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-14
 
-Every column of every table, 5320 in total.
+Every column of every table, 5326 in total.
 
 ## `organizations`
 
@@ -4611,6 +4611,12 @@ The organization's business registration — its legal identity (V5-01, 0103). 0
 | `answers` | jsonb | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `cr_number_hold` | boolean | NOT NULL | — | false | — |
+| `cr_dispute_state` | varchar(16) | nullable | — | — | — |
+| `cr_dispute_opened_at` | timestamptz | nullable | — | — | — |
+| `cr_released_at` | timestamptz | nullable | — | — | — |
+| `cr_released_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `cr_release_reason` | text | nullable | — | — | — |
 | `reviewed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `reviewed_at` | timestamptz | nullable | — | — | — |
 | `rejection_reason` | text | nullable | — | — | — |
@@ -4620,6 +4626,10 @@ The organization's business registration — its legal identity (V5-01, 0103). 0
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `garage_applications_cr_number_hold_key` | yes | crNumber |
 
 ## `organization_activities`
 
@@ -5058,7 +5068,7 @@ Registered passkeys / security keys (WebAuthn).
 
 ## `customer_pins`
 
-A customer's PIN (0179) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.
+A customer's PIN (0181) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -5086,7 +5096,7 @@ A customer's PIN (0179) — an alternative to a texted code for signing an estim
 
 ## `customer_pin_devices`
 
-A device trusted for PIN sign-in (0179). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.
+A device trusted for PIN sign-in (0181). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

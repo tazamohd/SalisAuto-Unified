@@ -1451,7 +1451,7 @@ export const estimates = pgTable(
     customerSignatureChallengeId: varchar('customer_signature_challenge_id', {
       length: ULID_LENGTH,
     }),
-    /** A `staff_on_behalf` signature (0179): the owner, manager or advisor who
+    /** A `staff_on_behalf` signature (0181): the owner, manager or advisor who
      *  recorded that the customer accepted, the reason they wrote, and how the
      *  customer said yes (`in_person` · `phone` · `written` · `other`). A
      *  CHECK holds that the first two are set exactly when the channel is
@@ -1459,7 +1459,7 @@ export const estimates = pgTable(
     customerSignedByUserId: varchar('customer_signed_by_user_id', { length: ULID_LENGTH }),
     customerSignatureNote: varchar('customer_signature_note', { length: 500 }),
     customerSignatureMethod: varchar('customer_signature_method', { length: 16 }),
-    /** The on-behalf signer's display name when they signed (0179). */
+    /** The on-behalf signer's display name when they signed (0181). */
     customerSignedByName: varchar('customer_signed_by_name', { length: 200 }),
     notes: text('notes'),
   },
@@ -1469,7 +1469,7 @@ export const estimates = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
     orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
-    /* 0179: the staff member who signed on the customer's behalf is an
+    /* 0181: the staff member who signed on the customer's behalf is an
      *  account of this organization. */
     customerSignedBy: foreignKey({
       name: 'estimates_customer_signed_by_user_fk',
@@ -5695,6 +5695,18 @@ export const garageApplications = pgTable('garage_applications', {
   answers: jsonb('answers').$type<Record<string, unknown>>().notNull().default({}),
   notes: text('notes'),
   status: varchar('status', { length: 16 }).notNull().default('pending'),
+  /** Whether this registration currently *holds* its CR number (`drizzle/0180`).
+   *  Claiming a number and holding it are different facts: the unique index is
+   *  on holders, so a number someone merely submitted cannot lock out the real
+   *  owner. `CR_CLAIM_POLICY` decides when a registration becomes a holder. */
+  crNumberHold: boolean('cr_number_hold').notNull().default(false),
+  /** The dispute policy's record: `open` while an operator has not ruled. */
+  crDisputeState: varchar('cr_dispute_state', { length: 16 }),
+  crDisputeOpenedAt: timestamp('cr_dispute_opened_at', { withTimezone: true }),
+  /** An operator ended this registration's hold, and why. */
+  crReleasedAt: timestamp('cr_released_at', { withTimezone: true }),
+  crReleasedBy: varchar('cr_released_by', { length: ULID_LENGTH }),
+  crReleaseReason: text('cr_release_reason'),
   reviewedBy: varchar('reviewed_by', { length: ULID_LENGTH }),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   rejectionReason: text('rejection_reason'),
@@ -5704,7 +5716,17 @@ export const garageApplications = pgTable('garage_applications', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   version: integer('version').notNull().default(1),
-})
+}, (t) => ({
+  /* One live registration per commercial registration number, platform-wide
+   * (`drizzle/0180`, after `0179` checked the data). A database index and not a route-side lookup because RLS
+   * hides other tenants' rows from a tenant-scoped read, and because only an
+   * index holds when two submissions race. Not named `_org_<column>_idx`, so
+   * `app.ts` does not guess a field from it: the registration route catches
+   * this constraint by name and answers with the contract's bilingual message. */
+  crNumberKey: uniqueIndex('garage_applications_cr_number_hold_key')
+    .on(t.crNumber)
+    .where(sql`${t.deletedAt} is null and ${t.crNumberHold}`),
+}))
 
 /* ── V5-01: the registration's children, and the six verification states ── */
 
@@ -6217,7 +6239,7 @@ export const webauthnCredentials = pgTable(
   }),
 )
 
-/** A customer's PIN (0179) — an alternative to a texted code for signing an
+/** A customer's PIN (0181) — an alternative to a texted code for signing an
  *  estimate while signed in, and for signing in on a device that has already
  *  completed a code. One live row per account. The PIN is argon2id-hashed with
  *  the password primitive (`auth/password.ts`); five wrong tries lock it for
@@ -6243,7 +6265,7 @@ export const customerPins = pgTable(
   }),
 )
 
-/** A device trusted for PIN sign-in (0179). Issued only to a device that has
+/** A device trusted for PIN sign-in (0181). Issued only to a device that has
  *  just answered a texted code; the token is 256 random bits, shown once and
  *  stored as its SHA-256. Revoked when the PIN changes or is removed. */
 export const customerPinDevices = pgTable(
