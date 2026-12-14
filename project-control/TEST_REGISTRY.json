@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1119,
-    "cases": 10841,
+    "cases": 10860,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8009,
+      "UNIT_OR_API": 8028,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -28185,7 +28185,13 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "business registration (V5-01)"
+        "business registration (V5-01)",
+        "a commercial registration number belongs to one registration",
+        "who holds a commercial registration number",
+        "the default policy",
+        "first_claim (the pinned policy for the 0179 cases)",
+        "verified_only (built, not active)",
+        "dispute (built, not active)"
       ],
       "cases": [
         "serves the industry form from the table, not from the code",
@@ -28206,9 +28212,28 @@
         "refuses the automatic registry check explicitly, and changes nothing",
         "runs the check through the port once an adapter exists, and leaves the state to a person",
         "lists the queue for the platform, and only for the platform",
-        "keeps the registration out of a customer-portal login"
+        "keeps the registration out of a customer-portal login",
+        "refuses a number another organization already holds, in both languages, on the CR field",
+        "says nothing about who holds the number",
+        "accepts a different number from the other organization",
+        "lets an organization resubmit its own registration with its own number",
+        "releases a number when its registration is superseded",
+        "lets only one of two simultaneous submissions take the number",
+        "does not treat a missing number as a clash: two registrations without one are both accepted",
+        "is held by the database itself: a second live row with the same number is refused at the index",
+        "is verified_only: unverified claims coexist and the tenant is told so",
+        "lets a rejection release the number to the business that owns it",
+        "keeps a verified number held when the platform approval is later rejected",
+        "lets an operator release a squatted number, with a reason, and records it",
+        "refuses to release a number whose legal registration is verified",
+        "shows an operator who else names the number, and shows a tenant nothing of it",
+        "lets competing unverified claims coexist, and holds the number only once verified",
+        "accepts a claim against a held number as an open dispute, and an operator rules on it",
+        "dismisses a claim without touching the holder",
+        "does not take a verified holder\\u2019s number away",
+        "makes exactly one of two simultaneous submissions the holder"
       ],
-      "caseCount": 19,
+      "caseCount": 38,
       "touches": [
         {
           "method": "POST",
@@ -28259,6 +28284,16 @@
           "method": "POST",
           "path": "/platform/registrations/${id}/registry-check",
           "norm": "platform/registrations/*/registry-check"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/registrations/${squatter}/cr-number/release",
+          "norm": "platform/registrations/*/cr-number/release"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/registrations/${claim.id}/cr-dispute",
+          "norm": "platform/registrations/*/cr-dispute"
         }
       ],
       "touchesRoles": [

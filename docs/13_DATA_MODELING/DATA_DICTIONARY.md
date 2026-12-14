@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-12
 
-Every column of every table, 5284 in total.
+Every column of every table, 5290 in total.
 
 ## `organizations`
 
@@ -4607,6 +4607,12 @@ The organization's business registration — its legal identity (V5-01, 0103). 0
 | `answers` | jsonb | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `cr_number_hold` | boolean | NOT NULL | — | false | — |
+| `cr_dispute_state` | varchar(16) | nullable | — | — | — |
+| `cr_dispute_opened_at` | timestamptz | nullable | — | — | — |
+| `cr_released_at` | timestamptz | nullable | — | — | — |
+| `cr_released_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `cr_release_reason` | text | nullable | — | — | — |
 | `reviewed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `reviewed_at` | timestamptz | nullable | — | — | — |
 | `rejection_reason` | text | nullable | — | — | — |
@@ -4616,6 +4622,10 @@ The organization's business registration — its legal identity (V5-01, 0103). 0
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `garage_applications_cr_number_hold_key` | yes | crNumber |
 
 ## `organization_activities`
 

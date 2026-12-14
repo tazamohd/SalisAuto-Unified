@@ -15,6 +15,7 @@ import {
   type VerificationStateValue,
   type VerificationStatusKey,
 } from '@/data/repository/apis-registration'
+import { refusalText } from '@/lib/refusal-text'
 import { errorMessage } from './admin-shared'
 import {
   VERIFICATION_STATE_LABEL,
@@ -123,6 +124,16 @@ const ACTION_LABEL: Record<VerificationStatusKey, string> = {
   rejected: 'Reject',
 }
 
+/** What each claim state is called. Held is the settled, blue state; the rest
+ *  need attention and say so in words as well as in orange. */
+const CR_CLAIM_STATE_LABEL: Record<string, string> = {
+  none: 'No number recorded',
+  held: 'Holds the number',
+  unheld: 'Does not hold the number yet',
+  disputed: 'Claim under dispute',
+  released: 'Hold released by an operator',
+}
+
 function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
   const { t, language } = usePreferences()
   const toast = useToast()
@@ -134,6 +145,11 @@ function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [checking, setChecking] = useState(false)
+  /* The number-hold actions share one reason box: ending a hold or ruling on a
+   * dispute is an audited decision, so the server refuses it without a reason. */
+  const [crAction, setCrAction] = useState<'release' | 'uphold' | 'dismiss' | null>(null)
+  const [crReason, setCrReason] = useState('')
+  const [crBusy, setCrBusy] = useState(false)
 
   const detail = useQuery({
     queryKey: ['platform-registration', id],
@@ -211,6 +227,39 @@ function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
     }
   }
 
+  const claim = registration.crClaim
+  const contenders = detail.data.crContenders
+
+  const recordCrAction = async () => {
+    if (!platformRegistrationApi || !crAction) return
+    if (crReason.trim().length < 10) return
+    setCrBusy(true)
+    try {
+      if (crAction === 'release') {
+        await platformRegistrationApi.releaseCrNumber(id, crReason.trim())
+      } else {
+        await platformRegistrationApi.ruleCrDispute(id, {
+          ruling: crAction,
+          reason: crReason.trim(),
+        })
+      }
+      await client.invalidateQueries({ queryKey: ['platform-registration', id] })
+      toast.show({
+        title: t(crAction === 'release' ? 'The number was released' : 'The dispute was ruled on'),
+      })
+      setCrAction(null)
+      setCrReason('')
+    } catch (cause) {
+      toast.show({
+        title: t('Could not record the action'),
+        description: refusalText(cause, t, language === 'ar'),
+        error: true,
+      })
+    } finally {
+      setCrBusy(false)
+    }
+  }
+
   return (
     <section className="flex flex-col gap-3">
       <Heading />
@@ -234,6 +283,85 @@ function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
           {formatDate(registration.submittedAt, language, DATE_TIME)}
         </dd>
       </dl>
+
+      {registration.crNumber ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-border px-3 py-2">
+          <span className="flex items-center gap-2 text-[12.5px] font-semibold text-heading">
+            <Icon
+              name={claim.state === 'held' ? 'CheckCircle2' : 'AlertTriangle'}
+              size={14}
+              className={claim.state === 'held' ? 'text-salis-blue' : 'text-salis-orange'}
+            />
+            {t('Commercial registration number')}
+            <span
+              className={`font-medium ${claim.state === 'held' ? 'text-salis-blue' : 'text-salis-orange'}`}
+            >
+              · {t(CR_CLAIM_STATE_LABEL[claim.state])}
+            </span>
+          </span>
+          {claim.releaseReason ? (
+            <span className="text-[12px] text-muted">{claim.releaseReason}</span>
+          ) : null}
+          {contenders.length > 0 ? (
+            <div className="flex flex-col gap-1">
+              <span className="text-[11.5px] font-semibold text-muted">
+                {t('Other registrations naming this number')}
+              </span>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[12px]">
+                {contenders.map((other) => (
+                  <li key={other.id} className="text-heading">
+                    {other.legalName} ·{' '}
+                    <span className="text-muted">
+                      {other.holdsNumber ? t('holds the number') : t('does not hold the number')}
+                      {other.legalRegistrationVerified ? ` · ${t('legal registration verified')}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {canDecide ? (
+            <span className="flex flex-wrap gap-1.5">
+              {claim.state === 'held' ? (
+                <Button variant="ghost" size="sm" onClick={() => { setCrAction('release'); setCrReason('') }}>
+                  {t('Release this number')}
+                </Button>
+              ) : null}
+              {claim.state === 'disputed' ? (
+                <>
+                  <Button variant="ghost" size="sm" onClick={() => { setCrAction('uphold'); setCrReason('') }}>
+                    {t('Uphold this claim')}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => { setCrAction('dismiss'); setCrReason('') }}>
+                    {t('Dismiss this claim')}
+                  </Button>
+                </>
+              ) : null}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      {crAction ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-salis-blue/30 bg-tint-blue p-3">
+          <Textarea
+            value={crReason}
+            onChange={(event) => setCrReason(event.target.value)}
+            rows={2}
+            maxLength={500}
+            aria-label={t('Reason')}
+            placeholder={t('Required, at least ten characters. Say what was checked and why.')}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={() => void recordCrAction()} disabled={crBusy || crReason.trim().length < 10}>
+              {crBusy ? <Loading inline label={t('Recording…')} /> : t('Record the decision')}
+            </Button>
+            <Button variant="ghost" onClick={() => setCrAction(null)}>
+              {t('Cancel')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       {registration.representative ? (
         <p className="m-0 text-xs text-muted">
