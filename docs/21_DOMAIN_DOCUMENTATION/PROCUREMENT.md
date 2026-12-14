@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -56,12 +56,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims` | procurement:? | generated | — | **0** |
-| GET | `/api/v1/part-warranty-claims/:id` | procurement:? | generated | — | **0** |
-| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | **0** |
+| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 2 |
+| GET | `/api/v1/part-warranty-claims` | procurement:? | generated | — | 1 |
+| GET | `/api/v1/part-warranty-claims/:id` | procurement:? | generated | — | 1 |
+| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | 1 |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | 1 |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 15 |
@@ -108,6 +108,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-PROCUREMENT-requisitionEstimatedTotalHalalas | The VAT-exclusive estimated value of a requisition's lines. | HELPER | `packages/contract/src/rules/procurement.ts` |
 
 ## Lifecycles
+
+### `PART_WARRANTY_STATUS_TRANSITIONS` (partWarranty)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> fitted
+```
 
 ### `PART_WARRANTY_CLAIM_TRANSITIONS` (partWarranty)
 
@@ -162,10 +171,6 @@ stateDiagram-v2
   received --> closed
 ```
 
-### `partWarrantyStatus` (partWarranty)
-
-**State set only** — states: `pending`, `fitted`. No transition table is declared; legal moves are whatever the route handlers check.
-
 
 ## Screens
 
@@ -191,8 +196,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 40 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`partWarrantyStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

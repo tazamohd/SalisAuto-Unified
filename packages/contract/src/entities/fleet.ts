@@ -211,6 +211,14 @@ export type FleetVersionDecision = z.infer<typeof fleetVersionDecision>
 export const fleetVersionStatus = z.enum(['draft', 'approved', 'rejected'])
 export type FleetVersionStatus = z.infer<typeof fleetVersionStatus>
 
+/** A proposed contract version is decided once. Changing an approved one means
+ *  proposing the next version. */
+export const FLEET_VERSION_STATUS_TRANSITIONS: Readonly<Record<FleetVersionStatus, readonly FleetVersionStatus[]>> = {
+  draft: ['approved', 'rejected'],
+  approved: [],
+  rejected: [],
+}
+
 export const fleetVersionRow = appRow({
   fleetId: z.string(),
   /** 1 for the first revision of a fleet's history, then 2, 3 … */

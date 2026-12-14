@@ -14,6 +14,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './vehicle-storage.repository'
 import type { StoredItemRow } from './vehicle-storage.repository'
 
@@ -112,6 +113,7 @@ export async function release(tx: Tx, principal: Principal, id: string, meta: Au
   const before = await repo.lockLiveStoredItem(tx, id)
   if (!before) throw notFound('Stored item')
   if (before.status !== 'stored') throw ruleViolated('This item was already released.', 'status')
+  assertTransition('storedItem', before.status, 'released')
 
   const checkedOutAt = new Date()
   const feeHalalas = storageFeeHalalas(new Date(before.checkedInAt), checkedOutAt, before.dailyRateHalalas)

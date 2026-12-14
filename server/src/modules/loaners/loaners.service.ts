@@ -14,6 +14,7 @@ import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './loaners.repository'
 import type { AgreementRow } from './loaners.repository'
 
@@ -121,6 +122,7 @@ export async function returnLoan(
   const before = await repo.lockLiveAgreement(tx, id)
   if (!before) throw notFound('Loan agreement')
   if (before.status !== 'out') throw ruleViolated(`This loan is already ${before.status}.`, 'status')
+  assertTransition('loanerAgreement', before.status, 'returned')
   if (body.inMileageKm < before.outMileageKm) {
     throw ruleViolated(
       `The odometer read ${before.outMileageKm} km when the car went out; a return cannot read less.`,

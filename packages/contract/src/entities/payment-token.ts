@@ -93,6 +93,12 @@ export type PaymentTokenAttach = z.infer<typeof paymentTokenAttach>
 export const paymentTokenStatus = z.enum(['active', 'removed'])
 export type PaymentTokenStatus = z.infer<typeof paymentTokenStatus>
 
+/** A removed card is gone: the customer adds it again as a new token. */
+export const PAYMENT_TOKEN_STATUS_TRANSITIONS: Readonly<Record<PaymentTokenStatus, readonly PaymentTokenStatus[]>> = {
+  active: ['removed'],
+  removed: [],
+}
+
 /** A saved method as the customer's own app receives it. The provider's token
  *  reference is deliberately absent: the customer's device has no use for it,
  *  and a value that is never served cannot leak from a screen. */

@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 2 |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
-| GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | **0** |
+| GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | generated | — | 1 |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/export` | callcenter:? | generated | — | 2 |
@@ -161,7 +161,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 1 |
 | GET | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 1 |
-| GET | `/api/v1/sales-playbook/:id/history` | crm:v | explicit | — | **0** |
+| GET | `/api/v1/sales-playbook/:id/history` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/sales-playbook/bulk-delete` | crm:? | generated | — | 1 |
 | POST | `/api/v1/sales-playbook/bulk-update` | crm:? | generated | — | 1 |
 | GET | `/api/v1/sales-playbook/export` | crm:? | generated | — | 2 |
@@ -193,6 +193,16 @@ stateDiagram-v2
   follow_up_required --> resolved
 ```
 
+### `REFERRAL_STATUS_TRANSITIONS` (crm-loyalty)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> rewarded
+  pending --> cancelled
+```
+
 ### `CRM_TASK_STATUS_TRANSITIONS` (crm)
 
 **Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
@@ -206,10 +216,6 @@ stateDiagram-v2
   done --> todo
   done --> in_progress
 ```
-
-### `referralStatus` (crm-loyalty)
-
-**State set only** — states: `pending`, `rewarded`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
 
 ### `automationRunStatus` (crm-loyalty)
 
@@ -257,8 +263,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 114 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **3 lifecycles (`referralStatus`, `automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **2 lifecycles (`automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 of 30 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
