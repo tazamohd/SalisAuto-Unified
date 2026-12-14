@@ -1,0 +1,63 @@
+/** Per-collection field redaction, keyed to the `FIELD_RULES` a role fails.
+ *  Declared here so the value is dropped on serialisation rather than hidden in
+ *  a component, which would leave it on the wire — and §36 is explicit that the
+ *  wire, not the component, is the boundary.
+ *
+ *  `customers` was missing, and the gap was live: `FIELD_RULES` hides "Customer
+ *  contact details" from technician, qc and supplier, the client dutifully hid
+ *  the column — and the API shipped `phone` and `email` in the row regardless,
+ *  because nothing here told it not to. A technician token reading
+ *  `GET /customers` got every customer's phone number. The redaction the
+ *  designers specified existed only in CSS until this line. */
+export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; rowKeys: readonly string[] }[]>> = {
+  parts: [{ ruleField: 'Part cost / margin', rowKeys: ['costHalalas'] }],
+  /* P0-2: contact details (the original gap) and, now, spend — both the
+   * formatted `spent` string and the raw halalas the presenter emits beside
+   * it. A technician's customer list names the cars' owners and nothing
+   * more; what they have spent across the shop is the desk's figure. */
+  customers: [
+    { ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] },
+    { ruleField: 'Customer spend', rowKeys: ['spent', 'totalSpentHalalas'] },
+  ],
+  /* P0-2: the totals on an estimate row — the formatted `amount` and the
+   * halalas breakdown — are prices, hidden from the technician by rule. RLS
+   * (0171) already narrows WHICH estimates the role reads; this narrows WHAT
+   * each row carries. Line unit prices live on the bespoke
+   * `GET /estimates/:id/lines` route, which applies the same rule itself. */
+  estimates: [
+    { ruleField: 'Estimate prices', rowKeys: ['amount', 'subtotalHalalas', 'taxHalalas', 'discountHalalas', 'totalHalalas'] },
+  ],
+  /* Finance F1-05: a partner mirrors its customer's phone and e-mail, and
+   * carries the vendor's bank details. */
+  partners: [
+    { ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] },
+    { ruleField: 'Bank account details', rowKeys: ['iban', 'bankName'] },
+  ],
+  /* Salary and pay (vertical B). The raw `*Halalas` keys are already swept by
+   * `GLOBAL_REDACTIONS` for the `Employee salary` rule; these entries add the
+   * *formatted* strings the presenter emits beside them, so a role the rule
+   * hides pay from receives neither the number nor `"8,500 SAR"` on the wire —
+   * redacting one without the other would leak the value in the string. */
+  employees: [{ ruleField: 'Employee salary', rowKeys: ['salary'] }],
+  payrollRuns: [
+    { ruleField: 'Employee salary', rowKeys: ['grossPay', 'allowances', 'deductions', 'netPay'] },
+  ],
+  payrollLines: [
+    { ruleField: 'Employee salary', rowKeys: ['grossPay', 'allowances', 'deductions', 'netPay'] },
+  ],
+  /* DVHC (Sprint 2, P0). RLS's `r_self` narrows `inspection_findings` to a
+   * customer's own job card — they are meant to read their own vehicle's
+   * findings — but `internal_note` is the technician's shop-only note, not
+   * theirs to see. Row visibility and column visibility are answering
+   * different questions here, same as `customers`' phone/email above. The
+   * GL-06 review notes (the technician's request to the supervisor, and the
+   * supervisor's judgement) are the same kind of shop-only note. */
+  inspectionFindings: [
+    { ruleField: 'Inspection internal notes', rowKeys: ['internalNote', 'checkRequestNote', 'supervisorNote'] },
+  ],
+  /* ── BLK-013 pack R: call center ── A caller's number is customer contact
+   * data wherever it appears. Defence in depth: no role the rule hides it from
+   * holds `callcenter:v` today, but a grant added later must not leak it. */
+  callLogs: [{ ruleField: 'Customer contact details', rowKeys: ['phone'] }],
+  /* ── end pack R ── */
+}

@@ -28,7 +28,7 @@ import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import type { MessagingTransport } from '../src/integrations/messaging'
-import { partitionRecipientsInTx } from '../src/notify/customer-preferences'
+import { partitionRecipientsInTx } from '../src/notifications/customer-preferences'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { startHarness, SEED, type Harness } from './harness'
 

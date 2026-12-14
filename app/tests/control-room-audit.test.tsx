@@ -18,8 +18,8 @@ const live = vi.hoisted(() => ({
 
 const csv = vi.hoisted(() => ({ download: vi.fn((_name: string, _body: string) => true) }))
 
-vi.mock('@/screens/accounting/reporting', async (importOriginal) => {
-  const mod = await importOriginal<typeof import('@/screens/accounting/reporting')>()
+vi.mock('@/lib/csv', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/lib/csv')>()
   return { ...mod, downloadCsv: csv.download }
 })
 

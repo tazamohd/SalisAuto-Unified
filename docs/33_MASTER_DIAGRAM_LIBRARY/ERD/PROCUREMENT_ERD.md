@@ -2,18 +2,30 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # PROCUREMENT ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 6 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-12 · 6 tables
 
 ### PROCUREMENT
 
 ```mermaid
 erDiagram
+  approval_lines {
+    varchar id PK
+    integer seq
+    varchar item
+    varchar item_ar
+    double_precision qty
+    bigint unit_price_halalas
+    varchar kind
+    varchar urgency
+    text note
+    text note_ar
+  }
   suppliers {
     varchar id PK
     varchar code
@@ -75,18 +87,6 @@ erDiagram
     integer received_qty
     bigint unit_price_halalas
     integer sort
-  }
-  approval_lines {
-    varchar id PK
-    integer seq
-    varchar item
-    varchar item_ar
-    double_precision qty
-    bigint unit_price_halalas
-    varchar kind
-    varchar urgency
-    text note
-    text note_ar
   }
   requisitions ||--o{ requisition_lines : "org_id"
   requisitions ||--o{ requisition_lines : "requisition_id"

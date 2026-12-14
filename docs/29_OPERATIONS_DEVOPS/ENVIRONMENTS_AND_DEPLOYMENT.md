@@ -20,8 +20,9 @@ Secrets appear here by **name only**. No value is copied from any file, and none
 | GitHub Pages deploy | `.github/workflows/deploy-pages.yml` | The SPA, on every push to `main` | CURRENT |
 | Hostinger deploy | `.github/workflows/deploy-hostinger.yml` | The SPA and the separate marketing site, by FTPS or SFTP | CURRENT |
 | PR report | The `report` job ("Collect & Post Results") in `.github/workflows/ci.yml` | Nothing — it reports check outcomes onto the pull request | CURRENT |
-| API deployment | — | **Nothing. No mechanism exists.** | ABSENT |
-| Database provisioning or migration deployment | — | **Nothing. No mechanism exists.** | ABSENT |
+| API deployment | `deploy/stack/`, `.github/workflows/deploy-api.yml` (+ `deploy-api-stage.yml`, `deploy-api-delivery.yml`, `deploy-api-production.yml`) | The Fastify API in Docker behind Caddy, one host per environment | WRITTEN — no successful run recorded; GitHub Environments not yet configured |
+| Migration deployment | `deploy/stack/deploy.sh` → `server/scripts/deploy-migrate.ts` | Backup, advisory lock, migrate, RLS check, before the API starts | WRITTEN — same status |
+| Database provisioning | — | **Nothing.** The database is external and created by hand | ABSENT |
 
 ---
 
@@ -117,13 +118,28 @@ On pull requests to `main`, after every other `ci.yml` job has finished (`needs:
 | GitHub Pages | `deploy-pages.yml`, environment `github-pages` | Frontend only, fixtures only unless a base URL is built in |
 | Hostinger | `deploy-hostinger.yml` | Frontend and marketing site only; no API |
 
-### 6.2 Assumed, not defined
+### 6.2 The three deployed environments (written, not yet running)
+
+One codebase, one branch; the same commit moves stage → delivery → production.
+They differ only in configuration and data. [`deploy/env/README.md`](../../deploy/env/README.md)
+is the source of truth for triggers and GitHub setup; `server/src/env.ts` knows
+them as `APP_ENV` (`local`, `test`, `stage`, `delivery`, `production`), and all
+three deployed ones require `NODE_ENV=production`.
+
+| Environment | Purpose | Deployed when | Data | What is missing |
+| --- | --- | --- | --- | --- |
+| stage | internal testing | green CI on `main` (`deploy-api-stage.yml`, with `STAGING_AUTO_DEPLOY=true`) | synthetic seed | **No successful run recorded**; DEF-092's database secrets are truncated — see [the configuration checklist](../../deploy/stack/CONFIGURATION_CHECKLIST.md) |
+| delivery | client acceptance | tag `vX.Y.Z-rc.N` (`deploy-api-delivery.yml`) | UAT tenant | Host, database, DNS and the GitHub Environment `delivery` |
+| production | real customers | tag `vX.Y.Z` + reviewer approval (`deploy-api-production.yml`) | real | Host, database, DNS and the GitHub Environment `production` with its reviewer ([PRODUCTION_SETUP_CHECKLIST.md](PRODUCTION_SETUP_CHECKLIST.md)) |
+
+The `staging-*.yml` workflows (database setup, UAT tenant, backup drill) still
+target stage only.
+
+### 6.3 Assumed, not defined
 
 | Environment | Where it is assumed | What is missing |
 | --- | --- | --- |
-| Production (API and database) | `NODE_ENV=production` branch in `server/src/env.ts`; `operations/devops-guide.md` §4.2; `environment-setup.md` §6; every runbook | No host, no image, no process manager, no service definition, no database instance, no connection string source, no TLS termination, no DNS record |
-| Staging | `deploy/staging/`, `.github/workflows/staging-*.yml` | Configuration exists (database setup, UAT tenant, backup drill, optional API deploy), but **no successful run is recorded** and DEF-092's database secrets are truncated — see [the staging configuration checklist](../../deploy/staging/CONFIGURATION_CHECKLIST.md) |
-| Vercel target | `vercel.json` | The config is committed and the project is linked, but the deployment happens on Vercel rather than in any workflow here |
+| Vercel target | `vercel.json` | The config is committed and the project is linked, but the deployment happens on Vercel rather than in any workflow here. Both `vercel.json` (root) and `app/vercel.json` rewrite `/api/` to one fixed API host; there is no per-environment rewrite yet |
 
 An operator should read the environment comparison in `docs/system/operations/environment-setup.md` as a design of environments, not an inventory of them.
 
@@ -201,6 +217,6 @@ These are the commands an operator or reviewer runs; all are real scripts in the
 | `docs/system/operations/environment-setup.md` | The full variable-by-variable reference. Read together with section 7 above; check it against `server/src/env.ts` where the two differ. |
 | `docs/system/operations/devops-guide.md` | Longer narrative of the build and run model; see `RUNBOOK_INDEX.md` §5 for its known drift. |
 | `docs/29_OPERATIONS_DEVOPS/OBSERVABILITY.md` | What can and cannot be seen once something is deployed. |
-| `deploy/staging/CONFIGURATION_CHECKLIST.md` | The operator sequence for the staging database and UAT secrets, including DEF-092's repair and the pre-flight checker. |
+| `deploy/stack/CONFIGURATION_CHECKLIST.md` | The operator sequence for the staging database and UAT secrets, including DEF-092's repair and the pre-flight checker. |
 | `docs/29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md` | The procedures that act on the mechanisms described here. |
 | `docs/19_SECURITY/TENANT_ISOLATION.md` | Why the two-role migration model is not optional. |

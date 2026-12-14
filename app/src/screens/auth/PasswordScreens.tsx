@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { API_URL } from '@/data/repository'
+import { RepositoryError } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import { useIsMobile } from '@/lib/useMediaQuery'
 
 /** Password recovery, and the forced change after an administrative reset.
@@ -28,24 +29,18 @@ import { useIsMobile } from '@/lib/useMediaQuery'
  *  would send the user a rejection they had no way to anticipate. */
 const MIN_PASSWORD_LENGTH = 12
 
+/** Posts to a public recovery route — no token, no cookies: the person asking
+ *  is not signed in. The server's own sentence wins either way. */
 async function postAuth(path: string, body: unknown): Promise<{ ok: boolean; message: string }> {
   try {
-    const response = await fetch(`${API_URL.replace(/\/$/, '')}/auth${path}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(body),
+    const payload = await apiCall<{ message?: string } | null>('POST', `auth${path}`, {
+      body,
+      anonymous: true,
+      fallbackMessage: 'That request could not be completed.',
     })
-    const payload = (await response.json().catch(() => null)) as {
-      message?: string
-      error?: { message?: string }
-    } | null
-    return {
-      ok: response.ok,
-      message: response.ok
-        ? (payload?.message ?? '')
-        : (payload?.error?.message ?? 'That request could not be completed.'),
-    }
-  } catch {
+    return { ok: true, message: payload?.message ?? '' }
+  } catch (error) {
+    if (error instanceof RepositoryError && error.status) return { ok: false, message: error.message }
     return { ok: false, message: 'The server could not be reached.' }
   }
 }

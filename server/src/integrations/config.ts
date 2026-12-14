@@ -80,7 +80,7 @@ const schema = z.object({
   MESSAGING_PROVIDER_TOKEN: z.string().default(''),
   /** Push notifications (MB2). Unlike the two above there *is* a `live`
    *  value, because this repo ships the adapters: FCM HTTP v1 for Android and
-   *  APNs (token-based, HTTP/2) for iOS, in `src/notify/push.ts`. `live` with a
+   *  APNs (token-based, HTTP/2) for iOS, in `src/notifications/push.ts`. `live` with a
    *  platform's credentials missing leaves that platform unconfigured — it
    *  never falls back to the mock. `unconfigured` (default) writes the inbox
    *  row and reports every push as skipped; `mock` records what it would have

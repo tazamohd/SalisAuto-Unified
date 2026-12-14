@@ -20,35 +20,28 @@
  *  **Counted only where recorded.** A tool with no seats recorded is not a tool
  *  with zero seats: `seats`/`seatsInUse`/`annualCost` sum over the tools that
  *  carry the figure, and `*Recorded` says how many that is.
+ *
+ *  The rules live in `modules/oem-subscriptions/oem-subscriptions.service.ts`
+ *  and the queries in `oem-subscriptions.repository.ts`; this file is the HTTP
+ *  half.
  */
-import { eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import type { z } from 'zod'
 import { oemSubscriptionUpdate, oemToolCreate } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { oemTools } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, notFound, ruleViolated } from '../http/errors'
+import { withTenant } from '../db/tenant'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
-import { findOne } from '../query'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import * as oemSubscriptions from '../modules/oem-subscriptions/oem-subscriptions.service'
 
 const MODULE = 'settings'
-
-/** "Expiring soon" — the window the screen names. */
-export const EXPIRING_WITHIN_DAYS = 30
 
 function toolsDef() {
   const def = collectionByKey('oemTools')
   if (!def) throw new Error('collection "oemTools" is not registered')
   return def
-}
-
-async function rows<T>(tx: Tx, query: ReturnType<typeof sql>): Promise<T[]> {
-  return (await tx.execute(query)) as unknown as T[]
 }
 
 function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
@@ -64,59 +57,7 @@ export function registerOemSubscriptionRoutes(app: FastifyInstance, deps: RouteD
   app.get('/integrations/oem-subscriptions/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
-    return withTenant(deps.db, principal, async (tx) => {
-      const [totals] = await rows<{
-        tools: number
-        with_terms: number
-        active: number
-        expiring: number
-        expired: number
-        seats: number | null
-        seats_recorded: number
-        seats_in_use: number | null
-        seats_in_use_recorded: number
-        annual_cost: number | string | null
-        cost_recorded: number
-      }>(
-        tx,
-        sql`
-          select
-            count(*)::int as tools,
-            count(*) filter (where ${oemTools.subscriptionStatus} is not null)::int as with_terms,
-            count(*) filter (where ${oemTools.subscriptionStatus} in ('active','trial'))::int as active,
-            count(*) filter (where ${oemTools.subscriptionStatus} in ('active','trial')
-                               and ${oemTools.expiresOn} is not null
-                               and ${oemTools.expiresOn} >= (now() at time zone 'Asia/Riyadh')::date
-                               and ${oemTools.expiresOn} <= (now() at time zone 'Asia/Riyadh')::date + ${EXPIRING_WITHIN_DAYS}::int)::int as expiring,
-            count(*) filter (where ${oemTools.subscriptionStatus} = 'expired'
-                               or (${oemTools.subscriptionStatus} in ('active','trial')
-                                   and ${oemTools.expiresOn} < (now() at time zone 'Asia/Riyadh')::date))::int as expired,
-            sum(${oemTools.seats})::int as seats,
-            count(${oemTools.seats})::int as seats_recorded,
-            sum(${oemTools.seatsInUse})::int as seats_in_use,
-            count(${oemTools.seatsInUse})::int as seats_in_use_recorded,
-            sum(${oemTools.annualCostHalalas}) filter (where ${oemTools.subscriptionStatus} in ('active','trial'))::bigint as annual_cost,
-            count(${oemTools.annualCostHalalas}) filter (where ${oemTools.subscriptionStatus} in ('active','trial'))::int as cost_recorded
-          from ${oemTools}
-          where ${oemTools.deletedAt} is null
-        `,
-      )
-      return {
-        tools: totals?.tools ?? 0,
-        withTerms: totals?.with_terms ?? 0,
-        active: totals?.active ?? 0,
-        expiringSoon: totals?.expiring ?? 0,
-        expiringWithinDays: EXPIRING_WITHIN_DAYS,
-        expired: totals?.expired ?? 0,
-        /* Null when no tool records the figure — "not recorded", not zero. */
-        seats: totals?.seats_recorded ? totals.seats : null,
-        seatsRecorded: totals?.seats_recorded ?? 0,
-        seatsInUse: totals?.seats_in_use_recorded ? totals.seats_in_use : null,
-        seatsInUseRecorded: totals?.seats_in_use_recorded ?? 0,
-        annualCostHalalas: totals?.cost_recorded ? Number(totals.annual_cost) : null,
-        annualCostRecorded: totals?.cost_recorded ?? 0,
-      }
-    })
+    return withTenant(deps.db, principal, (tx) => oemSubscriptions.subscriptionSummary(tx))
   })
 
   app.post('/integrations/oem-subscriptions', async (request, reply) => {
@@ -124,37 +65,7 @@ export function registerOemSubscriptionRoutes(app: FastifyInstance, deps: RouteD
     requirePermission(principal, MODULE, 'c')
     const input = parse(oemToolCreate, request.body)
     const created = await withTenant(deps.db, principal, async (tx) => {
-      const id = ulid()
-      const [row] = await tx
-        .insert(oemTools)
-        .values({
-          id,
-          orgId: principal.orgId,
-          branchId: null,
-          brand: input.brand,
-          tool: input.tool,
-          protocol: input.protocol ?? null,
-          /* Nothing has connected it: the connection status is OEM
-           * Integrations' to move, not this screen's. */
-          status: 'available',
-          seats: input.seats ?? null,
-          seatsInUse: input.seatsInUse ?? null,
-          annualCostHalalas: input.annualCostHalalas ?? null,
-          subscriptionStatus: input.subscriptionStatus ?? null,
-          expiresOn: input.renewsOn ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
-      if (!row) throw notFound('OEM tool')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'oem_tool',
-        entityId: id,
-        after: row as unknown as Record<string, unknown>,
-        ...metaOf(request),
-      })
+      const row = await oemSubscriptions.addSubscribedTool(tx, principal, input, metaOf(request))
       return presentRow(toolsDef(), principal, row as unknown as Record<string, unknown>)
     })
     reply.code(201)
@@ -168,40 +79,7 @@ export function registerOemSubscriptionRoutes(app: FastifyInstance, deps: RouteD
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      /* Under the caller's RLS: another tenant's tool is a 404. */
-      const before = await findOne(tx, toolsDef(), id)
-      const values: Record<string, unknown> = { updatedBy: principal.userId }
-      if ('seats' in input) values.seats = input.seats
-      if ('seatsInUse' in input) values.seatsInUse = input.seatsInUse
-      if ('annualCostHalalas' in input) values.annualCostHalalas = input.annualCostHalalas
-      if ('subscriptionStatus' in input) values.subscriptionStatus = input.subscriptionStatus
-      if ('renewsOn' in input) {
-        values.expiresOn = input.renewsOn
-        values.expiresLabel = null
-      }
-      /* The merged row must still fit — seats in use against the seats the
-       * tool already records. A 422 here, not a CHECK-violation 500. */
-      const seats = 'seats' in values ? (values.seats as number | null) : (before.seats as number | null)
-      const inUse = 'seatsInUse' in values ? (values.seatsInUse as number | null) : (before.seatsInUse as number | null)
-      if (seats != null && inUse != null && inUse > seats) {
-        throw ruleViolated('Seats in use cannot exceed the seats licensed.', 'seatsInUse')
-      }
-
-      const [after] = await tx
-        .update(oemTools)
-        .set(values)
-        .where(eq(oemTools.id, String(before.id)))
-        .returning()
-      if (!after) throw notFound('OEM tool')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: 'oem_tool',
-        entityId: String(before.id),
-        before,
-        after: after as unknown as Record<string, unknown>,
-        ...metaOf(request),
-      })
+      const after = await oemSubscriptions.updateSubscriptionTerms(tx, principal, id, input, metaOf(request))
       return presentRow(toolsDef(), principal, after as unknown as Record<string, unknown>)
     })
   })

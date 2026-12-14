@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 288 of 288 |
 | Relationships documented | 862 (417 FK-backed, 445 convention only) |
-| Endpoints documented | 1566 of 1566 |
-| Endpoints with a linked test | 1371 of 1566 |
+| Endpoints documented | 1568 of 1568 |
+| Endpoints with a linked test | 1373 of 1568 |
 | Business rules documented | 139, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1113 containing 10811 cases |
+| Test suites catalogued | 1120 containing 10865 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 0 |
@@ -141,17 +141,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-09; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `GOLDEN_PATHS.json` at 2026-12-13; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 78 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 75 |
-| `project-control/BASELINE.json` | 2026-09-26 | 74 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 65 |
-| `project-control/GOLDEN_PATHS.json` | 2026-11-30 | 9 |
-| `project-control/BLOCKERS.json` | 2026-12-01 | 8 |
-| `project-control/RELEASE_GATES.json` | 2026-12-01 | 7 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 83 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 80 |
+| `project-control/BASELINE.json` | 2026-09-26 | 79 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 70 |
+| `project-control/BLOCKERS.json` | 2026-12-01 | 13 |
+| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 4 |
+| `project-control/STATUS.json` | 2026-12-10 | 4 |
 
 _No cross-register contradictions detected._
 
@@ -180,7 +180,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1017 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1015 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |

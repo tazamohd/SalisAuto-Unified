@@ -29,101 +29,32 @@
  *
  *  The rate limit is generous for a board that polls (one request every 30
  *  seconds is two a minute) and low for anything walking the token space.
+ *
+ *  The lookup and the board rules live in
+ *  `modules/public-waiting-room/public-waiting-room.service.ts`, the queries in
+ *  its repository.
  */
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { WAITING_ROOM_STAGES, waitingRoomBoard, type WaitingRoomBoard } from '@salis/contract'
-import { jobCards, receptionQueueEntries, waitingRoomDisplays } from '../db/schema'
-import { applyTenantContext, type Principal, type Tx } from '../db/tenant'
+import { waitingRoomBoard, type WaitingRoomBoard } from '@salis/contract'
+import type { Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import type { Database } from '../db/client'
+import * as waitingRoom from '../modules/public-waiting-room/public-waiting-room.service'
+import type { WaitingRoomBoardFacts } from '../modules/public-waiting-room/public-waiting-room.service'
 
 export interface PublicWaitingRoomRouteDeps {
   db: Database
 }
 
-/** The cross-tenant hash lookup. `orgId` is a placeholder: the row's org is
- *  what this read finds out. */
-const lookupPrincipal: Principal = {
-  userId: 'public-waiting-room-lookup',
-  orgId: '00000000000000000000000000',
-  branchId: null,
-  role: 'customer',
-  scope: 'external',
-  name: 'waiting-room lookup',
-}
-
-/** The board's own context: the display's org and branch, read-only by
- *  policy (0134). */
-export function boardPrincipal(orgId: string, branchId: string): Principal {
-  return {
-    userId: 'public-waiting-room',
-    orgId,
-    branchId,
-    role: 'customer',
-    scope: 'external',
-    name: 'waiting-room board',
-  }
-}
-
 const tokenParam = z.object({ token: z.string().min(16).max(256) })
 
-/** How many jobs a board lists. A lobby screen is read from across a room. */
-const BOARD_JOB_LIMIT = 60
-
-/** Today's tickets still in the lobby. */
-const BOARD_TICKET_STATUSES = ['waiting', 'called'] as const
-
-async function readBoard(tx: Tx, token: string, now = new Date()): Promise<WaitingRoomBoard | null> {
-  await applyTenantContext(tx, lookupPrincipal)
-  const tokenHash = createHash('sha256').update(token).digest('hex')
-  const [display] = await tx
-    .select({
-      orgId: waitingRoomDisplays.orgId,
-      branchId: waitingRoomDisplays.branchId,
-      label: waitingRoomDisplays.label,
-      revokedAt: waitingRoomDisplays.revokedAt,
-    })
-    .from(waitingRoomDisplays)
-    .where(and(eq(waitingRoomDisplays.tokenHash, tokenHash), isNull(waitingRoomDisplays.deletedAt)))
-    .limit(1)
-  if (!display || display.revokedAt) return null
-
-  await applyTenantContext(tx, boardPrincipal(display.orgId, display.branchId))
-
-  const jobs = await tx
-    .select({ code: jobCards.code, stage: jobCards.stage })
-    .from(jobCards)
-    .where(
-      and(
-        eq(jobCards.branchId, display.branchId),
-        isNull(jobCards.deletedAt),
-        inArray(jobCards.stage, [...WAITING_ROOM_STAGES]),
-      ),
-    )
-    .orderBy(asc(jobCards.createdAt))
-    .limit(BOARD_JOB_LIMIT)
-
-  const tickets = await tx
-    .select({ ticketNumber: receptionQueueEntries.ticketNumber, status: receptionQueueEntries.status })
-    .from(receptionQueueEntries)
-    .where(
-      and(
-        eq(receptionQueueEntries.branchId, display.branchId),
-        eq(receptionQueueEntries.serviceDate, sql`(now() at time zone 'Asia/Riyadh')::date`),
-        isNull(receptionQueueEntries.deletedAt),
-        inArray(receptionQueueEntries.status, [...BOARD_TICKET_STATUSES]),
-      ),
-    )
-    .orderBy(asc(receptionQueueEntries.ticketNumber))
-
+function presentBoard(facts: WaitingRoomBoardFacts, now: Date): WaitingRoomBoard {
   const board = waitingRoomBoard.safeParse({
-    label: display.label,
+    label: facts.label,
     generatedAt: now.toISOString(),
-    jobs,
-    tickets,
+    jobs: facts.jobs,
+    tickets: facts.tickets,
   })
   /* A board that does not fit the strict shape is this server's defect, not
    * the caller's: a plain Error reaches the handler's opaque 500, where a
@@ -140,7 +71,11 @@ export function registerPublicWaitingRoomRoutes(app: FastifyInstance, deps: Publ
       const parsed = tokenParam.safeParse(request.params)
       if (!parsed.success) throw badRequest('Expected a display token in the URL.')
 
-      const board = await deps.db.transaction((tx) => readBoard(tx as Tx, parsed.data.token))
+      const board = await deps.db.transaction(async (tx) => {
+        const now = new Date()
+        const facts = await waitingRoom.readWaitingRoomBoard(tx as Tx, parsed.data.token)
+        return facts ? presentBoard(facts, now) : null
+      })
       /* A board is live data on a public screen: never cached by a proxy, and
        * never kept by the browser once the link is revoked. */
       reply.header('cache-control', 'no-store')

@@ -4,12 +4,13 @@
  *  uploading its evidence are actions the generic collection route refuses on
  *  purpose (`POST /inspection-findings` and a direct `POST /inspection-media`
  *  both 400 — see `packages/contract/src/entities/inspection.ts`), so this
- *  module calls the bespoke routes directly, carrying the same bearer token
- *  `data/repository.ts` attaches to every collection request. The one request
- *  shape neither `./api.ts` nor `data/repository.ts` sends is multipart —
- *  there is no other way to hand the server a file's actual bytes.
+ *  module calls the bespoke routes through `apiCall`, the same `request()` and
+ *  bearer token `data/repository.ts` uses for every collection request —
+ *  including the multipart upload, since there is no other way to hand the
+ *  server a file's actual bytes.
  */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import type { InspectionAnnotation, InspectionFindingRow, InspectionMediaRow } from '@/data/repository'
 
 export type InspectionSeverity = 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe'
@@ -47,37 +48,6 @@ export interface HealthCheckReport {
   }[]
 }
 
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
-  )
-}
-
-function apiUrl(path: string): string {
-  return `${API_URL.replace(/\/$/, '')}/${path}`
-}
-
-function authHeaders(extra?: Record<string, string>): Headers {
-  const headers = new Headers({ accept: 'application/json', ...extra })
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  return headers
-}
-
-async function readJson<TResult>(response: Response): Promise<TResult> {
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
-}
-
 function unsupportedError(action: string): RepositoryError {
   return new RepositoryError(
     'unsupported',
@@ -85,29 +55,12 @@ function unsupportedError(action: string): RepositoryError {
   )
 }
 
-async function postJson<TResult>(path: string, body: unknown): Promise<TResult> {
-  let response: Response
-  try {
-    response = await fetch(apiUrl(path), {
-      method: 'POST',
-      headers: authHeaders({ 'content-type': 'application/json' }),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  return readJson<TResult>(response)
+function postJson<TResult>(path: string, body: unknown): Promise<TResult> {
+  return apiCall<TResult>('POST', path, { body })
 }
 
-async function getJson<TResult>(path: string): Promise<TResult> {
-  let response: Response
-  try {
-    response = await fetch(apiUrl(path), { method: 'GET', headers: authHeaders(), credentials: 'include' })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  return readJson<TResult>(response)
+function getJson<TResult>(path: string): Promise<TResult> {
+  return apiCall<TResult>('GET', path)
 }
 
 /** `POST /job-cards/:id/inspection-findings`. Gated on `jobcards:e`
@@ -137,16 +90,11 @@ export async function uploadInspectionMedia(
   if (!isLive) return Promise.reject(unsupportedError('upload inspection evidence'))
   const form = new FormData()
   form.append('file', file, file.name)
-  let response: Response
-  try {
-    response = await fetch(
-      apiUrl(`inspection-findings/${encodeURIComponent(findingId)}/media?stage=${encodeURIComponent(stage)}`),
-      { method: 'POST', headers: authHeaders(), body: form, credentials: 'include' }
-    )
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  return readJson<InspectionMediaRow>(response)
+  return apiCall<InspectionMediaRow>(
+    'POST',
+    `inspection-findings/${encodeURIComponent(findingId)}/media?stage=${encodeURIComponent(stage)}`,
+    { body: form }
+  )
 }
 
 /* ---------------------------------------------- GL-06 review gates

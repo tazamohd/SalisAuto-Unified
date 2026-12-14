@@ -7,7 +7,7 @@
 # SALIS_SKIP_MIGRATE=true skips the migrate step. Default (unset/false) migrates,
 # so the local/dev stacks are unchanged. The staging stack sets it because its
 # database holds real data and is migrated by `npm run db:migrate:deploy`
-# (backup + lock + post-verify) as a discrete step of deploy/staging/deploy.sh.
+# (backup + lock + post-verify) as a discrete step of deploy/stack/deploy.sh.
 set -eu
 
 if [ "${SALIS_SKIP_MIGRATE:-false}" = "true" ]; then

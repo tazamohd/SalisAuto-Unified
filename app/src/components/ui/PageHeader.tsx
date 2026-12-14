@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { BreadcrumbNav, type Crumb } from './BreadcrumbNav'
-import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs'
+import { Breadcrumbs, type BreadcrumbItem, type Crumb } from './Breadcrumbs'
 import { Icon } from './Icon'
 
 export interface PageHeaderMeta {
@@ -88,7 +87,7 @@ export function PageHeader({
 
   return (
     <header data-testid="page-header" className={cn('flex min-w-0 flex-col gap-4', className)}>
-      {breadcrumb?.length ? <BreadcrumbNav items={breadcrumb} /> : null}
+      {breadcrumb?.length ? <Breadcrumbs separator="slash" items={breadcrumb} /> : null}
       {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} className="hidden sm:block" /> : null}
       {back ? (
         <Link

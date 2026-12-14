@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 import { DATE_TIME, formatDate, formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { BackLink } from '@/components/ui/BackLink'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -247,7 +247,8 @@ export function InvoiceDetail() {
       {isMobile ? (
         <BackLink to="/invoices" label="Invoices" />
       ) : (
-        <BreadcrumbNav
+        <Breadcrumbs
+          separator="slash"
           items={[
             { label: 'Customers' },
             { label: 'Customer invoices', to: '/invoices' },

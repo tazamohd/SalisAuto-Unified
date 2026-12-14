@@ -314,7 +314,7 @@ To regenerate: `cd app && npm run port-design`
 
 ### "I need to add an API endpoint"
 
-1. Define the Drizzle table in `server/src/db/schema.ts`
+1. Define the Drizzle table in the matching domain file under `server/src/db/schema/` (re-exported by its `index.ts`)
 2. Generate and apply the migration: `cd server && npm run db:generate && npm run db:migrate`
 3. Add a `CollectionDef` entry in `server/src/routes/collections.ts` with path, module, table, columns, and searchable fields
 4. Map the frontend endpoint in `app/src/data/http/endpoints.ts`

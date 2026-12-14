@@ -512,7 +512,7 @@ This is not drift. `app/scripts/check-api-config.mjs` is a build gate that close
 
 **So making those screens live is a deployment, not a code change:** deploy the API, set
 `VITE_API_URL`, build with `SALIS_BUILD_KIND=production`, and name the API origin in
-`app/api-config.mjs` followed by `npm run gen:headers`. `.github/workflows/deploy-api-staging.yml`
+`app/api-config.mjs` followed by `npm run gen:headers`. `.github/workflows/deploy-api.yml`
 already does this shape for staging.
 
 ### 9.4 The one real defect found, and fixed

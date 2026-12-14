@@ -1,6 +1,6 @@
 /** Data-model documentation: entity catalogue, data dictionary, ERDs.
  *
- *  All of it comes out of `server/src/db/schema.ts`. A hand-written ERD is
+ *  All of it comes out of `server/src/db/schema/`. A hand-written ERD is
  *  wrong the first time a column is added and nobody notices for months; this
  *  one is regenerated and diffed, so the drift is a failing check rather than
  *  a slow lie.
@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { P } from '../lib/paths.mjs'
 import { banner, mermaid, mid, table, write } from '../lib/write.mjs'
 
-const SOURCES = ['server/src/db/schema.ts', 'server/drizzle/*.sql']
+const SOURCES = ['server/src/db/schema/', 'server/drizzle/*.sql']
 
 /** Domain groupings for the per-domain ERDs. A single 68-table diagram is
  *  unreadable, so the master ERD shows the tenancy spine and the domain ERDs
@@ -67,7 +67,7 @@ export function generateData(model) {
       banner('data.mjs', SOURCES),
       '# Entity catalogue',
       '',
-      `**Status:** GENERATED · **Source of truth:** \`server/src/db/schema.ts\` · **Sources as of:** ${model.generatedAt}`,
+      `**Status:** GENERATED · **Source of truth:** \`server/src/db/schema/\` · **Sources as of:** ${model.generatedAt}`,
       '',
       `${model.entities.length} tables. ${model.entities.filter((e) => e.tenantScoped).length} are tenant-scoped (carry \`org_id\`) and ${model.entities.filter((e) => e.rlsEnabled).length} have row-level security enabled and forced.`,
       '',
@@ -115,7 +115,7 @@ export function generateData(model) {
     banner('data.mjs', SOURCES),
     '# Data dictionary',
     '',
-    `**Status:** GENERATED · **Source of truth:** \`server/src/db/schema.ts\` · **Sources as of:** ${model.generatedAt}`,
+    `**Status:** GENERATED · **Source of truth:** \`server/src/db/schema/\` · **Sources as of:** ${model.generatedAt}`,
     '',
     `Every column of every table, ${model.entities.reduce((s, e) => s + e.columns.length, 0)} in total.`,
     '',
@@ -153,7 +153,7 @@ export function generateData(model) {
       banner('data.mjs', SOURCES),
       '# Relationship catalogue',
       '',
-      `**Status:** GENERATED · **Source of truth:** \`server/src/db/schema.ts\` · **Sources as of:** ${model.generatedAt}`,
+      `**Status:** GENERATED · **Source of truth:** \`server/src/db/schema/\` · **Sources as of:** ${model.generatedAt}`,
       '',
       '## The one thing to read first',
       '',

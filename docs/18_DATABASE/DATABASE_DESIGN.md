@@ -2,15 +2,15 @@
      Generator: tools/docs/generators/architecture.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-14
 
-PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migrations.
+PostgreSQL, accessed through Drizzle ORM. 288 tables, 5290 columns, 181 migrations.
 
 ## Migrations
 
@@ -195,6 +195,8 @@ PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migratio
 | `server/drizzle/0176_public_leads_consent_promotion.sql` | — |
 | `server/drizzle/0177_customer_signature_without_link.sql` | — |
 | `server/drizzle/0178_automation_outbox.sql` | — |
+| `server/drizzle/0179_registration_cr_number_unique.sql` | — |
+| `server/drizzle/0180_registration_cr_claim_policy.sql` | — |
 
 ## Structural guarantees
 
@@ -220,6 +222,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 
 | Table | Index | Unique | Columns |
 | --- | --- | --- | --- |
+| `saas_plans` | `saas_plans_code_key` | yes | code |
 | `tenant_feature_flags` | `tenant_feature_flags_org_idx` | no | orgId, key |
 | `branches` | `branches_org_idx` | no | orgId |
 | `users` | `users_org_email_idx` | yes | orgId, email |
@@ -229,6 +232,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `users` | `users_org_id_key` | yes | orgId, id |
 | `users` | `users_expires_idx` | no | orgId, expiresAt |
 | `user_prefs` | `user_prefs_org_user_idx` | yes | orgId, userId |
+| `org_decisions` | `org_decisions_org_key_idx` | yes | orgId, key |
+| `dashboard_widget_prefs` | `dashboard_widget_prefs_org_widget_idx` | yes | orgId, widgetKey |
+| `org_settings` | `org_settings_single_default_idx` | yes | orgId |
+| `org_settings` | `org_settings_branch_override_idx` | yes | orgId, branchId |
 | `user_sessions` | `user_sessions_user_idx` | no | orgId, userId |
 | `impersonation_sessions` | `impersonation_sessions_org_idx` | no | orgId, branchId |
 | `impersonation_sessions` | `impersonation_sessions_live_idx` | no | subjectUserId, expiresAt |
@@ -237,6 +244,19 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `impersonation_sessions` | `impersonation_sessions_family_idx` | yes | familyId |
 | `user_login_devices` | `user_login_devices_user_fingerprint_idx` | yes | orgId, userId, fingerprint |
 | `user_login_devices` | `user_login_devices_user_idx` | no | orgId, userId |
+| `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
+| `user_mfa` | `user_mfa_org_user_idx` | yes | orgId, userId |
+| `webauthn_credentials` | `webauthn_credentials_credential_idx` | yes | credentialId |
+| `webauthn_credentials` | `webauthn_credentials_user_idx` | no | orgId, userId |
+| `auth_challenges` | `auth_challenges_challenge_idx` | no | purpose, challenge |
+| `org_identity_providers` | `org_identity_providers_org_idx` | yes | orgId |
+| `user_identities` | `user_identities_org_subject_idx` | yes | orgId, issuer, subject |
+| `login_throttle` | `login_throttle_updated_idx` | no | updatedAt |
+| `org_access_policy` | `org_access_policy_org_idx` | yes | orgId |
+| `user_access_grants` | `user_access_grants_org_user_module_idx` | yes | orgId, userId, module |
+| `user_access_grants` | `user_access_grants_user_idx` | no | orgId, userId |
+| `admin_ip_allowlist` | `admin_ip_allowlist_org_cidr_idx` | yes | orgId, cidr |
+| `rbac_matrix` | `rbac_matrix_org_module_role_idx` | yes | orgId, module, role |
 | `fleets` | `fleets_org_idx` | no | orgId |
 | `fleets` | `fleets_org_id_key` | yes | orgId, id |
 | `fleet_contract_versions` | `fleet_contract_versions_fleet_no_idx` | yes | orgId, fleetId, versionNo |
@@ -247,6 +267,19 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `fleet_sla_targets` | `fleet_sla_targets_version_idx` | no | orgId, versionId |
 | `fleet_contract_version_decisions` | `fleet_contract_version_decisions_version_idx` | yes | orgId, versionId |
 | `fleet_contract_version_decisions` | `fleet_contract_version_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
+| `drivers` | `drivers_org_idx` | no | orgId, branchId |
+| `drivers` | `drivers_org_licence_number_idx` | yes | orgId, licenceNumberBidx |
+| `drivers` | `drivers_vehicle_idx` | no | orgId, vehicleId |
+| `vehicle_driver_documents` | `vehicle_driver_documents_subject_idx` | no | orgId, subject, subjectId |
+| `vehicle_driver_documents` | `vehicle_driver_documents_status_idx` | no | orgId, verificationStatus |
+| `vehicle_driver_documents` | `vehicle_driver_documents_type_per_subject_idx` | yes | orgId, subject, subjectId, documentType |
+| `maintenance_templates` | `maintenance_templates_org_idx` | no | orgId, branchId |
+| `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_live_idx` | yes | orgId, vehicleId, templateId |
+| `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_vehicle_idx` | no | orgId, vehicleId |
+| `fleet_estimate_decisions` | `fleet_estimate_decisions_final_idx` | yes | orgId, estimateId |
+| `fleet_estimate_decisions` | `fleet_estimate_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
+| `fuel_logs` | `fuel_logs_org_idx` | no | orgId, branchId |
+| `fuel_logs` | `fuel_logs_vehicle_filled_idx` | no | orgId, vehicleId, filledAt |
 | `customers` | `customers_org_idx` | no | orgId, branchId |
 | `customers` | `customers_org_phone_idx` | yes | orgId, phone |
 | `customers` | `customers_org_id_key` | yes | orgId, id |
@@ -261,9 +294,6 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `vehicle_history_shares` | `vehicle_history_shares_hash_idx` | no | tokenHash |
 | `vehicle_history_shares` | `vehicle_history_shares_vehicle_idx` | no | orgId, vehicleId, createdAt |
 | `vehicle_history_shares` | `vehicle_history_shares_live_idx` | no | orgId, expiresAt |
-| `drivers` | `drivers_org_idx` | no | orgId, branchId |
-| `drivers` | `drivers_org_licence_number_idx` | yes | orgId, licenceNumberBidx |
-| `drivers` | `drivers_vehicle_idx` | no | orgId, vehicleId |
 | `vehicle_documents` | `vehicle_documents_live_kind_idx` | yes | orgId, vehicleId, kind |
 | `vehicle_documents` | `vehicle_documents_expiry_idx` | no | orgId, expiryDate |
 | `vehicle_documents` | `vehicle_documents_org_idx` | no | orgId, branchId |
@@ -271,29 +301,20 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `expiry_alerts` | `expiry_alerts_once_idx` | yes | orgId, subjectKind, subjectId, kind, expiryDate, thresholdDays |
 | `expiry_alerts` | `expiry_alerts_outstanding_idx` | no | orgId, expiryDate |
 | `expiry_alerts` | `expiry_alerts_org_idx` | no | orgId, branchId |
-| `vehicle_driver_documents` | `vehicle_driver_documents_subject_idx` | no | orgId, subject, subjectId |
-| `vehicle_driver_documents` | `vehicle_driver_documents_status_idx` | no | orgId, verificationStatus |
-| `vehicle_driver_documents` | `vehicle_driver_documents_type_per_subject_idx` | yes | orgId, subject, subjectId, documentType |
-| `maintenance_templates` | `maintenance_templates_org_idx` | no | orgId, branchId |
-| `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_live_idx` | yes | orgId, vehicleId, templateId |
-| `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_vehicle_idx` | no | orgId, vehicleId |
+| `vin_decodes` | `vin_decodes_org_idx` | no | orgId, branchId, createdAt |
+| `odometer_readings` | `odometer_readings_vehicle_idx` | no | orgId, vehicleId, recordedAt |
+| `odometer_readings` | `odometer_readings_job_idx` | no | orgId, jobCardId |
+| `service_reminders` | `service_reminders_vehicle_idx` | no | orgId, vehicleId, status |
+| `service_reminders` | `service_reminders_status_idx` | no | orgId, status, dueDate |
+| `tyre_sets` | `tyre_sets_vehicle_idx` | no | orgId, vehicleId |
+| `tyres` | `tyres_set_idx` | no | orgId, tyreSetId |
+| `tyre_measurements` | `tyre_measurements_tyre_idx` | no | orgId, tyreId, measuredAt |
 | `job_cards` | `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards` | `job_cards_org_code_idx` | yes | orgId, code |
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards` | `job_cards_appointment_idx` | no | orgId, appointmentId |
 | `job_cards` | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
-| `appointments` | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
-| `appointments` | `appointments_bay_idx` | no | orgId, scheduledDate, bay |
-| `appointments` | `appointments_series_idx` | no | orgId, seriesId |
-| `appointment_series` | `appointment_series_org_idx` | no | orgId, status, startMinute |
-| `appointment_series` | `appointment_series_end_idx` | no | orgId, endDate |
-| `appointment_series_exceptions` | `appointment_series_exceptions_idx` | yes | orgId, seriesId, occurrenceDate |
-| `appointment_series_exceptions` | `appointment_series_exceptions_series_idx` | no | orgId, seriesId |
-| `estimates` | `estimates_org_code_idx` | yes | orgId, code |
-| `estimates` | `estimates_org_idx` | no | orgId, branchId, status |
-| `estimates` | `estimates_org_id_key` | yes | orgId, id |
-| `estimate_lines` | `estimate_lines_estimate_idx` | no | orgId, estimateId |
 | `declined_jobs` | `declined_jobs_org_idx` | no | orgId, branchId, status |
 | `declined_jobs` | `declined_jobs_estimate_idx` | no | orgId, estimateId |
 | `declined_jobs` | `declined_jobs_line_once_idx` | yes | orgId, estimateLineId |
@@ -310,15 +331,75 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_holds` | `job_holds_org_idx` | no | orgId, branchId |
 | `job_line_progress` | `job_line_progress_live_idx` | yes | orgId, estimateLineId |
 | `job_line_progress` | `job_line_progress_job_idx` | no | orgId, jobCardId |
+| `canned_jobs` | `canned_jobs_org_idx` | no | orgId, branchId, active |
+| `canned_jobs` | `canned_jobs_standard_service_idx` | yes | orgId, service |
+| `canned_jobs` | `canned_jobs_org_id_key` | yes | orgId, id |
+| `canned_job_lines` | `canned_job_lines_job_idx` | no | orgId, cannedJobId |
+| `quality_control` | `quality_control_org_idx` | no | orgId, branchId |
+| `job_service_moves` | `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
+| `job_service_moves` | `job_service_moves_job_idx` | no | orgId, jobCardId |
+| `job_part_requests` | `job_part_requests_org_code_idx` | yes | orgId, code |
+| `job_part_requests` | `job_part_requests_job_idx` | no | orgId, jobCardId |
+| `job_part_requests` | `job_part_requests_requester_idx` | no | orgId, requestedBy |
+| `job_part_requests` | `job_part_requests_open_idx` | no | orgId, status |
+| `job_assignment_offers` | `job_assignment_offers_live_idx` | yes | orgId, jobCardId |
+| `job_assignment_offers` | `job_assignment_offers_job_idx` | no | orgId, jobCardId |
+| `job_assignment_offers` | `job_assignment_offers_tech_idx` | no | orgId, technicianId, status |
+| `job_assignment_offers` | `job_assignment_offers_user_idx` | no | orgId, userId |
+| `job_assignment_offers` | `job_assignment_offers_org_idx` | no | orgId, branchId |
 | `reception_queue_entries` | `reception_queue_entries_ticket_idx` | yes | orgId, branchId, serviceDate, ticketNumber |
 | `reception_queue_entries` | `reception_queue_entries_appointment_idx` | yes | orgId, appointmentId |
 | `reception_queue_entries` | `reception_queue_entries_day_idx` | no | orgId, branchId, serviceDate, status |
 | `waiting_room_displays` | `waiting_room_displays_token_idx` | yes | tokenHash |
 | `waiting_room_displays` | `waiting_room_displays_org_idx` | no | orgId, branchId |
-| `canned_jobs` | `canned_jobs_org_idx` | no | orgId, branchId, active |
-| `canned_jobs` | `canned_jobs_standard_service_idx` | yes | orgId, service |
-| `canned_jobs` | `canned_jobs_org_id_key` | yes | orgId, id |
-| `canned_job_lines` | `canned_job_lines_job_idx` | no | orgId, cannedJobId |
+| `workshop_tools` | `workshop_tools_org_code_idx` | yes | orgId, code |
+| `workshop_tools` | `workshop_tools_org_idx` | no | orgId, branchId, status |
+| `workshop_tool_checkouts` | `workshop_tool_checkouts_tool_idx` | no | orgId, toolId, recordedAt |
+| `workshop_tool_requests` | `workshop_tool_requests_tool_idx` | no | orgId, toolId, status |
+| `workshop_tool_requests` | `workshop_tool_requests_queue_idx` | no | orgId, status, expectedReturnOn |
+| `service_bays` | `service_bays_org_code_idx` | yes | orgId, code |
+| `service_bays` | `service_bays_org_idx` | no | orgId, branchId, status |
+| `workshop_photos` | `workshop_photos_job_idx` | no | orgId, jobCardId |
+| `workshop_photos` | `workshop_photos_walkaround_idx` | no | orgId, walkaroundId |
+| `workshop_photos` | `workshop_photos_part_warranty_idx` | no | orgId, partWarrantyId |
+| `checklist_templates` | `checklist_templates_org_idx` | no | orgId, branchId, active |
+| `vehicle_checklists` | `vehicle_checklists_org_idx` | no | orgId, branchId, status |
+| `vehicle_checklists` | `vehicle_checklists_job_idx` | no | orgId, jobCardId |
+| `vehicle_walkarounds` | `vehicle_walkarounds_org_idx` | no | orgId, branchId, createdAt |
+| `vehicle_walkarounds` | `vehicle_walkarounds_job_idx` | no | orgId, jobCardId |
+| `storage_slots` | `storage_slots_org_code_idx` | yes | orgId, code |
+| `storage_slots` | `storage_slots_org_idx` | no | orgId, branchId, status |
+| `stored_items` | `stored_items_slot_idx` | no | orgId, slotId, status |
+| `loaner_vehicles` | `loaner_vehicles_org_plate_idx` | yes | orgId, plate |
+| `loaner_agreements` | `loaner_agreements_loaner_idx` | no | orgId, loanerId, status |
+| `job_time_entries` | `job_time_entries_one_live_idx` | yes | orgId, technicianId |
+| `job_time_entries` | `job_time_entries_org_idx` | no | orgId, branchId, startedAt |
+| `job_time_entries` | `job_time_entries_tech_idx` | no | orgId, technicianId, startedAt |
+| `job_time_entries` | `job_time_entries_job_idx` | no | orgId, jobCardId |
+| `job_time_entries` | `job_time_entries_user_idx` | no | orgId, userId |
+| `job_pauses` | `job_pauses_entry_idx` | no | orgId, jobTimeEntryId |
+| `job_pauses` | `job_pauses_pending_idx` | no | orgId, status |
+| `job_pauses` | `job_pauses_user_idx` | no | orgId, userId |
+| `job_pause_reasons` | `job_pause_reasons_org_code_idx` | yes | orgId, code |
+| `job_timer_settings` | `job_timer_settings_org_idx` | yes | orgId |
+| `appointments` | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
+| `appointments` | `appointments_bay_idx` | no | orgId, scheduledDate, bay |
+| `appointments` | `appointments_series_idx` | no | orgId, seriesId |
+| `appointment_series` | `appointment_series_org_idx` | no | orgId, status, startMinute |
+| `appointment_series` | `appointment_series_end_idx` | no | orgId, endDate |
+| `appointment_series_exceptions` | `appointment_series_exceptions_idx` | yes | orgId, seriesId, occurrenceDate |
+| `appointment_series_exceptions` | `appointment_series_exceptions_series_idx` | no | orgId, seriesId |
+| `appointment_reminders` | `appointment_reminders_org_status_idx` | no | orgId, status, sendAt |
+| `estimates` | `estimates_org_code_idx` | yes | orgId, code |
+| `estimates` | `estimates_org_idx` | no | orgId, branchId, status |
+| `estimates` | `estimates_org_id_key` | yes | orgId, id |
+| `estimate_lines` | `estimate_lines_estimate_idx` | no | orgId, estimateId |
+| `approval_links` | `approval_links_token_idx` | yes | orgId, tokenHash |
+| `approval_links` | `approval_links_estimate_idx` | no | orgId, estimateId, usedAt |
+| `approval_links` | `approval_links_active_idx` | no | expiresAt |
+| `approval_evidence` | `approval_evidence_link_idx` | no | orgId, approvalLinkId |
+| `approval_evidence` | `approval_evidence_estimate_idx` | no | orgId, estimateId |
+| `estimate_videos` | `estimate_videos_estimate_idx` | no | orgId, estimateId |
 | `invoices` | `invoices_org_code_idx` | yes | orgId, code |
 | `invoices` | `invoices_org_icv_idx` | yes | orgId, icv |
 | `invoices` | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
@@ -329,10 +410,6 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
 | `invoice_lines` | `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines` | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
-| `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
-| `daily_closes` | `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
-| `receipts` | `receipts_org_code_idx` | yes | orgId, code |
-| `receipts` | `receipts_org_id_key` | yes | orgId, id |
 | `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
 | `credit_notes` | `credit_notes_org_icv_idx` | yes | orgId, icv |
 | `credit_notes` | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
@@ -354,31 +431,22 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `debit_note_lines` | `debit_note_lines_tax_idx` | no | orgId, taxId |
 | `debit_note_lines` | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 | `debit_note_payments` | `debit_note_payments_note_idx` | no | orgId, debitNoteId |
-| `parts` | `parts_org_sku_idx` | yes | orgId, sku |
-| `parts` | `parts_org_idx` | no | orgId, branchId |
-| `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
-| `parts` | `parts_org_id_key` | yes | orgId, id |
-| `inventory_movements` | `inventory_movements_part_idx` | no | orgId, partId |
-| `part_branch_stock` | `part_branch_stock_branch_idx` | no | orgId, branchId |
-| `suppliers` | `suppliers_org_code_idx` | yes | orgId, code |
-| `suppliers` | `suppliers_org_idx` | no | orgId, branchId, status |
-| `suppliers` | `suppliers_org_id_key` | yes | orgId, id |
-| `requisitions` | `requisitions_org_code_idx` | yes | orgId, code |
-| `requisitions` | `requisitions_org_idx` | no | orgId, branchId, status |
-| `requisitions` | `requisitions_org_id_key` | yes | orgId, id |
-| `requisition_lines` | `requisition_lines_req_idx` | no | orgId, requisitionId |
-| `purchase_orders` | `purchase_orders_org_code_idx` | yes | orgId, code |
-| `purchase_orders` | `purchase_orders_org_idx` | no | orgId, branchId, status |
-| `purchase_orders` | `purchase_orders_org_id_key` | yes | orgId, id |
-| `purchase_order_lines` | `po_lines_po_idx` | no | orgId, purchaseOrderId |
-| `reorder_rules` | `reorder_rules_org_part_live_idx` | yes | orgId, partId |
-| `reorder_rules` | `reorder_rules_org_idx` | no | orgId, branchId, status |
-| `technicians` | `technicians_org_idx` | no | orgId, branchId |
-| `leads` | `leads_stage_idx` | no | orgId, stage |
-| `public_leads` | `public_leads_org_idx` | no | orgId, status |
-| `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |
-| `customer_feedback` | `customer_feedback_org_idx` | no | orgId, branchId |
-| `customer_feedback` | `customer_feedback_portal_job_idx` | yes | jobCardId |
+| `zatca_egs_units` | `zatca_egs_units_one_live_idx` | yes | orgId |
+| `zatca_submissions` | `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |
+| `zatca_submissions` | `zatca_submissions_due_idx` | no | orgId, nextAttemptAt |
+| `zatca_submissions` | `zatca_submissions_recent_idx` | no | orgId, createdAt |
+| `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
+| `daily_closes` | `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
+| `receipts` | `receipts_org_code_idx` | yes | orgId, code |
+| `receipts` | `receipts_org_id_key` | yes | orgId, id |
+| `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
+| `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
+| `gateway_refunds` | `gateway_refunds_org_key_idx` | yes | orgId, idempotencyKey |
+| `gateway_refunds` | `gateway_refunds_payment_idx` | no | orgId, gatewayPaymentId |
+| `gateway_refunds` | `gateway_refunds_note_idx` | no | orgId, creditNoteId |
+| `webhook_events` | `webhook_events_provider_event_idx` | yes | provider, eventId |
+| `payment_tokens` | `payment_tokens_org_ref_idx` | yes | orgId, provider, tokenRef |
+| `payment_tokens` | `payment_tokens_customer_idx` | no | orgId, customerId, status |
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |
 | `chart_of_accounts` | `coa_org_group_idx` | no | orgId, groupId |
 | `chart_of_accounts` | `chart_of_accounts_org_id_key` | yes | orgId, id |
@@ -414,335 +482,6 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `year_end_closes` | `year_end_closes_org_year_idx` | yes | orgId, fiscalYear |
 | `year_end_closes` | `year_end_closes_org_idx` | no | orgId, fiscalYear |
 | `year_end_closes` | `year_end_closes_entry_idx` | no | orgId, journalEntryId |
-| `fleet_estimate_decisions` | `fleet_estimate_decisions_final_idx` | yes | orgId, estimateId |
-| `fleet_estimate_decisions` | `fleet_estimate_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
-| `budgets` | `budgets_org_code_idx` | yes | orgId, code |
-| `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
-| `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |
-| `sales_targets` | `sales_targets_org_period_idx` | yes | orgId, periodStart, periodEnd |
-| `expenses` | `expenses_org_code_idx` | yes | orgId, code |
-| `bank_statements` | `bank_statements_org_idx` | no | orgId, matched |
-| `bank_statements` | `bank_statements_account_payment_idx` | no | orgId, matchedAccountPaymentId |
-| `bank_statements` | `bank_statements_journal_entry_idx` | no | orgId, matchedJournalEntryId |
-| `saved_reports` | `saved_reports_org_idx` | no | orgId, createdBy |
-| `insurance_policies` | `insurance_policies_org_number_idx` | yes | orgId, policyNumber |
-| `insurance_policies` | `insurance_policies_org_idx` | no | orgId, branchId, status |
-| `insurance_policies` | `insurance_policies_org_id_key` | yes | orgId, id |
-| `insurance_claims` | `insurance_claims_org_number_idx` | yes | orgId, claimNumber |
-| `insurance_claims` | `insurance_claims_policy_idx` | no | orgId, policyId |
-| `insurance_claims` | `insurance_claims_org_idx` | no | orgId, branchId, status |
-| `insurance_claims` | `insurance_claims_incident_idx` | no | orgId, incidentId |
-| `loan_contracts` | `loan_contracts_org_number_idx` | yes | orgId, contractNumber |
-| `loan_contracts` | `loan_contracts_org_idx` | no | orgId, branchId, status |
-| `loan_contracts` | `loan_contracts_org_id_key` | yes | orgId, id |
-| `loan_repayments` | `loan_repayments_contract_idx` | no | orgId, loanContractId, sequence |
-| `equipment_warranties` | `equipment_warranties_org_number_idx` | yes | orgId, warrantyNumber |
-| `equipment_warranties` | `equipment_warranties_org_idx` | no | orgId, branchId, status |
-| `warehouse_zones` | `warehouse_zones_org_code_idx` | yes | orgId, code |
-| `warehouse_zones` | `warehouse_zones_org_idx` | no | orgId, branchId, status |
-| `org_decisions` | `org_decisions_org_key_idx` | yes | orgId, key |
-| `notifications` | `notifications_org_idx` | no | orgId, branchId, readAt |
-| `notifications` | `notifications_org_created_idx` | no | orgId, createdAt |
-| `dashboard_widget_prefs` | `dashboard_widget_prefs_org_widget_idx` | yes | orgId, widgetKey |
-| `device_tokens` | `device_tokens_org_token_idx` | yes | orgId, token |
-| `device_tokens` | `device_tokens_user_idx` | no | orgId, userId |
-| `notification_preferences` | `notification_preferences_user_category_idx` | yes | orgId, userId, category |
-| `parts_network_members` | `parts_network_members_org_code_idx` | yes | orgId, code |
-| `parts_network_members` | `parts_network_members_org_idx` | no | orgId, branchId, status |
-| `parts_network_requests` | `parts_network_requests_org_code_idx` | yes | orgId, code |
-| `parts_network_requests` | `parts_network_requests_org_idx` | no | orgId, branchId, direction, status |
-| `parts_network_requests` | `parts_network_requests_org_id_key` | yes | orgId, id |
-| `parts_network_quotations` | `parts_network_quotations_org_code_idx` | yes | orgId, code |
-| `parts_network_quotations` | `parts_network_quotations_request_idx` | no | orgId, requestId, status |
-| `parts_network_quotations` | `parts_network_quotations_org_id_key` | yes | orgId, id |
-| `parts_network_orders` | `parts_network_orders_org_code_idx` | yes | orgId, code |
-| `parts_network_orders` | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
-| `parts_network_orders` | `parts_network_orders_org_id_key` | yes | orgId, id |
-| `parts_network_request_lines` | `parts_network_request_lines_request_idx` | no | orgId, requestId, lineNo |
-| `parts_network_request_lines` | `parts_network_request_lines_request_line_no_idx` | yes | requestId, lineNo |
-| `parts_network_request_lines` | `parts_network_request_lines_org_id_key` | yes | orgId, id |
-| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_idx` | no | orgId, quotationId |
-| `parts_network_quotation_lines` | `parts_network_quotation_lines_request_line_idx` | no | orgId, requestLineId |
-| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_line_idx` | yes | quotationId, requestLineId |
-| `parts_network_order_lines` | `parts_network_order_lines_order_idx` | no | orgId, orderId, lineNo |
-| `parts_network_order_lines` | `parts_network_order_lines_request_line_idx` | no | orgId, requestLineId |
-| `employees` | `employees_org_number_idx` | yes | orgId, employeeNumber |
-| `employees` | `employees_org_user_idx` | yes | orgId, userId |
-| `employees` | `employees_org_id_key` | yes | orgId, id |
-| `employees` | `employees_org_idx` | no | orgId, branchId, status |
-| `payroll_runs` | `payroll_runs_org_period_idx` | yes | orgId, period |
-| `payroll_runs` | `payroll_runs_org_idx` | no | orgId, branchId, status |
-| `payroll_runs` | `payroll_runs_org_id_key` | yes | orgId, id |
-| `payroll_lines` | `payroll_lines_run_idx` | no | orgId, payrollRunId |
-| `timesheets` | `timesheets_employee_idx` | no | orgId, employeeId, workDate |
-| `portal_contact_prefs` | `portal_contact_prefs_org_user_idx` | yes | orgId, userId |
-| `portal_messages` | `portal_messages_customer_idx` | no | orgId, customerId, createdAt |
-| `portal_messages` | `portal_messages_feedback_idx` | no | orgId, feedbackId |
-| `leave_requests` | `leave_requests_employee_idx` | no | orgId, employeeId, status |
-| `training_courses` | `training_courses_org_code_idx` | yes | orgId, code |
-| `training_courses` | `training_courses_org_idx` | no | orgId, branchId, status |
-| `training_enrolments` | `training_enrolments_org_course_employee_idx` | yes | orgId, courseCode, employeeId |
-| `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
-| `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
-| `compliance_obligations` | `compliance_obligations_org_code_idx` | yes | orgId, code |
-| `compliance_obligations` | `compliance_obligations_org_idx` | no | orgId, branchId, status, dueDate |
-| `quality_nonconformities` | `quality_nonconformities_org_code_idx` | yes | orgId, code |
-| `quality_nonconformities` | `quality_nonconformities_org_idx` | no | orgId, branchId, status |
-| `waste_disposals` | `waste_disposals_org_code_idx` | yes | orgId, code |
-| `waste_disposals` | `waste_disposals_org_idx` | no | orgId, branchId, status, collectedOn |
-| `safety_incidents` | `safety_incidents_org_code_idx` | yes | orgId, code |
-| `safety_incidents` | `safety_incidents_org_idx` | no | orgId, branchId, status, occurredAt |
-| `calibration_equipment` | `calibration_equipment_org_code_idx` | yes | orgId, code |
-| `calibration_equipment` | `calibration_equipment_org_idx` | no | orgId, branchId, status |
-| `calibration_records` | `calibration_records_equipment_idx` | no | orgId, equipmentId, calibratedOn |
-| `contracts` | `contracts_org_code_idx` | yes | orgId, code |
-| `contracts` | `contracts_org_idx` | no | orgId, branchId, status, endDate |
-| `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
-| `integrations` | `integrations_org_provider_idx` | yes | orgId, providerKey |
-| `integration_events` | `integration_events_org_idx` | no | orgId, branchId |
-| `integration_events` | `integration_events_provider_idx` | no | orgId, providerKey, occurredAt |
-| `parts_catalog_lookups` | `parts_catalog_lookups_org_idx` | no | orgId, branchId, fetchedAt |
-| `parts_catalog_lookups` | `parts_catalog_lookups_vehicle_idx` | no | orgId, vehicleId |
-| `part_catalog_references` | `part_catalog_references_part_idx` | no | orgId, partId |
-| `part_catalog_references` | `part_catalog_references_live_idx` | yes | orgId, partId, articleNumberNormalized |
-| `diag_stages` | `diag_stages_job_card_idx` | no | orgId, jobCardId |
-| `diag_findings` | `diag_findings_job_card_idx` | no | orgId, jobCardId |
-| `diag_parts` | `diag_parts_job_card_idx` | no | orgId, jobCardId |
-| `diag_labour` | `diag_labour_job_card_idx` | no | orgId, jobCardId |
-| `diag_copies` | `diag_copies_job_card_idx` | no | orgId, jobCardId |
-| `ai_org_settings` | `ai_org_settings_org_idx` | yes | orgId |
-| `ai_prompt_templates` | `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
-| `ai_threads` | `ai_threads_user_idx` | no | orgId, userId, updatedAt |
-| `ai_messages` | `ai_messages_thread_idx` | no | orgId, threadId, createdAt |
-| `ai_outputs` | `ai_outputs_org_created_idx` | no | orgId, createdAt |
-| `ai_pending_actions` | `ai_pending_actions_thread_idx` | no | orgId, threadId |
-| `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
-| `automation_events` | `automation_events_due_idx` | no | status, createdAt |
-| `automation_events` | `automation_events_org_created_idx` | no | orgId, createdAt |
-| `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
-| `automation_runs` | `automation_runs_event_rule_idx` | yes | eventId, ruleId |
-| `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
-| `organization_activities` | `organization_activities_org_idx` | no | orgId, applicationId |
-| `organization_activities` | `organization_activities_key` | yes | applicationId, activityCode |
-| `organization_licences` | `organization_licences_org_idx` | no | orgId, applicationId |
-| `organization_licences` | `organization_licences_expiry_idx` | no | orgId, expiresOn |
-| `organization_representatives` | `organization_representatives_org_idx` | no | orgId, applicationId |
-| `organization_representatives` | `organization_representatives_key` | yes | applicationId |
-| `organization_verification_states` | `organization_verification_states_org_idx` | no | orgId, applicationId |
-| `organization_verification_states` | `organization_verification_states_queue_idx` | no | state, status |
-| `organization_verification_states` | `organization_verification_states_key` | yes | applicationId, state |
-| `registration_form_definitions` | `registration_form_definitions_active_kind_key` | yes | kind |
-| `registration_form_definitions` | `registration_form_definitions_version_key` | yes | kind, version |
-| `feature_flags` | `feature_flags_org_key_idx` | yes | orgId, featureKey |
-| `feature_flags` | `feature_flags_org_idx` | no | orgId, branchId |
-| `saas_plans` | `saas_plans_code_key` | yes | code |
-| `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
-| `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
-| `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
-| `gateway_refunds` | `gateway_refunds_org_key_idx` | yes | orgId, idempotencyKey |
-| `gateway_refunds` | `gateway_refunds_payment_idx` | no | orgId, gatewayPaymentId |
-| `gateway_refunds` | `gateway_refunds_note_idx` | no | orgId, creditNoteId |
-| `webhook_events` | `webhook_events_provider_event_idx` | yes | provider, eventId |
-| `message_deliveries` | `message_deliveries_recipient_idx` | no | recipientHash, createdAt |
-| `message_deliveries` | `message_deliveries_provider_msg_idx` | yes | provider, providerMessageId |
-| `user_mfa` | `user_mfa_org_user_idx` | yes | orgId, userId |
-| `webauthn_credentials` | `webauthn_credentials_credential_idx` | yes | credentialId |
-| `webauthn_credentials` | `webauthn_credentials_user_idx` | no | orgId, userId |
-| `auth_challenges` | `auth_challenges_challenge_idx` | no | purpose, challenge |
-| `org_identity_providers` | `org_identity_providers_org_idx` | yes | orgId |
-| `user_identities` | `user_identities_org_subject_idx` | yes | orgId, issuer, subject |
-| `login_throttle` | `login_throttle_updated_idx` | no | updatedAt |
-| `approval_links` | `approval_links_token_idx` | yes | orgId, tokenHash |
-| `approval_links` | `approval_links_estimate_idx` | no | orgId, estimateId, usedAt |
-| `approval_links` | `approval_links_active_idx` | no | expiresAt |
-| `approval_evidence` | `approval_evidence_link_idx` | no | orgId, approvalLinkId |
-| `approval_evidence` | `approval_evidence_estimate_idx` | no | orgId, estimateId |
-| `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
-| `audit_log` | `audit_ts_idx` | no | orgId, ts |
-| `audit_log` | `audit_impersonator_idx` | no | impersonatorId, ts |
-| `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
-| `zatca_egs_units` | `zatca_egs_units_one_live_idx` | yes | orgId |
-| `zatca_submissions` | `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |
-| `zatca_submissions` | `zatca_submissions_due_idx` | no | orgId, nextAttemptAt |
-| `zatca_submissions` | `zatca_submissions_recent_idx` | no | orgId, createdAt |
-| `payment_tokens` | `payment_tokens_org_ref_idx` | yes | orgId, provider, tokenRef |
-| `payment_tokens` | `payment_tokens_customer_idx` | no | orgId, customerId, status |
-| `customer_notifications` | `customer_notifications_inbox_idx` | no | orgId, customerId, readAt, createdAt |
-| `customer_notification_preferences` | `customer_notification_preferences_scope_idx` | yes | orgId, customerId, channel, event |
-| `customer_notification_preferences` | `customer_notification_preferences_org_idx` | no | orgId, channel, event, enabled |
-| `marketing_consent_records` | `marketing_consent_records_latest_idx` | no | orgId, customerId, channel, createdAt |
-| `backup_drill_results` | `backup_drill_results_org_idx` | no | orgId, drilledAt |
-| `loyalty_settings` | `loyalty_settings_org_idx` | yes | orgId |
-| `loyalty_tiers` | `loyalty_tiers_org_threshold_idx` | yes | orgId, minLifetimePoints |
-| `loyalty_entries` | `loyalty_entries_customer_idx` | no | orgId, customerId, createdAt |
-| `referral_codes` | `referral_codes_org_code_idx` | yes | orgId, code |
-| `referrals` | `referrals_org_status_idx` | no | orgId, status |
-| `marketing_automation_rules` | `marketing_automation_rules_org_idx` | no | orgId, enabled |
-| `marketing_automation_runs` | `marketing_automation_runs_rule_idx` | no | orgId, ruleId, createdAt |
-| `appointment_reminders` | `appointment_reminders_org_status_idx` | no | orgId, status, sendAt |
-| `chat_threads` | `chat_threads_org_idx` | no | orgId, status, lastMessageAt |
-| `chat_messages` | `chat_messages_thread_idx` | no | orgId, threadId, createdAt |
-| `vin_decodes` | `vin_decodes_org_idx` | no | orgId, branchId, createdAt |
-| `tow_providers` | `tow_providers_org_idx` | no | orgId, branchId, status |
-| `tow_trucks` | `tow_trucks_provider_idx` | no | orgId, providerId |
-| `tow_trucks` | `tow_trucks_org_plate_idx` | yes | orgId, plate |
-| `tow_requests` | `tow_requests_org_code_idx` | yes | orgId, code |
-| `tow_requests` | `tow_requests_org_idx` | no | orgId, branchId, status |
-| `estimate_videos` | `estimate_videos_estimate_idx` | no | orgId, estimateId |
-| `document_templates` | `document_templates_org_kind_locale_name_idx` | yes | orgId, kind, locale, name |
-| `document_templates` | `document_templates_org_idx` | no | orgId, kind, status |
-| `documents` | `documents_org_idx` | no | orgId, branchId, category |
-| `documents` | `documents_entity_idx` | no | orgId, entityType, entityId |
-| `brand_profiles` | `brand_profiles_org_idx` | yes | orgId |
-| `brand_branch_details` | `brand_branch_details_branch_idx` | yes | orgId, branchId |
-| `branded_documents` | `branded_documents_record_idx` | no | orgId, kind, recordId, createdAt |
-| `franchise_units` | `franchise_units_org_code_idx` | yes | orgId, code |
-| `franchise_units` | `franchise_units_org_branch_idx` | yes | orgId, branchId |
-| `workshop_tools` | `workshop_tools_org_code_idx` | yes | orgId, code |
-| `workshop_tools` | `workshop_tools_org_idx` | no | orgId, branchId, status |
-| `workshop_tool_checkouts` | `workshop_tool_checkouts_tool_idx` | no | orgId, toolId, recordedAt |
-| `workshop_tool_requests` | `workshop_tool_requests_tool_idx` | no | orgId, toolId, status |
-| `workshop_tool_requests` | `workshop_tool_requests_queue_idx` | no | orgId, status, expectedReturnOn |
-| `sales_playbook_entries` | `sales_playbook_entries_org_idx` | no | orgId, locale, position |
-| `service_bays` | `service_bays_org_code_idx` | yes | orgId, code |
-| `service_bays` | `service_bays_org_idx` | no | orgId, branchId, status |
-| `workshop_photos` | `workshop_photos_job_idx` | no | orgId, jobCardId |
-| `workshop_photos` | `workshop_photos_walkaround_idx` | no | orgId, walkaroundId |
-| `workshop_photos` | `workshop_photos_part_warranty_idx` | no | orgId, partWarrantyId |
-| `customer_part_warranties` | `customer_part_warranties_vehicle_idx` | no | orgId, vehicleId, warrantyEnd |
-| `customer_part_warranties` | `customer_part_warranties_job_idx` | no | orgId, jobCardId |
-| `customer_part_warranties` | `customer_part_warranties_org_idx` | no | orgId, branchId, status |
-| `part_warranty_claims` | `part_warranty_claims_org_number_idx` | yes | orgId, claimNumber |
-| `part_warranty_claims` | `part_warranty_claims_warranty_idx` | no | orgId, partWarrantyId |
-| `part_warranty_claims` | `part_warranty_claims_org_idx` | no | orgId, branchId, status |
-| `checklist_templates` | `checklist_templates_org_idx` | no | orgId, branchId, active |
-| `vehicle_checklists` | `vehicle_checklists_org_idx` | no | orgId, branchId, status |
-| `vehicle_checklists` | `vehicle_checklists_job_idx` | no | orgId, jobCardId |
-| `vehicle_walkarounds` | `vehicle_walkarounds_org_idx` | no | orgId, branchId, createdAt |
-| `vehicle_walkarounds` | `vehicle_walkarounds_job_idx` | no | orgId, jobCardId |
-| `odometer_readings` | `odometer_readings_vehicle_idx` | no | orgId, vehicleId, recordedAt |
-| `odometer_readings` | `odometer_readings_job_idx` | no | orgId, jobCardId |
-| `service_reminders` | `service_reminders_vehicle_idx` | no | orgId, vehicleId, status |
-| `service_reminders` | `service_reminders_status_idx` | no | orgId, status, dueDate |
-| `tyre_sets` | `tyre_sets_vehicle_idx` | no | orgId, vehicleId |
-| `tyres` | `tyres_set_idx` | no | orgId, tyreSetId |
-| `tyre_measurements` | `tyre_measurements_tyre_idx` | no | orgId, tyreId, measuredAt |
-| `storage_slots` | `storage_slots_org_code_idx` | yes | orgId, code |
-| `storage_slots` | `storage_slots_org_idx` | no | orgId, branchId, status |
-| `stored_items` | `stored_items_slot_idx` | no | orgId, slotId, status |
-| `loaner_vehicles` | `loaner_vehicles_org_plate_idx` | yes | orgId, plate |
-| `loaner_agreements` | `loaner_agreements_loaner_idx` | no | orgId, loanerId, status |
-| `fuel_logs` | `fuel_logs_org_idx` | no | orgId, branchId |
-| `fuel_logs` | `fuel_logs_vehicle_filled_idx` | no | orgId, vehicleId, filledAt |
-| `org_settings` | `org_settings_single_default_idx` | yes | orgId |
-| `org_settings` | `org_settings_branch_override_idx` | yes | orgId, branchId |
-| `call_logs` | `call_logs_org_code_idx` | yes | orgId, code |
-| `call_logs` | `call_logs_org_idx` | no | orgId, branchId, status |
-| `call_logs` | `call_logs_follow_up_idx` | no | orgId, status, followUpDue |
-| `call_logs` | `call_logs_started_idx` | no | orgId, startedAt |
-| `call_logs` | `call_logs_customer_idx` | no | orgId, customerId |
-| `call_logs` | `call_logs_agent_idx` | no | orgId, agentId |
-| `supplier_bills` | `supplier_bills_org_code_idx` | yes | orgId, code |
-| `supplier_bills` | `supplier_bills_org_idx` | no | orgId, branchId, status |
-| `supplier_bills` | `supplier_bills_open_due_idx` | no | orgId, dueDate |
-| `supplier_bills` | `supplier_bills_po_idx` | no | orgId, purchaseOrderId |
-| `supplier_bill_payments` | `supplier_bill_payments_bill_idx` | no | orgId, supplierBillId |
-| `time_clock_entries` | `time_clock_entries_one_open_idx` | yes | orgId, technicianId |
-| `time_clock_entries` | `time_clock_entries_org_idx` | no | orgId, branchId, workDate |
-| `time_clock_entries` | `time_clock_entries_tech_idx` | no | orgId, technicianId, clockInAt |
-| `time_clock_entries` | `time_clock_entries_user_idx` | no | orgId, userId |
-| `time_clock_policies` | `time_clock_policies_org_idx` | yes | orgId |
-| `technician_profiles` | `technician_profiles_org_technician_idx` | yes | orgId, technicianId |
-| `technician_profiles` | `technician_profiles_user_idx` | no | orgId, userId |
-| `staff_schedules` | `staff_schedules_org_day_idx` | no | orgId, branchId, workDate |
-| `staff_schedules` | `staff_schedules_employee_idx` | no | orgId, employeeId, workDate |
-| `performance_criteria` | `performance_criteria_org_code_idx` | yes | orgId, code |
-| `performance_reviews` | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
-| `performance_reviews` | `performance_reviews_org_idx` | no | orgId, branchId, status |
-| `performance_reviews` | `performance_reviews_subject_idx` | no | orgId, employeeUserId |
-| `insurance_incidents` | `insurance_incidents_org_number_idx` | yes | orgId, incidentNumber |
-| `insurance_incidents` | `insurance_incidents_org_idx` | no | orgId, branchId, occurredAt |
-| `insurance_incident_parties` | `insurance_incident_parties_incident_idx` | no | orgId, incidentId |
-| `insurance_case_events` | `insurance_case_events_claim_idx` | no | orgId, claimId, createdAt |
-| `insurance_case_events` | `insurance_case_events_incident_idx` | no | orgId, incidentId, createdAt |
-| `insurance_repair_authorizations` | `insurance_repair_auth_org_number_idx` | yes | orgId, authorizationNumber |
-| `insurance_repair_authorizations` | `insurance_repair_auth_claim_idx` | no | orgId, claimId |
-| `insurance_claim_supplements` | `insurance_claim_suppl_org_number_idx` | yes | orgId, supplementNumber |
-| `insurance_claim_supplements` | `insurance_claim_suppl_claim_idx` | no | orgId, claimId |
-| `insurance_providers` | `insurance_providers_org_code_idx` | yes | orgId, code |
-| `repair_cases` | `repair_cases_org_number_idx` | yes | orgId, caseNumber |
-| `repair_cases` | `repair_cases_org_claim_ref_open_idx` | yes | orgId, insurerName, claimRef |
-| `repair_cases` | `repair_cases_org_idx` | no | orgId, branchId, stage |
-| `repair_cases` | `repair_cases_insurer_invoice_idx` | yes | insurerInvoiceId |
-| `repair_cases` | `repair_cases_customer_invoice_idx` | yes | customerInvoiceId |
-| `repair_case_lines` | `repair_case_lines_case_idx` | no | orgId, caseId |
-| `repair_case_photos` | `repair_case_photos_case_idx` | no | orgId, caseId, phase |
-| `repair_case_decisions` | `repair_case_decisions_case_idx` | no | orgId, caseId, createdAt |
-| `org_access_policy` | `org_access_policy_org_idx` | yes | orgId |
-| `user_access_grants` | `user_access_grants_org_user_module_idx` | yes | orgId, userId, module |
-| `user_access_grants` | `user_access_grants_user_idx` | no | orgId, userId |
-| `admin_ip_allowlist` | `admin_ip_allowlist_org_cidr_idx` | yes | orgId, cidr |
-| `rbac_matrix` | `rbac_matrix_org_module_role_idx` | yes | orgId, module, role |
-| `emerging_technologies` | `emerging_technologies_org_idx` | no | orgId, branchId |
-| `next_gen_technologies` | `next_gen_technologies_org_idx` | no | orgId, branchId |
-| `quality_control` | `quality_control_org_idx` | no | orgId, branchId |
-| `workflow_builder` | `workflow_builder_org_idx` | no | orgId, branchId |
-| `workflow_runs` | `workflow_runs_org_idx` | no | orgId, branchId, status |
-| `workflow_runs` | `workflow_runs_subject_idx` | no | orgId, subjectKind, subjectId |
-| `workflow_run_steps` | `workflow_run_steps_run_index_idx` | yes | runId, stepIndex |
-| `workflow_run_steps` | `workflow_run_steps_org_idx` | no | orgId, branchId |
-| `workflow_definitions` | `workflow_definitions_org_idx` | no | orgId, branchId |
-| `commission_rules` | `commission_rules_org_idx` | no | orgId, active |
-| `commission_rules` | `commission_rules_canned_job_idx` | no | orgId, cannedJobId |
-| `commission_rules` | `commission_rules_employee_idx` | no | orgId, employeeId |
-| `commission_lines` | `commission_lines_invoice_idx` | no | orgId, invoiceId |
-| `commission_lines` | `commission_lines_employee_period_idx` | no | orgId, employeeId, period |
-| `commission_lines` | `commission_lines_rule_idx` | no | orgId, commissionRuleId |
-| `commission_lines` | `commission_lines_once_accrued_idx` | yes | invoiceId, commissionRuleId, trigger |
-| `job_time_entries` | `job_time_entries_one_live_idx` | yes | orgId, technicianId |
-| `job_time_entries` | `job_time_entries_org_idx` | no | orgId, branchId, startedAt |
-| `job_time_entries` | `job_time_entries_tech_idx` | no | orgId, technicianId, startedAt |
-| `job_time_entries` | `job_time_entries_job_idx` | no | orgId, jobCardId |
-| `job_time_entries` | `job_time_entries_user_idx` | no | orgId, userId |
-| `job_pauses` | `job_pauses_entry_idx` | no | orgId, jobTimeEntryId |
-| `job_pauses` | `job_pauses_pending_idx` | no | orgId, status |
-| `job_pauses` | `job_pauses_user_idx` | no | orgId, userId |
-| `job_pause_reasons` | `job_pause_reasons_org_code_idx` | yes | orgId, code |
-| `job_timer_settings` | `job_timer_settings_org_idx` | yes | orgId |
-| `discount_codes` | `discount_codes_org_code_idx` | yes | orgId, code |
-| `discount_codes` | `discount_codes_org_idx` | no | orgId, status |
-| `discount_code_redemptions` | `discount_code_redemptions_code_idx` | no | orgId, discountCodeId |
-| `discount_code_redemptions` | `discount_code_redemptions_customer_idx` | no | orgId, discountCodeId, customerId |
-| `discount_code_redemptions` | `discount_code_redemptions_estimate_once_idx` | yes | orgId, estimateId |
-| `discount_code_redemptions` | `discount_code_redemptions_invoice_once_idx` | yes | orgId, invoiceId |
-| `job_service_moves` | `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
-| `job_service_moves` | `job_service_moves_job_idx` | no | orgId, jobCardId |
-| `job_part_requests` | `job_part_requests_org_code_idx` | yes | orgId, code |
-| `job_part_requests` | `job_part_requests_job_idx` | no | orgId, jobCardId |
-| `job_part_requests` | `job_part_requests_requester_idx` | no | orgId, requestedBy |
-| `job_part_requests` | `job_part_requests_open_idx` | no | orgId, status |
-| `job_assignment_offers` | `job_assignment_offers_live_idx` | yes | orgId, jobCardId |
-| `job_assignment_offers` | `job_assignment_offers_job_idx` | no | orgId, jobCardId |
-| `job_assignment_offers` | `job_assignment_offers_tech_idx` | no | orgId, technicianId, status |
-| `job_assignment_offers` | `job_assignment_offers_user_idx` | no | orgId, userId |
-| `job_assignment_offers` | `job_assignment_offers_org_idx` | no | orgId, branchId |
-| `retention_policies` | `retention_policies_org_class_idx` | yes | orgId, dataClass |
-| `retention_runs` | `retention_runs_org_started_idx` | no | orgId, startedAt |
-| `retention_run_items` | `retention_run_items_run_idx` | no | orgId, runId |
-| `retention_run_items` | `retention_run_items_run_class_idx` | yes | orgId, runId, dataClass |
-| `retention_erasures` | `retention_erasures_once_idx` | yes | orgId, dataClass, sourceTable, sourceId |
-| `retention_erasures` | `retention_erasures_run_idx` | no | orgId, runId |
-| `retention_erasures` | `retention_erasures_request_idx` | no | orgId, requestId |
-| `erasure_requests` | `erasure_requests_org_idx` | no | orgId, status, receivedAt |
-| `erasure_requests` | `erasure_requests_customer_idx` | no | orgId, customerId |
-| `erasure_request_items` | `erasure_request_items_request_idx` | no | orgId, requestId |
-| `erasure_request_items` | `erasure_request_items_request_class_idx` | yes | orgId, requestId, dataClass |
-| `consent_records` | `consent_records_latest_idx` | no | orgId, subjectKind, subjectId, purpose, channel, createdAt |
-| `consent_records` | `consent_records_org_idx` | no | orgId, purpose, createdAt |
-| `pdpl_request_settings` | `pdpl_request_settings_org_idx` | yes | orgId |
-| `data_subject_requests` | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
-| `data_subject_requests` | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
-| `data_subject_requests` | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |
 | `account_taxes` | `account_taxes_org_code_idx` | yes | orgId, code |
 | `account_taxes` | `account_taxes_org_use_idx` | no | orgId, typeTaxUse |
 | `account_taxes` | `account_taxes_org_id_key` | yes | orgId, id |
@@ -767,3 +506,267 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `journal_line_partial_reconciles` | `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |
 | `odoo_external_ids` | `odoo_external_ids_org_xml_idx` | yes | orgId, model, odooXmlId |
 | `odoo_external_ids` | `odoo_external_ids_org_record_idx` | yes | orgId, salisTable, salisId |
+| `budgets` | `budgets_org_code_idx` | yes | orgId, code |
+| `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
+| `expenses` | `expenses_org_code_idx` | yes | orgId, code |
+| `bank_statements` | `bank_statements_org_idx` | no | orgId, matched |
+| `bank_statements` | `bank_statements_account_payment_idx` | no | orgId, matchedAccountPaymentId |
+| `bank_statements` | `bank_statements_journal_entry_idx` | no | orgId, matchedJournalEntryId |
+| `saved_reports` | `saved_reports_org_idx` | no | orgId, createdBy |
+| `loan_contracts` | `loan_contracts_org_number_idx` | yes | orgId, contractNumber |
+| `loan_contracts` | `loan_contracts_org_idx` | no | orgId, branchId, status |
+| `loan_contracts` | `loan_contracts_org_id_key` | yes | orgId, id |
+| `loan_repayments` | `loan_repayments_contract_idx` | no | orgId, loanContractId, sequence |
+| `equipment_warranties` | `equipment_warranties_org_number_idx` | yes | orgId, warrantyNumber |
+| `equipment_warranties` | `equipment_warranties_org_idx` | no | orgId, branchId, status |
+| `contracts` | `contracts_org_code_idx` | yes | orgId, code |
+| `contracts` | `contracts_org_idx` | no | orgId, branchId, status, endDate |
+| `parts` | `parts_org_sku_idx` | yes | orgId, sku |
+| `parts` | `parts_org_idx` | no | orgId, branchId |
+| `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
+| `parts` | `parts_org_id_key` | yes | orgId, id |
+| `inventory_movements` | `inventory_movements_part_idx` | no | orgId, partId |
+| `part_branch_stock` | `part_branch_stock_branch_idx` | no | orgId, branchId |
+| `reorder_rules` | `reorder_rules_org_part_live_idx` | yes | orgId, partId |
+| `reorder_rules` | `reorder_rules_org_idx` | no | orgId, branchId, status |
+| `warehouse_zones` | `warehouse_zones_org_code_idx` | yes | orgId, code |
+| `warehouse_zones` | `warehouse_zones_org_idx` | no | orgId, branchId, status |
+| `parts_catalog_lookups` | `parts_catalog_lookups_org_idx` | no | orgId, branchId, fetchedAt |
+| `parts_catalog_lookups` | `parts_catalog_lookups_vehicle_idx` | no | orgId, vehicleId |
+| `part_catalog_references` | `part_catalog_references_part_idx` | no | orgId, partId |
+| `part_catalog_references` | `part_catalog_references_live_idx` | yes | orgId, partId, articleNumberNormalized |
+| `customer_part_warranties` | `customer_part_warranties_vehicle_idx` | no | orgId, vehicleId, warrantyEnd |
+| `customer_part_warranties` | `customer_part_warranties_job_idx` | no | orgId, jobCardId |
+| `customer_part_warranties` | `customer_part_warranties_org_idx` | no | orgId, branchId, status |
+| `part_warranty_claims` | `part_warranty_claims_org_number_idx` | yes | orgId, claimNumber |
+| `part_warranty_claims` | `part_warranty_claims_warranty_idx` | no | orgId, partWarrantyId |
+| `part_warranty_claims` | `part_warranty_claims_org_idx` | no | orgId, branchId, status |
+| `suppliers` | `suppliers_org_code_idx` | yes | orgId, code |
+| `suppliers` | `suppliers_org_idx` | no | orgId, branchId, status |
+| `suppliers` | `suppliers_org_id_key` | yes | orgId, id |
+| `requisitions` | `requisitions_org_code_idx` | yes | orgId, code |
+| `requisitions` | `requisitions_org_idx` | no | orgId, branchId, status |
+| `requisitions` | `requisitions_org_id_key` | yes | orgId, id |
+| `requisition_lines` | `requisition_lines_req_idx` | no | orgId, requisitionId |
+| `purchase_orders` | `purchase_orders_org_code_idx` | yes | orgId, code |
+| `purchase_orders` | `purchase_orders_org_idx` | no | orgId, branchId, status |
+| `purchase_orders` | `purchase_orders_org_id_key` | yes | orgId, id |
+| `purchase_order_lines` | `po_lines_po_idx` | no | orgId, purchaseOrderId |
+| `supplier_bills` | `supplier_bills_org_code_idx` | yes | orgId, code |
+| `supplier_bills` | `supplier_bills_org_idx` | no | orgId, branchId, status |
+| `supplier_bills` | `supplier_bills_open_due_idx` | no | orgId, dueDate |
+| `supplier_bills` | `supplier_bills_po_idx` | no | orgId, purchaseOrderId |
+| `supplier_bill_payments` | `supplier_bill_payments_bill_idx` | no | orgId, supplierBillId |
+| `parts_network_members` | `parts_network_members_org_code_idx` | yes | orgId, code |
+| `parts_network_members` | `parts_network_members_org_idx` | no | orgId, branchId, status |
+| `parts_network_requests` | `parts_network_requests_org_code_idx` | yes | orgId, code |
+| `parts_network_requests` | `parts_network_requests_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_requests` | `parts_network_requests_org_id_key` | yes | orgId, id |
+| `parts_network_quotations` | `parts_network_quotations_org_code_idx` | yes | orgId, code |
+| `parts_network_quotations` | `parts_network_quotations_request_idx` | no | orgId, requestId, status |
+| `parts_network_quotations` | `parts_network_quotations_org_id_key` | yes | orgId, id |
+| `parts_network_orders` | `parts_network_orders_org_code_idx` | yes | orgId, code |
+| `parts_network_orders` | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
+| `parts_network_orders` | `parts_network_orders_org_id_key` | yes | orgId, id |
+| `parts_network_request_lines` | `parts_network_request_lines_request_idx` | no | orgId, requestId, lineNo |
+| `parts_network_request_lines` | `parts_network_request_lines_request_line_no_idx` | yes | requestId, lineNo |
+| `parts_network_request_lines` | `parts_network_request_lines_org_id_key` | yes | orgId, id |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_idx` | no | orgId, quotationId |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_request_line_idx` | no | orgId, requestLineId |
+| `parts_network_quotation_lines` | `parts_network_quotation_lines_quotation_line_idx` | yes | quotationId, requestLineId |
+| `parts_network_order_lines` | `parts_network_order_lines_order_idx` | no | orgId, orderId, lineNo |
+| `parts_network_order_lines` | `parts_network_order_lines_request_line_idx` | no | orgId, requestLineId |
+| `technicians` | `technicians_org_idx` | no | orgId, branchId |
+| `employees` | `employees_org_number_idx` | yes | orgId, employeeNumber |
+| `employees` | `employees_org_user_idx` | yes | orgId, userId |
+| `employees` | `employees_org_id_key` | yes | orgId, id |
+| `employees` | `employees_org_idx` | no | orgId, branchId, status |
+| `payroll_runs` | `payroll_runs_org_period_idx` | yes | orgId, period |
+| `payroll_runs` | `payroll_runs_org_idx` | no | orgId, branchId, status |
+| `payroll_runs` | `payroll_runs_org_id_key` | yes | orgId, id |
+| `payroll_lines` | `payroll_lines_run_idx` | no | orgId, payrollRunId |
+| `timesheets` | `timesheets_employee_idx` | no | orgId, employeeId, workDate |
+| `leave_requests` | `leave_requests_employee_idx` | no | orgId, employeeId, status |
+| `training_courses` | `training_courses_org_code_idx` | yes | orgId, code |
+| `training_courses` | `training_courses_org_idx` | no | orgId, branchId, status |
+| `training_enrolments` | `training_enrolments_org_course_employee_idx` | yes | orgId, courseCode, employeeId |
+| `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
+| `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
+| `time_clock_entries` | `time_clock_entries_one_open_idx` | yes | orgId, technicianId |
+| `time_clock_entries` | `time_clock_entries_org_idx` | no | orgId, branchId, workDate |
+| `time_clock_entries` | `time_clock_entries_tech_idx` | no | orgId, technicianId, clockInAt |
+| `time_clock_entries` | `time_clock_entries_user_idx` | no | orgId, userId |
+| `time_clock_policies` | `time_clock_policies_org_idx` | yes | orgId |
+| `technician_profiles` | `technician_profiles_org_technician_idx` | yes | orgId, technicianId |
+| `technician_profiles` | `technician_profiles_user_idx` | no | orgId, userId |
+| `staff_schedules` | `staff_schedules_org_day_idx` | no | orgId, branchId, workDate |
+| `staff_schedules` | `staff_schedules_employee_idx` | no | orgId, employeeId, workDate |
+| `performance_criteria` | `performance_criteria_org_code_idx` | yes | orgId, code |
+| `performance_reviews` | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
+| `performance_reviews` | `performance_reviews_org_idx` | no | orgId, branchId, status |
+| `performance_reviews` | `performance_reviews_subject_idx` | no | orgId, employeeUserId |
+| `commission_rules` | `commission_rules_org_idx` | no | orgId, active |
+| `commission_rules` | `commission_rules_canned_job_idx` | no | orgId, cannedJobId |
+| `commission_rules` | `commission_rules_employee_idx` | no | orgId, employeeId |
+| `commission_lines` | `commission_lines_invoice_idx` | no | orgId, invoiceId |
+| `commission_lines` | `commission_lines_employee_period_idx` | no | orgId, employeeId, period |
+| `commission_lines` | `commission_lines_rule_idx` | no | orgId, commissionRuleId |
+| `commission_lines` | `commission_lines_once_accrued_idx` | yes | invoiceId, commissionRuleId, trigger |
+| `leads` | `leads_stage_idx` | no | orgId, stage |
+| `public_leads` | `public_leads_org_idx` | no | orgId, status |
+| `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |
+| `customer_feedback` | `customer_feedback_org_idx` | no | orgId, branchId |
+| `customer_feedback` | `customer_feedback_portal_job_idx` | yes | jobCardId |
+| `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |
+| `sales_targets` | `sales_targets_org_period_idx` | yes | orgId, periodStart, periodEnd |
+| `sales_playbook_entries` | `sales_playbook_entries_org_idx` | no | orgId, locale, position |
+| `call_logs` | `call_logs_org_code_idx` | yes | orgId, code |
+| `call_logs` | `call_logs_org_idx` | no | orgId, branchId, status |
+| `call_logs` | `call_logs_follow_up_idx` | no | orgId, status, followUpDue |
+| `call_logs` | `call_logs_started_idx` | no | orgId, startedAt |
+| `call_logs` | `call_logs_customer_idx` | no | orgId, customerId |
+| `call_logs` | `call_logs_agent_idx` | no | orgId, agentId |
+| `marketing_consent_records` | `marketing_consent_records_latest_idx` | no | orgId, customerId, channel, createdAt |
+| `loyalty_settings` | `loyalty_settings_org_idx` | yes | orgId |
+| `loyalty_tiers` | `loyalty_tiers_org_threshold_idx` | yes | orgId, minLifetimePoints |
+| `loyalty_entries` | `loyalty_entries_customer_idx` | no | orgId, customerId, createdAt |
+| `referral_codes` | `referral_codes_org_code_idx` | yes | orgId, code |
+| `referrals` | `referrals_org_status_idx` | no | orgId, status |
+| `marketing_automation_rules` | `marketing_automation_rules_org_idx` | no | orgId, enabled |
+| `marketing_automation_runs` | `marketing_automation_runs_rule_idx` | no | orgId, ruleId, createdAt |
+| `discount_codes` | `discount_codes_org_code_idx` | yes | orgId, code |
+| `discount_codes` | `discount_codes_org_idx` | no | orgId, status |
+| `discount_code_redemptions` | `discount_code_redemptions_code_idx` | no | orgId, discountCodeId |
+| `discount_code_redemptions` | `discount_code_redemptions_customer_idx` | no | orgId, discountCodeId, customerId |
+| `discount_code_redemptions` | `discount_code_redemptions_estimate_once_idx` | yes | orgId, estimateId |
+| `discount_code_redemptions` | `discount_code_redemptions_invoice_once_idx` | yes | orgId, invoiceId |
+| `notifications` | `notifications_org_idx` | no | orgId, branchId, readAt |
+| `notifications` | `notifications_org_created_idx` | no | orgId, createdAt |
+| `device_tokens` | `device_tokens_org_token_idx` | yes | orgId, token |
+| `device_tokens` | `device_tokens_user_idx` | no | orgId, userId |
+| `notification_preferences` | `notification_preferences_user_category_idx` | yes | orgId, userId, category |
+| `portal_contact_prefs` | `portal_contact_prefs_org_user_idx` | yes | orgId, userId |
+| `portal_messages` | `portal_messages_customer_idx` | no | orgId, customerId, createdAt |
+| `portal_messages` | `portal_messages_feedback_idx` | no | orgId, feedbackId |
+| `message_deliveries` | `message_deliveries_recipient_idx` | no | recipientHash, createdAt |
+| `message_deliveries` | `message_deliveries_provider_msg_idx` | yes | provider, providerMessageId |
+| `customer_notifications` | `customer_notifications_inbox_idx` | no | orgId, customerId, readAt, createdAt |
+| `customer_notification_preferences` | `customer_notification_preferences_scope_idx` | yes | orgId, customerId, channel, event |
+| `customer_notification_preferences` | `customer_notification_preferences_org_idx` | no | orgId, channel, event, enabled |
+| `chat_threads` | `chat_threads_org_idx` | no | orgId, status, lastMessageAt |
+| `chat_messages` | `chat_messages_thread_idx` | no | orgId, threadId, createdAt |
+| `insurance_policies` | `insurance_policies_org_number_idx` | yes | orgId, policyNumber |
+| `insurance_policies` | `insurance_policies_org_idx` | no | orgId, branchId, status |
+| `insurance_policies` | `insurance_policies_org_id_key` | yes | orgId, id |
+| `insurance_claims` | `insurance_claims_org_number_idx` | yes | orgId, claimNumber |
+| `insurance_claims` | `insurance_claims_policy_idx` | no | orgId, policyId |
+| `insurance_claims` | `insurance_claims_org_idx` | no | orgId, branchId, status |
+| `insurance_claims` | `insurance_claims_incident_idx` | no | orgId, incidentId |
+| `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
+| `insurance_incidents` | `insurance_incidents_org_number_idx` | yes | orgId, incidentNumber |
+| `insurance_incidents` | `insurance_incidents_org_idx` | no | orgId, branchId, occurredAt |
+| `insurance_incident_parties` | `insurance_incident_parties_incident_idx` | no | orgId, incidentId |
+| `insurance_case_events` | `insurance_case_events_claim_idx` | no | orgId, claimId, createdAt |
+| `insurance_case_events` | `insurance_case_events_incident_idx` | no | orgId, incidentId, createdAt |
+| `insurance_repair_authorizations` | `insurance_repair_auth_org_number_idx` | yes | orgId, authorizationNumber |
+| `insurance_repair_authorizations` | `insurance_repair_auth_claim_idx` | no | orgId, claimId |
+| `insurance_claim_supplements` | `insurance_claim_suppl_org_number_idx` | yes | orgId, supplementNumber |
+| `insurance_claim_supplements` | `insurance_claim_suppl_claim_idx` | no | orgId, claimId |
+| `insurance_providers` | `insurance_providers_org_code_idx` | yes | orgId, code |
+| `repair_cases` | `repair_cases_org_number_idx` | yes | orgId, caseNumber |
+| `repair_cases` | `repair_cases_org_claim_ref_open_idx` | yes | orgId, insurerName, claimRef |
+| `repair_cases` | `repair_cases_org_idx` | no | orgId, branchId, stage |
+| `repair_cases` | `repair_cases_insurer_invoice_idx` | yes | insurerInvoiceId |
+| `repair_cases` | `repair_cases_customer_invoice_idx` | yes | customerInvoiceId |
+| `repair_case_lines` | `repair_case_lines_case_idx` | no | orgId, caseId |
+| `repair_case_photos` | `repair_case_photos_case_idx` | no | orgId, caseId, phase |
+| `repair_case_decisions` | `repair_case_decisions_case_idx` | no | orgId, caseId, createdAt |
+| `tow_providers` | `tow_providers_org_idx` | no | orgId, branchId, status |
+| `tow_trucks` | `tow_trucks_provider_idx` | no | orgId, providerId |
+| `tow_trucks` | `tow_trucks_org_plate_idx` | yes | orgId, plate |
+| `tow_requests` | `tow_requests_org_code_idx` | yes | orgId, code |
+| `tow_requests` | `tow_requests_org_idx` | no | orgId, branchId, status |
+| `compliance_obligations` | `compliance_obligations_org_code_idx` | yes | orgId, code |
+| `compliance_obligations` | `compliance_obligations_org_idx` | no | orgId, branchId, status, dueDate |
+| `quality_nonconformities` | `quality_nonconformities_org_code_idx` | yes | orgId, code |
+| `quality_nonconformities` | `quality_nonconformities_org_idx` | no | orgId, branchId, status |
+| `waste_disposals` | `waste_disposals_org_code_idx` | yes | orgId, code |
+| `waste_disposals` | `waste_disposals_org_idx` | no | orgId, branchId, status, collectedOn |
+| `safety_incidents` | `safety_incidents_org_code_idx` | yes | orgId, code |
+| `safety_incidents` | `safety_incidents_org_idx` | no | orgId, branchId, status, occurredAt |
+| `calibration_equipment` | `calibration_equipment_org_code_idx` | yes | orgId, code |
+| `calibration_equipment` | `calibration_equipment_org_idx` | no | orgId, branchId, status |
+| `calibration_records` | `calibration_records_equipment_idx` | no | orgId, equipmentId, calibratedOn |
+| `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
+| `diag_stages` | `diag_stages_job_card_idx` | no | orgId, jobCardId |
+| `diag_findings` | `diag_findings_job_card_idx` | no | orgId, jobCardId |
+| `diag_parts` | `diag_parts_job_card_idx` | no | orgId, jobCardId |
+| `diag_labour` | `diag_labour_job_card_idx` | no | orgId, jobCardId |
+| `diag_copies` | `diag_copies_job_card_idx` | no | orgId, jobCardId |
+| `ai_org_settings` | `ai_org_settings_org_idx` | yes | orgId |
+| `ai_prompt_templates` | `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
+| `ai_threads` | `ai_threads_user_idx` | no | orgId, userId, updatedAt |
+| `ai_messages` | `ai_messages_thread_idx` | no | orgId, threadId, createdAt |
+| `ai_outputs` | `ai_outputs_org_created_idx` | no | orgId, createdAt |
+| `ai_pending_actions` | `ai_pending_actions_thread_idx` | no | orgId, threadId |
+| `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
+| `automation_events` | `automation_events_due_idx` | no | status, createdAt |
+| `automation_events` | `automation_events_org_created_idx` | no | orgId, createdAt |
+| `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
+| `automation_runs` | `automation_runs_event_rule_idx` | yes | eventId, ruleId |
+| `workflow_builder` | `workflow_builder_org_idx` | no | orgId, branchId |
+| `workflow_runs` | `workflow_runs_org_idx` | no | orgId, branchId, status |
+| `workflow_runs` | `workflow_runs_subject_idx` | no | orgId, subjectKind, subjectId |
+| `workflow_run_steps` | `workflow_run_steps_run_index_idx` | yes | runId, stepIndex |
+| `workflow_run_steps` | `workflow_run_steps_org_idx` | no | orgId, branchId |
+| `workflow_definitions` | `workflow_definitions_org_idx` | no | orgId, branchId |
+| `document_templates` | `document_templates_org_kind_locale_name_idx` | yes | orgId, kind, locale, name |
+| `document_templates` | `document_templates_org_idx` | no | orgId, kind, status |
+| `documents` | `documents_org_idx` | no | orgId, branchId, category |
+| `documents` | `documents_entity_idx` | no | orgId, entityType, entityId |
+| `brand_profiles` | `brand_profiles_org_idx` | yes | orgId |
+| `brand_branch_details` | `brand_branch_details_branch_idx` | yes | orgId, branchId |
+| `branded_documents` | `branded_documents_record_idx` | no | orgId, kind, recordId, createdAt |
+| `franchise_units` | `franchise_units_org_code_idx` | yes | orgId, code |
+| `franchise_units` | `franchise_units_org_branch_idx` | yes | orgId, branchId |
+| `garage_applications` | `garage_applications_cr_number_hold_key` | yes | crNumber |
+| `organization_activities` | `organization_activities_org_idx` | no | orgId, applicationId |
+| `organization_activities` | `organization_activities_key` | yes | applicationId, activityCode |
+| `organization_licences` | `organization_licences_org_idx` | no | orgId, applicationId |
+| `organization_licences` | `organization_licences_expiry_idx` | no | orgId, expiresOn |
+| `organization_representatives` | `organization_representatives_org_idx` | no | orgId, applicationId |
+| `organization_representatives` | `organization_representatives_key` | yes | applicationId |
+| `organization_verification_states` | `organization_verification_states_org_idx` | no | orgId, applicationId |
+| `organization_verification_states` | `organization_verification_states_queue_idx` | no | state, status |
+| `organization_verification_states` | `organization_verification_states_key` | yes | applicationId, state |
+| `registration_form_definitions` | `registration_form_definitions_active_kind_key` | yes | kind |
+| `registration_form_definitions` | `registration_form_definitions_version_key` | yes | kind, version |
+| `integrations` | `integrations_org_provider_idx` | yes | orgId, providerKey |
+| `integration_events` | `integration_events_org_idx` | no | orgId, branchId |
+| `integration_events` | `integration_events_provider_idx` | no | orgId, providerKey, occurredAt |
+| `feature_flags` | `feature_flags_org_key_idx` | yes | orgId, featureKey |
+| `feature_flags` | `feature_flags_org_idx` | no | orgId, branchId |
+| `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
+| `audit_log` | `audit_ts_idx` | no | orgId, ts |
+| `audit_log` | `audit_impersonator_idx` | no | impersonatorId, ts |
+| `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+| `backup_drill_results` | `backup_drill_results_org_idx` | no | orgId, drilledAt |
+| `emerging_technologies` | `emerging_technologies_org_idx` | no | orgId, branchId |
+| `next_gen_technologies` | `next_gen_technologies_org_idx` | no | orgId, branchId |
+| `retention_policies` | `retention_policies_org_class_idx` | yes | orgId, dataClass |
+| `retention_runs` | `retention_runs_org_started_idx` | no | orgId, startedAt |
+| `retention_run_items` | `retention_run_items_run_idx` | no | orgId, runId |
+| `retention_run_items` | `retention_run_items_run_class_idx` | yes | orgId, runId, dataClass |
+| `retention_erasures` | `retention_erasures_once_idx` | yes | orgId, dataClass, sourceTable, sourceId |
+| `retention_erasures` | `retention_erasures_run_idx` | no | orgId, runId |
+| `retention_erasures` | `retention_erasures_request_idx` | no | orgId, requestId |
+| `erasure_requests` | `erasure_requests_org_idx` | no | orgId, status, receivedAt |
+| `erasure_requests` | `erasure_requests_customer_idx` | no | orgId, customerId |
+| `erasure_request_items` | `erasure_request_items_request_idx` | no | orgId, requestId |
+| `erasure_request_items` | `erasure_request_items_request_class_idx` | yes | orgId, requestId, dataClass |
+| `consent_records` | `consent_records_latest_idx` | no | orgId, subjectKind, subjectId, purpose, channel, createdAt |
+| `consent_records` | `consent_records_org_idx` | no | orgId, purpose, createdAt |
+| `pdpl_request_settings` | `pdpl_request_settings_org_idx` | yes | orgId |
+| `data_subject_requests` | `data_subject_requests_queue_idx` | no | orgId, status, dueOn |
+| `data_subject_requests` | `data_subject_requests_subject_idx` | no | orgId, subjectKind, subjectId, createdAt |
+| `data_subject_requests` | `data_subject_requests_one_open_idx` | yes | orgId, subjectKind, subjectId, type |

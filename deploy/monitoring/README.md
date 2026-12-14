@@ -45,7 +45,7 @@ export MONITORING_SECRETS_DIR=/opt/salis/monitoring/secrets
 export MONITORING_TEXTFILE_DIR=/opt/salis/monitoring/textfile
 export GRAFANA_ADMIN_PASSWORD='<the operator's password>'
 docker compose --env-file /opt/salis/staging/.env \
-  -f deploy/staging/docker-compose.yml \
+  -f deploy/stack/docker-compose.yml \
   -f deploy/monitoring/docker-compose.monitoring.yml \
   --profile monitoring up -d
 ```
