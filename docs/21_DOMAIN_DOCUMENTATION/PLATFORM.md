@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 236 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -264,6 +264,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/platform/organizations/:id/suspend` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/registrations` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/registrations/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/registrations/:id/cr-dispute` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/registrations/:id/cr-number/release` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | explicit | — | 2 |
