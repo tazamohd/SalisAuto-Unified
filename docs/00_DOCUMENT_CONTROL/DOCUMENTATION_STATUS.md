@@ -8,7 +8,7 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-13
+**Sources as of:** 2026-12-14
 
 ## Coverage
 
@@ -31,7 +31,7 @@
 | Relationship catalogue | `server/src/db/schema.ts` | 868 relationships |
 | API reference | the route files | 1569 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 152 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 153 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1048 policies |
 | Test catalogue | the spec files | 1122 suites |

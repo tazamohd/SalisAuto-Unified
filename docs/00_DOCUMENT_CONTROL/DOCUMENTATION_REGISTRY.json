@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 57270,
-      "lines": 213,
+      "bytes": 57530,
+      "lines": 214,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

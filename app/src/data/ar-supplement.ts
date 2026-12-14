@@ -2561,6 +2561,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A percentage must be between 0 and 100.": "يجب أن تكون النسبة بين 0 و100.",
   "Leave days must be between 21 and 60, or left blank for the Labour Law default.": "يجب أن تكون أيام الإجازة بين 21 و60، أو اتركها فارغة لتطبيق نظام العمل.",
   "The markup can be at most 1000%.": "لا يمكن أن يتجاوز هامش الربح 1000%.",
+  "Enter amounts, days and percentages as numbers only.": "أدخل المبالغ والأيام والنسب بالأرقام فقط.",
+  "One of the amounts is too large.": "أحد المبالغ كبير جدًا.",
+  "Someone else saved this breakdown while you were editing": "حفظ شخص آخر هذا التفصيل أثناء تعديلك له",
+  "Your changes are still here. Save again to replace theirs, or close to keep theirs.": "تعديلاتك ما زالت هنا. احفظ مرة أخرى لتحل محل تعديلاتهم، أو أغلق للإبقاء على تعديلاتهم.",
 
   // ── screens/hr/TechnicianLeaderboards.tsx ─────────────────────────────────────
   "Technician leaderboard": "لوحة صدارة الفنيين",

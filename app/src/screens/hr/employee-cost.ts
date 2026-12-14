@@ -155,6 +155,13 @@ export function roundedDivide(numerator: number, denominator: number): number {
   return Number((2n * n + d) / (2n * d))
 }
 
+export function roundedMulDiv(a: number, b: number, denominator: number): number {
+  if (denominator <= 0) throw new RangeError('denominator must be positive')
+  const n = BigInt(Math.trunc(a)) * BigInt(Math.trunc(b))
+  const d = BigInt(Math.trunc(denominator))
+  return Number((2n * n + d) / (2n * d))
+}
+
 export function completedYears(from: string, to: string): number {
   const [fy, fm, fd] = from.split('-').map(Number) as [number, number, number]
   const [ty, tm, td] = to.split('-').map(Number) as [number, number, number]
@@ -175,12 +182,12 @@ export function lineMonthlyHalalas(
     case 'amortised':
       return roundedDivide(line.amountHalalas, Math.max(1, line.periodMonths ?? 1))
     case 'leave_provision':
-      return roundedDivide(wageBaseHalalas * leaveDaysPerYear, 360)
+      return roundedMulDiv(wageBaseHalalas, leaveDaysPerYear, 360)
     case 'eos_provision':
       return roundedDivide(wageBaseHalalas, serviceYears >= SERVICE_YEARS_FOR_HIGHER_RATES ? 12 : 24)
     case 'percent_of_wage': {
       const wage = line.code === 'GOSI' ? Math.min(wageBaseHalalas, GOSI_WAGE_CAP_HALALAS) : wageBaseHalalas
-      return roundedDivide(wage * (line.rateBasisPoints ?? 0), 10_000)
+      return roundedMulDiv(wage, line.rateBasisPoints ?? 0, 10_000)
     }
   }
 }
@@ -207,7 +214,7 @@ export function computeCostBreakdown(
   }))
   const totalMonthlyCostHalalas = basic + results.reduce((sum, line) => sum + line.monthlyHalalas, 0)
   const overheadHalalas = profile.overheadHalalas ?? 0
-  const markupHalalas = roundedDivide(totalMonthlyCostHalalas * (profile.markupBasisPoints ?? 0), 10_000)
+  const markupHalalas = roundedMulDiv(totalMonthlyCostHalalas, profile.markupBasisPoints ?? 0, 10_000)
   return {
     basicSalaryHalalas: basic,
     wageBaseHalalas,

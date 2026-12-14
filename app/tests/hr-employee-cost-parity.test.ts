@@ -64,6 +64,9 @@ describe('the transcribed employee cost rule agrees with the contract', () => {
     for (const [n, d] of [[1, 2], [3, 2], [5, 3], [199_200, 24], [970_000, 12]] as const) {
       expect(app.roundedDivide(n, d)).toBe(contract.roundedDivide(n, d))
     }
+    for (const [a, b, d] of [[405_216, 1_500, 10_000], [200_000, 21, 360], [1_286_742_750_677_857, 7, 10_000]] as const) {
+      expect(app.roundedMulDiv(a, b, d)).toBe(contract.roundedMulDiv(a, b, d))
+    }
     for (const [from, to] of [['2020-02-29', '2025-02-28'], ['2021-12-13', '2026-12-13'], ['2026-12-14', '2026-12-13']] as const) {
       expect(app.completedYears(from, to)).toBe(contract.completedYears(from, to))
     }

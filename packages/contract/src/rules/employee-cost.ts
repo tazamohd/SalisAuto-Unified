@@ -161,6 +161,16 @@ export function roundedDivide(numerator: number, denominator: number): number {
   return Number((2n * n + d) / (2n * d))
 }
 
+/** `a × b ÷ denominator`, rounded half-up, for non-negative integers. The
+ *  product is taken in BigInt too, so a large amount times a rate cannot lose
+ *  a halala before it is divided. */
+export function roundedMulDiv(a: number, b: number, denominator: number): number {
+  if (denominator <= 0) throw new RangeError('denominator must be positive')
+  const n = BigInt(Math.trunc(a)) * BigInt(Math.trunc(b))
+  const d = BigInt(Math.trunc(denominator))
+  return Number((2n * n + d) / (2n * d))
+}
+
 /** Completed years between two `YYYY-MM-DD` dates (0 if `to` is earlier). */
 export function completedYears(from: string, to: string): number {
   const [fy, fm, fd] = from.split('-').map(Number) as [number, number, number]
@@ -184,14 +194,14 @@ export function lineMonthlyHalalas(
       return roundedDivide(line.amountHalalas, Math.max(1, line.periodMonths ?? 1))
     case 'leave_provision':
       /* wage ÷ 30 days × leave days ÷ 12 months = wage × days ÷ 360. */
-      return roundedDivide(wageBaseHalalas * leaveDaysPerYear, 360)
+      return roundedMulDiv(wageBaseHalalas, leaveDaysPerYear, 360)
     case 'eos_provision':
       /* Half a month per year = wage ÷ 24 a month; a full month per year once
        * five years are complete = wage ÷ 12 a month. */
       return roundedDivide(wageBaseHalalas, serviceYears >= SERVICE_YEARS_FOR_HIGHER_RATES ? 12 : 24)
     case 'percent_of_wage': {
       const wage = line.code === 'GOSI' ? Math.min(wageBaseHalalas, GOSI_WAGE_CAP_HALALAS) : wageBaseHalalas
-      return roundedDivide(wage * (line.rateBasisPoints ?? 0), 10_000)
+      return roundedMulDiv(wage, line.rateBasisPoints ?? 0, 10_000)
     }
   }
 }
@@ -224,7 +234,7 @@ export function computeCostBreakdown(
 
   const totalMonthlyCostHalalas = basic + results.reduce((sum, line) => sum + line.monthlyHalalas, 0)
   const overheadHalalas = profile.overheadHalalas ?? 0
-  const markupHalalas = roundedDivide(totalMonthlyCostHalalas * (profile.markupBasisPoints ?? 0), 10_000)
+  const markupHalalas = roundedMulDiv(totalMonthlyCostHalalas, profile.markupBasisPoints ?? 0, 10_000)
 
   return {
     basicSalaryHalalas: basic,

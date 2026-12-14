@@ -219,6 +219,10 @@ describe('the employee cost breakdown', () => {
     const hr = await harness.token('hr')
     const res = await harness.app.inject({ method: 'GET', url: `${url()}?asOf=yesterday`, ...json(hr) })
     expect(res.statusCode, res.body).toBe(400)
+    const noSuchDay = await harness.app.inject({ method: 'GET', url: `${url()}?asOf=2026-02-31`, ...json(hr) })
+    expect(noSuchDay.statusCode, noSuchDay.body).toBe(400)
+    const realDay = await harness.app.inject({ method: 'GET', url: `${url()}?asOf=2026-02-28`, ...json(hr) })
+    expect(realDay.statusCode, realDay.body).toBe(200)
   })
 })
 

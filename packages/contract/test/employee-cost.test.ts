@@ -6,6 +6,7 @@ import {
   completedYears,
   computeCostBreakdown,
   roundedDivide,
+  roundedMulDiv,
   type CostLineInput,
 } from '../src/rules/employee-cost'
 
@@ -144,6 +145,13 @@ describe('arithmetic helpers', () => {
     expect(roundedDivide(1, 2)).toBe(1)
     expect(roundedDivide(1, 3)).toBe(0)
     expect(roundedDivide(2, 3)).toBe(1)
+  })
+
+  it('multiplies in exact integers before rounding', () => {
+    expect(roundedMulDiv(405_216, 1_500, 10_000)).toBe(60_782)
+    /* 1,286,742,750,677,857 × 7 overflows a float's exact range; the exact
+     * quotient is 900,719,925,474.4999, so it rounds down. */
+    expect(roundedMulDiv(1_286_742_750_677_857, 7, 10_000)).toBe(900_719_925_474)
   })
 
   it('counts completed years', () => {

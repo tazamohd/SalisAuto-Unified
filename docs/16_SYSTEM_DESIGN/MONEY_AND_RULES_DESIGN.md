@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Sources as of:** 2026-12-14
 
 ## Money is an integer count of halalas
 
@@ -68,6 +68,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-EMPLOYEE-COST-lineMonthlyHalalas | The monthly amount of one line, given the wage the provisions use. | HELPER | employee-cost | `employee-cost.ts` |
 | BR-EMPLOYEE-COST-MAX_AMORTISATION_MONTHS | The longest an amortised cost may be spread over. | CONSTANT | employee-cost | `employee-cost.ts` |
 | BR-EMPLOYEE-COST-roundedDivide | `numerator ÷ denominator`, rounded half-up, for non-negative integers. BigInt so a large salary times a rate never leaves the exact range. | HELPER | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-roundedMulDiv | `a × b ÷ denominator`, rounded half-up, for non-negative integers. The product is taken in BigInt too, so a large amount times a rate cannot lose a halala before it is divided. | HELPER | employee-cost | `employee-cost.ts` |
 | BR-EMPLOYEE-COST-SERVICE_YEARS_FOR_HIGHER_RATES | `SERVICE_YEARS_FOR_HIGHER_RATES` | CONSTANT | employee-cost | `employee-cost.ts` |
 | BR-FLEET-canUseContract | Whether a fleet's service contract may back a transaction raised on `on` (default: today). Eligible when the contract is `active` and `on` is within `[startDate, endDate]` inclusive — a `null` bound leaving that side open. Pure: the same inputs always give the same answer, and nothing is read or written. Date-only `YYYY-MM-DD` strings order correctly under `<`/`>`. | HELPER | fleet | `fleet.ts` |
 | BR-FLEET-checkContractUsable | `canUseContract` as a `RuleFailure`, so a route surfaces the reason the way every other rule does and a form shows it on the customer field. `null` when the contract is usable. The message names which half failed — not active, or outside the term — so the refusal reads on its own. | GUARD | fleet | `fleet.ts` |

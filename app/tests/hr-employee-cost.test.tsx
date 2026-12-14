@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from './helpers/render'
-import type { EmployeeCostBreakdown as Breakdown } from '@/screens/hr/employee-cost'
+import { RepositoryError } from '@/data/repository'
+import {
+  STANDARD_COST_TEMPLATE,
+  computeCostBreakdown,
+  todayInRiyadh,
+  type EmployeeCostBreakdown as Breakdown,
+} from '@/screens/hr/employee-cost'
 
 /** The employee cost breakdown editor, live build.
  *
@@ -59,11 +65,27 @@ function unsaved(over: Partial<Breakdown> = {}): Breakdown {
   }
 }
 
+/** What the server returns after saving the standard lines at `version`. */
+function savedStandard(version: number): Breakdown {
+  const base = unsaved()
+  const figures = computeCostBreakdown(base.profile, STANDARD_COST_TEMPLATE, {
+    basicSalaryHalalas: 200_000,
+    hireDate: base.hireDate,
+    asOf: todayInRiyadh(),
+  })
+  return {
+    ...base,
+    ...figures,
+    saved: true,
+    version,
+    profile: { ...base.profile },
+    lines: figures.lines,
+  }
+}
+
 beforeEach(() => {
   read.mockResolvedValue(unsaved())
-  save.mockResolvedValue(
-    unsaved({ saved: true, version: 1, totalMonthlyCostHalalas: 405_216, totalMonthlyBillingHalalas: 405_216 }),
-  )
+  save.mockImplementation(async (_id: string, body: { version: number }) => savedStandard(body.version + 1))
 })
 
 afterEach(() => vi.clearAllMocks())
@@ -89,6 +111,58 @@ describe('the employee cost breakdown editor', () => {
       periodMonths: 12,
     })
     expect(body.lines.find((line) => line.code === 'FOOD')).toMatchObject({ amountHalalas: 20_000 })
+
+    /* The editor now shows what the server returned, and the next save goes
+     * against the new version. */
+    await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save breakdown' })).toBeEnabled())
+    const after = screen.getByRole('dialog')
+    expect(within(after).getAllByText(/4,052\.16/).length).toBeGreaterThan(0)
+    expect(within(after).queryByRole('button', { name: 'Use the standard lines' })).toBeNull()
+    fireEvent.click(within(after).getByRole('button', { name: 'Save breakdown' }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect((save.mock.calls[1] as [string, { version: number }])[1].version).toBe(1)
+  })
+
+  it('reads Arabic-Indic digits and refuses text that is not a number', async () => {
+    renderWithProviders(<EmployeeCostBreakdown employeeId="01EMP0001" onClose={() => undefined} />, { role: 'hr' })
+    const dialog = await loaded()
+    const overhead = within(dialog).getByLabelText('Monthly overhead (SAR)')
+
+    fireEvent.change(overhead, { target: { value: '٥٠٠٫٥' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save breakdown' }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+    expect((save.mock.calls[0] as [string, { profile: { overheadHalalas: number } }])[1].profile.overheadHalalas).toBe(50_050)
+
+    const current = screen.getByRole('dialog')
+    fireEvent.change(within(current).getByLabelText('Monthly overhead (SAR)'), { target: { value: 'five hundred' } })
+    expect(within(current).getByText('Enter amounts, days and percentages as numbers only.')).toBeInTheDocument()
+    expect(within(current).getByRole('button', { name: 'Save breakdown' })).toBeDisabled()
+  })
+
+  it('keeps a huge markup from breaking the preview and blocks the save', async () => {
+    renderWithProviders(<EmployeeCostBreakdown employeeId="01EMP0001" onClose={() => undefined} />, { role: 'hr' })
+    const dialog = await loaded()
+    fireEvent.change(within(dialog).getByLabelText('Markup (%)'), { target: { value: `1${'0'.repeat(307)}` } })
+    expect(within(dialog).getByRole('button', { name: 'Save breakdown' })).toBeDisabled()
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('keeps the draft when someone else saved first, and saves against their version', async () => {
+    save.mockRejectedValueOnce(new RepositoryError('version_conflict', 'The breakdown changed.', { status: 409 }))
+    renderWithProviders(<EmployeeCostBreakdown employeeId="01EMP0001" onClose={() => undefined} />, { role: 'hr' })
+    const dialog = await loaded()
+    read.mockResolvedValue(unsaved({ saved: true, version: 3 }))
+    fireEvent.change(within(dialog).getByLabelText('Monthly overhead (SAR)'), { target: { value: '250' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save breakdown' }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+
+    const current = screen.getByRole('dialog')
+    await waitFor(() => expect(within(current).getByRole('button', { name: 'Save breakdown' })).toBeEnabled())
+    expect(within(current).getByLabelText('Monthly overhead (SAR)')).toHaveValue('250')
+    fireEvent.click(within(current).getByRole('button', { name: 'Save breakdown' }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect((save.mock.calls[1] as [string, { version: number }])[1].version).toBe(3)
   })
 
   it('lets a read-only HR role read the breakdown without a save', async () => {

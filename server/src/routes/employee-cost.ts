@@ -88,7 +88,10 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 function asOfOf(query: unknown): string {
   const raw = (query as { asOf?: unknown } | undefined)?.asOf
   if (raw === undefined || raw === '') return todayInRiyadh()
-  if (typeof raw !== 'string' || !ISO_DATE.test(raw) || Number.isNaN(Date.parse(raw))) {
+  /* The round trip turns away a date that has the shape but not the day,
+   * such as 2026-02-31, which Date.parse alone would roll into March. */
+  const time = typeof raw === 'string' && ISO_DATE.test(raw) ? Date.parse(`${raw}T00:00:00Z`) : Number.NaN
+  if (typeof raw !== 'string' || Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== raw) {
     throw badRequest('asOf must be a date written YYYY-MM-DD.', 'asOf')
   }
   return raw
@@ -329,6 +332,17 @@ export function registerEmployeeCostRoutes(app: FastifyInstance, deps: RouteDeps
         hireDate: employee.hireDate,
         asOf,
       })
+      /* Each amount is within range on its own, but forty of them, or a large
+       * total under a markup, can add up past what a number holds exactly.
+       * Turn that away (the transaction rolls back) rather than store a total
+       * that is off by a halala. */
+      if (
+        ![afterTotals.totalMonthlyCostHalalas, afterTotals.totalMonthlyBillingHalalas, afterTotals.annualCostHalalas].every(
+          Number.isSafeInteger,
+        )
+      ) {
+        throw badRequest('The amounts add up to more than the system can hold. Check the figures.', 'lines')
+      }
 
       await writeAudit(tx, {
         actor: principal,

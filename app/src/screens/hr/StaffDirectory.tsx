@@ -54,7 +54,7 @@ export function StaffDirectory() {
    * its own above the page's `h1`. */
   useMobileAppBar({ title: t('Staff Directory') })
   const isMobile = useIsMobile()
-  const { role } = useSession()
+  const { role, can: allowed } = useSession()
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<'all' | EmployeeRow['status']>('all')
   const [selected, setSelected] = useState<EmployeeRow | null>(null)
@@ -230,7 +230,8 @@ export function StaffDirectory() {
           department={(selected.departmentId && deptName.get(selected.departmentId)) || null}
           onClose={() => setSelected(null)}
           onCostBreakdown={
-            selected._id && can('hr', 'v', role)
+            /* The session's check, so a tenant's own grant of hr:v shows it. */
+            selected._id && allowed('hr', 'v')
               ? () => {
                   setCosting(selected._id ?? null)
                   setSelected(null)
@@ -281,7 +282,7 @@ function EmployeeDetail({
       meta={<StatusPill value={employee.status} />}
       footer={
         onCostBreakdown ? (
-          <Button variant="subtle" size="lg" onClick={onCostBreakdown}>
+          <Button variant="subtle" size="lg" onClick={onCostBreakdown} aria-label={t('Cost breakdown')}>
             <Icon name="Calculator" size={16} />
             {t('Cost breakdown')}
           </Button>

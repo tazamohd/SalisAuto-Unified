@@ -4,14 +4,13 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { can } from '@/data/rbac'
+import { isVersionConflict } from '@/data/repository'
 import { actionFailureMessage, employeeCostBreakdown, saveEmployeeCostBreakdown } from './api'
 import { Pay } from './bits'
 import {
@@ -73,10 +72,60 @@ let draftSeq = 0
 const nextKey = () => `line-${++draftSeq}`
 
 const sarText = (halalas: number) => (halalas / 100).toFixed(2)
-const halalasOf = (text: string) => Math.max(0, Math.round(parseSar(text) * 100))
+
+/** What HR typed, in ASCII: Arabic-Indic (٠–٩) and Persian (۰–۹) digits as
+ *  0–9, the Arabic decimal separator (٫) as a point, and thousands separators,
+ *  spaces, "SAR", "ر.س" and "%" dropped. Kept to this screen; the shared
+ *  `parseSar` reads other screens' text. */
+function asciiNumber(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/\u066B/g, '.')
+    .replace(/SAR|ر\.?س|%/gi, '')
+    .replace(/[\u066C,\s]/g, '')
+}
+
+/** The number HR typed: null when the box is blank, NaN when it holds
+ *  something that is not a plain non-negative number. */
+function numberOf(text: string): number | null {
+  const plain = asciiNumber(text)
+  if (!plain) return null
+  return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : Number.NaN
+}
+
+const isBad = (value: number | null) => value !== null && !Number.isFinite(value)
+
+/** Halalas for the preview and the save: blank or unreadable is 0 (the
+ *  problem line says so and blocks the save), and anything past the exact
+ *  range is held at its edge so the preview never breaks. */
+function halalasOf(text: string): number {
+  const value = numberOf(text)
+  if (value === null || !Number.isFinite(value)) return 0
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.round(value * 100))
+}
+
+/** Basis points (100 = 1%) from a percentage, unclamped: the problem line
+ *  checks the range. NaN stays NaN. */
+function basisPointsOf(text: string): number {
+  const value = numberOf(text)
+  return value === null ? 0 : Math.round(value * 100)
+}
+
 const wholeOf = (text: string) => {
-  const value = Number.parseInt(text, 10)
-  return Number.isFinite(value) ? value : 0
+  const value = numberOf(text)
+  return value !== null && Number.isFinite(value) ? Math.trunc(value) : 0
+}
+
+/** The first box that holds something other than a number, in words HR can
+ *  act on, or null. */
+function textProblem(texts: readonly string[]): string | null {
+  for (const text of texts) {
+    const value = numberOf(text)
+    if (isBad(value)) return 'Enter amounts, days and percentages as numbers only.'
+    if (value !== null && value * 100 > Number.MAX_SAFE_INTEGER) return 'One of the amounts is too large.'
+  }
+  return null
 }
 
 function draftOf(line: CostLineInput): DraftLine {
@@ -105,7 +154,7 @@ function inputOf(line: DraftLine, index: number): CostLineInput {
     basis: line.basis,
     amountHalalas: fixed ? halalasOf(line.amount) : 0,
     periodMonths: line.basis === 'amortised' ? wholeOf(line.months) : null,
-    rateBasisPoints: line.basis === 'percent_of_wage' ? Math.round(parseSar(line.ratePercent) * 100) : null,
+    rateBasisPoints: line.basis === 'percent_of_wage' ? basisPointsOf(line.ratePercent) : null,
     inWageBase: line.basis === 'monthly' ? line.inWageBase : false,
     active: line.active,
     sort: (index + 1) * 10,
@@ -121,7 +170,7 @@ function lineProblem(line: CostLineInput): string | null {
   }
   if (line.basis === 'percent_of_wage') {
     const rate = line.rateBasisPoints ?? -1
-    if (rate < 0 || rate > 10_000) return 'A percentage must be between 0 and 100.'
+    if (!Number.isFinite(rate) || rate < 0 || rate > 10_000) return 'A percentage must be between 0 and 100.'
   }
   return null
 }
@@ -131,6 +180,12 @@ export function EmployeeCostBreakdown({ employeeId, onClose }: { employeeId: str
   const breakdown = useQuery<Breakdown>({
     queryKey: queryKey(employeeId),
     queryFn: () => employeeCostBreakdown(employeeId),
+    /* Read afresh each time the dialog opens, so a breakdown someone else has
+     * saved since is not edited from an old version; and not again while it
+     * is open, because a new version remounts the editor and drops the draft. */
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: false,
   })
 
   return breakdown.isLoading ? (
@@ -148,10 +203,12 @@ export function EmployeeCostBreakdown({ employeeId, onClose }: { employeeId: str
 
 function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
   const { t, rtl } = usePreferences()
-  const { role } = useSession()
+  /* The session's check, so a tenant's own grant of hr:e opens the editor as
+   * the server would accept the save. */
+  const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  const canEdit = can('hr', 'e', role)
+  const canEdit = can('hr', 'e')
   const payHidden = saved.basicSalaryHalalas === null
 
   const [nationality, setNationality] = useState<EmployeeNationality>(saved.profile.nationality)
@@ -160,11 +217,17 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
   const [markupPercent, setMarkupPercent] = useState((saved.profile.markupBasisPoints / 100).toString())
   const [lines, setLines] = useState<DraftLine[]>(() => saved.lines.map(draftOf))
   const [busy, setBusy] = useState(false)
+  /* The version the next save is made against: the loaded one, or the newer
+   * one read after another save got in first. */
+  const [baseVersion, setBaseVersion] = useState(saved.version)
 
   const inputs = useMemo(() => lines.map(inputOf), [lines])
   const leaveDaysValue = leaveDays.trim() ? wholeOf(leaveDays) : null
   const overheadHalalas = halalasOf(overhead)
-  const markupBasisPoints = Math.max(0, Math.round(parseSar(markupPercent) * 100))
+  const markupRequested = basisPointsOf(markupPercent)
+  /* Held to the allowed range for the preview; the problem line reports a
+   * markup past it and blocks the save. */
+  const markupBasisPoints = Number.isFinite(markupRequested) ? Math.min(100_000, Math.max(0, markupRequested)) : 0
 
   /* The provisional preview. Without the salary (hidden for this role) there
    * is nothing honest to preview, so the saved figures — themselves null —
@@ -182,10 +245,20 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
   )
 
   const problem =
+    textProblem([
+      leaveDays,
+      overhead,
+      markupPercent,
+      ...lines.flatMap((line) => [
+        line.basis === 'monthly' || line.basis === 'amortised' ? line.amount : '',
+        line.basis === 'amortised' ? line.months : '',
+        line.basis === 'percent_of_wage' ? line.ratePercent : '',
+      ]),
+    ]) ??
     (leaveDaysValue !== null && (leaveDaysValue < 21 || leaveDaysValue > 60)
       ? 'Leave days must be between 21 and 60, or left blank for the Labour Law default.'
       : null) ??
-    (markupBasisPoints > 100_000 ? 'The markup can be at most 1000%.' : null) ??
+    (markupRequested > 100_000 ? 'The markup can be at most 1000%.' : null) ??
     inputs.map(lineProblem).find((found) => found !== null) ??
     null
 
@@ -204,7 +277,7 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
     setBusy(true)
     try {
       const result = await saveEmployeeCostBreakdown(saved.employeeId, {
-        version: saved.version,
+        version: baseVersion,
         profile: {
           nationality,
           annualLeaveDays: leaveDaysValue,
@@ -217,6 +290,23 @@ function Editor({ saved, onClose }: { saved: Breakdown; onClose: () => void }) {
       client.setQueryData(queryKey(saved.employeeId), result)
       toast.show({ title: t('Cost breakdown saved'), description: saved.employeeName })
     } catch (cause) {
+      if (isVersionConflict(cause)) {
+        /* Someone else saved first. Keep HR's draft on screen, read the
+         * version that is there now, and let the next save go against it —
+         * replacing theirs only when HR chooses to save again. */
+        try {
+          const latest = await employeeCostBreakdown(saved.employeeId)
+          setBaseVersion(latest.version)
+          toast.show({
+            title: t('Someone else saved this breakdown while you were editing'),
+            description: t('Your changes are still here. Save again to replace theirs, or close to keep theirs.'),
+            error: true,
+          })
+          return
+        } catch {
+          /* The fresh read failed too; fall through to the plain failure. */
+        }
+      }
       toast.show({
         title: t('Could not save the cost breakdown'),
         description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),

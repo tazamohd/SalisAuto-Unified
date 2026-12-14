@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 152,
+    "rules": 153,
     "guards": 28,
     "calculations": 4,
     "constants": 31
@@ -368,6 +368,17 @@
       "domain": "employee-cost",
       "kind": "HELPER",
       "statement": "`numerator ÷ denominator`, rounded half-up, for non-negative integers. BigInt so a large salary times a rate never leaves the exact range.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-roundedMulDiv",
+      "name": "roundedMulDiv",
+      "domain": "employee-cost",
+      "kind": "HELPER",
+      "statement": "`a × b ÷ denominator`, rounded half-up, for non-negative integers. The product is taken in BigInt too, so a large amount times a rate cannot lose a halala before it is divided.",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
