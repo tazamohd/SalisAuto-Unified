@@ -14,7 +14,7 @@ import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { procurementInsights, type ProcurementInsightsApi } from '@/data/repository'
 import { useOpenPayables, useStockValuation } from '@/data/stock-reports'
-import { usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { useCollection, usePagedCollection, useWholeCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -633,22 +633,43 @@ export function Inventory({
 
 /** Which stock these numbers are.
  *
- *  The design puts the store's name here. It cannot: reads are scoped by
- *  row-level security to the branch in the caller's token, and nothing lists
- *  branches by name — `branches` is a table with no collection and no
- *  endpoint. So this states the scope instead of naming a store. */
+ *  The design puts the store's name here. It used to print the branch's raw
+ *  id instead, on the belief that `branches` was a table with no collection
+ *  and no endpoint — it is neither: `GET /branches` serves the directory,
+ *  and `UserProfile` already reads the session branch's name out of it. So
+ *  the name is read the same way here, and the id is not shown in its place.
+ *
+ *  **When the name cannot be read** — a build with no server, or a branch the
+ *  directory does not list — the screen says the name needs the server
+ *  rather than presenting an identifier as if it were a store. */
 function BranchScope({ branchId }: { branchId: string | null }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
+  const branches = useCollection('branches')
+  const branch = branchId
+    ? (branches.data ?? []).find((row) => row._id === branchId)
+    : undefined
+  /* The Arabic name when there is one, the Latin one otherwise — the same
+   * fallback the branch directory itself uses. */
+  const name = branch
+    ? language === 'ar' && branch.nameAr
+      ? branch.nameAr
+      : branch.name
+    : null
+
   return (
     <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted">
       <Icon name="Warehouse" size={15} className="flex-shrink-0" />
-      {branchId ? (
+      {name ? (
         <>
           {t('Stock for the branch this session belongs to.')}
-          <span dir="ltr" className="font-mono text-xs">
-            {branchId}
+          {/* The Latin name is a Latin run, so it is pinned left to right; the
+              Arabic one is read right to left already. */}
+          <span dir={language === 'ar' ? undefined : 'ltr'} className="font-semibold text-heading">
+            {name}
           </span>
         </>
+      ) : branchId ? (
+        t('Stock for the branch this session belongs to. Its name is read from the workshop server, which this build is not connected to.')
       ) : (
         t('Stock for the branch this session belongs to. The server decides which — it is not chosen here.')
       )}

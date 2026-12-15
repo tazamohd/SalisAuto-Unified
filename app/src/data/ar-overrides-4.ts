@@ -1989,4 +1989,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "The grant was not saved.": "لم يتم حفظ التخويل.",
   "This build has no API configured, so the matrix shown is the shipped one and cannot be changed.":
     "هذه النسخة بلا واجهة API مهيّأة، لذا المصفوفة المعروضة هي المُسلَّمة ولا يمكن تغييرها.",
+  // ── Inventory: the branch scope line (Inventory.tsx) ──
+  "Stock for the branch this session belongs to. Its name is read from the workshop server, which this build is not connected to.":
+    "مخزون الفرع الذي تنتمي إليه هذه الجلسة. يُقرأ اسم الفرع من خادم الورشة، وهذا البناء غير متصل به.",
 }
