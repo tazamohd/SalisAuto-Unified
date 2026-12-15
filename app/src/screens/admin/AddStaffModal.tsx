@@ -13,6 +13,7 @@ import {
   useZodForm,
   type FieldOption,
 } from '@/components/ui/Form'
+import { Alert } from '@/components/ui/Alert'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -194,6 +195,17 @@ export function AddStaffModal({
     >
       {result ? (
         <div className="flex flex-col gap-3.5">
+          {/* What the administrator should know about the account that was
+              made. A warning is not a failure - the account exists, and the
+              password below is still the one they relay - so it is shown
+              beside the outcome, not instead of it. */}
+          {(result.warnings ?? []).map((warning) => (
+            <Alert key={warning.code} variant="warning" title={t('Warning')}>
+              {warning.code === 'duplicate_name'
+                ? t('Another account in this organization already uses this name.')
+                : warning.message}
+            </Alert>
+          ))}
           {result.mode === 'direct' ? (
             <>
               <p className="text-[13px] text-muted">
