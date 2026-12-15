@@ -95,6 +95,31 @@ export const PURCHASE_ORDER_STATUS_TRANSITIONS: Readonly<Record<PurchaseOrderSta
   closed: [],
 }
 
+/** The purchase-order statuses that are still **open** — an order the
+ *  organization is committed to and whose goods have not all arrived.
+ *
+ *  `approved`, `sent` and `receiving`: approved but not yet issued to the
+ *  supplier, issued and waiting on the supplier, and part-received with lines
+ *  still outstanding.
+ *
+ *  A `received` order is **not** open: its goods have arrived, so it is
+ *  settled on the goods side. A `draft` is a proposal, not a commitment, and
+ *  a `closed` order is finished.
+ *
+ *  One list, because the answer was written out by hand in four places — the
+ *  procurement reports, the procurement portal and the two role dashboards —
+ *  and the hand-written copies did not agree. The portal counted only `sent`
+ *  and `receiving`, so an approved-but-not-yet-sent order was missing from
+ *  its "Open Orders" figure; the parts dashboard counted the same two and
+ *  called them "in transit". A count that answers a different question
+ *  depending on the screen is not a count.
+ *
+ *  Note the difference from the payables notion of "open": a received order
+ *  may still owe its money, so it stays in the open-payables report, which is
+ *  about what is owed rather than about what is outstanding on the goods
+ *  side. */
+export const OPEN_PURCHASE_ORDER_STATUSES: readonly PurchaseOrderStatus[] = ['approved', 'sent', 'receiving']
+
 /* ---------------------------------------------------------------- suppliers */
 
 /** Suppliers are a simple tenant-owned directory, writable through the generic

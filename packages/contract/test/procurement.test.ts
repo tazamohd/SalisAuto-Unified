@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  OPEN_PURCHASE_ORDER_STATUSES,
   PURCHASE_ORDER_STATUS_TRANSITIONS,
   purchaseOrderSendBody,
   purchaseOrderStatus,
@@ -64,5 +65,42 @@ describe('PURCHASE_ORDER_STATUS_TRANSITIONS', () => {
     for (const status of purchaseOrderStatus.options) {
       expect(PURCHASE_ORDER_STATUS_TRANSITIONS[status]).toBeDefined()
     }
+  })
+})
+
+/** The one list of open purchase orders (PP7).
+ *
+ *  The status list was written out by hand in the procurement reports, the
+ *  procurement portal and the two role dashboards, and the copies disagreed:
+ *  the portal counted only `sent` and `receiving`, so an approved order
+ *  that had not been sent yet was missing from its open-orders figure. The
+ *  list lives here, once, and every one of those places reads it.
+ *
+ *  The rule it states: an order is open while its goods have not all
+ *  arrived. A received order is not open — its goods are in — and a draft is
+ *  a proposal that commits nothing. */
+describe('OPEN_PURCHASE_ORDER_STATUSES', () => {
+  it('is exactly the orders whose goods have not all arrived', () => {
+    expect(OPEN_PURCHASE_ORDER_STATUSES).toEqual(['approved', 'sent', 'receiving'])
+  })
+
+  it('does not count a received order as open', () => {
+    expect(OPEN_PURCHASE_ORDER_STATUSES).not.toContain('received')
+  })
+
+  it('does not count a draft or a closed order as open', () => {
+    expect(OPEN_PURCHASE_ORDER_STATUSES).not.toContain('draft')
+    expect(OPEN_PURCHASE_ORDER_STATUSES).not.toContain('closed')
+  })
+
+  it('names only statuses the purchase-order enum knows', () => {
+    for (const status of OPEN_PURCHASE_ORDER_STATUSES) {
+      expect(purchaseOrderStatus.options).toContain(status)
+    }
+  })
+
+  it('leaves every status it does not name outside the open set', () => {
+    const closed = purchaseOrderStatus.options.filter((status) => !OPEN_PURCHASE_ORDER_STATUSES.includes(status))
+    expect(closed.sort()).toEqual(['closed', 'draft', 'received'])
   })
 })
