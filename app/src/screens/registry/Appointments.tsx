@@ -9,15 +9,19 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { PlateTag } from '@/components/ui/PlateTag'
+import { Select } from '@/components/ui/Select'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
 import { formatDate } from '@/lib/formatDate'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
+import { MAX_PAGE_SIZE, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { rowId } from './writes'
 
 type Appointment = RowOf<'appointments'>
 
@@ -36,6 +40,97 @@ function filterLabel(option: string): string {
   return option === 'all' ? 'All' : (STATUS_LABEL[option] ?? option[0].toUpperCase() + option.slice(1))
 }
 
+/** One technician the workshop can hand a car to. */
+interface TechnicianOption {
+  id: string
+  name: string
+  specialty: string
+}
+
+/** The active technicians of this organization.
+ *
+ *  The roster is the workshop's own list (the technicians collection), and
+ *  the active flag on each row says whether the person behind it is still
+ *  here: a technician whose staff account was disabled is not offered, so a
+ *  booking cannot be given to somebody who has left. A row with no flag - a
+ *  fixture build, or a server that predates the field - is offered: the
+ *  roster itself is then the list of people working here.
+ *
+ *  Rows with no id are dropped: a technician the server cannot address is a
+ *  technician that cannot be written to a booking. */
+function activeRoster(rows: readonly RowOf<'technicians'>[] | undefined): TechnicianOption[] {
+  return (rows ?? [])
+    .filter((tech) => tech.active !== false)
+    .map((tech) => ({ id: rowId(tech) ?? '', name: tech.name, specialty: tech.specialty ?? '' }))
+    .filter((tech) => tech.id.length > 0)
+}
+
+/** The technician on a booking, picked from the workshop's roster.
+ *
+ *  The column used to print whatever name the row carried, so a booking could
+ *  name somebody who had left and nobody could change it from here. The
+ *  choice is written to the booking: the technician id, so the assignment
+ *  survives a rename, and the name, so the board reads it without a join -
+ *  the same two fields the booking form writes.
+ *
+ *  **A build with no server has nothing to write to**, so the column keeps
+ *  printing the name the row carries there; and a role that may not edit
+ *  bookings reads the name rather than a control it could not use. */
+function TechnicianPicker({
+  appointment,
+  roster,
+}: {
+  appointment: Appointment
+  roster: readonly TechnicianOption[]
+}) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const toast = useToast()
+  const update = useUpdate('appointments')
+  const id = rowId(appointment)
+  const mayAssign = isLive && can('appointments', 'e') && Boolean(id)
+
+  if (!mayAssign || !id) return <span className="font-medium text-heading">{appointment.tech}</span>
+
+  const current = appointment.technicianId ?? ''
+  /* The technician already on the booking stays choosable even when the
+   *  roster no longer carries them, so opening the list cannot lose the
+   *  assignment the booking already has. */
+  const options =
+    roster.some((tech) => tech.id === current) || !current
+      ? roster
+      : [...roster, { id: current, name: appointment.tech, specialty: '' }]
+
+  return (
+    <Select
+      size="sm"
+      aria-label={t('Technician')}
+      value={current}
+      onChange={(event) => {
+        const chosen = options.find((tech) => tech.id === event.target.value)
+        if (!chosen) return
+        /* The write body names the technician; the row presents that name as
+         *  `tech`, so the body is one field wider than the row type says -
+         *  the same widening the booking form does. */
+        const patch = {
+          technicianId: chosen.id,
+          technicianName: chosen.name,
+        } as unknown as Partial<RowOf<'appointments'>>
+        void update
+          .mutateAsync({ id, patch })
+          .catch(() => toast.show({ title: t('The technician could not be assigned.') }))
+      }}
+    >
+      <option value="">{t('Unassigned')}</option>
+      {options.map((tech) => (
+        <option key={tech.id} value={tech.id}>
+          {tech.specialty ? `${tech.name} \u00b7 ${t(tech.specialty)}` : tech.name}
+        </option>
+      ))}
+    </Select>
+  )
+}
+
 /** The bookings list — the table form of the calendar. Filter chips narrow by
  *  status, the table becomes a card list under 860 px, and "New Appointment"
  *  opens the same booking form the calendar does. */
@@ -45,6 +140,9 @@ export function Appointments() {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { data: appointments = [], isLoading, isError, error, refetch } = useCollection('appointments')
+  /* The workshop's roster, for the technician picker. */
+  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
+  const roster = useMemo(() => activeRoster(technicians.data), [technicians.data])
   const [filter, setFilter] = useState<string>('all')
   const [booking, setBooking] = useState(false)
 
@@ -106,7 +204,7 @@ export function Appointments() {
     { header: 'Plate', cell: (a) => (a.plate ? <PlateTag plate={a.plate} /> : '—') },
     { header: 'Service', cell: (a) => t(a.svc) },
     { header: 'Bay', cell: (a) => a.bay },
-    { header: 'Technician', cell: (a) => a.tech },
+    { header: 'Technician', cell: (a) => <TechnicianPicker appointment={a} roster={roster} /> },
     {
       header: 'Duration',
       cell: (a) => (
@@ -157,8 +255,9 @@ export function Appointments() {
             {a.veh} {a.plate ? <PlateTag plate={a.plate} /> : null}
           </MobileCardRow>
           <MobileCardRow label={t('Service')}>{t(a.svc)}</MobileCardRow>
-          <MobileCardRow label={t('Bay')}>
-            {t(a.bay)} · {a.tech}
+          <MobileCardRow label={t('Bay')}>{t(a.bay)}</MobileCardRow>
+          <MobileCardRow label={t('Technician')}>
+            <TechnicianPicker appointment={a} roster={roster} />
           </MobileCardRow>
         </>
       )}
