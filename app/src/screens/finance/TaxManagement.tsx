@@ -26,9 +26,9 @@ import {
   ServerTotalsNote,
 } from '@/screens/accounting/ReportControls'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv } from '@/lib/csv'
 import { useTaxReturn } from '@/screens/accounting/useFinanceReports'
-import { issuedDay, outputVatRows } from './output-vat'
+import { issuedDay, outputVatRows, vatReturnCsv } from './output-vat'
 import { VAT_RATE_BPS } from './money'
 import { fromHalalas, invoiceMoney } from './money'
 
@@ -45,9 +45,11 @@ import { fromHalalas, invoiceMoney } from './money'
  *  15 %, so a different rate becomes possible only when the header rate follows.
  *
  *  **Every VAT figure is the server's.** Each row shows the `taxHalalas` the API
- *  computed for that one invoice. There is deliberately no "total output VAT" —
- *  that is a period aggregate the server owns and does not expose, and a browser
- *  summing the invoices it happens to hold would be filing one page as the return.
+ *  computed for that one invoice, and the period's figures — output VAT, input
+ *  VAT and the net payable — are what `GET /accounting/tax/return` computed.
+ *  Nothing here adds a money column up: the list is one page of the invoices
+ *  the browser holds, it holds no supplier bill, and it holds no debit or
+ *  credit note, while the return counts all three.
  *
  *  **The list is the return's own population (RAC11).** It lists issued sale
  *  invoices and nothing else, dated by the day each was issued, so the rows and
@@ -74,24 +76,24 @@ export function TaxManagement() {
 
   const rows = useMemo(() => outputVatRows(invoices, { query, from, to }), [invoices, query, from, to])
 
+  /* The period's figures, read once here and shown by the panel below and
+   * copied into the export — one read, so the two can never disagree. */
+  const taxReturn = useTaxReturn({ from: from || undefined, to: to || undefined })
+
+  /* An export on a live build always carries the server's figures for the
+   * period, so the button waits until the return has answered; a period with
+   * no issued invoice still has a return to file (supplier bills alone put it
+   * in a repayment position). On a build with no API there are no server
+   * figures to carry, and the rows export on their own as they always did. */
+  const exportReady = isLive ? Boolean(taxReturn.data) : rows.length > 0
+
   const exportRows = () => {
-    const csv = toCsv(
-      ['Invoice', 'Customer', 'Issued', 'Status', 'Net (SAR)', `VAT ${VAT_PERCENT}% (SAR)`, 'Total (SAR)'],
-      rows.map((invoice) => {
-        const money = invoiceMoney(invoice)
-        const net = money.subtotalHalalas - money.discountHalalas
-        return [
-          invoice.id,
-          invoice.cust,
-          issuedDay(invoice) ?? '',
-          invoiceStatusLabel(invoice.status),
-          money.fromServer ? fromHalalas(net).toFixed(2) : '',
-          money.fromServer ? fromHalalas(money.taxHalalas).toFixed(2) : '',
-          fromHalalas(money.totalHalalas).toFixed(2),
-        ]
-      }),
-    )
-    downloadCsv('output-vat.csv', csv)
+    const csv = vatReturnCsv({
+      rows,
+      vatPercent: VAT_PERCENT,
+      taxReturn: isLive ? (taxReturn.data ?? null) : null,
+    })
+    downloadCsv('vat-return.csv', csv)
   }
 
   const taxColumns: Column<Tax>[] = [
@@ -125,7 +127,7 @@ export function TaxManagement() {
         icon="Percent"
         title={t('Tax Management')}
         subtitle={t('VAT (ZATCA) configuration and output tax')}
-        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
+        actions={<ExportPrintActions onExport={exportRows} exportDisabled={!exportReady} />}
       />
 
       <Section
@@ -229,11 +231,7 @@ export function TaxManagement() {
           </div>
         }
       >
-        {isLive ? (
-          <TaxReturnPanel from={from} to={to} />
-        ) : (
-          <AggregateGapNotice endpoint={AGGREGATE_GAP.tax} />
-        )}
+        {isLive ? <TaxReturnPanel query={taxReturn} /> : <AggregateGapNotice endpoint={AGGREGATE_GAP.tax} />}
 
         {error ? (
           <ErrorState description={error.message} onRetry={() => void refetch()} />
@@ -282,15 +280,16 @@ export function TaxManagement() {
 
 /** The VAT return figure, live only. On a build with an API this replaces the
  *  gap notice with what `GET /accounting/tax/return` computed: output VAT for
- *  the period at the configured rate. Input VAT arrives `inputVatModelled:false`
- *  — expense-side VAT is not tracked yet — so this deliberately shows **no net
- *  payable**: a net that subtracts an input VAT of nothing would read as
+ *  the period at the configured rate. `query` is the screen's own read of the
+ *  return, handed in so the panel and the CSV export show and copy the same
+ *  figures. Input VAT arrives `inputVatModelled:false` from an older server —
+ *  expense-side VAT is not tracked there — so that case deliberately shows **no
+ *  net payable**: a net that subtracts an input VAT of nothing would read as
  *  reconciled when it is simply not modelled. `financeReports` is null on the
  *  fixtures, so this never mounts there. */
-function TaxReturnPanel({ from, to }: { from: string; to: string }) {
+function TaxReturnPanel({ query }: { query: ReturnType<typeof useTaxReturn> }) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const query = useTaxReturn({ from: from || undefined, to: to || undefined })
 
   if (query.isLoading) return <Loading label={t('Computing the return…')} />
   if (query.error || !query.data) {

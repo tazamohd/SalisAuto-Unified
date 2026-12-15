@@ -1,4 +1,7 @@
+import { toCsv } from '@/lib/csv'
 import type { RowOf } from '@/data/useCollection'
+import { fromHalalas, invoiceMoney } from './money'
+import { invoiceStatusLabel } from './invoice-status'
 
 /** The output-VAT list on Tax Management: which invoices it holds, how each is
  *  dated, and the CSV it exports.
@@ -87,4 +90,102 @@ export function outputVatRows(
       needle ? [invoice.id, invoice.cust].some((v) => String(v).toLowerCase().includes(needle)) : true,
     )
     .filter((invoice) => inIssuedRange(issuedDay(invoice), filter.from, filter.to))
+}
+
+/* ------------------------------------------------------------------ the CSV */
+
+/** The figures of a filing period exactly as `GET /accounting/tax/return`
+ *  computed them. */
+export interface VatReturnFigures {
+  range: { from: string | null; to: string | null }
+  outputVatHalalas: number
+  /** `recorded` once supplier bills carry a VAT split. Until then the two
+   *  figures below are null rather than a zero that would read as "nothing to
+   *  reclaim". */
+  inputVatStatus?: 'not_recorded' | 'recorded'
+  inputVatHalalas: number | null
+  netVatPayableHalalas: number | null
+}
+
+export interface VatReturnCsvInput {
+  /** The issued invoices on screen, already narrowed to the period. */
+  rows: readonly Invoice[]
+  /** The rate the VAT column is labelled with, e.g. `15.00`. */
+  vatPercent: string
+  /** The server's return for the same period, or null when it is not in hand
+   *  (a build with no API). */
+  taxReturn: VatReturnFigures | null
+}
+
+const DETAIL_HEADERS = (vatPercent: string): string[] => [
+  'Invoice',
+  'Customer',
+  'Issued',
+  'Status',
+  'Net (SAR)',
+  `VAT ${vatPercent}% (SAR)`,
+  'Total (SAR)',
+]
+
+const RETURN_HEADERS: string[] = [
+  'VAT return',
+  'From',
+  'To',
+  'Output VAT (SAR)',
+  'Input VAT (SAR)',
+  'Net VAT payable (SAR)',
+]
+
+/** Integer halalas as a SAR decimal with exactly two places. One division, at
+ *  the edge of the document. */
+const sar = (halalas: number): string => fromHalalas(halalas).toFixed(2)
+
+/** The VAT return as one CSV document: the period's issued invoices, then the
+ *  period's three figures — output VAT, input VAT and the net payable.
+ *
+ *  The three figures are the server's, copied. They are never a sum of the rows
+ *  above them: the list is one page of the invoices the browser holds, it holds
+ *  no supplier bill, and it holds no debit or credit note, while the return
+ *  counts all three. A total added up here would be a different number wearing
+ *  the same name, which is the one thing a filing must not contain.
+ *
+ *  Where the server has not recorded input VAT, those two cells are left empty
+ *  rather than written as zero: nothing to reclaim is a finding, and an empty
+ *  cell does not claim it.
+ *
+ *  With no return in hand there is no second section at all, so a document
+ *  never carries figures this build did not compute. */
+export function vatReturnCsv({ rows, vatPercent, taxReturn }: VatReturnCsvInput): string {
+  const detail = toCsv(
+    DETAIL_HEADERS(vatPercent),
+    rows.map((invoice) => {
+      const money = invoiceMoney(invoice)
+      const net = money.subtotalHalalas - money.discountHalalas
+      return [
+        invoice.id,
+        invoice.cust,
+        issuedDay(invoice) ?? '',
+        invoiceStatusLabel(invoice.status),
+        money.fromServer ? sar(net) : '',
+        money.fromServer ? sar(money.taxHalalas) : '',
+        sar(money.totalHalalas),
+      ]
+    }),
+  )
+  if (!taxReturn) return detail
+
+  const inputRecorded = taxReturn.inputVatStatus === 'recorded'
+  const inputVat = inputRecorded && taxReturn.inputVatHalalas !== null ? sar(taxReturn.inputVatHalalas) : ''
+  const netPayable = inputRecorded && taxReturn.netVatPayableHalalas !== null ? sar(taxReturn.netVatPayableHalalas) : ''
+  const totals = toCsv(RETURN_HEADERS, [
+    [
+      'Period totals computed by the server',
+      taxReturn.range.from ?? '',
+      taxReturn.range.to ?? '',
+      sar(taxReturn.outputVatHalalas),
+      inputVat,
+      netPayable,
+    ],
+  ])
+  return `${detail}\r\n\r\n${totals}`
 }

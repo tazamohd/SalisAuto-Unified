@@ -199,7 +199,9 @@ describe('TaxManagement — the output-VAT list', () => {
     const { getByRole } = renderScreen(TaxManagement, { role: 'accountant' })
     fireEvent.click(getByRole('button', { name: /Export CSV/ }))
 
-    expect(state.downloaded?.filename).toBe('output-vat.csv')
+    expect(state.downloaded?.filename).toBe('vat-return.csv')
+    /* A build with no API has no server figures to carry, so the document is
+     * the invoice rows and nothing else. */
     const lines = (state.downloaded?.csv ?? '').split('\r\n')
     expect(lines).toHaveLength(3)
     expect(lines[0]).toBe('Invoice,Customer,Issued,Status,Net (SAR),VAT 15.00% (SAR),Total (SAR)')
