@@ -453,7 +453,8 @@ function CreateRun({ onClose }: { onClose: () => void }) {
 
   const [period, setPeriod] = useState('')
   const [busy, setBusy] = useState(false)
-  const valid = /^\d{4}-\d{2}$/.test(period)
+  /* Month 01-12 only: the contract's `payrollPeriod` refuses 2026-13. */
+  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
 
   async function submit() {
     if (!valid) return
