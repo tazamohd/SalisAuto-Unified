@@ -84,6 +84,8 @@ async function openBillForm(supplier: { name: string }) {
 
 const vatField = (dialog: HTMLElement) => within(dialog).getByLabelText('VAT (SAR)') as HTMLInputElement
 
+const ZERO_WARNING = 'Input VAT is zero: nothing on this bill will be claimed back.'
+
 beforeEach(() => {
   live.isLive = false
   live.api = null
@@ -92,15 +94,24 @@ beforeEach(() => {
 })
 
 describe('Record a supplier bill — the input VAT it is offered (RAC9)', () => {
-  it('a net with no VAT number yet offers nothing', async () => {
+  it('a net with no VAT number yet offers nothing, and says that nothing will be claimed', async () => {
     const [supplier] = seed('suppliers', [{ code: 'SUP-0001', name: 'Gulf Parts Trading' }])
     const dialog = await openBillForm(supplier)
     const vat = vatField(dialog)
     expect(vat.value).toBe('')
+    /* No net yet: nothing to warn about. */
+    expect(screen.queryByText(ZERO_WARNING)).not.toBeInTheDocument()
 
     fireEvent.change(within(dialog).getByLabelText('Net (SAR)'), { target: { value: '1000.00' } })
     expect(vat.value).toBe('')
-    expect(screen.queryByText(/Confirm it against the supplier’s tax invoice/)).not.toBeInTheDocument()
+    expect(screen.getByText(ZERO_WARNING)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'The supplier’s VAT number is missing, so the standard 15% was not filled in. Add it if the tax invoice carries VAT — input tax is claimable only against a valid tax invoice.',
+      ),
+    ).toBeInTheDocument()
+    /* Not a block: a zero-rated bill can still be recorded. */
+    expect(within(dialog).getByRole('button', { name: 'Record bill' })).not.toBeDisabled()
   })
 
   it('the supplier’s VAT number fills in the standard 15% of the net, exactly', async () => {
@@ -114,6 +125,7 @@ describe('Record a supplier bill — the input VAT it is offered (RAC9)', () => 
     /* SAR 333.33 × 15% = 49.9995: rounded once, half-up, to SAR 50.00. */
     expect(vat.value).toBe('50.00')
     expect(screen.getByText('The standard 15% of the net. Confirm it against the supplier’s tax invoice.')).toBeInTheDocument()
+    expect(screen.queryByText(ZERO_WARNING)).not.toBeInTheDocument()
 
     /* And it follows the net while nobody has typed the field. */
     fireEvent.change(within(dialog).getByLabelText('Net (SAR)'), { target: { value: '1000.00' } })
@@ -136,6 +148,7 @@ describe('Record a supplier bill — the input VAT it is offered (RAC9)', () => 
     /* No VAT number typed, and the bill now carries VAT: the form asks for
      * one, as it did before. */
     expect(screen.getByText('A bill that carries VAT needs the supplier’s 15-digit VAT number.')).toBeInTheDocument()
+    expect(screen.queryByText(ZERO_WARNING)).not.toBeInTheDocument()
   })
 
   it('a bill for part of that order is offered the standard rate, never a share of the order’s VAT', async () => {
@@ -167,6 +180,24 @@ describe('Record a supplier bill — the input VAT it is offered (RAC9)', () => 
     fireEvent.change(within(dialog).getByLabelText('Net (SAR)'), { target: { value: '2000.00' } })
     expect(vat.value).toBe('100.00')
     expect(screen.queryByText(/Confirm it against the supplier’s tax invoice/)).not.toBeInTheDocument()
+    expect(screen.queryByText(ZERO_WARNING)).not.toBeInTheDocument()
+  })
+
+  it('a VAT typed as zero is the user’s call, warned about and still recordable', async () => {
+    const [supplier] = seed('suppliers', [{ code: 'SUP-0001', name: 'Gulf Parts Trading' }])
+    const dialog = await openBillForm(supplier)
+    const vat = vatField(dialog)
+
+    fireEvent.change(within(dialog).getByLabelText('Net (SAR)'), { target: { value: '1000.00' } })
+    fireEvent.change(within(dialog).getByLabelText('Supplier VAT number'), { target: { value: VAT } })
+    expect(vat.value).toBe('150.00')
+    fireEvent.change(vat, { target: { value: '0.00' } })
+
+    expect(screen.getByText(ZERO_WARNING)).toBeInTheDocument()
+    expect(
+      screen.getByText('The bill carries no VAT. Leave it at zero only if the supplier’s tax invoice charges none.'),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Record bill' })).not.toBeDisabled()
   })
 
   it('records the figure the form shows: the default is what the server receives', async () => {

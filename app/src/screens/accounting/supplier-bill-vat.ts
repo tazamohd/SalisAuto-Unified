@@ -17,7 +17,8 @@
  *     rate, 15% of the net.
  *   - Otherwise nothing is offered: input tax is claimable only against a
  *     valid tax invoice, which carries the supplier's VAT number, so a
- *     default here would be a claim with nothing behind it.
+ *     default here would be a claim with nothing behind it. The form warns
+ *     that the VAT is zero instead.
  *
  *  Either figure is a starting point the user confirms against the tax
  *  invoice in hand. Whatever they type wins, and the API contract is
@@ -95,6 +96,19 @@ export function defaultInputVat({ netHalalas, vatNumber, order }: BillVatInput):
   }
 
   return NONE
+}
+
+export type BillVatWarning = 'no vat number' | 'vat is zero' | null
+
+/** What to warn about on a bill whose VAT is zero. A bill with a net and no
+ *  VAT claims nothing back; that is right for an exempt supply and wrong for
+ *  most, so it is said out loud. A missing VAT number is the likelier cause
+ *  and gets its own words. Nothing is warned about before there is a net to
+ *  tax, or once the bill carries VAT. */
+export function zeroVatWarning(input: BillVatInput & { vatHalalas: number }): BillVatWarning {
+  if (!Number.isInteger(input.netHalalas) || input.netHalalas <= 0) return null
+  if (input.vatHalalas > 0) return null
+  return isVatNumber(input.vatNumber) ? 'vat is zero' : 'no vat number'
 }
 
 /** A whole number of halalas as the form shows money: two decimals, no

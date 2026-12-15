@@ -36,7 +36,7 @@ import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
 import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
-import { defaultInputVat, halalasToInput } from './supplier-bill-vat'
+import { defaultInputVat, halalasToInput, zeroVatWarning } from './supplier-bill-vat'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /* Design: project/workshop-flow/SupplierBills.dc.html (and .Mobile) — the list
@@ -569,6 +569,7 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
   }
   const vatDefault = defaultInputVat(vatFigures)
   const vatHalalas = vatTyped ? (vat.trim() ? toHalalas(vat) : 0) : vatDefault.halalas
+  const vatWarning = zeroVatWarning({ ...vatFigures, vatHalalas })
   const needsVatNumber = vatHalalas > 0 && !/^3\d{13}3$/.test(vatNumber.trim())
   const valid =
     Boolean(supplierId) &&
@@ -695,6 +696,25 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
           ) : null}
         </Field>
       </div>
+      {/* A bill with a net and no VAT claims nothing back. Right for an
+          exempt supply, wrong for most — so it is said, with the likelier
+          cause, and never blocked: the tax invoice in hand has the last word. */}
+      {vatWarning ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[12px] text-body"
+        >
+          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
+          <div className="min-w-0">
+            <p className="m-0 font-semibold">{t('Input VAT is zero: nothing on this bill will be claimed back.')}</p>
+            <p className="m-0 mt-0.5 text-muted">
+              {vatWarning === 'no vat number'
+                ? t('The supplier’s VAT number is missing, so the standard 15% was not filled in. Add it if the tax invoice carries VAT — input tax is claimable only against a valid tax invoice.')
+                : t('The bill carries no VAT. Leave it at zero only if the supplier’s tax invoice charges none.')}
+            </p>
+          </div>
+        </div>
+      ) : null}
       <Field id="bill-vat-number" label={t('Supplier VAT number')}>
         <Input
           id="bill-vat-number"

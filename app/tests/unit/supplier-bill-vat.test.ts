@@ -12,6 +12,7 @@ import {
   halalasToInput,
   isVatNumber,
   standardVatHalalas,
+  zeroVatWarning,
 } from '@/screens/accounting/supplier-bill-vat'
 import { toHalalas } from '@/screens/finance/money'
 
@@ -113,6 +114,28 @@ describe('defaultInputVat — carried from the order, else the standard rate, el
     const { halalas } = defaultInputVat({ netHalalas: 33_333, vatNumber: VAT, order: null })
     expect(Number.isSafeInteger(halalas)).toBe(true)
     expect(halalas).toBe(5_000)
+  })
+})
+
+describe('zeroVatWarning — what to warn about when the VAT is zero', () => {
+  const zero = { netHalalas: 100_000, vatNumber: VAT, order: null, vatHalalas: 0 }
+
+  it('nothing before there is a net to tax', () => {
+    expect(zeroVatWarning({ ...zero, netHalalas: 0 })).toBeNull()
+    expect(zeroVatWarning({ ...zero, netHalalas: Number.NaN })).toBeNull()
+  })
+
+  it('nothing once the bill carries VAT', () => {
+    expect(zeroVatWarning({ ...zero, vatHalalas: 1 })).toBeNull()
+  })
+
+  it('the likelier cause first: no VAT number on the bill', () => {
+    expect(zeroVatWarning({ ...zero, vatNumber: null })).toBe('no vat number')
+    expect(zeroVatWarning({ ...zero, vatNumber: '300' })).toBe('no vat number')
+  })
+
+  it('a plain zero when the number is there', () => {
+    expect(zeroVatWarning(zero)).toBe('vat is zero')
   })
 })
 
