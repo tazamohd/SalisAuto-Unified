@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { expectEndpointKept, expectNoServerGap, expectServerGap } from './helpers/server-gap'
@@ -21,13 +21,20 @@ import { TrialBalance } from '@/screens/accounting/TrialBalance'
  *  hit — the point under test is that the screen *displays* the server figure
  *  and *drops the gap* only when live, and never sums a money total itself. */
 
-const flags = vi.hoisted(() => ({ live: false }))
+/* `live` switches `isLive` and the finance-reports accessor. `statementsLive`
+ * switches the statements accessor on its own: a report that must stay gapped
+ * while other finance collections answer (the cash-flow statement) sets the
+ * first and not the second. */
+const flags = vi.hoisted(() => ({ live: false, statementsLive: false }))
 const finance = vi.hoisted(() => ({
   summary: null as Record<string, unknown> | null,
   tax: null as Record<string, unknown> | null,
   tb: null as Record<string, unknown> | null,
   tbp: null as Record<string, unknown> | null,
   gl: null as Record<string, unknown> | null,
+  statements: null as Record<string, unknown> | null,
+  /** Every period the statements hook was asked for, in order. */
+  statementsQueries: [] as unknown[],
 }))
 const rows = vi.hoisted(() => ({
   invoices: [] as Record<string, unknown>[],
@@ -51,6 +58,26 @@ vi.mock('@/data/repository', async (importOriginal) => {
      * from a call through this sentinel. */
     get financeReports() {
       return flags.live ? ({} as unknown) : null
+    },
+    /* The same sentinel for the statements accessor: only the null-check
+     * matters here, and the data comes from the mocked hook below. */
+    get financeStatements() {
+      return flags.statementsLive ? ({} as unknown) : null
+    },
+  }
+})
+
+vi.mock('@/screens/accounting/useFinanceStatements', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/accounting/useFinanceStatements')>()
+  return {
+    ...actual,
+    /* The real hook fetches once per query key, not once per render; this
+     * records the same way, so `statementsQueries` is the list of periods
+     * asked for and not a count of renders. */
+    useFinancialStatements: (query: unknown) => {
+      const last = finance.statementsQueries.at(-1)
+      if (JSON.stringify(last) !== JSON.stringify(query)) finance.statementsQueries.push(query)
+      return { data: finance.statements, isLoading: false, error: null, refetch: () => undefined }
     },
   }
 })
@@ -165,11 +192,14 @@ const LIVE_HEADING = 'Totals computed by the server'
 
 beforeEach(() => {
   flags.live = false
+  flags.statementsLive = false
   finance.summary = null
   finance.tax = null
   finance.tb = null
   finance.tbp = null
   finance.gl = null
+  finance.statements = null
+  finance.statementsQueries = []
   rows.invoices = [serverInvoice()]
   rows.expenses = []
   rows.chartOfAccounts = [
@@ -415,25 +445,190 @@ describe('TrialBalance — by period', () => {
   })
 })
 
-describe('BalanceSheet — trialBalance accounts', () => {
+// ── BalanceSheet — the statements route, with the profit counted (RAC12) ──────
+//
+// The Balance Sheet reads `GET /accounting/reports/statements`, by period. The
+// trial balance sets assets against liabilities plus equity and leaves the
+// profit out, so a workshop that had traded and not closed its year read
+// "Unbalanced" there by exactly its own profit. The statements route carries
+// the profit as unclosed earnings beside equity, and the screen checks
+// assets = liabilities + equity + unclosed earnings with the server's block.
+
+const ALL_TIME = {
+  from: null,
+  to: null,
+  basis: 'all',
+  year: null,
+  fiscalYearStartMonth: null,
+  fiscalYearDecision: 'D-001',
+  currentYear: 2026,
+}
+
+const CALENDAR_2025 = { ...ALL_TIME, from: '2025-01-01', to: '2025-12-31', basis: 'calendar', year: 2025 }
+
+/** One chart account as the statements route serves it: its closing balance
+ *  on its natural side, carried in full because nothing here was posted. */
+function statementAccount(code: string, name: string, type: string, closingHalalas: number) {
+  return {
+    code,
+    name,
+    type,
+    carriedHalalas: closingHalalas,
+    openingHalalas: 0,
+    debitHalalas: 0,
+    creditHalalas: 0,
+    movementHalalas: 0,
+    closingHalalas,
+  }
+}
+
+/** A statements payload around a ledger of accounts, its class totals and its
+ *  balance-sheet block derived the way the server derives them. */
+function statementsOf(accounts: ReturnType<typeof statementAccount>[], period = ALL_TIME) {
+  const sum = (type: string) => accounts.filter((a) => a.type === type).reduce((s, a) => s + a.closingHalalas, 0)
+  const assets = sum('Assets')
+  const liabilities = sum('Liabilities')
+  const equity = sum('Equity')
+  const unclosedEarnings = sum('Revenue') - sum('Expense')
+  const claims = liabilities + equity + unclosedEarnings
+  return {
+    period,
+    carriedBalancesIncluded: true,
+    carriedHalalas: accounts.reduce((s, a) => s + a.carriedHalalas, 0),
+    accounts,
+    classes: Object.fromEntries(
+      ['Assets', 'Liabilities', 'Equity', 'Revenue', 'Expense'].map((type) => [
+        type,
+        { carriedHalalas: sum(type), openingHalalas: 0, movementHalalas: 0, closingHalalas: sum(type) },
+      ]),
+    ),
+    unclassified: [],
+    balanceSheet: {
+      asOf: period.to,
+      assetsHalalas: assets,
+      liabilitiesHalalas: liabilities,
+      equityHalalas: equity,
+      unclosedEarningsHalalas: unclosedEarnings,
+      liabilitiesEquityAndEarningsHalalas: claims,
+      differenceHalalas: assets - claims,
+      balanced: assets === claims,
+    },
+    profitAndLoss: { revenueHalalas: 0, expenseHalalas: 0, netIncomeHalalas: 0 },
+    movementCheck: {
+      assetsHalalas: 0,
+      liabilitiesHalalas: 0,
+      equityHalalas: 0,
+      netIncomeHalalas: 0,
+      differenceHalalas: 0,
+      balanced: true,
+    },
+    periodClosesTracked: true,
+  }
+}
+
+/** The same six accounts and balances as `TRIAL_BALANCE_ACCOUNTS`: assets
+ *  268,350,000 against liabilities 200,000,000 and equity 94,055,000, with a
+ *  profit of 40,000,000 sitting in revenue and expense. This ledger does not
+ *  balance — its profit has no asset behind it — and the screen must say so. */
+const TRADED_UNBACKED = [
+  statementAccount('1001', 'Cash in Hand', 'Assets', 100_000_000),
+  statementAccount('1002', 'Accounts Receivable', 'Assets', 168_350_000),
+  statementAccount('2001', 'Accounts Payable', 'Liabilities', 200_000_000),
+  statementAccount('3001', 'Owner Capital', 'Equity', 94_055_000),
+  statementAccount('4001', 'Service Revenue', 'Revenue', 120_000_000),
+  statementAccount('5001', 'Salaries and Wages', 'Expense', 80_000_000),
+]
+
+/** The same ledger with the profit backed by cash: assets 334,055,000 equal
+ *  liabilities 200,000,000 + equity 94,055,000 + profit 40,000,000. Against
+ *  liabilities plus equity alone (294,055,000) it is 40,000,000 out — which is
+ *  what the trial-balance route used to report as an imbalance. */
+const TRADED_AND_BALANCED = [
+  statementAccount('1001', 'Cash in Hand', 'Assets', 165_705_000),
+  ...TRADED_UNBACKED.slice(1),
+]
+
+describe('BalanceSheet — the statements route, with the profit counted', () => {
   it('fixture: names the gap, invents no line items', async () => {
     const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
     renderScreen(BalanceSheet, { role: 'accountant' })
-    expectServerGap(/accounting\/reports\/trial-balance/)
+    expectServerGap(/accounting\/reports\/statements/)
     expect(screen.queryByText('Fixed Assets')).not.toBeInTheDocument()
+    expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
+  })
+
+  it('live: reads the statements route, and no other', async () => {
+    flags.live = true
+    flags.statementsLive = true
+    finance.statements = statementsOf(TRADED_AND_BALANCED)
+    /* The trial balance is answering too. If the screen still read it, this
+     * ledger would come out "Unbalanced" by its own 40,000,000 of profit. */
+    finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
+    const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
+    renderScreen(BalanceSheet, { role: 'accountant' })
+    expectEndpointKept(/accounting\/reports\/statements/)
+    expect(screen.queryByText(/trial-balance/)).not.toBeInTheDocument()
+    expect(screen.getAllByText('Balanced').length).toBeGreaterThan(0)
+  })
+
+  it('live: a workshop that traded and has not closed its year is Balanced once the profit is counted', async () => {
+    flags.live = true
+    flags.statementsLive = true
+    finance.statements = statementsOf(TRADED_AND_BALANCED)
+    const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
+    renderScreen(BalanceSheet, { role: 'accountant' })
+    expect(screen.getAllByText('Balanced').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Unbalanced')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Assets do not equal/)).not.toBeInTheDocument()
+    expect(screen.getByText('The balance sheet balances.')).toBeInTheDocument()
   })
 
   it('live: sections are real accounts, and the identity is the server’s own balanceSheet block', async () => {
     flags.live = true
-    finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
+    flags.statementsLive = true
+    finance.statements = statementsOf(TRADED_UNBACKED)
     const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
     renderScreen(BalanceSheet, { role: 'accountant' })
     expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
     expect(screen.getByText('Accounts Payable')).toBeInTheDocument()
     expect(screen.getByText('Owner Capital')).toBeInTheDocument()
-    // F-008's imbalance, carried by `balanceSheet.balanced`, is surfaced honestly.
-    expect(screen.getByText('Assets do not equal liabilities plus equity.')).toBeInTheDocument()
+    /* The profit sits on the claim side, beside equity: 400,000.00 of it. */
+    expect(screen.getAllByText('400,000.00 SAR').length).toBeGreaterThan(0)
+    /* Liabilities + equity + unclosed earnings = 2,000,000 + 940,550 + 400,000. */
+    expect(screen.getByText('3,340,550.00 SAR')).toBeInTheDocument()
+    /* The imbalance — the profit no asset backs — is surfaced honestly, with
+     * the amount the server computed: 2,683,500 − 3,340,550. */
+    expect(screen.getByText('Assets do not equal liabilities, equity and unclosed earnings.')).toBeInTheDocument()
     expect(screen.getAllByText('Unbalanced').length).toBeGreaterThan(0)
+    expect(screen.getByText(/-657,050\.00 SAR/)).toBeInTheDocument()
+  })
+
+  it('live: the totals are the server’s block, never a sum of the rows on screen', async () => {
+    flags.live = true
+    flags.statementsLive = true
+    const full = statementsOf(TRADED_AND_BALANCED)
+    /* One asset account missing from the rows — what a page of accounts looks
+     * like. A client sum would come out 1,683,500 short; the block does not. */
+    finance.statements = { ...full, accounts: full.accounts.filter((a) => a.code !== '1002') }
+    const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
+    renderScreen(BalanceSheet, { role: 'accountant' })
+    expect(screen.queryByText('Accounts Receivable')).not.toBeInTheDocument()
+    expect(screen.getAllByText('3,340,550.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Balanced').length).toBeGreaterThan(0)
+  })
+
+  it('live: takes the period from the picker, and says what date the balance is as at', async () => {
+    flags.live = true
+    flags.statementsLive = true
+    finance.statements = statementsOf(TRADED_AND_BALANCED, CALENDAR_2025)
+    const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
+    renderScreen(BalanceSheet, { role: 'accountant' })
+    /* All time until a period is picked. */
+    expect(finance.statementsQueries).toEqual([{}])
+    expect(screen.getByText('2025-12-31')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Reporting period'), { target: { value: '2025' } })
+    expect(finance.statementsQueries).toEqual([{}, { year: 2025 }])
   })
 })
 
@@ -455,10 +650,21 @@ const TRIAL_BALANCE_NOTHING_POSTED = {
   journal: { postedDebitHalalas: 0, postedCreditHalalas: 0, postedCount: 0, draftCount: 0 },
 }
 
+/** A ledger nothing has been posted to: the chart of accounts exists, every
+ *  balance is zero, and so is every server total. */
+const STATEMENTS_NOTHING_POSTED = statementsOf([
+  statementAccount('1001', 'Cash in Hand', 'Assets', 0),
+  statementAccount('2001', 'Accounts Payable', 'Liabilities', 0),
+  statementAccount('3001', 'Owner Capital', 'Equity', 0),
+  statementAccount('4001', 'Service Revenue', 'Revenue', 0),
+  statementAccount('5001', 'Salaries and Wages', 'Expense', 0),
+])
+
 describe('BalanceSheet — nothing posted', () => {
   it('live: says no balances are posted instead of three sections of zeros', async () => {
     flags.live = true
-    finance.tb = TRIAL_BALANCE_NOTHING_POSTED
+    flags.statementsLive = true
+    finance.statements = STATEMENTS_NOTHING_POSTED
     const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
     renderScreen(BalanceSheet, { role: 'accountant' })
     expect(screen.getByText('No balances posted yet')).toBeInTheDocument()
@@ -468,22 +674,36 @@ describe('BalanceSheet — nothing posted', () => {
 
   it('live: an account with a balance is never hidden behind the empty state', async () => {
     flags.live = true
-    finance.tb = {
-      ...TRIAL_BALANCE_NOTHING_POSTED,
-      accounts: TRIAL_BALANCE_NOTHING_POSTED.accounts.map((a) =>
-        a.code === '1001' ? { ...a, debitHalalas: 5_000 } : a,
-      ),
-    }
+    flags.statementsLive = true
+    finance.statements = statementsOf([
+      statementAccount('1001', 'Cash in Hand', 'Assets', 5_000),
+      ...STATEMENTS_NOTHING_POSTED.accounts.slice(1),
+    ])
     const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
     renderScreen(BalanceSheet, { role: 'accountant' })
     expect(screen.queryByText('No balances posted yet')).not.toBeInTheDocument()
     expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
+  })
+
+  it('live: neither is a profit on its own, which sits beside equity rather than in an account section', async () => {
+    flags.live = true
+    flags.statementsLive = true
+    finance.statements = statementsOf([
+      ...STATEMENTS_NOTHING_POSTED.accounts.slice(0, 3),
+      statementAccount('4001', 'Service Revenue', 'Revenue', 1_000),
+      statementAccount('5001', 'Salaries and Wages', 'Expense', 0),
+    ])
+    const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
+    renderScreen(BalanceSheet, { role: 'accountant' })
+    expect(screen.queryByText('No balances posted yet')).not.toBeInTheDocument()
+    expect(screen.getAllByText('10.00 SAR').length).toBeGreaterThan(0)
   })
 })
 
 describe('IncomeStatement — nothing posted', () => {
   it('live: says no revenue or expenses are posted instead of a statement of zeros', async () => {
     flags.live = true
+    flags.statementsLive = true
     finance.tb = TRIAL_BALANCE_NOTHING_POSTED
     const { IncomeStatement } = await import('@/screens/accounting/IncomeStatement')
     renderScreen(IncomeStatement, { role: 'accountant' })
@@ -503,6 +723,7 @@ describe('IncomeStatement — trialBalance accounts', () => {
 
   it('live: Revenue and Expense sections are real accounts, totals are the server’s P&L', async () => {
     flags.live = true
+    flags.statementsLive = true
     finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
     const { IncomeStatement } = await import('@/screens/accounting/IncomeStatement')
     renderScreen(IncomeStatement, { role: 'accountant' })
