@@ -16,6 +16,32 @@ export function localeFor(language: Language): string {
 
 export type DateStyle = 'short' | 'medium' | 'long'
 
+/** Today's calendar day, as the API's date columns carry it (`YYYY-MM-DD`).
+ *
+ *  The workshop's day is the reader's own: the app runs on the workshop's
+ *  machines, so the browser's zone is the workshop's zone — Asia/Riyadh —
+ *  and a date column means the day the workshop is having. */
+export function todayIso(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+/** The calendar day an instant falls on, as the API's date columns carry it.
+ *
+ *  Read in the reader's own zone, so a date column means the day the
+ *  workshop is having: the server stores a date column at UTC midnight, and
+ *  a workshop east of Greenwich reads that as the same day it was written
+ *  for. */
+export function localDay(value: Date | string | null | undefined): string | null {
+  if (value == null || value === '') return null
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
 type DateInput = Date | string | number | null | undefined
 
 function toDate(value: DateInput): Date | null {

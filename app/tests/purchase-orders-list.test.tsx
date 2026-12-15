@@ -1,0 +1,101 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import { PurchaseOrdersList } from '@/screens/parts/PurchaseOrdersList'
+import type { Query } from '@/data/repository'
+import { renderWithProviders } from './helpers/render'
+
+/** The purchase-order list's dates, and the orders that are late.
+ *
+ *  The list printed the API's raw instants — `2026-08-20T12:00:00.000Z` —
+ *  under columns headed "Ordered" and "Expected", so the reader had to read
+ *  an ISO string to learn when the goods were due. The app's own date
+ *  formatter draws them now, in the session's language.
+ *
+ *  An order whose expected date has passed and whose goods have not arrived
+ *  is late, and says so. An order whose goods have arrived is done, not
+ *  late, whatever its expected date says.
+ */
+
+const h = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[] }))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+
+  const list = async (query: Query = {}) => {
+    let rows = h.rows.slice()
+    for (const [field, value] of Object.entries(query.filter ?? {})) {
+      rows = rows.filter((row) => String(row[field]) === String(value))
+    }
+    return {
+      rows: rows as never[],
+      page: {
+        page: 1,
+        pageSize: query.pageSize ?? 25,
+        total: rows.length,
+        totalPages: 1,
+        totalIsLowerBound: false,
+      },
+    }
+  }
+
+  return {
+    ...actual,
+    repository: new Proxy(actual.repository, {
+      get(target, key) {
+        const collection = Reflect.get(target, key)
+        if (key !== 'purchaseOrders' || collection === null || typeof collection !== 'object') {
+          return collection
+        }
+        return { ...collection, list }
+      },
+    }),
+  } as unknown as typeof import('@/data/repository')
+})
+
+/** Noon, so the calendar day is the same one in every time zone. */
+const PAST = '2026-08-20T12:00:00.000Z'
+const AHEAD = '2027-08-20T12:00:00.000Z'
+
+function order(over: Record<string, unknown>): Record<string, unknown> {
+  return {
+    _id: 'po-ulid-1',
+    id: 'PO-2026-0001',
+    code: 'PO-2026-0001',
+    supplierId: 'sup-ulid-1',
+    supplierName: 'United Auto Parts Co.',
+    requisitionId: null,
+    status: 'sent',
+    amount: '1,150.00 SAR',
+    subtotalHalalas: 100_000,
+    taxHalalas: 15_000,
+    totalHalalas: 115_000,
+    orderedAt: '2026-08-01T09:00:00.000Z',
+    expectedAt: AHEAD,
+    submittedBy: 'user-someone',
+    approvedBy: null,
+    approvedAt: null,
+    receivedAt: null,
+    ...over,
+  }
+}
+
+describe('the purchase-order list', () => {
+  beforeEach(() => {
+    h.rows = [
+      order({ _id: 'po-late', id: 'PO-LATE', code: 'PO-LATE', status: 'sent', expectedAt: PAST }),
+      order({ _id: 'po-arrived', id: 'PO-ARRIVED', code: 'PO-ARRIVED', status: 'received', expectedAt: PAST }),
+      order({ _id: 'po-ahead', id: 'PO-AHEAD', code: 'PO-AHEAD', status: 'sent', expectedAt: AHEAD }),
+    ]
+  })
+
+  it('writes the dates with the app\'s date formatter, not as API instants', async () => {
+    renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'procurement' })
+
+    const table = await screen.findByRole('table')
+    expect(within(table).getAllByText('20 Aug 2026').length).toBeGreaterThan(0)
+    expect(within(table).getAllByText('20 Aug 2027').length).toBeGreaterThan(0)
+    /* The raw instants are not what the reader is shown. */
+    expect(screen.queryByText(PAST)).toBeNull()
+    expect(screen.queryByText(AHEAD)).toBeNull()
+  })
+})

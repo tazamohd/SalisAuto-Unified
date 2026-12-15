@@ -11,6 +11,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { formatDate } from '@/lib/formatDate'
 
 /** All purchase orders raised against the workshop's own suppliers (BLK-004):
  *  read through the repository seam from `purchaseOrders` — the same
@@ -50,8 +51,9 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
   closed: 'Closed',
 }
 
+
 export function PurchaseOrdersList() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
@@ -69,8 +71,8 @@ export function PurchaseOrdersList() {
     },
     { header: 'Supplier', cell: (po) => po.supplierName },
     { header: 'Total', cell: (po) => <Money halalas={po.totalHalalas} className="font-medium text-heading" /> },
-    { header: 'Ordered', cell: (po) => <span className="text-muted">{po.orderedAt ?? '—'}</span> },
-    { header: 'Expected', cell: (po) => <span className="text-muted">{po.expectedAt ?? '—'}</span> },
+    { header: 'Ordered', cell: (po) => <span className="text-muted">{formatDate(po.orderedAt, language)}</span> },
+    { header: 'Expected', cell: (po) => <span className="text-muted">{formatDate(po.expectedAt, language)}</span> },
     { header: 'Status', cell: (po) => <StatusChip tone={STATUS_TONE[po.status]}>{t(STATUS_LABEL[po.status])}</StatusChip> },
   ]
 
@@ -99,7 +101,7 @@ export function PurchaseOrdersList() {
           <MobileCardRow label={t('Total')}>
             <Money halalas={po.totalHalalas} />
           </MobileCardRow>
-          <MobileCardRow label={t('Expected')} value={po.expectedAt ?? '—'} />
+          <MobileCardRow label={t('Expected')} value={formatDate(po.expectedAt, language)} />
         </>
       )}
     />
