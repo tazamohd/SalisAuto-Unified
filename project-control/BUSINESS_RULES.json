@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-15",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 139,
-    "guards": 28,
+    "rules": 140,
+    "guards": 29,
     "calculations": 3,
     "constants": 22
   },
@@ -861,6 +861,19 @@
       "messages": [
         "This purchase order is already approved.",
         "A ${status} purchase order can no longer be approved."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderExpectedDate",
+      "name": "checkPurchaseOrderExpectedDate",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "The expected delivery date cannot fall before the order date. An order cannot be expected to arrive before it was placed. The order date is the server's own — it stamps `orderedAt` — so the check is the server's; the form reuses this rule for its inline message rather than deciding a second time. Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates order as strings — so this compares days, not instants. An order with no date yet is not checked: there is no order date to be before.",
+      "section": null,
+      "messages": [
+        "The expected delivery date is before the order date."
       ],
       "enforcedIn": "packages/contract/src/rules/procurement.ts",
       "evidence": "packages/contract/src/rules/procurement.ts"
