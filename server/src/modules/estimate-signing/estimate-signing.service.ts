@@ -102,7 +102,7 @@ function assertMaySignOnBehalf(principal: Principal, row: EstimateRow): void {
 }
 
 /** The signer's name as it is now, from their account rather than the token's
- *  claim, kept on the estimate so a read names who signed (0181). */
+ *  claim, kept on the estimate so a read names who signed (0182). */
 async function signerNameOf(tx: Tx, principal: Principal, userId: string): Promise<string> {
   const name = (await repo.findUserName(tx, principal.orgId, userId)) ?? principal.name ?? null
   if (!name) throw notFound('User')

@@ -23,7 +23,7 @@ export interface SignatureStamp {
   channel: string
   challengeId: string | null
   /** Who signed for the customer, why, and how the customer said yes — all
-   *  null unless the channel is `staff_on_behalf` (0181's CHECK). */
+   *  null unless the channel is `staff_on_behalf` (0182's CHECK). */
   signedByUserId: string | null
   signedByName: string | null
   note: string | null

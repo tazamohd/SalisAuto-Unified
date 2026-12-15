@@ -400,7 +400,7 @@ export async function sign(
       customerSignatureChannel: 'sms',
       customerSignatureChallengeId: input.challengeId,
       /* The customer's own signature: nothing a staff member recorded on
-       * their behalf survives it (0181's CHECK pairs these with
+       * their behalf survives it (0182's CHECK pairs these with
        * `staff_on_behalf` only). */
       customerSignedByUserId: null,
       customerSignatureNote: null,

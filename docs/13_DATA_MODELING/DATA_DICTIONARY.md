@@ -461,7 +461,7 @@ Registered passkeys / security keys (WebAuthn).
 
 ## `customer_pins`
 
-A customer's PIN (0181) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.
+A customer's PIN (0182) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -489,7 +489,7 @@ A customer's PIN (0181) — an alternative to a texted code for signing an estim
 
 ## `customer_pin_devices`
 
-A device trusted for PIN sign-in (0181). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.
+A device trusted for PIN sign-in (0182). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

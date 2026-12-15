@@ -1421,8 +1421,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `workflow_definitions_bump_version` | `workflow_definitions` | `bump_version` | `server/drizzle/0162_workflow_definitions.sql` |
 | `fleet_estimate_decisions_bump_version` | `fleet_estimate_decisions` | `bump_version` | `server/drizzle/0165_fleet_estimate_decisions.sql` |
 | `automation_events_bump_version` | `automation_events` | `bump_version` | `server/drizzle/0178_automation_outbox.sql` |
-| `customer_pins_bump_version` | `customer_pins` | `bump_version` | `server/drizzle/0181_customer_signing_alternatives.sql` |
-| `customer_pin_devices_bump_version` | `customer_pin_devices` | `bump_version` | `server/drizzle/0181_customer_signing_alternatives.sql` |
+| `customer_pins_bump_version` | `customer_pins` | `bump_version` | `server/drizzle/0182_customer_signing_alternatives.sql` |
+| `customer_pin_devices_bump_version` | `customer_pin_devices` | `bump_version` | `server/drizzle/0182_customer_signing_alternatives.sql` |
 
 ## Sequence: a request that reads tenant data
 

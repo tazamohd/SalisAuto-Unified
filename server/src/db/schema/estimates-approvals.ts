@@ -51,7 +51,7 @@ export const estimates = pgTable(
     customerSignatureChallengeId: varchar('customer_signature_challenge_id', {
       length: ULID_LENGTH,
     }),
-    /** A `staff_on_behalf` signature (0181): the owner, manager or advisor who
+    /** A `staff_on_behalf` signature (0182): the owner, manager or advisor who
      *  recorded that the customer accepted, the reason they wrote, and how the
      *  customer said yes (`in_person` · `phone` · `written` · `other`). A
      *  CHECK holds that the first two are set exactly when the channel is
@@ -59,7 +59,7 @@ export const estimates = pgTable(
     customerSignedByUserId: varchar('customer_signed_by_user_id', { length: ULID_LENGTH }),
     customerSignatureNote: varchar('customer_signature_note', { length: 500 }),
     customerSignatureMethod: varchar('customer_signature_method', { length: 16 }),
-    /** The on-behalf signer's display name when they signed (0181). */
+    /** The on-behalf signer's display name when they signed (0182). */
     customerSignedByName: varchar('customer_signed_by_name', { length: 200 }),
     notes: text('notes'),
   },
@@ -69,7 +69,7 @@ export const estimates = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
     orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
-    /* 0181: the staff member who signed on the customer's behalf is an
+    /* 0182: the staff member who signed on the customer's behalf is an
      *  account of this organization. */
     customerSignedBy: foreignKey({
       name: 'estimates_customer_signed_by_user_fk',
