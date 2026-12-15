@@ -233,15 +233,19 @@ export function figuresFromValuation(valuation: InventoryValuation): StockFigure
  *
  *  The same rule the server uses — `on_hand <= reorder_level` is low, and an
  *  empty shelf is out — so the tile and the list below it are the same
- *  measurement. The value is at cost when every part carries a cost the role
- *  may see, else at the sell price, else there is no value to show.
+ *  measurement. The value is at cost whenever the role may see the cost, the
+ *  same way the server values it: a part with no cost on record counts as
+ *  zero and the count of those parts is reported, so the figure is read as
+ *  the lower bound it is rather than as the whole. The sell price is for a
+ *  role that may not see the cost, and with neither there is no value to
+ *  show.
  */
 export function figuresFromCollection(
   parts: readonly Part[],
   hidePrice: boolean,
   hideCost: boolean,
 ): StockFiguresData {
-  const atCost = !hideCost && parts.length > 0 && parts.every((part) => costHalalasOf(part) !== null)
+  const atCost = !hideCost
   const basis: StockFiguresData['basis'] = atCost ? 'cost' : !hidePrice ? 'retail' : 'units'
   const knowsReserved = parts.some((part) => reservedOf(part) !== null)
   return {
@@ -429,7 +433,25 @@ export function StockFigures({
       labelEn="Stock Value"
       icon="Coins"
       value={formatSar(figures.valueHalalas / 100, { bare: true })}
-      context={t('At cost')}
+      /* The parts nobody priced. The stock is valued at cost, and a part with
+       * no cost counts as zero — so the figure is short by whatever that
+       * stock is worth, and the tile says so instead of letting the number
+       * stand for the whole. */
+      tone={figures.partsWithoutCost > 0 ? 'attention' : undefined}
+      context={
+        figures.partsWithoutCost > 0 ? (
+          <>
+            {t('At cost')}
+            {' · '}
+            <span dir="ltr" className="font-mono">
+              {figures.partsWithoutCost}
+            </span>{' '}
+            {t('parts have no cost on record')}
+          </>
+        ) : (
+          t('At cost')
+        )
+      }
     />
   ) : figures.basis === 'retail' && figures.valueHalalas !== null ? (
     <KpiCard
