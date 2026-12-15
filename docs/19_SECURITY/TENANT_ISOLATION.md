@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-12
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-14
 
 ## Position
 
@@ -1413,9 +1413,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `workflow_definitions_bump_version` | `workflow_definitions` | `bump_version` | `server/drizzle/0162_workflow_definitions.sql` |
 | `fleet_estimate_decisions_bump_version` | `fleet_estimate_decisions` | `bump_version` | `server/drizzle/0165_fleet_estimate_decisions.sql` |
 | `automation_events_bump_version` | `automation_events` | `bump_version` | `server/drizzle/0178_automation_outbox.sql` |
-| `invoices_customer_spend_insert` | `invoices` | `customer_spend_apply` | `server/drizzle/0181_invoice_one_live_per_job_card.sql` |
-| `invoices_customer_spend_update` | `invoices` | `customer_spend_apply` | `server/drizzle/0181_invoice_one_live_per_job_card.sql` |
-| `invoices_customer_spend_delete` | `invoices` | `customer_spend_apply` | `server/drizzle/0181_invoice_one_live_per_job_card.sql` |
+| `invoices_customer_spend_insert` | `invoices` | `customer_spend_apply` | `server/drizzle/0182_invoice_one_live_per_job_card.sql` |
+| `invoices_customer_spend_update` | `invoices` | `customer_spend_apply` | `server/drizzle/0182_invoice_one_live_per_job_card.sql` |
+| `invoices_customer_spend_delete` | `invoices` | `customer_spend_apply` | `server/drizzle/0182_invoice_one_live_per_job_card.sql` |
 
 ## Sequence: a request that reads tenant data
 

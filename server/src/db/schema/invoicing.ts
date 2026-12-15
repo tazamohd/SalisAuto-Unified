@@ -35,7 +35,7 @@ export const invoices = pgTable(
      *  unique index makes one estimate produce at most one live invoice. Null
      *  for an invoice with no estimate behind it — a parts sale, a fee. */
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
-    /** Set only by `drizzle/0181` on an already-issued invoice that billed the
+    /** Set only by `drizzle/0182` on an already-issued invoice that billed the
      *  same job card as another one before the one-live-invoice-per-job rule
      *  existed: it names the invoice kept for that job. The flagged row is left
      *  out of `invoices_org_job_card_id_idx` and is reversed by a credit note in
@@ -110,7 +110,7 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
-    /* `drizzle/0181`: one live invoice per job card. Cancelled and fully
+    /* `drizzle/0182`: one live invoice per job card. Cancelled and fully
      *  credited invoices release the job (INVOICE_JOB_RELEASED_STATUSES), and
      *  the legacy duplicates the migration flagged are left out. */
     jobCardPerOrg: uniqueIndex('invoices_org_job_card_id_idx')
