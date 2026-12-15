@@ -99,6 +99,22 @@ describe('the purchase-order list', () => {
     expect(screen.queryByText(AHEAD)).toBeNull()
   })
 
+  it('offers a role that may raise an order the button to raise one', async () => {
+    renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'procurement' })
+
+    const button = await screen.findByRole('button', { name: 'New PO' })
+    expect(button).toBeInTheDocument()
+  })
+
+  it('offers no button to a role that may not raise an order', async () => {
+    /* The accountant may read purchase orders and approve them, but not
+     * create one — so the button is not offered. */
+    renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'accountant' })
+
+    await screen.findByRole('table')
+    expect(screen.queryByRole('button', { name: 'New PO' })).toBeNull()
+  })
+
   it('flags an order that is late, and only an order that is late', async () => {
     renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'procurement' })
 

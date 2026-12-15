@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
@@ -8,6 +9,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -69,7 +71,20 @@ export function PurchaseOrdersList() {
   const { t, language } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
+  const { can } = useSession()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
+
+  /* Raising an order is the procurement module's create. Only a role that
+   * holds it may do it, so the button is not offered to a role the server
+   * would refuse — and the list is where the person who holds it looks for
+   * the orders they raised. */
+  const mayRaise = can('procurement', 'c')
+  const raiseOrder = (
+    <Button size="md" onClick={() => navigate('/purchase-order')}>
+      <Icon name="ShoppingCart" size={16} />
+      {t('New PO')}
+    </Button>
+  )
 
   const columns: Column<PurchaseOrder>[] = [
     {
@@ -136,7 +151,12 @@ export function PurchaseOrdersList() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="ShoppingCart" title={t('Purchase Orders')} subtitle={t('Parts procurement')} />
+        <MobilePageHeader
+          icon="ShoppingCart"
+          title={t('Purchase Orders')}
+          subtitle={t('Parts procurement')}
+          actions={mayRaise ? raiseOrder : undefined}
+        />
         {table}
       </div>
     )
@@ -144,7 +164,12 @@ export function PurchaseOrdersList() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ShoppingCart" title={t('Purchase Orders')} subtitle={t('Parts procurement and supplier orders')} />
+      <PageHeader
+        icon="ShoppingCart"
+        title={t('Purchase Orders')}
+        subtitle={t('Parts procurement and supplier orders')}
+        actions={mayRaise ? raiseOrder : undefined}
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {[
