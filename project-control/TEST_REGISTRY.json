@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1128,
-    "cases": 10897,
+    "cases": 10898,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8065,
+      "UNIT_OR_API": 8066,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -49376,6 +49376,7 @@
         "without an explicit list, reaches the org’s staff and never a customer",
         "removes a token the provider reports dead",
         "unconfigured: the inbox row is written and every push is reported skipped, never delivered",
+        "a push-phase fault after the inbox row commits still returns the row, so a producer does not file it twice",
         "unregistering on sign-out stops the pushes",
         "is claimed by the new user, and the previous user’s pushes stop reaching it",
         "holding the token lets a user claim the row only for themselves, never hand it to someone else",
@@ -49384,7 +49385,7 @@
         "FCM v1: mints an OAuth token from the service account and posts to messages:send",
         "APNs: signs an ES256 provider token and posts over HTTP/2 with the bundle as topic"
       ],
-      "caseCount": 29,
+      "caseCount": 30,
       "touches": [
         {
           "method": "POST",
