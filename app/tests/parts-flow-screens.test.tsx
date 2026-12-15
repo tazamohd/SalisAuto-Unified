@@ -166,6 +166,18 @@ describe('GoodsReceipt', () => {
     expect(String(key).length).toBeGreaterThanOrEqual(8)
   })
 
+  it('sends the reader back to the purchase-order list, not to the order form', async () => {
+    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) })
+    await screen.findByRole('textbox', { name: /Receiving now/ })
+
+    /* /purchase-order is the order-raising form; the list of orders is at
+     * /purchase-orders, and that is where a reader leaving the receipt goes. */
+    expect(screen.getByRole('link', { name: /Back to purchase orders/ })).toHaveAttribute(
+      'href',
+      '/purchase-orders',
+    )
+  })
+
   it('asks for over-receipt approval before sending overReceiptApproved', async () => {
     const user = userEvent.setup()
     const api = fakeProcurement([poLine()])

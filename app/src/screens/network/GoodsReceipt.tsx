@@ -129,7 +129,7 @@ export function GoodsReceipt({
       stage="Receive & issue"
       title="Goods receipt"
       titleEn="Goods receipt"
-      back={{ to: '/purchase-order', label: 'Back to purchase orders' }}
+      back={{ to: '/purchase-orders', label: 'Back to purchase orders' }}
       hrefs={hrefs}
       identity={
         order ? (

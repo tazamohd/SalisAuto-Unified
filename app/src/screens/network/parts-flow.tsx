@@ -25,7 +25,7 @@ export function partsFlowHrefs({
     'Parts request': '/parts-network/requests',
     'Supplier quotes': requestId ? `/parts-quotes/${encodeURIComponent(requestId)}` : '/parts-network/quotations',
     'Purchase order': '/purchase-order',
-    'Receive & issue': poId ? `/goods-receipt/${encodeURIComponent(poId)}` : '/purchase-order',
+    'Receive & issue': poId ? `/goods-receipt/${encodeURIComponent(poId)}` : '/purchase-orders',
   }
 }
 
