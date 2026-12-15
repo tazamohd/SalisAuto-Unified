@@ -331,7 +331,11 @@ export const captureBlockedBy = z.enum([
 ])
 export type CaptureBlockedBy = z.infer<typeof captureBlockedBy>
 
-/** One open purchase order, as the open-payables report presents it.
+/** One committed purchase order, as the open-payables report presents it.
+ *
+ *  It may be a received order: its goods have arrived, so it is not an open
+ *  order any more, but it can still owe its money — and the bill a capture
+ *  goes against travels with the order.
  *
  *  `totalHalalas` is the **order's** figure — what the organization
  *  committed. `billPaidHalalas` and `billBalanceHalalas` are the **bill's**
@@ -374,12 +378,20 @@ export type OpenPayablesOrder = z.infer<typeof openPayablesOrder>
  *
  *  Two sums, kept apart because they answer two different questions:
  *
- *  - `openOrders` is what the organization has **committed** on purchase
- *    orders that are neither a draft nor closed. It is a commitment, not a
- *    payment, and it is not money that has left.
+ *  - `openOrders` is what the organization has **committed** on the **open
+ *    purchase orders** — the ones on `OPEN_PURCHASE_ORDER_STATUSES`, whose
+ *    goods have not all arrived. It is a commitment, not a payment, and it is
+ *    not money that has left. A received order is not counted: its goods are
+ *    in, so it is not an open order any more.
  *  - `capturedPayments` is what has actually been **captured** — payments
  *    recorded against the supplier bills those orders were invoiced on. A
  *    capture is money that left.
+ *
+ *  The `orders` list is the organization's **committed** orders — it may
+ *  hold a received order that still owes its money, because that bill is
+ *  still payable and a capture is made against it. So the list can be longer
+ *  than `openOrders.count`, and the two answer different questions: "is the
+ *  money owed?" (the list) and "are the goods still to come?" (the count).
  *
  *  The orders list holds a page; the totals never do.
  */
@@ -399,6 +411,22 @@ export const openPayablesReport = z.object({
     /** How many captures were recorded against those orders' bills. */
     count: z.number().int().min(0),
     /** What was captured, in halalas. */
+    totalHalalas: z.number().int().min(0),
+  }),
+  /** The **open purchase orders** — the ones whose goods have not all
+   *  arrived, on the one list `OPEN_PURCHASE_ORDER_STATUSES`.
+   *
+   *  A received order is not among them: its goods are in. This is the figure
+   *  the procurement portal and the role dashboards show.
+   *
+   *  It is deliberately a different set from `openOrders` above. That one is
+   *  the money still owed, and a received order can still owe its money while
+   *  it is no longer an open order — so the two answer different questions
+   *  and are reported apart. */
+  openPurchaseOrders: z.object({
+    /** How many open purchase orders the organization has. */
+    count: z.number().int().min(0),
+    /** The VAT-inclusive total of those orders, in halalas. */
     totalHalalas: z.number().int().min(0),
   }),
   /** Whether this caller may capture a supplier payment at all. */
