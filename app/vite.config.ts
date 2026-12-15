@@ -17,6 +17,14 @@ export default defineConfig({
        *  declares no `sideEffects`, so nothing is shaken. It must sit above
        *  '@contract', or the shorter alias matches first. */
       '@contract/auth': fileURLToPath(new URL('../packages/contract/src/entities/auth', import.meta.url)),
+      /* The procurement entity alone, for the same reason: importing
+       * '@contract' from a route-split screen would drag all 130 zod entities
+       * into that screen's chunk. The open-purchase-order status list lives
+       * here and the screens that read it are route-split, so the chunk
+       * carries one entity instead of the whole package. */
+      '@contract/procurement': fileURLToPath(
+        new URL('../packages/contract/src/entities/procurement', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },

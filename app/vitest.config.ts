@@ -25,6 +25,12 @@ export default defineConfig({
       // deep auth entry exactly as the build does, or they test a different
       // program from the one the bundle gate measures.
       '@contract/auth': fileURLToPath(new URL('../packages/contract/src/entities/auth', import.meta.url)),
+      // The procurement entity alone, for the same reason: the deep entry
+      // resolves in the build, so it must resolve here too or a test would
+      // exercise a different program from the one the bundle gate measures.
+      '@contract/procurement': fileURLToPath(
+        new URL('../packages/contract/src/entities/procurement', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },

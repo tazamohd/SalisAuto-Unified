@@ -9,6 +9,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
+import { OPEN_PURCHASE_ORDER_STATUSES } from '@contract/procurement'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { type RequisitionRow, type PurchaseOrderRow } from '@/data/repository'
 import { sodCounterpart } from '@/data/rbac'
@@ -48,8 +49,13 @@ export function ProcurementPortal() {
 
   const pending = ((requisitions.data ?? []) as readonly RequisitionRow[]).map(reqFromRow)
   const pendingValue = pending.reduce((sum, r) => sum + r.amountHalalas, 0) / 100
-  const openOrders = ((purchaseOrders.data ?? []) as readonly PurchaseOrderRow[]).filter(
-    (po) => po.status === 'sent' || po.status === 'receiving'
+  /* The open purchase orders — the ones whose goods have not all arrived —
+   *  on the one list in the contract. This used to count only the orders that
+   *  had been sent or were being received, so an approved order that had not
+   *  been issued yet was missing from the figure, while the server's own
+   *  report counted it. */
+  const openOrders = ((purchaseOrders.data ?? []) as readonly PurchaseOrderRow[]).filter((po) =>
+    OPEN_PURCHASE_ORDER_STATUSES.includes(po.status),
   ).length
   const supplierCount = suppliers.data?.length ?? 0
 
@@ -116,7 +122,12 @@ export function ProcurementPortal() {
             caption: 'Awaiting sign-off',
             tone: 'warning',
           },
-          { label: 'Open Orders', value: openOrders, caption: 'With suppliers', tone: 'info' },
+          {
+            label: 'Open purchase orders',
+            value: openOrders,
+            caption: 'With suppliers',
+            tone: 'info',
+          },
           { label: 'Suppliers', value: supplierCount, caption: 'On the network' },
         ]}
       />

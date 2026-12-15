@@ -2,6 +2,7 @@
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { OPEN_PURCHASE_ORDER_STATUSES } from '@contract/procurement'
 import { formatSar } from '@/components/ui/Money'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { type InventoryValuation, type ProcurementInsightsApi } from '@/data/repository'
@@ -166,10 +167,11 @@ export function PartCard({ part, onOrderQty }: { part: Part; onOrderQty: number 
 
 /* ──────────────────────────────────────────────────────────── open orders */
 
-/** The statuses that are ordered and not yet fully in: approved and not sent,
- *  sent, and part-received. A draft has not been ordered; received and closed
- *  are done. */
-const OPEN_PO_STATUSES = ['approved', 'sent', 'receiving'] as const
+/** The open purchase orders — the ones whose goods have not all arrived.
+ *
+ *  The list is the contract's, so this board, the procurement portal and the
+ *  role dashboards all count the same orders. A draft has not been ordered;
+ *  received and closed are done. */
 
 export interface OpenOrders {
   /** Null while loading or after a failure. */
@@ -267,22 +269,13 @@ export function figuresFromCollection(
  *  page, so it is never a partial figure. On a live build the board reads
  *  the open-payables report instead, and this is not used. */
 export function useCollectionOpenOrders(enabled: boolean): OpenOrders {
-  const approved = usePagedCollection(
-    'purchaseOrders',
-    { pageSize: MAX_PAGE_SIZE, filter: { status: OPEN_PO_STATUSES[0] } },
-    { enabled },
+  /* One read per open status, over the list in the contract. The reads are
+   * mapped over it rather than written out one by one, so the open statuses
+   * are named in one place; the list is a module constant, so the number of
+   * reads never changes between renders and the hooks keep their order. */
+  const reads = OPEN_PURCHASE_ORDER_STATUSES.map((status) =>
+    usePagedCollection('purchaseOrders', { pageSize: MAX_PAGE_SIZE, filter: { status } }, { enabled }),
   )
-  const sent = usePagedCollection(
-    'purchaseOrders',
-    { pageSize: MAX_PAGE_SIZE, filter: { status: OPEN_PO_STATUSES[1] } },
-    { enabled },
-  )
-  const receiving = usePagedCollection(
-    'purchaseOrders',
-    { pageSize: MAX_PAGE_SIZE, filter: { status: OPEN_PO_STATUSES[2] } },
-    { enabled },
-  )
-  const reads = [approved, sent, receiving]
   const isError = reads.some((read) => read.isError)
   const pages = reads.map((read) => read.data)
   if (isError || pages.some((page) => !page)) {
