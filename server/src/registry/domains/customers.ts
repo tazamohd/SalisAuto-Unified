@@ -83,7 +83,7 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
     present: (row) => ({
       ...meta(row),
       name: row.name,
-      /* Stored in E.164 since drizzle/0181; shown the way the design writes it. */
+      /* Stored in E.164 since drizzle/0182; shown the way the design writes it. */
       phone: formatPhone(row.phone),
       vehicles: count(row.vehicleCount),
       spent: sarString(row.totalSpentHalalas),

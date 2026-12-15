@@ -22,7 +22,7 @@ export interface UniqueKey {
 
 /** The columns a record must be unique on, per entity, and where to look.
  *
- *  Phone, plate and SKU are unique on their *key* (drizzle/0181): `key` turns
+ *  Phone, plate and SKU are unique on their *key* (drizzle/0182): `key` turns
  *  a cell into it, with the same rules the database's generated column uses,
  *  and `column` is that generated column — so `0551234567` in the file is
  *  caught against `+966 55 123 4567` on file, and `ruh 4821` against

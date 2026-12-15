@@ -1,4 +1,4 @@
-/** drizzle/0181: phones, plates and SKUs unique per tenant on their key, and
+/** drizzle/0182: phones, plates and SKUs unique per tenant on their key, and
  *  job cards linked to the vehicle register.
  *
  *  Four things are pinned here:
@@ -268,26 +268,26 @@ describe('job cards link to the vehicle register', () => {
 
 /* ───────────────────────────────────────────── the migration over real data */
 
-describe('drizzle/0181 over data that already collides', () => {
+describe('drizzle/0182 over data that already collides', () => {
   const drizzleDir = fileURLToPath(new URL('../drizzle', import.meta.url))
-  const migration = readFileSync(path.join(drizzleDir, '0181_identity_keys_vehicle_links.sql'), 'utf8')
+  const migration = readFileSync(path.join(drizzleDir, '0182_identity_keys_vehicle_links.sql'), 'utf8')
   let scratch: postgres.Sql
   let database: string
   let folder: string
   const notices: string[] = []
 
   beforeAll(async () => {
-    /* A database migrated to 0180 only: the journal is cut before 0181 in a
+    /* A database migrated to 0181 only: the journal is cut before 0182 in a
      * copy of the folder, so the drizzle migrator stops there. */
-    folder = mkdtempSync(path.join(tmpdir(), 'salis-0181-'))
+    folder = mkdtempSync(path.join(tmpdir(), 'salis-0182-'))
     cpSync(drizzleDir, folder, { recursive: true })
-    for (const file of readdirSync(folder)) if (file.startsWith('0181_')) rmSync(path.join(folder, file))
+    for (const file of readdirSync(folder)) if (file.startsWith('0182_')) rmSync(path.join(folder, file))
     const journalPath = path.join(folder, 'meta', '_journal.json')
     const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as { entries: { tag: string }[] }
-    journal.entries = journal.entries.filter((entry) => !entry.tag.startsWith('0181_'))
+    journal.entries = journal.entries.filter((entry) => !entry.tag.startsWith('0182_'))
     writeFileSync(journalPath, JSON.stringify(journal))
 
-    database = `salis_0181_${ulid().toLowerCase().slice(-10)}`
+    database = `salis_0182_${ulid().toLowerCase().slice(-10)}`
     await admin.unsafe(`create database "${database}"`)
     const url = new URL(h.env.DATABASE_ADMIN_URL ?? h.env.DATABASE_URL)
     url.pathname = `/${database}`
@@ -350,9 +350,9 @@ describe('drizzle/0181 over data that already collides', () => {
       const job = (jid: string, code: string, extra: { appt?: string; customer?: string; label: string }) =>
         tx`insert into job_cards (id, org_id, code, customer_id, customer_name, vehicle_label, service, appointment_id)
            values (${jid}, ${org}, ${code}, ${extra.customer ?? null}, 'Someone', ${extra.label}, 'maintenance', ${extra.appt ?? null})`
-      await job(ids.jobByPlate, 'J0181A', { appt: ids.appt, label: 'Honda Accord' })
-      await job(ids.jobByLabel, 'J0181B', { customer: ids.custA, label: 'toyota camry' })
-      await job(ids.jobUnlinked, 'J0181C', { customer: ids.custB, label: 'Something else' })
+      await job(ids.jobByPlate, 'J0182A', { appt: ids.appt, label: 'Honda Accord' })
+      await job(ids.jobByLabel, 'J0182B', { customer: ids.custA, label: 'toyota camry' })
+      await job(ids.jobUnlinked, 'J0182C', { customer: ids.custB, label: 'Something else' })
     })
 
     await scratch.begin(async (tx) => {

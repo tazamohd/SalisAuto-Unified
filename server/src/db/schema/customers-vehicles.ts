@@ -38,11 +38,11 @@ export const customers = pgTable(
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
-    /** What the phone is unique on (`drizzle/0181`): its E.164 form, computed
+    /** What the phone is unique on (`drizzle/0182`): its E.164 form, computed
      *  by the database — never written. `phone` itself is stored in E.164 by a
      *  trigger whenever it parses. */
     phoneKey: varchar('phone_key', { length: 64 }).generatedAlwaysAs(sql`public.salis_phone_key("phone")`),
-    /** Set only by 0181 on a record that shared its phone key with an older
+    /** Set only by 0182 on a record that shared its phone key with an older
      *  one: the older record's id. No route writes it; clearing it after a
      *  merge puts the row back under `customers_org_phone_idx`. */
     duplicateOfId: varchar('duplicate_of_id', { length: ULID_LENGTH }),
@@ -103,7 +103,7 @@ export const vehicles = pgTable(
      *  "not classified": the vehicle then gets only the templates written for
      *  every vehicle. */
     vehicleType: varchar('vehicle_type', { length: 16 }),
-    /** What the plate is unique on (`drizzle/0181`): upper case, ASCII
+    /** What the plate is unique on (`drizzle/0182`): upper case, ASCII
      *  digits, no spacing — `RUH 4821` and `ruh-4821` are one car. Computed by
      *  the database, never written. */
     plateKey: varchar('plate_key', { length: 32 }).generatedAlwaysAs(sql`public.salis_plate_key("plate")`),

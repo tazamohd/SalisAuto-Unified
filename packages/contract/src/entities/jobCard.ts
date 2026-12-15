@@ -113,7 +113,7 @@ export const jobCardCreate = z.object({
   customerName: nonEmpty.max(160),
   vehicleId: ulid.optional(),
   /** The plate, for a car not picked from the register. Never a column: the
-   *  writer finds the registered vehicle on its plate key (`drizzle/0181`) —
+   *  writer finds the registered vehicle on its plate key (`drizzle/0182`) —
    *  or registers it, when the caller may add vehicles — and stores the link
    *  in `vehicleId`. Ignored when `vehicleId` is sent. */
   vehiclePlate: plate.optional(),

@@ -1525,7 +1525,7 @@ export function createAuthService(deps: AuthDeps) {
           .where(
             and(
               eq(customers.phone, destination),
-              /* 0181: a record flagged as another's duplicate is never the one
+              /* 0182: a record flagged as another's duplicate is never the one
                * a code is for — the record of reference is. */
               isNull(customers.duplicateOfId),
               eq(users.status, 'pending'),

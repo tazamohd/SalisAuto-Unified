@@ -11980,22 +11980,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "phone_key": {
-          "name": "phone_key",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "public.salis_phone_key(\"phone\")",
-            "type": "stored"
-          }
-        },
-        "duplicate_of_id": {
-          "name": "duplicate_of_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -12030,14 +12014,13 @@
               "nulls": "last"
             },
             {
-              "expression": "phone_key",
+              "expression": "phone",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "where": "\"customers\".\"deleted_at\" is null and \"customers\".\"duplicate_of_id\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -12085,21 +12068,6 @@
           "columnsFrom": [
             "org_id",
             "fleet_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "customers_duplicate_of_fk": {
-          "name": "customers_duplicate_of_fk",
-          "tableFrom": "customers",
-          "tableTo": "customers",
-          "columnsFrom": [
-            "org_id",
-            "duplicate_of_id"
           ],
           "columnsTo": [
             "org_id",
@@ -35585,22 +35553,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "sku_key": {
-          "name": "sku_key",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "public.salis_sku_key(\"sku\")",
-            "type": "stored"
-          }
-        },
-        "duplicate_of_id": {
-          "name": "duplicate_of_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -35614,14 +35566,13 @@
               "nulls": "last"
             },
             {
-              "expression": "sku_key",
+              "expression": "sku",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "where": "\"parts\".\"deleted_at\" is null and \"parts\".\"duplicate_of_id\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -35699,21 +35650,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "parts_duplicate_of_fk": {
-          "name": "parts_duplicate_of_fk",
-          "tableFrom": "parts",
-          "tableTo": "parts",
-          "columnsFrom": [
-            "org_id",
-            "duplicate_of_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -52619,22 +52555,6 @@
           "type": "varchar(16)",
           "primaryKey": false,
           "notNull": false
-        },
-        "plate_key": {
-          "name": "plate_key",
-          "type": "varchar(32)",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "public.salis_plate_key(\"plate\")",
-            "type": "stored"
-          }
-        },
-        "duplicate_of_id": {
-          "name": "duplicate_of_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -52669,14 +52589,13 @@
               "nulls": "last"
             },
             {
-              "expression": "plate_key",
+              "expression": "plate",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "where": "\"vehicles\".\"deleted_at\" is null and \"vehicles\".\"duplicate_of_id\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -52745,21 +52664,6 @@
           "columnsFrom": [
             "org_id",
             "customer_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "vehicles_duplicate_of_fk": {
-          "name": "vehicles_duplicate_of_fk",
-          "tableFrom": "vehicles",
-          "tableTo": "vehicles",
-          "columnsFrom": [
-            "org_id",
-            "duplicate_of_id"
           ],
           "columnsTo": [
             "org_id",
@@ -55959,6 +55863,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0e9051dd-177d-4841-a166-a027578c83c6",
+  "id": "381bdf43-aad4-4985-ac00-4d75a9d55b0c",
   "prevId": "e08bcebd-098c-4c44-9132-8703bd7ff98f"
 }
