@@ -10,11 +10,13 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Badge } from '@/components/ui/Badge'
+import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { TAX_TREATMENTS, TAX_TYPE_USES, taxLabel } from '@contract'
 import { TaxFormModal, rateToText } from './TaxFormModal'
+import { invoiceStatusLabel } from './invoice-status'
 import { isLive } from '@/data/repository'
 import {
   AggregateGapNotice,
@@ -23,9 +25,10 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '@/screens/accounting/ReportControls'
-import { AGGREGATE_GAP, inDateRange, rowDateIso } from '@/screens/accounting/reporting'
+import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
 import { downloadCsv, toCsv } from '@/lib/csv'
 import { useTaxReturn } from '@/screens/accounting/useFinanceReports'
+import { issuedDay, outputVatRows } from './output-vat'
 import { VAT_RATE_BPS } from './money'
 import { fromHalalas, invoiceMoney } from './money'
 
@@ -45,18 +48,17 @@ import { fromHalalas, invoiceMoney } from './money'
  *  computed for that one invoice. There is deliberately no "total output VAT" —
  *  that is a period aggregate the server owns and does not expose, and a browser
  *  summing the invoices it happens to hold would be filing one page as the return.
+ *
+ *  **The list is the return's own population (RAC11).** It lists issued sale
+ *  invoices and nothing else, dated by the day each was issued, so the rows and
+ *  the figures `GET /accounting/tax/return` reports for the same period agree.
+ *  The rule lives in `./output-vat.ts`.
  */
 
 type Invoice = RowOf<'invoices'>
 type Tax = RowOf<'accountTaxes'>
 
 const VAT_PERCENT = (VAT_RATE_BPS / 100).toFixed(2)
-
-/** Output VAT is charged on an issued invoice; a draft has not committed a tax
- *  figure to anyone. */
-function carriesOutputVat(status: string): boolean {
-  return status !== 'draft'
-}
 
 export function TaxManagement() {
   const { t, rtl } = usePreferences()
@@ -70,26 +72,19 @@ export function TaxManagement() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
 
-  const rows = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return invoices
-      .filter((invoice) => carriesOutputVat(invoice.status))
-      .filter((invoice) =>
-        needle ? [invoice.id, invoice.cust].some((v) => String(v).toLowerCase().includes(needle)) : true,
-      )
-      .filter((invoice) => inDateRange(rowDateIso(invoice as unknown as Record<string, unknown>, 'issuedAt'), from, to))
-  }, [invoices, query, from, to])
+  const rows = useMemo(() => outputVatRows(invoices, { query, from, to }), [invoices, query, from, to])
 
   const exportRows = () => {
     const csv = toCsv(
-      ['Invoice', 'Customer', 'Issued', 'Net (SAR)', `VAT ${VAT_PERCENT}% (SAR)`, 'Total (SAR)'],
+      ['Invoice', 'Customer', 'Issued', 'Status', 'Net (SAR)', `VAT ${VAT_PERCENT}% (SAR)`, 'Total (SAR)'],
       rows.map((invoice) => {
         const money = invoiceMoney(invoice)
         const net = money.subtotalHalalas - money.discountHalalas
         return [
           invoice.id,
           invoice.cust,
-          (invoice as { issuedAt?: string | null }).issuedAt?.slice(0, 10) ?? invoice.due,
+          issuedDay(invoice) ?? '',
+          invoiceStatusLabel(invoice.status),
           money.fromServer ? fromHalalas(net).toFixed(2) : '',
           money.fromServer ? fromHalalas(money.taxHalalas).toFixed(2) : '',
           fromHalalas(money.totalHalalas).toFixed(2),
@@ -112,10 +107,10 @@ export function TaxManagement() {
   const columns: Column<Invoice>[] = [
     { header: 'Invoice', cell: (i) => i.id, code: true },
     { header: 'Customer', cell: (i) => i.cust },
-    {
-      header: 'Issued',
-      cell: (i) => (i as { issuedAt?: string | null }).issuedAt?.slice(0, 10) ?? i.due,
-    },
+    /* The issue date and only the issue date. An issued invoice that carries
+     * none shows an em dash; the due date is not a stand-in for it (RAC11). */
+    { header: 'Issued', cell: (i) => <IssuedCell invoice={i} /> },
+    { header: 'Status', cell: (i) => <InvoiceStatusChip status={i.status} /> },
     { header: 'Net', cell: (i) => <NetCell invoice={i} /> },
     { header: `${t('VAT')} ${VAT_PERCENT}%`, cell: (i) => <VatCell invoice={i} /> },
     {
@@ -255,6 +250,12 @@ export function TaxManagement() {
                 <>
                   <MobileCardHeader title={String(i.id)} code />
                   <MobileCardRow>{i.cust}</MobileCardRow>
+                  <MobileCardRow label={t('Issued')}>
+                    <IssuedCell invoice={i} />
+                  </MobileCardRow>
+                  <MobileCardRow label={t('Status')}>
+                    <InvoiceStatusChip status={i.status} />
+                  </MobileCardRow>
                   <MobileCardRow label={`${t('VAT')} ${VAT_PERCENT}%`}>
                     <VatCell invoice={i} />
                   </MobileCardRow>
@@ -383,6 +384,27 @@ function NetCell({ invoice }: { invoice: Invoice }) {
   const money = invoiceMoney(invoice)
   if (!money.fromServer) return <span className="text-muted">—</span>
   return <Money sar={fromHalalas(money.subtotalHalalas - money.discountHalalas)} className="text-body" />
+}
+
+/** The issue date in the workshop's calendar, or an em dash when the row has
+ *  none. Never another date in its place. */
+function IssuedCell({ invoice }: { invoice: Invoice }) {
+  const day = issuedDay(invoice)
+  return day ? (
+    <span dir="ltr" className="font-mono">
+      {day}
+    </span>
+  ) : (
+    <span className="text-muted">—</span>
+  )
+}
+
+/** The invoice's status as a chip: the word is always on it, so the tone is
+ *  never the only cue. The label comes from the contract's whole lifecycle
+ *  (`invoice-status.ts`), so a raw server value never reaches `t()`. */
+function InvoiceStatusChip({ status }: { status: string }) {
+  const { t } = usePreferences()
+  return <StatusChip tone={statusTone(status)}>{t(invoiceStatusLabel(status))}</StatusChip>
 }
 
 function VatCell({ invoice }: { invoice: Invoice }) {
