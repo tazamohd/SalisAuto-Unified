@@ -82,6 +82,14 @@ const CONTRACT_MESSAGES: Record<string, Copy> = {
     en: 'The expected delivery date is before the order date.',
     ar: 'تاريخ التسليم المتوقع يسبق تاريخ الطلب.',
   },
+  'That SKU is not a part this organization carries.': {
+    en: 'That SKU is not a part this organization carries.',
+    ar: 'رمز الصنف هذا ليس قطعة تحملها هذه المنشأة.',
+  },
+  'That part is not the one this request names.': {
+    en: 'That part is not the one this request names.',
+    ar: 'هذه القطعة ليست القطعة التي يشير إليها الطلب.',
+  },
 }
 
 /** A unique-constraint conflict, with the field named.
