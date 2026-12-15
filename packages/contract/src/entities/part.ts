@@ -213,9 +213,12 @@ export type PartRow = z.infer<typeof partRow>
  *  means "this role may not see it", never "it is zero"**.
  *
  *  `basis` is the server's own decision, so the screen and the API cannot
- *  disagree about which figure is on screen: cost when the role may see it
- *  and every part carries one; the sell price when the role may see that and
- *  the cost is not usable; the units on hand when the role may see neither.
+ *  disagree about which figure is on screen: **cost**, whenever the role may
+ *  see it — a part with no cost on record counts as zero, and the count of
+ *  those parts is reported beside the figure, so the screen can say the
+ *  figure is a lower bound instead of quietly changing the basis; the sell
+ *  price when the role may see that and not the cost; the units on hand when
+ *  the role may see neither.
  */
 export const stockValuation = z.object({
   /** When the figures were read. */
@@ -238,11 +241,22 @@ export const stockValuation = z.object({
   costValueHalalas: z.number().int().min(0).nullable(),
   /** Stock at the sell price, in halalas. Null when the role may not see it. */
   retailValueHalalas: z.number().int().min(0).nullable(),
-  /** Which of the three figures the screen prints. */
+  /**
+   * Which of the three figures the screen prints.
+   *
+   *  `cost` whenever the role may see the cost, even where some parts carry
+   *  none: the stock is valued at what the books say it cost, and a part
+   *  nobody priced counts as zero rather than moving the figure onto a
+   *  different basis. `retail` and `units` are for a role that may not see
+   *  the cost at all.
+   */
   basis: z.enum(['cost', 'retail', 'units']),
   /**
-   * Parts with no cost on record. When this is above zero the cost figure is
-   * a lower bound, which is why `basis` falls back to the sell price.
+   * Parts with no cost on record.
+   *
+   *  When this is above zero the cost figure is a lower bound — the stock
+   *  those parts hold is worth something the books do not say — so the
+   *  screen warns rather than presenting the figure as the whole.
    */
   partsWithoutCost: z.number().int().min(0),
 })
