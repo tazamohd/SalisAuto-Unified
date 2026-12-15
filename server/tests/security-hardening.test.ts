@@ -282,7 +282,7 @@ describe('login orgSlug is the organization slug (S0-T12)', () => {
   afterAll(async () => {
     /* The sessions these logins opened point at the neighbour user, and 0138
      * refuses to delete a user one still references; so do the sign-in
-     * devices they recorded, since 0181 (RB-11). They go first: the block
+     * devices they recorded, since 0182 (RB-11). They go first: the block
      * below signs in as this same address and must not meet the ambiguity
      * this one creates on purpose. */
     await withAuthPlane(handle.db, async (tx) => {

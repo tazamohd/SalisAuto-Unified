@@ -24907,7 +24907,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -55863,6 +55863,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0f595ae0-ff41-4f07-8b5b-8a626581820f",
+  "id": "381bdf43-aad4-4985-ac00-4d75a9d55b0c",
   "prevId": "e08bcebd-098c-4c44-9132-8703bd7ff98f"
 }

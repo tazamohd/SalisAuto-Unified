@@ -167,7 +167,7 @@ export const impersonationSessions = pgTable(
  *  one too few.
  *
  *  The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled
- *  (`drizzle/0181`, release gate RB-11; 0111 created it as cascade). Users are
+ *  (`drizzle/0182`, release gate RB-11; 0111 created it as cascade). Users are
  *  soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly
  *  before anonymising the account, so a hard delete of a `users` row must
  *  remove the user's devices first. */
