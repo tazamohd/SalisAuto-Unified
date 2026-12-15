@@ -80,6 +80,36 @@ export function checkPurchaseOrderSendable(status: string): RuleFailure | null {
   }
 }
 
+/** The expected delivery date cannot fall before the order date.
+ *
+ *  An order cannot be expected to arrive before it was placed. The order
+ *  date is the server's own — it stamps `orderedAt` — so the check is the
+ *  server's; the form reuses this rule for its inline message rather than
+ *  deciding a second time.
+ *
+ *  Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates
+ *  order as strings — so this compares days, not instants. An order with no
+ *  date yet is not checked: there is no order date to be before. */
+export function checkPurchaseOrderExpectedDate(args: {
+  /** The expected delivery date, or null when none was set. */
+  expectedDate: string | null | undefined
+  /** The order date — the day the order was raised or placed — or null. */
+  orderedOn: string | null | undefined
+}): RuleFailure | null {
+  const expected = args.expectedDate?.trim() ?? ''
+  const ordered = args.orderedOn?.trim() ?? ''
+  if (!expected || !ordered) return null
+  if (expected >= ordered) return null
+  return {
+    code: 'rule_violated',
+    field: 'expectedDate',
+    /* One sentence, with no dates in it: the screen that shows it names the
+     * field it sits under, and a message carrying a date would be a
+     * different key in the dictionary every day. */
+    message: 'The expected delivery date is before the order date.',
+  }
+}
+
 /** A purchase order may only be approved while it is a draft. */
 export function checkPurchaseOrderApprovable(status: string): RuleFailure | null {
   if (status === 'draft') return null

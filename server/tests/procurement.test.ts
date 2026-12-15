@@ -183,6 +183,67 @@ describe('the requisition → PO lifecycle', () => {
   })
 })
 
+describe('an expected delivery date cannot be before the order date', () => {
+  /* Far enough in the past and far enough ahead that the day this suite runs
+   * on cannot move the answer: the server compares the expected date with
+   * the workshop's own day, and a date at the edge of the clock would make
+   * the test pass or fail depending on the hour it ran. */
+  const LONG_PAST = '2020-01-01'
+  const FAR_AHEAD = '2099-12-31'
+
+  it('refuses a purchase order whose expected date has already passed', async () => {
+    const owner = await harness.token('owner')
+    const refused = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders`,
+      ...json(owner, {
+        supplierName: 'Late Delivery Co',
+        expectedDate: LONG_PAST,
+        lines: [{ description: 'Late line', qty: 1, unitPriceHalalas: 1000 }],
+      }),
+    })
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect(refused.json()).toMatchObject({ error: { code: 'rule_violated' } })
+  })
+
+  it('accepts an expected date that has not passed', async () => {
+    const owner = await harness.token('owner')
+    const created = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders`,
+      ...json(owner, {
+        supplierName: 'Future Delivery Co',
+        expectedDate: FAR_AHEAD,
+        lines: [{ description: 'Future line', qty: 1, unitPriceHalalas: 1000 }],
+      }),
+    })
+    expect(created.statusCode, created.body).toBe(201)
+  })
+
+  it('refuses an edit that moves the expected date before the order', async () => {
+    const owner = await harness.token('owner')
+    const created = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders`,
+      ...json(owner, {
+        supplierName: 'Edited Delivery Co',
+        expectedDate: FAR_AHEAD,
+        lines: [{ description: 'Edited line', qty: 1, unitPriceHalalas: 1000 }],
+      }),
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const id = (created.json() as { _id: string })._id
+
+    const refused = await harness.app.inject({
+      method: 'PATCH',
+      url: `${API}/procurement/purchase-orders/${id}`,
+      ...json(owner, { expectedDate: LONG_PAST }),
+    })
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect(refused.json()).toMatchObject({ error: { code: 'rule_violated' } })
+  })
+})
+
 describe('invariant: a purchase order cannot exceed the approval ceiling', () => {
   it('refuses approval above the role ceiling and allows it below', async () => {
     const owner = await harness.token('owner')

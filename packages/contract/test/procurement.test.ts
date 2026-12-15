@@ -5,7 +5,7 @@ import {
   purchaseOrderSendBody,
   purchaseOrderStatus,
 } from '../src'
-import { checkPurchaseOrderSendable } from '../src/rules'
+import { checkPurchaseOrderExpectedDate, checkPurchaseOrderSendable } from '../src/rules'
 
 /** The send step of the purchase-order lifecycle (F-022).
  *
@@ -52,6 +52,37 @@ describe('checkPurchaseOrderSendable', () => {
   it('refuses an order that is already receiving or received', () => {
     expect(checkPurchaseOrderSendable('receiving')?.code).toBe('rule_violated')
     expect(checkPurchaseOrderSendable('received')?.code).toBe('rule_violated')
+  })
+})
+
+/** The expected delivery date cannot fall before the order date.
+ *
+ *  An order cannot be expected to arrive before it was placed. The order date
+ *  is the server's own — it stamps `orderedAt` — so the check lives here and
+ *  both the server and the form read it. */
+describe('checkPurchaseOrderExpectedDate', () => {
+  it('lets an expected date on or after the order date through', () => {
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-15', orderedOn: '2026-12-15' })).toBeNull()
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-20', orderedOn: '2026-12-15' })).toBeNull()
+  })
+
+  it('refuses an expected date before the order date', () => {
+    const failure = checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-10', orderedOn: '2026-12-15' })
+    expect(failure?.code).toBe('rule_violated')
+    expect(failure?.field).toBe('expectedDate')
+    expect(failure?.message).toContain('before the order date')
+  })
+
+  it('checks nothing when there is no expected date, or no order date', () => {
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: null, orderedOn: '2026-12-15' })).toBeNull()
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-10', orderedOn: null })).toBeNull()
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '', orderedOn: '' })).toBeNull()
+  })
+
+  it('says the same thing every time, so the screen can translate it', () => {
+    const one = checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-10', orderedOn: '2026-12-15' })
+    const two = checkPurchaseOrderExpectedDate({ expectedDate: '2020-01-01', orderedOn: '2026-12-15' })
+    expect(one?.message).toBe(two?.message)
   })
 })
 

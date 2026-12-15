@@ -31,6 +31,9 @@ export default defineConfig({
       '@contract/procurement': fileURLToPath(
         new URL('../packages/contract/src/entities/procurement', import.meta.url),
       ),
+      '@contract/rules/procurement': fileURLToPath(
+        new URL('../packages/contract/src/rules/procurement', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },

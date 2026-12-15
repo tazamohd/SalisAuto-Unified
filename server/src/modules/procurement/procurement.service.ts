@@ -45,6 +45,7 @@
 } from '@salis/contract'
 import {
   checkPurchaseOrderApprovable,
+  checkPurchaseOrderExpectedDate,
   checkPurchaseOrderSendable,
   checkReceive,
   nextMovingAverageCost,
@@ -434,6 +435,41 @@ export async function requisitionLines(tx: Tx, id: string) {
 
 /** Raises a draft purchase order, optionally from an approved requisition
  *  (which is then marked ordered so it cannot be raised twice). */
+/** The workshop's calendar day of an instant, as `YYYY-MM-DD`.
+ *
+ *  Riyadh time, not the server's UTC day: the BI aggregates date by that
+ *  one (D-016), but a purchase order's dates are the workshop's — an order
+ *  raised after midnight Riyadh is raised that day, not the day before. */
+function workshopDay(value: Date | string = new Date()): string {
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Riyadh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
+
+/** Refuses an expected delivery date that falls before the order date.
+ *
+ *  The order date is the day the order was raised, and for an order already
+ *  placed it is the day it was placed with the supplier — whichever the
+ *  order itself says. An order cannot be expected to arrive before it
+ *  existed. */
+function refuseExpectedDateBeforeOrder(args: {
+  expectedDate: string | null | undefined
+  orderedOn: Date | string | null | undefined
+}): void {
+  const failure = checkPurchaseOrderExpectedDate({
+    expectedDate: args.expectedDate,
+    /* An order with no date yet is being placed now, so today is its order
+     * date. */
+    orderedOn: args.orderedOn ? workshopDay(args.orderedOn) : workshopDay(),
+  })
+  if (failure) throw ruleViolated(failure.message, failure.field)
+}
+
 export async function createPurchaseOrder(
   tx: Tx,
   principal: Principal,
@@ -459,6 +495,9 @@ export async function createPurchaseOrder(
     }
     requisitionId = requisition.id
   }
+
+  /* The order is raised now, so the expected date cannot be before today. */
+  refuseExpectedDateBeforeOrder({ expectedDate: input.expectedDate, orderedOn: new Date() })
 
   const totals = purchaseOrderTotals(input.lines)
   const id = ulid()
@@ -529,6 +568,12 @@ export async function updatePurchaseOrder(
     patch.supplierName = input.supplierName
   }
   if (input.expectedDate !== undefined) {
+    /* The order date is the day the order was raised, or the day it was
+     * placed with the supplier when it already was. */
+    refuseExpectedDateBeforeOrder({
+      expectedDate: input.expectedDate,
+      orderedOn: before.orderedAt ?? before.createdAt,
+    })
     patch.expectedAt = input.expectedDate ? new Date(`${input.expectedDate}T00:00:00Z`) : null
   }
   if (input.notes !== undefined) patch.notes = input.notes
@@ -629,7 +674,15 @@ export async function sendPurchaseOrder(
   }
 
   /* `orderedAt` is when the order was placed with the supplier. An order raised
-   * as placed already carries it; one raised as a draft is stamped now. */
+   * as placed already carries it; one raised as a draft is stamped now.
+   *
+   *  The order is placed today, so it cannot be expected to have arrived
+   *  before today. */
+  refuseExpectedDateBeforeOrder({
+    expectedDate: before.expectedAt ? workshopDay(before.expectedAt) : null,
+    orderedOn: before.orderedAt ?? new Date(),
+  })
+
   const after = await updateRow(tx, 'purchaseOrder', before, {
     status: 'sent',
     orderedAt: before.orderedAt ?? NOW,
