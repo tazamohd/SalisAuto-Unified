@@ -19,7 +19,7 @@ import { STUCK_JOB_DEFAULT_MINUTES } from '@salis/contract'
 import type { DbHandle } from '../src/db/client'
 import { jobCards } from '../src/db/schema'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
-import { escalateStuckJobsForOrg, runStuckJobTick } from '../src/jobs/stuck-jobs'
+import { escalateStuckJobsForOrg, markEscalated, readStuckJobs, runStuckJobTick } from '../src/jobs/stuck-jobs'
 import type { EventTarget, Notifier } from '../src/notifications/events'
 import type { NotificationEvent } from '../src/notifications/notify'
 import { moveJobStage } from '../src/modules/stage-gates/stage-gates.service'
@@ -281,6 +281,53 @@ describe('escalating a stuck card', () => {
     )
     await escalateStuckJobsForOrg({ db: harness.handle.db, notifier }, SEED.orgId)
     expect(notifier.sent.filter((entry) => entry.event.message.startsWith(job.code))).toHaveLength(2)
+  })
+
+  it('takes the mark back when the notification is not filed, and retries on the next pass', async () => {
+    const job = await insertJob({ stage: 'qc', minutesAgo: STUCK_JOB_DEFAULT_MINUTES.qc + 5 })
+    const failing: Notifier = { emit: async () => undefined }
+    const first = await escalateStuckJobsForOrg({ db: harness.handle.db, notifier: failing }, SEED.orgId)
+    expect(first.some((row) => row.jobCardId === job.id)).toBe(false)
+    expect((await readJob(job.id))?.stage_escalated_at).toBeNull()
+
+    const notifier = recordingNotifier()
+    const second = await escalateStuckJobsForOrg({ db: harness.handle.db, notifier }, SEED.orgId)
+    expect(second.some((row) => row.jobCardId === job.id)).toBe(true)
+    expect(notifier.sent.filter((entry) => entry.event.message.startsWith(job.code))).toHaveLength(1)
+    expect((await readJob(job.id))?.stage_escalated_at).not.toBeNull()
+  })
+
+  it("does not mark a fresh stay at the same stage on the old stay's age", async () => {
+    const job = await insertJob({ stage: 'qc', minutesAgo: STUCK_JOB_DEFAULT_MINUTES.qc + 5 })
+    const now = new Date()
+    const [judged] = (
+      await withTenant(harness.handle.db, systemPrincipal(SEED.orgId, 'test'), (tx) =>
+        readStuckJobs(tx, SEED.orgId, now, { onlyUnescalated: true }),
+      )
+    ).filter((row) => row.jobCardId === job.id)
+    expect(judged).toBeDefined()
+    /* Between the read and the mark the card goes QC → repair → QC. */
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`update job_cards set stage_entered_at = now(), stage_escalated_at = null where id = ${job.id}`),
+    )
+    const marked = await withTenant(harness.handle.db, systemPrincipal(SEED.orgId, 'test'), (tx) =>
+      markEscalated(tx, judged!, now),
+    )
+    expect(marked).toBeUndefined()
+    expect((await readJob(job.id))?.stage_escalated_at).toBeNull()
+  })
+
+  it("lists a superadmin's own organization only, under its own thresholds", async () => {
+    const foreign = await insertJob({
+      stage: 'qc',
+      minutesAgo: STUCK_JOB_DEFAULT_MINUTES.qc + 5,
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+    })
+    const res = await call('GET', '/workshop/stuck-jobs', await harness.token('superadmin'))
+    expect(res.statusCode).toBe(200)
+    const listed = res.json().rows as Array<{ jobCardId: string }>
+    expect(listed.some((row) => row.jobCardId === foreign.id)).toBe(false)
   })
 
   it('reaches every organization from the tick, each under its own context', async () => {

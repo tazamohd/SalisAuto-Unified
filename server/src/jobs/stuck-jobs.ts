@@ -33,10 +33,11 @@
  *    (`stage_escalated_at IS NULL` and the stage unchanged), so a race that
  *    got past the lease still notifies once.
  *  - **The notification follows the commit.** The card is marked and audited
- *    in one transaction; the notifier files the inbox row after it, so a
- *    notification fault cannot undo the mark, and a failed mark sends nothing.
+ *    in one transaction; the notifier files the inbox row after it, and a
+ *    failed mark sends nothing. If the inbox row is not filed, the mark is
+ *    taken back, so the next tick retries it rather than losing it.
  */
-import { and, eq, inArray, isNull, lt, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, lt, lte, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import {
   STUCK_JOB_DECISIONS,
@@ -124,6 +125,9 @@ export async function readStuckJobs(
     .from(jobCards)
     .where(
       and(
+        /* Explicit, not left to RLS: a superadmin's `platform` scope reads
+         * every organization, and these are this organization's thresholds. */
+        eq(jobCards.orgId, orgId),
         isNull(jobCards.deletedAt),
         inArray(jobCards.stage, [...live]),
         lt(jobCards.stageEnteredAt, cutoff),
@@ -153,6 +157,35 @@ export async function readStuckJobs(
   return items.sort((a, b) => b.overdueMinutes - a.overdueMinutes || a.jobCode.localeCompare(b.jobCode))
 }
 
+/** Marks one judged stay as escalated. Conditional on the stay still being
+ *  the one judged: the stage has not moved, nobody escalated it in between,
+ *  and the card is still past the threshold — so a card that left and came
+ *  back to the same stage (QC → repair → QC) is not marked on the old stay's
+ *  age. It does not claim a version (the mark is the worker's own
+ *  bookkeeping); the `bump_version` trigger still moves it, so an advisor
+ *  saving this card in the same instant is asked to reload — once per stay at
+ *  most. `undefined` when the stay is no longer the one judged. */
+export async function markEscalated(
+  tx: Tx,
+  item: Pick<StuckJobItem, 'jobCardId' | 'stage' | 'thresholdMinutes'>,
+  now: Date,
+): Promise<{ branchId: string | null; stageEscalatedAt: Date | string | null } | undefined> {
+  const [row] = await tx
+    .update(jobCards)
+    .set({ stageEscalatedAt: sql`now()` } as never)
+    .where(
+      and(
+        eq(jobCards.id, item.jobCardId),
+        eq(jobCards.stage, item.stage),
+        lte(jobCards.stageEnteredAt, new Date(now.getTime() - item.thresholdMinutes * 60_000)),
+        isNull(jobCards.stageEscalatedAt),
+        isNull(jobCards.deletedAt),
+      ),
+    )
+    .returning({ branchId: jobCards.branchId, stageEscalatedAt: jobCards.stageEscalatedAt })
+  return row
+}
+
 export interface EscalationDeps {
   db: Database
   notifier?: Notifier
@@ -172,23 +205,7 @@ export async function escalateStuckJobsForOrg(
     const due = await readStuckJobs(tx, orgId, now, { onlyUnescalated: true })
     const marked: Array<StuckJobItem & { branchId: string | null }> = []
     for (const item of due) {
-      /* Conditional on the stay still being the one judged: the stage has not
-       * moved and nobody escalated it in between. It does not claim a version
-       * (the mark is the worker's own bookkeeping); the `bump_version`
-       * trigger still moves it, so an advisor saving this card in the same
-       * instant is asked to reload — once per stay at most. */
-      const [row] = await tx
-        .update(jobCards)
-        .set({ stageEscalatedAt: sql`now()` } as never)
-        .where(
-          and(
-            eq(jobCards.id, item.jobCardId),
-            eq(jobCards.stage, item.stage),
-            isNull(jobCards.stageEscalatedAt),
-            isNull(jobCards.deletedAt),
-          ),
-        )
-        .returning({ branchId: jobCards.branchId, stageEscalatedAt: jobCards.stageEscalatedAt })
+      const row = await markEscalated(tx, item, now)
       if (!row) continue
       await writeAudit(tx, {
         actor: principal,
@@ -208,13 +225,29 @@ export async function escalateStuckJobsForOrg(
     return marked
   })
 
-  for (const item of escalated) {
-    await deps.notifier?.emit(
-      { orgId, branchId: item.branchId, actorUserId: null },
-      events.jobStuck(item.jobCode),
+  const told: StuckJobItem[] = []
+  for (const { branchId, ...item } of escalated) {
+    if (!deps.notifier) {
+      told.push(item)
+      continue
+    }
+    const filed = await deps.notifier.emit({ orgId, branchId, actorUserId: null }, events.jobStuck(item.jobCode))
+    if (filed !== undefined) {
+      told.push(item)
+      continue
+    }
+    /* The notifier swallowed a fault and filed nothing. Take the mark back,
+     * so the next tick tries again and the list does not say managers were
+     * told when they were not. Same stay only: the stage is unchanged. */
+    deps.log?.warn({ orgId, jobCardId: item.jobCardId }, 'stuck-job notification not filed; escalation left for the next tick')
+    await withTenant(deps.db, principal, (tx) =>
+      tx
+        .update(jobCards)
+        .set({ stageEscalatedAt: null } as never)
+        .where(and(eq(jobCards.id, item.jobCardId), eq(jobCards.stage, item.stage), isNull(jobCards.deletedAt))),
     )
   }
-  return escalated.map(({ branchId: _branchId, ...item }) => item)
+  return told
 }
 
 /** The organizations with at least one live card that has not been escalated

@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1128,
-    "cases": 10894,
+    "cases": 10897,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8062,
+      "UNIT_OR_API": 8065,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -39396,9 +39396,12 @@
         "does not show another organization's cards",
         "is a staff surface: a customer is refused",
         "tells managers once per stay, audits it, and does it again after the next move",
+        "takes the mark back when the notification is not filed, and retries on the next pass",
+        "does not mark a fresh stay at the same stage on the old stay's age",
+        "lists a superadmin's own organization only, under its own thresholds",
         "reaches every organization from the tick, each under its own context"
       ],
-      "caseCount": 11,
+      "caseCount": 14,
       "touches": [
         {
           "method": "DELETE",
@@ -39431,7 +39434,9 @@
         "manager",
         "customer",
         "qc",
-        "advisor"
+        "advisor",
+        "test",
+        "superadmin"
       ]
     },
     {
