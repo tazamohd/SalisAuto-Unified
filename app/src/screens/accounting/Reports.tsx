@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileFilterDrawer, MobilePageHeader } from '@/components/shell/MobileShell'
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Button } from '@/components/ui/Button'
 import { BarList, CountBars, Donut } from '@/components/ui/Charts'
@@ -10,10 +10,18 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { isLive } from '@/data/repository'
+import {
+  financeStatements,
+  isLive,
+  type FinancialStatements,
+  type PeriodQuery,
+  type StatementPeriod,
+} from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
-import { AggregateGapNotice } from './ReportControls'
+import { PeriodNote, PeriodPicker, usePeriodChoice } from './PeriodControls'
+import { AggregateGapNotice, ServerTotalsNote } from './ReportControls'
 import { useInvoicesSummary, useTrialBalance } from './useFinanceReports'
+import { useFinancialStatements } from './useFinanceStatements'
 
 /** The reporting screens.
  *
@@ -103,11 +111,19 @@ function useLedgerTotals() {
  *  more than 25 chart-of-accounts rows or invoices would see a real-looking
  *  revenue, profit or balance-sheet total that is quietly short — the same
  *  class of bug `MAX_PAGE_SIZE`'s own docstring warns about elsewhere.
- *  `GET /accounting/reports/trial-balance` and `GET /invoices/summary`
- *  already compute these same figures in SQL over the whole tenant scope
- *  (F-028), so live mode reads those instead of re-summing a page. The
- *  fixture path is untouched — its collections are never paginated, so the
- *  client sum there is exact.
+ *
+ *  Live mode therefore reads what the server computes in SQL over the whole
+ *  tenant scope, and never re-sums a page (FI10):
+ *   - `GET /accounting/reports/statements` — the profit and loss for the
+ *     period and the balance sheet as at its end, with the profit carried as
+ *     unclosed earnings beside equity until a year-end close moves it into
+ *     them. It replaces `GET /accounting/reports/trial-balance`, which sets
+ *     assets against liabilities plus equity and leaves the profit out, so a
+ *     workshop that had traded and not closed its year read "unbalanced" by
+ *     its own profit.
+ *   - `GET /invoices/summary` — receivable.
+ *  The fixture path is untouched — its collections are never paginated, so
+ *  the client sum there is exact.
  *
  *  Takes the fixture totals as a parameter rather than calling
  *  `useLedgerTotals()` itself: `FinancialReports`/`FinancialStatements` fetch
@@ -115,29 +131,41 @@ function useLedgerTotals() {
  *  (BLK-004's registry detector only recognizes a call written there, not one
  *  nested inside a wrapper hook), so they build the same shape by hand and
  *  hand it in; `ExecutiveReports`/`BIDashboard` pass `useLedgerTotals()`
- *  straight through. */
-function useHeadlineFigures(fixture: ReturnType<typeof useLedgerTotals>) {
-  const tb = useTrialBalance()
+ *  straight through, with no period, which the server reads as all time. */
+function useHeadlineFigures(fixture: ReturnType<typeof useLedgerTotals>, query: PeriodQuery = {}) {
+  const statements = useFinancialStatements(query)
   const invoicesSummary = useInvoicesSummary({})
 
-  if (!isLive) return { ...fixture, live: false as const }
-
-  const p = tb.data?.profitAndLoss
-  const b = tb.data?.balanceSheet
+  const p = isLive ? statements.data?.profitAndLoss : undefined
+  const b = isLive ? statements.data?.balanceSheet : undefined
 
   return {
     ...fixture,
-    isLoading: fixture.isLoading || tb.isLoading,
-    isError: fixture.isError || tb.isError,
-    error: fixture.error ?? tb.error,
-    revenue: p ? fromHalalas(p.revenueHalalas) : 0,
-    expenseAccounts: p ? fromHalalas(p.expenseHalalas) : 0,
-    profit: p ? fromHalalas(p.netHalalas) : 0,
-    assets: b ? fromHalalas(b.assetsHalalas) : 0,
-    liabilities: b ? fromHalalas(b.liabilitiesHalalas) : 0,
-    equity: b ? fromHalalas(b.equityHalalas) : 0,
-    receivable: invoicesSummary.data ? fromHalalas(invoicesSummary.data.outstandingHalalas) : 0,
-    live: true as const,
+    isLoading: fixture.isLoading || statements.isLoading,
+    isError: fixture.isError || statements.isError,
+    error: fixture.error ?? statements.error,
+    /* The period the figures are for, as the server resolved it. Null on the
+     * fixture build, where there is no period to resolve. */
+    period: isLive ? (statements.data?.period ?? null) : null,
+    revenue: p ? fromHalalas(p.revenueHalalas) : fixture.revenue,
+    expenseAccounts: p ? fromHalalas(p.expenseHalalas) : fixture.expenseAccounts,
+    profit: p ? fromHalalas(p.netIncomeHalalas) : fixture.profit,
+    assets: b ? fromHalalas(b.assetsHalalas) : fixture.assets,
+    liabilities: b ? fromHalalas(b.liabilitiesHalalas) : fixture.liabilities,
+    equity: b ? fromHalalas(b.equityHalalas) : fixture.equity,
+    /* The profit not yet closed into equity: the server's figure, and null on
+     * the fixture build. There the chart's equity already holds the profit its
+     * revenue and expense accounts still carry, so nothing is unclosed and
+     * the assets stand against liabilities plus equity alone. */
+    unclosedEarnings: b ? fromHalalas(b.unclosedEarningsHalalas) : null,
+    /* The server's whole balance-sheet block, verdict and difference
+     * included, so the identity is never re-derived from rounded riyals. */
+    balanceSheet: b ?? null,
+    receivable: !isLive
+      ? fixture.receivable
+      : invoicesSummary.data
+        ? fromHalalas(invoicesSummary.data.outstandingHalalas)
+        : 0,
   }
 }
 
@@ -154,10 +182,67 @@ function useCountReads(reads: readonly { isLoading: boolean; isError: boolean; e
   }
 }
 
+// ── the balance sheet's identity ───────────────────────────────────────────
+
+type BalanceSheetBlock = FinancialStatements['balanceSheet']
+
+/** The balance sheet's identity, and the honest notice when it fails.
+ *
+ *  Live, the verdict is the server's — assets = liabilities + equity +
+ *  unclosed earnings, with the difference it computed, in halalas. On the
+ *  fixture build it is the seeded chart's arithmetic against liabilities plus
+ *  equity, which is the identity that chart satisfies. Either way a
+ *  difference is reported where the statement is read, never tied off. */
+function BalanceSheetNotice({
+  totals,
+}: {
+  totals: { assets: number; liabilities: number; equity: number; balanceSheet: BalanceSheetBlock | null }
+}) {
+  const { t } = usePreferences()
+  const sheet = totals.balanceSheet
+  const unbalanced = sheet
+    ? !sheet.balanced
+    : Math.abs(totals.assets - (totals.liabilities + totals.equity)) > 0.005
+  if (!unbalanced) return null
+
+  return (
+    <div className="flex flex-col gap-1 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
+      <p className="m-0 flex items-center gap-2">
+        <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
+        {sheet
+          ? t('Assets do not equal liabilities, equity and unclosed earnings.')
+          : t('Assets do not equal liabilities plus equity in the seeded ledger.')}
+      </p>
+      {sheet ? (
+        <p className="m-0">
+          {t('Difference')}:{' '}
+          <Money sar={fromHalalas(sheet.differenceHalalas)} className="font-semibold text-salis-orange-ink" />.{' '}
+          {t(
+            'The balance sheet does not balance by the difference shown. It is reported as recorded, not adjusted; the trial balance reports the same residual.',
+          )}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** The period picker, on a build with a statements route to ask. What a year
+ *  means is the server's answer (D-001), not the picker's. Null without it, so
+ *  a fixture build offers no period it cannot resolve. */
+function reportPeriodPicker(
+  choice: ReturnType<typeof usePeriodChoice>['choice'],
+  setChoice: ReturnType<typeof usePeriodChoice>['setChoice'],
+  period: StatementPeriod | null,
+) {
+  if (financeStatements === null) return null
+  return <PeriodPicker value={choice} onChange={setChoice} currentYear={period?.currentYear} />
+}
+
 // ── Financial reports ───────────────────────────────────────────────────────
 export function FinancialReports() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const { choice, setChoice, query } = usePeriodChoice()
   const { data: accounts = [], isLoading: aL, isError: aE, error: aErr, refetch: aR } = useCollection('chartOfAccounts')
   const { data: expenses = [], isLoading: eL } = useCollection('expenses')
   const { data: invoices = [], isLoading: iL } = useCollection('invoices')
@@ -165,19 +250,35 @@ export function FinancialReports() {
     () => computeLedgerTotals(accounts, expenses, invoices),
     [accounts, expenses, invoices],
   )
-  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures({
-    ...fixtureTotals,
-    isLoading: aL || eL || iL,
-    isError: aE,
-    error: aErr,
-    refetch: aR,
-  })
+  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(
+    {
+      ...fixtureTotals,
+      isLoading: aL || eL || iL,
+      isError: aE,
+      error: aErr,
+      refetch: aR,
+    },
+    query,
+  )
 
+  /* Live, the period is stated once under the header, as the server resolved
+   * it: "period to date" would be a claim about a period nobody chose, and
+   * all time is not a period to date. */
+  const dated: Stat['caption'] = totals.period ? undefined : 'Period to date'
   const stats: Stat[] = [
-    { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },
-    { label: 'Expenses', value: formatSar(totals.expenseAccounts), caption: 'Period to date', tone: 'warning' },
-    { label: 'Net Profit', value: formatSar(totals.profit), caption: 'Revenue less expenses', tone: 'info' },
+    { label: 'Revenue', value: formatSar(totals.revenue), caption: dated, highlight: true },
+    { label: 'Expenses', value: formatSar(totals.expenseAccounts), caption: dated, tone: 'warning' },
+    { label: 'Net Profit', value: formatSar(totals.profit), caption: dated, tone: 'info' },
     { label: 'Receivable', value: formatSar(totals.receivable), caption: 'Outstanding invoices' },
+  ]
+
+  /* Live, the unclosed earnings are a fourth claim on the assets; the fixture
+   * chart has none (see `useHeadlineFigures`). */
+  const balanceSegments = [
+    { label: 'Assets', value: totals.assets },
+    { label: 'Liabilities', value: totals.liabilities },
+    { label: 'Equity', value: totals.equity },
+    ...(totals.unclosedEarnings === null ? [] : [{ label: 'Unclosed Earnings', value: totals.unclosedEarnings }]),
   ]
 
   /* Live mode: this is a money sum grouped by category, and there is no
@@ -202,42 +303,81 @@ export function FinancialReports() {
   if (isLoading) return <Loading label={t('Loading reports...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
+  const periodPicker = reportPeriodPicker(choice, setChoice, totals.period)
+  const profitAndLoss = (
+    <Section
+      title={t('Profit & Loss')}
+      subtitle={
+        totals.period ? t('Revenue less expenses posted in the period') : t('Derived from the chart of accounts')
+      }
+    >
+      <BarList
+        rows={[
+          { label: 'Revenue', value: totals.revenue },
+          { label: 'Expense', value: totals.expenseAccounts },
+          { label: 'Net Profit', value: Math.max(0, totals.profit) },
+        ]}
+      />
+    </Section>
+  )
+  const expensesByCategory = (
+    <Section title={t('Expenses by Category')} subtitle={t('Approved and pending claims')}>
+      {isLive ? (
+        <AggregateGapNotice endpoint="GET /expenses/summary — no endpoint sums expense totals by category" />
+      ) : byCategory.length ? (
+        <BarList rows={byCategory} />
+      ) : (
+        <p className="text-[13px] text-muted">{t('No expenses recorded')}</p>
+      )}
+    </Section>
+  )
+  const balanceSheet = (
+    <Section
+      title={t('Balance Sheet')}
+      subtitle={
+        totals.period
+          ? t('Assets against liabilities, equity and unclosed earnings')
+          : t('Assets against liabilities and equity')
+      }
+    >
+      <Donut
+        segments={balanceSegments}
+        centerValue={formatSar(totals.assets, { bare: true })}
+        centerLabel="Assets"
+      />
+      {/* Assets must equal what is claimed on them. Saying so where it fails
+          beats letting it pass silently into a statement. */}
+      <BalanceSheetNotice totals={totals} />
+    </Section>
+  )
+  /* What the server computed, in its own figures. The balance sheet is the
+   * statements route's (the profit counted); the trial balance keeps to its
+   * own route and its own question, debits against credits. */
+  const serverFigures = isLive ? (
+    <>
+      <ServerBalanceSheet period={query} />
+      <ServerTrialBalance />
+    </>
+  ) : null
+
   if (isMobile) {
     return (
       <>
-        <MobilePageHeader icon="TrendingUp" title={t('Financial Reports')} />
+        <MobilePageHeader
+          icon="TrendingUp"
+          title={t('Financial Reports')}
+          actions={
+            periodPicker ? <MobileFilterDrawer label="Filters">{periodPicker}</MobileFilterDrawer> : null
+          }
+        />
+        {totals.period ? <PeriodNote period={totals.period} /> : null}
+        {totals.period ? <ServerTotalsNote endpoint="GET /accounting/reports/statements" /> : null}
         {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <StatRow stats={stats} />
-        <Section title={t('Profit & Loss')} subtitle={t('Derived from the chart of accounts')}>
-          <BarList
-            rows={[
-              { label: 'Revenue', value: totals.revenue },
-              { label: 'Expense', value: totals.expenseAccounts },
-              { label: 'Net Profit', value: Math.max(0, totals.profit) },
-            ]}
-          />
-        </Section>
-        <Section title={t('Expenses by Category')} subtitle={t('Approved and pending claims')}>
-          {isLive ? (
-            <AggregateGapNotice endpoint="GET /expenses/summary — no endpoint sums expense totals by category" />
-          ) : byCategory.length ? (
-            <BarList rows={byCategory} />
-          ) : (
-            <p className="text-[13px] text-muted">{t('No expenses recorded')}</p>
-          )}
-        </Section>
-        <Section title={t('Balance Sheet')} subtitle={t('Assets against liabilities and equity')}>
-          <Donut
-            segments={[
-              { label: 'Assets', value: totals.assets },
-              { label: 'Liabilities', value: totals.liabilities },
-              { label: 'Equity', value: totals.equity },
-            ]}
-            centerValue={formatSar(totals.assets, { bare: true })}
-            centerLabel="Assets"
-          />
-        </Section>
-        {isLive ? <ServerLedgerSummary /> : null}
+        {profitAndLoss}
+        {expensesByCategory}
+        {balanceSheet}
+        {serverFigures}
       </>
     )
   }
@@ -248,128 +388,145 @@ export function FinancialReports() {
         icon="TrendingUp"
         title={t('Financial Reports')}
         subtitle={t('Balance sheet, P&L, cash flow and trial balance')}
-        actions={<ExportButtons />}
+        actions={
+          <>
+            {periodPicker}
+            <ExportButtons />
+          </>
+        }
       />
+      {totals.period ? <PeriodNote period={totals.period} /> : null}
+      {totals.period ? <ServerTotalsNote endpoint="GET /accounting/reports/statements" /> : null}
       {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <StatRow stats={stats} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Section title={t('Profit & Loss')} subtitle={t('Derived from the chart of accounts')}>
-          <BarList
-            rows={[
-              { label: 'Revenue', value: totals.revenue },
-              { label: 'Expense', value: totals.expenseAccounts },
-              { label: 'Net Profit', value: Math.max(0, totals.profit) },
-            ]}
-          />
-        </Section>
-
-        <Section title={t('Expenses by Category')} subtitle={t('Approved and pending claims')}>
-          {isLive ? (
-            <AggregateGapNotice endpoint="GET /expenses/summary — no endpoint sums expense totals by category" />
-          ) : byCategory.length ? (
-            <BarList rows={byCategory} />
-          ) : (
-            <p className="text-[13px] text-muted">{t('No expenses recorded')}</p>
-          )}
-        </Section>
+        {profitAndLoss}
+        {expensesByCategory}
       </div>
 
-      <Section title={t('Balance Sheet')} subtitle={t('Assets against liabilities and equity')}>
-        <Donut
-          segments={[
-            { label: 'Assets', value: totals.assets },
-            { label: 'Liabilities', value: totals.liabilities },
-            { label: 'Equity', value: totals.equity },
-          ]}
-          centerValue={formatSar(totals.assets, { bare: true })}
-          centerLabel="Assets"
-        />
-        {/* Assets must equal liabilities plus equity. Saying so where it fails
-            beats letting it pass silently into a statement. */}
-        {Math.abs(totals.assets - (totals.liabilities + totals.equity)) > 0.005 ? (
-          <p className="flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
-            <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
-            {t('Assets do not equal liabilities plus equity in the seeded ledger.')}
-          </p>
-        ) : null}
-      </Section>
-
-      {isLive ? <ServerLedgerSummary /> : null}
+      {balanceSheet}
+      {serverFigures}
     </>
   )
 }
 
-/** The server-computed trial balance and balance sheet, live only (F-028).
- *
- *  The charts above derive from the chart-of-accounts rows the client holds;
- *  this section shows what `GET /accounting/reports/trial-balance` summed in
- *  SQL over the whole tenant scope — the P&L roll-up, the debit/credit totals,
- *  and the balance-sheet identity, which carries F-008's real imbalance
- *  (`balanced:false`). It is rendered honestly, not tied off; the imbalance
- *  banner above stays visible either way. `financeReports` is null on the
- *  fixtures, so this never mounts there. */
-function ServerLedgerSummary() {
+/** One row of a server-computed roll-up: a label and the server's integer
+ *  halalas. Nothing here is summed. `strong` is the line a reader checks the
+ *  others by; `warn` is orange — a condition needing attention, never red. */
+function ServerRow({ label, halalas, strong, warn }: { label: string; halalas: number; strong?: boolean; warn?: boolean }) {
+  return (
+    <div
+      className={
+        'flex items-center justify-between border-0 border-b border-solid border-border py-3 last:border-b-0 ' +
+        (strong ? 'text-base font-bold text-heading' : 'text-[13px] text-body')
+      }
+    >
+      <span>{label}</span>
+      <Money
+        sar={fromHalalas(halalas)}
+        className={warn ? 'font-semibold text-salis-orange-ink' : strong ? 'font-bold' : ''}
+      />
+    </div>
+  )
+}
+
+/** An orange notice for a server-computed check that failed — a condition
+ *  needing attention, never red. */
+function ServerNotice({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-2 flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
+      <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
+      {children}
+    </p>
+  )
+}
+
+/** The server-computed balance sheet, live only (FI10): what
+ *  `GET /accounting/reports/statements` computed for the period picked above,
+ *  in SQL over the whole tenant scope. The identity is assets = liabilities +
+ *  equity + unclosed earnings — the profit sits beside equity until a
+ *  year-end close moves it into retained earnings — and a difference is
+ *  rendered with its amount, not tied off. It is the same query as the
+ *  figures above, so it is one request, not a second one. */
+function ServerBalanceSheet({ period }: { period: PeriodQuery }) {
   const { t } = usePreferences()
-  const query = useTrialBalance()
+  const query = useFinancialStatements(period)
+  const title = t('Balance sheet (server-computed)')
 
   if (query.isLoading) {
     return (
-      <Section title={t('Trial balance (server-computed)')}>
+      <Section title={title}>
+        <Loading label={t('Loading the balance sheet…')} />
+      </Section>
+    )
+  }
+  if (query.error || !query.data) {
+    return (
+      <Section title={title}>
+        <ErrorState description={query.error?.message} onRetry={() => void query.refetch()} />
+      </Section>
+    )
+  }
+
+  const bs = query.data.balanceSheet
+  return (
+    <Section title={title} subtitle={t('Summed by the server over your organization, not in the browser')}>
+      <div className="flex flex-col">
+        <ServerRow label={t('Assets')} halalas={bs.assetsHalalas} />
+        <ServerRow label={t('Liabilities + equity + unclosed earnings')} halalas={bs.liabilitiesEquityAndEarningsHalalas} />
+        <ServerRow label={t('Balance-sheet difference')} halalas={bs.differenceHalalas} strong warn={!bs.balanced} />
+      </div>
+      {bs.balanced ? (
+        <p className="mt-2 text-[12.5px] text-muted">{t('The balance sheet balances.')}</p>
+      ) : (
+        <ServerNotice>
+          {t('Assets do not equal liabilities, equity and unclosed earnings.')}{' '}
+          {t(
+            'The balance sheet does not balance by the difference shown. It is reported as recorded, not adjusted; the trial balance reports the same residual.',
+          )}
+        </ServerNotice>
+      )}
+    </Section>
+  )
+}
+
+/** The server-computed trial balance totals, live only (F-028): posted debits
+ *  against posted credits, summed in SQL over the whole tenant scope. The
+ *  balance-sheet identity is deliberately not read from here: this route sets
+ *  assets against liabilities plus equity and leaves the profit out, which is
+ *  the trial balance's check and not the balance sheet's (`ServerBalanceSheet`
+ *  reads the statements route for that). */
+function ServerTrialBalance() {
+  const { t } = usePreferences()
+  const query = useTrialBalance()
+  const title = t('Trial balance (server-computed)')
+
+  if (query.isLoading) {
+    return (
+      <Section title={title}>
         <Loading label={t('Loading the ledger roll-up…')} />
       </Section>
     )
   }
   if (query.error || !query.data) {
     return (
-      <Section title={t('Trial balance (server-computed)')}>
+      <Section title={title}>
         <ErrorState description={query.error?.message} onRetry={() => void query.refetch()} />
       </Section>
     )
   }
 
   const tb = query.data
-  const bs = tb.balanceSheet
-  const rows: readonly { label: string; halalas: number; strong?: boolean; warn?: boolean }[] = [
-    { label: t('Total debits'), halalas: tb.totals.debitHalalas },
-    { label: t('Total credits'), halalas: tb.totals.creditHalalas },
-    { label: t('Assets'), halalas: bs.assetsHalalas },
-    { label: t('Liabilities + equity'), halalas: bs.liabilitiesPlusEquityHalalas },
-    {
-      label: t('Balance-sheet difference'),
-      halalas: bs.differenceHalalas,
-      strong: true,
-      warn: !bs.balanced,
-    },
-  ]
-
   return (
-    <Section
-      title={t('Trial balance (server-computed)')}
-      subtitle={t('Summed by the server over your organization, not in the browser')}
-    >
+    <Section title={title} subtitle={t('Summed by the server over your organization, not in the browser')}>
       <div className="flex flex-col">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            className={
-              'flex items-center justify-between border-0 border-b border-solid border-border py-3 last:border-b-0 ' +
-              (row.strong ? 'text-base font-bold text-heading' : 'text-[13px] text-body')
-            }
-          >
-            <span>{row.label}</span>
-            <Money
-              sar={fromHalalas(row.halalas)}
-              className={row.warn ? 'font-semibold text-salis-orange-ink' : row.strong ? 'font-bold' : ''}
-            />
-          </div>
-        ))}
+        <ServerRow label={t('Total debits')} halalas={tb.totals.debitHalalas} />
+        <ServerRow label={t('Total credits')} halalas={tb.totals.creditHalalas} />
+        <ServerRow label={t('Difference')} halalas={tb.totals.differenceHalalas} strong warn={!tb.balanced} />
       </div>
-      {bs.balanced ? null : (
-        <p className="mt-2 flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
-          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
-          {t('The server confirms assets do not equal liabilities plus equity — the books are not tied off.')}
-        </p>
+      {tb.balanced ? null : (
+        <ServerNotice>{t('The posted ledger does not balance: debits do not equal credits.')}</ServerNotice>
       )}
     </Section>
   )
@@ -379,6 +536,7 @@ function ServerLedgerSummary() {
 export function FinancialStatements() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const { choice, setChoice, query } = usePeriodChoice()
   const { data: accounts = [], isLoading: aL, isError: aE, error: aErr, refetch: aR } = useCollection('chartOfAccounts')
   const { data: expenses = [], isLoading: eL } = useCollection('expenses')
   const { data: invoices = [], isLoading: iL } = useCollection('invoices')
@@ -386,14 +544,20 @@ export function FinancialStatements() {
     () => computeLedgerTotals(accounts, expenses, invoices),
     [accounts, expenses, invoices],
   )
-  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures({
-    ...fixtureTotals,
-    isLoading: aL || eL || iL,
-    isError: aE,
-    error: aErr,
-    refetch: aR,
-  })
+  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(
+    {
+      ...fixtureTotals,
+      isLoading: aL || eL || iL,
+      isError: aE,
+      error: aErr,
+      refetch: aR,
+    },
+    query,
+  )
 
+  /* The profit and loss for the period, then the balance sheet as at its
+   * end. Live, the unclosed earnings are the fourth claim on the assets; the
+   * fixture chart has none (see `useHeadlineFigures`). */
   const rows: readonly { label: string; value: number; strong?: boolean }[] = [
     { label: 'Revenue', value: totals.revenue },
     { label: 'Expense', value: totals.expenseAccounts },
@@ -401,6 +565,7 @@ export function FinancialStatements() {
     { label: 'Assets', value: totals.assets },
     { label: 'Liabilities', value: totals.liabilities },
     { label: 'Equity', value: totals.equity, strong: true },
+    ...(totals.unclosedEarnings === null ? [] : [{ label: 'Unclosed Earnings', value: totals.unclosedEarnings }]),
   ]
 
   /* Nothing recorded at all is said outright rather than left as a page of
@@ -409,27 +574,48 @@ export function FinancialStatements() {
   if (isLoading) return <Loading label={t('Loading statements...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
+  const periodPicker = reportPeriodPicker(choice, setChoice, totals.period)
+  const summary = (
+    <Section
+      title={t('Statement Summary')}
+      subtitle={
+        totals.period
+          ? t('Figures the server computed from the posted ledger')
+          : t('Figures derive from the chart of accounts')
+      }
+    >
+      <div className="flex flex-col">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className={
+              'flex items-center justify-between border-b border-border py-3 last:border-b-0 ' +
+              (row.strong ? 'text-base font-bold text-heading' : 'text-[13px] text-body')
+            }
+          >
+            <span>{t(row.label)}</span>
+            <Money sar={row.value} className={row.strong ? 'font-bold' : ''} />
+          </div>
+        ))}
+      </div>
+      <BalanceSheetNotice totals={totals} />
+    </Section>
+  )
+
   if (isMobile) {
     return (
       <>
-        <MobilePageHeader icon="FileText" title={t('Financial Statements')} />
+        <MobilePageHeader
+          icon="FileText"
+          title={t('Financial Statements')}
+          actions={
+            periodPicker ? <MobileFilterDrawer label="Filters">{periodPicker}</MobileFilterDrawer> : null
+          }
+        />
+        {totals.period ? <PeriodNote period={totals.period} /> : null}
+      {totals.period ? <ServerTotalsNote endpoint="GET /accounting/reports/statements" /> : null}
         {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
-        <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
-          <div className="flex flex-col">
-            {rows.map((row) => (
-              <div
-                key={row.label}
-                className={
-                  'flex items-center justify-between border-b border-border py-3 last:border-b-0 ' +
-                  (row.strong ? 'text-base font-bold text-heading' : 'text-[13px] text-body')
-                }
-              >
-                <span>{t(row.label)}</span>
-                <Money sar={row.value} className={row.strong ? 'font-bold' : ''} />
-              </div>
-            ))}
-          </div>
-        </Section>
+        {summary}
       </>
     )
   }
@@ -440,25 +626,17 @@ export function FinancialStatements() {
         icon="FileText"
         title={t('Financial Statements')}
         subtitle={t('IFRS statements for the current period')}
-        actions={<ExportButtons />}
+        actions={
+          <>
+            {periodPicker}
+            <ExportButtons />
+          </>
+        }
       />
+      {totals.period ? <PeriodNote period={totals.period} /> : null}
+      {totals.period ? <ServerTotalsNote endpoint="GET /accounting/reports/statements" /> : null}
       {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
-      <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
-        <div className="flex flex-col">
-          {rows.map((row) => (
-            <div
-              key={row.label}
-              className={
-                'flex items-center justify-between border-b border-border py-3 last:border-b-0 ' +
-                (row.strong ? 'text-base font-bold text-heading' : 'text-[13px] text-body')
-              }
-            >
-              <span>{t(row.label)}</span>
-              <Money sar={row.value} className={row.strong ? 'font-bold' : ''} />
-            </div>
-          ))}
-        </div>
-      </Section>
+      {summary}
     </>
   )
 }
