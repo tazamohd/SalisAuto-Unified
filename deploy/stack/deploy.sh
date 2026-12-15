@@ -83,8 +83,9 @@ host_side_url() {
 
 # ── 2. Build and start ───────────────────────────────────────────────────────
 compose up -d --build --remove-orphans --wait --wait-timeout 300 || {
-  echo "deploy FAILED — api did not become healthy. Last api logs:" >&2
+  echo "deploy FAILED — a service did not become healthy. Last api (and web, if enabled) logs:" >&2
   compose logs --tail 80 api >&2 || true
+  compose --profile web logs --tail 40 web >&2 2>/dev/null || true
   exit 1
 }
 

@@ -23,12 +23,14 @@ case "$SALIS_ENV" in
     SALIS_COMPOSE_PROJECT=salis-staging
     SALIS_IMAGE_REPO=salis-api
     SALIS_API_IMAGE=salis-api:staging
+    SALIS_WEB_IMAGE=salis-web:staging
     ;;
   delivery|production)
     default_root="/opt/salis/$SALIS_ENV"
     SALIS_COMPOSE_PROJECT="salis-$SALIS_ENV"
     SALIS_IMAGE_REPO="salis-api-$SALIS_ENV"
     SALIS_API_IMAGE="salis-api-$SALIS_ENV:current"
+    SALIS_WEB_IMAGE="salis-web-$SALIS_ENV:current"
     ;;
   *) die "SALIS_ENV must be stage, delivery or production (got '$SALIS_ENV')" ;;
 esac
@@ -51,4 +53,4 @@ if [ -f "$ENV_FILE" ]; then
   fi
 fi
 
-export SALIS_ENV SALIS_COMPOSE_PROJECT SALIS_API_IMAGE SALIS_ENV_FILE
+export SALIS_ENV SALIS_COMPOSE_PROJECT SALIS_API_IMAGE SALIS_WEB_IMAGE SALIS_ENV_FILE

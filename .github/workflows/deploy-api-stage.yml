@@ -47,7 +47,7 @@ jobs:
       - name: Did this commit change the API?
         id: changed
         run: |
-          paths="server/ packages/contract/ app/src/data/generated/ deploy/stack/ .dockerignore .github/workflows/deploy-api.yml .github/workflows/deploy-api-stage.yml"
+          paths="server/ packages/contract/ app/ Dockerfile nginx.conf deploy/stack/ .dockerignore .github/workflows/deploy-api.yml .github/workflows/deploy-api-stage.yml"
           # git diff --quiet: 0 = no change, 1 = change, anything else = it
           # could not tell (e.g. no first parent) — never read that as "no change".
           rc=0

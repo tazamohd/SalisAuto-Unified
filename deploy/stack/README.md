@@ -258,3 +258,36 @@ browser app can reach this API only:
   blocks (`app/scripts/check-api-config.mjs`). Not done yet: tracked as MVP-05.
 
 curl and the workflow's own probes are unaffected (no browser, no CSP).
+
+## 8. Serving the web app from the same host (optional)
+
+The stack can also serve the web app itself, which is how an environment runs
+without Vercel. The `web` service builds the root `Dockerfile` (the SPA behind
+the repo's `nginx.conf`) with `VITE_API_URL=/api/v1` and
+`SALIS_BUILD_KIND=production`, so the browser calls its own origin and nginx
+forwards `/api/` to the api over the compose network: option (a) of section 7,
+with no CORS or CSP change. Caddy gets certificates for, and routes, the
+hostnames in `WEB_DOMAINS` to it. The api keeps its own hostname
+(`API_DOMAIN`).
+
+To turn it on for an environment, add to `<root>/.env`:
+
+```
+COMPOSE_PROFILES=web
+WEB_DOMAINS=salisauto.app, www.salisauto.app, app.salisauto.app
+```
+
+(use `COMPOSE_PROFILES=web,localdb` if the database also runs in this stack).
+Point each hostname's DNS at the host **before** the next deploy, or Caddy
+cannot get their certificates and keeps retrying. The next deploy builds the
+SPA on the host and starts it; `deploy.sh` waits for its health check as for
+the api's. Without `COMPOSE_PROFILES=web` nothing changes: no web image is
+built and `WEB_DOMAINS` is ignored.
+
+`nginx.conf` sends `/` on `salisauto.app` and `www.salisauto.app` to the 2030
+public page (`/2030/`); every other hostname in `WEB_DOMAINS` (for example
+`app.salisauto.app`) opens the app.
+
+Rollback (section 6) covers the api image only. The web image is rebuilt from
+the shipped commit on every deploy, so to roll the web app back, run the
+deploy workflow for the older release.
