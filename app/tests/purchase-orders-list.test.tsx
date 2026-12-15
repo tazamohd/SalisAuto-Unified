@@ -98,4 +98,19 @@ describe('the purchase-order list', () => {
     expect(screen.queryByText(PAST)).toBeNull()
     expect(screen.queryByText(AHEAD)).toBeNull()
   })
+
+  it('flags an order that is late, and only an order that is late', async () => {
+    renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'procurement' })
+
+    const table = await screen.findByRole('table')
+    const rows = within(table).getAllByRole('row')
+    const rowFor = (code: string) => rows.find((row) => within(row).queryByText(code) !== null)!
+
+    /* Late: the expected date has passed and the goods have not arrived. */
+    expect(within(rowFor('PO-LATE')).getByText('Overdue')).toBeInTheDocument()
+    /* Done: the goods arrived, so the order is not late. */
+    expect(within(rowFor('PO-ARRIVED')).queryByText('Overdue')).toBeNull()
+    /* Not yet due. */
+    expect(within(rowFor('PO-AHEAD')).queryByText('Overdue')).toBeNull()
+  })
 })

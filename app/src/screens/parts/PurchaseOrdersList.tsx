@@ -11,7 +11,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { formatDate } from '@/lib/formatDate'
+import { formatDate, localDay, todayIso } from '@/lib/formatDate'
 
 /** All purchase orders raised against the workshop's own suppliers (BLK-004):
  *  read through the repository seam from `purchaseOrders` — the same
@@ -51,6 +51,19 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
   closed: 'Closed',
 }
 
+/** Whether this order's goods are late.
+ *
+ *  The expected date is a calendar day and "today" is the workshop's own
+ *  day, so the comparison is between days and not between instants. An order
+ *  whose goods have arrived is not late — it is done — and a closed one has
+ *  been received on its way there. */
+function isOverdue(po: PurchaseOrder): boolean {
+  if (po.status === 'received' || po.status === 'closed') return false
+  const expected = localDay(po.expectedAt)
+  if (!expected) return false
+  return expected < todayIso()
+}
+
 
 export function PurchaseOrdersList() {
   const { t, language } = usePreferences()
@@ -72,7 +85,15 @@ export function PurchaseOrdersList() {
     { header: 'Supplier', cell: (po) => po.supplierName },
     { header: 'Total', cell: (po) => <Money halalas={po.totalHalalas} className="font-medium text-heading" /> },
     { header: 'Ordered', cell: (po) => <span className="text-muted">{formatDate(po.orderedAt, language)}</span> },
-    { header: 'Expected', cell: (po) => <span className="text-muted">{formatDate(po.expectedAt, language)}</span> },
+    {
+      header: 'Expected',
+      cell: (po) => (
+        <span className="flex items-center gap-2">
+          <span className="text-muted">{formatDate(po.expectedAt, language)}</span>
+          {isOverdue(po) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+        </span>
+      ),
+    },
     { header: 'Status', cell: (po) => <StatusChip tone={STATUS_TONE[po.status]}>{t(STATUS_LABEL[po.status])}</StatusChip> },
   ]
 
@@ -101,7 +122,12 @@ export function PurchaseOrdersList() {
           <MobileCardRow label={t('Total')}>
             <Money halalas={po.totalHalalas} />
           </MobileCardRow>
-          <MobileCardRow label={t('Expected')} value={formatDate(po.expectedAt, language)} />
+          <MobileCardRow label={t('Expected')}>
+            <span className="flex items-center gap-2">
+              <span>{formatDate(po.expectedAt, language)}</span>
+              {isOverdue(po) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+            </span>
+          </MobileCardRow>
         </>
       )}
     />
