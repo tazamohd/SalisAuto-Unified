@@ -13,6 +13,8 @@
 # no change: its volumes, certificates and rollback images carry over.
 #
 # Each environment is meant for its own host: the proxy binds ports 80 and 443.
+# To run stage and production on ONE host, set PROXY_REPLICAS=0 in both .env
+# files and run the shared front proxy in deploy/edge (README section 9).
 
 die() { echo "${0##*/}: $*" >&2; exit 1; }
 

@@ -121,6 +121,12 @@ services:
   proxy:
     image: caddy:2.10.2-alpine
     restart: unless-stopped
+    # 1 (the default): this stack runs its own Caddy on ports 80 and 443.
+    # 0: no proxy container at all, because a shared front proxy on this host
+    # (deploy/edge) already holds those ports and routes this environment's
+    # hostnames to its api and web containers. README section 9.
+    deploy:
+      replicas: ${PROXY_REPLICAS:-1}
     depends_on:
       - api
     ports:

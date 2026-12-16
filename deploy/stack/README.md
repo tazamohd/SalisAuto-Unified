@@ -291,3 +291,136 @@ public page (`/2030/`); every other hostname in `WEB_DOMAINS` (for example
 Rollback (section 6) covers the api image only. The web image is rebuilt from
 the shipped commit on every deploy, so to roll the web app back, run the
 deploy workflow for the older release.
+
+## 9. Stage and production on one host (optional)
+
+Each stack's own Caddy holds ports 80 and 443, so two environments cannot
+both start on one VPS as they are. To run stage and production side by side,
+turn each stack's proxy off (`PROXY_REPLICAS=0` in its `.env`) and run the
+shared front proxy in [`deploy/edge`](../edge/docker-compose.yml) instead. It
+holds 80/443, gets every certificate, and routes each hostname to that
+environment's containers over that environment's own network:
+
+```
+client --443--> salis-edge proxy --+--> salis-staging-api-1:3001    (staging network)
+                                   +--> salis-production-api-1:3001 (production network)
+                                   +--> salis-production-web-1:80   (production network)
+```
+
+Nothing else changes: each environment keeps its own root, `.env`, images,
+volumes, deploy workflow, rollback tags and database. Each deploy only
+restarts its own containers; the edge proxy is never restarted by a deploy.
+Run every command below on the host as the deploy user (or with `sudo` where
+shown).
+
+### 9.1 The production database
+
+On a shared host, give production its **own PostgreSQL cluster** rather than a
+database in staging's, so a staging restore or role change cannot reach it.
+With the PostgreSQL 16 server packages installed (the same PGDG repository as
+section 1's client tools):
+
+```bash
+sudo apt-get install -y postgresql-16
+sudo pg_createcluster 16 production --port 5433 --start
+sudo -u postgres psql -p 5433 -v ON_ERROR_STOP=1 <<'SQL'
+CREATE ROLE salis LOGIN PASSWORD '<owner password>';           -- DATABASE_ADMIN_URL
+CREATE ROLE salis_app LOGIN PASSWORD '<app password>';          -- DATABASE_URL
+CREATE ROLE salis_backup LOGIN BYPASSRLS PASSWORD '<backup password>'; -- BACKUP_DATABASE_URL
+GRANT pg_read_all_data TO salis_backup;
+CREATE DATABASE salis_production OWNER salis;
+SQL
+```
+
+Generate each password on the host (`openssl rand -hex 24`; hex needs no
+URL encoding) and type it only into `/opt/salis/production/.env`. Then let the
+containers reach the cluster, and only them (section 1's last point):
+
+- `/etc/postgresql/16/production/postgresql.conf`: `listen_addresses = '*'`
+- `/etc/postgresql/16/production/pg_hba.conf`, one line:
+  `host salis_production salis,salis_app,salis_backup 172.16.0.0/12 scram-sha-256`
+  (the Docker networks; `127.0.0.1` is already allowed by the default lines)
+- `sudo systemctl restart postgresql@16-production`
+- Port 5433 must stay closed to the internet: the cloud firewall should allow
+  only 22, 80 and 443, and with `ufw`:
+  `sudo ufw allow from 172.16.0.0/12 to any port 5433 proto tcp`.
+
+In `.env`, the URLs use `host.docker.internal` and the port:
+
+```
+DATABASE_ADMIN_URL=postgres://salis:<owner password>@host.docker.internal:5433/salis_production
+DATABASE_URL=postgres://salis_app:<app password>@host.docker.internal:5433/salis_production
+BACKUP_DATABASE_URL=postgres://salis_backup:<backup password>@host.docker.internal:5433/salis_production
+```
+
+### 9.2 Production's `.env`
+
+Start from [`deploy/env/production/.env.example`](../env/production/.env.example)
+(section 2), and add:
+
+```
+APP_ENV=production
+PROXY_REPLICAS=0
+COMPOSE_PROFILES=web
+WEB_DOMAINS=salisauto.app, www.salisauto.app, app.salisauto.app
+```
+
+`JWT_SECRET`, `FIELD_ENCRYPTION_KEYS`, `METRICS_TOKEN` and
+`BACKUP_ENCRYPTION_KEY` must be new values, never staging's. Make them on the
+host (`openssl rand -base64 48`; `openssl rand -base64 32` for the backup key)
+and keep a copy of the backup key somewhere other than this VPS.
+
+### 9.3 Order of the switch
+
+1. Deploy stage once from this repository (section 4's workflow), if the host
+   still runs the older `deploy/staging` layout. Nothing else changes yet.
+2. Add `PROXY_REPLICAS=0` to `/opt/salis/staging/.env`; do not deploy yet.
+3. Create `/opt/salis/edge/.env` from
+   [`deploy/edge/.env.example`](../edge/.env.example) with both
+   environments' hostnames (`STAGE_API_DOMAIN` as in staging's `API_DOMAIN`,
+   and production's `API_DOMAIN` and `WEB_DOMAINS`). Production's hostnames
+   can be left empty until their DNS points at this host.
+4. Deploy production (section 4's workflow, a `vX.Y.Z` tag). Its stack starts
+   with no proxy, so it is healthy but not yet reachable; the workflow's
+   external check fails at this point, which is expected the first time.
+5. Hand staging's ports to the edge proxy. This is the only moment staging is
+   unreachable (seconds):
+
+   ```bash
+   cd /opt/salis/staging/src/deploy/stack
+   SALIS_ENV=stage sh -c '. ./env.sh && docker compose --env-file "$ENV_FILE" -f docker-compose.yml up -d --no-build --remove-orphans --wait'
+   edge() { docker compose --env-file /opt/salis/edge/.env -f /opt/salis/production/src/deploy/edge/docker-compose.yml "$@"; }
+   edge create   # makes the edge volumes and container without starting it
+   docker run --rm -v salis-staging_caddy_data:/from:ro -v salis-edge_caddy_data:/to alpine cp -a /from/. /to/
+   edge up -d --wait
+   ```
+
+   The copy carries staging's certificate over, so it is not issued again.
+6. Check `https://<staging api>/ready`, then re-run the production deploy so
+   its external check passes and marks the image verified (section 6).
+7. When production's DNS points at this host, fill its hostnames in
+   `/opt/salis/edge/.env` and run `edge up -d --wait` (step 5) again.
+
+To undo: set `PROXY_REPLICAS=` (empty) for staging, stop the edge proxy
+(`docker compose -p salis-edge down`), and redeploy staging.
+
+### 9.4 Nightly backup
+
+[`backup.sh`](backup.sh) runs the backup subsystem (`npm run ops:backup --
+run`) for one environment: an encrypted dump of the database plus the
+inspection photos and documents, sent to `BACKUP_OFFHOST` and pruned by its
+retention rules. It refuses, and backs up nothing, until `.env` names an
+off-host target and a key. Install the timer once per environment:
+
+```bash
+sudo cp /opt/salis/production/src/deploy/stack/systemd/salis-backup@.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now salis-backup@production.timer
+sudo systemctl start salis-backup@production.service   # first run, now
+journalctl -u salis-backup@production.service -n 40
+```
+
+`BACKUP_OFFHOST=directory` with a folder on this VPS keeps a working nightly
+backup but does not survive losing the VPS. An S3-compatible bucket
+(`BACKUP_OFFHOST=s3`) does; `npm run ops:backup -- verify-latest` proves what
+it holds.

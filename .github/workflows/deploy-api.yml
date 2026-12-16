@@ -227,14 +227,16 @@ jobs:
       # no repository credentials and no clone, and the bytes built are the
       # bytes CI tested. These paths are server/Dockerfile's COPY set, the root
       # Dockerfile's set for the optional web service (Dockerfile, nginx.conf,
-      # app/, packages/contract), the stack and .dockerignore.
+      # app/, packages/contract), the stack, the shared front proxy
+      # (deploy/edge, used when one host runs several environments) and
+      # .dockerignore.
       - name: Ship the commit to the host
         id: ship
         run: |
           sha="$(git rev-parse HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           git archive --format=tar "$sha" \
-            server packages/contract app Dockerfile nginx.conf deploy/stack .dockerignore \
+            server packages/contract app Dockerfile nginx.conf deploy/stack deploy/edge .dockerignore \
             | ssh target "set -euo pipefail
               rm -rf '$REMOTE_ROOT/src.new'
               mkdir -p '$REMOTE_ROOT/src.new'
