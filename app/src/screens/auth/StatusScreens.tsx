@@ -95,8 +95,12 @@ export function Unauthorized() {
         <span className="flex rounded-[10px] bg-tint-blue p-2.5 text-salis-blue">
           <Icon name="Shield" size={isMobile ? 16 : 18} />
         </span>
+        {/* Audit G6: this screen used to say "Required: Admin Role" for every
+            page, which was wrong for most of them (an advisor refused Payroll
+            needs HR access, not admin). It doesn't know which role would do,
+            so it says what the person can do about it. */}
         <div className="flex-1 text-start">
-          <p className="text-[13px] font-semibold text-heading">{t('Required: Admin Role')}</p>
+          <p className="text-[13px] font-semibold text-heading">{t('Ask an administrator to give your role access to this page.')}</p>
           <p className="mt-0.5 text-xs text-muted">
             {t('Your role')}: {roleLabel}
           </p>

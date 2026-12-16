@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7590,7 +7590,7 @@
       "cases": [
         "says what happened",
         "names the role the reader actually holds",
-        "names Admin as the required role whatever the reader holds",
+        "says what to do about it, and never claims Admin is the role required",
         "offers two ways out, and both are routes the design bundle knows",
         "carries no protected record",
         "says the same in Arabic"
