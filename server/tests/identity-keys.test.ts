@@ -370,7 +370,7 @@ describe('drizzle/0182 over data that already collides', () => {
     if (folder) rmSync(folder, { recursive: true, force: true })
   })
 
-  it('flags the later of each colliding pair, rewrites phones, links what is certain and drops nothing', async () => {
+  it('flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing', async () => {
     const org = ulid()
     const other = ulid()
     const t = (minutes: number) => new Date(Date.UTC(2026, 0, 1, 0, minutes)).toISOString()
@@ -379,12 +379,23 @@ describe('drizzle/0182 over data that already collides', () => {
       custA: id(), custB: id(), custOther: id(), custNamed: id(), custTwinName1: id(), custTwinName2: id(),
       vehA: id(), vehB: id(), vehDeleted: id(), vehOwnerless: id(), vehAmbiguous: id(), vehParty: id(),
       partA: id(), partB: id(), appt: id(), jobByPlate: id(), jobByLabel: id(), jobUnlinked: id(),
+      staffOld: id(), staffTaken: id(), staffHolder: id(), staffDeleted: id(), staffElsewhere: id(),
     }
     await scratch.begin(async (tx) => {
       await tx`select set_config('app.scope', 'platform', true)`
       for (const o of [org, other]) {
         await tx`insert into organizations (id, name, slug) values (${o}, ${`Org ${o}`}, ${`org-${o.toLowerCase()}`})`
       }
+      /* Staff sign-in phones the old login normaliser stored as +96605… */
+      const user = (uid: string, o: string, phone: string, deleted = false) =>
+        tx`insert into users (id, org_id, email, name, role, phone, deleted_at)
+           values (${uid}, ${o}, ${`${uid.toLowerCase()}@example.test`}, 'Staff', 'advisor', ${phone}, ${deleted ? t(99) : null})`
+      await user(ids.staffOld, org, '+9660550000001')
+      await user(ids.staffElsewhere, other, '+966550000001')
+      await user(ids.staffTaken, org, '+9660550000002')
+      await user(ids.staffHolder, org, '+966550000002')
+      await user(ids.staffDeleted, org, '+9660550000003', true)
+
       const customer = (cid: string, o: string, name: string, phone: string, at: string) =>
         tx`insert into customers (id, org_id, name, phone, created_at) values (${cid}, ${o}, ${name}, ${phone}, ${at})`
       await customer(ids.custA, org, 'Ahmed First', '+966551234567', t(1))
@@ -453,6 +464,19 @@ describe('drizzle/0182 over data that already collides', () => {
     expect(jobs.get(ids.jobByPlate)?.vehicle_id).toBe(ids.vehOwnerless)
     expect(jobs.get(ids.jobByLabel)?.vehicle_id).toBe(ids.vehA)
     expect(jobs.get(ids.jobUnlinked)?.vehicle_id).toBeNull()
+
+    const staff = new Map(
+      (await scratch`select id, phone from users where org_id in (${org}, ${other})`).map((row) => [row.id as string, row.phone]),
+    )
+    /* Rewritten, though another organization holds the same number. */
+    expect(staff.get(ids.staffOld)).toBe('+966550000001')
+    expect(staff.get(ids.staffElsewhere)).toBe('+966550000001')
+    /* Another live account here already has it: left for a person, and counted. */
+    expect(staff.get(ids.staffTaken)).toBe('+9660550000002')
+    expect(staff.get(ids.staffHolder)).toBe('+966550000002')
+    /* A removed account is left as it was. */
+    expect(staff.get(ids.staffDeleted)).toBe('+9660550000003')
+    expect(notices.some((n) => n.includes('0182 staff sign-in phones: 1 live account(s)'))).toBe(true)
 
     expect(notices.some((n) => n.includes('1 customer(s) share a phone') && n.includes('1 vehicle(s) a plate') && n.includes('1 part(s) a SKU'))).toBe(true)
 

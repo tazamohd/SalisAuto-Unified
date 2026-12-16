@@ -33,6 +33,16 @@
 -- that does not parse (an erased marker) is left exactly as it is. Plates and
 -- SKUs keep the text as typed — `RUH 4821` is how a plate is read off the car.
 --
+-- Staff sign-in phones (`users.phone`) get the one rewrite the sign-in needs.
+-- The old `normalizeLoginPhone` kept a number typed `+966 05…` as
+-- `+96605XXXXXXXX`, and that is what an account stored when it registered or
+-- verified one. `normalizePhone` now reads it as `+9665XXXXXXXX`, and the OTP
+-- sign-in matches `users.phone` exactly, so those accounts would get their code
+-- and still not find themselves. Each live `+96605…` row is rewritten to
+-- `+966` + the 9 digits after the 0, unless another live account in the same
+-- organization already holds that number (`users_org_phone_idx`); those rows
+-- are left as they are and counted in the report, for a person to settle.
+--
 -- The three unique indexes keep their names, so `uniqueViolationField` in
 -- `src/app.ts` still answers a 409 on the `phone` / `plate` / `sku` field. They
 -- move onto the key and become partial on `deleted_at IS NULL`: a car removed
@@ -225,6 +235,20 @@ UPDATE "customers" SET "phone" = public.salis_phone_e164("phone")
  WHERE public.salis_phone_e164("phone") IS NOT NULL
    AND public.salis_phone_e164("phone") <> "phone";
 --> statement-breakpoint
+-- ──────────────────────────── staff sign-in phones stored as +966 then 05…
+-- Only the exact `+96605` + 8 digits shape the old login normaliser produced,
+-- only live accounts, and never onto a number another live account of the same
+-- organization already holds: the unique index would refuse it, and which
+-- account owns that number is a person's call. The skipped rows are counted below.
+UPDATE "users" u SET "phone" = '+966' || substr(u."phone", 6)
+ WHERE u."deleted_at" IS NULL
+   AND u."phone" ~ '^\+96605[0-9]{8}$'
+   AND NOT EXISTS (
+     SELECT 1 FROM "users" o
+      WHERE o."org_id" = u."org_id" AND o."deleted_at" IS NULL
+        AND o."phone" = '+966' || substr(u."phone", 6)
+   );
+--> statement-breakpoint
 -- ─────────────────────────────────────────────────────── the unique indexes
 CREATE UNIQUE INDEX "customers_org_phone_idx" ON "customers" ("org_id", "phone_key")
   WHERE "deleted_at" IS NULL AND "duplicate_of_id" IS NULL;
@@ -285,6 +309,7 @@ DECLARE
   dup_vehicles int;
   dup_parts int;
   unparsed_phones int;
+  staff_phones_left int;
   unowned int;
   unlinked int;
 BEGIN
@@ -293,12 +318,16 @@ BEGIN
   SELECT count(*) INTO dup_parts FROM "parts" WHERE "duplicate_of_id" IS NOT NULL;
   SELECT count(*) INTO unparsed_phones FROM "customers"
    WHERE "deleted_at" IS NULL AND public.salis_phone_e164("phone") IS NULL AND "phone" NOT LIKE 'anon:%';
+  SELECT count(*) INTO staff_phones_left FROM "users"
+   WHERE "deleted_at" IS NULL AND "phone" ~ '^\+96605[0-9]{8}$';
   SELECT count(*) INTO unowned FROM "vehicles" WHERE "deleted_at" IS NULL AND "customer_id" IS NULL;
   SELECT count(*) INTO unlinked FROM "job_cards" WHERE "deleted_at" IS NULL AND "vehicle_id" IS NULL;
   RAISE NOTICE '0182 identity keys: % customer(s) share a phone with an older record, % vehicle(s) a plate, % part(s) a SKU — flagged in duplicate_of_id, nothing removed. Details: npm run db:identity-collisions',
     dup_customers, dup_vehicles, dup_parts;
   RAISE NOTICE '0182 identity keys: % live customer phone(s) are not a phone number E.164 can express and were left as typed',
     unparsed_phones;
+  RAISE NOTICE '0182 staff sign-in phones: % live account(s) still hold a +96605 number because another account in the same organization already has it in the +9665 form; settle each by hand',
+    staff_phones_left;
   RAISE NOTICE '0182 vehicle links: % live vehicle(s) still have no owner, % live job card(s) still have no registered vehicle (no certain match)',
     unowned, unlinked;
 END $$;

@@ -37771,7 +37771,7 @@
         "does not let a booking make its customer the owner of a registered car",
         "refuses a vehicle id this tenant does not hold",
         "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
-        "flags the later of each colliding pair, rewrites phones, links what is certain and drops nothing"
+        "flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing"
       ],
       "caseCount": 13,
       "touches": [
