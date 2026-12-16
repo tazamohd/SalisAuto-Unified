@@ -202,11 +202,15 @@ describe('salary and pay are redacted on the wire for a hidden role', () => {
 /* --------------------------------------------------- payroll posting (§5b) */
 
 describe('the payroll-posting invariant', () => {
+  let nextRunMonth = 0
   async function draftRunWithLine(): Promise<{ runId: string; token: string }> {
     const hr = await harness.token('hr')
     const employeeId = await firstEmployeeId(hr)
-    /* A fresh draft run for a period the seed does not use. */
-    const period = `2026-1${Math.floor(Math.random() * 9)}`
+    /* A fresh draft run for a period the seed does not use. Each call takes
+     * the next real month of 2031: the old `2026-1${random 0–8}` produced
+     * 2026-13…2026-18, which is how a run labelled 2026-13 came to exist. */
+    nextRunMonth += 1
+    const period = `2031-${String(nextRunMonth).padStart(2, '0')}`
     const run = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/payroll/runs',
