@@ -42,12 +42,14 @@ export BACKUP_RELEASE_SHA="${BACKUP_RELEASE_SHA:-$(cat "$ROOT/DEPLOYED_REVISION"
 export BACKUP_MODE=live
 
 # The photos and documents live in the api container's named volume, which
-# the deploy user cannot read on disk. Copy them out of the running container
-# into a fresh snapshot directory and point the subsystem at it.
+# the deploy user cannot read on disk. The subsystem calls
+# backup-media-snapshot.sh to copy them out of the running container AFTER it
+# has dumped the database (a copy taken before could miss an upload whose row
+# the dump holds), then archives the snapshot directory.
 media="$WORK/media"
 rm -rf -- "$media"
-mkdir -p -m 700 "$media"
-compose cp api:/repo/server/var/. "$media/" >/dev/null
+export BACKUP_MEDIA_SNAPSHOT="$(pwd)/backup-media-snapshot.sh"
+export BACKUP_MEDIA_SNAPSHOT_DIR="$media"
 export BACKUP_MEDIA_DIRS="$media/inspection-media,$media/documents"
 cleanup() { rm -rf -- "$media"; }
 trap cleanup EXIT

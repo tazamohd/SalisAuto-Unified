@@ -367,8 +367,16 @@ WEB_DOMAINS=salisauto.app, www.salisauto.app, app.salisauto.app
 
 `JWT_SECRET`, `FIELD_ENCRYPTION_KEYS`, `METRICS_TOKEN` and
 `BACKUP_ENCRYPTION_KEY` must be new values, never staging's. Make them on the
-host (`openssl rand -base64 48`; `openssl rand -base64 32` for the backup key)
-and keep a copy of the backup key somewhere other than this VPS.
+host, each in the form the server checks at start-up:
+
+- `JWT_SECRET` and `METRICS_TOKEN`: `openssl rand -base64 48`.
+- `FIELD_ENCRYPTION_KEYS`: a version, a colon and a 32-byte key, so
+  `1:` followed by the output of `openssl rand -base64 32`. A key without the
+  `1:` prefix, or of another length, stops the api from starting.
+- `BACKUP_ENCRYPTION_KEY`: `openssl rand -base64 32`.
+
+Keep a copy of the field and backup keys somewhere other than this VPS: data
+encrypted with them cannot be read without them.
 
 ### 9.3 Order of the switch
 
