@@ -225,15 +225,18 @@ jobs:
       # How the code reaches the host: a `git archive` of exactly the paths the
       # image build needs, piped through ssh into `tar`. The host needs no git,
       # no repository credentials and no clone, and the bytes built are the
-      # bytes CI tested. These paths are server/Dockerfile's COPY set plus the
-      # stack and .dockerignore.
+      # bytes CI tested. These paths are server/Dockerfile's COPY set, the root
+      # Dockerfile's set for the optional web service (Dockerfile, nginx.conf,
+      # app/, packages/contract), the stack, the shared front proxy
+      # (deploy/edge, used when one host runs several environments) and
+      # .dockerignore.
       - name: Ship the commit to the host
         id: ship
         run: |
           sha="$(git rev-parse HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           git archive --format=tar "$sha" \
-            server packages/contract app/src/data/generated deploy/stack .dockerignore \
+            server packages/contract app Dockerfile nginx.conf deploy/stack deploy/edge .dockerignore \
             | ssh target "set -euo pipefail
               rm -rf '$REMOTE_ROOT/src.new'
               mkdir -p '$REMOTE_ROOT/src.new'
@@ -278,7 +281,7 @@ jobs:
       - name: Show the failure on the host
         if: failure() && steps.ship.outcome == 'success'
         run: |
-          ssh target "set -a; SALIS_ENV='$SALIS_ENV'; . '$REMOTE_ROOT/src/deploy/stack/env.sh'; set +a
-            cd '$REMOTE_ROOT/src/deploy/stack'
-            docker compose --env-file \"\$ENV_FILE\" ps
-            docker compose --env-file \"\$ENV_FILE\" logs --tail 60 api proxy" || true
+          # Through failure-logs.sh, never a bare `docker compose logs`: this
+          # log is public, and the api's and proxy's logs can carry one-time
+          # codes, reset and invite links and tokens. The script removes them.
+          ssh target "SALIS_ENV='$SALIS_ENV' bash '$REMOTE_ROOT/src/deploy/stack/failure-logs.sh' 60 api proxy" || true
