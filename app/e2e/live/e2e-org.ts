@@ -10,7 +10,8 @@
  *  the seeded e2e org is the hard default — Asia/Riyadh — so specs book and
  *  close "today" using `riyadhToday()`, never the runner's local date.
  */
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
+import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
 import { expect } from './fixtures'
 
 /** The seven e2e logins, by role. Mirrors `E2E_USERS` in the seed script. */
@@ -23,6 +24,29 @@ export const E2E_LOGIN = {
   accountant: 'e2e-finance@salisauto.sa',
   hr: 'e2e-hr@salisauto.sa',
 } as const
+
+/** Sign in through the real login form, waiting for the landing page the
+ *  role actually gets. The shared fixture's `signIn` waits for /dashboard,
+ *  which is where staff land — but the technician lands on their portal, so
+ *  specs that sign in as the technician use this instead. Same proof of a
+ *  live session: a refresh token (or the cookie-session hint) that demo mode
+ *  never writes. */
+export async function signInTo(page: Page, email: string, landing: RegExp): Promise<void> {
+  await page.goto('/login')
+  await page.locator('#email').fill(email)
+  await page.locator('#pw').fill(DEMO_PASSWORD)
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await expect(page).toHaveURL(landing)
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          localStorage.getItem('salis-refresh') ??
+          (localStorage.getItem('salis-refresh-mode') === 'cookie' ? 'cookie' : null),
+      ),
+    )
+    .not.toBeNull()
+}
 
 /** The seeded facts the specs address by name. */
 export const E2E_SEED = {
@@ -79,7 +103,9 @@ export async function e2eToken(request: APIRequestContext, role: keyof typeof E2
 
 /** A job card created through the API. Returns the ULID (`_id`), the
  *  server-issued code (`id`) and the customer name, exactly the way
- *  `apiCreateJob` in fixtures.ts does. */
+ *  `apiCreateJob` in fixtures.ts does. `assignedTechId` is the technician
+ *  *row* id (not the login's user id) — a technician's own-scope policies
+ *  only ever show them the cards assigned to their row. */
 export async function e2eCreateJob(
   request: APIRequestContext,
   role: keyof typeof E2E_LOGIN,
@@ -88,6 +114,7 @@ export async function e2eCreateJob(
     customerId?: string
     vehicleLabel: string
     service?: string
+    assignedTechId?: string
   },
 ): Promise<{ _id: string; id: string; cust: string }> {
   const token = await e2eToken(request, role)
@@ -98,10 +125,26 @@ export async function e2eCreateJob(
       customerId: job.customerId,
       vehicleLabel: job.vehicleLabel,
       service: job.service ?? 'maintenance',
+      assignedTechId: job.assignedTechId,
     },
   })
   expect(res.status(), `create job card: ${await res.text()}`).toBe(201)
   return (await res.json()) as { _id: string; id: string; cust: string }
+}
+
+/** The id of the e2e technician row (the login's own row, F-015), for
+ *  assigning cards the technician login should be able to see. */
+export async function e2eTechnicianRowId(request: APIRequestContext): Promise<string> {
+  const token = await e2eToken(request, 'owner')
+  const res = await request.get('/api/v1/technicians?pageSize=100', {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  expect(res.status(), 'read technicians').toBe(200)
+  const row = ((await res.json()) as { rows: { _id: string; name: string }[] }).rows.find(
+    (candidate) => candidate.name === 'E2E Technician',
+  )
+  expect(row, 'the seeded technician row exists').toBeTruthy()
+  return row!._id
 }
 
 /** Moves a job card to a target stage through `POST /jobs/:id/transition`,
