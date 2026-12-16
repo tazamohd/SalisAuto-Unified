@@ -28,6 +28,12 @@
  *    stays ownerless for the counter to assign. A car that already has an owner
  *    keeps it: the customer on a card may be a driver or a fleet paying for
  *    somebody else's car, which `vehicle_parties` records, not this column.
+ *  - **Never from a booking.** A booking's plate is whatever the person who
+ *    booked typed, and a customer books for themselves in the portal. So a
+ *    card opened from a booking links to the car its plate names but never
+ *    makes the booking's customer that car's owner: otherwise anyone could book
+ *    with an ownerless car's plate and, once the counter opened the card, see
+ *    that car's VIN and history in their portal. The counter sets the owner.
  */
 import { ulid } from 'ulid'
 import { and, eq, isNull, sql } from 'drizzle-orm'
@@ -98,6 +104,7 @@ export async function resolveJobVehicle(
   tx: Tx,
   principal: Principal,
   input: JobVehicleInput,
+  options: { adoptOwner?: boolean } = {},
 ): Promise<string | null> {
   let vehicle: RegisteredVehicle | null = null
   if (input.vehicleId) {
@@ -112,7 +119,9 @@ export async function resolveJobVehicle(
       return registerVehicle(tx, principal, { ...input, vehiclePlate: plate })
     }
   }
-  await adoptOwner(tx, principal, vehicle, input.customerId ?? null, input.customerName ?? null)
+  if (options.adoptOwner !== false) {
+    await adoptOwner(tx, principal, vehicle, input.customerId ?? null, input.customerName ?? null)
+  }
   return vehicle.id
 }
 

@@ -456,7 +456,10 @@ export async function openJobCardFromAppointment(
 
   /* A booking taken without picking a registered car still carries its
    * plate: the card links to the register by it, or registers it
-   * (`vehicle-registry.ts`), instead of opening against the label alone. */
+   * (`vehicle-registry.ts`), instead of opening against the label alone.
+   * It never makes the booking's customer the owner of a car already in the
+   * register: the plate is the booker's word, and a customer books in the
+   * portal for themselves. */
   const vehicleId =
     appointment.vehicleId ??
     (await resolveJobVehicle(tx, principal, {
@@ -469,7 +472,7 @@ export async function openJobCardFromAppointment(
       vehicleModel: appointment.vehicleModel,
       vehicleYear: appointment.vehicleYear,
       branchId: appointment.branchId ?? principal.branchId,
-    }))
+    }, { adoptOwner: false }))
 
   const jobId = ulid()
   const code = jobCode()

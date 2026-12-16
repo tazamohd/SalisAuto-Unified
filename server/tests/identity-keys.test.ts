@@ -8,7 +8,8 @@
  *  2. Through the API, a value typed another way is the same record: a 409 on
  *     the field, and a customer's phone is stored in E.164.
  *  3. A job card opened by plate links to the register — or registers the car
- *     — and a card opened for a customer gives an ownerless car its owner.
+ *     — and a card opened for a customer gives an ownerless car its owner,
+ *     except a card opened from a booking.
  *     Only a caller who may edit vehicles assigns that owner.
  *  4. The migration itself, run over data that already collides, flags the
  *     later rows instead of failing or deleting anything, and back-fills only
@@ -251,6 +252,39 @@ describe('job cards link to the vehicle register', () => {
     const job = await req('POST', `/appointments/${(booking.json() as { _id: string })._id}/job-card`, owner, { service: 'maintenance' })
     expect(job.statusCode, job.body).toBe(201)
     expect(await jobVehicleId((job.json() as { _id: string })._id)).toBe((car.json() as { _id: string })._id)
+  })
+
+  it('does not let a booking make its customer the owner of a registered car', async () => {
+    const owner = await h.token('owner')
+    const plate = freshPlate()
+    const car = await req('POST', '/vehicles', owner, { plate, makeModel: 'Toyota Land Cruiser' })
+    expect(car.statusCode, car.body).toBe(201)
+    const carId = (car.json() as { _id: string })._id
+    const who = await customer(owner)
+    /* The customer books in the portal, typing the plate of a car that is not
+     * theirs; the counter then opens the card from the booking. */
+    const userId = ulid()
+    await admin`insert into users (id, org_id, branch_id, email, name, role, customer_id)
+                values (${userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`claim-${userId}@example.sa`}, ${who.name}, 'customer', ${who.id})`
+    const self = await h.token('customer', { customerId: who.id, sub: userId, name: who.name })
+    const booking = await req('POST', '/appointments', self, {
+      scheduledDate: '2027-03-02',
+      timeLabel: '10:00 AM',
+      startMinute: 600,
+      durationMins: 60,
+      customerName: who.name,
+      vehicleLabel: 'Toyota Land Cruiser',
+      plate,
+      serviceLabel: 'Oil change',
+      bay: `Bay C${serial += 1}`,
+    })
+    expect(booking.statusCode, booking.body).toBe(201)
+    const job = await req('POST', `/appointments/${(booking.json() as { _id: string })._id}/job-card`, owner, { service: 'maintenance' })
+    expect(job.statusCode, job.body).toBe(201)
+    expect(await jobVehicleId((job.json() as { _id: string })._id)).toBe(carId)
+    expect((await vehicleRow(carId))?.customer_id).toBeNull()
+    const [linked] = await admin`select count(*)::int as n from audit_log where entity_id = ${carId} and after->>'event' = 'owner_linked_from_job_card'`
+    expect(linked?.n).toBe(0)
   })
 
   it('refuses a vehicle id this tenant does not hold', async () => {
