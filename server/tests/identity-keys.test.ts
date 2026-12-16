@@ -295,8 +295,38 @@ describe('job cards link to the vehicle register', () => {
       customerName: 'Walk-in',
       vehicleId: (theirs.json() as { _id: string })._id,
     })
-    expect(job.statusCode, job.body).toBe(400)
-    expect(errorOf(job).field).toBe('vehicleId')
+    expect(job.statusCode, job.body).toBe(404)
+  })
+
+  it('opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see', async () => {
+    const plate = freshPlate()
+    const car = await req('POST', '/vehicles', await h.token('owner', { branchId: SEED.secondBranchId }), { plate, makeModel: 'Lexus LX' })
+    expect(car.statusCode, car.body).toBe(201)
+    const carId = (car.json() as { _id: string })._id
+    const [placed] = await admin`select branch_id from vehicles where id = ${carId}`
+    expect(placed?.branch_id, 'the car sits in the second branch').toBe(SEED.secondBranchId)
+
+    /* An advisor is branch-scoped: the main-branch advisor cannot see the car,
+     * but the plate index is organization-wide. */
+    const advisor = await h.token('advisor', { branchId: SEED.mainBranchId })
+    const booking = await req('POST', '/appointments', advisor, {
+      scheduledDate: '2027-03-03',
+      timeLabel: '11:00 AM',
+      startMinute: 660,
+      durationMins: 60,
+      customerName: 'Walk-in',
+      vehicleLabel: 'Lexus LX',
+      plate,
+      serviceLabel: 'Inspection',
+      bay: `Bay B${serial += 1}`,
+      status: 'confirmed',
+    })
+    expect(booking.statusCode, booking.body).toBe(201)
+    const job = await req('POST', `/appointments/${(booking.json() as { _id: string })._id}/job-card`, advisor, { service: 'maintenance' })
+    expect(job.statusCode, job.body).toBe(201)
+    expect(await jobVehicleId((job.json() as { _id: string })._id)).toBeNull()
+    const [count] = await admin`select count(*)::int as n from vehicles where plate_key = public.salis_plate_key(${plate})`
+    expect(count?.n).toBe(1)
   })
 })
 

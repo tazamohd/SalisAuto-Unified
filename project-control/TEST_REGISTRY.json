@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-16",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1127,
-    "cases": 10890,
+    "cases": 10891,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8058,
+      "UNIT_OR_API": 8059,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -37770,9 +37770,10 @@
         "links a card opened from a booking to the car by the booking’s plate",
         "does not let a booking make its customer the owner of a registered car",
         "refuses a vehicle id this tenant does not hold",
+        "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
         "flags the later of each colliding pair, rewrites phones, links what is certain and drops nothing"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": "POST",

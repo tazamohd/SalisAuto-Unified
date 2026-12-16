@@ -8,9 +8,9 @@
  *  written. These are the rules that fill it, in the writer's transaction and
  *  under the caller's RLS, so a vehicle of another tenant reads as absent:
  *
- *  - **By id.** A `vehicleId` must be a live vehicle this tenant holds; anything
- *    else is a 400 on `vehicleId` — the composite FK would refuse another
- *    tenant's id, but not a soft-deleted car.
+ *  - **By id.** A `vehicleId` must be a live vehicle the caller can see;
+ *    anything else is a 404, as for every row RLS hides — the composite FK
+ *    would refuse another tenant's id, but not a soft-deleted car.
  *  - **By plate.** A `vehiclePlate` is matched on the plate key (`RUH 4821` is
  *    `ruh-4821`), computed by the same database function the unique index uses,
  *    so the lookup and the uniqueness cannot disagree. A row 0182 flagged as a
@@ -18,7 +18,11 @@
  *  - **Registered when new.** A plate the register does not hold is added to it
  *    — when the caller may add vehicles (`vehicles:c`). A caller who may not
  *    gets the card opened without the link rather than refused at the counter;
- *    the label still says which car it is.
+ *    the label still says which car it is. So does a caller whose plate is
+ *    already registered where they cannot see it (another branch, for a
+ *    branch-scoped role): the plate index is organization-wide, so the insert
+ *    skips on the conflict instead of failing the card, and nothing about the
+ *    hidden car is read or changed.
  *  - **The owner, when the car has none.** A card opened for a named customer
  *    on a registered car with no owner of record makes that customer the owner
  *    — when the caller may edit vehicles (`vehicles:e`). Owning a car is what
@@ -39,7 +43,7 @@ import { ulid } from 'ulid'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { vehicles } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
-import { badRequest } from './http/errors'
+import { notFound } from './http/errors'
 import { hasPermission } from './security/permissions'
 import { writeAudit } from './audit/audit'
 
@@ -109,7 +113,7 @@ export async function resolveJobVehicle(
   let vehicle: RegisteredVehicle | null = null
   if (input.vehicleId) {
     vehicle = await findVehicleById(tx, input.vehicleId)
-    if (!vehicle) throw badRequest('No such vehicle in this organization.', 'vehicleId')
+    if (!vehicle) throw notFound('Vehicle')
   } else {
     const plate = input.vehiclePlate?.trim()
     if (!plate) return null
@@ -155,7 +159,7 @@ async function adoptOwner(
   })
 }
 
-async function registerVehicle(tx: Tx, principal: Principal, input: JobVehicleInput): Promise<string> {
+async function registerVehicle(tx: Tx, principal: Principal, input: JobVehicleInput): Promise<string | null> {
   const id = ulid()
   const values = {
     id,
@@ -172,7 +176,10 @@ async function registerVehicle(tx: Tx, principal: Principal, input: JobVehicleIn
     createdBy: principal.userId,
     updatedBy: principal.userId,
   }
-  await tx.insert(vehicles).values(values)
+  /* No conflict target: the plate index is partial, and a conflict means the
+   * plate is registered where this caller cannot see it. */
+  const [inserted] = await tx.insert(vehicles).values(values).onConflictDoNothing().returning({ id: vehicles.id })
+  if (!inserted) return null
   await writeAudit(tx, {
     actor: principal,
     action: 'create',
