@@ -524,3 +524,10 @@ cd936cedeba7efa5d8545224efda50987eac0411  restructure/phase-4y  (merged into ori
 ## Remote branch count: 161 (2026-12-14, after external phase-4 pruning) -> 70 (91 newly merged deleted)
 # Restore any branch: git push origin <sha>:refs/heads/<name>
 
+
+## Newly-merged remote ref deleted 2026-12-16 (1: feat/stack-web, base a3e630f2644b39905b6c3d63ef8376f9e0fb105a)
+
+02d97fd16282482a94a013291b2d8daa77115ca7  feat/stack-web  (merged into origin/main@a3e630f2644b39905b6c3d63ef8376f9e0fb105a)
+
+## Remote branch count: 78 (regrowth) -> 77 (1 newly merged)
+# Restore any branch: git push origin <sha>:refs/heads/feat/stack-web
