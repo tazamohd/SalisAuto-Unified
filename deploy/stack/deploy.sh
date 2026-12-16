@@ -15,7 +15,7 @@
 #    BACKUP_RESTORE_DRILL.md makes this the only supported migrator for it.
 # 2. Builds the api image and (re)starts the stack, and does not return success
 #    until the api's /ready healthcheck is green. It exits non-zero — with the
-#    api's last log lines on stderr — if it never gets there, so a bad deploy
+#    api's last log lines on stderr, scrubbed by failure-logs.sh — if it never gets there, so a bad deploy
 #    fails the workflow instead of looking finished.
 #
 # It does NOT touch the rollback tags: an image only becomes the rollback
@@ -83,9 +83,12 @@ host_side_url() {
 
 # ── 2. Build and start ───────────────────────────────────────────────────────
 compose up -d --build --remove-orphans --wait --wait-timeout 300 || {
-  echo "deploy FAILED — a service did not become healthy. Last api (and web, if enabled) logs:" >&2
-  compose logs --tail 80 api >&2 || true
-  compose --profile web logs --tail 40 web >&2 2>/dev/null || true
+  echo "deploy FAILED — a service did not become healthy." >&2
+  # This lands in the public Actions log, so it goes through failure-logs.sh,
+  # which removes codes, reset/invite links and tokens. The web service's log
+  # is not printed: its nginx logs no requests (nginx.conf), and the api's
+  # log already shows whether the app could reach it.
+  bash "$(pwd)/failure-logs.sh" 80 api >&2 || true
   exit 1
 }
 

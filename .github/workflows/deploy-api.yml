@@ -281,7 +281,7 @@ jobs:
       - name: Show the failure on the host
         if: failure() && steps.ship.outcome == 'success'
         run: |
-          ssh target "set -a; SALIS_ENV='$SALIS_ENV'; . '$REMOTE_ROOT/src/deploy/stack/env.sh'; set +a
-            cd '$REMOTE_ROOT/src/deploy/stack'
-            docker compose --env-file \"\$ENV_FILE\" ps
-            docker compose --env-file \"\$ENV_FILE\" logs --tail 60 api proxy" || true
+          # Through failure-logs.sh, never a bare `docker compose logs`: this
+          # log is public, and the api's and proxy's logs can carry one-time
+          # codes, reset and invite links and tokens. The script removes them.
+          ssh target "SALIS_ENV='$SALIS_ENV' bash '$REMOTE_ROOT/src/deploy/stack/failure-logs.sh' 60 api proxy" || true
