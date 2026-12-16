@@ -53,6 +53,22 @@ export function riyadhDateOffset(days: number): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(today)
 }
 
+/** A 30-minute slot label (`7:00 AM` … `9:00 PM`) chosen from the attempt
+ *  stamp, so a retried run books a *different* slot instead of colliding with
+ *  its own first attempt on the bay-overlap rule. Same format as
+ *  `labelOfMinute` in the app's `schedule.ts`. `offset` moves a fixed number
+ *  of slots on, for a spec's "moved" booking. */
+export function uniqueSlot(stamp: string, offset = 0): string {
+  const slots = 28 // 07:00–21:00 in half-hours
+  const index = (Number(stamp.slice(-3)) + offset) % slots
+  const minute = 7 * 60 + index * 30
+  const h24 = Math.floor(minute / 60)
+  const m = minute % 60
+  const meridiem = h24 < 12 ? 'AM' : 'PM'
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12
+  return `${h12}:${String(m).padStart(2, '0')} ${meridiem}`
+}
+
 /* ---- Setup-only API helpers for the e2e org (assertions stay in the UI). */
 
 /** A bearer token for one of the e2e logins. */

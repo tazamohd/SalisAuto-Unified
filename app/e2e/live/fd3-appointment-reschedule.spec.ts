@@ -7,13 +7,14 @@
  *  is the ordinary `PATCH /appointments/:id` the calendar's Reschedule button
  *  opens (a wording difference recorded in the PR).
  *
- *  The booking is dated two Riyadh days out so its slot is provably free, and
- *  the plate is unique per attempt. The persistence proof is the API
- *  read-back after each leg, the way the lane's other specs do it.
+ *  The booking is dated two Riyadh days out so its slot is provably free; the
+ *  plate and the time slot are unique per attempt so a retry cannot collide
+ *  with its own first run on the bay-overlap rule. The persistence proof is
+ *  the API read-back after each leg, the way the lane's other specs do it.
  */
 import type { APIRequestContext } from '@playwright/test'
 import { apiToken, expect, test, uniq } from './fixtures'
-import { E2E_LOGIN, E2E_SEED, riyadhDateOffset } from './e2e-org'
+import { E2E_LOGIN, E2E_SEED, riyadhDateOffset, uniqueSlot } from './e2e-org'
 
 /** The booking this spec created, read straight from the collection the same
  *  way the screen does. The presenter names the slot `time`. */
@@ -39,6 +40,8 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     const stamp = uniq(testInfo)
     const plate = `RNG ${stamp.slice(-4)}`
     const date = riyadhDateOffset(2)
+    const slot = uniqueSlot(stamp)
+    const movedSlot = uniqueSlot(stamp, 5)
     const token = await apiToken(request, E2E_LOGIN.frontdesk)
 
     await signIn(page, E2E_LOGIN.frontdesk)
@@ -61,7 +64,7 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     await dialog.locator('select[name="vehicleYear"]').selectOption('2023')
     await dialog.getByLabel('Service').selectOption({ label: 'E2E Maintenance' })
     await dialog.getByRole('textbox', { name: 'Date', exact: true }).fill(date)
-    await dialog.getByLabel('Time').selectOption('10:00 AM')
+    await dialog.getByLabel('Time').selectOption(slot)
     await dialog.getByLabel('Bay').fill('Bay')
     await dialog.getByRole('option', { name: 'Bay 1' }).click()
 
@@ -76,7 +79,7 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     expect(booked, 'the created booking is in the appointments collection').toBeTruthy()
     expect(booked!.status).toBe('awaiting')
     expect(booked!.scheduledDate).toBe(date)
-    expect(booked!.time).toBe('10:00 AM')
+    expect(booked!.time).toBe(slot)
     expect(booked!.bay).toBe('Bay 1')
 
     /* ── Reschedule: the calendar's edit modal, opened from the booking. */
@@ -86,7 +89,8 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     // The calendar opens on the browser's today; the booking is two Riyadh
     // days out, which on a runner whose local date lags Riyadh by a day is
     // three hops. Step forward until the booking's block is on the board.
-    const block = page.getByRole('button', { name: new RegExp(`^${E2E_SEED.customerSalim} · 10:00 AM`) })
+    const esc = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const block = page.getByRole('button', { name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(slot)}`) })
     for (let hops = 0; hops < 5 && (await block.count()) === 0; hops++) {
       await page.getByRole('button', { name: 'Next day' }).click()
     }
@@ -100,22 +104,22 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     const editDialog = page.getByRole('dialog', { name: 'Edit Appointment' })
     await expect(editDialog).toBeVisible()
     await expect(editDialog.getByRole('textbox', { name: 'Date', exact: true })).toHaveValue(date)
-    await expect(editDialog.getByLabel('Time')).toHaveValue('10:00 AM')
+    await expect(editDialog.getByLabel('Time')).toHaveValue(slot)
 
-    // Move the booking later the same day.
-    await editDialog.getByLabel('Time').selectOption('2:30 PM')
+    // Move the booking to a different slot the same day.
+    await editDialog.getByLabel('Time').selectOption(movedSlot)
     await editDialog.getByRole('button', { name: 'Save Changes' }).last().click()
     await expect(page.getByText('Appointment updated')).toBeVisible()
 
     // The server's own record again: same day, same bay, new slot.
     const moved = await readBack(request, token, plate)
     expect(moved!.scheduledDate).toBe(date)
-    expect(moved!.time).toBe('2:30 PM')
+    expect(moved!.time).toBe(movedSlot)
     expect(moved!.bay).toBe('Bay 1')
 
     /* ── The moved booking is where the calendar draws it. */
     await page.goto('/appointment-calendar')
-    const movedBlock = page.getByRole('button', { name: new RegExp(`^${E2E_SEED.customerSalim} · 2:30 PM`) })
+    const movedBlock = page.getByRole('button', { name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(movedSlot)}`) })
     for (let hops = 0; hops < 5 && (await movedBlock.count()) === 0; hops++) {
       await page.getByRole('button', { name: 'Next day' }).click()
     }
