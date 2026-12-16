@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-14
 
 ## Position
 
@@ -1423,8 +1423,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `workflow_definitions_bump_version` | `workflow_definitions` | `bump_version` | `server/drizzle/0162_workflow_definitions.sql` |
 | `fleet_estimate_decisions_bump_version` | `fleet_estimate_decisions` | `bump_version` | `server/drizzle/0165_fleet_estimate_decisions.sql` |
 | `automation_events_bump_version` | `automation_events` | `bump_version` | `server/drizzle/0178_automation_outbox.sql` |
-| `employee_cost_profiles_bump_version` | `employee_cost_profiles` | `bump_version` | `server/drizzle/0179_employee_cost_breakdown.sql` |
-| `employee_cost_lines_bump_version` | `employee_cost_lines` | `bump_version` | `server/drizzle/0179_employee_cost_breakdown.sql` |
+| `employee_cost_profiles_bump_version` | `employee_cost_profiles` | `bump_version` | `server/drizzle/0182_employee_cost_breakdown.sql` |
+| `employee_cost_lines_bump_version` | `employee_cost_lines` | `bump_version` | `server/drizzle/0182_employee_cost_breakdown.sql` |
 
 ## Sequence: a request that reads tenant data
 

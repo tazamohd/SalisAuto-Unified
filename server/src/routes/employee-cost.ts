@@ -20,7 +20,7 @@
  *  Gated on `hr` — the `hr:v` roles read, the `hr:e` roles save. Every pay
  *  figure goes out through `redact` under the `Employee salary` rule, so a
  *  role that rule hides pay from would get nulls; no such role holds `hr:v`
- *  today, which makes that defence in depth. Row security (`drizzle/0179`)
+ *  today, which makes that defence in depth. Row security (`drizzle/0182`)
  *  denies the own, self and external scopes outright. Another tenant's
  *  employee is a 404.
  */

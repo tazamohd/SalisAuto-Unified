@@ -3,7 +3,7 @@
 # Production setup — one page, commands filled in
 
 The short version of [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) and
-[`deploy/staging/README.md`](../../deploy/staging/README.md): what to rent, what to type, in order.
+[`deploy/stack/README.md`](../../deploy/stack/README.md): what to rent, what to type, in order.
 
 **Decided 2026-11-12 (OA-14).** The API and database go on **Google Cloud in the Dammam
 region (`me-central2`)**, purchased through the reseller **CNTXT**, and SMS goes to
@@ -16,8 +16,8 @@ region (`me-central2`)**, purchased through the reseller **CNTXT**, and SMS goes
 - Web app origin: **`https://salisauto.app`** (already on Vercel — which the in-Kingdom
   constraint does not cover; see SP-01 in the sub-processor register)
 
-**This reuses the `deploy/staging/` machinery, pointed at production values.** That stack is
-the only deploy path the repository actually ships — one VPS, Caddy for TLS, an external
+**This uses the `deploy/stack/` machinery with `SALIS_ENV=production`.** That stack is
+the only deploy path the repository ships, for stage, delivery and production alike — one VPS, Caddy for TLS, an external
 PostgreSQL 16, and a guarded migrator. There is no separate production stack to build.
 
 ---
@@ -51,7 +51,7 @@ match the server's major version.
 
 | # | What | Spec that matters | Indicative monthly cost | Notes |
 |---|---|---|---|---|
-| 1 | Linux VM from a CST Category C provider | 2 vCPU / 4 GB, Ubuntu 22.04+, Docker Engine with **compose plugin ≥ 2.23** | **~$78** on-demand (`e2-standard-2`, 2 vCPU / 8 GB, Dammam). ~$49 on a 1-year commitment, ~$35 on 3 years. `n2-standard-2` is ~$91 | In-Kingdom region. The `deploy/staging/` machinery needs a plain VM with root — not a platform-as-a-service. There is no 2 vCPU / 4 GB shape in the Dammam catalogue, so the 8 GB tier is the realistic floor |
+| 1 | Linux VM from a CST Category C provider | 2 vCPU / 4 GB, Ubuntu 22.04+, Docker Engine with **compose plugin ≥ 2.23** | **~$78** on-demand (`e2-standard-2`, 2 vCPU / 8 GB, Dammam). ~$49 on a 1-year commitment, ~$35 on 3 years. `n2-standard-2` is ~$91 | In-Kingdom region. The `deploy/stack/` machinery needs a plain VM with root — not a platform-as-a-service. There is no 2 vCPU / 4 GB shape in the Dammam catalogue, so the 8 GB tier is the realistic floor |
 | 2 | Managed PostgreSQL **16** | Must be 16 — the client tools' major version has to match the server's | **Get a quote.** The only Dammam figure found was ~$411 compute-only for `db-standard-4` (4 vCPU). No 2 vCPU rate was found. Expect the database to cost **more than the VM** | Same in-Kingdom region as the VM |
 | 3 | DNS A record | `api.salisauto.app` → VPS IP (AAAA too if IPv6) | Negligible — part of the domain registration | Caddy cannot issue a certificate until it resolves |
 | 4 | Firewall open | **80/tcp, 443/tcp, 443/udp** inbound | None | Port 80 is needed for the certificate challenge even though traffic is HTTPS |
@@ -129,7 +129,7 @@ node tools/staging/staging-config-check.mjs
 ## Step 1 — Prepare the VPS (once)
 
 ```bash
-sudo adduser --disabled-password --gecos "" deploy && sudo usermod -aG docker deploy && sudo install -d -o deploy -g deploy -m 750 /opt/salis/staging
+sudo adduser --disabled-password --gecos "" deploy && sudo usermod -aG docker deploy && sudo install -d -o deploy -g deploy -m 750 /opt/salis/production
 ```
 
 ```bash
@@ -186,7 +186,7 @@ row-level security is bypassed by superusers, which silently turns off tenant is
 
 ---
 
-## Step 3 — Write `/opt/salis/staging/.env` on the VPS
+## Step 3 — Write `/opt/salis/production/.env` on the VPS
 
 Copy the connection strings **whole, from the provider dashboard** — do not assemble them by
 hand. A lost `postgresql://user:pass@` head is defect DEF-092 and cost this project every
@@ -195,6 +195,7 @@ staging deploy from 2026-10-14 onward. Percent-encode `@ : / ? # [ ] %` and spac
 ```
 API_DOMAIN=api.salisauto.app
 NODE_ENV=production
+APP_ENV=production
 LOG_LEVEL=info
 
 DATABASE_URL=postgresql://salis_app:<app-pw>@<db-host>:5432/salis_auto?sslmode=require
@@ -236,7 +237,7 @@ recorded**, so the 25 / 100 / 500 concurrent-user tiers in
 Write that script before onboarding past roughly 100 concurrent users.
 
 ```bash
-sudo -u deploy chmod 600 /opt/salis/staging/.env
+sudo -u deploy chmod 600 /opt/salis/production/.env
 ```
 
 Five of those **block boot** in production (`server/src/env.ts`): `JWT_SECRET` (≥ 32 bytes),
@@ -247,28 +248,32 @@ first deploy only, and only boots because `PUBLIC_LEAD_BOOTSTRAP=true` sits next
 Step 6 replaces the id and deletes that line.
 
 `PORT`, `TRUST_PROXY`, the storage paths and `SALIS_SEED_DEMO` are pinned in
-`deploy/staging/docker-compose.yml` and cannot be set here. Single-quote any value
+`deploy/stack/docker-compose.yml` and cannot be set here. Single-quote any value
 containing `$` — compose treats it as substitution.
 
 ---
 
 ## Step 4 — GitHub secrets and variables
 
-Settings → Secrets and variables → Actions.
+Settings → Environments → **New environment** → `production`
+([`deploy/env/README.md`](../../deploy/env/README.md) has the same list for every environment).
 
 | Kind | Name | Value |
 |---|---|---|
-| Secret | `STAGING_SSH_HOST` | VPS IP or hostname |
-| Secret | `STAGING_SSH_USER` | `deploy` |
-| Secret | `STAGING_SSH_KEY` | the **private** key file, whole, including BEGIN/END lines |
-| Secret | `STAGING_SSH_KNOWN_HOSTS` | output of `ssh-keyscan api.salisauto.app` — recommended |
-| Secret | `STAGING_DATABASE_ADMIN_URL` | same value as the `.env` admin URL |
-| Secret | `STAGING_DATABASE_URL` | same value as the `.env` app URL |
-| Variable | `API_DOMAIN` | `api.salisauto.app` — must match the `.env` |
-| Variable | `STAGING_AUTO_DEPLOY` | leave unset until you trust the pipeline |
+| Secret | `DEPLOY_SSH_HOST` | VPS IP or hostname |
+| Secret | `DEPLOY_SSH_USER` | `deploy` |
+| Secret | `DEPLOY_SSH_KEY` | the **private** key file, whole, including BEGIN/END lines |
+| Secret | `DEPLOY_SSH_KNOWN_HOSTS` | output of `ssh-keyscan api.salisauto.app` — **required** for production |
+| Variable | `DEPLOY_API_DOMAIN` | `api.salisauto.app` — must match the `.env` |
+| Variable | `PRODUCTION_REVIEW_REQUIRED` | `true`, after you add the reviewer below |
 
-Do **not** set `STAGING_DEMO_PASSWORD`. Unset is the safe default: the seeded demo accounts
-then have no usable password on an internet-facing database.
+In the same environment: **Required reviewers** (at least one person other than whoever
+tags releases) and **Deployment branches and tags** limited to tags matching `v*`. These are
+environment secrets, not repository-level ones: the production deploy never reads the
+`STAGING_*` secrets.
+
+Never set `STAGING_DEMO_PASSWORD` for production: the seeded demo accounts must have no
+usable password on an internet-facing database.
 
 Pre-flight the values before pasting them in. The checker prints names and pass/fail only,
 never any part of a value, so its output is safe to keep as evidence:
@@ -281,10 +286,17 @@ node tools/staging/staging-config-check.mjs
 
 ## Step 5 — First deploy
 
-Actions → **Deploy API to staging VPS** → Run workflow, ref `main`. Or, on the VPS:
+Tag the commit the client signed off on delivery and push the tag; the run waits for the
+reviewer, then deploys:
 
 ```bash
-bash /opt/salis/staging/src/deploy/staging/deploy.sh
+git tag v1.0.0 <commit> && git push origin v1.0.0
+```
+
+Or, on the VPS:
+
+```bash
+SALIS_ENV=production bash /opt/salis/production/src/deploy/stack/deploy.sh
 ```
 
 It takes a `pg_dump` backup, migrates under an advisory lock, verifies RLS afterwards,
@@ -387,7 +399,7 @@ to a fake. Payments (Moyasar), S3 storage, ZATCA and AI are later, independent s
 | 1 | **Backup/restore drill against this database**, then commit the record | The only drill on file ran against `localhost`. That proves the tooling, not that your backups restore. Release gate RB-12 fails on a record older than 30 days |
 | 2 | **Restore GitHub Actions runners** (OA-10) | Dispatches have failed with `startup_failure` since 2026-10-20. Without CI there is no gate run at the commit you deploy |
 | 3 | **Branch protection on `main`** (OA-11) | Vercel deploys every push |
-| 4 | **Copy the VPS backups off-host** | `/opt/salis/staging/backups` stays on the VPS and is never pruned for you |
+| 4 | **Copy the VPS backups off-host** | `/opt/salis/production/backups` stays on the VPS and is never pruned for you |
 | 5 | **Legal: counsel sign-off, DPA correction, real CR number** | The DPA names Stripe while the product uses Moyasar, and claims KSA hosting with no host chosen |
 
 ```bash
@@ -403,7 +415,7 @@ not yours transacts on this.
 ## Rollback card — keep this to hand
 
 ```bash
-bash /opt/salis/staging/src/deploy/staging/rollback.sh --reason "what failed and the check that showed it" --dry-run
+SALIS_ENV=production bash /opt/salis/production/src/deploy/stack/rollback.sh --reason "what failed and the check that showed it" --dry-run
 ```
 
 Only an image that passed the workflow's external HTTPS check is a rollback target, so a
@@ -411,7 +423,7 @@ broken deploy can never overwrite the last known-good one. Migrations move **for
 confirm the older code runs on the newer schema before rolling back. Logs and state:
 
 ```bash
-cd /opt/salis/staging/src/deploy/staging && docker compose --env-file /opt/salis/staging/.env logs -f api
+cd /opt/salis/production/src/deploy/stack && SALIS_COMPOSE_PROJECT=salis-production docker compose --env-file /opt/salis/production/.env logs -f api
 ```
 
 Full procedures: [`DEPLOY_ROLLBACK_REHEARSAL.md`](DEPLOY_ROLLBACK_REHEARSAL.md) and

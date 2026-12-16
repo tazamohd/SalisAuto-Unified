@@ -14,27 +14,27 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2145 |
+| Documents in `docs/` | 918 |
 | In the numbered architecture | 276 |
-| In the pre-existing folders (classified, not yet migrated) | 1869 |
+| In the pre-existing folders (classified, not yet migrated) | 642 |
 | Machine-generated from source | 137 |
 | Authored | 729 |
-| Substantive (> 1.2 kB) | 2009 |
-| Thin — placeholder or stub | 136 |
+| Substantive (> 1.2 kB) | 798 |
+| Thin — placeholder or stub | 120 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 290 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 868 relationships |
-| API reference | the route files | 1569 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 290 tables |
+| Relationship catalogue | `server/src/db/schema/` | 868 relationships |
+| API reference | the route files | 1571 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 153 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1048 policies |
-| Test catalogue | the spec files | 1122 suites |
+| Test catalogue | the spec files | 1129 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
 | Capability map, requirements, traceability | all of the above | 398 requirements |
 

@@ -1,22 +1,22 @@
-/** Records the migration tip's snapshot from `schema.ts` — `npm run db:snapshot`.
+/** Records the migration tip's snapshot from `src/db/schema/` — `npm run db:snapshot`.
  *
  *  Most migrations here are hand-written (RLS policies, triggers and CHECKs
  *  are SQL drizzle-kit does not model), so `drizzle-kit generate` is not what
  *  writes them, and nothing recorded the resulting schema as a snapshot. With
  *  `drizzle/meta/` stuck at an old snapshot, the next `generate` would diff
- *  `schema.ts` against a state the database left long ago and emit
+ *  `src/db/schema/` against a state the database left long ago and emit
  *  `ADD COLUMN`s for columns that already exist — which aborts the whole
  *  migration run on the first `42701`.
  *
  *  So after writing a migration by hand and its journal entry, run this. It
- *  serialises `schema.ts` exactly as drizzle-kit would (`generateDrizzleJson`
+ *  serialises `src/db/schema/` exactly as drizzle-kit would (`generateDrizzleJson`
  *  from `drizzle-kit/api`, the same serializer `generate` uses) and writes it
  *  as `meta/<tip idx>_snapshot.json`, chained to the previous snapshot.
  *  Re-running it keeps the file's own `id`, so it is idempotent.
  *
  *  `npm run check-migrations` fails when the tip has no snapshot or when
  *  `generate` would still produce a migration — so a hand-written migration
- *  that disagrees with `schema.ts` is caught there, not by the next person to
+ *  that disagrees with `src/db/schema/` is caught there, not by the next person to
  *  run `generate`. */
 import fs from 'node:fs'
 import path from 'node:path'

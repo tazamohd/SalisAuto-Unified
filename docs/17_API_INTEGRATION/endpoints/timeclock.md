@@ -10,7 +10,7 @@
 
 # API — timeclock
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 24 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 24 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,9 +19,9 @@
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | token | — | — | 1 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | token | — | — | 1 | `server/src/routes/job-timer.ts` |
 | GET | `/api/v1/job-timer/pauses/pending` | timeclock:a | token | — | — | 1 | `server/src/routes/job-timer.ts` |
-| GET | `/api/v1/job-timer/reasons` | timeclock:v | token | — | — | — | `server/src/routes/job-timer.ts` |
+| GET | `/api/v1/job-timer/reasons` | timeclock:v | token | — | — | 1 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/resume` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
-| GET | `/api/v1/job-timer/settings` | timeclock:v | token | — | — | — | `server/src/routes/job-timer.ts` |
+| GET | `/api/v1/job-timer/settings` | timeclock:v | token | — | — | 1 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/start` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/stop` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | token | — | — | 1 | `server/src/routes/time-clock.ts` |
@@ -32,8 +32,8 @@
 | GET | `/api/v1/time-clock/entries` | timeclock:? | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/time-clock/entries/:id` | timeclock:? | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
-| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/time-clock/entries/:id/location-approval` | timeclock:e | token | — | — | — | `server/src/routes/time-clock.ts` |
+| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| POST | `/api/v1/time-clock/entries/:id/location-approval` | timeclock:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 | POST | `/api/v1/time-clock/entries/:id/void` | timeclock:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 | GET | `/api/v1/time-clock/entries/export` | timeclock:? | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/time-clock/policy` | timeclock:v | token | — | — | 1 | `server/src/routes/time-clock.ts` |

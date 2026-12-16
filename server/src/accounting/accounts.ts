@@ -460,7 +460,8 @@ export async function documentPayable(
 
 /** The payable the goods receipts of a bill's purchase order credited
  *  (`source = 'goods_receipt'`, `ref` = the order's code, as
- *  `routes/procurement.ts` posts them and `matchBillPayment` finds them):
+ *  `modules/procurement/procurement.service.ts` posts them and
+ *  `matchBillPayment` in `modules/payables/payables.service.ts` finds them):
  *  the oldest receipt payable line still open, else the oldest one. `null`
  *  for a bill with no order, no cleared accrual, or no receipt entry. */
 async function receiptAccruedPayableOf(

@@ -115,7 +115,7 @@ import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 /* ── BLK-013 pack R: call center ── */
 import { CALL_LOG_STATUS_TRANSITIONS, callLogStatus } from '@salis/contract'
 /* ── end pack R ── */
-import { WRITERS } from '../src/writers'
+import { WRITERS } from '../src/writers/writers'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/contract'
 /* ── end pack Q ── */
@@ -132,6 +132,42 @@ import { PART_WARRANTY_CLAIM_TRANSITIONS, partWarrantyClaimStatus } from '@salis
 /* ── V5-01: business registration and verification states ── */
 import { VERIFICATION_STATUS_TRANSITIONS, verificationStatus } from '@salis/contract'
 /* ── end V5-01 ── */
+/* ── PR-14: the remaining money and stock lifecycles ── */
+import {
+  COMMISSION_LINE_STATUS_TRANSITIONS,
+  commissionLineStatus,
+  DAILY_CLOSE_STATUS_TRANSITIONS,
+  dailyCloseStatus,
+  FISCAL_PERIOD_STATUS_TRANSITIONS,
+  fiscalPeriodStatus,
+  PAYMENT_TOKEN_STATUS_TRANSITIONS,
+  paymentTokenStatus,
+  DISCOUNT_CODE_STATUS_TRANSITIONS,
+  discountCodeStatus,
+  PART_WARRANTY_STATUS_TRANSITIONS,
+  partWarrantyStatus,
+  TOOL_STATUS_TRANSITIONS,
+  toolStatus,
+  TOOL_REQUEST_STATUS_TRANSITIONS,
+  toolRequestStatus,
+  STORED_ITEM_STATUS_TRANSITIONS,
+  storedItemStatus,
+  LOANER_AGREEMENT_STATUS_TRANSITIONS,
+  loanerAgreementStatus,
+  ZATCA_UNIT_STATUS_TRANSITIONS,
+  zatcaUnitStatus,
+  ZATCA_SUBMISSION_STATUS_TRANSITIONS,
+  zatcaSubmissionStatus,
+  REFERRAL_STATUS_TRANSITIONS,
+  referralStatus,
+  FLEET_VERSION_STATUS_TRANSITIONS,
+  fleetVersionStatus,
+  INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS,
+  insuranceRepairAuthStatus,
+  INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS,
+  insuranceSupplementStatus,
+} from '@salis/contract'
+/* ── end PR-14 ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -419,6 +455,104 @@ const CASES: readonly {
     terminal: [],
   },
   /* ── end V5-01 ── */
+  /* ── PR-14: the remaining money and stock lifecycles ── */
+  {
+    key: 'commissionLine',
+    table: COMMISSION_LINE_STATUS_TRANSITIONS,
+    states: commissionLineStatus.options,
+    terminal: ['accrued', 'reversed'],
+  },
+  {
+    key: 'dailyClose',
+    table: DAILY_CLOSE_STATUS_TRANSITIONS,
+    states: dailyCloseStatus.options,
+    terminal: ['closed'],
+  },
+  {
+    key: 'fiscalPeriod',
+    table: FISCAL_PERIOD_STATUS_TRANSITIONS,
+    states: fiscalPeriodStatus.options,
+    terminal: [],
+  },
+  {
+    key: 'paymentToken',
+    table: PAYMENT_TOKEN_STATUS_TRANSITIONS,
+    states: paymentTokenStatus.options,
+    terminal: ['removed'],
+  },
+  {
+    key: 'discountCode',
+    table: DISCOUNT_CODE_STATUS_TRANSITIONS,
+    states: discountCodeStatus.options,
+    terminal: [],
+  },
+  {
+    key: 'partWarranty',
+    table: PART_WARRANTY_STATUS_TRANSITIONS,
+    states: partWarrantyStatus.options,
+    terminal: ['fitted'],
+  },
+  {
+    key: 'workshopTool',
+    table: TOOL_STATUS_TRANSITIONS,
+    states: toolStatus.options,
+    terminal: [],
+  },
+  {
+    key: 'toolRequest',
+    table: TOOL_REQUEST_STATUS_TRANSITIONS,
+    states: toolRequestStatus.options,
+    terminal: ['rejected', 'cancelled', 'fulfilled'],
+  },
+  {
+    key: 'storedItem',
+    table: STORED_ITEM_STATUS_TRANSITIONS,
+    states: storedItemStatus.options,
+    terminal: ['released'],
+  },
+  {
+    key: 'loanerAgreement',
+    table: LOANER_AGREEMENT_STATUS_TRANSITIONS,
+    states: loanerAgreementStatus.options,
+    terminal: ['returned', 'cancelled'],
+  },
+  {
+    key: 'zatcaUnit',
+    table: ZATCA_UNIT_STATUS_TRANSITIONS,
+    states: zatcaUnitStatus.options,
+    terminal: ['revoked'],
+  },
+  {
+    key: 'zatcaSubmission',
+    table: ZATCA_SUBMISSION_STATUS_TRANSITIONS,
+    states: zatcaSubmissionStatus.options,
+    terminal: ['done', 'rejected'],
+  },
+  {
+    key: 'referral',
+    table: REFERRAL_STATUS_TRANSITIONS,
+    states: referralStatus.options,
+    terminal: ['rewarded', 'cancelled'],
+  },
+  {
+    key: 'fleetVersion',
+    table: FLEET_VERSION_STATUS_TRANSITIONS,
+    states: fleetVersionStatus.options,
+    terminal: ['approved', 'rejected'],
+  },
+  {
+    key: 'insuranceRepairAuth',
+    table: INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS,
+    states: insuranceRepairAuthStatus.options,
+    terminal: ['revoked', 'exhausted', 'expired', 'superseded'],
+  },
+  {
+    key: 'insuranceSupplement',
+    table: INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS,
+    states: insuranceSupplementStatus.options,
+    terminal: ['approved', 'rejected', 'withdrawn'],
+  },
+  /* ── end PR-14 ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
@@ -654,6 +788,9 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     /* ── BLK-013 pack U ── */
     performanceReviews: 'performanceReview',
     /* ── end pack U ── */
+    /* ── PR-14: the remaining money and stock lifecycles ── */
+    workshopTools: 'workshopTool',
+    /* ── end PR-14 ── */
   }
   for (const [writer, lifecycle] of Object.entries(WIRED)) {
     it(`${writer} declares the ${lifecycle} lifecycle`, () => {

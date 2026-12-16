@@ -12,7 +12,7 @@
  *  read one figure.
  *
  *  The refinements mirror the SQL CHECKs in
- *  `server/drizzle/0179_employee_cost_breakdown.sql`, so a bad shape is a 400
+ *  `server/drizzle/0182_employee_cost_breakdown.sql`, so a bad shape is a 400
  *  naming the field rather than a constraint error.
  */
 import { z } from 'zod'

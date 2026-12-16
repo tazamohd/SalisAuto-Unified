@@ -26,7 +26,16 @@ import { eq, sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
 import { garageApplications, organizationVerificationStates, organizations } from '../src/db/schema'
 import { applyTenantContext } from '../src/db/tenant'
-import { platformRegistrationRow, registrationRow } from '@salis/contract'
+import {
+  CR_CLAIM_NOTES,
+  CR_HOLD_VERIFIED_MESSAGE,
+  CR_NUMBER_HELD_MESSAGE,
+  CR_NUMBER_TAKEN_MESSAGE,
+  platformRegistrationRow,
+  registrationRow,
+  type CrClaimPolicy,
+} from '@salis/contract'
+import { buildApp } from '../src/app'
 import {
   registerCommercialRegistryVerifier,
   unregisterCommercialRegistryVerifier,
@@ -36,6 +45,9 @@ import { requester } from './workshop-ops-b-helpers'
 
 let harness: Harness
 let api: ReturnType<typeof requester>
+/** The app exactly as the environment builds it, with no policy chosen. */
+let defaultApi: ReturnType<typeof requester>
+let pinned: Awaited<ReturnType<typeof buildApp>>
 let owner: string
 let operator: string
 /** The CR numbers the fake adapter was asked about. */
@@ -150,12 +162,22 @@ async function clearRegistrations(): Promise<void> {
 
 beforeAll(async () => {
   harness = await startHarness()
-  api = requester(harness.app)
+  /* The default policy is `verified_only` (see the last describe). The cases
+   * written for 0179 — one live registration per number, the second submission
+   * refused — are the `first_claim` policy, so this file's app pins it. */
+  pinned = await buildApp({
+    db: harness.handle.db,
+    env: { ...harness.env, CR_CLAIM_POLICY: 'first_claim' },
+  })
+  await pinned.ready()
+  api = requester(pinned)
+  defaultApi = requester(harness.app)
   owner = await harness.token('owner')
   operator = await harness.token('superadmin')
 }, 180_000)
 
 afterAll(async () => {
+  await pinned?.close()
   await harness?.close()
 })
 
@@ -575,6 +597,350 @@ describe('business registration (V5-01)', () => {
     const customer = await harness.token('customer', { customerId: null })
     const response = await api.get('/registration', customer)
     expect(response.statusCode).toBe(403)
+  })
+})
+
+/** One commercial registration number, one live registration, platform-wide
+ *  (`drizzle/0179`). The second tenant is the seed's other organization: its
+ *  owner cannot see the first tenant's rows (RLS), so these cases prove the
+ *  refusal comes from the database's index and not from a read the second
+ *  tenant could never have made. */
+describe('a commercial registration number belongs to one registration', () => {
+  let otherOwner: string
+
+  /** A submission the other organization can make: its own branch, or none. */
+  function otherSubmission(overrides: Record<string, unknown> = {}) {
+    return submission({ locations: [], legalName: 'Second Garage Establishment', ...overrides })
+  }
+  const submitAsOther = (overrides: Record<string, unknown> = {}) =>
+    api.post('/registration', otherOwner, otherSubmission(overrides))
+
+  beforeAll(async () => {
+    otherOwner = await harness.token('owner', {
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+      sub: '01JBBBBBBBBBBBBBBBBBBOWNER',
+    })
+  })
+
+  it('refuses a number another organization already holds, in both languages, on the CR field', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010' })
+
+    const response = await submitAsOther({ crNumber: '1010101010' })
+    expect(response.statusCode, response.body).toBe(409)
+    const { error } = response.json()
+    expect(error.code).toBe('conflict')
+    expect(error.field).toBe('crNumber')
+    expect(error.message).toBe(CR_NUMBER_TAKEN_MESSAGE.en)
+    expect(error.messages).toEqual({ en: CR_NUMBER_TAKEN_MESSAGE.en, ar: CR_NUMBER_TAKEN_MESSAGE.ar })
+    expect(error.messages.ar).toMatch(/[\u0600-\u06FF]/)
+
+    /* The refused organization has no registration: the transaction rolled back. */
+    const rows = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ id: garageApplications.id })
+        .from(garageApplications)
+        .where(sql`${garageApplications.orgId} = ${SEED.otherOrgId}`),
+    )
+    expect(rows).toHaveLength(0)
+  })
+
+  it('says nothing about who holds the number', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010', legalName: 'Al Salis Workshop Establishment' })
+
+    const response = await submitAsOther({ crNumber: '1010101010' })
+    expect(response.statusCode).toBe(409)
+    /* Neither the holder's name, nor its organization id, nor its registration
+     * id appears anywhere in the body a stranger receives. */
+    const body = response.body
+    expect(body).not.toContain('Al Salis')
+    expect(body).not.toContain(SEED.orgId)
+    expect(body).not.toMatch(/garage_applications/)
+  })
+
+  it('accepts a different number from the other organization', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010' })
+
+    const response = await submitAsOther({ crNumber: '2020202020' })
+    expect(response.statusCode, response.body).toBe(201)
+    expect(response.json().registration.crNumber).toBe('2020202020')
+  })
+
+  it('lets an organization resubmit its own registration with its own number', async () => {
+    await clearRegistrations()
+    const first = await submit({ crNumber: '1010101010' })
+    const second = await submit({ crNumber: '1010101010', legalName: 'Al Salis Workshop Company' })
+    expect(second).not.toBe(first)
+  })
+
+  it('releases a number when its registration is superseded', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010' })
+    /* The first organization corrects its number: the old registration is
+     * superseded, and 1010101010 is nobody's again. */
+    await submit({ crNumber: '3030303030' })
+
+    const response = await submitAsOther({ crNumber: '1010101010' })
+    expect(response.statusCode, response.body).toBe(201)
+  })
+
+  it('lets only one of two simultaneous submissions take the number', async () => {
+    await clearRegistrations()
+    const [a, b] = await Promise.all([
+      api.post('/registration', owner, submission({ crNumber: '4040404040' })),
+      submitAsOther({ crNumber: '4040404040' }),
+    ])
+    expect([a.statusCode, b.statusCode].sort()).toEqual([201, 409])
+
+    const live = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ orgId: garageApplications.orgId })
+        .from(garageApplications)
+        .where(sql`${garageApplications.deletedAt} is null and ${garageApplications.crNumber} = '4040404040'`),
+    )
+    expect(live).toHaveLength(1)
+  })
+
+  it('does not treat a missing number as a clash: two registrations without one are both accepted', async () => {
+    await clearRegistrations()
+    const withoutNumber = { crNumber: undefined, crStanding: undefined, crIssuedOn: undefined, crExpiresOn: undefined }
+    await submit(withoutNumber)
+    const response = await submitAsOther(withoutNumber)
+    expect(response.statusCode, response.body).toBe(201)
+  })
+
+  it('is held by the database itself: a second live row with the same number is refused at the index', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '5050505050' })
+
+    let failure: unknown = null
+    try {
+      await withAuthPlane(harness.handle.db, (tx) =>
+        tx.execute(sql`
+          insert into garage_applications
+            (id, org_id, kind, legal_name, legal_entity_type, cr_number, cr_number_hold, contact_name, phone, email, submitted_at)
+          values
+            ('01JCRDUPLICATE000000000001', ${SEED.otherOrgId}, 'garage', 'Duplicate', 'establishment',
+             '5050505050', true, 'X', '0550000000', 'x@example.sa', now())`),
+      )
+    } catch (error) {
+      failure = error
+    }
+    expect(failure, 'the insert should have been refused').not.toBeNull()
+    expect(codeOf(failure)).toBe('23505')
+  })
+})
+
+/** Who *holds* a number (`drizzle/0180`). Submitting a number is a claim;
+ *  holding it is what makes it exclusive, and the server's `CR_CLAIM_POLICY`
+ *  decides when a claim becomes a hold. `verified_only` is the default; the other
+ *  two are built, and these cases run each on its own app instance over the same
+ *  database so the switch is proved to be configuration. */
+describe('who holds a commercial registration number', () => {
+  let otherOwner: string
+  const apps: Record<CrClaimPolicy, ReturnType<typeof requester>> = {} as never
+  const closers: Array<() => Promise<void>> = []
+
+  beforeAll(async () => {
+    otherOwner = await harness.token('owner', {
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+      sub: '01JBBBBBBBBBBBBBBBBBBOWNER',
+    })
+    apps.first_claim = api
+    for (const policy of ['verified_only', 'dispute'] as const) {
+      const extra = await buildApp({
+        db: harness.handle.db,
+        env: { ...harness.env, CR_CLAIM_POLICY: policy },
+      })
+      await extra.ready()
+      closers.push(() => extra.close())
+      apps[policy] = requester(extra)
+    }
+  })
+  afterAll(async () => {
+    for (const close of closers) await close()
+  })
+
+  const first = (overrides: Record<string, unknown> = {}, policy: CrClaimPolicy = 'first_claim') =>
+    apps[policy].post('/registration', owner, submission(overrides))
+  const second = (overrides: Record<string, unknown> = {}, policy: CrClaimPolicy = 'first_claim') =>
+    apps[policy].post('/registration', otherOwner, submission({ locations: [], legalName: 'Second Garage Establishment', ...overrides }))
+  const decideOn = (policy: CrClaimPolicy, id: string, state: string, body: Record<string, unknown>) =>
+    apps[policy].post(`/platform/registrations/${id}/verification/${state}`, operator, body)
+
+  describe('the default policy', () => {
+    it('is verified_only: unverified claims coexist and the tenant is told so', async () => {
+      await clearRegistrations()
+      const mine = await defaultApi.post('/registration', owner, submission({ crNumber: '9191919191' }))
+      expect(mine.statusCode, mine.body).toBe(201)
+      /* The same number, from the other organization, is not refused. */
+      const theirs = await defaultApi.post('/registration', otherOwner, submission({ locations: [], legalName: 'Second Garage Establishment', crNumber: '9191919191' }))
+      expect(theirs.statusCode, theirs.body).toBe(201)
+      expect(mine.json().registration.crClaim).toMatchObject({ state: 'unheld', policy: 'verified_only' })
+    })
+  })
+
+  describe('first_claim (the pinned policy for the 0179 cases)', () => {
+    it('lets a rejection release the number to the business that owns it', async () => {
+      await clearRegistrations()
+      const squatter = (await second({ crNumber: '6060606060' })).json().registration.id as string
+      expect((await first({ crNumber: '6060606060' })).statusCode).toBe(409)
+
+      const rejected = await decide(squatter, 'platform_approval', { status: 'rejected', reason: 'not the owner of this number' })
+      expect(rejected.statusCode, rejected.body).toBe(200)
+
+      const owned = await first({ crNumber: '6060606060' })
+      expect(owned.statusCode, owned.body).toBe(201)
+    })
+
+    it('keeps a verified number held when the platform approval is later rejected', async () => {
+      await clearRegistrations()
+      const holder = (await second({ crNumber: '8080808080' })).json().registration.id as string
+      expect((await decide(holder, 'legal_registration', { status: 'verified', reason: 'certificate seen' })).statusCode).toBe(200)
+      expect((await decide(holder, 'platform_approval', { status: 'rejected', reason: 'licence paperwork incomplete' })).statusCode).toBe(200)
+
+      /* Still the verified holder: the same number is not free for another
+       * business to submit, let alone verify. */
+      expect((await first({ crNumber: '8080808080' })).statusCode).toBe(409)
+    })
+
+    it('lets an operator release a squatted number, with a reason, and records it', async () => {
+      await clearRegistrations()
+      const squatter = (await second({ crNumber: '7070707070' })).json().registration.id as string
+
+      const noReason = await api.post(`/platform/registrations/${squatter}/cr-number/release`, operator, { reason: 'short' })
+      expect(noReason.statusCode).toBe(400)
+      expect((await api.post(`/platform/registrations/${squatter}/cr-number/release`, owner, { reason: 'a long enough reason' })).statusCode).toBe(403)
+
+      const released = await api.post(`/platform/registrations/${squatter}/cr-number/release`, operator, {
+        reason: 'submitted by another business, certificate does not match',
+      })
+      expect(released.statusCode, released.body).toBe(200)
+      expect(released.json().registration.crClaim).toMatchObject({
+        state: 'released',
+        releaseReason: 'submitted by another business, certificate does not match',
+      })
+
+      /* Not a holder any more, so it cannot be released twice. */
+      expect((await api.post(`/platform/registrations/${squatter}/cr-number/release`, operator, { reason: 'a long enough reason' })).statusCode).toBe(409)
+      expect((await first({ crNumber: '7070707070' })).statusCode).toBe(201)
+
+      const audited = await withAuthPlane(harness.handle.db, (tx) =>
+        tx.execute(sql`select reason from audit_log where entity = 'business_registration' and entity_id = ${squatter} and reason like 'commercial registration number released:%'`),
+      )
+      expect(audited).toHaveLength(1)
+    })
+
+    it('refuses to release a number whose legal registration is verified', async () => {
+      await clearRegistrations()
+      const id = (await first({ crNumber: '8080808080' })).json().registration.id as string
+      await approve(id, ['legal_registration'])
+      const refused = await api.post(`/platform/registrations/${id}/cr-number/release`, operator, { reason: 'a long enough reason' })
+      expect(refused.statusCode, refused.body).toBe(409)
+      expect(refused.json().error.messages).toEqual({ en: CR_HOLD_VERIFIED_MESSAGE.en, ar: CR_HOLD_VERIFIED_MESSAGE.ar })
+    })
+
+    it('shows an operator who else names the number, and shows a tenant nothing of it', async () => {
+      await clearRegistrations()
+      const mine = (await first({ crNumber: '9090909090' })).json().registration.id as string
+      await second({ crNumber: '9090909090' })
+      const detail = await api.get(`/platform/registrations/${mine}`, operator)
+      expect(detail.json().crContenders).toEqual([])
+      expect(detail.json().registration.crClaim).toMatchObject({ state: 'held', policy: 'first_claim' })
+
+      const tenant = await api.get('/registration', owner)
+      expect(tenant.json().registration.crContenders).toBeUndefined()
+      expect(JSON.stringify(tenant.json())).not.toContain('Second Garage')
+    })
+  })
+
+  describe('verified_only (built, not active)', () => {
+    it('lets competing unverified claims coexist, and holds the number only once verified', async () => {
+      await clearRegistrations()
+      const a = await first({ crNumber: '1212121212' }, 'verified_only')
+      const b = await second({ crNumber: '1212121212' }, 'verified_only')
+      expect([a.statusCode, b.statusCode]).toEqual([201, 201])
+      expect(a.json().registration.crClaim).toMatchObject({ state: 'unheld', policy: 'verified_only' })
+
+      const aId = a.json().registration.id as string
+      const bId = b.json().registration.id as string
+      const detail = await apps.verified_only.get(`/platform/registrations/${aId}`, operator)
+      expect(detail.json().crContenders).toEqual([
+        expect.objectContaining({ id: bId, holdsNumber: false, legalRegistrationVerified: false }),
+      ])
+
+      expect((await decideOn('verified_only', aId, 'legal_registration', { status: 'verified', reason: 'certificate seen' })).statusCode).toBe(200)
+      expect((await apps.verified_only.get(`/platform/registrations/${aId}`, operator)).json().registration.crClaim.state).toBe('held')
+
+      /* The other claim cannot be verified while the first holds the number,
+       * and the refusal leaves it exactly as it was. */
+      const clash = await decideOn('verified_only', bId, 'legal_registration', { status: 'verified', reason: 'certificate seen' })
+      expect(clash.statusCode, clash.body).toBe(409)
+      expect(clash.json().error.messages).toEqual({ en: CR_NUMBER_HELD_MESSAGE.en, ar: CR_NUMBER_HELD_MESSAGE.ar })
+      const after = (await apps.verified_only.get(`/platform/registrations/${bId}`, operator)).json()
+      expect(after.registration.crClaim.state).toBe('unheld')
+      expect(after.registration.verification.find((row: { state: string }) => row.state === 'legal_registration').status).toBe('pending')
+    })
+  })
+
+  describe('dispute (built, not active)', () => {
+    it('accepts a claim against a held number as an open dispute, and an operator rules on it', async () => {
+      await clearRegistrations()
+      const holder = (await first({ crNumber: '1313131313' }, 'dispute')).json().registration.id as string
+      const challenged = await second({ crNumber: '1313131313' }, 'dispute')
+      expect(challenged.statusCode, challenged.body).toBe(201)
+      const claim = challenged.json().registration
+      expect(claim.crClaim).toMatchObject({ state: 'disputed', policy: 'dispute' })
+      expect(CR_CLAIM_NOTES.disputed.ar).toMatch(/[\u0600-\u06FF]/)
+
+      const bad = await apps.dispute.post(`/platform/registrations/${claim.id}/cr-dispute`, operator, { ruling: 'uphold', reason: 'short' })
+      expect(bad.statusCode).toBe(400)
+
+      const upheld = await apps.dispute.post(`/platform/registrations/${claim.id}/cr-dispute`, operator, {
+        ruling: 'uphold',
+        reason: 'certificate names the challenger',
+      })
+      expect(upheld.statusCode, upheld.body).toBe(200)
+      expect(upheld.json().registration.crClaim.state).toBe('held')
+      const lost = (await apps.dispute.get(`/platform/registrations/${holder}`, operator)).json().registration.crClaim
+      expect(lost).toMatchObject({ state: 'released' })
+      expect(lost.releaseReason).toContain('lost a dispute')
+
+      /* Ruled once; a second ruling has nothing to rule on. */
+      const again = await apps.dispute.post(`/platform/registrations/${claim.id}/cr-dispute`, operator, { ruling: 'dismiss', reason: 'a long enough reason' })
+      expect(again.statusCode).toBe(409)
+    })
+
+    it('dismisses a claim without touching the holder', async () => {
+      await clearRegistrations()
+      const holder = (await first({ crNumber: '1414141414' }, 'dispute')).json().registration.id as string
+      const claim = (await second({ crNumber: '1414141414' }, 'dispute')).json().registration.id as string
+      const dismissed = await apps.dispute.post(`/platform/registrations/${claim}/cr-dispute`, operator, { ruling: 'dismiss', reason: 'no evidence offered' })
+      expect(dismissed.statusCode, dismissed.body).toBe(200)
+      expect(dismissed.json().registration.crClaim.state).toBe('unheld')
+      expect((await apps.dispute.get(`/platform/registrations/${holder}`, operator)).json().registration.crClaim.state).toBe('held')
+    })
+
+    it('does not take a verified holder\u2019s number away', async () => {
+      await clearRegistrations()
+      const holder = (await first({ crNumber: '1515151515' }, 'dispute')).json().registration.id as string
+      await decideOn('dispute', holder, 'legal_registration', { status: 'verified', reason: 'certificate seen' })
+      const claim = (await second({ crNumber: '1515151515' }, 'dispute')).json().registration.id as string
+      const refused = await apps.dispute.post(`/platform/registrations/${claim}/cr-dispute`, operator, { ruling: 'uphold', reason: 'a long enough reason' })
+      expect(refused.statusCode, refused.body).toBe(409)
+    })
+
+    it('makes exactly one of two simultaneous submissions the holder', async () => {
+      await clearRegistrations()
+      const [a, b] = await Promise.all([first({ crNumber: '1616161616' }, 'dispute'), second({ crNumber: '1616161616' }, 'dispute')])
+      expect([a.statusCode, b.statusCode]).toEqual([201, 201])
+      const states = [a, b].map((r) => r.json().registration.crClaim.state).sort()
+      expect(states).toEqual(['disputed', 'held'])
+    })
   })
 })
 
