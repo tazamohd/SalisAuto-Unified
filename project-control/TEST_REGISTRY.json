@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1128,
-    "cases": 10892,
+    "cases": 10894,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8060,
+      "UNIT_OR_API": 8062,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -27541,6 +27541,7 @@
       "describes": [
         "a successful run",
         "failure semantics",
+        "the media snapshot",
         "retention",
         "status and the alert surface"
       ],
@@ -27549,13 +27550,15 @@
         "tolerates a media directory that does not exist and says so by omission",
         "a failed dump is recorded, redacts the password, and keeps the last good success",
         "a listing that does not confirm the upload fails the run",
+        "runs after the dump and before media is read, so it holds every uploaded row\\'s file",
+        "a failed snapshot still uploads the database and marks media as not archived",
         "prunes objects older than the window and never the newest of a class",
         "renders the six series an alert needs, and writes them atomically",
         "treats a malformed status file as a failure, not as \"no backup yet\"",
         "is not ok with no status file at all",
         "redacts a DSN password out of any message that reaches the record"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": []
     },
