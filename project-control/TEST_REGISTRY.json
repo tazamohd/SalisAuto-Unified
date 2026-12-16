@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1132,
-    "cases": 10887,
+    "suites": 1133,
+    "cases": 10902,
     "byKind": {
       "INVENTORY_INTEGRITY": 452,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8051,
+      "UNIT_OR_API": 8066,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -27625,6 +27625,7 @@
       "describes": [
         "a successful run",
         "failure semantics",
+        "the media snapshot",
         "retention",
         "status and the alert surface"
       ],
@@ -27633,13 +27634,15 @@
         "tolerates a media directory that does not exist and says so by omission",
         "a failed dump is recorded, redacts the password, and keeps the last good success",
         "a listing that does not confirm the upload fails the run",
+        "runs after the dump and before media is read, so it holds every uploaded row\\'s file",
+        "a failed snapshot still uploads the database and marks media as not archived",
         "prunes objects older than the window and never the newest of a class",
         "renders the six series an alert needs, and writes them atomically",
         "treats a malformed status file as a failure, not as \"no backup yet\"",
         "is not ok with no status file at all",
         "redacts a DSN password out of any message that reaches the record"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": []
     },
@@ -44381,6 +44384,49 @@
         "accountant",
         "advisor",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
+      "file": "server/tests/payroll-period.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "periodInZone across the year end",
+        "the payrollPeriod contract",
+        "creating payroll runs through the API",
+        "the payroll_runs_period_month_chk constraint and its migration"
+      ],
+      "cases": [
+        "files the first hours of a Riyadh new year under January, not December",
+        "keeps the last minute of December in December",
+        "handles the other month boundaries and a zone behind UTC",
+        "only ever produces a month from 01 to 12",
+        "accepts December and the January after it",
+        "refuses a month outside 01 to 12 and malformed periods",
+        "refuses 2026-13 and 2026-00 with a 400",
+        "accepts a December run and the next January run as two different periods",
+        "refuses re-labelling a draft run to month 13",
+        "is present and validated on a database that never stored a bad period",
+        "refuses a raw insert of 2026-13 that bypasses the contract",
+        "soft-deletes bad draft runs and their lines, keeps a posted one frozen, and leaves good rows alone",
+        "left nothing behind: the constraint is back and validated"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/runs/${_id}",
+          "norm": "payroll/runs/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr"
       ]
     },
     {

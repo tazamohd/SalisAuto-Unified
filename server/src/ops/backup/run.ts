@@ -47,6 +47,15 @@ export interface BackupDeps {
    *  it could not be observed, which is different from "off". */
   observeWal: () => Promise<WalObservation | null>
   store: OffHostStore
+  /** Optional. Refreshes the media directories from where the API writes
+   *  them, called after the dump and before step 4 reads them. A host whose
+   *  media sits in a container volume copies it out here (deploy/stack's
+   *  backup.sh). The order is the point: a file copied before the dump can
+   *  miss an upload whose row the dump then contains, and the backup would
+   *  restore a document with no bytes. A file copied after the dump can only
+   *  be extra, which a restore ignores. When it throws, the database backup
+   *  still goes ahead and the media step is recorded as failed. */
+  snapshotMedia?: () => Promise<void>
 }
 
 export interface RunBackupOptions {
@@ -198,6 +207,20 @@ export async function runBackup(options: RunBackupOptions): Promise<RunBackupRes
     const plainSha = await options.deps.sha256File(dumpFile)
     log(`dump        ${plainBytes} bytes from ${dumped.source}`)
 
+    /* Media is captured only now, after the dump: see `snapshotMedia`. */
+    let snapshotFailed = false
+    if (options.deps.snapshotMedia) {
+      try {
+        await options.deps.snapshotMedia()
+        log('snapshot    media copied after the dump')
+      } catch (error) {
+        snapshotFailed = true
+        const reason = scrubCredentials((error as Error).message)
+        record.failures.push(`media: snapshot failed: ${reason}`)
+        log(`snapshot    FAILED: ${reason}`)
+      }
+    }
+
     /* 2 — the archive is readable by the tool that would restore it */
     await options.deps.checkDump(dumpFile)
     record.checks.dumpListOk = true
@@ -226,7 +249,10 @@ export async function runBackup(options: RunBackupOptions): Promise<RunBackupRes
     log(`encrypt     ${dbEnvelope.header.keyFingerprint}, round-trip sha256 matches`)
 
     /* 4 — media and documents */
-    const roots = mediaRootsFrom(env)
+    /* A failed snapshot leaves the directories empty or half-copied, so none
+     * of them is archived: a partial archive that verifies would read as a
+     * good one. */
+    const roots = snapshotFailed ? [] : mediaRootsFrom(env)
     const existing: string[] = []
     let unreadableRoot = false
     for (const root of roots) {
@@ -283,7 +309,7 @@ export async function runBackup(options: RunBackupOptions): Promise<RunBackupRes
     } else {
       record.checks.mediaArchiveOk = !unreadableRoot
     }
-    if (unreadableRoot) record.checks.mediaArchiveOk = false
+    if (unreadableRoot || snapshotFailed) record.checks.mediaArchiveOk = false
     record.media = { roots: existing.map((root) => basename(root)), files: mediaFiles, sourceBytes: mediaBytes, archive: mediaArtifact }
 
     /* 5 — upload the database, then the manifest that names it */
