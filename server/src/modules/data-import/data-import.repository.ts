@@ -9,7 +9,7 @@
 import { inArray } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { GenericImportEntity } from '@salis/contract'
-import { customers, parts, vehicles } from '../../db/schema'
+import { customers, employees, parts, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export interface UniqueKey {
@@ -26,6 +26,7 @@ export const UNIQUE_KEYS: Record<GenericImportEntity, UniqueKey[]> = {
     { field: 'vin', column: vehicles.vin, table: vehicles },
   ],
   parts: [{ field: 'sku', column: parts.sku, table: parts }],
+  employees: [{ field: 'employeeNumber', column: employees.employeeNumber, table: employees }],
 }
 
 /** The values of `key` among `values` that a visible record already holds. */

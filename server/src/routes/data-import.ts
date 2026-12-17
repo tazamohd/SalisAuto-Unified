@@ -48,6 +48,7 @@
  */
 import type { FastifyInstance } from 'fastify'
 import {
+  CANNED_JOB_IMPORT_ENTITY,
   IMPORT_MAX_CHARS,
   IMPORT_SPECS,
   importEntity,
@@ -61,6 +62,7 @@ import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { granted, requirePermission } from '../security/permissions'
 import * as dataImport from '../modules/data-import/data-import.service'
+import { importCannedJobs } from '../modules/data-import/canned-jobs'
 
 export interface DataImportDeps {
   db: Database
@@ -118,6 +120,15 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
     if (isOdooImportEntity(entity)) {
       return withTenant(deps.db, principal, (tx) =>
         dataImport.importOdoo(tx, principal, entity, body.data.csv, dryRun, metaOf(request)),
+      )
+    }
+
+    /* Service packages (PR #342): one row is one line of a package; rows
+     * sharing a name become one canned job, priced by the same service
+     * `POST /canned-jobs` uses. Same grants, same all-or-nothing run. */
+    if (entity === CANNED_JOB_IMPORT_ENTITY) {
+      return withTenant(deps.db, principal, (tx) =>
+        importCannedJobs(tx, principal, metaOf(request), body.data.csv, dryRun),
       )
     }
 
