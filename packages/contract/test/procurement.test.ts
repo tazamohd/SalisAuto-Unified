@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  OPEN_PURCHASE_ORDER_STATUSES,
   PURCHASE_ORDER_STATUS_TRANSITIONS,
   purchaseOrderSendBody,
   purchaseOrderStatus,
 } from '../src'
-import { checkPurchaseOrderSendable } from '../src/rules'
+import { checkPurchaseOrderExpectedDate, checkPurchaseOrderSendable } from '../src/rules'
 
 /** The send step of the purchase-order lifecycle (F-022).
  *
@@ -54,6 +55,37 @@ describe('checkPurchaseOrderSendable', () => {
   })
 })
 
+/** The expected delivery date cannot fall before the order date.
+ *
+ *  An order cannot be expected to arrive before it was placed. The order date
+ *  is the server's own — it stamps `orderedAt` — so the check lives here and
+ *  both the server and the form read it. */
+describe('checkPurchaseOrderExpectedDate', () => {
+  it('lets an expected date on or after the order date through', () => {
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-15', orderedOn: '2026-12-15' })).toBeNull()
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-20', orderedOn: '2026-12-15' })).toBeNull()
+  })
+
+  it('refuses an expected date before the order date', () => {
+    const failure = checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-10', orderedOn: '2026-12-15' })
+    expect(failure?.code).toBe('rule_violated')
+    expect(failure?.field).toBe('expectedDate')
+    expect(failure?.message).toContain('before the order date')
+  })
+
+  it('checks nothing when there is no expected date, or no order date', () => {
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: null, orderedOn: '2026-12-15' })).toBeNull()
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-10', orderedOn: null })).toBeNull()
+    expect(checkPurchaseOrderExpectedDate({ expectedDate: '', orderedOn: '' })).toBeNull()
+  })
+
+  it('says the same thing every time, so the screen can translate it', () => {
+    const one = checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-10', orderedOn: '2026-12-15' })
+    const two = checkPurchaseOrderExpectedDate({ expectedDate: '2020-01-01', orderedOn: '2026-12-15' })
+    expect(one?.message).toBe(two?.message)
+  })
+})
+
 describe('PURCHASE_ORDER_STATUS_TRANSITIONS', () => {
   it('sends an approved order, and never a draft one', () => {
     expect(PURCHASE_ORDER_STATUS_TRANSITIONS.approved).toContain('sent')
@@ -64,5 +96,42 @@ describe('PURCHASE_ORDER_STATUS_TRANSITIONS', () => {
     for (const status of purchaseOrderStatus.options) {
       expect(PURCHASE_ORDER_STATUS_TRANSITIONS[status]).toBeDefined()
     }
+  })
+})
+
+/** The one list of open purchase orders (PP7).
+ *
+ *  The status list was written out by hand in the procurement reports, the
+ *  procurement portal and the two role dashboards, and the copies disagreed:
+ *  the portal counted only `sent` and `receiving`, so an approved order
+ *  that had not been sent yet was missing from its open-orders figure. The
+ *  list lives here, once, and every one of those places reads it.
+ *
+ *  The rule it states: an order is open while its goods have not all
+ *  arrived. A received order is not open — its goods are in — and a draft is
+ *  a proposal that commits nothing. */
+describe('OPEN_PURCHASE_ORDER_STATUSES', () => {
+  it('is exactly the orders whose goods have not all arrived', () => {
+    expect(OPEN_PURCHASE_ORDER_STATUSES).toEqual(['approved', 'sent', 'receiving'])
+  })
+
+  it('does not count a received order as open', () => {
+    expect(OPEN_PURCHASE_ORDER_STATUSES).not.toContain('received')
+  })
+
+  it('does not count a draft or a closed order as open', () => {
+    expect(OPEN_PURCHASE_ORDER_STATUSES).not.toContain('draft')
+    expect(OPEN_PURCHASE_ORDER_STATUSES).not.toContain('closed')
+  })
+
+  it('names only statuses the purchase-order enum knows', () => {
+    for (const status of OPEN_PURCHASE_ORDER_STATUSES) {
+      expect(purchaseOrderStatus.options).toContain(status)
+    }
+  })
+
+  it('leaves every status it does not name outside the open set', () => {
+    const closed = purchaseOrderStatus.options.filter((status) => !OPEN_PURCHASE_ORDER_STATUSES.includes(status))
+    expect(closed.sort()).toEqual(['closed', 'draft', 'received'])
   })
 })

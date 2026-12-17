@@ -28,6 +28,7 @@ import { requireDifferentApprover } from '../../security/permissions'
 import { readOrgDecision } from '../../services/org-decisions'
 import { assertTransition } from '../../writers/writers'
 import { bookMovement } from '../inventory/inventory.service'
+import { findPart } from '../inventory/inventory.repository'
 import { iso } from '../portal/portal.service'
 import * as repo from './part-requests.repository'
 import type { RequestRow } from './part-requests.repository'
@@ -155,6 +156,21 @@ export async function createRequest(
   const tech = await repo.findTechnicianByUser(tx, principal.userId)
   if (!tech) throw forbidden('This account is not linked to a technician record.')
 
+  /* The SKU names a part in this organization's own catalogue, and the server
+   * resolves it rather than taking the technician's word for it: a request
+   * for a part nobody stocks would sit in the approver's queue as a name
+   * nobody can act on. The part is read under the caller's row-level
+   * security, so a SKU from another organization is not found here either. */
+  let partSku: string | null = null
+  if (body.partSku) {
+    const part = await findPart(tx, body.partSku)
+    if (!part) {
+      throw badRequest('That SKU is not a part this organization carries.', 'partSku')
+    }
+    /* The catalogue's own spelling of the SKU, not the one typed. */
+    partSku = part.sku
+  }
+
   const row = await repo.insertRequest(tx, {
     id: ulid(),
     orgId: principal.orgId,
@@ -166,7 +182,7 @@ export async function createRequest(
     technicianName: tech.name,
     requestedBy: principal.userId,
     description: body.description,
-    partSku: body.partSku ?? null,
+    partSku,
     qty: body.qty,
     reason: body.reason,
     status: 'requested',
@@ -272,6 +288,21 @@ export async function issueRequest(
   const partRef = body.partId ?? row.partSku
   if (!partRef) {
     throw badRequest('This request names no SKU; choose the part to issue.', 'partId')
+  }
+
+  /* The part issued must be the part the request names. A storekeeper who
+   * issues a different part from the one the technician asked for — the
+   * wrong shelf, or a near-identical line — books stock the job never
+   * asked for, and the request row then says the technician asked for it.
+   *
+   *  A request that names no part (the technician did not know the SKU) has
+   *  nothing to match against: the storekeeper's choice is the point of it. */
+  if (body.partId && row.partSku) {
+    const requested = await findPart(tx, row.partSku)
+    const chosen = await findPart(tx, body.partId)
+    if (requested && chosen && requested.id !== chosen.id) {
+      throw ruleViolated('That part is not the one this request names.', 'partId')
+    }
   }
   const booked = await bookMovement(db, tx, principal, meta, partRef, {
     type: 'out',

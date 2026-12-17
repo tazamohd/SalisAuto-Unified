@@ -34,6 +34,25 @@ import { ServerValidationError } from '@/components/ui/Form'
 
 const LOW_STOCK = PARTS.filter((part) => part.stock <= part.reorder)
 
+/** A delivery date counted from today, not a date written into the test.
+ *
+ *  The order form refuses an expected delivery date that falls before the
+ *  order date, and the order date is the day the workshop is having. A
+ *  date written down here expires: the day the suite runs passes it, the
+ *  form refuses for that reason instead of the one the assertion is about,
+ *  and the message under test never appears. So the date is counted from
+ *  today — a fortnight out, which is after the order date whatever the
+ *  reader's own clock says. */
+const daysFromToday = (days: number): string => {
+  const day = new Date()
+  day.setDate(day.getDate() + days)
+  return [
+    day.getFullYear(),
+    String(day.getMonth() + 1).padStart(2, '0'),
+    String(day.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
 /* ── row builders in the server's presented shape ─────────────────────────── */
 
 function reqRow(over: Partial<RequisitionRow> = {}): RequisitionRow {
@@ -396,7 +415,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toBeInTheDocument())
 
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), daysFromToday(14))
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     expect(await screen.findByText(/Add at least one item/)).toBeInTheDocument()
@@ -412,7 +431,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
 
     await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), daysFromToday(14))
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     await waitFor(() => expect(api.raisePurchaseOrder).toHaveBeenCalledTimes(1))
@@ -572,7 +591,7 @@ describe('PurchaseOrder — receiving against the order by line id', () => {
       const part = LOW_STOCK[0]!
       await user.click((await screen.findAllByRole('button', { name: `Order · ${part.name}` }))[0]!)
       await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-1'))
-      await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+      await user.type(screen.getByLabelText(/Expected Delivery/), daysFromToday(14))
       await waitFor(() => expect(screen.getByText('PO-2026-0090')).toBeInTheDocument())
 
       await user.click(await screen.findByRole('button', { name: /^Receive$/ }))

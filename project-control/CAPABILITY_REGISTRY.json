@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-15",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -951,6 +951,7 @@
       ],
       "rules": [
         "BR-PROCUREMENT-checkPurchaseOrderApprovable",
+        "BR-PROCUREMENT-checkPurchaseOrderExpectedDate",
         "BR-PROCUREMENT-checkPurchaseOrderSendable",
         "BR-PROCUREMENT-checkReceive",
         "BR-PROCUREMENT-purchaseOrderTotals",

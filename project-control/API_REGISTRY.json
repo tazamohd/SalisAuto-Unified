@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-15",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -47685,7 +47685,10 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "procurement.OPEN_PURCHASE_ORDER_STATUSES",
+        "procurement.PurchaseOrderStatus"
+      ],
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",

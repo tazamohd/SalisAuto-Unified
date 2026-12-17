@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 26198,
-      "lines": 244,
+      "bytes": 26256,
+      "lines": 245,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -376,7 +376,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_TRACEABILITY_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3947,
+      "bytes": 3948,
       "lines": 59,
       "type": "GENERATED",
       "archived": false,
@@ -618,7 +618,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 17179,
+      "bytes": 17226,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -684,8 +684,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 64213,
-      "lines": 451,
+      "bytes": 64832,
+      "lines": 452,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -695,8 +695,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 8924,
-      "lines": 93,
+      "bytes": 9527,
+      "lines": 94,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -706,8 +706,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/EXCEPTION_SCENARIOS.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 14196,
-      "lines": 60,
+      "bytes": 14856,
+      "lines": 61,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 54589,
-      "lines": 200,
+      "bytes": 55185,
+      "lines": 201,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1751,8 +1751,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PROCUREMENT.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 10843,
-      "lines": 210,
+      "bytes": 11453,
+      "lines": 211,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97273,
-      "lines": 1172,
+      "bytes": 97602,
+      "lines": 1176,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

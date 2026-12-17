@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
@@ -8,9 +9,11 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { formatDate, todayIso, workshopDay } from '@/lib/formatDate'
 
 /** All purchase orders raised against the workshop's own suppliers (BLK-004):
  *  read through the repository seam from `purchaseOrders` — the same
@@ -50,11 +53,38 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
   closed: 'Closed',
 }
 
+/** Whether this order's goods are late.
+ *
+ *  The expected date is a calendar day and "today" is the workshop's own
+ *  day, so the comparison is between days and not between instants. An order
+ *  whose goods have arrived is not late — it is done — and a closed one has
+ *  been received on its way there. */
+function isOverdue(po: PurchaseOrder): boolean {
+  if (po.status === 'received' || po.status === 'closed') return false
+  const expected = workshopDay(po.expectedAt)
+  if (!expected) return false
+  return expected < todayIso()
+}
+
+
 export function PurchaseOrdersList() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
+  const { can } = useSession()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
+
+  /* Raising an order is the procurement module's create. Only a role that
+   * holds it may do it, so the button is not offered to a role the server
+   * would refuse — and the list is where the person who holds it looks for
+   * the orders they raised. */
+  const mayRaise = can('procurement', 'c')
+  const raiseOrder = (
+    <Button size="md" onClick={() => navigate('/purchase-order')}>
+      <Icon name="ShoppingCart" size={16} />
+      {t('New PO')}
+    </Button>
+  )
 
   const columns: Column<PurchaseOrder>[] = [
     {
@@ -69,8 +99,16 @@ export function PurchaseOrdersList() {
     },
     { header: 'Supplier', cell: (po) => po.supplierName },
     { header: 'Total', cell: (po) => <Money halalas={po.totalHalalas} className="font-medium text-heading" /> },
-    { header: 'Ordered', cell: (po) => <span className="text-muted">{po.orderedAt ?? '—'}</span> },
-    { header: 'Expected', cell: (po) => <span className="text-muted">{po.expectedAt ?? '—'}</span> },
+    { header: 'Ordered', cell: (po) => <span className="text-muted">{formatDate(po.orderedAt, language)}</span> },
+    {
+      header: 'Expected',
+      cell: (po) => (
+        <span className="flex items-center gap-2">
+          <span className="text-muted">{formatDate(po.expectedAt, language)}</span>
+          {isOverdue(po) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+        </span>
+      ),
+    },
     { header: 'Status', cell: (po) => <StatusChip tone={STATUS_TONE[po.status]}>{t(STATUS_LABEL[po.status])}</StatusChip> },
   ]
 
@@ -99,7 +137,12 @@ export function PurchaseOrdersList() {
           <MobileCardRow label={t('Total')}>
             <Money halalas={po.totalHalalas} />
           </MobileCardRow>
-          <MobileCardRow label={t('Expected')} value={po.expectedAt ?? '—'} />
+          <MobileCardRow label={t('Expected')}>
+            <span className="flex items-center gap-2">
+              <span>{formatDate(po.expectedAt, language)}</span>
+              {isOverdue(po) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+            </span>
+          </MobileCardRow>
         </>
       )}
     />
@@ -108,7 +151,12 @@ export function PurchaseOrdersList() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="ShoppingCart" title={t('Purchase Orders')} subtitle={t('Parts procurement')} />
+        <MobilePageHeader
+          icon="ShoppingCart"
+          title={t('Purchase Orders')}
+          subtitle={t('Parts procurement')}
+          actions={mayRaise ? raiseOrder : undefined}
+        />
         {table}
       </div>
     )
@@ -116,7 +164,12 @@ export function PurchaseOrdersList() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ShoppingCart" title={t('Purchase Orders')} subtitle={t('Parts procurement and supplier orders')} />
+      <PageHeader
+        icon="ShoppingCart"
+        title={t('Purchase Orders')}
+        subtitle={t('Parts procurement and supplier orders')}
+        actions={mayRaise ? raiseOrder : undefined}
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {[
