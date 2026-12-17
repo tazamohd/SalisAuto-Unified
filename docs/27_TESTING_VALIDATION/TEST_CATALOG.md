@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Sources as of:** 2026-12-17
 
-1126 spec files containing 10880 test cases.
+1128 spec files containing 10887 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 852 | 8048 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 853 | 8051 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 61 | 657 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
-| CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
+| CONTRACT | 22 | 398 | The shared rule functions both sides depend on |
 | SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 3 | 18 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 392 | 5033 |
-| app | 585 | 4769 |
+| server | 393 | 5036 |
+| app | 586 | 4773 |
 | browser | 149 | 1078 |
 
 ## Suites
@@ -356,6 +356,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/finance-aggregates.test.tsx` | FINANCIAL_INTEGRITY | 21 | accountant, frontdesk, manager |
 | `app/tests/component/finance-invoice-create.test.tsx` | FINANCIAL_INTEGRITY | 6 | owner, technician |
 | `app/tests/component/finance-invoice-detail.test.tsx` | FINANCIAL_INTEGRITY | 4 | — |
+| `app/tests/component/finance-invoices-overdue.test.tsx` | FINANCIAL_INTEGRITY | 3 | owner |
 | `app/tests/component/finance-invoices.test.tsx` | FINANCIAL_INTEGRITY | 5 | owner, advisor |
 | `app/tests/component/finance-payments.test.tsx` | FINANCIAL_INTEGRITY | 6 | owner, accountant |
 | `app/tests/component/find-garage-mobile.test.tsx` | UNIT_OR_API | 6 | — |
@@ -702,7 +703,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/canscreen-fail-closed.test.ts` | UNIT_OR_API | 4 | customer, supplier, owner, manager |
 | `app/tests/unit/content-only.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/contract-primitives.test.ts` | CONTRACT | 50 | — |
-| `app/tests/unit/contract-rules.test.ts` | CONTRACT | 113 | qc |
+| `app/tests/unit/contract-rules.test.ts` | CONTRACT | 114 | qc |
 | `app/tests/unit/control-room-foundation.test.ts` | UNIT_OR_API | 14 | superadmin |
 | `app/tests/unit/control-room-health-group.test.ts` | UNIT_OR_API | 24 | superadmin |
 | `app/tests/unit/control-room-requests.test.ts` | UNIT_OR_API | 17 | superadmin |
@@ -1026,6 +1027,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/otp-delivery-channels.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/otp-privileges.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/otp-resend-cooldown.test.ts` | UNIT_OR_API | 4 | — |
+| `server/tests/part-cost-required.test.ts` | UNIT_OR_API | 3 | owner, parts |
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 17 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
 | `server/tests/partners.test.ts` | UNIT_OR_API | 8 | customer, supplier, owner, procurement, technician, advisor, accountant |

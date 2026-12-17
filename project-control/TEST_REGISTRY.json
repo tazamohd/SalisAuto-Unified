@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1126,
-    "cases": 10880,
+    "suites": 1128,
+    "cases": 10887,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
-      "FINANCIAL_INTEGRITY": 654,
+      "FINANCIAL_INTEGRITY": 657,
       "SECURITY": 347,
-      "UNIT_OR_API": 8048,
-      "CONTRACT": 397,
+      "UNIT_OR_API": 8051,
+      "CONTRACT": 398,
       "DATA_FIDELITY": 18
     }
   },
@@ -11399,6 +11399,25 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
+      "file": "app/tests/component/finance-invoices-overdue.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "The invoice register — which invoices are late"
+      ],
+      "cases": [
+        "badges an invoice whose due date has passed, though its status still says unpaid",
+        "badges nothing on an invoice that is due today or not yet due",
+        "filters the register down to the invoices that are late"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
       "file": "app/tests/component/finance-invoices.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -22118,11 +22137,12 @@
         "only allows fromReservation on out type",
         "accepts all movement types",
         "accepts a valid part",
+        "refuses a part with no cost on record",
         "defaults reorderLevel and openingStock to 0",
         "rejects a negative price",
         "rejects a non-integer price"
       ],
-      "caseCount": 113,
+      "caseCount": 114,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -42970,6 +42990,37 @@
       "caseCount": 4,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
+      "file": "server/tests/part-cost-required.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /inventory — a new part must be priced"
+      ],
+      "cases": [
+        "refuses a part with no cost on record",
+        "accepts a part with a cost, and keeps it",
+        "accepts a cost of zero — a part priced at nothing is a fact, not a missing one"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
