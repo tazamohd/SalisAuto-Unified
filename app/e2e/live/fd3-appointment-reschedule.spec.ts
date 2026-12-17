@@ -85,6 +85,12 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     /* ── Reschedule: the calendar's edit modal, opened from the booking. */
     await page.goto('/appointment-calendar')
     await expect(page.getByRole('heading', { name: 'Appointment Schedule' })).toBeVisible()
+    // The day-hop below must not start before the board's data has loaded:
+    // the calendar fetches the whole collection once and filters days
+    // client-side, so hopping while still loading can stride straight past
+    // the booking and its block never renders. "Bookings · N" is the board's
+    // own data-loaded signal.
+    await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
 
     // The calendar opens on the browser's today; the booking is two Riyadh
     // days out, which on a runner whose local date lags Riyadh by a day is
@@ -119,6 +125,7 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
 
     /* ── The moved booking is where the calendar draws it. */
     await page.goto('/appointment-calendar')
+    await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
     const movedBlock = page.getByRole('button', { name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(movedSlot)}`) })
     for (let hops = 0; hops < 5 && (await movedBlock.count()) === 0; hops++) {
       await page.getByRole('button', { name: 'Next day' }).click()
