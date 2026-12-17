@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-17
 
-1129 spec files containing 10919 test cases.
+1130 spec files containing 10932 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 855 | 8087 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 856 | 8100 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 393 | 5048 |
-| app | 587 | 4793 |
+| app | 588 | 4806 |
 | browser | 149 | 1078 |
 
 ## Suites
@@ -253,6 +253,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/accounting/AssetsManagement.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/ChartOfAccounts.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/EquityManagement.test.tsx` | UNIT_OR_API | 1 | — |
+| `app/tests/component/accounting/ExpenseForm.test.tsx` | UNIT_OR_API | 13 | accountant, manager |
 | `app/tests/component/accounting/Expenses.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/ExpenseTracking.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/FinancialStatements.test.tsx` | UNIT_OR_API | 1 | — |

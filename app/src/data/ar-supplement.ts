@@ -1360,6 +1360,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Equity accounts": "حسابات حقوق الملكية",
 
   // ── screens/accounting/ExpenseFormModal.tsx ───────────────────────────────────
+  "The day the cost was incurred.": "يوم تحمّل التكلفة.",
+  "Riyals, to the halala. Nothing is posted until the expense is approved.": "بالريالات، حتى الهلالة. لا يُقيَّد شيء في الدفتر قبل اعتماد المصروف.",
+  "Choose the day the expense was incurred.": "اختر يوم تحمّل المصروف.",
+  "Choose a category": "اختر فئة",
+  "Choose a category.": "اختر فئة.",
+  "Keep the vendor to 200 characters.": "أبقِ اسم المورّد في حدود 200 حرف.",
+  "Enter the amount in riyals, with at most two decimals.": "أدخل المبلغ بالريالات بكسر لا يزيد على رقمين عشريين.",
+  "An expense must be for more than SAR 0.00.": "يجب أن يكون المصروف أكثر من 0.00 ريال.",
+  "Salaries": "الرواتب",
 
   // ── screens/accounting/GapReports.tsx ─────────────────────────────────────────
   "Claims by status": "المطالبات حسب الحالة",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-17",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 348,
     "hasErrorState": 342,
     "hasEmptyState": 351,
-    "hasSuccessState": 95,
+    "hasSuccessState": 94,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -31,10 +31,10 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 75,
+    "crudCreate": 74,
     "crudRead": 237,
-    "crudUpdate": 75,
-    "crudDelete": 47,
+    "crudUpdate": 74,
+    "crudDelete": 46,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 374
@@ -4444,17 +4444,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "expenses"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
-        "delete": true
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,

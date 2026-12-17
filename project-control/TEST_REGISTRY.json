@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1129,
-    "cases": 10919,
+    "suites": 1130,
+    "cases": 10932,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8087,
+      "UNIT_OR_API": 8100,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8204,6 +8204,49 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSEFORM-TEST-TSX",
+      "file": "app/tests/component/accounting/ExpenseForm.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The amount, to the halala",
+        "Expenses — Add expense",
+        "Expenses Management — Add expense"
+      ],
+      "cases": [
+        "offers no New Expense to a role without accounting:c",
+        "opens on the workshop’s today (Riyadh, not UTC), with the fields an expense holds and none it does not",
+        "sends the contract, field for field: the day, the category, the amount in whole halalas, the vendor",
+        "leaves the vendor out entirely when the expense has none",
+        "refuses a form with no category, and one with no day",
+        "shows the new expense on the list once the server holds it",
+        "carries an Idempotency-Key: the same one for the same expense, a new one when the expense changes",
+        "puts a refusal the server attributes to the amount on the amount field, and records nothing",
+        "shows a refusal that names no field at the form, and records nothing",
+        "says so, and sends nothing, on a build with no server behind it",
+        "renders in Arabic, with the amount’s digits kept left-to-right",
+        "offers Add Expense to a role that holds accounting:c, records through the same route, and reads its counts again",
+        "offers no Add Expense to a role without accounting:c"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/expenses",
+          "norm": "expenses"
+        },
+        {
+          "method": null,
+          "path": "/expenses-management",
+          "norm": "expenses-management"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSES-TEST-TSX",
