@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1111,
-    "cases": 10786,
+    "suites": 1112,
+    "cases": 10796,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7955,
+      "UNIT_OR_API": 7965,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8519,7 +8519,7 @@
         "manager (accounting:vx, view and export only) sees neither, even with a permissive server authority",
         "owner (admin:vcedax) sees the import controls and the export buttons",
         "manager (admin:v, no create) sees no import card at all",
-        "superadmin (admin:vcedax but no x on customers, vehicles or inventory) gets import without export",
+        "superadmin (admin:vcedax, x on departments only) gets import, and exports departments alone",
         "owner (aiadmin:vcedax) sees both switches and the budget save",
         "manager (ai:vce but no aiadmin) sees the facts read-only, with no switch and no save",
         "technician (jobcards:ve) gets the verdict controls",
@@ -36638,6 +36638,39 @@
         "qc",
         "advisor",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-IMPORT-TEMPLATES-TEST-TS",
+      "file": "server/tests/import-templates.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "committed template files",
+        "every example file imports, in migration order",
+        "migration columns are judged row by row",
+        "who may import the new entities"
+      ],
+      "cases": [
+        "${template.order}. ${template.entity}: dry run is clean, then the real run creates every row",
+        "put the example part in the example zone, with its opening stock",
+        "linked the example vehicle to the example customer by phone",
+        "wrote each imported record to the audit log as an import",
+        "reports a customerPhone no customer has, and refuses it with customerId",
+        "reports a zoneCode no zone has on the dry run, before the real run",
+        "refuses a second supplier with a code already taken",
+        "lets HR check an employee file but only the owner commit it",
+        "refuses a role without the module grant even a dry run",
+        "covers every importable entity with a template"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "supplier",
+        "parts",
+        "hr",
+        "technician"
       ]
     },
     {

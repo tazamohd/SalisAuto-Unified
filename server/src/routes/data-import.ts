@@ -40,10 +40,17 @@
  *  run updates and never duplicates. A dry run needs `accounting:c` or
  *  `admin:c`; a real run needs `admin:c` (no role holds both letters).
  *
+ *  **Migration columns.** Beyond the create schema's own fields, a vehicle row
+ *  may name its owner by `customerPhone`, resolved here to `customerId` under
+ *  the caller's RLS, and a part's `zoneCode` is checked against live zones on
+ *  the dry run — so a file exported from another system, which knows phones
+ *  and codes but never our ids, is judged row by row. The template pack built
+ *  on these specs is `docs/data-import/`.
+ *
  *  **Limits.** 1,000 rows and 1,000,000 characters per file
  *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
  */
-import { inArray } from 'drizzle-orm'
+import { and, inArray, isNull } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
@@ -64,7 +71,7 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { customers, parts, vehicles } from '../db/schema'
+import { customers, employees, parts, suppliers, vehicles, warehouseZones } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { env } from '../env'
 import { ApiError, badRequest, notFound } from '../http/errors'
@@ -87,11 +94,62 @@ const UNIQUE_KEYS: Record<GenericImportEntity, { field: string; column: PgColumn
     { field: 'vin', column: vehicles.vin, table: vehicles },
   ],
   parts: [{ field: 'sku', column: parts.sku, table: parts }],
+  suppliers: [{ field: 'code', column: suppliers.code, table: suppliers }],
+  warehouseZones: [{ field: 'code', column: warehouseZones.code, table: warehouseZones }],
+  employees: [{ field: 'employeeNumber', column: employees.employeeNumber, table: employees }],
+  departments: [],
+  fleets: [],
+  leads: [],
+  towProviders: [],
+}
+
+/** Columns that must name a live record that already exists in this tenant,
+ *  checked on the dry run so the answer is a per-row error rather than the
+ *  writer's `not_found` aborting the real run. A part's `zoneCode` is the one
+ *  such column the writer would otherwise be first to refuse. */
+const REFERENCES: Partial<
+  Record<GenericImportEntity, { field: string; column: PgColumn; table: PgTable; deletedAt: PgColumn; label: string }[]>
+> = {
+  parts: [
+    { field: 'zoneCode', column: warehouseZones.code, table: warehouseZones, deletedAt: warehouseZones.deletedAt, label: 'warehouse zone code' },
+  ],
 }
 
 interface ValidRow {
   line: number
   input: Record<string, unknown>
+  lookups: Record<string, string>
+}
+
+/** Resolves the `lookup` columns (`IMPORT_SPECS`) to the ids the schema takes,
+ *  under the caller's RLS, so a file from another system can link a vehicle to
+ *  its owner by phone. A phone no live customer of this tenant has is a row
+ *  error — never a vehicle silently imported without its owner. */
+async function resolveLookups(tx: Tx, entity: GenericImportEntity, valid: ValidRow[], errors: ImportRowError[], rejected: Set<number>) {
+  if (entity !== 'vehicles') return
+  const phones = [...new Set(valid.map((row) => row.lookups.customerPhone).filter((v): v is string => !!v))]
+  if (phones.length === 0) return
+  const found = (await tx
+    .select({ id: customers.id, phone: customers.phone })
+    .from(customers)
+    .where(and(inArray(customers.phone, phones), isNull(customers.deletedAt)))) as { id: string; phone: string }[]
+  const byPhone = new Map(found.map((row) => [row.phone, row.id]))
+  for (const row of valid) {
+    const phone = row.lookups.customerPhone
+    if (!phone) continue
+    if (row.input.customerId !== undefined) {
+      errors.push({ line: row.line, column: 'customerPhone', message: 'give customerPhone or customerId, not both' })
+      rejected.add(row.line)
+      continue
+    }
+    const id = byPhone.get(phone)
+    if (!id) {
+      errors.push({ line: row.line, column: 'customerPhone', message: `no customer with phone "${phone}" (import customers first)` })
+      rejected.add(row.line)
+      continue
+    }
+    row.input.customerId = id
+  }
 }
 
 async function judge(
@@ -120,7 +178,7 @@ async function judge(
   doc.rows.forEach((cells, index) => {
     const line = doc.lines[index] ?? index + 2
     const judged = validateImportRow(spec, doc.headers, cells, line)
-    if (judged.input) valid.push({ line, input: judged.input })
+    if (judged.input) valid.push({ line, input: judged.input, lookups: judged.lookups })
     else errors.push(...judged.errors)
   })
 
@@ -154,6 +212,26 @@ async function judge(
       }
     }
   }
+
+  /* References to records that must already exist. */
+  for (const ref of REFERENCES[entity] ?? []) {
+    const values = [...new Set(valid.map((row) => row.input[ref.field]).filter((v): v is string => typeof v === 'string' && v !== ''))]
+    if (values.length === 0) continue
+    const existing = (await tx
+      .select({ value: ref.column })
+      .from(ref.table)
+      .where(and(inArray(ref.column, values), isNull(ref.deletedAt)))) as { value: string | null }[]
+    const known = new Set(existing.map((row) => row.value))
+    for (const row of valid) {
+      const value = row.input[ref.field]
+      if (typeof value === 'string' && value !== '' && !known.has(value) && !rejected.has(row.line)) {
+        errors.push({ line: row.line, column: ref.field, message: `no ${ref.label} "${value}"` })
+        rejected.add(row.line)
+      }
+    }
+  }
+
+  await resolveLookups(tx, entity, valid, errors, rejected)
 
   const accepted = valid.filter((row) => !rejected.has(row.line))
   errors.sort((a, b) => a.line - b.line)
@@ -265,6 +343,8 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
           } as never)
           .returning()) as unknown as Record<string, unknown>[]
         if (!inserted) throw notFound(def.entity)
+        /* A writer's child rows, exactly as the generic create writes them. */
+        if (writer.afterWrite) await writer.afterWrite({ tx, principal }, inserted, row.input, null)
         await writeAudit(tx, {
           actor: principal,
           action: 'create',
