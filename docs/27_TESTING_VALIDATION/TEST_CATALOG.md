@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-14
 
-1118 spec files containing 10843 test cases.
+1118 spec files containing 10844 test cases.
 
 ## What this document claims, and what it does not
 
@@ -27,7 +27,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
-| SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 21 | 348 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 3 | 18 | That the seeded data matches what the design bundle carried |
 
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 384 | 4996 |
-| app | 585 | 4769 |
+| app | 585 | 4770 |
 | browser | 149 | 1078 |
 
 ## Suites
@@ -678,7 +678,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/service-worker-registration.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/service-worker.test.ts` | UNIT_OR_API | 18 | — |
 | `app/tests/session-account-switch.test.tsx` | UNIT_OR_API | 3 | owner |
-| `app/tests/session-cache-isolation.test.tsx` | SECURITY | 1 | owner |
+| `app/tests/session-cache-isolation.test.tsx` | SECURITY | 2 | owner |
 | `app/tests/session-refresh.test.tsx` | UNIT_OR_API | 9 | owner |
 | `app/tests/session-twofactor.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/settings-financial-settings.test.tsx` | UNIT_OR_API | 5 | owner |

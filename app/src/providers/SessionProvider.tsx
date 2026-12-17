@@ -38,7 +38,7 @@ import type {
   SessionUser,
   TokenResponse,
 } from './session-types'
-import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
+import { clearSession as clearTabStorage, clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
  *  just created, exactly as the server's `POST /auth/register` decides it. Used
  *  only as the fallback when the server returns a role this client does not
@@ -349,6 +349,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     renewTimer.current = null
     clearStored(REFRESH_KEY)
     clearStored(REFRESH_MODE_KEY)
+    /* A CR number carried from sign-up belongs to that account. Left behind, the
+     * next account in this tab would have it filled into its own registration. */
+    clearTabStorage(STORAGE_KEYS.pendingCrNumber)
     setUser(null)
     setGrants(null)
     setImpersonation(null)

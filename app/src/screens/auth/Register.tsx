@@ -10,7 +10,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
-import { STORAGE_KEYS, writeSession } from '@/lib/storage'
+import { STORAGE_KEYS, clearSession, writeSession } from '@/lib/storage'
 import { ORGANIZATION_KINDS, type OrganizationKind } from '@/data/organization-kinds'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -196,6 +196,7 @@ export function Register() {
     /* The number was only checked here. Hand it to the registration form so the
      * business does not type it twice; the claim is made when that form is sent. */
     if (crNumber.trim()) writeSession(STORAGE_KEYS.pendingCrNumber, crNumber.trim())
+    else clearSession(STORAGE_KEYS.pendingCrNumber)
     toast.show({
       title: t('Account created'),
       description: t(KIND_COPY[result.organizationKind].signedIn),

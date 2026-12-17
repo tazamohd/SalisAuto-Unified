@@ -12,13 +12,13 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1118,
-    "cases": 10843,
+    "cases": 10844,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
-      "SECURITY": 347,
+      "SECURITY": 348,
       "UNIT_OR_API": 8011,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
@@ -21148,9 +21148,10 @@
         "the query cache is the previous account’s until the session clears it"
       ],
       "cases": [
-        "shows the failure, not the first account’s rows, when the second account’s refetch fails"
+        "shows the failure, not the first account’s rows, when the second account’s refetch fails",
+        "does not carry the first account’s pending CR number to the next account"
       ],
-      "caseCount": 1,
+      "caseCount": 2,
       "touches": [
         {
           "method": null,
