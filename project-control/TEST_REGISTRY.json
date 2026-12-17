@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1131,
-    "cases": 10945,
+    "suites": 1132,
+    "cases": 10959,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8113,
+      "UNIT_OR_API": 8127,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8164,6 +8164,46 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-BANKOPENINGBALANCE-TEST-TSX",
+      "file": "app/tests/component/accounting/BankOpeningBalance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The balance as typed, and the day it is meant for",
+        "BankAccountManagement — the balance column",
+        "BankAccountManagement — Set opening balance"
+      ],
+      "cases": [
+        "opens on the day before the account’s first statement line, so every line counts",
+        "opens on today in Riyadh for an account with no line yet",
+        "shows the balance, and the two parts it is made of, for an account with an opening balance",
+        "labels a negative balance overdrawn, with its icon and its text",
+        "says \"no opening balance\", and draws no figure, for an account without one",
+        "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
+        "offers the form only to a role that holds accounting:e",
+        "renders the labels in Arabic",
+        "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
+        "sends a negative balance for an account that opens overdrawn",
+        "opens on today for an account with no line yet",
+        "refuses a form with no day",
+        "puts a refusal the server attributes to a field on that field, and keeps the form open",
+        "names the account the balance is for, exactly as its lines carry it"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/bank-accounts",
+          "norm": "bank-accounts"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-CHARTOFACCOUNTS-TEST-TSX",
       "file": "app/tests/component/accounting/ChartOfAccounts.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9149,7 +9189,7 @@
       "cases": [
         "names the server read and shows no account or figure without the API",
         "lists each account the server grouped, by its real account label",
-        "shows the server totals in the KPIs and claims movement, not a balance",
+        "shows the server totals in the KPIs, and no balance where no opening balance is recorded",
         "takes the movement from the server\\'s whole-scope total, not from the rows it was given",
         "never names the movement a balance the screen does not hold",
         "shows the read failure with a retry"

@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Money } from '@/components/ui/Money'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
@@ -6,18 +9,30 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
-import { financeTotalsApi } from '@/data/repository'
+import { financeTotalsApi, type BankAccountView } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
+import { OpeningBalanceFormModal, defaultOpeningAsOf } from './BankOpeningBalanceForm'
 
 /** Bank Accounts (F-154 · BLK-013). The ledger directory is
  *  `GET /accounting/bank-accounts/summary`: every figure — line counts, the
- *  reconciled and unreconciled halves, and the signed movement in integer
- *  halalas — is summed in SQL over the caller's whole scope, so page size
- *  can never change a total. There is still no bank-account master table and
- *  no verified opening balance, so the screen claims **net imported
- *  movement**, never a bank available balance, and says so in its own copy.
+ *  reconciled and unreconciled halves, the signed movement, and the balance
+ *  in integer halalas — is summed in SQL over the caller's whole scope, so
+ *  page size can never change a total.
+ *
+ *  **A balance needs an opening balance** (FI6). An imported statement says
+ *  how an account moved and never what it held, so until the accountant
+ *  records an opening balance for an account (`PUT
+ *  /accounting/bank-accounts/opening-balance`, the form beside the account),
+ *  the screen says "no opening balance" and shows no figure. Once one is
+ *  recorded, the balance is it plus the lines dated on or after its as-of
+ *  day, and a negative balance is labelled overdrawn — orange, with an icon,
+ *  never a colour alone.
+ *
+ *  There is still no bank-account master table: an account is a label on the
+ *  statement lines, plus — where one is recorded — its opening balance.
  *
  *  Live only, like the Integration Center: a fixture that answered "what
  *  does the whole ledger total" would be the fabricated figure this screen
@@ -25,7 +40,12 @@ import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
 export function BankAccountManagement() {
   const { t } = usePreferences()
+  const { can } = useSession()
   const isMobile = useIsMobile()
+  const [setting, setSetting] = useState<BankAccountView | null>(null)
+  /* Recording an opening balance is `accounting:e`, the grant that records a
+   * match: the accountant's, not the owner's. */
+  const maySet = can('accounting', 'e')
   const totals = useQuery({
     queryKey: ['bank-account-summary'],
     queryFn: () => financeTotalsApi!.bankAccounts(),
@@ -87,7 +107,7 @@ export function BankAccountManagement() {
     </div>
   )
 
-  const columns: Column<(typeof summary.accounts)[number]>[] = [
+  const columns: Column<BankAccountView>[] = [
     { header: t('Account'), cell: (a) => a.account ?? '—' },
     { header: t('Statement Lines'), cell: (a) => a.lineCount, code: true },
     { header: t('Unreconciled'), cell: (a) => a.unmatchedCount, code: true },
@@ -97,7 +117,12 @@ export function BankAccountManagement() {
       cell: (a) => <Money sar={a.netMovementHalalas / 100} className="font-semibold" />,
       align: 'end',
     },
-    { header: t('Last Statement'), cell: (a) => a.lastStatementDate },
+    {
+      header: t('Balance'),
+      cell: (a) => <BalanceCell account={a} maySet={maySet} onSet={() => setSetting(a)} />,
+      align: 'end',
+    },
+    { header: t('Last Statement'), cell: (a) => a.lastStatementDate ?? '—' },
   ]
 
   const table = (
@@ -118,9 +143,11 @@ export function BankAccountManagement() {
 
   const note = (
     <p className="m-0 text-xs text-muted">
-      {t('Imported statement movement — not a verified bank available balance.')}
+      {t('A balance is shown only for an account with a recorded opening balance. Imported movement alone is not a bank balance.')}
     </p>
   )
+
+  const settingAccount = setting
 
   return (
     <div className={shell}>
@@ -128,6 +155,69 @@ export function BankAccountManagement() {
       {kpiRow}
       {table}
       {note}
+      {settingAccount ? (
+        <OpeningBalanceFormModal
+          open
+          onClose={() => setSetting(null)}
+          account={settingAccount.account ?? ''}
+          defaultAsOf={defaultOpeningAsOf(settingAccount)}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+/** An account's balance column. With no opening balance recorded, the label
+ *  says so and no figure is drawn. With one, the balance, an "overdrawn"
+ *  label when it is negative, and the two parts it is made of — the opening
+ *  balance and the day — so the figure can be checked rather than trusted. */
+function BalanceCell({ account, maySet, onSet }: { account: BankAccountView; maySet: boolean; onSet: () => void }) {
+  const { t } = usePreferences()
+  /* Lines imported with no account label have no account to record a
+   * balance for. */
+  const labelled = account.account !== null
+
+  if (account.balanceHalalas === null) {
+    return (
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="inline-flex items-center gap-1.5 text-muted">
+          <Icon name="Info" size={13} />
+          {t('No opening balance')}
+        </span>
+        {maySet && labelled ? (
+          <Button size="sm" variant="subtle" onClick={onSet}>
+            <Icon name="Plus" size={13} />
+            {t('Set opening balance')}
+          </Button>
+        ) : null}
+      </div>
+    )
+  }
+
+  const overdrawn = account.balanceHalalas < 0
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <span className="inline-flex flex-wrap items-center justify-end gap-2">
+        <Money halalas={account.balanceHalalas} className="font-semibold" />
+        {overdrawn ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-semibold text-salis-orange">
+            <Icon name="AlertTriangle" size={12} />
+            {t('Overdrawn')}
+          </span>
+        ) : null}
+      </span>
+      <span className="text-xs text-muted">
+        {t('Opening balance')}: <Money halalas={account.openingBalanceHalalas ?? 0} />
+      </span>
+      <span className="text-xs text-muted">
+        {t('As of')}: <span dir="ltr">{account.openingAsOf}</span>
+      </span>
+      {maySet && labelled ? (
+        <Button size="sm" variant="subtle" onClick={onSet}>
+          <Icon name="Pencil" size={13} />
+          {t('Change opening balance')}
+        </Button>
+      ) : null}
     </div>
   )
 }

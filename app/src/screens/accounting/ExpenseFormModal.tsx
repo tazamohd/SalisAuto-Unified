@@ -39,7 +39,7 @@ import { useToast } from '@/components/ui/Toast'
 import { financeTotalsApi, RepositoryError } from '@/data/repository'
 import { queryKeys } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { toHalalas } from '@/screens/finance/money'
+import { typedHalalas } from '@/screens/finance/money'
 import { newIdempotencyKey } from './payables-api'
 import { NoWritesNotice, refuseDemoWrite, repositoryMessage } from '@/screens/registry/writes'
 
@@ -56,21 +56,11 @@ const CATEGORY_OPTIONS = [
   { value: 'Other', label: 'Other' },
 ] as const
 
-/** Riyals as typed — `1500`, `1,500.75`, `0.05` — to whole halalas, or `null`
- *  when it is not an amount with at most two decimals. Read as text and summed
- *  digit by digit (`toHalalas`), never through a float.
- *
- *  The shape is strict because the alternative is a silent error in money: a
- *  comma is accepted only in full thousands groups (`1,500`, `12,345,678`).
- *  `1234,50` and `1,5` — a decimal comma — are refused, not read as 12,345.00
- *  and 15.00 riyals, which is what stripping separators would make of them. No
- *  sign either: an expense is a cost, and a negative one is a refund with a
- *  route of its own. Ten digits of riyals is far past any expense and keeps
- *  the halalas an exact integer. */
+/** Riyals as typed to whole halalas for an expense: unsigned, because an
+ *  expense is a cost and a negative one is a refund with a route of its own.
+ *  The reading itself — strict, never through a float — is `typedHalalas`. */
 export function expenseHalalas(text: string): number | null {
-  const typed = text.replace(/SAR/gi, '').trim()
-  if (!/^(?:\d{1,10}|\d{1,3}(?:,\d{3}){1,3})(?:\.\d{1,2})?$/.test(typed)) return null
-  return toHalalas(typed)
+  return typedHalalas(text)
 }
 
 /** Today on the workshop's calendar (Asia/Riyadh, no daylight saving) — the
