@@ -40,6 +40,24 @@ export const ORG_DECISIONS = {
     decision: 'D-001',
     description: 'The calendar month (1–12) the financial year starts in.',
   },
+  /** How long the customer has to pay, in days.
+   *
+   *  The organization's standing answer for the invoices it raises. Until it
+   *  is set there is no answer: each invoice carries the due date it was
+   *  raised with, because payment terms are a commercial decision the
+   *  workshop takes per customer — a fleet that pays on the thirtieth and a
+   *  walk-in customer who pays on the day are not the same workshop.
+   *
+   *  There is no default here on purpose, for the reason this catalog
+   *  exists: a default is the decision taken silently on the organization's
+   *  behalf, and a number of days is exactly the kind of figure that looks
+   *  like a fact and is not one until somebody says it. */
+  'finance.defaultPaymentTermsDays': {
+    schema: z.number().int().min(0).max(365),
+    module: 'accounting',
+    decision: 'D-002',
+    description: 'Days between an invoice date and its due date.',
+  },
   /* BLK-013 wave 2 — pack AA (Finance/BI). The KPI Dashboard compares what the
    * ledger and the records show for a month against these targets. A target is
    * the organization's ambition, not a derivation, so each is a key with no
