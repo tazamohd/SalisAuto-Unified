@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -110,10 +110,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs` | hr:? | generated | — | 3 |
-| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 17 |
+| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 18 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 4 |
-| PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 4 |
+| PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 7 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | generated | — | 3 |

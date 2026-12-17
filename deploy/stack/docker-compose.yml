@@ -87,9 +87,46 @@ services:
       start_period: 90s # slow first boot (tsx); migrations already ran in deploy.sh
       retries: 6
 
+  # The web app (optional, profile `web`): the SPA built by the root Dockerfile
+  # and served by its nginx (nginx.conf), which carries the generated security
+  # headers and proxies /api/ to the api service on this compose network. Built
+  # with VITE_API_URL=/api/v1, so the browser only ever calls its own origin and
+  # the CSP's connect-src 'self' holds (README section 7, option a). Caddy sends
+  # WEB_DOMAINS here. No host port is published.
+  #
+  # Off unless the environment's .env sets COMPOSE_PROFILES=web (compose reads
+  # it from --env-file, as for `localdb` below) together with WEB_DOMAINS.
+  web:
+    profiles: ["web"]
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api/v1
+        SALIS_BUILD_KIND: production
+        SALIS_PRODUCTION_DELIVERY: "1"
+    image: ${SALIS_WEB_IMAGE:-salis-web:staging}
+    restart: unless-stopped
+    depends_on:
+      - api
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 4
+
   proxy:
     image: caddy:2.10.2-alpine
     restart: unless-stopped
+    # 1 (the default): this stack runs its own Caddy on ports 80 and 443.
+    # 0: no proxy container at all, because a shared front proxy on this host
+    # (deploy/edge) already holds those ports and routes this environment's
+    # hostnames to its api and web containers. README section 9.
+    deploy:
+      replicas: ${PROXY_REPLICAS:-1}
     depends_on:
       - api
     ports:
@@ -98,6 +135,13 @@ services:
       - "443:443/udp" # HTTP/3
     environment:
       API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in the environment's .env}
+      # Hostnames that open the web app, comma-separated (e.g.
+      # `salisauto.app, www.salisauto.app, app.salisauto.app`). Their DNS must
+      # point at this host before Caddy can get their certificates. Unset, the
+      # block below answers only plain-http requests for the reserved name
+      # web.invalid, which no browser sends: no certificate is requested and
+      # nothing is served.
+      WEB_DOMAINS: ${WEB_DOMAINS:-http://web.invalid}
     configs:
       - source: caddyfile
         target: /etc/caddy/Caddyfile
@@ -118,6 +162,11 @@ configs:
       {$$API_DOMAIN} {
         encode zstd gzip
         reverse_proxy api:3001
+      }
+
+      {$$WEB_DOMAINS} {
+        encode zstd gzip
+        reverse_proxy web:80
       }
 
 volumes:
