@@ -97,15 +97,18 @@ async function judge(
   const rejected = new Set<number>()
   for (const key of repo.UNIQUE_KEYS[entity]) {
     const firstSeen = new Map<string, number>()
+    const keyOf = (value: unknown): string | null =>
+      typeof value === 'string' && value !== '' ? key.key(value) : null
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value !== 'string' || value === '') continue
-      const prior = firstSeen.get(value)
+      const k = keyOf(value)
+      if (k === null) continue
+      const prior = firstSeen.get(k)
       if (prior !== undefined) {
-        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${value}")` })
+        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${String(value)}")` })
         rejected.add(row.line)
       } else {
-        firstSeen.set(value, row.line)
+        firstSeen.set(k, row.line)
       }
     }
     const values = [...firstSeen.keys()]
@@ -114,7 +117,8 @@ async function judge(
     const taken = new Set(existing.map((row) => row.value))
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value === 'string' && taken.has(value) && !rejected.has(row.line)) {
+      const k = keyOf(value)
+      if (typeof value === 'string' && k !== null && taken.has(k) && !rejected.has(row.line)) {
         errors.push({ line: row.line, column: key.field, message: `a record with ${key.field} "${value}" already exists` })
         rejected.add(row.line)
       }

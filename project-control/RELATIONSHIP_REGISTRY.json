@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 862,
-    "declared": 417,
+    "relationships": 861,
+    "declared": 416,
     "inferred": 445,
     "orphanReferenceColumns": 126
   },
@@ -7523,21 +7523,6 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
-      "evidence": "server/src/db/schema/"
-    },
-    {
-      "id": "REL-PARTS-ORG-ID",
-      "from": "parts",
-      "fromColumn": "org_id",
-      "to": "organizations",
-      "toColumn": "id",
-      "cardinality": "many-to-one",
-      "optionality": "mandatory",
-      "enforcement": "DECLARED",
-      "onDelete": "database default (no action)",
-      "tenantScope": "org_id",
-      "branchScope": "branch_id",
-      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {

@@ -38,10 +38,20 @@ export const customers = pgTable(
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
+    /** What the phone is unique on (`drizzle/0182`): its E.164 form, computed
+     *  by the database — never written. `phone` itself is stored in E.164 by a
+     *  trigger whenever it parses. */
+    phoneKey: varchar('phone_key', { length: 64 }).generatedAlwaysAs(sql`public.salis_phone_key("phone")`),
+    /** Set only by 0182 on a record that shared its phone key with an older
+     *  one: the older record's id. No route writes it; clearing it after a
+     *  merge puts the row back under `customers_org_phone_idx`. */
+    duplicateOfId: varchar('duplicate_of_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byOrg: index('customers_org_idx').on(t.orgId, t.branchId),
-    phonePerOrg: uniqueIndex('customers_org_phone_idx').on(t.orgId, t.phone),
+    phonePerOrg: uniqueIndex('customers_org_phone_idx')
+      .on(t.orgId, t.phoneKey)
+      .where(sql`${t.deletedAt} is null and ${t.duplicateOfId} is null`),
     /* ADR-009 (`drizzle/0138`): legal composite FK target for `users`,
      *  `vehicles`, `job_cards` and `insurance_policies`; adds no uniqueness. */
     orgScopedId: uniqueIndex('customers_org_id_key').on(t.orgId, t.id),
@@ -49,6 +59,11 @@ export const customers = pgTable(
       name: 'customers_fleet_fk',
       columns: [t.orgId, t.fleetId],
       foreignColumns: [fleets.orgId, fleets.id],
+    }).onDelete('restrict'),
+    duplicateOf: foreignKey({
+      name: 'customers_duplicate_of_fk',
+      columns: [t.orgId, t.duplicateOfId],
+      foreignColumns: [t.orgId, t.id],
     }).onDelete('restrict'),
   }),
 )
@@ -88,10 +103,18 @@ export const vehicles = pgTable(
      *  "not classified": the vehicle then gets only the templates written for
      *  every vehicle. */
     vehicleType: varchar('vehicle_type', { length: 16 }),
+    /** What the plate is unique on (`drizzle/0182`): upper case, ASCII
+     *  digits, no spacing — `RUH 4821` and `ruh-4821` are one car. Computed by
+     *  the database, never written. */
+    plateKey: varchar('plate_key', { length: 32 }).generatedAlwaysAs(sql`public.salis_plate_key("plate")`),
+    /** See `customers.duplicateOfId`. */
+    duplicateOfId: varchar('duplicate_of_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byOrg: index('vehicles_org_idx').on(t.orgId, t.branchId),
-    platePerOrg: uniqueIndex('vehicles_org_plate_idx').on(t.orgId, t.plate),
+    platePerOrg: uniqueIndex('vehicles_org_plate_idx')
+      .on(t.orgId, t.plateKey)
+      .where(sql`${t.deletedAt} is null and ${t.duplicateOfId} is null`),
     /** `DATA_MODEL.md`: VIN unique per tenant. */
     vinPerOrg: uniqueIndex('vehicles_org_vin_idx').on(t.orgId, t.vin),
     /* ADR-009 (`drizzle/0138`): legal composite FK target for `job_cards`
@@ -101,6 +124,11 @@ export const vehicles = pgTable(
       name: 'vehicles_customer_fk',
       columns: [t.orgId, t.customerId],
       foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    duplicateOf: foreignKey({
+      name: 'vehicles_duplicate_of_fk',
+      columns: [t.orgId, t.duplicateOfId],
+      foreignColumns: [t.orgId, t.id],
     }).onDelete('restrict'),
   }),
 )

@@ -2,6 +2,7 @@
  *
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
+import { formatPhone } from '@salis/contract'
 import * as s from '../../db/schema'
 import { count, dateUS, kilometres, meta, sarString } from '../../present'
 import { isoDateOf, driverDerived } from '../../modules/compliance-reports/compliance-reports.derive'
@@ -82,7 +83,8 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
     present: (row) => ({
       ...meta(row),
       name: row.name,
-      phone: row.phone,
+      /* Stored in E.164 since drizzle/0182; shown the way the design writes it. */
+      phone: formatPhone(row.phone),
       vehicles: count(row.vehicleCount),
       spent: sarString(row.totalSpentHalalas),
       last: row.lastVisitLabel ?? '',

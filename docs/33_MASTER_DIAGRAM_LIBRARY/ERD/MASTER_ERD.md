@@ -78,6 +78,8 @@ erDiagram
     timestamptz last_visit_at
     varchar last_visit_label
     text notes
+    varchar phone_key
+    varchar duplicate_of_id FK
   }
   vehicles {
     varchar id PK
@@ -165,6 +167,8 @@ erDiagram
     boolean backorderable
     varchar zone_code
     boolean customer_visible
+    varchar sku_key
+    varchar duplicate_of_id FK
   }
   purchase_orders {
     varchar id PK
@@ -220,7 +224,6 @@ erDiagram
   invoices ||--o{ payments : "org_id"
   branches |o--o{ payments : "branch_id"
   invoices |o--o{ payments : "invoice_id"
-  organizations ||--o{ parts : "org_id"
   branches |o--o{ parts : "branch_id"
   organizations ||--o{ purchase_orders : "org_id"
   branches |o--o{ purchase_orders : "branch_id"

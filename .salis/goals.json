@@ -415,7 +415,7 @@
       "title": "agency-search-relevance-engineer",
       "desc": "Make a job card findable by plate, phone or customer name in one field, because the paper system's worst failure was a card nobody could find.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
