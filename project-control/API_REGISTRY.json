@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -22220,6 +22220,7 @@
       "validates": true,
       "contracts": [
         "csv.parseCsv",
+        "data-import.CANNED_JOB_IMPORT_ENTITY",
         "data-import.GenericImportEntity",
         "data-import.IMPORT_MAX_CHARS",
         "data-import.IMPORT_MAX_ROWS",

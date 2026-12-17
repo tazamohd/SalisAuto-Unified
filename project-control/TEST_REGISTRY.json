@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1126,
-    "cases": 10880,
+    "cases": 10894,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8048,
+      "UNIT_OR_API": 8062,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -10974,12 +10974,13 @@
       "cases": [
         "fixture build: names the endpoint, disables every action, and shows no tally",
         "shows the accepted columns for the chosen entity",
+        "offers staff and service packages for import, but exports only what has an export route",
         "dry run with problems: lists each row error and keeps Import disabled",
         "a clean dry run enables Import, which commits the same file",
         "exports through the existing export route",
         "shows a server refusal of the file"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -33385,6 +33386,7 @@
       "describes": [
         "parseCsv",
         "import row validation",
+        "service-package rows",
         "card-data guards"
       ],
       "cases": [
@@ -33400,9 +33402,13 @@
         "refuses an unknown column rather than dropping it",
         "validates against the same contract schema a single create uses",
         "refuses a negative price and a decimal one",
+        "reads a fee as hours at an hourly rate, labour unless the row says otherwise",
+        "groups the rows of one name into one package, in file order",
+        "refuses a later row that contradicts the package, and a standard time with no service",
+        "reports a package with more lines than a canned job may carry on its first row",
         "names card-data keys whatever their casing or separators"
       ],
-      "caseCount": 13,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": []
     },
@@ -34248,6 +34254,8 @@
         "the file as a whole",
         "real run",
         "who may import",
+        "staff (employees)",
+        "service packages (canned-jobs)",
         "export meets import"
       ],
       "cases": [
@@ -34262,9 +34270,18 @@
         "lands in the caller\\'s own tenant only",
         "a dry run needs the entity module\\'s create grant",
         "a real run also needs admin:c — a manager may check a file but not commit it",
+        "imports employees through the HR writer, numbering the ones the file left blank",
+        "reports a bad salary, a bad date and a repeated employee number as row errors",
+        "never assigns a blank row a number a later row of the file states",
+        "needs hr:c to check a file and admin:c to commit it",
+        "writes the rows of one name as one package, priced from its lines",
+        "reports a row that contradicts its package, and a rate that is not in halalas",
+        "refuses a name already in the catalog and a second claim on a standard job time, and writes nothing",
+        "treats a name as the same service whatever its letter case, and counts no half-read service as valid",
+        "needs estimates:c to check a file and admin:c to commit it",
         "the existing export route serves the entity, and its presented columns are refused on import"
       ],
-      "caseCount": 12,
+      "caseCount": 21,
       "touches": [
         {
           "method": "POST",
@@ -34283,7 +34300,8 @@
         "customer",
         "technician",
         "advisor",
-        "manager"
+        "manager",
+        "hr"
       ]
     },
     {
