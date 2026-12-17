@@ -70,11 +70,11 @@ export async function findLiveValues(tx: Tx, ref: ReferenceKey, values: string[]
 }
 
 /** The live customers, visible under RLS, whose phone is among `phones`. */
-export async function findCustomersByPhone(tx: Tx, phones: string[]): Promise<{ id: string; phone: string }[]> {
+export async function findCustomersByPhone(tx: Tx, phones: string[]): Promise<{ id: string; phone: string; name: string }[]> {
   return (await tx
-    .select({ id: customers.id, phone: customers.phone })
+    .select({ id: customers.id, phone: customers.phone, name: customers.name })
     .from(customers)
-    .where(and(inArray(customers.phone, phones), isNull(customers.deletedAt)))) as { id: string; phone: string }[]
+    .where(and(inArray(customers.phone, phones), isNull(customers.deletedAt)))) as { id: string; phone: string; name: string }[]
 }
 
 /** Inserts one imported row into `table` and returns it as stored. */

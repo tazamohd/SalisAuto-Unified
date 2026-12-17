@@ -72,7 +72,7 @@ async function resolveLookups(tx: Tx, entity: GenericImportEntity, valid: ValidR
   if (entity !== 'vehicles') return
   const phones = [...new Set(valid.map((row) => row.lookups.customerPhone).filter((v): v is string => !!v))]
   if (phones.length === 0) return
-  const byPhone = new Map((await repo.findCustomersByPhone(tx, phones)).map((row) => [row.phone, row.id]))
+  const byPhone = new Map((await repo.findCustomersByPhone(tx, phones)).map((row) => [row.phone, row]))
   for (const row of valid) {
     const phone = row.lookups.customerPhone
     if (!phone || rejected.has(row.line)) continue
@@ -81,13 +81,16 @@ async function resolveLookups(tx: Tx, entity: GenericImportEntity, valid: ValidR
       rejected.add(row.line)
       continue
     }
-    const id = byPhone.get(phone)
-    if (!id) {
+    const customer = byPhone.get(phone)
+    if (!customer) {
       errors.push({ line: row.line, column: 'customerPhone', message: `no customer with phone "${phone}" (import customers first)` })
       rejected.add(row.line)
       continue
     }
-    row.input.customerId = id
+    row.input.customerId = customer.id
+    // The vehicle lists show `ownerName`, not a join, so a row that names its
+    // owner only by phone takes the customer's name.
+    if (!row.input.ownerName) row.input.ownerName = customer.name
   }
 }
 

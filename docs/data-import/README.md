@@ -96,7 +96,7 @@ Three columns exist for migrations:
 | Make + model + year in three columns | `makeModel` = `Toyota Camry 2022`, and fill `vehicleBrand`, `vehicleModel`, `vehicleYear` too | `=A2&" "&B2&" "&C2` |
 | Owner name only, no phone | `ownerName` (the vehicle is kept unlinked) | — |
 
-**Step C: check, fix, import.** Run the dry run on every file before importing any. Then import in the order of section 2. If you find a mistake after importing, correct the record on its screen, or delete it and import it again. Don't re-import a file that was already imported: duplicates are refused.
+**Step C: check, fix, import.** Run the dry run on every file before importing any. Then import in the order of section 2. If you find a mistake after importing, correct the record on its screen. Don't delete it to import it again: a deleted record keeps its code, phone or number, so the corrected row is refused as a duplicate. Don't re-import a file that was already imported: duplicates are refused.
 
 **What not to migrate as records.** Past invoices, past job cards and payments already issued by the old system are **not re-created** in SALIS. A tax invoice that was already reported can't be issued a second time. Bring across **balances, not history**: customer and supplier opening balances, cash and bank balances, and stock on hand. Use the chart-of-accounts opening balance (section 4, item B1) and the parts template's `openingStock`. Keep the old system's history as an archive export.
 

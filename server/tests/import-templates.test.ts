@@ -138,10 +138,11 @@ describe('every example file imports, in migration order', () => {
   })
 
   it('linked the example vehicle to the example customer by phone', async () => {
-    const [row] = await query<{ customer: string | null; owner: string }>(
-      `select c.name as customer, v.make_model as owner from vehicles v left join customers c on c.id = v.customer_id where v.plate = 'T${TAG} 1001'`,
+    const [row] = await query<{ customer: string | null; make_model: string; owner_name: string }>(
+      `select c.name as customer, v.make_model, v.owner_name from vehicles v left join customers c on c.id = v.customer_id where v.plate = 'T${TAG} 1001'`,
     )
-    expect(row).toEqual({ customer: 'Example Customer One', owner: 'Toyota Camry 2022' })
+    // The example names its owner only by phone; the vehicle lists read owner_name.
+    expect(row).toEqual({ customer: 'Example Customer One', make_model: 'Toyota Camry 2022', owner_name: 'Example Customer One' })
   })
 
   it('wrote each imported record to the audit log as an import', async () => {
