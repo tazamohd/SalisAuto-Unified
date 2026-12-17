@@ -16,7 +16,7 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   IMPERSONATION_MAX_MINUTES,
@@ -25,6 +25,7 @@ import {
   defaultServicesFor,
   normalizeLoginPhone,
   ROLE_IDS,
+  STAFF_ACCOUNT_ROLES,
   roleId,
   scopeOf,
   type ImpersonationBanner,
@@ -1747,6 +1748,12 @@ export function createAuthService(deps: AuthDeps) {
        *  answer carries a warning and the account is created - the warning
        *  never becomes a rollback.
        *
+       *  The comparison is against this organization's *staff accounts* only
+       *  (`STAFF_ACCOUNT_ROLES`). The `users` table also holds the customer
+       *  and supplier portal logins, and a garage with a thousand customer
+       *  accounts must not be told that every new employee collides with
+       *  somebody who once booked a repair.
+       *
        *  The comparison is case-insensitive, because "Omar" and "omar" are
        *  the same name on a board, and it is scoped to this organization:
        *  another tenant's staff are none of this caller's business. The
@@ -1760,6 +1767,7 @@ export function createAuthService(deps: AuthDeps) {
           .where(
             and(
               eq(users.orgId, principal.orgId),
+              inArray(users.role, [...STAFF_ACCOUNT_ROLES]),
               sql`lower(${users.name}) = lower(${name})`,
               isNull(users.deletedAt),
             ),
@@ -1770,7 +1778,7 @@ export function createAuthService(deps: AuthDeps) {
         warnings.push({
           code: 'duplicate_name',
           name,
-          message: 'Another account in this organization already uses this name.',
+          message: 'Another staff account in this organization already uses this name.',
         })
       }
 

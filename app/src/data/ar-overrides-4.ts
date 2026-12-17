@@ -1993,6 +1993,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Stock for the branch this session belongs to. Its name is read from the workshop server, which this build is not connected to.":
     "مخزون الفرع الذي تنتمي إليه هذه الجلسة. يُقرأ اسم الفرع من خادم الورشة، وهذا البناء غير متصل به.",
   // ── Add Staff: the duplicate-name warning (AddStaffModal.tsx) ──
-  "Another account in this organization already uses this name.":
-    "يوجد حساب آخر في هذه المؤسسة يحمل الاسم نفسه.",
+  "Another staff account in this organization already uses this name.":
+    "يوجد حساب موظف آخر في هذه المؤسسة يحمل الاسم نفسه.",
 }

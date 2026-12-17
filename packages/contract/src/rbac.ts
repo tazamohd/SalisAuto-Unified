@@ -333,6 +333,47 @@ export const ROLE_META: Readonly<Record<RoleId, RoleMeta>> = {
   'test': { scope: 'all', limitSar: null },
 }
 
+/* ── staff accounts ── */
+/** The roles that are the organization's own employees — a staff account.
+ *
+ *  The `users` table holds three kinds of account, and only one of them is
+ *  a member of the garage:
+ *
+ *  - the roles below — the employees, whose account is the identity that
+ *    signs in to do the work;
+ *  - `customer` and `supplier` — portal logins. The customer row is a
+ *    person the garage bills; the supplier row is a partner's portal.
+ *    Neither is on the staff board, and a customer who happens to share a
+ *    name with an employee says nothing about the workshop's payroll;
+ *  - `superadmin` — a platform operator, who is nobody's colleague — and
+ *    `test`, a provisioning account.
+ *
+ *  So "a name this organization already uses" means a name one of its
+ *  *employees* already uses. The duplicate-name warning compares against
+ *  this list, not against every row in `users`: a garage with a thousand
+ *  customer portal logins must not be told that every new employee
+ *  collides with somebody.
+ *
+ *  `owner` is here: the owner is the garage's own head, and a board that
+ *  cannot tell the owner from a new hire is the board this warning exists
+ *  to protect. `ROLE_IDS` is the full role list; this is the staff subset
+ *  of it, written out because a role's scope says what it may *see*, and
+ *  this says what it *is*.
+ */
+export const STAFF_ACCOUNT_ROLES: readonly RoleId[] = [
+  'owner',
+  'manager',
+  'advisor',
+  'technician',
+  'qc',
+  'parts',
+  'accountant',
+  'hr',
+  'frontdesk',
+  'callcenter',
+  'procurement',
+]
+
 /** Field-level redaction: named fields hidden from named roles. */
 export const FIELD_RULES: readonly { field: string; ar: string; hidden: readonly RoleId[] }[] = [
   { field: 'Part cost / margin', ar: 'تكلفة القطعة / الهامش', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'supplier'] },

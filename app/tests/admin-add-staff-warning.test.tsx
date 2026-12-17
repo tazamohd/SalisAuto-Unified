@@ -36,7 +36,7 @@ const USER = {
 const WARNING = {
   code: 'duplicate_name' as const,
   name: 'Fixture New',
-  message: 'Another account in this organization already uses this name.',
+  message: 'Another staff account in this organization already uses this name.',
 }
 
 beforeEach(() => {
@@ -114,7 +114,7 @@ describe('Add Staff - the warning the server sent', () => {
     await waitFor(() => expect(createStaff).toHaveBeenCalledTimes(1))
 
     expect(
-      await screen.findByText(arabic('Another account in this organization already uses this name.')),
+      await screen.findByText(arabic('Another staff account in this organization already uses this name.')),
     ).toBeInTheDocument()
     expect(screen.getByText(arabic('Warning'))).toBeInTheDocument()
   })

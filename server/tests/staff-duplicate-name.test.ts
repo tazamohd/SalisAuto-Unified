@@ -34,6 +34,21 @@ beforeAll(async () => {
       name: 'Fixture Neighbour',
     }),
   )
+
+  /* A customer portal login in this organization's own name. The `users`
+   * table holds the portal logins as well as the staff accounts, so the
+   * name check has to say which of them it compares against: a customer
+   * who booked a repair is not a colleague whose name would be confused
+   * on a board. */
+  await withAuthPlane(h.handle.db, (tx) =>
+    insertUser(tx, {
+      id: ulid(),
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      role: 'customer',
+      name: 'Fixture Portal Customer',
+    }),
+  )
 }, 180_000)
 
 afterAll(async () => {
@@ -77,7 +92,7 @@ describe('POST /admin/staff - a name already in use', () => {
     expect(body.warnings).toHaveLength(1)
     expect(body.warnings[0]?.code).toBe('duplicate_name')
     expect(body.warnings[0]?.name).toBe('fixture duplicate')
-    expect(body.warnings[0]?.message).toBe('Another account in this organization already uses this name.')
+    expect(body.warnings[0]?.message).toBe('Another staff account in this organization already uses this name.')
 
     /* The account is real: the warning did not cost the administrator the
      *  account they asked for, and the password is still handed back once. */
@@ -89,6 +104,15 @@ describe('POST /admin/staff - a name already in use', () => {
 
   it('says nothing when the name is new', async () => {
     const response = await createStaff('Fixture Unused Name', 'fixture-unused@fixture.test')
+    expect(response.statusCode, response.body).toBe(201)
+    expect((response.json() as { warnings: unknown[] }).warnings).toEqual([])
+  })
+
+  it('does not warn about a name a customer portal login uses', async () => {
+    /* The customer portal account carries this name. A new employee who
+     * happens to share it is still a new employee: the warning is about
+     * the staff board, and the customer is not on it. */
+    const response = await createStaff('Fixture Portal Customer', 'fixture-portal@fixture.test')
     expect(response.statusCode, response.body).toBe(201)
     expect((response.json() as { warnings: unknown[] }).warnings).toEqual([])
   })

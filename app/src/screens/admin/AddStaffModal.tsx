@@ -202,7 +202,7 @@ export function AddStaffModal({
           {(result.warnings ?? []).map((warning) => (
             <Alert key={warning.code} variant="warning" title={t('Warning')}>
               {warning.code === 'duplicate_name'
-                ? t('Another account in this organization already uses this name.')
+                ? t('Another staff account in this organization already uses this name.')
                 : warning.message}
             </Alert>
           ))}
