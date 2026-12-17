@@ -12,8 +12,19 @@ export const partCreate = z.object({
   sku: nonEmpty.max(64),
   /** Sell price in halalas. */
   priceHalalas: halalas,
-  /** Cost price in halalas — redacted from roles that may not see margin. */
-  costHalalas: halalas.optional(),
+  /** Cost price in halalas — redacted from roles that may not see margin.
+   *
+   *  **Required on a new part.** A part with no cost on record cannot be
+   *  valued when it moves: its stock never reaches the chart of accounts,
+   *  and the stock figure is short by whatever that stock is worth. So the
+   *  cost is recorded once, when the part is added, and the stock it holds
+   *  is worth something from the first movement onward.
+   *
+   *  The parts already in a workshop's catalogue are left as they are.
+   *  Filling in what they cost is a separate decision, taken when somebody
+   *  decides how — and it is not this rule's business: a rule that priced
+   *  the whole catalogue by itself would be a number nobody chose. */
+  costHalalas: halalas,
   reorderLevel: z.number().int().min(0).default(0),
   backorderable: z.boolean().default(false),
   /** Opening quantity. Later changes go through `/inventory/:id/movement`. */

@@ -336,8 +336,9 @@ const partSchema = z.object({
   cost: z
     .string()
     .trim()
+    .min(1, 'Enter the cost price.')
     .refine(
-      (value) => value === '' || (!Number.isNaN(parseSar(value)) && parseSar(value) >= 0),
+      (value) => !Number.isNaN(parseSar(value)) && parseSar(value) >= 0,
       'Enter a cost of zero or more.',
     ),
   reorder: z
@@ -374,9 +375,7 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
              * cannot be valued when it moves, so its stock never reaches the
              * chart of accounts — the cost is recorded here, once, for the
              * movements that follow. */
-            ...(values.cost.trim()
-              ? { costHalalas: Math.round(parseSar(values.cost) * 100) }
-              : {}),
+            costHalalas: Math.round(parseSar(values.cost) * 100),
             reorderLevel: Number(values.reorder),
             openingStock: Number(values.opening),
             backorderable: false,
@@ -416,7 +415,8 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
           name="cost"
           label="Cost Price"
           kind="currency"
-          hint="What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. Leave it empty and the movements cannot be valued."
+          required
+          hint="What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. A part cannot be added without one: an unpriced part's stock never reaches the accounts."
         />
         <Field
           name="reorder"

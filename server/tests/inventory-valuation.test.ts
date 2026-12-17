@@ -101,7 +101,10 @@ async function createPart(input: {
       name: `Valuation ${input.sku}`,
       sku: input.sku,
       priceHalalas: input.priceHalalas ?? 1000,
-      ...(input.costHalalas === undefined ? {} : { costHalalas: input.costHalalas }),
+      /* A part cannot be added without a cost, so every part this suite
+       * creates carries one. The parts that have none are the ones already
+       * in the catalogue — those predate the rule. */
+      costHalalas: input.costHalalas ?? 250,
       openingStock: input.openingStock ?? 0,
       reorderLevel: input.reorderLevel ?? 0,
     },
