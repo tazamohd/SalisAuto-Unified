@@ -985,7 +985,7 @@
       "title": "agency-tax-strategist",
       "desc": "ZATCA VAT correctness end to end, invoice to return, as the regulatory line moves.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D10"
       ]
