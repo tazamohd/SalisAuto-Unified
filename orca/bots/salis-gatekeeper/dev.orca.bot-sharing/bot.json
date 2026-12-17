@@ -3,7 +3,7 @@
   "name": "Salis Gatekeeper",
   "avatar": {
     "mascot": "H1",
-    "color": "#f6e3a1"
+    "color": "#0A5ED7"
   },
   "purpose": "Runs the SALIS AUTO static gates on every pull request, fixes what it can, and reports exactly what the gates printed.",
   "agentHint": "claude",
@@ -33,7 +33,7 @@
     {
       "id": "weekly-arabic-audit",
       "name": "Weekly Arabic and RTL audit",
-      "prompt": "Run the bilingual and RTL audit on main:\n\n1. cd app && npm ci\n2. npm run check-i18n\n3. npm run audit-arabic\n4. npm run lint:css\n5. npm run lint:a11y\n\nReport what each printed. List every untranslated string, every physical CSS property that should be logical, and every aria-label not going through t(). Do not fix them on this run; produce the list so it can be assigned.",
+      "prompt": "Run the bilingual and RTL audit on main.\n\nRead this before you start. `npm run audit-arabic` drives a real browser against a preview server: `app/scripts/lib/browser.mjs` points it at http://localhost:4173 (SMOKE_BASE overrides) and neither that script nor audit-arabic.mjs builds or starts anything. A failed navigation is swallowed — `audit-arabic.mjs` ends its goto with `.catch(() => {})` and then walks an empty document — so with no preview running the audit finds no text, reports every route clean, and hands you a false pass. Start the preview first, the way the e2e job in .github/workflows/ci.yml does.\n\n1. cd app && npm ci\n2. npx playwright install --with-deps chromium\n3. npm run check-i18n\n4. SALIS_BUILD_KIND=test npm run build\n5. npx vite preview --port 4173 &\n6. npx wait-on http://localhost:4173 --timeout 60000\n7. npm run audit-arabic\n8. npm run lint:css\n9. npm run lint:a11y\n10. Stop the preview process you started.\n\nIf the build fails or the preview never answers, report the audit as NOT RUN with that reason and stop. A clean audit you could not perform is the one result you must never report.\n\nReport what each printed. List every untranslated string, every physical CSS property that should be logical, and every aria-label not going through t(). Do not fix them on this run; produce the list so it can be assigned.",
       "rrule": "FREQ=WEEKLY;BYDAY=SU;BYHOUR=3;BYMINUTE=23",
       "timezone": "Asia/Riyadh",
       "results": "chat"
