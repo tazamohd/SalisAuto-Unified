@@ -61,6 +61,11 @@ test.describe('WF2 — an appointment is checked in and becomes a job card', () 
     await signIn(page, E2E_LOGIN.frontdesk)
     await page.goto('/appointment-calendar')
     await expect(page.getByRole('heading', { name: 'Appointment Schedule' })).toBeVisible()
+    // Wait for the board's data before hopping days: the calendar fetches
+    // the whole collection once and filters days client-side, so hopping
+    // while still loading can stride past the booking. "Bookings · N" is
+    // the board's own data-loaded signal.
+    await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
 
     const esc = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const block = page.getByRole('button', { name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(slot)}`) })
