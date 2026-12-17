@@ -17,7 +17,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { decodeJwt, SignJWT } from 'jose'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { ROLE_IDS, ROLE_META, type RoleId } from '@salis/contract'
@@ -26,7 +26,7 @@ import { hashPassword } from '../src/auth'
 import { withAuthPlane } from '../src/auth/context'
 import { SWITCHABLE_TARGET_ROLES } from '../src/auth/service'
 import { createDb, type DbHandle } from '../src/db/client'
-import { users, userSessions } from '../src/db/schema'
+import { userLoginDevices, users, userSessions } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { assertSeedAllowed } from '../scripts/seed'
@@ -281,11 +281,22 @@ describe('login orgSlug is the organization slug (S0-T12)', () => {
 
   afterAll(async () => {
     /* The sessions these logins opened point at the neighbour user, and 0138
-     * refuses to delete a user one still references. They go first: the block
+     * refuses to delete a user one still references; so do the sign-in
+     * devices they recorded, since 0182 (RB-11). They go first: the block
      * below signs in as this same address and must not meet the ambiguity
      * this one creates on purpose. */
     await withAuthPlane(handle.db, async (tx) => {
       await tx.delete(userSessions).where(eq(userSessions.orgId, SEED.otherOrgId))
+      /* `r_user` (0111) shows a sign-in history to its own account only,
+       * platform scope included, so each user's devices go as that user. */
+      const neighbours = (await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.orgId, SEED.otherOrgId))) as { id: string }[]
+      for (const neighbour of neighbours) {
+        await tx.execute(sql`select set_config('app.user_id', ${neighbour.id}, true)`)
+        await tx.delete(userLoginDevices).where(eq(userLoginDevices.userId, neighbour.id))
+      }
       await tx.delete(users).where(eq(users.orgId, SEED.otherOrgId))
     })
   })

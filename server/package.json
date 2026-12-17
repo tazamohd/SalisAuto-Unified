@@ -64,5 +64,10 @@
     "typescript": "^5.7.2",
     "vitest": "^4.1.11",
     "xml-crypto": "6.3.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
   }
 }

@@ -365,7 +365,7 @@
       "title": "agency-database-reliability-engineer",
       "desc": "Settle SC3: foreign keys with the right cascade behaviour for soft deletes, or the ADR saying why not — and make every migration safe to run online.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]

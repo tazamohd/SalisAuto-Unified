@@ -15,14 +15,22 @@
  *  usable account before the code comes back, or let the body ask for a role.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { normalizeLoginPhone } from '@salis/contract'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, TransportUnavailable, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, organizations, otpChallenges, partners, userSessions, users } from '../src/db/schema'
+import {
+  customers,
+  organizations,
+  otpChallenges,
+  partners,
+  userLoginDevices,
+  userSessions,
+  users,
+} from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 
@@ -101,13 +109,19 @@ beforeEach(async () => {
      * and `user_sessions_user_fk` (0142) is ON DELETE RESTRICT — deliberately:
      * its migration calls a session for no user "a refresh token with no
      * subject". The account goes, so its sessions go with it; the key is left
-     * strict. */
+     * strict. The same goes for its sign-in devices: `user_login_devices`
+     * was the last cascade onto `users` and 0182 made it RESTRICT too
+     * (release gate RB-11). */
     const accounts = (await tx
       .select({ id: users.id })
       .from(users)
       .where(eq(users.email, EMAIL))) as { id: string }[]
     for (const account of accounts) {
       await tx.delete(userSessions).where(eq(userSessions.userId, account.id))
+      /* `r_user` (0111) shows a sign-in history to its own account only,
+       * platform scope included, so the delete runs as that account. */
+      await tx.execute(sql`select set_config('app.user_id', ${account.id}, true)`)
+      await tx.delete(userLoginDevices).where(eq(userLoginDevices.userId, account.id))
     }
     await tx.delete(users).where(eq(users.email, EMAIL))
     /* Each customer's partner first (finance F1-05): `partners_customer_fk`

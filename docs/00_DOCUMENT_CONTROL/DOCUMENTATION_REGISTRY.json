@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 26198,
+      "bytes": 26199,
       "lines": 244,
       "type": "GENERATED",
       "archived": false,
@@ -541,7 +541,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 11871,
+      "bytes": 11867,
       "lines": 114,
       "type": "GENERATED",
       "archived": false,
@@ -827,7 +827,7 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 497496,
+      "bytes": 497432,
       "lines": 8528,
       "type": "GENERATED",
       "archived": false,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57481,
-      "lines": 774,
+      "bytes": 57532,
+      "lines": 775,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97273,
-      "lines": 1172,
+      "bytes": 97342,
+      "lines": 1173,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
