@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 395 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-13 · 395 requirements
 
 ## What these requirements are, and what they are not
 
@@ -202,7 +202,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-APPROVAL-LINKS | `approval_links` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-APPROVAL-EVIDENCE | `approval_evidence` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ESTIMATE-VIDEOS | `estimate_videos` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-INVOICES | `invoices` holds 42 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INVOICES | `invoices` holds 43 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVOICE-SUMMARY-ROLLUP | `invoice_summary_rollup` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVOICE-LINES | `invoice_lines` holds 20 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CREDIT-NOTES | `credit_notes` holds 46 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

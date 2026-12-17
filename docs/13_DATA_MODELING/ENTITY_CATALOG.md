@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-13
 
 288 tables. 277 are tenant-scoped (carry `org_id`) and 286 have row-level security enabled and forced.
 
@@ -116,7 +116,7 @@
 | ENT-APPROVAL-LINKS | `approval_links` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPROVAL-EVIDENCE | `approval_evidence` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ESTIMATE-VIDEOS | `estimate_videos` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-INVOICES | `invoices` | 42 | yes | yes | yes | yes | yes | yes | 7 | 3 |
+| ENT-INVOICES | `invoices` | 43 | yes | yes | yes | yes | yes | yes | 7 | 3 |
 | ENT-INVOICE-SUMMARY-ROLLUP | `invoice_summary_rollup` | 12 | yes | yes | no | no | no | yes | 7 | 0 |
 | ENT-INVOICE-LINES | `invoice_lines` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CREDIT-NOTES | `credit_notes` | 46 | yes | yes | yes | yes | yes | yes | 7 | 0 |

@@ -16,7 +16,12 @@
  *  note FOR UPDATE → INV-CHAIN → chart_of_accounts → JE sequence.
  */
 import { ulid } from 'ulid'
-import { INVOICE_CREDITABLE_STATUSES, QTY_SCALE, type CreditNoteRefundCreate } from '@salis/contract'
+import {
+  INVOICE_CREDITABLE_STATUSES,
+  INVOICE_JOB_RELEASED_STATUSES,
+  QTY_SCALE,
+  type CreditNoteRefundCreate,
+} from '@salis/contract'
 import type { BuyerAddress, InvoiceCreate, InvoiceUpdate, CreditNoteCreate } from '@salis/contract'
 import {
   applyCreditToInvoice,
@@ -159,6 +164,32 @@ async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
   if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
 }
 
+/** One live invoice per job card (`drizzle/0182`). Shared by the two ways of
+ *  linking an invoice to a job, like `assertJobInvoiceable`.
+ *
+ *  A job card is held by any invoice that is not soft-deleted, not flagged as
+ *  a legacy duplicate, and not in a status that releases it
+ *  (`INVOICE_JOB_RELEASED_STATUSES`: cancelled, credited). A draft holds it
+ *  too — two drafts for one job is how a job came to be billed twice. The
+ *  refusal names the invoice that holds the job, so the user can open it
+ *  instead of guessing; to bill the job differently, cancel that draft, or
+ *  credit that issued invoice in full, first.
+ *
+ *  This is the friendly half. The partial unique index
+ *  `invoices_org_job_card_id_idx` is what decides two requests that race past
+ *  this read; the loser gets the 409 `app.ts` maps a unique violation to. The
+ *  read runs under the caller's RLS context, so an invoice in a branch the
+ *  caller cannot see is not found here — the index still sees it and refuses
+ *  the insert with that same generic 409, which names no invoice. */
+async function assertJobNotInvoiced(tx: Tx, jobCardId: string): Promise<void> {
+  const holder = await repo.findJobCardHolder(tx, jobCardId, INVOICE_JOB_RELEASED_STATUSES)
+  if (holder) {
+    const en = `This job card is already billed by invoice ${holder.code} (${holder.status}). Cancel that draft, or credit that invoice in full, before invoicing the job again.`
+    const ar = `أمر العمل هذا مفوتر بالفعل بالفاتورة ${holder.code} (${holder.status}). ألغِ تلك المسودة، أو أصدر إشعاراً دائناً بكامل قيمة تلك الفاتورة، قبل فوترة أمر العمل مرة أخرى.`
+    throw conflict(en, { en, ar })
+  }
+}
+
 type DraftLine = InvoiceCreate['lines'][number]
 
 function invoiceLineRows(principal: Principal, invoiceId: string, lines: readonly DraftLine[], taxIds: readonly string[]) {
@@ -192,7 +223,10 @@ export async function createInvoice(
   /* DF-002: only when a job card is named. An invoice with no job card behind
    * it — a parts-only sale, a fee — is a real case; that remaining gap is
    * recorded in project-control/DOCUMENTATION_FINDINGS.json. */
-  if (input.jobCardId) await assertJobInvoiceable(tx, input.jobCardId)
+  if (input.jobCardId) {
+    await assertJobInvoiceable(tx, input.jobCardId)
+    await assertJobNotInvoiced(tx, input.jobCardId)
+  }
 
   /* Who pays (V5-05): an invoice for a known vehicle raised without a customer
    * named is billed to the responsible payer recorded on that vehicle. Only
@@ -332,6 +366,11 @@ export async function invoiceFromEstimate(
    * rather than a bare unique-violation. */
   const existing = await repo.findInvoiceCodeForEstimate(tx, estimate.id)
   if (existing) throw conflict(`${estimate.code} has already been invoiced as ${existing}.`)
+  /* One live invoice per job card (drizzle/0182): an estimate that names a
+   * job already billed by another invoice — one typed in by hand, or raised
+   * from a second estimate for the same job — is refused here rather than
+   * billing the job twice. */
+  if (estimate.jobCardId) await assertJobNotInvoiced(tx, estimate.jobCardId)
 
   const lines = await repo.listEstimateLines(tx, estimate.id)
   if (lines.length === 0) throw ruleViolated('That estimate has no lines to invoice.', 'lines')

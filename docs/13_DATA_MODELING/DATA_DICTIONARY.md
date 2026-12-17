@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-13
 
-Every column of every table, 5290 in total.
+Every column of every table, 5291 in total.
 
 ## `organizations`
 
@@ -2739,6 +2739,7 @@ Video Estimates — a walkthrough clip on an estimate. The bytes live in the A1 
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `estimate_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `job_card_duplicate_of` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `due_date` | date | NOT NULL | — | — | — |
 | `status` | varchar(20) | NOT NULL | — | 'draft' | — |
@@ -2775,6 +2776,7 @@ Video Estimates — a walkthrough clip on an estimate. The bytes live in the A1 
 | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices_org_job_card_id_idx` | yes | orgId, jobCardId |
 | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices_org_id_key` | yes | orgId, id |
 

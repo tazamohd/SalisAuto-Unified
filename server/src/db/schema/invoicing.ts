@@ -35,6 +35,12 @@ export const invoices = pgTable(
      *  unique index makes one estimate produce at most one live invoice. Null
      *  for an invoice with no estimate behind it — a parts sale, a fee. */
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
+    /** Set only by `drizzle/0182` on an already-issued invoice that billed the
+     *  same job card as another one before the one-live-invoice-per-job rule
+     *  existed: it names the invoice kept for that job. The flagged row is left
+     *  out of `invoices_org_job_card_id_idx` and is reversed by a credit note in
+     *  the normal way. The application never writes it. */
+    jobCardDuplicateOf: varchar('job_card_duplicate_of', { length: ULID_LENGTH }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
     status: varchar('status', { length: 20 }).notNull().default('draft'),
@@ -104,6 +110,14 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
+    /* `drizzle/0182`: one live invoice per job card. Cancelled and fully
+     *  credited invoices release the job (INVOICE_JOB_RELEASED_STATUSES), and
+     *  the legacy duplicates the migration flagged are left out. */
+    jobCardPerOrg: uniqueIndex('invoices_org_job_card_id_idx')
+      .on(t.orgId, t.jobCardId)
+      .where(
+        sql`job_card_id IS NOT NULL AND deleted_at IS NULL AND job_card_duplicate_of IS NULL AND status NOT IN ('cancelled', 'credited')`,
+      ),
     /* V5-SEG: a segment's "invoiced for…" criterion walks a customer's invoices. */
     byCustomer: index('invoices_customer_idx').on(t.orgId, t.customerId).where(sql`${t.deletedAt} is null`),
     /* ADR-009 (`drizzle/0137`): legal composite FK target for `invoice_lines`
@@ -114,6 +128,11 @@ export const invoices = pgTable(
       name: 'invoices_estimate_fk',
       columns: [t.orgId, t.estimateId],
       foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
+    duplicateOf: foreignKey({
+      name: 'invoices_job_card_duplicate_of_fk',
+      columns: [t.orgId, t.jobCardDuplicateOf],
+      foreignColumns: [t.orgId, t.id],
     }).onDelete('restrict'),
   }),
 )

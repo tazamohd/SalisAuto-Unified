@@ -993,9 +993,9 @@
     "A072": {
       "lvl": "A",
       "title": "agency-bookkeeper-controller",
-      "desc": "Validate that the accounting module closes a real month with real controls.",
+      "desc": "Validate that the accounting module closes a real month with real controls. 2026-12-13: one live invoice per job card (drizzle/0182, duplicates cancelled or flagged, never deleted) and report/customer totals that skip cancelled and unbilled invoices.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D10"
       ]

@@ -21,6 +21,7 @@ erDiagram
     varchar customer_name
     varchar job_card_id FK
     varchar estimate_id FK
+    varchar job_card_duplicate_of
     varchar vehicle_id FK
     date due_date
     varchar status
@@ -28,7 +29,6 @@ erDiagram
     bigint tax_halalas
     bigint discount_halalas
     varchar discount_code_id FK
-    bigint total_halalas
   }
   invoice_lines {
     varchar id PK

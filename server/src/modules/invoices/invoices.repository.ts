@@ -6,7 +6,7 @@
  *  (and with it row-level security) applies unchanged. Functions return rows
  *  or `undefined`; deciding what a missing row means is the service's job.
  */
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, notInArray, sql, type SQL } from 'drizzle-orm'
 import {
   creditNoteLines,
   creditNoteRefunds,
@@ -118,6 +118,29 @@ export async function findJobStage(
     .select({ stage: jobCards.stage, status: jobCards.status })
     .from(jobCards)
     .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+    .limit(1)
+  return row
+}
+
+/** The invoice that holds a job card (`drizzle/0182`): any invoice that is
+ *  not soft-deleted, not flagged as a legacy duplicate, and not in a status
+ *  that releases the job. Read under the caller's RLS context. */
+export async function findJobCardHolder(
+  tx: Tx,
+  jobCardId: string,
+  releasedStatuses: readonly string[],
+): Promise<{ code: string; status: string } | undefined> {
+  const [row] = await tx
+    .select({ code: invoices.code, status: invoices.status })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.jobCardId, jobCardId),
+        isNull(invoices.deletedAt),
+        isNull(invoices.jobCardDuplicateOf),
+        notInArray(invoices.status, [...releasedStatuses]),
+      ),
+    )
     .limit(1)
   return row
 }

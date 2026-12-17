@@ -2313,6 +2313,19 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     }),
   ])
   /* ── end pack U ── */
+
+  /* Customer spend is kept from invoices by triggers (drizzle/0182), so every
+   * paid invoice seeded above has already been added on top of the figure the
+   * customer row was inserted with. The design's figure is the customer's
+   * whole history, most of it older than the handful of invoices seeded here,
+   * so it is restored as that customer's opening spend once the invoices are
+   * in. From here on the triggers add each new payment to it. */
+  for (const customer of customerRows) {
+    await tx
+      .update(s.customers)
+      .set({ totalSpentHalalas: customer.totalSpentHalalas })
+      .where(eq(s.customers.id, customer.id))
+  }
 }
 
 /** Creates the tenants, their branches and users, then fills the primary one

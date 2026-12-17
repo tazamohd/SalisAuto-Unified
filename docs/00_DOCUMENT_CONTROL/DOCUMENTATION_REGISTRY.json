@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 497496,
-      "lines": 8528,
+      "bytes": 497630,
+      "lines": 8530,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,7 +860,7 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 122359,
+      "bytes": 122360,
       "lines": 1018,
       "type": "GENERATED",
       "archived": false,
@@ -1245,7 +1245,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5526,
+      "bytes": 5527,
       "lines": 63,
       "type": "GENERATED",
       "archived": false,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57481,
-      "lines": 774,
+      "bytes": 57618,
+      "lines": 776,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1531,8 +1531,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 173993,
-      "lines": 1439,
+      "bytes": 174392,
+      "lines": 1442,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1608,7 +1608,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 12087,
+      "bytes": 12088,
       "lines": 261,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97273,
-      "lines": 1172,
+      "bytes": 97378,
+      "lines": 1173,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2796,7 +2796,7 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/BILLING_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 1657,
+      "bytes": 1666,
       "lines": 80,
       "type": "GENERATED",
       "archived": false,
@@ -2895,7 +2895,7 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/MASTER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 5797,
+      "bytes": 5806,
       "lines": 231,
       "type": "GENERATED",
       "archived": false,
