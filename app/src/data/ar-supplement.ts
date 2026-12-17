@@ -4427,7 +4427,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── Design port T10 · SettingsHome → Settings ──
   "Settings categories": "فئات الإعدادات",
-  "Branches & bays": "الفروع ومسارات الخدمة",
   "Branches and service bays": "الفروع ومسارات الخدمة",
   "Mode": "الوضع",
   "EGS unit on record": "جهاز EGS مسجّل",
