@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-17",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -657,7 +657,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments"
+        "appointments",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -5372,6 +5373,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "branches",
         "parts",
         "procurement/reports/open-payables"
       ],

@@ -92,18 +92,26 @@ export function SettingsHubCards() {
     enabled: organizationApi !== null,
   })
 
+  /* One card per thing the hub links to. The board drew a single "Branches
+   *  & bays" card, but it could only open one of the two, and the bays
+   *  screen was unreachable from here altogether: the card went to the branch
+   *  directory, so the bay board - the screen that shows which bay is free -
+   *  had no way in. The branch count and the bay count are separate facts
+   *  about separate screens, and each card now says which one it opens. */
   const branchLine: ReactNode = branches.data ? (
     <>
       <Num>{branches.data.page.total}</Num> {t('branches')}
-      {bays.data ? (
-        <>
-          {' · '}
-          <Num>{bays.data.page.total}</Num> {t('bays')}
-        </>
-      ) : null}
     </>
   ) : (
     t('Branches and service bays')
+  )
+
+  const bayLine: ReactNode = bays.data ? (
+    <>
+      <Num>{bays.data.page.total}</Num> {t('bays')}
+    </>
+  ) : (
+    t('Service Bays')
   )
 
   const zatcaLine: ReactNode = zatca.data ? (
@@ -126,7 +134,10 @@ export function SettingsHubCards() {
 
   return (
     <section aria-label={t('Settings categories')} className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
-      <HubCard to="/branches" icon="Building2" title={t('Branches & bays')} line={branchLine} />
+      <HubCard to="/branches" icon="Building2" title={t('Branches')} line={branchLine} />
+      {/* The bay board: `Service-Bay-Dashboard`, registered at
+       *  `/service-bay-dashboard`. */}
+      <HubCard to="/service-bay-dashboard" icon="Warehouse" title={t('Bays')} line={bayLine} />
       <HubCard to="/zatca-settings" icon="FileCheck" title={t('E-invoicing')} line={zatcaLine} />
       <HubCard to="/templates" icon="FileCode" title={t('Message templates')} line={templateLine} />
       <HubCard

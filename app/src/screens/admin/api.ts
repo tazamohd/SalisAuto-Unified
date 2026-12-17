@@ -83,9 +83,27 @@ export interface CreateStaffInput {
   expiresAt?: string
 }
 
+/** A warning `POST /admin/staff` may answer with.
+ *
+ *  Mirrors the contract's `staffCreationWarning`
+ *  (`packages/contract/src/entities/staff.ts`), transcribed rather than
+ *  imported: the app deliberately does not depend on `@salis/contract` (see
+ *  `data/useCollection.ts` for why).
+ *
+ *  **A warning is never a refusal.** The account exists by the time the
+ *  answer is written, and the code says why the answer carries a warning at
+ *  all: today, a name the organization already uses. */
+export interface StaffCreationWarning {
+  code: 'duplicate_name'
+  /** The name that is already in use, so the screen can name it. */
+  name: string
+  /** The server's own sentence, for a caller that does not translate. */
+  message: string
+}
+
 export type CreateStaffResult =
-  | { mode: 'direct'; user: StaffUser; temporaryPassword: string }
-  | { mode: 'invite'; user: StaffUser; expiresAt: string }
+  | { mode: 'direct'; user: StaffUser; temporaryPassword: string; warnings?: StaffCreationWarning[] }
+  | { mode: 'invite'; user: StaffUser; expiresAt: string; warnings?: StaffCreationWarning[] }
 
 export function createStaff(input: CreateStaffInput): Promise<CreateStaffResult> {
   return post('admin/staff', input)

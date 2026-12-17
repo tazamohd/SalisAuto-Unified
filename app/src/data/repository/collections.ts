@@ -217,7 +217,13 @@ export interface Repository {
   fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
   parts: Collection<PartRow>
   warehouseZones: Collection<WarehouseZoneRow>
-  technicians: Collection<WithMeta<(typeof T.TECHS)[number]>>
+  /* `active` is the server's answer to "is this person still here". The
+   *  `technicians` table has no status column, so it is read from the staff
+   *  account behind the row (`server/src/registry/domains/team.ts`). Optional:
+   *  a fixture row carries no account and no flag, and a server that predates
+   *  the field sends none either - the roster itself is then the list of
+   *  people working here. */
+  technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean }>
   services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
   leads: Collection<WithMeta<(typeof T.LEADS)[number]>>
   opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
