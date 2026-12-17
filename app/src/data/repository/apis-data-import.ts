@@ -1,22 +1,35 @@
 /** Bulk CSV import shapes (`POST /data-import/:entity`), split from
- *  `apis-customer.ts`, which holds the transport. The column lists and row
- *  limit are read from the contract (`IMPORT_SPECS`, `IMPORT_MAX_ROWS`), so the
- *  screen cannot drift from what the server accepts. */
-import { GENERIC_IMPORT_ENTITIES, IMPORT_MAX_ROWS, IMPORT_SPECS, type GenericImportEntity, type OdooImportEntity, type OdooImportResult } from '@contract'
+ *  `apis-customer.ts`, which holds the transport.
+ *
+ *  The column lists and row limit are transcribed from the contract
+ *  (`IMPORT_SPECS`, `IMPORT_MAX_ROWS`) rather than read from it: this module
+ *  ships in the entry chunk, and reading `IMPORT_SPECS` at load would pull every
+ *  create schema into the first paint. `customer-app-contract-parity.test.ts`
+ *  fails on any drift, so the screen still cannot offer a column the server
+ *  refuses. */
+import type { GenericImportEntity, OdooImportEntity, OdooImportResult } from '@contract'
 
 export type ImportEntityKey = GenericImportEntity
 export type OdooImportEntityKey = OdooImportEntity
 export type { OdooImportResult }
 
 /** The columns each entity's import accepts — the contract create schema's
- *  field names (plus its lookup columns), not the export's presented keys.
- *  Read from `IMPORT_SPECS`, so the screen cannot drift from the server. */
-export const IMPORT_COLUMNS = Object.fromEntries(
-  GENERIC_IMPORT_ENTITIES.map((entity) => [entity, IMPORT_SPECS[entity].columns.map((c) => c.name)]),
-) as unknown as Readonly<Record<ImportEntityKey, readonly string[]>>
+ *  field names (plus its lookup columns), not the export's presented keys. */
+export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>> = {
+  customers: ['name', 'phone', 'email', 'type', 'notes'],
+  vehicles: ['plate', 'makeModel', 'vehicleBrand', 'vehicleModel', 'vehicleYear', 'customerPhone', 'customerId', 'ownerName', 'vin', 'mileageKm', 'tankCapacityLitres', 'status'],
+  parts: ['name', 'sku', 'priceHalalas', 'costHalalas', 'reorderLevel', 'backorderable', 'openingStock', 'zoneCode'],
+  suppliers: ['code', 'name', 'nameAr', 'contactName', 'contactPhone', 'contactEmail', 'status', 'notes'],
+  warehouseZones: ['code', 'name', 'nameAr', 'kind', 'capacityUnits', 'status', 'notes'],
+  departments: ['name', 'head', 'headcount', 'costCenter', 'branchLabel'],
+  employees: ['employeeNumber', 'name', 'nameAr', 'title', 'hireDate', 'status', 'salaryHalalas'],
+  fleets: ['name', 'contractStatus', 'contractType', 'contractValueHalalas', 'contractStartDate', 'contractEndDate', 'renewalDate', 'contactName', 'contactPhone', 'contactEmail'],
+  leads: ['name', 'company', 'valueHalalas', 'source', 'stage', 'leadDate', 'score'],
+  towProviders: ['name', 'phone', 'status', 'notes'],
+}
 
 /** `IMPORT_MAX_ROWS` in the contract. */
-export const IMPORT_ROW_LIMIT = IMPORT_MAX_ROWS
+export const IMPORT_ROW_LIMIT = 1000
 
 export interface ImportRowErrorView {
   line: number
