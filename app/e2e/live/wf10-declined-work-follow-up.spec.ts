@@ -62,9 +62,20 @@ test.describe('WF10 — work the customer declined shows up for follow-up', () =
     // Freshly declined: the row is open, waiting for follow-up.
     await expect(row.getByText('Declined', { exact: true }).first()).toBeVisible()
 
-    /* ── Schedule the follow-up from the board. */
+    /* ── Schedule the follow-up from the board. Each control saves its own
+     *    PATCH, and the toast alone does not prove the second one finished —
+     *    the status save shows the same "Follow-up updated" — so each save
+     *    is awaited on its own response before the next step. */
+    const statusSaved = page.waitForResponse(
+      (response) => response.url().includes('/api/v1/declined-jobs/') && response.request().method() === 'PATCH',
+    )
     await row.getByLabel('Follow-up status').selectOption({ label: 'Follow-up scheduled' })
+    expect((await statusSaved).status(), 'the follow-up status save').toBe(200)
+    const dateSaved = page.waitForResponse(
+      (response) => response.url().includes('/api/v1/declined-jobs/') && response.request().method() === 'PATCH',
+    )
     await row.getByLabel('Follow-up date').fill('2027-01-15')
+    expect((await dateSaved).status(), 'the follow-up date save').toBe(200)
     await expect(page.getByText('Follow-up updated')).toBeVisible()
     await expect(row.getByText('Follow-up scheduled').first()).toBeVisible()
 
