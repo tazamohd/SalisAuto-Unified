@@ -124,6 +124,14 @@ export const jobCards = pgTable(
     etaAt: timestamp('eta_at', { withTimezone: true }),
     /** CC-08: true while every live timer on the job is paused. */
     etaPaused: boolean('eta_paused').notNull().default(false),
+    /** When the card entered its current stage (0182). Written by
+     *  `moveJobStage` alone, in the statement that moves the stage; a new card
+     *  takes the default, the moment it opened at check-in. */
+    stageEnteredAt: timestamp('stage_entered_at', { withTimezone: true }).notNull().defaultNow(),
+    /** When managers were told this stay at this stage is stuck (0182). Null
+     *  until then, and cleared by every stage move, so each stay is escalated
+     *  at most once. Written by the stuck-job worker (`jobs/stuck-jobs.ts`). */
+    stageEscalatedAt: timestamp('stage_escalated_at', { withTimezone: true }),
   },
   (t) => ({
     /* A legal composite FK target for the diagnostic rows that name a card
@@ -134,6 +142,11 @@ export const jobCards = pgTable(
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
+    /** The stuck-job worker's read (0182): live cards still waiting for an
+     *  escalation, by how long they have been at their stage. */
+    byStageClock: index('job_cards_stage_clock_idx')
+      .on(t.orgId, t.stageEnteredAt)
+      .where(sql`${t.deletedAt} is null and ${t.stage} <> 'closed' and ${t.stageEscalatedAt} is null`),
     /** The rework KPI reads comebacks by the job they redo, so the lookup is
      *  by the target and not by the comeback. Partial: almost no job card is a
      *  comeback. */

@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-13
 
 288 tables. 277 are tenant-scoped (carry `org_id`) and 286 have row-level security enabled and forced.
 
@@ -74,7 +74,7 @@
 | ENT-TYRES | `tyres` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-TYRE-MEASUREMENTS | `tyre_measurements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SERVICES | `services` | 11 | yes | yes | yes | yes | yes | yes | — | 3 |
-| ENT-JOB-CARDS | `job_cards` | 40 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-CARDS | `job_cards` | 42 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 32 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-MEDIA | `inspection_media` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |

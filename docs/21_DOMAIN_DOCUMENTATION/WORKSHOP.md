@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 282 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 283 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -230,8 +230,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
-| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 32 |
+| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 8 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 22 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |
@@ -249,7 +249,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
-| POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 7 |
+| POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 8 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 7 |
 | GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 22 |
 | GET | `/api/v1/kb/dtc` | jobcards:? | generated | — | 3 |
@@ -351,6 +351,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/workshop/qc/results` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/qc/summary` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/service-templates/summary` | estimates:v | explicit | — | 1 |
+| GET | `/api/v1/workshop/stuck-jobs` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/walkarounds/summary` | jobcards:v | explicit | — | 1 |
 
 ## Business rules

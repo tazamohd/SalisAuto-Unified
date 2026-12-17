@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1568,
+    "endpoints": 1569,
     "generated": 757,
-    "explicit": 811,
+    "explicit": 812,
     "unauthenticated": 35,
-    "withPermissionGuard": 1468,
+    "withPermissionGuard": 1469,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1568
+    "withTests": 1569
   },
   "collections": [
     {
@@ -37012,6 +37012,7 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -37082,6 +37083,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -37857,6 +37859,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -40937,6 +40940,7 @@
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
@@ -66424,6 +66428,40 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKSHOP-STUCK-JOBS",
+      "method": "GET",
+      "path": "/api/v1/workshop/stuck-jobs",
+      "source": "server/src/routes/workshop-floor.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS"
       ]
     },
     {

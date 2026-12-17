@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-13
 
-Every column of every table, 5290 in total.
+Every column of every table, 5292 in total.
 
 ## `organizations`
 
@@ -1409,6 +1409,8 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `redoes_job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `eta_at` | timestamptz | nullable | — | — | — |
 | `eta_paused` | boolean | NOT NULL | — | false | — |
+| `stage_entered_at` | timestamptz | NOT NULL | — | now() | — |
+| `stage_escalated_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1417,6 +1419,7 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 
 ## `declined_jobs`

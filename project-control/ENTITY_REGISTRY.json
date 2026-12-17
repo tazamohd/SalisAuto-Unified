@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 266,
     "withMoneyColumns": 83,
     "rlsEnabled": 286,
-    "columns": 5290
+    "columns": 5292
   },
   "entities": [
     {
@@ -16548,6 +16548,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "stageEnteredAt",
+          "column": "stage_entered_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stageEscalatedAt",
+          "column": "stage_escalated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -16590,6 +16620,14 @@
           "columns": [
             "orgId",
             "appointmentId"
+          ]
+        },
+        {
+          "name": "job_cards_stage_clock_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "stageEnteredAt"
           ]
         },
         {

@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Sources as of:** 2026-12-15
 
-1126 spec files containing 10880 test cases.
+1128 spec files containing 10900 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 852 | 8048 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 854 | 8068 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 392 | 5033 |
-| app | 585 | 4769 |
+| server | 393 | 5048 |
+| app | 586 | 4774 |
 | browser | 149 | 1078 |
 
 ## Suites
@@ -540,7 +540,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-estimate-detail.test.tsx` | UNIT_OR_API | 7 | owner, advisor |
 | `app/tests/component/workshop-estimate-header.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-estimate.test.tsx` | UNIT_OR_API | 4 | advisor |
-| `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 10 | qc, parts, manager |
+| `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 12 | qc, parts, manager |
 | `app/tests/component/workshop-inspection-result.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 15 | accountant, technician, owner |
@@ -729,6 +729,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/identity-secrets.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/integration-status.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/unit/job-assignment-state.test.ts` | UNIT_OR_API | 13 | — |
+| `app/tests/unit/job-delete.test.ts` | UNIT_OR_API | 3 | qc |
 | `app/tests/unit/job-status.test.ts` | UNIT_OR_API | 13 | qc |
 | `app/tests/unit/job-timer-rules.test.ts` | CONTRACT | 19 | — |
 | `app/tests/unit/journey-evidence.test.ts` | UNIT_OR_API | 18 | test, accountant, owner, technician |
@@ -969,6 +970,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/isolation.test.ts` | SECURITY | 21 | owner, accountant, manager, superadmin, advisor, technician, qc, parts, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `server/tests/job-assignment-response.test.ts` | UNIT_OR_API | 20 | technician, manager, advisor, owner, qc, accountant, frontdesk, hr |
 | `server/tests/job-card-assigned-tech-name.test.ts` | UNIT_OR_API | 6 | accountant |
+| `server/tests/job-card-protection-escalation.test.ts` | UNIT_OR_API | 14 | owner, manager, customer, qc, advisor, test, superadmin |
 | `server/tests/job-create-stage-regression.test.ts` | UNIT_OR_API | 2 | frontdesk, owner, qc, manager |
 | `server/tests/job-lease.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/job-tech-tenant.test.ts` | UNIT_OR_API | 3 | owner |
@@ -1075,7 +1077,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/public-leads-promotion.test.ts` | UNIT_OR_API | 9 | callcenter, technician, advisor, owner, superadmin |
 | `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |
 | `server/tests/public-principal.test.ts` | UNIT_OR_API | 6 | — |
-| `server/tests/push-notifications.test.ts` | UNIT_OR_API | 29 | advisor, owner, customer, test |
+| `server/tests/push-notifications.test.ts` | UNIT_OR_API | 30 | advisor, owner, customer, test |
 | `server/tests/qc-summary.test.ts` | UNIT_OR_API | 5 | qc, manager, technician, owner, hr, customer |
 | `server/tests/rbac-lab.test.ts` | SECURITY | 4 | — |
 | `server/tests/rbac-matrix-enforcement.test.ts` | SECURITY | 33 | owner, accountant, supplier, manager, technician, customer |

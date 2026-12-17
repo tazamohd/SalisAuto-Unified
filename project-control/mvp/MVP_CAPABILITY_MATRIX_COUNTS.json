@@ -11,7 +11,7 @@
     "FULL": 140,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-14",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -275,7 +275,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 49,
       "dataBacked": 49,
-      "endpoints": 282
+      "endpoints": 283
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -301,8 +301,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1568,
-      "attributed": 1568,
+      "total": 1569,
+      "attributed": 1569,
       "ok": true
     },
     "surfaces": [

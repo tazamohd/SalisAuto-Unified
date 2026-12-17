@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-14
+**Sources as of:** 2026-12-15
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -22,16 +22,16 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 288 of 288 |
 | Relationships documented | 862 (417 FK-backed, 445 convention only) |
-| Endpoints documented | 1568 of 1568 |
-| Endpoints with a linked test | 1568 of 1568 |
-| Business rules documented | 139, each naming its enforcing function |
+| Endpoints documented | 1569 of 1569 |
+| Endpoints with a linked test | 1569 of 1569 |
+| Business rules documented | 140, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1126 containing 10880 cases |
+| Test suites catalogued | 1128 containing 10900 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -141,7 +141,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `GOLDEN_PATHS.json` at 2026-12-13; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `MASTER_REGISTRY.json` at 2026-12-14; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -150,7 +150,6 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/BASELINE.json` | 2026-09-26 | 79 |
 | `project-control/RISK_REGISTER.json` | 2026-10-05 | 70 |
 | `project-control/BLOCKERS.json` | 2026-12-01 | 13 |
-| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 4 |
 | `project-control/STATUS.json` | 2026-12-10 | 4 |
 
 _No cross-register contradictions detected._

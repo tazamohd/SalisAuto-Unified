@@ -19,6 +19,7 @@ import { useCreate, useEntity, useUpdate, useDelete, type RowOf } from '@/data/u
 import { useServerSearch } from '@/data/useServerSearch'
 import { RepositoryError, isLive } from '@/data/repository'
 import type { JobRow } from './stages'
+import { jobDeletable } from './job-delete'
 import { isOdometerRollback } from './odometer-rollback'
 import {
   VehicleFields,
@@ -287,7 +288,7 @@ export function JobCardForm({
       dismissible={!busy}
       footer={
         <>
-          {editing && job ? (
+          {editing && job && jobDeletable(job) ? (
             <Button
               variant="subtle"
               size="lg"
