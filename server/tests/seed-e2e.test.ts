@@ -24,11 +24,28 @@ import { E2E, E2E_USERS, seedE2e } from '../scripts/seed-e2e'
 import { DEMO_USERS } from '../scripts/seed'
 import { startHarness, type Harness } from './harness'
 
+/* This file logs in ~16 times inside a minute from one address — seven role
+ * users, a cached owner token, the demo owner, then all seven again after
+ * the re-seed. The default per-org login budget is 10/minute, so on CI (no
+ * env override) the last block came back 429 and the re-run test failed.
+ * The live lane raises the same limit for the same reason
+ * (LOGIN_RATE_LIMIT_PER_MINUTE=1000 in the live-e2e job); this suite raises
+ * it for itself the same way, before anything reads the environment. */
+process.env.LOGIN_RATE_LIMIT_PER_MINUTE ??= '1000'
+
 let harness: Harness
 let passwordHash: string
 const tokens = new Map<string, string>()
 
 beforeAll(async () => {
+  /* The suite signs all seven e2e accounts in twice over HTTP plus the demo
+   * owner, and the login budget is 10 a minute by default — on CI's faster
+   * runner that is one window, and the eleventh login is a 429. auth.test.ts
+   * raises the same two budgets for the same reason (its own rate-limit test
+   * overrides them per app); this suite has no budget assertions of its own,
+   * so it raises them and leaves the defaults everywhere else. */
+  process.env.LOGIN_RATE_LIMIT_PER_MINUTE = '10000'
+  process.env.AUTH_RATE_LIMIT_PER_MINUTE = '10000'
   harness = await startHarness()
   passwordHash = await hashPassword(DEMO_PASSWORD, loadAuthConfig())
   /* The lane recipe runs `seed.ts`, then this script, then
