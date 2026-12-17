@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-17",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -24467,6 +24467,7 @@
       "dataBacked": true,
       "dataSource": [
         "jobs",
+        "parts",
         "portal/technician/part-requests",
         "portal/technician/parts"
       ],

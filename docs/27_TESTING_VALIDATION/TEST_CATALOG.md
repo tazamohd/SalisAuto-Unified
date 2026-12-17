@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-15
+**Status:** GENERATED · **Sources as of:** 2026-12-17
 
-1129 spec files containing 10900 test cases.
+1130 spec files containing 10904 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 854 | 8059 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 855 | 8063 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 34 | 457 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 392 | 5040 |
-| app | 588 | 4782 |
+| app | 589 | 4786 |
 | browser | 149 | 1078 |
 
 ## Suites
@@ -770,6 +770,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/vehicle-driver-documents.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/workflow-builder-persistence.test.tsx` | UNIT_OR_API | 7 | owner, manager |
 | `app/tests/workshop-assign-technician.test.tsx` | UNIT_OR_API | 6 | manager, technician, qc |
+| `app/tests/workshop-calendar-day.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/workshop-delivery-close.test.tsx` | UNIT_OR_API | 9 | owner, technician, manager, advisor, qc |
 | `app/tests/workshop-estimate-approval.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
 | `app/tests/workshop-floor-board-live.test.tsx` | UNIT_OR_API | 4 | manager, qc |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1129,
-    "cases": 10900,
+    "suites": 1130,
+    "cases": 10904,
     "byKind": {
       "INVENTORY_INTEGRITY": 457,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8059,
+      "UNIT_OR_API": 8063,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -18324,7 +18324,7 @@
         "draws none either when the server says the role cannot see orders",
         "reads every page, chips the parts on order, filters to them, and stops offering Reorder",
         "narrows the list to one warehouse zone",
-        "says the fixture stock is valued at sell price, because it carries no cost",
+        "says the fixture stock is valued at cost, and names the parts nobody priced",
         "shows units on hand instead of a value to a role that may see neither price nor cost",
         "draws the breadcrumb and the board’s title",
         "heads the screen with the low and out counts, and keeps the cards tappable"
@@ -24197,6 +24197,24 @@
         "technician",
         "qc"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-CALENDAR-DAY-TEST-TS",
+      "file": "app/tests/workshop-calendar-day.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the workshop's calendar day"
+      ],
+      "cases": [
+        "reads an evening instant as the next day, where UTC would still be on this one",
+        "reads an instant before the Riyadh midnight as the day before",
+        "reads a date column at UTC midnight as the day it was written for",
+        "has no day for a value that is not a date"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
