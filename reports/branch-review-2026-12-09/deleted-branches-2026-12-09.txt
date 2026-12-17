@@ -1,4 +1,4 @@
-﻿# Branch cleanup record — 2026-12-09
+# Branch cleanup record — 2026-12-09
 # Base: origin/main = 2cb202a884dd12bc5008682b6410018949617053
 # Every branch below was verified (git merge-base --is-ancestor) to be fully contained in origin/main before deletion.
 # Restore a remote branch: git push origin <sha>:refs/heads/<name>
@@ -538,3 +538,11 @@ cd936cedeba7efa5d8545224efda50987eac0411  restructure/phase-4y  (merged into ori
 
 ## Remote branch count: 79 (regrowth) -> 78 (1 newly merged)
 # Restore any branch: git push origin <sha>:refs/heads/fix/contract-vite-advisory
+
+## Newly-merged remote refs deleted 2026-12-17 morning (2, base 20787ef5872e3e16a22f60c8b93dfe0ab483536a)
+
+6caac43f7bfcd7b3c4d95bf30cda468370bf8d0c  chore/remove-app-junk-files  (merged into origin/main@20787ef5872e3e16a22f60c8b93dfe0ab483536a)
+bdc6b4107909ee2a1dc07dd6b9ff369ff695bc7c  fix/golden-e2e-route-loader-wait  (merged into origin/main@20787ef5872e3e16a22f60c8b93dfe0ab483536a)
+
+## Remote branch count: 78 -> 76 (2 newly merged)
+# Restore any branch: git push origin <sha>:refs/heads/<name>
