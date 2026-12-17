@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1129,
-    "cases": 10903,
+    "suites": 1139,
+    "cases": 10926,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
-      "E2E": 946,
+      "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
       "UNIT_OR_API": 8071,
       "CONTRACT": 397,
-      "DATA_FIDELITY": 18
+      "DATA_FIDELITY": 23
     }
   },
   "suites": [
@@ -1549,6 +1549,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-FD3-APPOINTMENT-RESCHEDULE-SPEC-TS",
+      "file": "app/e2e/live/fd3-appointment-reschedule.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FD3 — front desk creates an appointment, then reschedules it"
+      ],
+      "cases": [
+        "FD3 — front desk creates an appointment, then reschedules it",
+        "book a customer in on the appointments list, then move the booking to a later slot"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
       "file": "app/e2e/live/invite-acceptance.spec.ts",
       "kind": "E2E",
@@ -1711,6 +1743,82 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
+      "file": "app/e2e/live/ra6-estimate-create-send.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RA6 — an estimate is created and sent to the customer"
+      ],
+      "cases": [
+        "RA6 — an estimate is created and sent to the customer",
+        "type the first line, create the estimate, send the approval link"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RH13-LEAVE-DECISIONS-SPEC-TS",
+      "file": "app/e2e/live/rh13-leave-decisions.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RH13 — HR approves and declines a leave request"
+      ],
+      "cases": [
+        "RH13 — HR approves and declines a leave request",
+        "approve one request, reject the other, and the decisions read back final"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/leave-requests/${encodeURIComponent(id)}",
+          "norm": "leave-requests/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
       "file": "app/e2e/live/role-scope.spec.ts",
       "kind": "E2E",
@@ -1743,6 +1851,55 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+      "file": "app/e2e/live/rt6-technician-clock-job-timer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RT6 — a technician clocks in and the job timer starts and stops"
+      ],
+      "cases": [
+        "RT6 — a technician clocks in and the job timer starts and stops",
+        "clock in, start and stop the job timer, clock out"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/current",
+          "norm": "job-timer/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/time-clock/current",
+          "norm": "time-clock/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-out",
+          "norm": "time-clock/clock-out"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -1916,6 +2073,221 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-W7-INSPECTION-PHOTOS-SPEC-TS",
+      "file": "app/e2e/live/w7-inspection-photos.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "W7 — inspection photos are added to a job card and shown on it"
+      ],
+      "cases": [
+        "W7 — inspection photos are added to a job card and shown on it",
+        "fail a checklist point, add evidence, and read the photo back on the job card"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/media",
+          "norm": "media"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-media",
+          "norm": "inspection-media"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF10-DECLINED-WORK-FOLLOW-UP-SPEC-TS",
+      "file": "app/e2e/live/wf10-declined-work-follow-up.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF10 — work the customer declined shows up for follow-up"
+      ],
+      "cases": [
+        "WF10 — work the customer declined shows up for follow-up",
+        "a declined estimate line is tracked, then scheduled for follow-up"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate._id}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimate._id}/lines/${line!.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/declined-jobs",
+          "norm": "declined-jobs"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
+      "file": "app/e2e/live/wf14-day-close.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF14 — day close totals the day and locks it"
+      ],
+      "cases": [
+        "WF14 — day close totals the day and locks it",
+        "total the days payments, count the drawer, close it, and prove it locked"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+      "file": "app/e2e/live/wf2-check-in-becomes-job-card.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF2 — an appointment is checked in and becomes a job card"
+      ],
+      "cases": [
+        "WF2 — an appointment is checked in and becomes a job card",
+        "open the job card from the booking, then complete its check-in"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        },
+        {
+          "method": null,
+          "path": "/transition",
+          "norm": "transition"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/${encodeURIComponent(id)}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF9-APPROVAL-ESCALATION-SPEC-TS",
+      "file": "app/e2e/live/wf9-approval-escalation.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF9 — an approval that waits is escalated to the next person"
+      ],
+      "cases": [
+        "WF9 — an approval that waits is escalated to the next person",
+        "the over-ceiling row waits flagged; the within-ceiling row is decided by the next approver"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions/${row._id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/requisitions/${raised[0]!._id}",
+          "norm": "procurement/requisitions/*"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
@@ -51224,6 +51596,68 @@
       "caseCount": 12,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+      "file": "server/tests/seed-e2e.test.ts",
+      "kind": "DATA_FIDELITY",
+      "surface": "server",
+      "describes": [
+        "seed-e2e"
+      ],
+      "cases": [
+        "seeds one user per role and they all sign in with the demo password",
+        "seeds customers, vehicles, parts, bays and one open job card in the e2e organization",
+        "maps the technician login to a technician row and an employee row",
+        "leaves the demo tenant working alongside the e2e tenant",
+        "is safe to run again: the second run converges instead of duplicating"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${E2E.jobCardCode}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-SEED-FIDELITY-TEST-TS",

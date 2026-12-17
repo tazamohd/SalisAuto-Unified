@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-16
+**Status:** GENERATED · **Sources as of:** 2026-12-17
 
-1129 spec files containing 10903 test cases.
+1139 spec files containing 10926 test cases.
 
 ## What this document claims, and what it does not
 
@@ -23,21 +23,21 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
 | UNIT_OR_API | 855 | 8071 | Handler behaviour, repository seam, presentation |
-| E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
+| E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
 | SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
-| DATA_FIDELITY | 3 | 18 | That the seeded data matches what the design bundle carried |
+| DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
 
 ## By surface
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 393 | 5045 |
+| server | 394 | 5050 |
 | app | 587 | 4780 |
-| browser | 149 | 1078 |
+| browser | 158 | 1096 |
 
 ## Suites
 
@@ -77,13 +77,22 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/deep-page.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/diagnostic-report.spec.ts` | E2E | 1 | technician |
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/fd3-appointment-reschedule.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/journey.full.spec.ts` | E2E | 2 | qc |
+| `app/e2e/live/ra6-estimate-create-send.spec.ts` | E2E | 2 | owner |
+| `app/e2e/live/rh13-leave-decisions.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/role-scope.spec.ts` | E2E | 4 | — |
+| `app/e2e/live/rt6-technician-clock-job-timer.spec.ts` | E2E | 2 | technician |
 | `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/two-factor.spec.ts` | E2E | 5 | — |
+| `app/e2e/live/w7-inspection-photos.spec.ts` | E2E | 2 | owner |
+| `app/e2e/live/wf10-declined-work-follow-up.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/wf14-day-close.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/wf2-check-in-becomes-job-card.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/wf9-approval-escalation.spec.ts` | E2E | 2 | parts, owner |
 | `app/e2e/live/workshop-check-in.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/workshop-full-flow.spec.ts` | E2E | 2 | qc |
 | `app/e2e/live/workshop-stage.spec.ts` | E2E | 2 | — |
@@ -1110,6 +1119,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/security-summary.test.ts` | SECURITY | 7 | owner, technician |
 | `server/tests/security.test.ts` | SECURITY | 13 | — |
 | `server/tests/seed-coherence.test.ts` | DATA_FIDELITY | 12 | — |
+| `server/tests/seed-e2e.test.ts` | DATA_FIDELITY | 5 | owner |
 | `server/tests/seed-fidelity.test.ts` | DATA_FIDELITY | 3 | owner |
 | `server/tests/service-reminders.test.ts` | UNIT_OR_API | 13 | owner, customer |
 | `server/tests/service-tracking.test.ts` | UNIT_OR_API | 14 | test, technician, customer, manager, qc |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1399,7 +1399,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/technicians.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 3227,
+      "bytes": 3228,
       "lines": 39,
       "type": "GENERATED",
       "archived": false,
@@ -1696,7 +1696,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 27139,
+      "bytes": 27140,
       "lines": 394,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97527,
-      "lines": 1175,
+      "bytes": 98211,
+      "lines": 1185,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-17
 
 ## Purpose and scope
 
@@ -70,7 +70,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/employees` | hr:? | generated | — | 20 |
+| GET | `/api/v1/employees` | hr:? | generated | — | 22 |
 | POST | `/api/v1/employees` | hr:? | generated | — | 5 |
 | DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
 | GET | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
@@ -82,7 +82,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/employees/export` | hr:? | generated | — | 2 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 2 |
-| GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 1 |
+| GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | explicit | — | 1 |
@@ -91,18 +91,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | 1 |
 | POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 2 |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 2 |
-| GET | `/api/v1/leave-requests` | hr:? | generated | — | 6 |
-| POST | `/api/v1/leave-requests` | hr:? | generated | — | 8 |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 3 |
+| GET | `/api/v1/leave-requests` | hr:? | generated | — | 7 |
+| POST | `/api/v1/leave-requests` | hr:? | generated | — | 9 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:? | generated | — | 2 |
-| GET | `/api/v1/leave-requests/:id` | hr:? | generated | — | 2 |
+| GET | `/api/v1/leave-requests/:id` | hr:? | generated | — | 3 |
 | PATCH | `/api/v1/leave-requests/:id` | hr:? | generated | — | 3 |
 | POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 2 |
 | GET | `/api/v1/leave-requests/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/leave-requests/:id/reject` | hr:a | explicit | — | 2 |
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:? | generated | — | 2 |
 | POST | `/api/v1/leave-requests/bulk-update` | hr:? | generated | — | 2 |
-| GET | `/api/v1/leave-requests/export` | hr:? | generated | — | 2 |
+| GET | `/api/v1/leave-requests/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/lines` | hr:? | generated | — | 3 |
 | POST | `/api/v1/payroll/lines` | hr:? | generated | — | 7 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 3 |
@@ -153,15 +153,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 1 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 1 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:? | generated | — | 9 |
+| GET | `/api/v1/technicians` | technicians:? | generated | — | 10 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/technicians/export` | technicians:? | generated | — | 2 |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 3 |
-| POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 1 |
-| GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 1 |
+| POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 2 |
+| GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 2 |
 | GET | `/api/v1/time-clock/entries` | timeclock:? | generated | — | 1 |
 | GET | `/api/v1/time-clock/entries/:id` | timeclock:? | generated | — | 1 |
 | POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | explicit | — | 1 |
