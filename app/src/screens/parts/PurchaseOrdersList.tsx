@@ -13,7 +13,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { formatDate, localDay, todayIso } from '@/lib/formatDate'
+import { formatDate, todayIso, workshopDay } from '@/lib/formatDate'
 
 /** All purchase orders raised against the workshop's own suppliers (BLK-004):
  *  read through the repository seam from `purchaseOrders` — the same
@@ -61,7 +61,7 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
  *  been received on its way there. */
 function isOverdue(po: PurchaseOrder): boolean {
   if (po.status === 'received' || po.status === 'closed') return false
-  const expected = localDay(po.expectedAt)
+  const expected = workshopDay(po.expectedAt)
   if (!expected) return false
   return expected < todayIso()
 }
