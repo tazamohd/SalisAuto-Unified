@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 288,
-    "tenantScoped": 277,
-    "branchScoped": 270,
-    "softDelete": 268,
-    "versioned": 270,
-    "audited": 266,
-    "withMoneyColumns": 83,
-    "rlsEnabled": 286,
-    "columns": 5290
+    "entities": 290,
+    "tenantScoped": 279,
+    "branchScoped": 272,
+    "softDelete": 270,
+    "versioned": 272,
+    "audited": 268,
+    "withMoneyColumns": 85,
+    "rlsEnabled": 288,
+    "columns": 5326
   },
   "entities": [
     {
@@ -1850,6 +1850,8 @@
         "REL-PERFORMANCE-REVIEWS-BRANCH-ID",
         "REL-COMMISSION-RULES-BRANCH-ID",
         "REL-COMMISSION-LINES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-PROFILES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-LINES-BRANCH-ID",
         "REL-LEADS-BRANCH-ID",
         "REL-OPPORTUNITIES-BRANCH-ID",
         "REL-CAMPAIGNS-BRANCH-ID",
@@ -60608,7 +60610,11 @@
         "REL-STAFF-SCHEDULES-EMPLOYEE-ID",
         "REL-PERFORMANCE-REVIEWS-EMPLOYEE-ID",
         "REL-COMMISSION-RULES-EMPLOYEE-ID",
-        "REL-COMMISSION-LINES-EMPLOYEE-ID"
+        "REL-COMMISSION-LINES-EMPLOYEE-ID",
+        "REL-EMPLOYEE-COST-PROFILES-ORG-ID",
+        "REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID",
+        "REL-EMPLOYEE-COST-LINES-ORG-ID",
+        "REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -65838,6 +65844,712 @@
       "tests": [
         "TS-SERVER-TESTS-COMMISSIONS-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-EMPLOYEE-COST-PROFILES",
+      "property": "employeeCostProfiles",
+      "table": "employee_cost_profiles",
+      "description": "One employee's cost profile: what the monthly cost and billing rate are worked out from, besides the basic salary (`employees.salaryHalalas`) and the lines below. One live row per employee. `annualLeaveDays` null means the Labour Law default (21 days, 30 after five completed years); the monthly figures are never stored, `computeCostBreakdown` in `@salis/contract/rules` works them out on read. The nationality, leave-days and markup CHECKs are SQL only. Gated on `hr`; RLS denies the own, self and external scopes outright.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "employeeId",
+          "column": "employee_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nationality",
+          "column": "nationality",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'non_saudi'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "annualLeaveDays",
+          "column": "annual_leave_days",
+          "type": "smallint",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "overheadHalalas",
+          "column": "overhead_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "markupBasisPoints",
+          "column": "markup_basis_points",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "notes",
+          "column": "notes",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "employee_cost_profiles_org_employee_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "employeeId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "employee_cost_profiles_employee_fk",
+          "columns": [
+            "orgId",
+            "employeeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "employees",
+              "column": "orgId"
+            },
+            {
+              "table": "employees",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "employee_id"
+          ],
+          "referencesTable": "employees",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "overhead_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-EMPLOYEE-COST-PROFILES-ORG-ID",
+        "REL-EMPLOYEE-COST-PROFILES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-EMPLOYEE-COST-LINES",
+      "property": "employeeCostLines",
+      "table": "employee_cost_lines",
+      "description": "The lines of an employee's cost breakdown: allowances, provisions, amortised benefits and government fees. A save replaces the whole set (the old rows are soft-deleted). `amountHalalas` is the monthly amount for `monthly`, the actual cost for `amortised` (spread over `periodMonths`), and 0 for the derived bases (`leave_provision`, `eos_provision`, `percent_of_wage`). The code, category, basis and shape CHECKs are SQL only. Gated on `hr`.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "employeeId",
+          "column": "employee_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "label",
+          "column": "label",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "labelAr",
+          "column": "label_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "category",
+          "column": "category",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "basis",
+          "column": "basis",
+          "type": "varchar",
+          "via": null,
+          "length": "20",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "amountHalalas",
+          "column": "amount_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "periodMonths",
+          "column": "period_months",
+          "type": "smallint",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "rateBasisPoints",
+          "column": "rate_basis_points",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "inWageBase",
+          "column": "in_wage_base",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sort",
+          "column": "sort",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "employee_cost_lines_org_employee_code_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "employeeId",
+            "code"
+          ]
+        },
+        {
+          "name": "employee_cost_lines_employee_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "employeeId",
+            "sort"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "employee_cost_lines_employee_fk",
+          "columns": [
+            "orgId",
+            "employeeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "employees",
+              "column": "orgId"
+            },
+            {
+              "table": "employees",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "employee_id"
+          ],
+          "referencesTable": "employees",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "amount_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-EMPLOYEE-COST-LINES-ORG-ID",
+        "REL-EMPLOYEE-COST-LINES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-LEADS",

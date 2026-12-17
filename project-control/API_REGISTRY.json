@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-16",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1568,
+    "endpoints": 1571,
     "generated": 757,
-    "explicit": 811,
+    "explicit": 814,
     "unauthenticated": 35,
-    "withPermissionGuard": 1468,
+    "withPermissionGuard": 1471,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1568
+    "withTests": 1571
   },
   "collections": [
     {
@@ -26368,6 +26368,40 @@
       ]
     },
     {
+      "id": "API-GET-EMPLOYEE-COST-BREAKDOWNS",
+      "method": "GET",
+      "path": "/api/v1/employee-cost-breakdowns",
+      "source": "server/src/routes/employee-cost.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "employee-cost.EmployeeCostSummary",
+        "employee-cost.EmployeeCostSummaryRow"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+      ]
+    },
+    {
       "id": "API-EMPLOYEES-GET-LIST",
       "method": "GET",
       "path": "/api/v1/employees",
@@ -26613,6 +26647,76 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-EMPLOYEES-ID-COST-BREAKDOWN",
+      "method": "GET",
+      "path": "/api/v1/employees/:id/cost-breakdown",
+      "source": "server/src/routes/employee-cost.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "employee-cost.EmployeeCostBreakdownRow",
+        "hr.EmployeeRow"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-EMPLOYEES-ID-COST-BREAKDOWN",
+      "method": "PUT",
+      "path": "/api/v1/employees/:id/cost-breakdown",
+      "source": "server/src/routes/employee-cost.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "employee-cost.EmployeeCostBreakdownRow",
+        "employee-cost.EmployeeCostBreakdownSave",
+        "employee-cost.employeeCostBreakdownSave",
+        "hr.EmployeeRow"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS"
       ]
     },
     {

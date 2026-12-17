@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-16",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -376,7 +376,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_TRACEABILITY_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3947,
+      "bytes": 3948,
       "lines": 59,
       "type": "GENERATED",
       "archived": false,
@@ -684,8 +684,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 64213,
-      "lines": 451,
+      "bytes": 64815,
+      "lines": 454,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -695,8 +695,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 8924,
-      "lines": 93,
+      "bytes": 9228,
+      "lines": 94,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 497496,
-      "lines": 8528,
+      "bytes": 501181,
+      "lines": 8587,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -838,8 +838,8 @@
     {
       "path": "13_DATA_MODELING/ENTITY_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 31487,
-      "lines": 345,
+      "bytes": 31695,
+      "lines": 347,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 122359,
-      "lines": 1018,
+      "bytes": 123193,
+      "lines": 1024,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 54589,
-      "lines": 200,
+      "bytes": 57528,
+      "lines": 214,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1212,8 +1212,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/hr.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 14212,
-      "lines": 113,
+      "bytes": 14553,
+      "lines": 116,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57481,
-      "lines": 774,
+      "bytes": 57836,
+      "lines": 778,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1531,8 +1531,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 173993,
-      "lines": 1439,
+      "bytes": 175520,
+      "lines": 1451,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1696,8 +1696,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 26915,
-      "lines": 391,
+      "bytes": 27139,
+      "lines": 394,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97273,
-      "lines": 1172,
+      "bytes": 97527,
+      "lines": 1175,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4853,8 +4853,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 468472,
-      "lines": 1035,
+      "bytes": 469437,
+      "lines": 1037,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
