@@ -546,3 +546,10 @@ bdc6b4107909ee2a1dc07dd6b9ff369ff695bc7c  fix/golden-e2e-route-loader-wait  (mer
 
 ## Remote branch count: 78 -> 76 (2 newly merged)
 # Restore any branch: git push origin <sha>:refs/heads/<name>
+
+## Newly-merged remote ref deleted 2026-12-17 midday (1: chore/orca-worktree-and-gatekeeper-bot, base fe036ff6d903a80051ad2fed60fd841d6c7199c4)
+
+a9e83b97ca3eddd53eabdf0e954caf6a524921e8  chore/orca-worktree-and-gatekeeper-bot  (merged into origin/main@fe036ff6d903a80051ad2fed60fd841d6c7199c4)
+
+## Remote branch count: 76 -> 75 (1 newly merged)
+# Restore any branch: git push origin a9e83b97ca3eddd53eabdf0e954caf6a524921e8:refs/heads/chore/orca-worktree-and-gatekeeper-bot
