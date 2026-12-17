@@ -140,6 +140,27 @@ export const bankAccountSummaryRow = z
     balanceHalalas: signedHalalas.nullable(),
   })
   .strict()
+  .superRefine((row, ctx) => {
+    /* The balance side is all four fields or none: an opening figure with no
+     * balance beside it is a half-truth a screen would draw as a number. */
+    const side = [row.openingBalanceHalalas, row.openingAsOf, row.movementSinceOpeningHalalas, row.balanceHalalas]
+    const present = side.filter((value) => value !== null).length
+    if (present !== 0 && present !== side.length) {
+      ctx.addIssue({ code: 'custom', message: 'a bank account’s balance is reported whole or not at all' })
+      return
+    }
+    /* And it adds up: the balance is the opening balance plus the movement
+     * since its day, to the halala. A summary that says otherwise is refused
+     * at the boundary rather than shown. */
+    if (
+      row.openingBalanceHalalas !== null &&
+      row.movementSinceOpeningHalalas !== null &&
+      row.balanceHalalas !== null &&
+      row.openingBalanceHalalas + row.movementSinceOpeningHalalas !== row.balanceHalalas
+    ) {
+      ctx.addIssue({ code: 'custom', path: ['balanceHalalas'], message: 'the balance is the opening balance plus the movement since its day' })
+    }
+  })
 export type BankAccountSummaryRow = z.infer<typeof bankAccountSummaryRow>
 
 /** `GET /accounting/bank-accounts/summary`: every account of the caller's
