@@ -104,12 +104,24 @@ export type BankStatementImportRequest = z.infer<typeof bankStatementImportReque
 
 const statementCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 
-/** Server-derived statement totals, grouped by the optional account label on
- *  the imported rows. Movement is signed: credits add and debits subtract. No
- *  available balance is claimed because imported statements have no verified
- *  opening balance. */
-export const bankAccountSummary = z.object({
-  accounts: z.array(z.object({
+/** One bank account's statement totals: the lines grouped by the account
+ *  label the import gave them (`account` is null for lines imported without
+ *  one). Movement is signed: credits add and debits subtract.
+ *
+ *  The balance side is all three of `openingBalanceHalalas`, `openingAsOf` and
+ *  `balanceHalalas`, or none of them. An account takes an opening balance
+ *  (FI6, `bankAccountOpeningBalance`), and the balance is then the opening
+ *  balance plus the movement of the lines dated **on or after** `openingAsOf`
+ *  — `movementSinceOpeningHalalas`, shown beside it so the figure can be
+ *  checked rather than trusted. Until an opening balance is recorded all
+ *  three are null, because an imported statement says how an account moved
+ *  and never what it held: the screen reads that as "no opening balance".
+ *  A negative balance is an overdrawn account.
+ *
+ *  An account with an opening balance and no lines yet is listed, with every
+ *  count 0 and both statement days null. */
+export const bankAccountSummaryRow = z
+  .object({
     account: z.string().max(120).nullable(),
     lineCount: statementCount,
     matchedCount: statementCount,
@@ -119,8 +131,23 @@ export const bankAccountSummary = z.object({
     netMovementHalalas: signedHalalas,
     matchedNetMovementHalalas: signedHalalas,
     unmatchedNetMovementHalalas: signedHalalas,
-    lastStatementDate: calendarDay,
-  }).strict()),
+    /** The earliest and the latest statement day among the lines; null when there are none. */
+    firstStatementDate: calendarDay.nullable(),
+    lastStatementDate: calendarDay.nullable(),
+    openingBalanceHalalas: signedHalalas.nullable(),
+    openingAsOf: calendarDay.nullable(),
+    movementSinceOpeningHalalas: signedHalalas.nullable(),
+    balanceHalalas: signedHalalas.nullable(),
+  })
+  .strict()
+export type BankAccountSummaryRow = z.infer<typeof bankAccountSummaryRow>
+
+/** `GET /accounting/bank-accounts/summary`: every account of the caller's
+ *  organization, with totals over all of them. The totals cover lines only —
+ *  a sum of balances would leave out every account without an opening
+ *  balance and read low by exactly those. */
+export const bankAccountSummary = z.object({
+  accounts: z.array(bankAccountSummaryRow),
   totals: z.object({
     accountCount: statementCount,
     lineCount: statementCount,
@@ -134,6 +161,33 @@ export const bankAccountSummary = z.object({
   }).strict(),
 }).strict()
 export type BankAccountSummary = z.infer<typeof bankAccountSummary>
+
+/* ---------------------------------------------------- the opening balance */
+
+/** What `PUT /accounting/bank-accounts/opening-balance` records (FI6): the
+ *  balance one bank account held at the close of a day, before any statement
+ *  line dated on or after it.
+ *
+ *  `account` is the label exactly as the statement lines carry it
+ *  (`bankAccount` on the import), so the balance joins the right lines. An
+ *  account of that name need not have lines yet: a new account is given its
+ *  opening balance before its first statement is imported. There is one
+ *  balance per account — recording it again replaces it, and the audit trail
+ *  keeps the figure it replaced.
+ *
+ *  The balance is signed and in whole halalas: an account can be overdrawn
+ *  on the day it opens in the books. It is the bank's own figure, entered by
+ *  the accountant from the bank statement. Nothing is posted to the ledger
+ *  by it: this is the bank side of the reconciliation, and the ledger's own
+ *  opening balances are `POST /accounting/opening-balances`. */
+export const bankAccountOpeningBalance = z
+  .object({
+    account: nonEmpty.max(120),
+    openingBalanceHalalas: signedHalalas,
+    asOf: calendarDay,
+  })
+  .strict()
+export type BankAccountOpeningBalance = z.infer<typeof bankAccountOpeningBalance>
 
 /* -------------------------------------------------------------- the feed */
 

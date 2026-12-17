@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-17
 
-1130 spec files containing 10932 test cases.
+1131 spec files containing 10945 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 856 | 8100 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 857 | 8113 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 393 | 5048 |
+| server | 394 | 5061 |
 | app | 588 | 4806 |
 | browser | 149 | 1078 |
 
@@ -827,6 +827,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/backup-policy.test.ts` | UNIT_OR_API | 14 | — |
 | `server/tests/backup-restore-drill.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/backup-scheduled.test.ts` | UNIT_OR_API | 11 | — |
+| `server/tests/bank-account-opening-balance.test.ts` | UNIT_OR_API | 13 | accountant, owner, manager, frontdesk |
 | `server/tests/bank-account-summary.test.ts` | UNIT_OR_API | 3 | accountant, frontdesk, technician, customer |
 | `server/tests/bank-match-receipt-regression.test.ts` | UNIT_OR_API | 3 | accountant |
 | `server/tests/bank-reconciliation.test.ts` | UNIT_OR_API | 24 | accountant, owner, frontdesk, test |

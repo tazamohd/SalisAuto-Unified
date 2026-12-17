@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1569,
-    "endpointsTotal": 1569
+    "endpointsMapped": 1570,
+    "endpointsTotal": 1570
   },
   "capabilities": [
     {
@@ -1088,7 +1088,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 252,
+      "endpointCount": 253,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1099,6 +1099,7 @@
         "API-ACCOUNTGROUPS-POSTBULK-DELETE",
         "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
         "API-ACCOUNTGROUPS-GETEXPORT",
+        "API-PUT-ACCOUNTING-BANK-ACCOUNTS-OPENING-BALANCE",
         "API-GET-ACCOUNTING-BANK-ACCOUNTS-SUMMARY",
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-POST-LIST",

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 252 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 253 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -64,7 +64,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/account-groups/bulk-delete` | accounting:? | generated | — | 1 |
 | POST | `/api/v1/accounting/account-groups/bulk-update` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/account-groups/export` | accounting:? | generated | — | 2 |
-| GET | `/api/v1/accounting/bank-accounts/summary` | accounting:v | explicit | — | 1 |
+| PUT | `/api/v1/accounting/bank-accounts/opening-balance` | accounting:e | explicit | — | 1 |
+| GET | `/api/v1/accounting/bank-accounts/summary` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/coa` | accounting:? | generated | — | 7 |
 | POST | `/api/v1/accounting/coa` | accounting:? | generated | — | 5 |
 | DELETE | `/api/v1/accounting/coa/:id` | accounting:? | generated | — | 3 |

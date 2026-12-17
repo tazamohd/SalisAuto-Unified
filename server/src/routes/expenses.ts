@@ -57,7 +57,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { IDEMPOTENCY_HEADER, expenseCreate, idempotencyKey as idempotencyKeySchema } from '@salis/contract'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest } from '../http/errors'
+import { badRequest, issueField } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
@@ -74,24 +74,11 @@ function def() {
   return found
 }
 
-/** A validation issue as this route reads it. Zod 4 reports a key a strict
- *  object refused at the root — an empty `path`, the keys in `keys`. */
-interface Issue {
-  code?: string
-  message: string
-  path: PropertyKey[]
-  keys?: PropertyKey[]
-}
-
-function parseOr400<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Issue[] } } }, body: unknown, fallback: string): T {
+function parseOr400<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { code?: string; message: string; path: PropertyKey[]; keys?: PropertyKey[] }[] } } }, body: unknown, fallback: string): T {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
-    /* The field a form can point at: where the issue sits, or, for a key a
-     * strict object refused, the first of those keys. */
-    const unknown = issue?.code === 'unrecognized_keys' ? issue.keys?.[0] : undefined
-    const field = issue?.path.join('.') || (unknown === undefined ? undefined : String(unknown))
-    throw badRequest(issue?.message ?? fallback, field)
+    throw badRequest(issue?.message ?? fallback, issueField(issue))
   }
   return parsed.data
 }

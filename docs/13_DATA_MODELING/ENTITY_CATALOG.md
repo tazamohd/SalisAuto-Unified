@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-17
 
-288 tables. 277 are tenant-scoped (carry `org_id`) and 286 have row-level security enabled and forced.
+289 tables. 278 are tenant-scoped (carry `org_id`) and 287 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -163,6 +163,7 @@
 | ENT-LOAN-REPAYMENTS | `loan_repayments` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-EQUIPMENT-WARRANTIES | `equipment_warranties` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CONTRACTS | `contracts` | 26 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-BANK-ACCOUNTS | `bank_accounts` | 12 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PART-BRANCH-STOCK | `part_branch_stock` | 5 | yes | yes | no | no | no | yes | — | 0 |

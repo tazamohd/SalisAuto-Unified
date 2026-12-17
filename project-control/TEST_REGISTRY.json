@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1130,
-    "cases": 10932,
+    "suites": 1131,
+    "cases": 10945,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8100,
+      "UNIT_OR_API": 8113,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -27636,6 +27636,53 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS",
+      "file": "server/tests/bank-account-opening-balance.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "PUT /accounting/bank-accounts/opening-balance · the contract",
+        "PUT /accounting/bank-accounts/opening-balance · who may",
+        "the balance, to the halala",
+        "recording again",
+        "tenant isolation"
+      ],
+      "cases": [
+        "refuses, naming the field, and records nothing",
+        "trims the label, as the import does before it stores one",
+        "is accounting:e: the accountant records; the owner, the manager and the front desk do not; no token is no one",
+        "is the opening balance plus the lines dated on or after the as-of day, the day itself included",
+        "is negative for an overdrawn account, whether it opened overdrawn or was driven there",
+        "lists a new account given its balance before its first statement, with nothing but the balance",
+        "joins on the label exactly: two labels that differ in case are two accounts",
+        "leaves the lines imported without an account label as they were, and with no balance",
+        "holds for an account with more movement than a 32-bit integer of halalas",
+        "replaces the balance, keeps one row, and leaves both figures in the audit trail",
+        "posts nothing to the ledger",
+        "a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one",
+        "keeps the table to its organization by policy, forced on every role"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/accounting/bank-accounts/opening-balance",
+          "norm": "accounting/bank-accounts/opening-balance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/bank-accounts/summary",
+          "norm": "accounting/bank-accounts/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "frontdesk"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS",

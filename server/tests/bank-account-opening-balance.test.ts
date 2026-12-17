@@ -1,0 +1,482 @@
+/** FI6 — a bank account takes an opening balance:
+ *  `PUT /accounting/bank-accounts/opening-balance`, and the balance it gives
+ *  `GET /accounting/bank-accounts/summary`.
+ *
+ *  Before this the summary could say how each account moved and never what it
+ *  held: there was nowhere to keep a balance, so Bank Account Management
+ *  stopped at net movement for every account.
+ *
+ *  What this pins, in the order a reader would ask it:
+ *   - the contract: every refusal with the field named, and nothing recorded;
+ *   - who may: `accounting:e` — the accountant, not the owner, the manager or
+ *     the front desk, and not a request with no token;
+ *   - the balance, to the halala, read back out of PostgreSQL: the opening
+ *     balance plus the lines dated on or after the as-of day, and only those;
+ *   - an overdrawn account, opened overdrawn and driven overdrawn;
+ *   - an account with no opening balance reports none; a new account with an
+ *     opening balance and no lines is listed;
+ *   - recording again replaces, keeps one row, and leaves both figures in the
+ *     audit trail;
+ *   - it posts nothing to the ledger;
+ *   - a neighbouring organization records its own and never sees this one;
+ *   - the table is tenant-isolated by policy, forced on every role. */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import postgres from 'postgres'
+import { sql } from 'drizzle-orm'
+import type { FastifyInstance } from 'fastify'
+import { ulid } from 'ulid'
+import type { RoleId } from '@salis/contract'
+import { withAuthPlane } from '../src/auth/context'
+import { SEED, startHarness, type Harness } from './harness'
+
+let h: Harness
+let app: FastifyInstance
+let admin: postgres.Sql
+
+beforeAll(async () => {
+  h = await startHarness()
+  app = h.app
+  admin = postgres(h.env.DATABASE_ADMIN_URL ?? h.env.DATABASE_URL, { max: 1 })
+}, 120_000)
+
+afterAll(async () => {
+  await admin?.end({ timeout: 5 })
+  await h?.close()
+})
+
+const HOME = { orgId: SEED.orgId, branchId: SEED.mainBranchId }
+const NEIGHBOUR = { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId }
+
+/* One person per role; `created_by` is 26 characters wide, so every subject
+ * is cut to 26. */
+const subjectOf = (role: string) => `01JBANKOPEN${role.padEnd(15, 'X').slice(0, 15)}`
+
+function token(role: RoleId, org: { orgId: string; branchId: string } = HOME): Promise<string> {
+  return h.token(role, { sub: subjectOf(role), ...org })
+}
+
+type Org = { orgId: string; branchId: string }
+
+type Reply = { statusCode: number; body: string; json: () => unknown }
+
+/** `PUT /accounting/bank-accounts/opening-balance` as `role` in `org`;
+ *  `anonymous` sends no token. */
+async function record(body: unknown, as: RoleId | 'anonymous' = 'accountant', org: Org = HOME): Promise<Reply> {
+  const headers: Record<string, string> = { 'content-type': 'application/json' }
+  if (as !== 'anonymous') headers.authorization = `Bearer ${await token(as, org)}`
+  return app.inject({
+    method: 'PUT',
+    url: '/api/v1/accounting/bank-accounts/opening-balance',
+    headers,
+    payload: body as Record<string, unknown>,
+  }) as Promise<Reply>
+}
+
+async function summary(org: Org = HOME): Promise<Reply> {
+  return app.inject({
+    method: 'GET',
+    url: '/api/v1/accounting/bank-accounts/summary',
+    headers: { authorization: `Bearer ${await token('accountant', org)}` },
+  }) as Promise<Reply>
+}
+
+/** One statement line, written the way the import writes it. */
+async function line(
+  account: string | null,
+  statementDate: string,
+  amountHalalas: number,
+  direction: 'credit' | 'debit',
+  matched = false,
+  orgId: string = SEED.orgId,
+): Promise<string> {
+  const id = ulid()
+  await admin`insert into bank_statements
+      (id, org_id, branch_id, statement_date, description, reference, bank_account, amount_halalas, direction, matched)
+    values
+      (${id}, ${orgId}, null, ${statementDate}, 'FI6 fixture', 'FI6', ${account}, ${amountHalalas}, ${direction}, ${matched})`
+  return id
+}
+
+/** Platform-plane reads, so an assertion sees what was written rather than
+ *  what a principal may see (FORCE RLS hides it from a plain `execute`). */
+async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
+  return withAuthPlane(h.handle.db, async (tx) => (await tx.execute(statement)) as unknown as T[])
+}
+
+interface AccountRow {
+  id: string
+  version: number
+  opening_balance_halalas: string
+  opening_as_of: string
+  created_by: string | null
+  updated_by: string | null
+  branch_id: string | null
+}
+
+async function accountsNamed(account: string, orgId: string): Promise<AccountRow[]> {
+  return rows<AccountRow>(
+    sql`select id, version, opening_balance_halalas::text as opening_balance_halalas,
+               opening_as_of::text as opening_as_of, created_by, updated_by, branch_id
+        from bank_accounts where org_id = ${orgId} and account = ${account} order by created_at`,
+  )
+}
+
+interface AuditRow {
+  action: string
+  before: unknown
+  after: unknown
+  reason: string | null
+  actor_role: string
+}
+
+async function auditOf(entityId: string): Promise<AuditRow[]> {
+  const found = await rows<AuditRow & Record<string, unknown>>(
+    sql`select action, before, after, reason, actor_role from audit_log
+         where org_id = ${SEED.orgId} and entity = 'bank_account' and entity_id = ${entityId} order by ts`,
+  )
+  return found.map(({ action, before, after, reason, actor_role }) => ({
+    action,
+    before,
+    after,
+    reason,
+    actor_role: String(actor_role),
+  }))
+}
+
+/** The two figures that must not move when a balance is recorded. */
+async function ledgerState(): Promise<{ entries: number; cashHalalas: number }> {
+  const [row] = await rows<{ entries: number; cash: string }>(sql`
+    select (select count(*)::int from journal_entries where org_id = ${SEED.orgId} and deleted_at is null) as entries,
+           (select balance_halalas::text from chart_of_accounts
+             where org_id = ${SEED.orgId} and code = '1000' and deleted_at is null)                        as cash
+  `)
+  return { entries: row!.entries, cashHalalas: Number(row!.cash) }
+}
+
+interface SummaryAccount {
+  account: string | null
+  lineCount: number
+  matchedCount: number
+  unmatchedCount: number
+  creditHalalas: number
+  debitHalalas: number
+  netMovementHalalas: number
+  matchedNetMovementHalalas: number
+  unmatchedNetMovementHalalas: number
+  firstStatementDate: string | null
+  lastStatementDate: string | null
+  openingBalanceHalalas: number | null
+  openingAsOf: string | null
+  movementSinceOpeningHalalas: number | null
+  balanceHalalas: number | null
+}
+
+async function allAccounts(org: Org = HOME): Promise<SummaryAccount[]> {
+  const res = await summary(org)
+  expect(res.statusCode, res.body).toBe(200)
+  return (res.json() as { accounts: SummaryAccount[] }).accounts
+}
+
+async function accountOf(label: string, org: Org = HOME): Promise<SummaryAccount> {
+  const found = (await allAccounts(org)).find((a) => a.account === label)
+  expect(found, `account "${label}" is on the summary`).toBeDefined()
+  return found as SummaryAccount
+}
+
+const fieldOf = (res: Reply): string | undefined => (res.json() as { error?: { field?: string } }).error?.field
+
+const opening = (account: string, openingBalanceHalalas: number, asOf: string) => ({ account, openingBalanceHalalas, asOf })
+
+describe('PUT /accounting/bank-accounts/opening-balance · the contract', () => {
+  it('refuses, naming the field, and records nothing', async () => {
+    const LABEL = 'FI6 Refused'
+    const refusals: [string, Record<string, unknown>, string][] = [
+      ['no account', { openingBalanceHalalas: 100_000, asOf: '2026-11-01' }, 'account'],
+      ['a blank account', opening('   ', 100_000, '2026-11-01'), 'account'],
+      ['a label over 120 characters', opening('x'.repeat(121), 100_000, '2026-11-01'), 'account'],
+      ['no balance', { account: LABEL, asOf: '2026-11-01' }, 'openingBalanceHalalas'],
+      ['a fractional halala', opening(LABEL, 4500.5, '2026-11-01'), 'openingBalanceHalalas'],
+      ['a balance sent as text', { account: LABEL, openingBalanceHalalas: '45000', asOf: '2026-11-01' }, 'openingBalanceHalalas'],
+      ['a balance too large to be exact', opening(LABEL, 2 ** 53, '2026-11-01'), 'openingBalanceHalalas'],
+      ['no day', { account: LABEL, openingBalanceHalalas: 100_000 }, 'asOf'],
+      ['a day that does not exist', opening(LABEL, 100_000, '2026-02-30'), 'asOf'],
+      ['a date-time', opening(LABEL, 100_000, '2026-11-01T00:00:00Z'), 'asOf'],
+      ['a balance the caller computed', { ...opening(LABEL, 100_000, '2026-11-01'), balanceHalalas: 100_000 }, 'balanceHalalas'],
+      ['the label under its import name', { ...opening(LABEL, 100_000, '2026-11-01'), bankAccount: LABEL }, 'bankAccount'],
+    ]
+    for (const [what, body, field] of refusals) {
+      const res = await record(body)
+      expect(res.statusCode, `${what}: ${res.body}`).toBe(400)
+      expect(fieldOf(res), what).toBe(field)
+    }
+    expect(await accountsNamed(LABEL, SEED.orgId)).toEqual([])
+
+    /* The same label under its own name is accepted, so the refusals above
+     * are the fields' and not the label's. */
+    const ok = await record(opening(LABEL, 100_000, '2026-11-01'))
+    expect(ok.statusCode, ok.body).toBe(200)
+  })
+
+  it('trims the label, as the import does before it stores one', async () => {
+    const res = await record(opening('  FI6 Trimmed  ', 100_000, '2026-11-01'))
+    expect(res.statusCode, res.body).toBe(200)
+    expect(await accountOf('FI6 Trimmed')).toMatchObject({ openingBalanceHalalas: 100_000 })
+  })
+})
+
+describe('PUT /accounting/bank-accounts/opening-balance · who may', () => {
+  it('is accounting:e: the accountant records; the owner, the manager and the front desk do not; no token is no one', async () => {
+    const LABEL = 'FI6 Who may'
+    for (const role of ['owner', 'manager', 'frontdesk'] as RoleId[]) {
+      const res = await record(opening(LABEL, 100_000, '2026-11-01'), role)
+      expect(res.statusCode, `${role}: ${res.body}`).toBe(403)
+    }
+    const anonymous = await record(opening(LABEL, 100_000, '2026-11-01'), 'anonymous')
+    expect(anonymous.statusCode, anonymous.body).toBe(401)
+    expect(await accountsNamed(LABEL, SEED.orgId)).toEqual([])
+
+    const res = await record(opening(LABEL, 100_000, '2026-11-01'))
+    expect(res.statusCode, res.body).toBe(200)
+
+    /* The owner, who may not record one, may read the one recorded. */
+    const read = await app.inject({
+      method: 'GET',
+      url: '/api/v1/accounting/bank-accounts/summary',
+      headers: { authorization: `Bearer ${await token('owner')}` },
+    })
+    expect(read.statusCode).toBe(200)
+    const row = ((read.json() as { accounts: SummaryAccount[] }).accounts).find((a) => a.account === LABEL)
+    expect(row).toMatchObject({ openingBalanceHalalas: 100_000, openingAsOf: '2026-11-01', balanceHalalas: 100_000 })
+  })
+})
+
+describe('the balance, to the halala', () => {
+  const MAIN = 'FI6 Main'
+
+  it('is the opening balance plus the lines dated on or after the as-of day, the day itself included', async () => {
+    /* Three lines: 1,000,000 in, 250,000 out, 50,000 in. */
+    await line(MAIN, '2026-11-01', 1_000_000, 'credit')
+    await line(MAIN, '2026-11-03', 250_000, 'debit', true)
+    await line(MAIN, '2026-11-05', 50_000, 'credit')
+
+    /* Before any balance: the account reports none, and its movement is intact. */
+    expect(await accountOf(MAIN)).toMatchObject({
+      lineCount: 3,
+      matchedCount: 1,
+      unmatchedCount: 2,
+      creditHalalas: 1_050_000,
+      debitHalalas: 250_000,
+      netMovementHalalas: 800_000,
+      matchedNetMovementHalalas: -250_000,
+      unmatchedNetMovementHalalas: 1_050_000,
+      firstStatementDate: '2026-11-01',
+      lastStatementDate: '2026-11-05',
+      openingBalanceHalalas: null,
+      openingAsOf: null,
+      movementSinceOpeningHalalas: null,
+      balanceHalalas: null,
+    })
+
+    /* Opening SAR 20,000.00 at the close of 31 October, so every line counts:
+     * 2,000,000 + 1,000,000 − 250,000 + 50,000 = 2,800,000. */
+    const res = await record(opening(MAIN, 2_000_000, '2026-11-01'))
+    expect(res.statusCode, res.body).toBe(200)
+    const after = await accountOf(MAIN)
+    expect(after).toMatchObject({
+      openingBalanceHalalas: 2_000_000,
+      openingAsOf: '2026-11-01',
+      movementSinceOpeningHalalas: 800_000,
+      balanceHalalas: 2_800_000,
+      /* The movement side is unchanged by a balance. */
+      lineCount: 3,
+      creditHalalas: 1_050_000,
+      debitHalalas: 250_000,
+      netMovementHalalas: 800_000,
+    })
+
+    /* The reply is the account's summary row, field for field. */
+    expect(res.json()).toEqual(after)
+
+    /* A later as-of day leaves the earlier lines out: from 3 November only
+     * −250,000 and +50,000 count. 2,000,000 − 250,000 + 50,000 = 1,800,000. */
+    const later = await record(opening(MAIN, 2_000_000, '2026-11-03'))
+    expect(later.statusCode, later.body).toBe(200)
+    expect(await accountOf(MAIN)).toMatchObject({ openingAsOf: '2026-11-03', movementSinceOpeningHalalas: -200_000, balanceHalalas: 1_800_000 })
+
+    /* An as-of day after the last line: the balance is the opening balance. */
+    const future = await record(opening(MAIN, 2_000_000, '2026-12-01'))
+    expect(future.statusCode, future.body).toBe(200)
+    expect(await accountOf(MAIN)).toMatchObject({ openingAsOf: '2026-12-01', movementSinceOpeningHalalas: 0, balanceHalalas: 2_000_000 })
+  })
+
+  it('is negative for an overdrawn account, whether it opened overdrawn or was driven there', async () => {
+    await line('FI6 Driven', '2026-11-02', 300_000, 'debit')
+    expect((await record(opening('FI6 Driven', 100_000, '2026-11-01'))).statusCode).toBe(200)
+    expect(await accountOf('FI6 Driven')).toMatchObject({ openingBalanceHalalas: 100_000, movementSinceOpeningHalalas: -300_000, balanceHalalas: -200_000 })
+
+    await line('FI6 Opened', '2026-11-02', 200_000, 'debit')
+    expect((await record(opening('FI6 Opened', -500_000, '2026-11-01'))).statusCode).toBe(200)
+    expect(await accountOf('FI6 Opened')).toMatchObject({ openingBalanceHalalas: -500_000, movementSinceOpeningHalalas: -200_000, balanceHalalas: -700_000 })
+  })
+
+  it('lists a new account given its balance before its first statement, with nothing but the balance', async () => {
+    const res = await record(opening('FI6 New', 75_000, '2026-11-20'))
+    expect(res.statusCode, res.body).toBe(200)
+    expect(await accountOf('FI6 New')).toEqual({
+      account: 'FI6 New',
+      lineCount: 0,
+      matchedCount: 0,
+      unmatchedCount: 0,
+      creditHalalas: 0,
+      debitHalalas: 0,
+      netMovementHalalas: 0,
+      matchedNetMovementHalalas: 0,
+      unmatchedNetMovementHalalas: 0,
+      firstStatementDate: null,
+      lastStatementDate: null,
+      openingBalanceHalalas: 75_000,
+      openingAsOf: '2026-11-20',
+      movementSinceOpeningHalalas: 0,
+      balanceHalalas: 75_000,
+    })
+  })
+
+  it('joins on the label exactly: two labels that differ in case are two accounts', async () => {
+    expect((await record(opening('FI6 Case', 10_000, '2026-11-01'))).statusCode).toBe(200)
+    await line('FI6 case', '2026-11-02', 5_000, 'credit')
+    expect(await accountOf('FI6 Case')).toMatchObject({ lineCount: 0, balanceHalalas: 10_000 })
+    expect(await accountOf('FI6 case')).toMatchObject({ lineCount: 1, openingBalanceHalalas: null, balanceHalalas: null })
+  })
+
+  it('leaves the lines imported without an account label as they were, and with no balance', async () => {
+    await line(null, '2026-11-04', 70_000, 'debit')
+    const unlabelled = (await allAccounts()).find((a) => a.account === null)
+    expect(unlabelled).toBeDefined()
+    expect(unlabelled).toMatchObject({
+      debitHalalas: expect.any(Number),
+      openingBalanceHalalas: null,
+      openingAsOf: null,
+      movementSinceOpeningHalalas: null,
+      balanceHalalas: null,
+    })
+    expect(unlabelled!.debitHalalas).toBeGreaterThanOrEqual(70_000)
+  })
+
+  it('holds for an account with more movement than a 32-bit integer of halalas', async () => {
+    /* SAR 21,500,000.00 of credits: past the 2,147,483,647 an `int4` sum
+     * fails on, which used to take the whole summary down with it. */
+    await line('FI6 Large', '2026-11-06', 2_150_000_000, 'credit')
+    expect((await record(opening('FI6 Large', 1_000_000_000, '2026-11-01'))).statusCode).toBe(200)
+    expect(await accountOf('FI6 Large')).toMatchObject({
+      creditHalalas: 2_150_000_000,
+      openingBalanceHalalas: 1_000_000_000,
+      movementSinceOpeningHalalas: 2_150_000_000,
+      balanceHalalas: 3_150_000_000,
+    })
+  })
+})
+
+describe('recording again', () => {
+  it('replaces the balance, keeps one row, and leaves both figures in the audit trail', async () => {
+    const LABEL = 'FI6 Replaced'
+
+    const first = await record(opening(LABEL, 1_234_567, '2026-11-01'))
+    expect(first.statusCode, first.body).toBe(200)
+    const [row] = await accountsNamed(LABEL, SEED.orgId)
+    expect(row).toMatchObject({ opening_balance_halalas: '1234567', opening_as_of: '2026-11-01', version: 1, branch_id: null })
+    expect(row!.created_by).toBe(subjectOf('accountant'))
+    expect(row!.created_by).toHaveLength(26)
+    expect(row!.updated_by).toBe(row!.created_by)
+
+    /* The same balance again: still one row, the same figure. */
+    const replay = await record(opening(LABEL, 1_234_567, '2026-11-01'))
+    expect(replay.statusCode, replay.body).toBe(200)
+    expect(await accountsNamed(LABEL, SEED.orgId)).toHaveLength(1)
+
+    /* A different balance: the later one stands, on the same row. */
+    const second = await record(opening(LABEL, 2_000_000, '2026-11-15'))
+    expect(second.statusCode, second.body).toBe(200)
+    const [after] = await accountsNamed(LABEL, SEED.orgId)
+    expect(after!.id).toBe(row!.id)
+    expect(after).toMatchObject({
+      opening_balance_halalas: '2000000',
+      opening_as_of: '2026-11-15',
+      created_by: row!.created_by,
+      updated_by: subjectOf('accountant'),
+    })
+    /* The database bumped the version on each write: once for the replay,
+     * once for the replacement. */
+    expect(after!.version).toBe(3)
+    expect(await accountOf(LABEL)).toMatchObject({ openingBalanceHalalas: 2_000_000, openingAsOf: '2026-11-15', balanceHalalas: 2_000_000 })
+
+    const audit = await auditOf(row!.id)
+    expect(audit.map((entry) => entry.action)).toEqual(['create', 'update', 'update'])
+    expect(audit[0]).toEqual({
+      action: 'create',
+      before: null,
+      after: { account: LABEL, openingBalanceHalalas: 1_234_567, openingAsOf: '2026-11-01' },
+      reason: `bank account ${LABEL} opening balance recorded`,
+      actor_role: 'accountant',
+    })
+    /* The figure that was replaced is the point of the entry. */
+    expect(audit[2]).toEqual({
+      action: 'update',
+      before: { openingBalanceHalalas: 1_234_567, openingAsOf: '2026-11-01' },
+      after: { account: LABEL, openingBalanceHalalas: 2_000_000, openingAsOf: '2026-11-15' },
+      reason: `bank account ${LABEL} opening balance replaced`,
+      actor_role: 'accountant',
+    })
+  })
+
+  it('posts nothing to the ledger', async () => {
+    await line('FI6 Unposted', '2026-11-02', 400_000, 'credit')
+    const before = await ledgerState()
+    const res = await record(opening('FI6 Unposted', 9_000_000, '2026-11-01'))
+    expect(res.statusCode, res.body).toBe(200)
+    expect(await accountOf('FI6 Unposted')).toMatchObject({ balanceHalalas: 9_400_000 })
+    expect(await ledgerState()).toEqual(before)
+  })
+})
+
+describe('tenant isolation', () => {
+  it('a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one', async () => {
+    const LABEL = 'FI6 Shared Label'
+    await line(LABEL, '2026-11-02', 100_000, 'credit', false, SEED.orgId)
+    await line(LABEL, '2026-11-02', 700_000, 'credit', false, SEED.otherOrgId)
+
+    const mine = await record(opening(LABEL, 1_000_000, '2026-11-01'))
+    expect(mine.statusCode, mine.body).toBe(200)
+    const theirs = await record(opening(LABEL, 5_000_000, '2026-11-01'), 'accountant', NEIGHBOUR)
+    expect(theirs.statusCode, theirs.body).toBe(200)
+
+    expect(await accountsNamed(LABEL, SEED.orgId)).toMatchObject([{ opening_balance_halalas: '1000000' }])
+    expect(await accountsNamed(LABEL, SEED.otherOrgId)).toMatchObject([{ opening_balance_halalas: '5000000' }])
+
+    /* Each organization's balance is added to its own lines only. */
+    expect(await accountOf(LABEL)).toMatchObject({ lineCount: 1, balanceHalalas: 1_100_000 })
+    expect(await accountOf(LABEL, NEIGHBOUR)).toMatchObject({ lineCount: 1, balanceHalalas: 5_700_000 })
+
+    /* Two rows, two audit trails, one figure each. */
+    const [mineRow] = await accountsNamed(LABEL, SEED.orgId)
+    const [theirRow] = await accountsNamed(LABEL, SEED.otherOrgId)
+    expect(mineRow!.id).not.toBe(theirRow!.id)
+    expect((await auditOf(mineRow!.id)).map((entry) => entry.after)).toEqual([
+      { account: LABEL, openingBalanceHalalas: 1_000_000, openingAsOf: '2026-11-01' },
+    ])
+  })
+
+  it('keeps the table to its organization by policy, forced on every role', async () => {
+    const policies = await admin`
+      select policyname from pg_policies
+      where schemaname = 'public' and tablename = 'bank_accounts'
+      order by policyname`
+    expect(policies.map((p) => p.policyname)).toEqual(['p_tenant', 'r_branch', 'r_external', 'r_self'])
+
+    const table = await admin`select relrowsecurity, relforcerowsecurity from pg_class where relname = 'bank_accounts'`
+    expect(table[0]).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true })
+
+    /* Through the API, a tenant's summary carries its own accounts only. */
+    const theirs = (await allAccounts(NEIGHBOUR)).find((a) => a.account === 'FI6 Main')
+    expect(theirs).toBeUndefined()
+  })
+})

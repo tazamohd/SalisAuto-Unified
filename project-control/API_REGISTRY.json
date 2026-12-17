@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1569,
+    "endpoints": 1570,
     "generated": 757,
-    "explicit": 812,
+    "explicit": 813,
     "unauthenticated": 35,
-    "withPermissionGuard": 1469,
+    "withPermissionGuard": 1470,
     "withOtherNamedGuard": 23,
     "idempotent": 21,
-    "withTests": 1569
+    "withTests": 1570
   },
   "collections": [
     {
@@ -4728,6 +4728,41 @@
       ]
     },
     {
+      "id": "API-PUT-ACCOUNTING-BANK-ACCOUNTS-OPENING-BALANCE",
+      "method": "PUT",
+      "path": "/api/v1/accounting/bank-accounts/opening-balance",
+      "source": "server/src/routes/bank.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "bank-reconciliation.BankAccountOpeningBalance",
+        "bank-reconciliation.bankAccountOpeningBalance",
+        "bank-reconciliation.bankAccountSummaryRow"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ACCOUNTING-BANK-ACCOUNTS-SUMMARY",
       "method": "GET",
       "path": "/api/v1/accounting/bank-accounts/summary",
@@ -4757,6 +4792,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS",
         "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS"
       ]
     },

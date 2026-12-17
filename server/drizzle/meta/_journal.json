@@ -1280,6 +1280,13 @@
       "when": 1795709017160,
       "tag": "0185_expense_document_sequence",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1795709018160,
+      "tag": "0186_bank_account_opening_balance",
+      "breakpoints": true
     }
   ]
 }
