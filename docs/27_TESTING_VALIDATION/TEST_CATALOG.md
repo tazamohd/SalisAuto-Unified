@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-15
+**Status:** GENERATED · **Sources as of:** 2026-12-17
 
-1133 spec files containing 10902 test cases.
+1133 spec files containing 10904 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 858 | 8066 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 858 | 8068 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 34 | 452 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 394 | 5038 |
-| app | 590 | 4786 |
+| server | 394 | 5039 |
+| app | 590 | 4787 |
 | browser | 149 | 1078 |
 
 ## Suites
@@ -674,7 +674,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/register-live.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/register-payment.test.tsx` | FINANCIAL_INTEGRITY | 16 | customer, accountant, owner, frontdesk |
 | `app/tests/registry-appointments-date.test.tsx` | UNIT_OR_API | 4 | owner |
-| `app/tests/registry-appointments-technician.test.tsx` | UNIT_OR_API | 3 | owner, technician |
+| `app/tests/registry-appointments-technician.test.tsx` | UNIT_OR_API | 4 | owner, technician |
 | `app/tests/report-boards.test.tsx` | UNIT_OR_API | 11 | owner |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/screen-seam-wiring.test.tsx` | UNIT_OR_API | 18 | owner, accountant |
@@ -1117,7 +1117,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/service-tracking.test.ts` | UNIT_OR_API | 14 | test, technician, customer, manager, qc |
 | `server/tests/signup-finance-e2e.test.ts` | FINANCIAL_INTEGRITY | 6 | owner |
 | `server/tests/sso-ssrf.test.ts` | UNIT_OR_API | 11 | owner |
-| `server/tests/staff-duplicate-name.test.ts` | UNIT_OR_API | 3 | owner, advisor |
+| `server/tests/staff-duplicate-name.test.ts` | UNIT_OR_API | 4 | customer, owner, advisor |
 | `server/tests/staff-scheduling.test.ts` | UNIT_OR_API | 18 | owner, hr, manager, accountant, parts, customer, technician |
 | `server/tests/stage-gates.test.ts` | UNIT_OR_API | 18 | qc, owner, manager, parts, technician |
 | `server/tests/stock-posting.test.ts` | UNIT_OR_API | 8 | owner |

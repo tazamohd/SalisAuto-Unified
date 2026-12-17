@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1133,
-    "cases": 10902,
+    "cases": 10904,
     "byKind": {
       "INVENTORY_INTEGRITY": 452,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8066,
+      "UNIT_OR_API": 8068,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8549,6 +8549,11 @@
           "method": null,
           "path": "/branches",
           "norm": "branches"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
         },
         {
           "method": null,
@@ -20990,9 +20995,10 @@
       "cases": [
         "offers the technicians who are still here, and not the ones who have left",
         "writes the chosen technician to the booking, by id and by name",
+        "shows the typed name for a booking that carries no roster id",
         "reads the name instead of a control for a role that may not edit bookings"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -51506,9 +51512,10 @@
       "cases": [
         "warns, and still creates the account",
         "says nothing when the name is new",
+        "does not warn about a name a customer portal login uses",
         "does not warn about a name another organization uses"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": "POST",
@@ -51517,6 +51524,7 @@
         }
       ],
       "touchesRoles": [
+        "customer",
         "owner",
         "advisor"
       ]
