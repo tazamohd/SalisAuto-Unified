@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 395 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-17 · 395 requirements
 
 ## What these requirements are, and what they are not
 
@@ -42,7 +42,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-INVENTORY-001 | The system provides parts and inventory through 13 screens and 75 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 75 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 17 screens and 40 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 40 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 13 screens and 60 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 60 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-ACCOUNTING-001 | The system provides accounting and finance through 43 screens and 251 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 251 | 43 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-ACCOUNTING-001 | The system provides accounting and finance through 43 screens and 252 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 252 | 43 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-HR-001 | The system provides hr and payroll through 22 screens and 130 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 130 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 114 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 114 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 18 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 18 | `project-control/CAPABILITY_REGISTRY.json` |

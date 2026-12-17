@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-12-17 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -24,7 +24,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 60 | 4 | 12 of 13 | 12 data-backed, 1 external dependency |
-| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 251 | 29 | 42 of 43 | 42 data-backed, 1 external dependency |
+| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 252 | 29 | 42 of 43 | 42 data-backed, 1 external dependency |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 | 20 data-backed, 2 external dependency |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 | 18 data-backed |

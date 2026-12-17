@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 66515,
-      "lines": 414,
+      "bytes": 66663,
+      "lines": 415,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1036,8 +1036,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/accounting.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 26075,
-      "lines": 188,
+      "bytes": 26187,
+      "lines": 189,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57426,
-      "lines": 773,
+      "bytes": 57541,
+      "lines": 775,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1586,8 +1586,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/ACCOUNTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 31827,
-      "lines": 527,
+      "bytes": 31904,
+      "lines": 528,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97206,
-      "lines": 1171,
+      "bytes": 97538,
+      "lines": 1175,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1125,
-    "cases": 10865,
+    "suites": 1129,
+    "cases": 10919,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8033,
+      "UNIT_OR_API": 8087,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -14413,6 +14413,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-VAT-DEFAULT-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-vat-default.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Record a supplier bill — the input VAT it is offered (RAC9)"
+      ],
+      "cases": [
+        "a net with no VAT number yet offers nothing, and says that nothing will be claimed",
+        "the supplier’s VAT number fills in the standard 15% of the net, exactly",
+        "a bill for the whole purchase order carries the order’s own VAT, not the standard rate",
+        "a bill for part of that order is offered the standard rate, never a share of the order’s VAT",
+        "whatever the user types wins, and keeps winning when the net changes",
+        "a VAT typed as zero is the user’s call, warned about and still recordable",
+        "records the figure the form shows: the default is what the server receives",
+        "records the standard rate the same way, when no order is linked"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
       "file": "app/tests/component/suppliers-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -23774,6 +23798,40 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-SUPPLIER-BILL-VAT-TEST-TS",
+      "file": "app/tests/unit/supplier-bill-vat.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "standardVatHalalas — 15% of the net, to the halala",
+        "isVatNumber",
+        "defaultInputVat — carried from the order, else the standard rate, else nothing",
+        "zeroVatWarning — what to warn about when the VAT is zero",
+        "halalasToInput — what the form shows is what it records"
+      ],
+      "cases": [
+        "is the contract’s exact VAT on every net up to SAR 5,000.00",
+        "and on nets past where a float would drift",
+        "offers nothing for what is not a bill amount",
+        "a bill for the whole order carries the order’s own VAT, exactly — not the standard rate",
+        "and does so without a VAT number typed: the order’s VAT is the order’s",
+        "a bill for part of the order is offered the standard rate, never a share of the order’s VAT",
+        "an order that carries no VAT offers none, whole or in part",
+        "the standard rate when the supplier has a VAT number and no order is linked",
+        "nothing without a VAT number: input tax is claimable only on a valid tax invoice",
+        "nothing for what is not a bill amount, whatever else is known",
+        "every offered figure is whole halalas the bill can carry",
+        "nothing before there is a net to tax",
+        "nothing once the bill carries VAT",
+        "the likelier cause first: no VAT number on the bill",
+        "a plain zero when the number is there",
+        "an empty field, never a zero, when there is no figure to offer"
+      ],
+      "caseCount": 16,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-TECHNICIAN-PUNCH-EVIDENCE-TEST-TS",
       "file": "app/tests/unit/technician-punch-evidence.test.ts",
       "kind": "UNIT_OR_API",
@@ -27515,6 +27573,7 @@
       "describes": [
         "a successful run",
         "failure semantics",
+        "the media snapshot",
         "retention",
         "status and the alert surface"
       ],
@@ -27523,13 +27582,15 @@
         "tolerates a media directory that does not exist and says so by omission",
         "a failed dump is recorded, redacts the password, and keeps the last good success",
         "a listing that does not confirm the upload fails the run",
+        "runs after the dump and before media is read, so it holds every uploaded row\\'s file",
+        "a failed snapshot still uploads the database and marks media as not archived",
         "prunes objects older than the window and never the newest of a class",
         "renders the six series an alert needs, and writes them atomically",
         "treats a malformed status file as a failure, not as \"no backup yet\"",
         "is not ok with no status file at all",
         "redacts a DSN password out of any message that reaches the record"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": []
     },
@@ -35941,6 +36002,66 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+      "file": "server/tests/expenses-create.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /accounting/expenses · the contract",
+        "POST /accounting/expenses · the row",
+        "POST /accounting/expenses · the ledger",
+        "POST /accounting/expenses · a retry is not a second expense",
+        "POST /accounting/expenses · a tenant numbered before the counter existed",
+        "POST /accounting/expenses · tenant isolation"
+      ],
+      "cases": [
+        "refuses, naming the field: a status, an unknown field, and money that is not a positive whole number of halalas",
+        "refuses a role without accounting:c, before touching anything",
+        "records a pending expense under the organization’s next EXP number",
+        "stores what was sent, exactly, and presents it in the collection’s own shape",
+        "a vendor is optional: an expense with none is recorded with no vendor",
+        "writes the audit entry a lifecycle action gets",
+        "is numbered within its own organization: the neighbour starts its own series",
+        "posts nothing at the create; approval by someone else posts Dr 6000 / Cr 2000 once; payment posts Dr 2000 / Cr 1000 once",
+        "counts the new expense as pending on the board’s summary",
+        "with an Idempotency-Key, a retry returns the first response and records one expense",
+        "the same key with a different body is a 409, not a second expense",
+        "a malformed key is refused before anything is recorded",
+        "without a key, a double submission records two visible pending rows",
+        "the resync teaches the counter the codes already there, so the next is past them",
+        "a neighbouring organization cannot approve the expense, and is told it does not exist"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
       "file": "server/tests/expenses-summary.test.ts",
       "kind": "UNIT_OR_API",
@@ -44271,6 +44392,49 @@
         "accountant",
         "advisor",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
+      "file": "server/tests/payroll-period.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "periodInZone across the year end",
+        "the payrollPeriod contract",
+        "creating payroll runs through the API",
+        "the payroll_runs_period_month_chk constraint and its migration"
+      ],
+      "cases": [
+        "files the first hours of a Riyadh new year under January, not December",
+        "keeps the last minute of December in December",
+        "handles the other month boundaries and a zone behind UTC",
+        "only ever produces a month from 01 to 12",
+        "accepts December and the January after it",
+        "refuses a month outside 01 to 12 and malformed periods",
+        "refuses 2026-13 and 2026-00 with a 400",
+        "accepts a December run and the next January run as two different periods",
+        "refuses re-labelling a draft run to month 13",
+        "is present and validated on a database that never stored a bad period",
+        "refuses a raw insert of 2026-13 that bypasses the contract",
+        "soft-deletes bad draft runs and their lines, keeps a posted one frozen, and leaves good rows alone",
+        "left nothing behind: the constraint is back and validated"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/runs/${_id}",
+          "norm": "payroll/runs/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr"
       ]
     },
     {

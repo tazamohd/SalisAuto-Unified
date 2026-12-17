@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 149 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-17 · 150 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,12 +34,13 @@
 | POST | `/api/v1/accounting/coa/bulk-update` | accounting:? | token | `chartOfAccounts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/coa/export` | accounting:? | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/expenses` | accounting:? | token | `expenses` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/expenses/:id` | accounting:? | token | `expenses` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | token | — | — | 2 | `server/src/routes/expenses.ts` |
+| POST | `/api/v1/accounting/expenses` | accounting:c | token | — | yes | 3 | `server/src/routes/expenses.ts` |
+| GET | `/api/v1/accounting/expenses/:id` | accounting:? | token | `expenses` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | token | — | — | 3 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | token | — | — | 3 | `server/src/routes/expenses.ts` |
+| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | token | — | — | 4 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/export` | accounting:? | token | `expenses` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/expenses/summary` | accounting:v | token | — | — | 3 | `server/src/routes/expenses.ts` |
+| GET | `/api/v1/accounting/expenses/summary` | accounting:v | token | — | — | 4 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | token | `journalEntries` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/journal-entries` | accounting:c | token | — | — | 6 | `server/src/routes/ledger.ts` |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | token | `journalEntries` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

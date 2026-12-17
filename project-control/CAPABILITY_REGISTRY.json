@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1568,
-    "endpointsTotal": 1568
+    "endpointsMapped": 1569,
+    "endpointsTotal": 1569
   },
   "capabilities": [
     {
@@ -1088,7 +1088,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 251,
+      "endpointCount": 252,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1110,6 +1110,7 @@
         "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
         "API-CHARTOFACCOUNTS-GETEXPORT",
         "API-EXPENSES-GET-LIST",
+        "API-POST-ACCOUNTING-EXPENSES",
         "API-EXPENSES-GETID",
         "API-POST-ACCOUNTING-EXPENSES-ID-APPROVE",
         "API-GET-ACCOUNTING-EXPENSES-ID-HISTORY",

@@ -17,10 +17,12 @@
  *  §3); under FORCE RLS a plain owner cannot dump tenant tables, and this
  *  script refuses by name rather than producing a partial backup.
  */
+import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, open, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import type { Sql } from 'postgres'
 import { loadDotEnvFile } from '../src/env'
 import { decryptFile, parseBackupKey } from '../src/ops/backup/crypto'
@@ -54,6 +56,8 @@ import {
   serverMajor,
   toolVersion,
 } from './backup-restore-drill'
+
+const execFileAsync = promisify(execFile)
 
 type Mode = 'run' | 'check' | 'verify-latest'
 
@@ -124,6 +128,23 @@ function sourceUrl(env: NodeJS.ProcessEnv): string {
   return url
 }
 
+/** `BACKUP_MEDIA_SNAPSHOT`: an executable that refreshes the media
+ *  directories, run after the dump (`BackupDeps.snapshotMedia`). Run as a
+ *  file with no shell and no arguments, with this process's environment.
+ *  deploy/stack/backup.sh sets it; unset, the directories are read as they are. */
+function mediaSnapshotFrom(env: NodeJS.ProcessEnv): BackupDeps['snapshotMedia'] {
+  const file = env.BACKUP_MEDIA_SNAPSHOT?.trim()
+  if (!file) return undefined
+  return async () => {
+    try {
+      await execFileAsync(file, [], { env, maxBuffer: 1024 * 1024 })
+    } catch (error) {
+      const stderr = String((error as { stderr?: unknown }).stderr ?? '').trim().split('\n').slice(-3).join(' ')
+      throw new Error(`${file} failed${stderr ? `: ${stderr}` : ''}`)
+    }
+  }
+}
+
 /** The real dependencies for `run`, wiring the drill's reviewed pg helpers. */
 function realDeps(env: NodeJS.ProcessEnv): BackupDeps {
   const url = sourceUrl(env)
@@ -150,6 +171,7 @@ function realDeps(env: NodeJS.ProcessEnv): BackupDeps {
     sha256File,
     observeWal: async () => observed,
     store: offHostStoreFrom(env),
+    snapshotMedia: mediaSnapshotFrom(env),
   }
 }
 

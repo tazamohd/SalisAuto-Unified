@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-17
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 251 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 252 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -75,12 +75,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/coa/bulk-update` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/coa/export` | accounting:? | generated | — | 3 |
 | GET | `/api/v1/accounting/expenses` | accounting:? | generated | — | 3 |
-| GET | `/api/v1/accounting/expenses/:id` | accounting:? | generated | — | 3 |
-| POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | explicit | — | 2 |
+| POST | `/api/v1/accounting/expenses` | accounting:c | explicit | yes | 3 |
+| GET | `/api/v1/accounting/expenses/:id` | accounting:? | generated | — | 4 |
+| POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | explicit | — | 3 |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 3 |
+| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 4 |
 | GET | `/api/v1/accounting/expenses/export` | accounting:? | generated | — | 2 |
-| GET | `/api/v1/accounting/expenses/summary` | accounting:v | explicit | — | 3 |
+| GET | `/api/v1/accounting/expenses/summary` | accounting:v | explicit | — | 4 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 7 |
 | POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 6 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
