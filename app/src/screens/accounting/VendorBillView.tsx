@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Alert } from '@/components/ui/Alert'
 import { BackLink } from '@/components/ui/BackLink'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Money } from '@/components/ui/Money'
@@ -246,7 +246,8 @@ function BillForm({
 
   return (
     <div className="flex flex-col gap-4">
-      <BreadcrumbNav
+      <Breadcrumbs
+        separator="slash"
         items={[
           { label: 'Vendors', to: listHref },
           { label: 'Vendor bills', to: listHref },

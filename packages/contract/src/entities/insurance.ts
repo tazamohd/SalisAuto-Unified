@@ -100,8 +100,28 @@ export type InsuranceIncidentPartyRole = z.infer<typeof insuranceIncidentPartyRo
 export const insuranceRepairAuthStatus = z.enum(['authorized', 'revoked', 'exhausted', 'expired', 'superseded'])
 export type InsuranceRepairAuthStatus = z.infer<typeof insuranceRepairAuthStatus>
 
+/** A new authorization on the same claim supersedes the live one. The enum also
+ *  names `revoked`, `exhausted` and `expired`; nothing writes them, so no move
+ *  leads there. */
+export const INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS: Readonly<Record<InsuranceRepairAuthStatus, readonly InsuranceRepairAuthStatus[]>> = {
+  authorized: ['superseded'],
+  revoked: [],
+  exhausted: [],
+  expired: [],
+  superseded: [],
+}
+
 export const insuranceSupplementStatus = z.enum(['submitted', 'approved', 'rejected', 'withdrawn'])
 export type InsuranceSupplementStatus = z.infer<typeof insuranceSupplementStatus>
+
+/** The insurer answers a supplement once; a partial answer approves the reduced
+ *  amount. `withdrawn` is in the enum but nothing writes it. */
+export const INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS: Readonly<Record<InsuranceSupplementStatus, readonly InsuranceSupplementStatus[]>> = {
+  submitted: ['approved', 'rejected'],
+  approved: [],
+  rejected: [],
+  withdrawn: [],
+}
 
 export const insuranceProviderCategory = z.enum([
   'insurer',

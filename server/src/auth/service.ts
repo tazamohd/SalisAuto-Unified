@@ -67,6 +67,7 @@ import {
   splitRecoveryToken,
   verifyChallenge,
   verifyRecoveryToken,
+  reportCodeUsed,
   type OtpChannel,
   type OtpDeliveryChannel,
   type OtpTransport,
@@ -1454,6 +1455,7 @@ export function createAuthService(deps: AuthDeps) {
       const verdict = await withAuthPlane(db, (tx) =>
         verifyChallenge(tx, { destination, code: code.trim(), channel: 'sms' }, config),
       )
+      reportCodeUsed(transport, verdict)
       if (verdict.kind !== 'verified') {
         throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
       }
@@ -2885,9 +2887,11 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `POST /auth/verify-otp` without a login purpose: verification only. */
     async verifyOtp(input: { destination: string; code: string }) {
-      return withAuthPlane(db, async (tx) =>
+      const verdict = await withAuthPlane(db, async (tx) =>
         verifyChallenge(tx, { destination: input.destination, code: input.code }, config),
       )
+      reportCodeUsed(transport, verdict)
+      return verdict
     },
 
     /** Exchange a fresh SMS code for an ordinary session. The code, account
@@ -2907,6 +2911,7 @@ export function createAuthService(deps: AuthDeps) {
       const verdict = await withAuthPlane(db, (tx) =>
         verifyChallenge(tx, { destination, code: input.code, channel: 'sms' }, config),
       )
+      reportCodeUsed(transport, verdict)
       if (verdict.kind !== 'verified') {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
       }
@@ -2976,7 +2981,7 @@ export function createAuthService(deps: AuthDeps) {
       /* The operator's own row and the target's, both under the operator's
        * platform scope — the one scope that can read across tenants at all.
        * The operator's address and name are snapshotted onto the record (see
-       * the column's note in `schema.ts`): the banner is rendered by the
+       * the column's note in `db/schema/auth.ts`): the banner is rendered by the
        * subject's session, which cannot read an operator in another org. */
       const id = impersonations.newImpersonationId()
       const familyId = newFamilyId()

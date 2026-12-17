@@ -2,13 +2,13 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-12 · 8 tables
 
 ### ENTERPRISE
 
@@ -61,6 +61,15 @@ erDiagram
     timestamptz last_login_at
     timestamptz expires_at
   }
+  departments {
+    varchar id PK
+    varchar name
+    varchar head
+    integer headcount
+    varchar cost_center
+    varchar branch_label
+    varchar icon
+  }
   user_sessions {
     varchar id PK
     varchar user_id FK
@@ -71,15 +80,6 @@ erDiagram
     timestamptz expires_at
     timestamptz revoked_at
     varchar replaced_by
-  }
-  departments {
-    varchar id PK
-    varchar name
-    varchar head
-    integer headcount
-    varchar cost_center
-    varchar branch_label
-    varchar icon
   }
   otp_challenges {
     varchar id PK
@@ -118,11 +118,11 @@ erDiagram
   }
   organizations ||--o{ branches : "org_id"
   branches |o--o{ users : "branch_id"
+  organizations ||--o{ departments : "org_id"
+  branches |o--o{ departments : "branch_id"
   users ||--o{ user_sessions : "org_id"
   branches |o--o{ user_sessions : "branch_id"
   users ||--o{ user_sessions : "user_id"
-  organizations ||--o{ departments : "org_id"
-  branches |o--o{ departments : "branch_id"
   organizations |o--o{ audit_log : "org_id"
   branches |o--o{ audit_log : "branch_id"
   organizations ||--o{ idempotency_keys : "org_id"

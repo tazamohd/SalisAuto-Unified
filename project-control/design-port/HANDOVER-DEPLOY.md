@@ -18,7 +18,7 @@ two projects were already red on c3e2439, 32ef50d and 16b2262. `salisco-site` is
 ## Done
 - Read what a production build needs (`app/scripts/check-api-config.mjs`, `app/api-config.mjs`,
   `server/src/env.ts`, `server/Dockerfile`, `server/docker-entrypoint.sh`, `server/scripts/migrate.ts`,
-  `deploy/staging/README.md`) and gave the owner Railway steps:
+  `deploy/stack/README.md`) and gave the owner Railway steps:
   - Build from the repo root with `RAILWAY_DOCKERFILE_PATH=server/Dockerfile`, because the image
     needs `packages/contract` and `app/src/data/generated`. Healthcheck path `/ready`.
   - Mount a volume at `/repo/server/var` (media and documents).
@@ -49,7 +49,7 @@ Networking, Deployments and the port, and to paste the last log lines, secrets r
    `npm run gen:headers`, `npm run gates`, `npm run typecheck` and `npm test`; commit.
 3. With the owner's explicit OK (these are their Vercel settings), set on both Vercel projects:
    `SALIS_BUILD_KIND=production` and `VITE_API_URL=https://<api-domain>/api/v1`; redeploy.
-4. First admin: `POST https://<api-domain>/api/v1/auth/register` (body in `deploy/staging/README.md` §4);
+4. First admin: `POST https://<api-domain>/api/v1/auth/register` (body in `deploy/stack/README.md` §4);
    replace `PUBLIC_LEAD_ORG_ID` with the real organization id on Railway.
 
 ## Other open state on PR #232 (not deploy work)

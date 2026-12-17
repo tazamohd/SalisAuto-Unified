@@ -295,7 +295,7 @@
       "title": "agency-devops-automator",
       "desc": "Make the server suite run in CI and emit certification artefacts — half of SC2, and all of why SC2 is stuck.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D1"
       ]

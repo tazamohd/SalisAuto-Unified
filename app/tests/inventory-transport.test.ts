@@ -67,7 +67,8 @@ afterEach(() => {
 describe('the movement transport', () => {
   it('posts to the part movement endpoint with the token and the idempotency key', async () => {
     const screen = await loadWithApi()
-    screen.setInventoryAccessTokenProvider(() => 'token-abc')
+    const { setAccessTokenProvider } = await import('@/data/repository')
+    setAccessTokenProvider(() => 'token-abc')
     const calls = stubFetch((url) =>
       url.endsWith('/movements') ? json({ rows: [MOVEMENT] }) : json(MOVEMENT),
     )
@@ -103,7 +104,8 @@ describe('the movement transport', () => {
 
   it('posts a reservation and deletes it against the reservation endpoint', async () => {
     const screen = await loadWithApi()
-    screen.setInventoryAccessTokenProvider(() => 'token-abc')
+    const { setAccessTokenProvider } = await import('@/data/repository')
+    setAccessTokenProvider(() => 'token-abc')
     const calls = stubFetch(() => json({ ok: true }))
 
     const api = screen.httpMovementApi()
@@ -209,7 +211,8 @@ describe('the movement transport', () => {
     // The honest failure mode: the request goes out, the server answers 401 and
     // the screen shows that refusal. It does not invent a session it lacks.
     const screen = await loadWithApi()
-    screen.setInventoryAccessTokenProvider(() => null)
+    const { setAccessTokenProvider } = await import('@/data/repository')
+    setAccessTokenProvider(() => null)
     const calls = stubFetch(() => json({ rows: [] }))
     await screen.httpMovementApi()!.list('SKU')
     expect(new Headers(calls[0]!.init.headers).get('authorization')).toBeNull()

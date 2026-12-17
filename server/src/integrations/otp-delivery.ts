@@ -67,6 +67,9 @@ export function liveOtpTransport(input: {
       channel === 'sms'
         ? Boolean(sms) && (via !== 'whatsapp' || Boolean(sms?.whatsapp))
         : Boolean(email && (email.configured || email.name === 'mock')),
+    async codeUsed(destination) {
+      await sms?.confirmOtp(destination)
+    },
     async send(message) {
       const locale = message.locale ?? integration.MESSAGING_DEFAULT_LOCALE
       if (message.channel === 'sms') {

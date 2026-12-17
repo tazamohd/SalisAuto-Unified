@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -58,7 +58,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
 | GET | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
 | PATCH | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
-| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v | explicit | — | **0** |
+| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v | explicit | — | 1 |
 | POST | `/api/v1/compliance/obligations/bulk-delete` | compliance:? | generated | — | 2 |
 | POST | `/api/v1/compliance/obligations/bulk-update` | compliance:? | generated | — | 2 |
 | GET | `/api/v1/compliance/obligations/export` | compliance:? | generated | — | 2 |
@@ -68,7 +68,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
 | GET | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
 | PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
-| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v | explicit | — | **0** |
+| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v | explicit | — | 1 |
 | POST | `/api/v1/environment/waste-disposals/bulk-delete` | compliance:? | generated | — | 1 |
 | POST | `/api/v1/environment/waste-disposals/bulk-update` | compliance:? | generated | — | 1 |
 | GET | `/api/v1/environment/waste-disposals/export` | compliance:? | generated | — | 1 |
@@ -83,7 +83,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
-| GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v | explicit | — | **0** |
+| GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v | explicit | — | 1 |
 | POST | `/api/v1/quality/calibration/equipment/bulk-delete` | quality:? | generated | — | 1 |
 | POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment/export` | quality:? | generated | — | 1 |
@@ -92,7 +92,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
-| GET | `/api/v1/quality/calibration/records/:id/history` | quality:v | explicit | — | **0** |
+| GET | `/api/v1/quality/calibration/records/:id/history` | quality:v | explicit | — | 1 |
 | POST | `/api/v1/quality/calibration/records/bulk-delete` | quality:? | generated | — | 1 |
 | POST | `/api/v1/quality/calibration/records/bulk-update` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/records/export` | quality:? | generated | — | 1 |
@@ -102,7 +102,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
-| GET | `/api/v1/quality/nonconformities/:id/history` | quality:v | explicit | — | **0** |
+| GET | `/api/v1/quality/nonconformities/:id/history` | quality:v | explicit | — | 1 |
 | POST | `/api/v1/quality/nonconformities/bulk-delete` | quality:? | generated | — | 1 |
 | POST | `/api/v1/quality/nonconformities/bulk-update` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/nonconformities/export` | quality:? | generated | — | 1 |
@@ -112,7 +112,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
 | PATCH | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
-| GET | `/api/v1/safety/incidents/:id/history` | safety:v | explicit | — | **0** |
+| GET | `/api/v1/safety/incidents/:id/history` | safety:v | explicit | — | 1 |
 | POST | `/api/v1/safety/incidents/bulk-delete` | safety:? | generated | — | 1 |
 | POST | `/api/v1/safety/incidents/bulk-update` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/incidents/export` | safety:? | generated | — | 1 |
@@ -195,13 +195,30 @@ stateDiagram-v2
   out_of_service --> retired
 ```
 
-### `zatcaUnitStatus` (zatca-admin)
+### `ZATCA_UNIT_STATUS_TRANSITIONS` (zatca-admin)
 
-**State set only** — states: `csr_generated`, `compliance_issued`, `compliance_checked`, `active`, `revoked`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
 
-### `zatcaSubmissionStatus` (zatca-admin)
+```mermaid
+stateDiagram-v2
+  csr_generated --> compliance_issued
+  csr_generated --> revoked
+  compliance_issued --> compliance_checked
+  compliance_issued --> revoked
+  compliance_checked --> active
+  compliance_checked --> revoked
+  active --> revoked
+```
 
-**State set only** — states: `pending`, `done`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+### `ZATCA_SUBMISSION_STATUS_TRANSITIONS` (zatca-admin)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> done
+  pending --> rejected
+```
 
 
 ## Screens
@@ -219,14 +236,13 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **6 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **2 lifecycles (`zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/approvals.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/audit-log.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/approvals.ts` |

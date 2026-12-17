@@ -2,7 +2,7 @@
 # staging stack, not a stack of its own:
 #
 #   docker compose --env-file /opt/salis/staging/.env \
-#     -f deploy/staging/docker-compose.yml \
+#     -f deploy/stack/docker-compose.yml \
 #     -f deploy/monitoring/docker-compose.monitoring.yml \
 #     --profile monitoring up -d
 #

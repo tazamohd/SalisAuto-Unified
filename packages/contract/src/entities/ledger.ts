@@ -107,6 +107,14 @@ export const fiscalPeriodKey = z
 export const fiscalPeriodStatus = z.enum(['open', 'locked'])
 export type FiscalPeriodStatus = z.infer<typeof fiscalPeriodStatus>
 
+/** A month is locked, and may be reopened with a reason — unless its fiscal
+ *  year has been closed, which the period route refuses separately. A month
+ *  with no row at all is open. */
+export const FISCAL_PERIOD_STATUS_TRANSITIONS: Readonly<Record<FiscalPeriodStatus, readonly FiscalPeriodStatus[]>> = {
+  open: ['locked'],
+  locked: ['open'],
+}
+
 /** Locking a period. The note is optional and is the one place to record why
  *  this month was closed when it was ("VAT return filed 2026-02-28"). */
 export const fiscalPeriodLock = z

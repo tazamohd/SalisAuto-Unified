@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -65,10 +65,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/commissions/rules` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/commissions/rules` | hr:c | explicit | — | **0** |
-| PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | **0** |
-| GET | `/api/v1/commissions/statement` | hr:v | explicit | — | **0** |
+| GET | `/api/v1/commissions/rules` | hr:v | explicit | — | 1 |
+| POST | `/api/v1/commissions/rules` | hr:c | explicit | — | 1 |
+| PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
+| GET | `/api/v1/commissions/statement` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/employees` | hr:? | generated | — | 20 |
 | POST | `/api/v1/employees` | hr:? | generated | — | 5 |
 | DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
@@ -84,9 +84,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | explicit | — | 1 |
 | GET | `/api/v1/job-timer/pauses/pending` | timeclock:a | explicit | — | 1 |
-| GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | **0** |
+| GET | `/api/v1/job-timer/reasons` | timeclock:v | explicit | — | 1 |
 | POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
-| GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | **0** |
+| GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | 1 |
 | POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/leave-requests` | hr:? | generated | — | 6 |
@@ -110,10 +110,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs` | hr:? | generated | — | 3 |
-| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 17 |
+| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 18 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 4 |
-| PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 4 |
+| PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 7 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | generated | — | 3 |
@@ -125,7 +125,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/performance-reviews/:id` | performance:? | generated | — | 2 |
 | PATCH | `/api/v1/performance-reviews/:id` | performance:? | generated | — | 1 |
 | POST | `/api/v1/performance-reviews/:id/acknowledge` | — | explicit | — | 1 |
-| GET | `/api/v1/performance-reviews/:id/history` | performance:v | explicit | — | **0** |
+| GET | `/api/v1/performance-reviews/:id/history` | performance:v | explicit | — | 1 |
 | POST | `/api/v1/performance-reviews/:id/submit` | performance:e | explicit | — | 1 |
 | POST | `/api/v1/performance-reviews/bulk-delete` | performance:? | generated | — | 1 |
 | POST | `/api/v1/performance-reviews/bulk-update` | performance:? | generated | — | 1 |
@@ -136,7 +136,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/performance/criteria/:id` | hr:? | generated | — | 1 |
 | GET | `/api/v1/performance/criteria/:id` | hr:? | generated | — | 1 |
 | PATCH | `/api/v1/performance/criteria/:id` | hr:? | generated | — | 1 |
-| GET | `/api/v1/performance/criteria/:id/history` | hr:v | explicit | — | **0** |
+| GET | `/api/v1/performance/criteria/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:? | generated | — | 1 |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:? | generated | — | 1 |
 | GET | `/api/v1/performance/criteria/export` | hr:? | generated | — | 1 |
@@ -146,11 +146,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 1 |
 | GET | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 2 |
 | PATCH | `/api/v1/staff-schedules/:id` | technicians:? | generated | — | 1 |
-| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | explicit | — | **0** |
+| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | explicit | — | 1 |
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 1 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 1 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:? | generated | — | 8 |
+| GET | `/api/v1/technicians` | technicians:? | generated | — | 9 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/technicians/export` | technicians:? | generated | — | 2 |
@@ -162,8 +162,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/time-clock/entries` | timeclock:? | generated | — | 1 |
 | GET | `/api/v1/time-clock/entries/:id` | timeclock:? | generated | — | 1 |
 | POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | explicit | — | 1 |
-| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/time-clock/entries/:id/location-approval` | timeclock:e | explicit | — | **0** |
+| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | explicit | — | 1 |
+| POST | `/api/v1/time-clock/entries/:id/location-approval` | timeclock:e | explicit | — | 1 |
 | POST | `/api/v1/time-clock/entries/:id/void` | timeclock:e | explicit | — | 1 |
 | GET | `/api/v1/time-clock/entries/export` | timeclock:? | generated | — | 1 |
 | GET | `/api/v1/time-clock/policy` | timeclock:v | explicit | — | 1 |
@@ -218,6 +218,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-TECHNICIAN-KPIS-technicianKpis | Applies all six formulas to one technician's summed inputs. Productivity and efficiency are withheld (null) when none of the completed jobs carries an expected duration: `expectedMinutes` would be 0, and 0% productivity is a claim about the technician rather than about the missing expectation. A garage that has not started setting durations therefore sees "—" in those two columns and the reason in the help text, which is the behaviour the old screen had for efficiency — for the same reason, now stated per row instead of brand-wide. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 
 ## Lifecycles
+
+### `COMMISSION_LINE_STATUS_TRANSITIONS` (commission)
+
+**Declared transition table** — 2 states, 0 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+```
 
 ### `EMPLOYMENT_STATUS_TRANSITIONS` (hr)
 
@@ -325,10 +333,6 @@ stateDiagram-v2
   completed --> withdrawn
 ```
 
-### `commissionLineStatus` (commission)
-
-**State set only** — states: `accrued`, `reversed`. No transition table is declared; legal moves are whatever the route handlers check.
-
 ### `jobPauseStatus` (job-timer)
 
 **State set only** — states: `auto`, `pending`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -371,8 +375,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 lifecycles (`commissionLineStatus`, `jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **3 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -380,7 +383,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/commissions.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/hr-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/hr.ts`, `packages/contract/src/rules/technician-kpis.ts` |
