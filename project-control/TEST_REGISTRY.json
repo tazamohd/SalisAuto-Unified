@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,7 +11,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1129,
+    "suites": 1128,
     "cases": 10887,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
@@ -19,8 +19,8 @@
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 657,
       "SECURITY": 347,
-      "UNIT_OR_API": 8052,
-      "CONTRACT": 397,
+      "UNIT_OR_API": 8051,
+      "CONTRACT": 398,
       "DATA_FIDELITY": 18
     }
   },
@@ -16805,23 +16805,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-ZZ-DIAG-TEST-TSX",
-      "file": "app/tests/component/zz-diag.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "diag"
-      ],
-      "cases": [
-        "dumps"
-      ],
-      "caseCount": 1,
-      "touches": [],
-      "touchesRoles": [
-        "owner"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-CONTROL-ROOM-AUDIT-TEST-TSX",
       "file": "app/tests/control-room-audit.test.tsx",
       "kind": "UNIT_OR_API",
@@ -22154,11 +22137,12 @@
         "only allows fromReservation on out type",
         "accepts all movement types",
         "accepts a valid part",
+        "refuses a part with no cost on record",
         "defaults reorderLevel and openingStock to 0",
         "rejects a negative price",
         "rejects a non-integer price"
       ],
-      "caseCount": 113,
+      "caseCount": 114,
       "touches": [],
       "touchesRoles": [
         "qc"

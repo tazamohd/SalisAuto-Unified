@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-16
+**Status:** GENERATED · **Sources as of:** 2026-12-17
 
-1129 spec files containing 10887 test cases.
+1128 spec files containing 10887 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 854 | 8052 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 853 | 8051 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 61 | 657 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
-| CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
+| CONTRACT | 22 | 398 | The shared rule functions both sides depend on |
 | SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 3 | 18 | That the seeded data matches what the design bundle carried |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 393 | 5036 |
-| app | 587 | 4773 |
+| app | 586 | 4773 |
 | browser | 149 | 1078 |
 
 ## Suites
@@ -562,7 +562,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-vehicles-list.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/workshop/TechnicianAppClock.test.tsx` | UNIT_OR_API | 1 | technician |
 | `app/tests/component/workshop/TechnicianPortalTimeClock.test.tsx` | UNIT_OR_API | 1 | technician |
-| `app/tests/component/zz-diag.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/control-room-audit.test.tsx` | UNIT_OR_API | 8 | superadmin |
 | `app/tests/control-room-health-group-screens.test.tsx` | UNIT_OR_API | 16 | — |
 | `app/tests/control-room-requests-screens.test.tsx` | UNIT_OR_API | 8 | — |
@@ -704,7 +703,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/canscreen-fail-closed.test.ts` | UNIT_OR_API | 4 | customer, supplier, owner, manager |
 | `app/tests/unit/content-only.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/contract-primitives.test.ts` | CONTRACT | 50 | — |
-| `app/tests/unit/contract-rules.test.ts` | CONTRACT | 113 | qc |
+| `app/tests/unit/contract-rules.test.ts` | CONTRACT | 114 | qc |
 | `app/tests/unit/control-room-foundation.test.ts` | UNIT_OR_API | 14 | superadmin |
 | `app/tests/unit/control-room-health-group.test.ts` | UNIT_OR_API | 24 | superadmin |
 | `app/tests/unit/control-room-requests.test.ts` | UNIT_OR_API | 17 | superadmin |
