@@ -1355,7 +1355,7 @@
       "title": "agency-customer-success-manager",
       "desc": "Own onboarding, health scoring and renewal — the operational half of O4.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D12"
       ]

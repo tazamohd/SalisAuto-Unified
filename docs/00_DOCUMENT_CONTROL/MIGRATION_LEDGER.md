@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-12-05
+**Status:** GENERATED · **Sources as of:** 2026-12-17
 
-Every one of the 642 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 643 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 313 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 314 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -147,6 +147,12 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`customer/data-portability-guide.md`](../customer/data-portability-guide.md) | SALIS AUTO -- Data Portability Guide | `KEEP` | `25_SALES_MARKETING_CUSTOMER_SUCCESS` | Customer-facing account guides. |
 | [`customer/release-notes.md`](../customer/release-notes.md) | SALIS AUTO -- Release Notes v1.0.0 | `KEEP` | `25_SALES_MARKETING_CUSTOMER_SUCCESS` | Customer-facing account guides. |
 | [`customer/system-status-guide.md`](../customer/system-status-guide.md) | SALIS AUTO -- System Status Guide | `KEEP` | `25_SALES_MARKETING_CUSTOMER_SUCCESS` | Customer-facing account guides. |
+
+### `docs/data-import/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`data-import/README.md`](../data-import/README.md) | Bulk data entry and migration into SALIS AUTO | `KEEP` | `23_BUSINESS_OPERATIONS` | The onboarding guide for bulk data entry and migration from another system, beside the template files it documents (generated from the contract and tested against the importer). Living operational record, correctly placed; indexed from the business-operations section. |
 
 ### `docs/departments/`
 
