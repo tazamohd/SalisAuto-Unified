@@ -553,3 +553,12 @@ a9e83b97ca3eddd53eabdf0e954caf6a524921e8  chore/orca-worktree-and-gatekeeper-bot
 
 ## Remote branch count: 76 -> 75 (1 newly merged)
 # Restore any branch: git push origin a9e83b97ca3eddd53eabdf0e954caf6a524921e8:refs/heads/chore/orca-worktree-and-gatekeeper-bot
+
+## Newly-merged remote refs deleted 2026-12-18 (3, base 070aacf4169e2467ca6fe0a29eec95fbe9acec39)
+
+b1c7a6badc06c96cc2696b490a5cbb2303069717  claude/orca-config-fixes  (merged into origin/main@070aacf4169e2467ca6fe0a29eec95fbe9acec39)
+edb35916416ab8b60cd79d670fac9245436d3784  claude/remove-duplicate-pr-reporter  (merged into origin/main@070aacf4169e2467ca6fe0a29eec95fbe9acec39)
+73bd6b3d8b258130f730f39eca8a8f305f32744e  fix/claims-register-39-modules  (merged into origin/main@070aacf4169e2467ca6fe0a29eec95fbe9acec39)
+
+## Remote branch count: 77 (regrowth) -> 74 (3 newly merged; autoclaw/e2e-mvp-scenarios merged and deleted by its own PR flow)
+# Restore any branch: git push origin <sha>:refs/heads/<name>
