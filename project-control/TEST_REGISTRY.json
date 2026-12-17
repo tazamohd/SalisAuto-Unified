@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1136,
-    "cases": 10903,
+    "suites": 1139,
+    "cases": 10926,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8048,
+      "UNIT_OR_API": 8071,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -18194,6 +18194,48 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-PARITY-TEST-TS",
+      "file": "app/tests/hr-employee-cost-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the transcribed employee cost rule agrees with the contract"
+      ],
+      "cases": [
+        "has the same standard template",
+        "has the same constants",
+        "works out the same breakdown: ${name}",
+        "rounds and counts years the same way"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-TEST-TSX",
+      "file": "app/tests/hr-employee-cost.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the employee cost breakdown editor"
+      ],
+      "cases": [
+        "previews the sheet total from the standard lines and saves them as halalas",
+        "reads Arabic-Indic digits and refuses text that is not a number",
+        "keeps a huge markup from breaking the preview and blocks the save",
+        "keeps the preview working while a percentage is typed from a leading decimal point",
+        "keeps the draft when someone else saved first, and saves against their version",
+        "lets a read-only HR role read the breakdown without a save",
+        "shows a hidden salary as locked, never as a zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
       "file": "app/tests/hr-fixture.test.tsx",
       "kind": "UNIT_OR_API",
@@ -35530,6 +35572,55 @@
         "parts",
         "manager",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+      "file": "server/tests/employee-cost.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the employee cost breakdown",
+        "cost breakdowns never cross the tenant boundary"
+      ],
+      "cases": [
+        "starts unsaved, with the standard profile and no lines",
+        "saves the standard template and works out the sheet total on the server",
+        "replaces the lines on the next save, adds overhead and markup, and bumps the version",
+        "refuses a save made against an old version",
+        "refuses a breakdown that breaks the line rules with a 400",
+        "lets the read-only HR roles read but not save",
+        "refuses a role without the hr grant",
+        "hides every pay figure, line amounts and profile overhead included, from a salary-hidden role granted hr:v",
+        "refuses every save from a salary-hidden role granted hr:ve, whatever the amounts, so the outcome reveals no salary",
+        "lists every employee in the summary, costed or not, and totals only saved breakdowns",
+        "refuses a malformed asOf date",
+        "404s our employee to a neighbour tenant and lists none of our rows"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "accountant",
+        "technician",
+        "advisor"
       ]
     },
     {

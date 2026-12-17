@@ -229,3 +229,6 @@ export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */
+/* -- HR: employee cost breakdown -- */
+export * from './employee-cost'
+/* -- end employee cost breakdown -- */
