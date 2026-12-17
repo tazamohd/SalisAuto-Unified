@@ -217,7 +217,6 @@ beforeAll(async () => {
     sku: `JV-PART-${stamp.slice(-6)}`,
     priceHalalas: 45_000,
     costHalalas: 30_000,
-    costHalalas: 30_000,
     openingStock: 6,
   })
   const partId = (expectStatus(part, 201) as { _id: string })._id
