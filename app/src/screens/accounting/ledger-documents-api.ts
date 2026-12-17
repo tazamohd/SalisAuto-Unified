@@ -5,16 +5,17 @@
  *  join across the ledger, the chart of accounts and the document's own
  *  postings, and the rule that decides which entries belong to a document
  *  lives on the server (where the postings are written). So the two calls
- *  here are hand-made, the way `screens/finance/api.ts` makes the invoice
- *  issue call: the token is read from the repository's own provider and
- *  attached, the answer is parsed, and a refusal keeps the server's own
+ *  here are named by their path and sent with `apiCall`, the way
+ *  `screens/finance/api.ts` makes the invoice issue call: the same `request()`
+ *  attaches the token, parses the answer, and a refusal keeps the server's own
  *  sentence.
  *
  *  The fixture build has no ledger to read — the mock repository holds
  *  documents, not postings — so `requireLive` refuses rather than resolving
  *  with an empty answer that would look like "this document posted nothing".
  *  A screen shows its own honest empty state instead. */
-import { API_URL, getAccessToken, isLive, RepositoryError } from '@/data/repository'
+import { isLive, RepositoryError } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 
 /** Which document the journal items are wanted for. The server names the
  *  table each one resolves to; the client only passes the kind along. */
@@ -122,10 +123,6 @@ export interface BillLines {
   origin: 'purchase_order' | 'none'
 }
 
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
 function requireLive(action: string): void {
   if (!isLive) {
     throw new RepositoryError(
@@ -137,29 +134,7 @@ function requireLive(action: string): void {
 
 async function get<T>(path: string): Promise<T> {
   requireLive('read the ledger')
-  const url = `${API_URL.replace(/\/$/, '')}${path}`
-  const headers = new Headers({ accept: 'application/json' })
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-
-  let response: Response
-  try {
-    response = await fetch(url, { method: 'GET', headers, credentials: 'include' })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const body: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) {
-    const envelope = (body ?? {}) as ErrorBody
-    throw new RepositoryError(
-      (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-      envelope.error?.message ?? `Request failed with status ${response.status}.`,
-      { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
-    )
-  }
-  return body as T
+  return apiCall<T>('GET', path)
 }
 
 /** The journal items of a document — every entry it posted, with the lines. */

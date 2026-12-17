@@ -13,7 +13,8 @@ import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { isLive, type CollectionKey } from '@/data/repository'
 import { DateRangeFilter, ExportPrintActions, ServerScopeNote } from '../ReportControls'
-import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
+import { inDateRange, rowDateIso } from '../reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { moneyText } from '@/components/ui/Money'
 
 /* ═══════════════════════════════════════ CustomReports — builder ═════════ */

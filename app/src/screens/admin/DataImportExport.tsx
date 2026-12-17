@@ -18,7 +18,7 @@ import {
   type ImportEntityKey,
   type ImportResultView,
 } from '@/data/repository'
-import { downloadCsv } from '@/screens/accounting/reporting'
+import { downloadCsv } from '@/lib/csv'
 import { IMPORT_TEMPLATES, importTemplateCsv, importTemplatesInOrder } from '@contract'
 
 /** Data Import / Export (BLK-013, pack AH1).

@@ -323,6 +323,43 @@ export function removeFixtureRows<TRow>(
   }
 }
 
+/** Test-only read of the rows a fixture collection currently holds.
+ *
+ *  `list()` is the public read and it is asynchronous; a test that has to
+ *  arrange a collection and then put it back needs the rows synchronously,
+ *  because the restore runs in an `afterEach` that cannot await a read it
+ *  started. The store behind the fixture is the same array `list()` serves,
+ *  so this reads exactly what a screen would see.
+ *
+ *  A copy is returned, so a caller cannot mutate the store by accident. */
+export function fixtureRows<TRow>(collection: Collection<TRow>): TRow[] {
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
+  if (!data) throw new Error('fixtureRows: not a fixture collection.')
+  return [...data] as TRow[]
+}
+
+/** Test-only restore: put a collection back to exactly the rows it held.
+ *
+ *  `seedFixtureRows` adds to a collection and `removeFixtureRows` takes from
+ *  it, so a suite that empties one and seeds its own rows leaves the change
+ *  behind. The store is a module-level `WeakMap` and vitest's `pool: 'forks'`
+ *  reuses a process for several files, so the next file in that process sees
+ *  the collection the previous one emptied — and the files that follow fail
+ *  for reasons that have nothing to do with them.
+ *
+ *  This is the inverse of that: replace the whole set of rows with the set
+ *  the caller captured, so the collection is exactly as it was. Rows that
+ *  came from the design bundle keep their identity because the caller
+ *  captured them, `_id` and all. */
+export function replaceFixtureRows<TRow>(collection: Collection<TRow>, rows: readonly TRow[]): void {
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
+  if (!data) throw new Error('replaceFixtureRows: not a fixture collection.')
+  data.length = 0
+  data.push(...rows)
+}
+
 /** Which warehouse zone each design-bundle part is racked in (BLK-004), by
  *  SKU. The prototype had no zones, so this assignment lives here rather than
  *  in the generated fixture — filters and pads on the main floor, the smaller

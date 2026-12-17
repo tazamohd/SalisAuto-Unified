@@ -23,17 +23,14 @@
  *  handled.
  *
  *  `POST /invoices/:id/issue` has no such shape — it is an action, not a
- *  collection — and it is the one call this module has to make itself. It reads
- *  the token from `getAccessToken`, the same source `repository.ts` attaches to
- *  every collection request, so issuing an invoice against a live API now
- *  carries the caller's identity instead of returning a 401.
- *  `setFinanceAccessTokenProvider` remains for the tests, which override the
- *  reader directly.
+ *  collection. It and the other actions here are named by their path and sent
+ *  with `apiCall` (`data/api-call.ts`), through the same `request()`, bearer
+ *  token and error envelope the collections use.
  */
+import { apiCall } from '@/data/api-call'
 import {
   API_URL,
   createHttpRepository,
-  getAccessToken,
   isLive,
   repository,
   RepositoryError,
@@ -157,20 +154,6 @@ export function newIdempotencyKey(prefix: string): string {
   return `${prefix}-${random}`
 }
 
-/* ------------------------------------------------------------------- auth */
-
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Supplies the bearer token to the one call that cannot go through the
- *  repository. See the module note: production wiring is a two-line change in
- *  a file this agent does not own; the tests wire it directly so the request
- *  shape and the error mapping are proven either way. */
-export function setFinanceAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
 /* --------------------------------------------------------------- helpers */
 
 /** The repository types a collection by the row it *reads*. An invoice create
@@ -242,27 +225,7 @@ export function cancelInvoice(ref: string, options: MutationOptions = {}): Promi
  *  `approval_required` — which the screen reports rather than hides. */
 export async function issueInvoice(ref: string): Promise<InvoiceResult> {
   requireLive('issue invoices')
-  const url = `${API_URL.replace(/\/$/, '')}/invoices/${encodeURIComponent(ref)}/issue`
-  const headers = new Headers({ accept: 'application/json', 'content-type': 'application/json' })
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-
-  let response: Response
-  try {
-    response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({}),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const body: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(body, response.status)
-  return body as InvoiceResult
+  return apiCall<InvoiceResult>('POST', `invoices/${encodeURIComponent(ref)}/issue`, { body: {} })
 }
 
 /** Raises a draft invoice from an approved estimate
@@ -279,31 +242,11 @@ export async function invoiceFromEstimate(
   idempotencyKey: string
 ): Promise<InvoiceResult & { code?: string }> {
   requireLive('raise invoices')
-  const url = `${API_URL.replace(/\/$/, '')}/estimates/${encodeURIComponent(estimateRef)}/invoice`
-  const headers = new Headers({
-    accept: 'application/json',
-    'content-type': 'application/json',
-    'idempotency-key': idempotencyKey,
-  })
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-
-  let response: Response
-  try {
-    response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(input),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const body: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(body, response.status)
-  return body as InvoiceResult & { code?: string }
+  return apiCall<InvoiceResult & { code?: string }>(
+    'POST',
+    `estimates/${encodeURIComponent(estimateRef)}/invoice`,
+    { body: input, idempotencyKey }
+  )
 }
 
 /** Records a payment against an invoice, and the receipt behind it.
@@ -381,14 +324,10 @@ export async function createReceipt(
   )
 }
 
-/** One authenticated call to an endpoint that is an action rather than a
- *  collection, carrying the caller's token the way `issueInvoice` does.
- *
- *  Extracted when finance F2-10 added the import and the match queue: three
- *  calls against the same host with the same token, the same error envelope
- *  and the same network failure would otherwise be the same twenty lines three
- *  times over, and the day the envelope changes is the day two of the three
- *  stop agreeing with it. */
+/** One call to an endpoint that is an action rather than a collection, the
+ *  way `issueInvoice` makes it.
+ *  Kept for the one thing `apiCall` does not say by itself: the statuses whose
+ *  body is an answer rather than a failure. */
 async function financeCall(
   path: string,
   options: {
@@ -401,30 +340,11 @@ async function financeCall(
     allowStatus?: readonly number[]
   } = { method: 'GET' },
 ): Promise<unknown> {
-  const url = `${API_URL.replace(/\/$/, '')}${path}`
-  const headers = new Headers({ accept: 'application/json' })
-  if (options.body !== undefined) headers.set('content-type', 'application/json')
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-
-  let response: Response
-  try {
-    response = await fetch(url, {
-      method: options.method,
-      headers,
-      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const body: unknown = text ? JSON.parse(text) : null
-  if (!response.ok && !(options.allowStatus ?? []).includes(response.status)) {
-    throw errorFrom(body, response.status)
-  }
-  return body
+  const allowed = options.allowStatus ?? []
+  return apiCall<unknown>(options.method, path, {
+    body: options.body,
+    acceptBody: (status) => allowed.includes(status),
+  })
 }
 
 /** Which book entry a match names. At most one, which is what the contract's
@@ -549,38 +469,13 @@ export async function importBankStatement(input: {
 
 /* ---------------------------------------------------------------- errors */
 
-interface ErrorBody {
-  error?: {
-    code?: string
-    message?: string
-    field?: string
-    requestId?: string
-    /** Both languages, when the refusal is one a user acts on (`server/src/http/errors.ts`). */
-    messages?: { en: string; ar: string }
-  }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    {
-      field: envelope.error?.field,
-      status,
-      requestId: envelope.error?.requestId,
-      messages: envelope.error?.messages,
-    }
-  )
-}
-
 /** The message for a failed money write, in the API's own (English) words.
  *
  *  The API's own wording is used wherever it has any: it is the only party that
  *  knows *why* — which rule, which ceiling, which balance. That wording is
  *  English, so the payment and quote screens put a refusal in front of the
  *  reader through `refusalText` (`@/lib/refusal-text`) instead: the server's
- *  reason in both languages when it sent them (`messages`, which `errorFrom`
+ *  reason in both languages when it sent them (`messages`, which `request()`
  *  keeps), a translated sentence for the error's code otherwise. */
 export function writeFailureMessage(error: unknown, fallback: string): string {
   if (error instanceof RepositoryError) {

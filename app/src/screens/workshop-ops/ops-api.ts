@@ -14,10 +14,11 @@
  *     item into storage, issuing and returning a loaner. Each reads or locks
  *     other rows server-side, so it is its own route.
  *
- *  Everything carries the session's bearer token, exactly as `data/repository.ts`
- *  does for collections.
+ *  Everything goes through `apiCall` — the same `request()`, bearer token and
+ *  error envelope `data/repository.ts` uses for collections.
  */
-import { API_URL, RepositoryError, getAccessToken } from '@/data/repository'
+import { API_URL, RepositoryError } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import type {
   ChecklistAnswerRow,
   LoanerAgreementRow,
@@ -251,41 +252,8 @@ export interface LoanerReturn {
 
 /* ------------------------------------------------------------ transport */
 
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function url(path: string): string {
-  return `${API_URL.replace(/\/$/, '')}/${path}`
-}
-
-async function send<TResult>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, form?: FormData): Promise<TResult> {
-  const headers = new Headers({ accept: 'application/json' })
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  if (body !== undefined) headers.set('content-type', 'application/json')
-  let response: Response
-  try {
-    response = await fetch(url(path), {
-      method,
-      headers,
-      body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) {
-    const envelope = (parsed ?? {}) as ErrorBody
-    throw new RepositoryError(
-      (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-      envelope.error?.message ?? `Request failed with status ${response.status}.`,
-      { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
-    )
-  }
-  return parsed as TResult
+function send<TResult>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, form?: FormData): Promise<TResult> {
+  return apiCall<TResult>(method, path, { body: form ?? body })
 }
 
 function photoForm(file: File): FormData {

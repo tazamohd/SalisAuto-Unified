@@ -55,7 +55,27 @@ export function quadrant(info: TestInfo): Quadrant {
 }
 
 export async function gotoReady(page: Page, path: string) {
+  // The suite's baseline is English (see seedRole above), but `initialLanguage()`
+  // defaults an UNSEEDED session to Arabic — the product default. Specs that
+  // seed a role already pin `salis-lang`; public and pre-login pages (the loan
+  // calculator, the insurance page, organization/workspace selection) are
+  // unseeded by design and were rendering Arabic, so every English `toContain`
+  // missed. Pin English here only when nothing else has chosen a language:
+  // `seedLanguage`/`seedRole` init scripts run earlier (context before page),
+  // and the quadrant projects' storageState is present before any init script,
+  // so an explicit 'ar' choice always wins.
+  await page.addInitScript(() => {
+    if (window.localStorage.getItem('salis-lang') === null) {
+      window.localStorage.setItem('salis-lang', 'en')
+    }
+  })
   await page.goto(path, { waitUntil: 'networkidle' })
+  // `networkidle` can fire while a lazy route chunk is still rendering, so the
+  // body may read "Loading..." (the RouteLoader Suspense fallback) at the
+  // moment a spec grabs it — the page then finishes a beat later, which is why
+  // failure screenshots show the finished screen. Wait for the fallback to be
+  // gone before handing the page to one-shot assertions like bodyText().
+  await page.waitForFunction(() => !document.querySelector('[data-route-loader]'))
 }
 
 export async function bodyText(page: Page): Promise<string> {
@@ -67,3 +87,55 @@ export async function bodyText(page: Page): Promise<string> {
 export function onMobile(info: TestInfo): boolean {
   return info.project.name === 'mobile'
 }
+
+/** Seed the persisted preferences the providers read at first render. Keys
+ *  mirror `src/lib/storage.ts`.
+ *
+ *  This export was lost in a merge, with `HERO_ROUTES` below. A named import
+ *  the module does not provide is a `SyntaxError` at collection time, so the
+ *  whole Playwright suite failed to start — and nothing noticed, because CI
+ *  runs `a11y.spec.ts`, `a11y-inventory` and `rtl-layout`, never the three
+ *  sweeps that import from here, and every other command that walks the specs
+ *  stopped before reaching them. */
+export async function seedPrefs(
+  context: BrowserContext,
+  prefs: { theme?: 'light' | 'dark'; lang?: 'en' | 'ar'; density?: 'comfortable' | 'compact' },
+) {
+  await context.addInitScript((p) => {
+    if (p.theme) window.localStorage.setItem('salis-theme', p.theme)
+    if (p.lang) window.localStorage.setItem('salis-lang', p.lang)
+    if (p.density) window.localStorage.setItem('salis-density', p.density)
+  }, prefs)
+}
+
+/** The routes the UX upgrade treats as heroes — the ones the axe, RTL and
+ *  visual sweeps cover.
+ *
+ *  This export was lost in a merge, with `seedPrefs` above. A named import
+ *  the module does not provide is a `SyntaxError` at collection time, so the
+ *  whole Playwright suite failed to start — and nothing noticed, because CI
+ *  runs `a11y.spec.ts`, `a11y-inventory` and `rtl-layout`, never the three
+ *  sweeps that import from here, and every other command that walks the specs
+ *  stopped before reaching them. */
+export const HERO_ROUTES = [
+  '/dashboard',
+  '/job-cards',
+  '/job-detail',
+  '/customers',
+  '/customer-detail',
+  '/vehicles',
+  '/invoices',
+  '/invoice-create',
+  '/invoice-detail',
+  '/estimates',
+  '/appointments',
+  '/inventory',
+  '/chart-of-accounts',
+  '/lead-pipeline',
+  '/settings',
+  '/profile',
+  '/notification-center',
+  '/login',
+  '/welcome',
+  '/public-portal/landing',
+] as const

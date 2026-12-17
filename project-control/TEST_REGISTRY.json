@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1112,
-    "cases": 10796,
+    "suites": 1140,
+    "cases": 10936,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
-      "E2E": 946,
-      "FINANCIAL_INTEGRITY": 653,
+      "E2E": 964,
+      "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 7965,
+      "UNIT_OR_API": 8081,
       "CONTRACT": 397,
-      "DATA_FIDELITY": 18
+      "DATA_FIDELITY": 23
     }
   },
   "suites": [
@@ -1365,6 +1365,30 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-ACCOUNTANT-INVOICE-FROM-CARD-SPEC-TS",
+      "file": "app/e2e/live/accountant-invoice-from-card.spec.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "the accountant sees who is on the card and can raise its invoice"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
       "file": "app/e2e/live/book-demo.spec.ts",
       "kind": "E2E",
@@ -1520,6 +1544,38 @@
           "method": "GET",
           "path": "/api/v1/estimates/${estimate._id}",
           "norm": "estimates/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FD3-APPOINTMENT-RESCHEDULE-SPEC-TS",
+      "file": "app/e2e/live/fd3-appointment-reschedule.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FD3 — front desk creates an appointment, then reschedules it"
+      ],
+      "cases": [
+        "FD3 — front desk creates an appointment, then reschedules it",
+        "book a customer in on the appointments list, then move the booking to a later slot"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
         }
       ],
       "touchesRoles": []
@@ -1687,6 +1743,82 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
+      "file": "app/e2e/live/ra6-estimate-create-send.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RA6 — an estimate is created and sent to the customer"
+      ],
+      "cases": [
+        "RA6 — an estimate is created and sent to the customer",
+        "type the first line, create the estimate, send the approval link"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RH13-LEAVE-DECISIONS-SPEC-TS",
+      "file": "app/e2e/live/rh13-leave-decisions.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RH13 — HR approves and declines a leave request"
+      ],
+      "cases": [
+        "RH13 — HR approves and declines a leave request",
+        "approve one request, reject the other, and the decisions read back final"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/leave-requests/${encodeURIComponent(id)}",
+          "norm": "leave-requests/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
       "file": "app/e2e/live/role-scope.spec.ts",
       "kind": "E2E",
@@ -1719,6 +1851,55 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+      "file": "app/e2e/live/rt6-technician-clock-job-timer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RT6 — a technician clocks in and the job timer starts and stops"
+      ],
+      "cases": [
+        "RT6 — a technician clocks in and the job timer starts and stops",
+        "clock in, start and stop the job timer, clock out"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/current",
+          "norm": "job-timer/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/time-clock/current",
+          "norm": "time-clock/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-out",
+          "norm": "time-clock/clock-out"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -1892,6 +2073,221 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-W7-INSPECTION-PHOTOS-SPEC-TS",
+      "file": "app/e2e/live/w7-inspection-photos.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "W7 — inspection photos are added to a job card and shown on it"
+      ],
+      "cases": [
+        "W7 — inspection photos are added to a job card and shown on it",
+        "fail a checklist point, add evidence, and read the photo back on the job card"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/media",
+          "norm": "media"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-media",
+          "norm": "inspection-media"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF10-DECLINED-WORK-FOLLOW-UP-SPEC-TS",
+      "file": "app/e2e/live/wf10-declined-work-follow-up.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF10 — work the customer declined shows up for follow-up"
+      ],
+      "cases": [
+        "WF10 — work the customer declined shows up for follow-up",
+        "a declined estimate line is tracked, then scheduled for follow-up"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate._id}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimate._id}/lines/${line!.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/declined-jobs",
+          "norm": "declined-jobs"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
+      "file": "app/e2e/live/wf14-day-close.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF14 — day close totals the day and locks it"
+      ],
+      "cases": [
+        "WF14 — day close totals the day and locks it",
+        "total the days payments, count the drawer, close it, and prove it locked"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+      "file": "app/e2e/live/wf2-check-in-becomes-job-card.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF2 — an appointment is checked in and becomes a job card"
+      ],
+      "cases": [
+        "WF2 — an appointment is checked in and becomes a job card",
+        "open the job card from the booking, then complete its check-in"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        },
+        {
+          "method": null,
+          "path": "/transition",
+          "norm": "transition"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/${encodeURIComponent(id)}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF9-APPROVAL-ESCALATION-SPEC-TS",
+      "file": "app/e2e/live/wf9-approval-escalation.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF9 — an approval that waits is escalated to the next person"
+      ],
+      "cases": [
+        "WF9 — an approval that waits is escalated to the next person",
+        "the over-ceiling row waits flagged; the within-ceiling row is decided by the next approver"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions/${row._id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/requisitions/${raised[0]!._id}",
+          "norm": "procurement/requisitions/*"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
@@ -6402,98 +6798,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
-      "file": "app/src/data/http/client.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "buildQuery — the contract’s list parameters",
-        "ApiClient — requests",
-        "ApiClient — errors"
-      ],
-      "cases": [
-        "is empty when nothing is asked for, so URLs stay clean",
-        "serialises paging, sort and search",
-        "nests filters as filter[field], per API_ENDPOINTS.md",
-        "drops undefined and null filters so optional filters need no branching",
-        "keeps page 0 and false, which are values rather than absences",
-        "joins base and path without doubling the slash",
-        "sends the bearer token, re-reading it per request",
-        "omits Authorization entirely when there is no token",
-        "only sets Content-Type when there is a body to describe",
-        "returns undefined for 204 rather than trying to parse an empty body",
-        "maps the documented envelope onto ApiError",
-        "still reports the status when the body is not the envelope (a gateway HTML page)",
-        "flags auth failures so the UI can tell them from a server fault"
-      ],
-      "caseCount": 13,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/jobs",
-          "norm": "jobs"
-        },
-        {
-          "method": "POST",
-          "path": "/jobs",
-          "norm": "jobs"
-        },
-        {
-          "method": "DELETE",
-          "path": "/jobs/1",
-          "norm": "jobs/*"
-        },
-        {
-          "method": "POST",
-          "path": "/vehicles",
-          "norm": "vehicles"
-        },
-        {
-          "method": "GET",
-          "path": "/hr/employees",
-          "norm": "hr/employees"
-        }
-      ],
-      "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-SRC-DATA-HTTP-REPOSITORY-TEST-TS",
-      "file": "app/src/data/http/repository.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "http repository — shape parity with the mock",
-        "http repository — reading",
-        "http repository — collections the contract does not cover",
-        "http repository — writing",
-        "mock repository — refuses to fake persistence"
-      ],
-      "cases": [
-        "exposes exactly the collections the Repository interface declares",
-        "every collection is a decision, not an omission",
-        "calls the documented path for the collection",
-        "reads CRM collections from their namespaced routes",
-        "accepts a bare array and wraps it into a Paged envelope",
-        "unwraps a paginated {data} envelope",
-        "yields an empty list rather than undefined when the payload is empty",
-        "rejects loudly instead of quietly serving design fixtures",
-        "names the collection and where to look",
-        "agrees with servedByApi about which collections are live",
-        "create POSTs the body to the collection path and returns the row",
-        "update PATCHes the id path with the partial body",
-        "delete DELETEs the id path",
-        "url-encodes an id so a slash or space cannot escape its path segment",
-        "writes to a namespaced collection use its namespaced path",
-        "writing a collection with no contract route rejects loudly",
-        "create/update/delete all throw RepositoryError instead of pretending to save",
-        "the error names the operation",
-        "reads still work on the mock"
-      ],
-      "caseCount": 19,
-      "touches": [],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-APP-SRC-DATA-REPOSITORY-TEST-TS",
       "file": "app/src/data/repository.test.ts",
       "kind": "UNIT_OR_API",
@@ -8187,6 +8491,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
+      "file": "app/tests/component/accounting-report-suite.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ReportsAnalytics",
+        "SalesReports",
+        "CustomReports",
+        "InsuranceReports and LoanReports"
+      ],
+      "cases": [
+        "counts the invoices, expenses and accounts that are in view",
+        "says so when there is nothing to analyse",
+        "reports the sales the records carry",
+        "opens on the report builder and names the collections it can report on",
+        "each name the source they are missing rather than showing a zero"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ASSETSMANAGEMENT-TEST-TSX",
       "file": "app/tests/component/accounting/AssetsManagement.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8679,6 +9007,43 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-AI-PLATFORM-SCREENS-TEST-TSX",
+      "file": "app/tests/component/ai-platform-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AI screens on a build with no live API",
+        "Model Settings on a live build",
+        "Prompt Library on a live build",
+        "AI Analytics on a live build",
+        "Knowledge Base",
+        "Automation Rules on a live build"
+      ],
+      "cases": [
+        "Model Settings names the gap and shows no settings",
+        "Prompt Library names the gap and lists no templates",
+        "AI Assistant names the gap and offers no conversation",
+        "Automation Rules names the gap and lists no rule",
+        "reports an unconfigured provider instead of implying a working model",
+        "shows the deployment model, the sub-processor and the token use",
+        "refuses to turn AI on until BOTH the PDPL opt-in and the acknowledgement are ticked",
+        "hides every write control from a role without aiadmin:e, and keeps the read-only facts",
+        "lists the templates the server returned",
+        "says so when the server returns no template",
+        "shows the server totals rather than a sum of the rows it holds",
+        "names response time, satisfaction and tokens as unmeasured rather than zero",
+        "lists the recorded procedures and counts its categories from them",
+        "narrows the list to the search, and says so when nothing matches",
+        "lists the rules the server returned"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -9187,7 +9552,7 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "NotAvailableYet (kept for existing imports)",
+        "NotAvailable — a nested region",
         "NotAvailable — the canonical region",
         "Unavailable — one value slot",
         "BoardPage — the canonical frame",
@@ -9904,6 +10269,38 @@
           "norm": "fleet-contract"
         }
       ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
+      "file": "app/tests/component/crm-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRMTasks",
+        "Campaigns",
+        "EmailMarketing and SMSCampaigns",
+        "CustomerSegments",
+        "Opportunities",
+        "the agent surfaces"
+      ],
+      "cases": [
+        "lists the tasks that were recorded",
+        "says so when there is no task at all",
+        "filters the list by the status that was chosen",
+        "shows the recorded reach and engagement of each campaign",
+        "says so when there is no campaign at all",
+        "each list the campaigns of their own channel",
+        "lists the segments that were recorded",
+        "lists the opportunities that were recorded",
+        "AgentRegistry lists the agents that were recorded",
+        "AgentDashboard says so when there is nothing to summarise",
+        "ConversationHistory lists the conversations that were recorded"
+      ],
+      "caseCount": 11,
+      "touches": [],
       "touchesRoles": [
         "owner"
       ]
@@ -11072,6 +11469,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",
+      "file": "app/tests/component/departments-calendar-export-callcenter.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Departments",
+        "CRMCalendar",
+        "ReportExport",
+        "CallCenter",
+        "CallCenterLogs"
+      ],
+      "cases": [
+        "shows the head, the headcount and the cost centre the row carries",
+        "says so when there is no department at all",
+        "shows the tasks and appointments it was given",
+        "names the collection it exports and says what the export will contain",
+        "opens on the queue rather than on a customer it cannot resolve",
+        "says so when no call has been logged, rather than showing an empty table",
+        "counts the calls it holds, rather than showing a total of zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
       "file": "app/tests/component/detail-page.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11816,6 +12241,31 @@
       "caseCount": 53,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-TECHNICIAN-NAME-TEST-TSX",
+      "file": "app/tests/component/job-card-technician-name.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the job card names its technician without the roster"
+      ],
+      "cases": [
+        "shows the name the card carries, for a role that holds no roster grant",
+        "prints the card with that name when the roster record cannot be read",
+        "says nobody is on a card that carries no name"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/print/job-card",
+          "norm": "print/job-card"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
@@ -13667,6 +14117,29 @@
       "touchesRoles": [
         "owner",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REPORTING-SCREENS-TEST-TSX",
+      "file": "app/tests/component/reporting-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExecutiveReports",
+        "OperationalReports",
+        "BIDashboard"
+      ],
+      "cases": [
+        "says nothing is recorded rather than showing a page of zeros",
+        "derives revenue from the revenue accounts, not from every account on the page",
+        "reports net profit as revenue less expense",
+        "breaks the jobs down by the status the rows carry",
+        "renders the BI headline figures from the ledger collections"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -16158,6 +16631,8 @@
         "offers the invoice draft to a role the server will accept, carrying the card",
         "withholds the invoice draft from a role without the grant",
         "offers a route back when the id matches no record",
+        "offers the accountant a way to raise the invoice from this card",
+        "withholds that action from a role the server would refuse",
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
         "titles the panels in both languages, Arabic leading an RTL session",
@@ -16166,7 +16641,7 @@
         "shows the server’s live estimate in the Est. Completion cell",
         "says the work is paused instead of a time the server has withdrawn"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -17716,6 +18191,48 @@
         "hr",
         "parts",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-PARITY-TEST-TS",
+      "file": "app/tests/hr-employee-cost-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the transcribed employee cost rule agrees with the contract"
+      ],
+      "cases": [
+        "has the same standard template",
+        "has the same constants",
+        "works out the same breakdown: ${name}",
+        "rounds and counts years the same way"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-TEST-TSX",
+      "file": "app/tests/hr-employee-cost.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the employee cost breakdown editor"
+      ],
+      "cases": [
+        "previews the sheet total from the standard lines and saves them as halalas",
+        "reads Arabic-Indic digits and refuses text that is not a number",
+        "keeps a huge markup from breaking the preview and blocks the save",
+        "keeps the preview working while a percentage is typed from a leading decimal point",
+        "keeps the draft when someone else saved first, and saves against their version",
+        "lets a read-only HR role read the breakdown without a save",
+        "shows a hidden salary as locked, never as a zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "accountant"
       ]
     },
     {
@@ -22817,7 +23334,8 @@
         "http repository — reading",
         "http repository — headers",
         "http repository — writing",
-        "http repository — errors"
+        "http repository — errors",
+        "request() — actions, downloads and public calls"
       ],
       "cases": [
         "GETs the documented path for the collection, and a namespaced one for CRM",
@@ -22831,10 +23349,21 @@
         "update PATCHes the url-encoded id path and sends the expected version",
         "delete DELETEs the id path and resolves undefined on 204",
         "maps the documented error envelope onto RepositoryError",
-        "refuses a malformed list payload as internal rather than wrapping it"
+        "refuses a malformed list payload as internal rather than wrapping it",
+        "sends a multipart body as it is, without claiming JSON",
+        "reads a download as bytes, and a CSV as text, with the accept the caller asked for",
+        "sends no token and no cookies on an anonymous call",
+        "words a refusal with no envelope by the caller's fallback, and keeps Retry-After",
+        "names an action by its path under the API"
       ],
-      "caseCount": 12,
-      "touches": [],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jobs/J1/transition",
+          "norm": "jobs/J1/transition"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -24507,6 +25036,107 @@
       "caseCount": 1,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+      "file": "server/tests/accounting-opening-and-commissions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "opening balances",
+        "commission rules",
+        "DELETE /invoices/:id/apply-discount-code",
+        "the permission matrix, replaced whole"
+      ],
+      "cases": [
+        "opens the books once, with a balanced entry, by a principal who may administer them",
+        "are written by HR, read by whoever may, and never left without a rate",
+        "answer a month at a time",
+        "takes the code off a draft invoice and gives its redemption back",
+        "is refused when any cell is wrong, and is otherwise what the module then reads"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/commissions/rules/:id",
+          "norm": "commissions/rules/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/commissions/statement",
+          "norm": "commissions/statement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/discount-codes",
+          "norm": "discount-codes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/apply-discount-code",
+          "norm": "invoices/*/apply-discount-code"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/invoices/:id/apply-discount-code",
+          "norm": "invoices/*/apply-discount-code"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/rbac-matrix/:module",
+          "norm": "admin/rbac-matrix/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "test",
+        "technician",
+        "manager",
+        "hr",
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
@@ -27299,6 +27929,7 @@
       "describes": [
         "a successful run",
         "failure semantics",
+        "the media snapshot",
         "retention",
         "status and the alert surface"
       ],
@@ -27307,13 +27938,15 @@
         "tolerates a media directory that does not exist and says so by omission",
         "a failed dump is recorded, redacts the password, and keeps the last good success",
         "a listing that does not confirm the upload fails the run",
+        "runs after the dump and before media is read, so it holds every uploaded row\\'s file",
+        "a failed snapshot still uploads the database and marks media as not archived",
         "prunes objects older than the window and never the newest of a class",
         "renders the six series an alert needs, and writes them atomically",
         "treats a malformed status file as a failure, not as \"no backup yet\"",
         "is not ok with no status file at all",
         "redacts a DSN password out of any message that reaches the record"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": []
     },
@@ -27990,7 +28623,13 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "business registration (V5-01)"
+        "business registration (V5-01)",
+        "a commercial registration number belongs to one registration",
+        "who holds a commercial registration number",
+        "the default policy",
+        "first_claim (the pinned policy for the 0179 cases)",
+        "verified_only (built, not active)",
+        "dispute (built, not active)"
       ],
       "cases": [
         "serves the industry form from the table, not from the code",
@@ -28011,9 +28650,28 @@
         "refuses the automatic registry check explicitly, and changes nothing",
         "runs the check through the port once an adapter exists, and leaves the state to a person",
         "lists the queue for the platform, and only for the platform",
-        "keeps the registration out of a customer-portal login"
+        "keeps the registration out of a customer-portal login",
+        "refuses a number another organization already holds, in both languages, on the CR field",
+        "says nothing about who holds the number",
+        "accepts a different number from the other organization",
+        "lets an organization resubmit its own registration with its own number",
+        "releases a number when its registration is superseded",
+        "lets only one of two simultaneous submissions take the number",
+        "does not treat a missing number as a clash: two registrations without one are both accepted",
+        "is held by the database itself: a second live row with the same number is refused at the index",
+        "is verified_only: unverified claims coexist and the tenant is told so",
+        "lets a rejection release the number to the business that owns it",
+        "keeps a verified number held when the platform approval is later rejected",
+        "lets an operator release a squatted number, with a reason, and records it",
+        "refuses to release a number whose legal registration is verified",
+        "shows an operator who else names the number, and shows a tenant nothing of it",
+        "lets competing unverified claims coexist, and holds the number only once verified",
+        "accepts a claim against a held number as an open dispute, and an operator rules on it",
+        "dismisses a claim without touching the holder",
+        "does not take a verified holder\\u2019s number away",
+        "makes exactly one of two simultaneous submissions the holder"
       ],
-      "caseCount": 19,
+      "caseCount": 38,
       "touches": [
         {
           "method": "POST",
@@ -28064,6 +28722,16 @@
           "method": "POST",
           "path": "/platform/registrations/${id}/registry-check",
           "norm": "platform/registrations/*/registry-check"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/registrations/${squatter}/cr-number/release",
+          "norm": "platform/registrations/*/cr-number/release"
+        },
+        {
+          "method": "POST",
+          "path": "/platform/registrations/${claim.id}/cr-dispute",
+          "norm": "platform/registrations/*/cr-dispute"
         }
       ],
       "touchesRoles": [
@@ -28576,6 +29244,296 @@
       ],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+      "file": "server/tests/collection-history.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the audit trail of one record"
+      ],
+      "cases": [
+        "answers for the records the seed carries, and only inside their own organization"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/tax-grids/:id/history",
+          "norm": "accounting/tax-grids/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-case-events/:id/history",
+          "norm": "insurance-case-events/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incident-parties/:id/history",
+          "norm": "insurance-incident-parties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents/:id/history",
+          "norm": "insurance-incidents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-providers/:id/history",
+          "norm": "insurance-providers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payments/:id/history",
+          "norm": "accounting/payments/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/supplier-bills/:id/history",
+          "norm": "accounting/supplier-bills/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/rbac-matrix/:id/history",
+          "norm": "admin/rbac-matrix/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/:id/history",
+          "norm": "appointment-series/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/call-logs/:id/history",
+          "norm": "call-logs/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/compliance/obligations/:id/history",
+          "norm": "compliance/obligations/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/contracts/:id/history",
+          "norm": "contracts/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/document-templates/:id/history",
+          "norm": "document-templates/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/documents/:id/history",
+          "norm": "documents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/emerging-technologies/:id/history",
+          "norm": "emerging-technologies/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/environment/waste-disposals/:id/history",
+          "norm": "environment/waste-disposals/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimate-videos/:id/history",
+          "norm": "estimate-videos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/franchise/units/:id/history",
+          "norm": "franchise/units/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/:id/history",
+          "norm": "fuel-logs/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/gate-passes/:id/history",
+          "norm": "gate-passes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claim-supplements/:id/history",
+          "norm": "insurance-claim-supplements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-repair-authorizations/:id/history",
+          "norm": "insurance-repair-authorizations/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/:id/history",
+          "norm": "loaner-agreements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/next-gen-technologies/:id/history",
+          "norm": "next-gen-technologies/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/:id/history",
+          "norm": "odometer-readings/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranties/:id/history",
+          "norm": "part-warranties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/:id/history",
+          "norm": "part-warranty-claims/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/performance-reviews/:id/history",
+          "norm": "performance-reviews/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/performance/criteria/:id/history",
+          "norm": "performance/criteria/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality-control/:id/history",
+          "norm": "quality-control/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/calibration/equipment/:id/history",
+          "norm": "quality/calibration/equipment/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/calibration/records/:id/history",
+          "norm": "quality/calibration/records/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/nonconformities/:id/history",
+          "norm": "quality/nonconformities/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/reorder-rules/:id/history",
+          "norm": "reorder-rules/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/:id/history",
+          "norm": "repair-case-decisions/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/:id/history",
+          "norm": "repair-case-lines/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id/history",
+          "norm": "repair-case-photos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/history",
+          "norm": "repair-cases/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/safety/incidents/:id/history",
+          "norm": "safety/incidents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/sales-playbook/:id/history",
+          "norm": "sales-playbook/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/staff-schedules/:id/history",
+          "norm": "staff-schedules/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/:id/history",
+          "norm": "stored-items/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/time-clock/entries/:id/history",
+          "norm": "time-clock/entries/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/providers/:id/history",
+          "norm": "towing/providers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/requests/:id/history",
+          "norm": "towing/requests/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/trucks/:id/history",
+          "norm": "towing/trucks/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/:id/history",
+          "norm": "tyre-measurements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/:id/history",
+          "norm": "vehicle-checklists/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-walkarounds/:id/history",
+          "norm": "vehicle-walkarounds/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vin/decodes/:id/history",
+          "norm": "vin/decodes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/:id/history",
+          "norm": "workshop-photos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-checkouts/:id/history",
+          "norm": "workshop-tool-checkouts/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/:id/history",
+          "norm": "workshop-tool-requests/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tools/:id/history",
+          "norm": "workshop-tools/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "supplier",
+        "owner"
       ]
     },
     {
@@ -29176,6 +30134,299 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+      "file": "server/tests/collections-reads-operations.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a register written only by its action",
+        "GET /workshop-photos/:id/file",
+        "POST /fuel-logs/import"
+      ],
+      "cases": [
+        "carries the action into the record’s own history",
+        "serves the bytes to whoever may read the job, and the storage key to nobody",
+        "lets the front desk try a file but not write it"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/loaner-vehicles",
+          "norm": "loaner-vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/loaners/agreements",
+          "norm": "loaners/agreements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyres",
+          "norm": "tyres"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyres/:id/measurements",
+          "norm": "tyres/*/measurements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/storage-slots",
+          "norm": "storage-slots"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-storage/items",
+          "norm": "vehicle-storage/items"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fuel-logs/import",
+          "norm": "fuel-logs/import"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/checklist-templates",
+          "norm": "checklist-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-walkarounds",
+          "norm": "vehicle-walkarounds"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-walkarounds/:id/photos",
+          "norm": "vehicle-walkarounds/*/photos"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/part-warranty-settings",
+          "norm": "part-warranty-settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-cards/:id/part-warranties",
+          "norm": "job-cards/*/part-warranties"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/part-warranties/:id/close",
+          "norm": "part-warranties/*/close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/part-warranties/:id/claims",
+          "norm": "part-warranties/*/claims"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workshop-tools",
+          "norm": "workshop-tools"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workshop-tools/:id/requests",
+          "norm": "workshop-tools/*/requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements",
+          "norm": "loaner-agreements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/:id",
+          "norm": "loaner-agreements/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/export",
+          "norm": "loaner-agreements/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/:id",
+          "norm": "odometer-readings/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/export",
+          "norm": "odometer-readings/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements",
+          "norm": "tyre-measurements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/:id",
+          "norm": "tyre-measurements/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/export",
+          "norm": "tyre-measurements/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs",
+          "norm": "fuel-logs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/:id",
+          "norm": "fuel-logs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/export",
+          "norm": "fuel-logs/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items",
+          "norm": "stored-items"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/:id",
+          "norm": "stored-items/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/export",
+          "norm": "stored-items/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/:id",
+          "norm": "vehicle-checklists/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/export",
+          "norm": "vehicle-checklists/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos",
+          "norm": "workshop-photos"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/:id",
+          "norm": "workshop-photos/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/export",
+          "norm": "workshop-photos/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims",
+          "norm": "part-warranty-claims"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/:id",
+          "norm": "part-warranty-claims/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/export",
+          "norm": "part-warranty-claims/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/:id",
+          "norm": "appointment-series/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/export",
+          "norm": "appointment-series/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests",
+          "norm": "workshop-tool-requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/:id",
+          "norm": "workshop-tool-requests/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/export",
+          "norm": "workshop-tool-requests/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/stored-items/:id/history",
+          "norm": "stored-items/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop-tool-requests/:id/history",
+          "norm": "workshop-tool-requests/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop-photos/:id/file",
+          "norm": "workshop-photos/*/file"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "parts",
+        "advisor",
+        "manager",
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
       "file": "server/tests/collections-reads-workshop.test.ts",
       "kind": "UNIT_OR_API",
@@ -29369,6 +30620,526 @@
         "advisor",
         "hr",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+      "file": "server/tests/collections-writable-accounting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "an accounting or workflow register, from its first row to its last"
+      ],
+      "cases": [
+        "${spec.name}: created, read, edited, exported, audited and removed by the roles that may",
+        "approval workflows: edited in bulk and audited, for administrators only"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups",
+          "norm": "accounting/account-groups"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/:id",
+          "norm": "accounting/account-groups/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/:id/history",
+          "norm": "accounting/account-groups/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/bulk-update",
+          "norm": "accounting/account-groups/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/bulk-delete",
+          "norm": "accounting/account-groups/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/export",
+          "norm": "accounting/account-groups/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/:id",
+          "norm": "accounting/journals/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/:id/history",
+          "norm": "accounting/journals/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/bulk-update",
+          "norm": "accounting/journals/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/export",
+          "norm": "accounting/journals/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/:id",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/:id/history",
+          "norm": "accounting/payment-terms/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/bulk-update",
+          "norm": "accounting/payment-terms/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/bulk-delete",
+          "norm": "accounting/payment-terms/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/export",
+          "norm": "accounting/payment-terms/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/:id",
+          "norm": "accounting/payment-method-lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/:id/history",
+          "norm": "accounting/payment-method-lines/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/bulk-update",
+          "norm": "accounting/payment-method-lines/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/bulk-delete",
+          "norm": "accounting/payment-method-lines/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/export",
+          "norm": "accounting/payment-method-lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/:id",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/:id/history",
+          "norm": "accounting/taxes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/bulk-update",
+          "norm": "accounting/taxes/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/bulk-delete",
+          "norm": "accounting/taxes/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/export",
+          "norm": "accounting/taxes/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners",
+          "norm": "partners"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/:id",
+          "norm": "partners/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/:id/history",
+          "norm": "partners/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/bulk-update",
+          "norm": "partners/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/export",
+          "norm": "partners/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/:id",
+          "norm": "workflow-definitions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/:id/history",
+          "norm": "workflow-definitions/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/bulk-update",
+          "norm": "workflow-definitions/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/bulk-delete",
+          "norm": "workflow-definitions/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/export",
+          "norm": "workflow-definitions/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-builder/bulk-update",
+          "norm": "workflow-builder/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-builder/:id/history",
+          "norm": "workflow-builder/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager",
+        "advisor",
+        "owner",
+        "superadmin",
+        "hr",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
+      "file": "server/tests/collections-writable-workshop.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a workshop register, from its first row to its last"
+      ],
+      "cases": [
+        "${spec.name}: created, read, edited, exported, audited and deleted by the roles that may"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/:id",
+          "norm": "service-bays/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/:id/history",
+          "norm": "service-bays/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/bulk-update",
+          "norm": "service-bays/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/bulk-delete",
+          "norm": "service-bays/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/export",
+          "norm": "service-bays/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates",
+          "norm": "checklist-templates"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/:id",
+          "norm": "checklist-templates/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/:id/history",
+          "norm": "checklist-templates/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/bulk-update",
+          "norm": "checklist-templates/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/bulk-delete",
+          "norm": "checklist-templates/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/export",
+          "norm": "checklist-templates/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/:id",
+          "norm": "tyre-sets/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/:id/history",
+          "norm": "tyre-sets/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/bulk-update",
+          "norm": "tyre-sets/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/bulk-delete",
+          "norm": "tyre-sets/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/export",
+          "norm": "tyre-sets/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres",
+          "norm": "tyres"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/:id",
+          "norm": "tyres/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/:id/history",
+          "norm": "tyres/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/bulk-update",
+          "norm": "tyres/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/bulk-delete",
+          "norm": "tyres/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/export",
+          "norm": "tyres/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots",
+          "norm": "storage-slots"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/:id",
+          "norm": "storage-slots/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/:id/history",
+          "norm": "storage-slots/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/bulk-update",
+          "norm": "storage-slots/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/bulk-delete",
+          "norm": "storage-slots/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/export",
+          "norm": "storage-slots/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles",
+          "norm": "loaner-vehicles"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/:id",
+          "norm": "loaner-vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/:id/history",
+          "norm": "loaner-vehicles/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/bulk-update",
+          "norm": "loaner-vehicles/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/bulk-delete",
+          "norm": "loaner-vehicles/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/export",
+          "norm": "loaner-vehicles/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers",
+          "norm": "drivers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/:id",
+          "norm": "drivers/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/:id/history",
+          "norm": "drivers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/bulk-update",
+          "norm": "drivers/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/bulk-delete",
+          "norm": "drivers/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/export",
+          "norm": "drivers/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties",
+          "norm": "vehicle-parties"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/:id",
+          "norm": "vehicle-parties/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/:id/history",
+          "norm": "vehicle-parties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/bulk-update",
+          "norm": "vehicle-parties/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/bulk-delete",
+          "norm": "vehicle-parties/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/export",
+          "norm": "vehicle-parties/export"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "hr",
+        "advisor",
+        "accountant",
+        "qc",
+        "manager",
+        "customer"
       ]
     },
     {
@@ -33804,6 +35575,55 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+      "file": "server/tests/employee-cost.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the employee cost breakdown",
+        "cost breakdowns never cross the tenant boundary"
+      ],
+      "cases": [
+        "starts unsaved, with the standard profile and no lines",
+        "saves the standard template and works out the sheet total on the server",
+        "replaces the lines on the next save, adds overhead and markup, and bumps the version",
+        "refuses a save made against an old version",
+        "refuses a breakdown that breaks the line rules with a 400",
+        "lets the read-only HR roles read but not save",
+        "refuses a role without the hr grant",
+        "hides every pay figure, line amounts and profile overhead included, from a salary-hidden role granted hr:v",
+        "refuses every save from a salary-hidden role granted hr:ve, whatever the amounts, so the outcome reveals no salary",
+        "lists every employee in the summary, costed or not, and totals only saved breakdowns",
+        "refuses a malformed asOf date",
+        "404s our employee to a neighbour tenant and lists none of our rows"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "accountant",
+        "technician",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ENV-EXAMPLE-TEST-TS",
       "file": "server/tests/env-example.test.ts",
       "kind": "UNIT_OR_API",
@@ -33883,12 +35703,18 @@
         "refuses to start in production without JWT_SECRET",
         "refuses a missing DATABASE_URL",
         "refuses an out-of-range value instead of silently defaulting it",
+        "derives APP_ENV from NODE_ENV when it is not set",
+        "accepts only the five named environments",
+        "refuses a deployed APP_ENV without production hardening",
+        "carries METRICS_TOKEN in the validated environment, empty by default",
         "has no AUTH_BYPASS knob: the variable is dropped, not honoured",
         "will not build the app without a JWT secret, whatever NODE_ENV says"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
@@ -37989,6 +39815,44 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
+      "file": "server/tests/job-card-assigned-tech-name.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a job card names the technician working on it"
+      ],
+      "cases": [
+        "carries the technician name to a role that holds no roster grant",
+        "still refuses that role the technician roster",
+        "names the technician on the list as well as the detail",
+        "says nothing on a card with nobody on it",
+        "drops the name when the technician is removed",
+        "does not carry another organization's technician name"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${ref}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
       "file": "server/tests/job-create-stage-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -40305,6 +42169,11 @@
         },
         {
           "method": "POST",
+          "path": "/auth/2fa/recovery-codes",
+          "norm": "auth/2fa/recovery-codes"
+        },
+        {
+          "method": "POST",
           "path": "/auth/2fa/disable",
           "norm": "auth/2fa/disable"
         },
@@ -40334,6 +42203,16 @@
           "norm": "auth/biometric/verify"
         },
         {
+          "method": "POST",
+          "path": "/auth/biometric/punch-challenge",
+          "norm": "auth/biometric/punch-challenge"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/credentials/:id",
+          "norm": "auth/biometric/credentials/*"
+        },
+        {
           "method": "PUT",
           "path": "/admin/sso",
           "norm": "admin/sso"
@@ -40352,6 +42231,11 @@
           "method": "GET",
           "path": "/auth/providers",
           "norm": "auth/providers"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/biometric/credentials/:id",
+          "norm": "auth/biometric/credentials/*"
         }
       ],
       "touchesRoles": [
@@ -42889,6 +44773,49 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
+      "file": "server/tests/payroll-period.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "periodInZone across the year end",
+        "the payrollPeriod contract",
+        "creating payroll runs through the API",
+        "the payroll_runs_period_month_chk constraint and its migration"
+      ],
+      "cases": [
+        "files the first hours of a Riyadh new year under January, not December",
+        "keeps the last minute of December in December",
+        "handles the other month boundaries and a zone behind UTC",
+        "only ever produces a month from 01 to 12",
+        "accepts December and the January after it",
+        "refuses a month outside 01 to 12 and malformed periods",
+        "refuses 2026-13 and 2026-00 with a 400",
+        "accepts a December run and the next January run as two different periods",
+        "refuses re-labelling a draft run to month 13",
+        "is present and validated on a database that never stored a bad period",
+        "refuses a raw insert of 2026-13 that bypasses the contract",
+        "soft-deletes bad draft runs and their lines, keeps a posted one frozen, and leaves good rows alone",
+        "left nothing behind: the constraint is back and validated"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/runs/${_id}",
+          "norm": "payroll/runs/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
       "file": "server/tests/payroll-posted-delete-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -43414,6 +45341,26 @@
         "owner",
         "customer",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PLATFORM-CONFIG-TEST-TS",
+      "file": "server/tests/platform-config.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "loadConfig",
+        "isDeployed"
+      ],
+      "cases": [
+        "returns every configuration group from the one source",
+        "stops on an invalid value in the base environment",
+        "is true for stage, delivery and production only"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {
@@ -48681,6 +50628,184 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
+      "file": "server/tests/repair-case-evidence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the policyholder’s consent code",
+        "the case photos",
+        "the sign-off code",
+        "the case on file"
+      ],
+      "cases": [
+        "is sent to the number on the file, and only the right code verifies",
+        "are taken in their own stage, served to whoever may read the case, and withdrawn before submission",
+        "make the case ready to submit and decide",
+        "is asked for only once the work is finished, and is not the consent code"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/confirm-references",
+          "norm": "repair-cases/*/confirm-references"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/photos",
+          "norm": "repair-cases/*/photos"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent-otp/request",
+          "norm": "repair-cases/*/consent-otp/request"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent-otp/verify",
+          "norm": "repair-cases/*/consent-otp/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent",
+          "norm": "repair-cases/*/consent"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verify-holder",
+          "norm": "repair-cases/*/verify-holder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verification-complete",
+          "norm": "repair-cases/*/verification-complete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-case-photos/:id/file",
+          "norm": "repair-case-photos/*/file"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/photos/:photoId/remove",
+          "norm": "repair-cases/*/photos/*/remove"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/lines",
+          "norm": "repair-cases/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/submit",
+          "norm": "repair-cases/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/decision",
+          "norm": "repair-cases/*/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/signoff-otp/request",
+          "norm": "repair-cases/*/signoff-otp/request"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/start-repair",
+          "norm": "repair-cases/*/start-repair"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/finish",
+          "norm": "repair-cases/*/finish"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/signoff",
+          "norm": "repair-cases/*/signoff"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-cases/:id",
+          "norm": "repair-cases/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id",
+          "norm": "repair-cases/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/export",
+          "norm": "repair-cases/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines",
+          "norm": "repair-case-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/:id",
+          "norm": "repair-case-lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/export",
+          "norm": "repair-case-lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions",
+          "norm": "repair-case-decisions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/:id",
+          "norm": "repair-case-decisions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/export",
+          "norm": "repair-case-decisions/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos",
+          "norm": "repair-case-photos"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id",
+          "norm": "repair-case-photos/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/export",
+          "norm": "repair-case-photos/export"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner",
+        "manager",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS",
       "file": "server/tests/repair-cases.test.ts",
       "kind": "UNIT_OR_API",
@@ -49504,6 +51629,68 @@
       "caseCount": 12,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+      "file": "server/tests/seed-e2e.test.ts",
+      "kind": "DATA_FIDELITY",
+      "surface": "server",
+      "describes": [
+        "seed-e2e"
+      ],
+      "cases": [
+        "seeds one user per role and they all sign in with the demo password",
+        "seeds customers, vehicles, parts, bays and one open job card in the e2e organization",
+        "maps the technician login to a technician row and an employee row",
+        "leaves the demo tenant working alongside the e2e tenant",
+        "is safe to run again: the second run converges instead of duplicating"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${E2E.jobCardCode}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-SEED-FIDELITY-TEST-TS",
@@ -50661,6 +52848,7 @@
       "surface": "server",
       "describes": [
         "attendance location at punch",
+        "POST /time-clock/entries/:id/location-approval",
         "device biometric at punch"
       ],
       "cases": [
@@ -50668,18 +52856,26 @@
         "records an outside punch with a reason as pending approval",
         "refuses an outside punch without a reason",
         "refuses a punch with no location when the garage requires it",
+        "lets a manager decide an outside punch once, with a reason when it is refused",
+        "refuses a punch that needed no approval, and a manager deciding their own",
         "refuses a punch whose device verification fails"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",
           "path": "/time-clock/clock-in",
           "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/entries/:id/location-approval",
+          "norm": "time-clock/entries/*/location-approval"
         }
       ],
       "touchesRoles": [
-        "technician"
+        "technician",
+        "manager"
       ]
     },
     {
@@ -51449,6 +53645,122 @@
       "touchesRoles": [
         "accountant",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
+      "file": "server/tests/vehicle-care-routes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a vehicle’s papers",
+        "a vehicle’s upkeep",
+        "workshop read-outs"
+      ],
+      "cases": [
+        "are listed for one vehicle, corrected, and removed once",
+        "raise an alert inside the lead time, which leaves the list once acknowledged",
+        "records the type a maintenance template is matched on, and clears it",
+        "edits a maintenance template but never leaves it without an interval",
+        "lists one vehicle’s reminders, and flips one that has fallen due",
+        "serves the job timer’s pause reasons in both languages, and its settings",
+        "lists the waiting-room displays without the token that opens them"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/vehicle-documents/:id",
+          "norm": "vehicle-documents/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/vehicle-documents/:id",
+          "norm": "vehicle-documents/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiry/settings",
+          "norm": "document-expiry/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiry/sweep",
+          "norm": "document-expiry/sweep"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiries/:id/acknowledge",
+          "norm": "document-expiries/*/acknowledge"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/vehicles/:id/vehicle-type",
+          "norm": "vehicles/*/vehicle-type"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/maintenance-templates",
+          "norm": "maintenance-templates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/maintenance-templates/:id",
+          "norm": "maintenance-templates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/reasons",
+          "norm": "job-timer/reasons"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/settings",
+          "norm": "job-timer/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/waiting-room/displays",
+          "norm": "waiting-room/displays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/waiting-room/displays",
+          "norm": "waiting-room/displays"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "parts",
+        "qc",
+        "owner",
+        "technician",
+        "hr"
       ]
     },
     {

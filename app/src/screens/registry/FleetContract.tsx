@@ -63,7 +63,7 @@ import { fetchFleetMetrics, fetchFleetVersions } from '../crm/api'
  *    fleet's customers (`joinFleetVehicles`).
  *
  *  Not drawn because nothing holds them (design gaps, see the port report):
- *  the auto-approve limit (no column anywhere in `schema.ts`), the fleet's
+ *  the auto-approve limit (no column anywhere in `server/src/db/schema/`), the fleet's
  *  monthly budget, its VAT number, the per-city split, the vehicles' "awaiting
  *  your approval" wording (the list shows the vehicle's own status), "Send
  *  statement" (no outbound statement exists), the contract PDF and the client

@@ -12,7 +12,7 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -66,6 +66,15 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
+### `PAYMENT_TOKEN_STATUS_TRANSITIONS` (payment-token)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> removed
+```
+
 ### `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS` (pdpl)
 
 **Declared transition table** — 6 states, 9 legal transitions, enforced for every caller.
@@ -82,10 +91,6 @@ stateDiagram-v2
   in_progress --> refused
   in_progress --> withdrawn
 ```
-
-### `paymentTokenStatus` (payment-token)
-
-**State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -106,14 +111,13 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/customer-work.ts`, `server/src/routes/customer-notification-preferences.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

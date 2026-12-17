@@ -2519,6 +2519,53 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Name (Arabic)": "الاسم (بالعربية)",
   "Hire date": "تاريخ التعيين",
 
+  // ── screens/hr/EmployeeCostBreakdown.tsx ──────────────────────────────────────
+  "Cost breakdown": "تفصيل التكلفة",
+  "Cost breakdown saved": "تم حفظ تفصيل التكلفة",
+  "Cost lines": "بنود التكلفة",
+  "Cost profile": "ملف التكلفة",
+  "Could not save the cost breakdown": "تعذّر حفظ تفصيل التكلفة",
+  "Counts toward the wage for provisions": "يُحتسب ضمن الأجر للمخصصات",
+  "How this cost is worked out": "طريقة احتساب هذه التكلفة",
+  "Include this line": "تضمين هذا البند",
+  "Line name": "اسم البند",
+  "Months the cost covers": "عدد الأشهر التي تغطيها التكلفة",
+  "Nationality": "الجنسية",
+  "No cost lines yet. The monthly cost is the basic salary alone.": "لا توجد بنود تكلفة بعد. التكلفة الشهرية هي الراتب الأساسي وحده.",
+  "No hire date": "لا يوجد تاريخ تعيين",
+  "Non-Saudi": "غير سعودي",
+  "Percentage of wage": "نسبة من الأجر",
+  "Saudi": "سعودي",
+  "Use the standard lines": "استخدام البنود القياسية",
+  "Loading the cost breakdown...": "جارٍ تحميل تفصيل التكلفة…",
+  "Basic salary": "الراتب الأساسي",
+  "Completed years of service": "سنوات الخدمة المكتملة",
+  "Leave days a year": "أيام الإجازة في السنة",
+  "Leave days (blank = Labour Law)": "أيام الإجازة (فارغ = نظام العمل)",
+  "Monthly overhead (SAR)": "المصاريف العامة الشهرية (ريال)",
+  "Markup (%)": "هامش الربح (%)",
+  "Total monthly cost": "إجمالي التكلفة الشهرية",
+  "Overhead": "المصاريف العامة",
+  "Markup": "هامش الربح",
+  "Total monthly billing": "إجمالي الفوترة الشهرية",
+  "Yearly cost": "التكلفة السنوية",
+  "Fixed monthly amount": "مبلغ شهري ثابت",
+  "Actual cost spread over months": "تكلفة فعلية موزعة على الأشهر",
+  "Leave salary provision": "مخصص رواتب الإجازة",
+  "End-of-service provision": "مخصص مكافأة نهاية الخدمة",
+  "Actual cost (SAR)": "التكلفة الفعلية (ريال)",
+  "Monthly amount (SAR)": "المبلغ الشهري (ريال)",
+  "Save breakdown": "حفظ التفصيل",
+  "Every line needs a name.": "كل بند يحتاج إلى اسم.",
+  "Spread a cost over 1 to 60 months.": "وزّع التكلفة على مدى 1 إلى 60 شهرًا.",
+  "A percentage must be between 0 and 100.": "يجب أن تكون النسبة بين 0 و100.",
+  "Leave days must be between 21 and 60, or left blank for the Labour Law default.": "يجب أن تكون أيام الإجازة بين 21 و60، أو اتركها فارغة لتطبيق نظام العمل.",
+  "The markup can be at most 1000%.": "لا يمكن أن يتجاوز هامش الربح 1000%.",
+  "Enter amounts, days and percentages as numbers only.": "أدخل المبالغ والأيام والنسب بالأرقام فقط.",
+  "One of the amounts is too large.": "أحد المبالغ كبير جدًا.",
+  "Someone else saved this breakdown while you were editing": "حفظ شخص آخر هذا التفصيل أثناء تعديلك له",
+  "Your changes are still here. Save again to replace theirs, or close to keep theirs.": "تعديلاتك ما زالت هنا. احفظ مرة أخرى لتحل محل تعديلاتهم، أو أغلق للإبقاء على تعديلاتهم.",
+
   // ── screens/hr/TechnicianLeaderboards.tsx ─────────────────────────────────────
   "Technician leaderboard": "لوحة صدارة الفنيين",
 
@@ -4996,4 +5043,42 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Needs connection": "تحتاج إلى اتصال",
   "No AR repair guides available": "لا توجد أدلة إصلاح AR متاحة",
   "Connect an AR headset and upload repair guides to get started.": "وصّل نظارة AR وارفع أدلة الإصلاح للبدء.",
+  "No number recorded":
+    "لا يوجد رقم مسجّل",
+  "Holds the number":
+    "يحتفظ بالرقم",
+  "Does not hold the number yet":
+    "لا يحتفظ بالرقم بعد",
+  "Claim under dispute":
+    "مطالبة قيد النزاع",
+  "Hold released by an operator":
+    "أنهى المشغّل الاحتفاظ بالرقم",
+  "Other registrations naming this number":
+    "تسجيلات أخرى تذكر هذا الرقم",
+  "holds the number":
+    "يحتفظ بالرقم",
+  "does not hold the number":
+    "لا يحتفظ بالرقم",
+  "legal registration verified":
+    "تم توثيق السجل النظامي",
+  "Release this number":
+    "إنهاء الاحتفاظ بهذا الرقم",
+  "Uphold this claim":
+    "قبول هذه المطالبة",
+  "Dismiss this claim":
+    "رفض هذه المطالبة",
+  "Required, at least ten characters. Say what was checked and why.":
+    "مطلوب، عشرة أحرف على الأقل. اذكر ما جرى فحصه وسببه.",
+  "The number was released":
+    "أُنهي الاحتفاظ بالرقم",
+  "The dispute was ruled on":
+    "تم الفصل في النزاع",
+  "Could not record the action":
+    "تعذّر تسجيل الإجراء",
+  // The remaining feature-map strings: empty states and stat captions on the
+  // contract, portal-communication, KPI and parts-availability boards.
+  "No contracts": "لا عقود",
+  "No messages": "لا رسائل",
+  "NPS": "مؤشر رضا العملاء",
+  "Availability": "التوفّر",
 }
