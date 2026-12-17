@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { PurchaseOrdersList } from '@/screens/parts/PurchaseOrdersList'
+import { formatDate, todayIso } from '@/lib/formatDate'
 import type { Query } from '@/data/repository'
 import { renderWithProviders } from './helpers/render'
 
@@ -52,9 +53,23 @@ vi.mock('@/data/repository', async (importOriginal) => {
   } as unknown as typeof import('@/data/repository')
 })
 
-/** Noon, so the calendar day is the same one in every time zone. */
-const PAST = '2026-08-20T12:00:00.000Z'
-const AHEAD = '2027-08-20T12:00:00.000Z'
+/** A day counted from today, as an instant.
+ *
+ *  Counted from today rather than written down, because a date written
+ *  down expires: the day the suite runs passes it, and the order that was
+ *  late stops being late — so the test would fail on the day it was
+ *  still true and pass on the day it is not. The day itself is the
+ *  workshop's own (Riyadh), read through the app's own helper, so the
+ *  fixture and the screen agree about which day it is. */
+const daysFromToday = (days: number): string => {
+  const day = new Date(`${todayIso()}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + days)
+  return day.toISOString()
+}
+
+/** Yesterday, and tomorrow. */
+const PAST = daysFromToday(-1)
+const AHEAD = daysFromToday(1)
 
 function order(over: Record<string, unknown>): Record<string, unknown> {
   return {
@@ -92,8 +107,11 @@ describe('the purchase-order list', () => {
     renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'procurement' })
 
     const table = await screen.findByRole('table')
-    expect(within(table).getAllByText('20 Aug 2026').length).toBeGreaterThan(0)
-    expect(within(table).getAllByText('20 Aug 2027').length).toBeGreaterThan(0)
+    /* The dates, drawn by the app's own formatter — the same call the screen
+     * makes, so the expectation follows the fixture rather than a calendar
+     * date written into the test. */
+    expect(within(table).getAllByText(formatDate(PAST, 'en')).length).toBeGreaterThan(0)
+    expect(within(table).getAllByText(formatDate(AHEAD, 'en')).length).toBeGreaterThan(0)
     /* The raw instants are not what the reader is shown. */
     expect(screen.queryByText(PAST)).toBeNull()
     expect(screen.queryByText(AHEAD)).toBeNull()
