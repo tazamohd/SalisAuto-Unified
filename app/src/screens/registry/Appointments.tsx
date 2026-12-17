@@ -65,6 +65,17 @@ function activeRoster(rows: readonly RowOf<'technicians'>[] | undefined): Techni
     .filter((tech) => tech.id.length > 0)
 }
 
+/** The picker's value for a booking that names its technician in free text.
+ *
+ *  A booking raised before the roster was linked carries the technician's
+ *  *name* and no roster id. The picker's value is that id, so without a
+ *  sentinel for the typed name the control would fall back to "Unassigned"
+ *  and the name the desk typed would disappear from the board — the list
+ *  would show that nobody was assigned to a car that has a technician
+ *  named on it. The sentinel is not an id a roster row can carry, so it can
+ *  never be mistaken for one. */
+const TYPED_NAME = '__typed_name__'
+
 /** The technician on a booking, picked from the workshop's roster.
  *
  *  The column used to print whatever name the row carried, so a booking could
@@ -93,6 +104,10 @@ function TechnicianPicker({
   if (!mayAssign || !id) return <span className="font-medium text-heading">{appointment.tech}</span>
 
   const current = appointment.technicianId ?? ''
+  /* The name typed onto the booking, for a booking that names its
+   *  technician in free text. It is what the board must show: the picker
+   *  reads the roster id, and a booking that carries only a name has none. */
+  const typed = appointment.tech?.trim() ?? ''
   /* The technician already on the booking stays choosable even when the
    *  roster no longer carries them, so opening the list cannot lose the
    *  assignment the booking already has. */
@@ -105,8 +120,11 @@ function TechnicianPicker({
     <Select
       size="sm"
       aria-label={t('Technician')}
-      value={current}
+      value={current || (typed ? TYPED_NAME : '')}
       onChange={(event) => {
+        /* The typed name is what the booking already says, so choosing it
+         *  again changes nothing — there is no roster row to write. */
+        if (event.target.value === TYPED_NAME) return
         const chosen = options.find((tech) => tech.id === event.target.value)
         if (!chosen) return
         /* The write body names the technician; the row presents that name as
@@ -122,6 +140,7 @@ function TechnicianPicker({
       }}
     >
       <option value="">{t('Unassigned')}</option>
+      {!current && typed ? <option value={TYPED_NAME}>{typed}</option> : null}
       {options.map((tech) => (
         <option key={tech.id} value={tech.id}>
           {tech.specialty ? `${tech.name} \u00b7 ${t(tech.specialty)}` : tech.name}

@@ -113,6 +113,21 @@ describe('The appointment list - the technician picker', () => {
     )
   })
 
+  it('shows the typed name for a booking that carries no roster id', async () => {
+    /* A booking raised before the roster was linked names its technician in
+     * free text and carries no id. The picker's value is that id, so
+     * without care the control falls back to "Unassigned" — and the board
+     * would say that nobody was assigned to a car that has a technician
+     * named on it. */
+    h.apptList.mockResolvedValue(page([{ ...APPOINTMENT, tech: 'Typed Name', technicianId: null }]))
+    renderWithProviders(<Appointments />, { role: 'owner' })
+
+    const picker = await screen.findByLabelText('Technician')
+    await waitFor(() => expect(screen.getByRole('option', { name: /Typed Name/ })).toBeInTheDocument())
+    expect(screen.getByRole('option', { name: /Typed Name/ })).toHaveProperty('selected', true)
+    expect((picker as HTMLSelectElement).value).not.toBe('')
+  })
+
   it('reads the name instead of a control for a role that may not edit bookings', async () => {
     renderWithProviders(<Appointments />, { role: 'technician' })
 
