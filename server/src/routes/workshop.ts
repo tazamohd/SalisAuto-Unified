@@ -12,6 +12,7 @@ import { jobAssignBody, jobPriority, jobService, jobTransitionBody } from '@sali
 import { mayCloseJobByHand } from '@salis/contract/rules'
 import { withTenant } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
+import { recordTrigger } from '../ai/triggers'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
@@ -128,8 +129,8 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     /* The checks that need the loaded card — the P1-5 carve-out is for
      * completing check-in only, the QC approval, the check-in policy and the
      * stage gates — are made by the service, under the row lock. */
-    const moved = await withTenant(deps.db, principal, (tx) =>
-      workshop.transitionJob(
+    const moved = await withTenant(deps.db, principal, async (tx) => {
+      const result = await workshop.transitionJob(
         deps.db,
         tx,
         principal,
@@ -137,8 +138,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         { to: parsed.data.to, reason: parsed.data.reason, intake: parsed.data.intake },
         workshopFlow,
         metaOf(request),
-      ),
-    )
+      )
+      /* AI3: the outbox row for `job.stage_changed` commits with the
+       * transition itself, so the two cannot come apart. */
+      await recordTrigger(request, tx, principal, 'job.stage_changed', id)
+      return result
+    })
 
     /* QC passed: the job is ready to go back to its owner. Filed after the
      * commit, so a notification fault cannot undo the transition. */
