@@ -8,11 +8,11 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Sources as of:** 2026-12-14
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 83 tables carry money; 152 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 85 tables carry money; 154 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 
@@ -56,6 +56,20 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-COMMISSIONS-ruleMatches | Whether a rule qualifies for an invoice, before any employee is resolved. | HELPER | commissions | `commissions.ts` |
 | BR-DOCUMENT-LINES-allocateLineAmounts | Each line's gross amount in halalas (before the header discount), summing exactly to the subtotal `computeInvoiceTotals` reports for the same lines. `subtotalHalalas`, when given, is the figure the document stored; the last line absorbs any difference (a credit note's subtotal is the difference of two cumulative roundings over the invoice's lines, so it can sit a halala from the rounding of its own lines). For an invoice there is none. | HELPER | document-lines | `document-lines.ts` |
 | BR-DOCUMENT-LINES-allocateProportionally | Splits `total` over `weights` in proportion so the parts add up to `total` exactly: each part is the half-up rounding of the cumulative share minus what was given before, as `allocateLineAmounts` does, so no part can go negative however many weights there are. Used to spread a header's tax over the distinct taxes its lines name. All-zero weights put everything on the first part. | HELPER | document-lines | `document-lines.ts` |
+| BR-EMPLOYEE-COST-ANNUAL_LEAVE_DAYS | Annual leave under Labour Law art. 109: 21 days, 30 once the employee has completed five years of service. A profile may set its own figure. | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-ANNUAL_LEAVE_DAYS_AFTER_FIVE_YEARS | `ANNUAL_LEAVE_DAYS_AFTER_FIVE_YEARS` | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-completedYears | Completed years between two `YYYY-MM-DD` dates (0 if `to` is earlier). | HELPER | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-computeCostBreakdown | The whole breakdown: every active line's monthly amount, the total monthly cost, and the billing rate after overhead and markup. Inactive lines are returned with a monthly amount of 0 and count toward nothing. | CALCULATION | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-COST_LINE_BASES | How a line's monthly amount is worked out. - `monthly` — the amount as entered. - `amortised` — an actual cost spread evenly over `periodMonths`. - `leave_provision` — Labour Law art. 109: wage ÷ 30 × leave days ÷ 12. - `eos_provision` — art. 84: half a month's wage per year for the first five years of service, a full month per year after that. - `percent_of_wage` — a rate in basis points of the wage base (GOSI). | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-COST_LINE_CATEGORIES | `COST_LINE_CATEGORIES` | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-COST_LINE_CODES | The standard lines, plus `CUSTOM` for anything an organisation adds. Every code but `CUSTOM` appears at most once per employee. | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-EMPLOYEE_NATIONALITIES | `EMPLOYEE_NATIONALITIES` | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-GOSI_WAGE_CAP_HALALAS | The most of a monthly wage GOSI contributions are worked out on: SAR 45,000. Applied to the `GOSI` line's wage, not to other percentage lines. | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-lineMonthlyHalalas | The monthly amount of one line, given the wage the provisions use. | HELPER | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-MAX_AMORTISATION_MONTHS | The longest an amortised cost may be spread over. | CONSTANT | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-roundedDivide | `numerator ÷ denominator`, rounded half-up, for non-negative integers. BigInt so a large salary times a rate never leaves the exact range. | HELPER | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-roundedMulDiv | `a × b ÷ denominator`, rounded half-up, for non-negative integers. The product is taken in BigInt too, so a large amount times a rate cannot lose a halala before it is divided. | HELPER | employee-cost | `employee-cost.ts` |
+| BR-EMPLOYEE-COST-SERVICE_YEARS_FOR_HIGHER_RATES | `SERVICE_YEARS_FOR_HIGHER_RATES` | CONSTANT | employee-cost | `employee-cost.ts` |
 | BR-FLEET-canUseContract | Whether a fleet's service contract may back a transaction raised on `on` (default: today). Eligible when the contract is `active` and `on` is within `[startDate, endDate]` inclusive — a `null` bound leaving that side open. Pure: the same inputs always give the same answer, and nothing is read or written. Date-only `YYYY-MM-DD` strings order correctly under `<`/`>`. | HELPER | fleet | `fleet.ts` |
 | BR-FLEET-checkContractUsable | `canUseContract` as a `RuleFailure`, so a route surfaces the reason the way every other rule does and a form shows it on the customer field. `null` when the contract is usable. The message names which half failed — not active, or outside the term — so the refusal reads on its own. | GUARD | fleet | `fleet.ts` |
 | BR-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | GUARD | hr | `hr.ts` |
@@ -196,4 +210,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-46 of 106 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+30 of 106 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.

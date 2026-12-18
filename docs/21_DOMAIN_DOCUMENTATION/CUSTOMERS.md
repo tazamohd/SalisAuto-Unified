@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-17
 
 ## Purpose and scope
 
@@ -67,8 +67,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 37 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 47 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 42 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 48 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
@@ -94,13 +94,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fleets/bulk-delete` | customers:? | generated | — | 2 |
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/export` | customers:? | generated | — | 3 |
-| GET | `/api/v1/partners` | customers:? | generated | — | 1 |
-| POST | `/api/v1/partners` | customers:? | generated | — | 1 |
-| GET | `/api/v1/partners/:id` | customers:? | generated | — | 3 |
-| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 7 |
-| GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | **0** |
-| GET | `/api/v1/partners/export` | customers:? | generated | — | 1 |
+| GET | `/api/v1/partners` | customers:? | generated | — | 2 |
+| POST | `/api/v1/partners` | customers:? | generated | — | 2 |
+| GET | `/api/v1/partners/:id` | customers:? | generated | — | 4 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 8 |
+| GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | 1 |
+| GET | `/api/v1/partners/export` | customers:? | generated | — | 2 |
 
 ## Business rules
 
@@ -136,9 +136,15 @@ stateDiagram-v2
   expired --> active
 ```
 
-### `fleetVersionStatus` (fleet)
+### `FLEET_VERSION_STATUS_TRANSITIONS` (fleet)
 
-**State set only** — states: `draft`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> approved
+  draft --> rejected
+```
 
 
 ## Screens
@@ -153,8 +159,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 34 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **3 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

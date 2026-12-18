@@ -237,8 +237,6 @@ async function signIn(email: string) {
   return call('POST', '/auth/login', { email, password: PASSWORD })
 }
 
-/* ------------------------------------------------------------------- TOTP */
-
 describe('TOTP', () => {
   it('matches the RFC 6238 SHA-1 test vectors', () => {
     const secret = Buffer.from('12345678901234567890')
@@ -301,10 +299,21 @@ describe('TOTP', () => {
     const status = (await call('GET', '/auth/2fa', undefined, next.json().accessToken)).json()
     expect(status).toMatchObject({ enabled: true, recoveryCodesLeft: 9 })
 
-    /* Turning it off takes a code, not just the access token. */
     const token = next.json().accessToken
+    /* A fresh set takes a code from the app and replaces the old one. The steps
+     * the clock allows are spent above, so the row is made to forget them. */
+    const renew = (code: string) => call('POST', '/auth/2fa/recovery-codes', { code }, token)
+    for (const code of ['000000', recoveryCodes[2]!]) expect((await renew(code)).statusCode).toBe(400)
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.execute(sql`update user_mfa set last_used_step = null where user_id = ${userIds.get(email)}`),
+    )
+    const renewed = await renew(totpAt(secret, currentStep()))
+    const fresh = renewed.json().recoveryCodes as string[]
+    expect((await call('POST', '/auth/2fa/disable', { code: recoveryCodes[1] }, token)).statusCode).toBe(400)
+
+    /* Turning it off takes a code, not just the access token. */
     expect((await call('POST', '/auth/2fa/disable', { code: '123456' }, token)).statusCode).toBe(400)
-    expect((await call('POST', '/auth/2fa/disable', { code: recoveryCodes[1] }, token)).statusCode).toBe(204)
+    expect((await call('POST', '/auth/2fa/disable', { code: fresh[0] }, token)).statusCode).toBe(204)
     expect((await signIn(email)).json().accessToken).toBeTypeOf('string')
   })
 
@@ -315,8 +324,6 @@ describe('TOTP', () => {
     expect(forged.body).not.toContain('accessToken')
   })
 })
-
-/* ------------------------------------------------------------- passkeys */
 
 describe('WebAuthn passkeys', () => {
   it('registers a passkey for the signed-in user and signs in with it, username-less', async () => {
@@ -369,6 +376,13 @@ describe('WebAuthn passkeys', () => {
     )
     expect(created.statusCode, created.body).toBe(201)
 
+    /* A punch challenge names this user's own passkeys; someone with none is refused. */
+    const punch = await call('POST', '/auth/biometric/punch-challenge', {}, session.accessToken)
+    expect(punch.statusCode, punch.body).toBe(200)
+    expect(punch.json().options.allowCredentials).toHaveLength(1)
+    const manager = (await signIn('manager@salisauto.sa')).json().accessToken as string
+    expect((await call('POST', '/auth/biometric/punch-challenge', {}, manager)).statusCode).toBe(400)
+
     const phishing = (await call('POST', '/auth/biometric/challenge', {})).json()
     const wrongOrigin = authenticator.assert(phishing.options.challenge, { origin: 'https://salis-auto.evil' })
     expect((await call('POST', '/auth/biometric/verify', { challengeId: phishing.challengeId, response: wrongOrigin })).statusCode).toBe(401)
@@ -382,10 +396,18 @@ describe('WebAuthn passkeys', () => {
     const otherKey = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey
     const forged = authenticator.assert(stranger.options.challenge, { key: otherKey, counter: 9 })
     expect((await call('POST', '/auth/biometric/verify', { challengeId: stranger.challengeId, response: forged })).statusCode).toBe(401)
+
+    /* Removed by its owner only, once; after that it opens nothing. */
+    const mine = (await call('GET', '/auth/biometric/credentials', undefined, session.accessToken)).json().credentials
+    const path = '/auth/biometric/credentials/:id'.replace(':id', mine[0].id)
+    expect((await call('DELETE', path, undefined, manager)).statusCode).toBe(404)
+    expect((await call('DELETE', path, undefined, session.accessToken)).statusCode).toBe(204)
+    expect((await call('DELETE', path, undefined, session.accessToken)).statusCode).toBe(404)
+    const gone = (await call('POST', '/auth/biometric/challenge', {})).json()
+    const late = { challengeId: gone.challengeId, response: authenticator.assert(gone.options.challenge, { counter: 12 }) }
+    expect((await call('POST', '/auth/biometric/verify', late)).statusCode).toBe(401)
   })
 })
-
-/* ------------------------------------------------------------------- SSO */
 
 describe('OIDC single sign-on', () => {
   async function configureIdp(bearer: string, extra: Record<string, unknown> = {}) {
