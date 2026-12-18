@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1144,
-    "cases": 10982,
+    "suites": 1145,
+    "cases": 10998,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 675,
       "SECURITY": 347,
-      "UNIT_OR_API": 8106,
+      "UNIT_OR_API": 8122,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -15020,10 +15020,12 @@
         "writes every figure to the halala, with no float drift",
         "has no return section when the server figures are not in hand",
         "downloads the return with the figures the server computed, not a sum of the rows",
+        "ignores the search box: the export carries every issued invoice of the period",
+        "ignores paging: an invoice beyond the first page the API serves is exported too",
         "waits for the return to answer before it exports, and says nothing when it failed",
         "exports a period that holds no issued invoice, because it still has a return"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -22980,6 +22982,35 @@
         "turns an unreachable server into a failure that names itself"
       ],
       "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CSV-TEST-TS",
+      "file": "app/tests/unit/csv.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "toCsv — a formula in a cell is made inert",
+        "toCsv — a figure stays a figure"
+      ],
+      "cases": [
+        "prefixes a cell that starts with = so the spreadsheet reads text",
+        "prefixes a cell that starts with +",
+        "prefixes a cell that starts with -",
+        "prefixes a cell that starts with @",
+        "prefixes a cell that starts with a tab",
+        "prefixes a cell that starts with a carriage return",
+        "quotes the cell when the escaped text holds a comma, and doubles a quote in it",
+        "leaves a cell that does not start with one of those characters alone",
+        "escapes every cell of a row, not just the first",
+        "escapes a header cell too",
+        "keeps a negative amount negative, so a spreadsheet reads it as a number",
+        "keeps a figure that starts with + or = as a figure",
+        "treats a name that happens to look like a figure as a name",
+        "quotes a figure that holds a comma, so the columns do not shift"
+      ],
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": []
     },

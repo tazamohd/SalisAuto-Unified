@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-18
 
-1144 spec files containing 10982 test cases.
+1145 spec files containing 10998 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 859 | 8106 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 860 | 8122 | Handler behaviour, repository seam, presentation |
 | E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 61 | 675 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 397 | 5072 |
-| app | 589 | 4814 |
+| app | 590 | 4830 |
 | browser | 158 | 1096 |
 
 ## Suites
@@ -490,7 +490,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/tasks-list.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/tax-management-input-vat.test.tsx` | UNIT_OR_API | 1 | accountant |
 | `app/tests/component/tax-management-output-vat-list.test.tsx` | UNIT_OR_API | 11 | accountant |
-| `app/tests/component/tax-management-vat-return-export.test.tsx` | UNIT_OR_API | 9 | accountant |
+| `app/tests/component/tax-management-vat-return-export.test.tsx` | UNIT_OR_API | 11 | accountant |
 | `app/tests/component/technician-app-home.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/technician-attendance.test.tsx` | UNIT_OR_API | 5 | technician |
 | `app/tests/component/technician-job-timer.test.tsx` | UNIT_OR_API | 14 | technician, owner |
@@ -724,6 +724,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/control-room-tickets.test.ts` | UNIT_OR_API | 25 | superadmin |
 | `app/tests/unit/crm-api-fixture.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/crm-api.test.ts` | UNIT_OR_API | 6 | — |
+| `app/tests/unit/csv.test.ts` | UNIT_OR_API | 14 | — |
 | `app/tests/unit/customer-app-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/dashboard-metrics.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/default-services.test.ts` | UNIT_OR_API | 3 | — |
