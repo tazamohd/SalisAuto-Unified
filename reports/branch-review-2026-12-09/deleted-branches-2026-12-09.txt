@@ -562,3 +562,10 @@ edb35916416ab8b60cd79d670fac9245436d3784  claude/remove-duplicate-pr-reporter  (
 
 ## Remote branch count: 77 (regrowth) -> 74 (3 newly merged; autoclaw/e2e-mvp-scenarios merged and deleted by its own PR flow)
 # Restore any branch: git push origin <sha>:refs/heads/<name>
+
+## Newly-merged remote ref deleted 2026-12-18 morning (1: claude/outbox-migration-refs, base 364f5a3b24fed24b32bd4b22350485285e9dc108)
+
+69d1f0044edc2df0cee02b753a138fcfb44ee762  claude/outbox-migration-refs  (merged into origin/main@364f5a3b24fed24b32bd4b22350485285e9dc108)
+
+## Remote branch count: 77 -> 76 (1 newly merged)
+# Restore any branch: git push origin 69d1f0044edc2df0cee02b753a138fcfb44ee762:refs/heads/claude/outbox-migration-refs
