@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-17
 
 ## Purpose and scope
 
@@ -76,16 +76,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/reports/open-payables` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/requisitions` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 7 |
-| GET | `/api/v1/procurement/requisitions/:id` | procurement:? | generated | — | 7 |
+| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 8 |
+| GET | `/api/v1/procurement/requisitions/:id` | procurement:? | generated | — | 8 |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | 4 |
 | POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 5 |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | 3 |
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 2 |
-| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 7 |
+| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 8 |
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 7 |
+| GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 8 |
 | GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 5 |
 | POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 15 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |

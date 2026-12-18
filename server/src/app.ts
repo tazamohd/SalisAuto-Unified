@@ -72,6 +72,8 @@ import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+/* ── HR: employee cost breakdown (`drizzle/0182`) ── */
+import { registerEmployeeCostRoutes } from './routes/employee-cost'
 import { registerCommissionRoutes } from './routes/commissions'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
@@ -1087,6 +1089,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
       /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerEmployeeCostRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
       registerEquipmentWarrantyRoutes(api, { db: deps.db })
