@@ -985,7 +985,7 @@
       "title": "agency-tax-strategist",
       "desc": "ZATCA VAT correctness end to end, invoice to return, as the regulatory line moves.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D10"
       ]
@@ -993,9 +993,9 @@
     "A072": {
       "lvl": "A",
       "title": "agency-bookkeeper-controller",
-      "desc": "Validate that the accounting module closes a real month with real controls.",
+      "desc": "Validate that the accounting module closes a real month with real controls. Blocked 2026-12-17 on audit task 1.8.2: giving the owner a create right on expenses means the module-wide accounting:c cell, which also opens journal entries, supplier bills and payment registration and overturns ten named tests; a decision is asked in PR #517. The other six tasks of the group are done there.",
       "owner": "",
-      "status": "todo",
+      "status": "risk",
       "up": [
         "D10"
       ]

@@ -22,7 +22,7 @@ import {
   ServerTotalsNote,
 } from '../ReportControls'
 import { inDateRange, rowDateIso } from '../reporting'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { useInvoicesSummary } from '../useFinanceReports'
 import { RevenueBoardView } from './revenue-board'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
@@ -77,9 +77,9 @@ export function SalesReports() {
           invoice.cust,
           invoice.due,
           invoice.status,
-          fromHalalas(money.totalHalalas).toFixed(2),
-          money.fromServer ? fromHalalas(money.paidHalalas).toFixed(2) : '',
-          money.fromServer ? fromHalalas(money.balanceHalalas).toFixed(2) : '',
+          num(fromHalalas(money.totalHalalas).toFixed(2)),
+          money.fromServer ? num(fromHalalas(money.paidHalalas).toFixed(2)) : '',
+          money.fromServer ? num(fromHalalas(money.balanceHalalas).toFixed(2)) : '',
         ]
       }),
     )

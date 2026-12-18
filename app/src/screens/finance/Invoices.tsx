@@ -24,7 +24,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { InvoiceRowActions } from './InvoiceActions'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Unavailable } from '@/components/ui/Unavailable'
@@ -439,8 +439,8 @@ export function Invoices() {
     if (chosen.length === 0) throw new Error(t('Choose at least one column to export.'))
     const value = (invoice: Invoice, key: string): unknown => {
       const money = invoiceMoney(invoice)
-      if (key === 'amount') return fromHalalas(money.totalHalalas).toFixed(2)
-      if (key === 'balance') return money.fromServer ? fromHalalas(money.balanceHalalas).toFixed(2) : ''
+      if (key === 'amount') return num(fromHalalas(money.totalHalalas).toFixed(2))
+      if (key === 'balance') return money.fromServer ? num(fromHalalas(money.balanceHalalas).toFixed(2)) : ''
       return (invoice as unknown as Record<string, unknown>)[key] ?? ''
     }
     const csv = toCsv(

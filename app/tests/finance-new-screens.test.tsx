@@ -32,6 +32,14 @@ vi.mock('@/data/useCollection', async () => {
       error: null,
       refetch: () => undefined,
     }),
+    /* Tax Management reads the invoices through `useWholeCollection` — every
+     * page the API serves — so its export carries the whole period. */
+    useWholeCollection: (key: string) => ({
+      data: store()[key] ?? [],
+      isLoading: false,
+      error: null,
+      refetch: () => undefined,
+    }),
     useEntity: (key: string, id?: string) => ({
       data:
         id === undefined
