@@ -2345,8 +2345,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/PRODUCTION_SETUP_CHECKLIST.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 23428,
-      "lines": 431,
+      "bytes": 23771,
+      "lines": 436,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -7053,7 +7053,7 @@
     {
       "path": "orchestration/AGENCY-AGENT-PLAN.md",
       "section": "orchestration",
-      "bytes": 29158,
+      "bytes": 29288,
       "lines": 480,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
