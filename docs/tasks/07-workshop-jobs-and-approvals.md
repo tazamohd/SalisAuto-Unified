@@ -155,6 +155,30 @@ Acceptance: Inspect the implementation commit and board, define required reading
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-18, A015, in review; not closed):
+- **What was missing.** The deferral is recorded in `project-control/design-port/WAVE-0.md`: the inspection board shows pad thickness, tread depth and battery voltage and charge, but `inspection_findings` had no number or unit column. This was re-checked against the schema before building, and `diag_findings` has none either.
+- **Readings defined.** The product owner chose to build only the board's own readings:
+  - `pad_thickness` (mm) on Brake Pads
+  - `tread_depth` (mm) on Tire Tread
+  - `battery_voltage` (V) and `battery_charge` (%) on Battery
+
+  The contract's `INSPECTION_MEASUREMENTS` fixes each key's unit and upper bound. The app's `INSPECTION_READINGS` in `inspection-points.ts` mirrors it.
+- **Source and storage.** The source is what the technician measures and types at the point. Migration **0183** was allocated by the product owner on 2026-12-18, since L3 had allocated no range to this lane. It adds `inspection_findings.measurements`:
+  - a jsonb list of `{ key, hundredths }`, defaulting to `[]`, with a CHECK that it is an array;
+  - values are integer hundredths of the unit, so no float is ever stored.
+
+  No RLS change. Both write paths accept the list: `POST /job-cards/:id/inspection-findings` and the generic PATCH, where the list is replaced whole. The contract refuses an unknown key, a value over the bound, a fraction of a hundredth, a negative value, a repeated key, and a unit sent in the body. Readings freeze with the severity once a finding is released to the customer (409).
+- **Missing state.** A point that takes readings and has a verdict but no figure shows "Not measured", never a zero. A point that takes none shows nothing. Findings recorded before 0183, or read from a server that does not send the field, also read as not measured.
+- **On screen** (`WorkshopInspection.tsx`, `InspectionReadings.tsx`):
+  - The figure and unit appear under the point's name. Digits are Latin and LTR; labels and units are translated.
+  - Fields in the point's details save on blur. Arabic digits and the Arabic decimal separator are accepted.
+  - A figure the server would refuse is held back with the reason shown.
+  - The fields are disabled once the finding is released.
+- **Not built.** The board's single result-panel measurement list is not drawn (the figures sit on their points), and neither is the customer health-check report.
+- **Tests.**
+  - `server/tests/inspection-finding-measurements.test.ts` (19, against PostgreSQL 16)
+  - `app/tests/component/workshop-inspection-readings.test.tsx` (10)
+
 ### FIX-009
 
 **Resolve job-card total deferral**

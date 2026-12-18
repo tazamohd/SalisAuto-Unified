@@ -1649,9 +1649,12 @@ rendered box rather than assumed.
   visible-damage panel. Photo annotations are a different thing and already exist.
 - **No store for**: bay, a promised delivery time, a check-in signature, or a draft check-in. Four
   separate small decisions, all of which several boards draw.
-- **A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
+- ~~**A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
   inspection board's pad thickness, tread depth and battery voltage. Three boards draw them and no
-  column holds one.
+  column holds one.~~ **Built, FIX-008 (2026-12-18)**: migration 0183 adds `measurements` (a list
+  of `{ key, hundredths }`, the key fixing the unit), and the inspection checklist shows and records
+  pad thickness, tread depth, battery voltage and state of charge. The result panel's
+  measurement *list* is still not drawn; the figures sit on their own points.
 - **A job-card or vehicle link on OBD readings.** `ObdReadingRow` is keyed by `deviceId`, so no
   screen can say whether *this car* has fault codes. The inspection board's "OBD codes" line is
   absent for that reason.

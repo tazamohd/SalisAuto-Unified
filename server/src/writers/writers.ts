@@ -1485,9 +1485,10 @@ const RAW_WRITERS: Record<string, Writer> = {
      * `inspectionFindingUpdate`, so no PATCH moves a finding past a gate. */
     async toColumns(input, _ctx, existing) {
       if (existing && CUSTOMER_VISIBLE_REVIEW_STATUSES.includes(existing.reviewStatus as InspectionFindingReviewStatus)) {
-        const frozen = ['customerNote', 'severity', 'estimateLineId'].filter((key) => key in input)
+        /* FIX-008: the readings travel with the severity they support. */
+        const frozen = ['customerNote', 'severity', 'estimateLineId', 'measurements'].filter((key) => key in input)
         if (frozen.length > 0) {
-          throw conflict('This finding has been released to the customer; its customer wording, severity and estimate line are fixed.')
+          throw conflict('This finding has been released to the customer; its customer wording, severity, readings and estimate line are fixed.')
         }
       }
       return { ...input }

@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-18
 
 ## Purpose and scope
 
@@ -177,7 +177,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 13 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 29 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 30 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 8 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 17 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
@@ -199,16 +199,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/gate-passes/export` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/gate-passes/scan` | jobcards:e | explicit | — | 2 |
-| GET | `/api/v1/inspection-findings` | jobcards:? | generated | — | 4 |
+| GET | `/api/v1/inspection-findings` | jobcards:? | generated | — | 5 |
 | POST | `/api/v1/inspection-findings` | jobcards:? | generated | — | 2 |
 | DELETE | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 5 |
-| PATCH | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 4 |
-| POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | explicit | — | 3 |
+| PATCH | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 5 |
+| POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | explicit | — | 4 |
 | GET | `/api/v1/inspection-findings/:id/history` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/inspection-findings/:id/media` | jobcards:e | explicit | — | 6 |
-| POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | explicit | — | 3 |
-| POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | explicit | — | 3 |
+| POST | `/api/v1/inspection-findings/:id/media` | jobcards:e | explicit | — | 7 |
+| POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | explicit | — | 4 |
+| POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | explicit | — | 4 |
 | POST | `/api/v1/inspection-findings/bulk-delete` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/inspection-findings/bulk-update` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-findings/export` | jobcards:? | generated | — | 4 |
@@ -226,7 +226,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inspection-media/export` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | 6 |
 | POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 7 |
-| POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 7 |
+| POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 8 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |

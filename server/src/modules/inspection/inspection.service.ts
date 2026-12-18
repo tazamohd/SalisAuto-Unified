@@ -92,6 +92,7 @@ export async function createFinding(
     internalNote: input.internalNote ?? null,
     customerNote: input.customerNote ?? null,
     estimateLineId: input.estimateLineId ?? null,
+    measurements: input.measurements ?? [],
     recordedBy: principal.userId,
     createdBy: principal.userId,
     updatedBy: principal.userId,

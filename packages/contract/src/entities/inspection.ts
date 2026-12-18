@@ -29,6 +29,54 @@ import { appRow } from './common'
 export const inspectionSeverity = z.enum(['ok', 'monitor', 'attention', 'urgent', 'unsafe'])
 export type InspectionSeverity = z.infer<typeof inspectionSeverity>
 
+/** FIX-008 · the readings a technician can measure at an inspection point,
+ *  each with the one unit it is measured in and the largest value accepted.
+ *
+ *  The key fixes the unit: a finding never stores a unit of its own, so a
+ *  tread depth cannot be saved in volts. Values are integer **hundredths** of
+ *  the unit (2.5 mm is 250, 12.6 V is 1260), the same reason money is halalas:
+ *  no binary float is stored. The bounds refuse a typo (25 mm of brake pad, a
+ *  140% charge) rather than judge the car; what a reading means for the
+ *  verdict is still the technician's call on the severity ladder. */
+export const INSPECTION_MEASUREMENTS = {
+  pad_thickness: { unit: 'mm', maxHundredths: 2_000 },
+  tread_depth: { unit: 'mm', maxHundredths: 2_000 },
+  battery_voltage: { unit: 'V', maxHundredths: 2_000 },
+  battery_charge: { unit: '%', maxHundredths: 10_000 },
+} as const satisfies Record<string, { unit: string; maxHundredths: number }>
+
+export const inspectionMeasurementKey = z.enum(['pad_thickness', 'tread_depth', 'battery_voltage', 'battery_charge'])
+export type InspectionMeasurementKey = z.infer<typeof inspectionMeasurementKey>
+
+export const inspectionMeasurement = z
+  .object({
+    key: inspectionMeasurementKey,
+    hundredths: z.number().int().nonnegative(),
+  })
+  /* Strict: a body that says `unit: 'in'` is refused rather than having the
+   * unit dropped and the inches stored as millimetres. */
+  .strict()
+  .superRefine((value, ctx) => {
+    const max = INSPECTION_MEASUREMENTS[value.key].maxHundredths
+    if (value.hundredths > max) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['hundredths'],
+        message: `${value.key} cannot exceed ${max / 100} ${INSPECTION_MEASUREMENTS[value.key].unit}.`,
+      })
+    }
+  })
+export type InspectionMeasurement = z.infer<typeof inspectionMeasurement>
+
+/** A finding's readings: at most one per key. An empty list means "not
+ *  measured", which is what every finding recorded before FIX-008 reads as. */
+export const inspectionMeasurements = z
+  .array(inspectionMeasurement)
+  .max(Object.keys(INSPECTION_MEASUREMENTS).length)
+  .refine((list) => new Set(list.map((entry) => entry.key)).size === list.length, {
+    message: 'Each reading may be given once.',
+  })
+
 export const inspectionMediaKind = z.enum(['photo', 'video'])
 export type InspectionMediaKind = z.infer<typeof inspectionMediaKind>
 
@@ -77,6 +125,7 @@ export const inspectionFindingCreateBody = z.object({
   internalNote: z.string().max(2000).optional(),
   customerNote: z.string().max(2000).optional(),
   estimateLineId: ulid.optional(),
+  measurements: inspectionMeasurements.optional(),
 })
 export type InspectionFindingCreateBody = z.infer<typeof inspectionFindingCreateBody>
 
@@ -89,6 +138,8 @@ export const inspectionFindingUpdate = z.object({
   internalNote: z.string().max(2000).nullable().optional(),
   customerNote: z.string().max(2000).nullable().optional(),
   estimateLineId: ulid.nullable().optional(),
+  /** The whole list, replacing what was there; `[]` clears every reading. */
+  measurements: inspectionMeasurements.optional(),
 })
 export type InspectionFindingUpdate = z.infer<typeof inspectionFindingUpdate>
 
@@ -206,6 +257,7 @@ export const inspectionFindingRow = appRow({
   customerDecidedBy: ulid.nullable(),
   customerDecidedAt: z.string().nullable(),
   customerDecisionSource: inspectionFindingDecisionSource.nullable(),
+  measurements: z.array(inspectionMeasurement),
 })
 export type InspectionFindingRow = z.infer<typeof inspectionFindingRow>
 

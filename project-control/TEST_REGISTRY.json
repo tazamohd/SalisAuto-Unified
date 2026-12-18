@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1142,
-    "cases": 10950,
+    "suites": 1145,
+    "cases": 10968,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8095,
+      "UNIT_OR_API": 8113,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -16641,6 +16641,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-INSPECTION-READINGS-TEST-TSX",
+      "file": "app/tests/component/workshop-inspection-readings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "what the checklist shows",
+        "recording a reading",
+        "parseReading"
+      ],
+      "cases": [
+        "shows the measured figure with its unit, and \"Not measured\" where a verdict has none",
+        "reads a finding from a server that sends no readings as not measured",
+        "shows both of the battery’s readings",
+        "writes the label and unit in Arabic, and keeps the digits Latin and left-to-right",
+        "saves the typed figure in hundredths on blur, reading Arabic digits as numbers",
+        "clearing a field removes that reading and keeps the other one",
+        "holds back a figure the server would refuse, says why, and saves nothing",
+        "does not save when the figure has not changed",
+        "locks the readings once the finding has been released to the customer",
+        "reads figures as hundredths and refuses what the contract refuses"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-INSPECTION-RESULT-TEST-TSX",
       "file": "app/tests/component/workshop-inspection-result.test.tsx",
       "kind": "UNIT_OR_API",
@@ -23479,6 +23507,23 @@
         "contains no credential in any of the formats one takes"
       ],
       "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-INSPECTION-READINGS-PARITY-TEST-TS",
+      "file": "app/tests/unit/inspection-readings-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "inspection readings parity"
+      ],
+      "cases": [
+        "offers exactly the contract’s reading keys, with the same unit and bound",
+        "maps every point only to keys the contract knows",
+        "locks readings in exactly the states a customer can see"
+      ],
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },
@@ -38561,6 +38606,74 @@
         "parts",
         "hr",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INSPECTION-FINDING-MEASUREMENTS-TEST-TS",
+      "file": "server/tests/inspection-finding-measurements.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "recording readings",
+        "readings the contract cannot vouch for",
+        "once a finding is released to the customer",
+        "the database"
+      ],
+      "cases": [
+        "stores the readings given with a new finding, and serves them back",
+        "reads a finding recorded with no reading as not measured — an empty list, never zero",
+        "replaces the readings on PATCH, and an empty list clears them",
+        "freezes its readings with its severity",
+        "refuses a measurements value that is not a list"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": "GET",
+          "path": "/inspection-findings",
+          "norm": "inspection-findings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/inspection-findings/${created._id}",
+          "norm": "inspection-findings/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/${created._id}/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${created._id}/request-check",
+          "norm": "inspection-findings/*/request-check"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${created._id}/supervisor-decision",
+          "norm": "inspection-findings/*/supervisor-decision"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${created._id}/advisor-release",
+          "norm": "inspection-findings/*/advisor-release"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "technician",
+        "advisor",
+        "manager"
       ]
     },
     {

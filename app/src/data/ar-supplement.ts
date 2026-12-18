@@ -1,5 +1,17 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Inspection readings (FIX-008, 2026-12) ──────────────────────────────────
+  // The figures measured at a point: brake pads and tread in millimetres, the
+  // battery's voltage and state of charge. «فولت» is the unit, not a symbol.
+  "Pad thickness": "سماكة الفحمات",
+  "Tread depth": "عمق نقشة الإطار",
+  "Battery voltage": "جهد البطارية",
+  "State of charge": "نسبة الشحن",
+  "V": "فولت",
+  "Could not save the reading": "تعذّر حفظ القراءة",
+  "Enter a number with at most two decimals.": "أدخل رقمًا بمنزلتين عشريتين على الأكثر.",
+  "That reading is higher than this check allows.": "هذه القراءة أعلى مما يسمح به هذا الفحص.",
+
   // ── Check-in technician and bay (FIX-004, 2026-12) ──────────────────────────
   // The counter assigns the technician and the service bay while receiving the
   // car. «مسار الخدمة» follows the override already used for "Bay".

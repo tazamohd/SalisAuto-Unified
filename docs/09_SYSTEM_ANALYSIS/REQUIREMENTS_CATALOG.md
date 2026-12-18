@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 398 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-18 · 398 requirements
 
 ## What these requirements are, and what they are not
 
@@ -163,7 +163,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-SERVICES | `services` holds 11 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOB-CARDS | `job_cards` holds 40 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DECLINED-JOBS | `declined_jobs` holds 27 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-INSPECTION-FINDINGS | `inspection_findings` holds 32 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INSPECTION-FINDINGS | `inspection_findings` holds 33 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INSPECTION-MEDIA | `inspection_media` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DELIVERY-SIGNOFFS | `delivery_signoffs` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-GATE-PASSES | `gate_passes` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

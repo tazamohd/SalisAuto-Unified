@@ -59,6 +59,17 @@ export interface InspectionFindingRow extends EntityMeta {
   customerDecidedBy: string | null
   customerDecidedAt: string | null
   customerDecisionSource: 'approval_link' | 'portal' | 'staff' | null
+  /** FIX-008 · what was measured at this point. Empty, or absent from an
+   *  older server, means "not measured". Mirrors `inspectionMeasurements`. */
+  measurements?: InspectionMeasurement[]
+}
+
+/** One measured reading: the key fixes the unit, the value is an integer
+ *  count of hundredths of it (2.5 mm is 250). Mirrors `inspectionMeasurement`
+ *  in `packages/contract/src/entities/inspection.ts`. */
+export interface InspectionMeasurement {
+  key: 'pad_thickness' | 'tread_depth' | 'battery_voltage' | 'battery_charge'
+  hundredths: number
 }
 
 export type InspectionFindingReviewStatus =

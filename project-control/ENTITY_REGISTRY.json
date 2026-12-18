@@ -15,7 +15,7 @@
     "audited": 268,
     "withMoneyColumns": 85,
     "rlsEnabled": 288,
-    "columns": 5326
+    "columns": 5327
   },
   "entities": [
     {
@@ -17747,6 +17747,21 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "measurements",
+          "column": "measurements",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "sql`'[]'::jsonb`",
           "references": null,
           "money": false,
           "presentational": false

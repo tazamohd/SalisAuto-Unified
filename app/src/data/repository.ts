@@ -47,6 +47,7 @@ export type {
   InspectionAnnotation,
   InspectionFindingReviewStatus,
   InspectionFindingRow,
+  InspectionMeasurement,
   InspectionMediaRow,
   InsuranceClaimRow,
   InsurancePolicyRow,
