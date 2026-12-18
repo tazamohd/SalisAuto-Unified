@@ -2,12 +2,43 @@
  *  (`parseCsv`) and handing a document to the user as a download
  *  (`downloadCsv`). Shared by the reporting screens and `FinanceList`. */
 
-/** One cell, escaped for RFC-4180: quote when it holds a comma, quote or
- *  newline, and double any embedded quote. Everything is coerced to string
+/** A spreadsheet runs a cell that starts with `=`, `+`, `-`, `@`, a tab or a
+ *  carriage return as a formula. Customer names, notes and reasons are typed
+ *  by other people, so a text cell that starts with one of those characters is
+ *  exported with a leading apostrophe, and the spreadsheet reads it as text. */
+const FORMULA_START = /^[=+\-@\t\x0d]/
+
+/** A cell that holds a number this code wrote itself, and is never made
+ *  inert. A negative amount has to stay `-15.00`: a spreadsheet reads that as
+ *  minus fifteen, and reads `'-15.00` as a piece of text. So a figure takes
+ *  its own path rather than being guessed at from its shape — a customer
+ *  called "-15.00" is a name, and a name is text.
+ *
+ *  Wrap the figure: `num(fromHalalas(money.totalHalalas).toFixed(2))`. */
+export interface CsvNumber {
+  readonly csvNumber: string
+}
+
+/** Marks a cell as a number, so `toCsv` writes it as written. */
+export function num(value: string | number): CsvNumber {
+  return { csvNumber: typeof value === 'number' ? String(value) : value }
+}
+
+/** One cell, escaped for RFC-4180 and made safe for a spreadsheet. A text cell
+ *  that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is run as a
+ *  formula when the file is opened; so a single quote goes in front of it
+ *  first and the cell reads as text. A figure, marked with `num(...)`, is left
+ *  exactly as written. Then the cell is quoted when it holds a comma, quote or
+ *  newline, and any embedded quote is doubled. Everything is coerced to string
  *  first so a number or a boolean cannot slip through unquoted-but-unsafe. */
 function csvCell(value: unknown): string {
+  if (value != null && typeof value === 'object' && 'csvNumber' in value) {
+    const text = String((value as CsvNumber).csvNumber)
+    return /[",\n\x0d\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+  }
   const text = value == null ? '' : String(value)
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+  const safe = FORMULA_START.test(text) ? `'${text}` : text
+  return /[",\n\x0d\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 
 /** A CSV document from a header row and body rows. Pure — returns the text so a
