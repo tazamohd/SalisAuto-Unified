@@ -1,5 +1,20 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Check-in technician and bay (FIX-004, 2026-12) ──────────────────────────
+  // The counter assigns the technician and the service bay while receiving the
+  // car. «مسار الخدمة» follows the override already used for "Bay".
+  "Technician and bay": "الفني ومسار الخدمة",
+  "Optional. Assign now, or later from the job card.": "اختياري. عيّن الآن أو لاحقًا من بطاقة العمل.",
+  "Service bay": "مسار الخدمة",
+  "The bays could not be loaded.": "تعذّر تحميل مسارات الخدمة.",
+  "In bay now": "في مسار الخدمة الآن",
+  "Move to another bay": "النقل إلى مسار خدمة آخر",
+  "No free bay right now. Check-in can still go ahead; move the car into a bay later from the bay board.":
+    "لا يوجد مسار خدمة متاح الآن. يمكن إتمام الاستلام، ثم إدخال السيارة إلى مسار خدمة لاحقًا من لوحة المسارات.",
+  "Moving...": "جارٍ النقل...",
+  "Take out of the bay": "إخراج من مسار الخدمة",
+  "The bay could not be assigned.": "تعذّر تعيين مسار الخدمة.",
+
   // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
   // The workshop/portal approval screen's third step: the code only verifies,
   // and the captured signature plus Approve does the signing (DF-007).

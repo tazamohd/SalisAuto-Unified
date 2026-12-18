@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1140,
-    "cases": 10936,
+    "suites": 1141,
+    "cases": 10943,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8081,
+      "UNIT_OR_API": 8088,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -16227,6 +16227,40 @@
       "touches": [],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-ASSIGNMENT-TEST-TSX",
+      "file": "app/tests/component/workshop-check-in-assignment.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the bay, chosen at check-in",
+        "the technician, chosen at check-in",
+        "who sees the panel"
+      ],
+      "cases": [
+        "offers only free, in-service bays and moves the card into the one chosen",
+        "shows the bay the card already holds, read back from the bay board",
+        "shows the server refusal in its own words and claims no move",
+        "says when no bay is free, and check-in stays available",
+        "assigns through the job card writer",
+        "is hidden from the front desk, which holds no jobcards:e and would be refused",
+        "reads in Arabic"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "frontdesk",
+        "technician"
       ]
     },
     {

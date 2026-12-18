@@ -23826,7 +23826,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-ASSIGNMENT-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-WORKSHOP-PHOTOS",

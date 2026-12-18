@@ -27,6 +27,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { checkInPolicyApi, isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
+import { AssignTechnicianControl } from './AssignTechnician'
+import { CheckInBayControl } from './CheckInBay'
 import { StageNotice, stageBusy } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobCustomer, useJobVehicle } from './jobLinks'
@@ -486,6 +488,24 @@ export function WorkshopCheckIn() {
               </div>
             </div>
           </StagePanel>
+
+          {/* FIX-004: who works on the car and where, settled at the counter.
+            * Both are the job card's own writers (`POST /jobs/:id/assign`,
+            * `PUT /jobs/:id/bay`), written when their button is pressed, and
+            * both are optional — check-in completes without them, and the job
+            * card and the bay board can still set them later. Each control
+            * hides itself from a role the server would refuse. */}
+          {isLive && can('jobcards', 'e') ? (
+            <StagePanel icon="UserCog" title="Technician and bay">
+              <div className="flex flex-col gap-4">
+                <p className="m-0 text-xs text-muted">
+                  {t('Optional. Assign now, or later from the job card.')}
+                </p>
+                <AssignTechnicianControl job={job} currentName={job.assignedTechName ?? undefined} />
+                <CheckInBayControl job={job} />
+              </div>
+            </StagePanel>
+          ) : null}
 
           <StagePanel icon="Camera" title="Exterior Condition">
             <WalkaroundPhotos jobRef={job?._id ?? job?.id ?? ''} disabled={stageBusy(stage)} />

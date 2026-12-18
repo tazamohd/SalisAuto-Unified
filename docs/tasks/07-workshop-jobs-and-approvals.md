@@ -93,6 +93,13 @@ Acceptance: Inspect existing job-assignment contract and permission; valid selec
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-18, A015, in review; not closed):
+- Contract and permission inspected: no new endpoint. The technician uses `POST /jobs/:id/assign` (`server/src/routes/workshop.ts`), and the bay uses `PUT /jobs/:id/bay` (`server/src/routes/workshop-ops/service-bays.ts`, body `jobBayAssignBody`). Both are gated on `jobcards:e`, and the server owns the stage, blocked-bay, occupied-bay and version rules.
+- `app/src/screens/workshop/WorkshopCheckIn.tsx` gains a "Technician and bay" panel. It holds `AssignTechnicianControl`, reused from the job card, and the new `CheckInBay.tsx`. Each write happens when its button is pressed, not in the check-in draft, and the current bay is read back from `GET /workshop/bays/board`, so it survives a reload.
+- Only free, in-service bays are offered. A server refusal is shown in the server's own words, and a role without `jobcards:e` sees no controls.
+- Tests: `app/tests/component/workshop-check-in-assignment.test.tsx`.
+- Open for the product owner: `frontdesk` holds `jobcards: 'vc'`, so the counter role cannot assign. Whether reception should get the `e` grant, or a narrower one, is a product/RBAC decision and has not been made here.
+
 ### FIX-006
 
 **Integrate canonical job-card stage filtering**
