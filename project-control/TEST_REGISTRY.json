@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -25883,7 +25883,7 @@
       ],
       "cases": [
         "commits the event before the response that acknowledges the write",
-        "refuses to acknowledge a write whose outbox row could not be written",
+        "rolls the write back when its outbox row cannot be written — no write, no event",
         "records an event for a requester whose own scope the table refuses",
         "recovers a pending event a crash left behind, and the rule is dispositioned once",
         "delivers a duplicate without acting twice — one run row per (event, rule)",

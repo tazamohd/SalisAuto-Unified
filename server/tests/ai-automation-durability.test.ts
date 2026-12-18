@@ -19,15 +19,18 @@
  *  5. **A poison event is given up on, visibly.** An evaluation that keeps
  *     throwing ends `failed` with the reason, after a bounded number of
  *     attempts, instead of being re-claimed on every tick forever.
- *  6. **No record, no acknowledgement.** A write whose outbox row cannot be
- *     written is answered with an error, never a 2xx — the other half of
- *     promise 1, and the only way a client can tell that nothing durable
- *     was recorded.
+ *  6. **No record, no write.** The row joins the triggering handler's own
+ *     transaction, so a write whose outbox row cannot be written is both
+ *     answered with an error and rolled back — the other half of promise 1.
+ *     A 500 never leaves a committed write with no event behind it.
  *
- *  Plus the one scoping rule the outbox depends on: the row is the
- *  organization's record, written under the organization's scope, never the
- *  requester's — a narrow-scoped requester's own scope is refused by the
- *  table's policies, and must not take the write down with it.
+ *  Plus the one scoping rule the outbox depends on. A staff write records on
+ *  its own transaction under its own context, which the table's policies admit
+ *  because the row takes its branch from the principal. A portal requester's
+ *  context (`self`, `external`) they refuse outright, so such a write keeps
+ *  the older path: the row is written under a widened, organization-scoped
+ *  context in a transaction of its own — durable, not atomic — and must not
+ *  take the write down with it.
  *
  *  Assertions are on outcomes — the row's state, the run rows — rather than
  *  on what one call returned, because the recovery worker also ticks in the
@@ -38,7 +41,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { withAuthPlane } from '../src/auth/context'
 import { MAX_RECOVERY_ATTEMPTS } from '../src/ai/automation'
-import { aiOrgSettings, automationEvents, automationRules, automationRuns } from '../src/db/schema'
+import { aiOrgSettings, automationEvents, automationRules, automationRuns, jobCards } from '../src/db/schema'
 import type { Principal } from '../src/db/tenant'
 import { SEED, startHarness, type Harness } from './harness'
 
@@ -133,6 +136,19 @@ async function outboxRow(id: string): Promise<OutboxRow> {
   return row
 }
 
+/** How many job cards carry this vehicle label — the write half of the
+ *  atomicity promise, read straight from the table so a rolled-back create
+ *  cannot hide behind a presented response. */
+async function jobCardCount(vehicleLabel: string): Promise<number> {
+  const [row] = await withAuthPlane(harness.handle.db, (tx) =>
+    tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(jobCards)
+      .where(eq(jobCards.vehicleLabel, vehicleLabel)),
+  )
+  return row!.count
+}
+
 /** How many events the outbox holds at all. */
 async function outboxCount(): Promise<number> {
   const [row] = await withAuthPlane(harness.handle.db, (tx) =>
@@ -214,16 +230,17 @@ describe('the automation outbox', () => {
     expect((await outboxRows(jobId))[0]!.status).toBe('done')
   })
 
-  it('refuses to acknowledge a write whose outbox row could not be written', async () => {
+  it('rolls the write back when its outbox row cannot be written — no write, no event', async () => {
     const before = await outboxCount()
 
     /* The durable half fails, as it would against a database that refuses
      * the insert. Injected at the engine's own boundary so the case holds
      * whatever privileges the suite's database grants the application role —
-     * a superuser there would shrug a REVOKE off. A queued-and-forgotten
-     * insert would let this write answer 201; an awaited one cannot. */
-    const engine = harness.app.automation as unknown as { record: () => Promise<string> }
-    const record = vi.spyOn(engine, 'record').mockRejectedValue(new Error('outbox unavailable'))
+     * a superuser there would shrug a REVOKE off. `recordIn` is the in-handler
+     * insert: it runs on the handler's own transaction, so its failure takes
+     * that transaction down with it. */
+    const engine = harness.app.automation as unknown as { recordIn: () => Promise<string> }
+    const recordIn = vi.spyOn(engine, 'recordIn').mockRejectedValue(new Error('outbox unavailable'))
     try {
       const response = await send('POST', '/jobs', manager, {
         customerName: 'Refused Customer',
@@ -233,17 +250,18 @@ describe('the automation outbox', () => {
       /* Not "created": a 2xx promises a durable outbox row, and there is none. */
       expect(response.statusCode).toBe(500)
     } finally {
-      record.mockRestore()
+      recordIn.mockRestore()
     }
 
-    /* Nothing was recorded, so there is nothing for recovery to pick up. The
-     * limit this states, rather than hides: the refusal is honest, but the
-     * write it refused to acknowledge is not rolled back — the engine's
-     * header says so, and closing that gap means writing the row inside each
-     * triggering handler's own transaction. */
+    /* The atomicity promise, both halves. Nothing was recorded, so there is
+     * nothing for recovery to pick up — and, unlike the separate-transaction
+     * outbox this replaced, the write the 500 refused to acknowledge is gone
+     * too. There is no state in which the job card exists and the event that
+     * should have followed it does not. */
     expect(await outboxCount()).toBe(before)
     await harness.app.automation.recoverPending()
     expect(await outboxCount()).toBe(before)
+    expect(await jobCardCount('Refused Car')).toBe(0)
   })
 
   it('records an event for a requester whose own scope the table refuses', async () => {
