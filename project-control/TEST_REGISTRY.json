@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1140,
-    "cases": 10936,
+    "cases": 10940,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
-      "SECURITY": 347,
-      "UNIT_OR_API": 8081,
+      "SECURITY": 348,
+      "UNIT_OR_API": 8084,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -21562,9 +21562,10 @@
         "the query cache is the previous account’s until the session clears it"
       ],
       "cases": [
-        "shows the failure, not the first account’s rows, when the second account’s refetch fails"
+        "shows the failure, not the first account’s rows, when the second account’s refetch fails",
+        "does not carry the first account’s pending CR number to the next account"
       ],
-      "caseCount": 1,
+      "caseCount": 2,
       "touches": [
         {
           "method": null,
@@ -28627,6 +28628,7 @@
         "a commercial registration number belongs to one registration",
         "who holds a commercial registration number",
         "the default policy",
+        "the CR number at sign-up",
         "first_claim (the pinned policy for the 0179 cases)",
         "verified_only (built, not active)",
         "dispute (built, not active)"
@@ -28660,6 +28662,9 @@
         "does not treat a missing number as a clash: two registrations without one are both accepted",
         "is held by the database itself: a second live row with the same number is refused at the index",
         "is verified_only: unverified claims coexist and the tenant is told so",
+        "refuses a number another registration holds, in both languages, and creates nothing",
+        "accepts a free number without storing it as a claim",
+        "refuses a number that is not 10 digits",
         "lets a rejection release the number to the business that owns it",
         "keeps a verified number held when the platform approval is later rejected",
         "lets an operator release a squatted number, with a reason, and records it",
@@ -28671,7 +28676,7 @@
         "does not take a verified holder\\u2019s number away",
         "makes exactly one of two simultaneous submissions the holder"
       ],
-      "caseCount": 38,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -28722,6 +28727,11 @@
           "method": "POST",
           "path": "/platform/registrations/${id}/registry-check",
           "norm": "platform/registrations/*/registry-check"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/register",
+          "norm": "auth/register"
         },
         {
           "method": "POST",

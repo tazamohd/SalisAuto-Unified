@@ -1,4 +1,7 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
+  // ── CR number at sign-up (2026-12) ──────────────────────────────────────────
+  "Optional. Checked now, and filled in on your business registration.": "اختياري. يُتحقق منه الآن ويُعبَّأ تلقائيًا في تسجيل نشاطك التجاري.",
+  "The commercial registration number is 10 digits.": "رقم السجل التجاري مكوّن من 10 أرقام.",
 
   // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
   // The workshop/portal approval screen's third step: the code only verifies,
