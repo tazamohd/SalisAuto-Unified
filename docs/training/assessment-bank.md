@@ -579,7 +579,7 @@ This document contains the assessment question bank for SALIS AUTO training cert
 - A) 14
 - B) 21
 - C) 32
-- D) 38
+- D) 40
 
 **Correct**: D | There are 40 RBAC modules in the platform.
 

@@ -40,6 +40,13 @@
  *  run updates and never duplicates. A dry run needs `accounting:c` or
  *  `admin:c`; a real run needs `admin:c` (no role holds both letters).
  *
+ *  **Migration columns.** Beyond the create schema's own fields, a vehicle row
+ *  may name its owner by `customerPhone`, resolved to `customerId` under the
+ *  caller's RLS, and a part's `zoneCode` is checked against live zones on the
+ *  dry run — so a file exported from another system, which knows phones and
+ *  codes but never our ids, is judged row by row. The template pack built on
+ *  these specs is `docs/data-import/`.
+ *
  *  **Limits.** 1,000 rows and 1,000,000 characters per file
  *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
  *

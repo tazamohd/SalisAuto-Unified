@@ -29,20 +29,36 @@ issueCommand: >-
   salis-verify skill. Do not weaken a gate to get green.
 
 # Terminal tabs opened once for each new worktree.
+#
+# Tab colours are brand colours. AGENTS.md forbids green, red, yellow, teal,
+# purple and pink brand-wide; `check-tokens.mjs` reads only `app/src`, so
+# nothing here is machine-checked and the rule has to be kept by hand. These
+# are token values from `app/src/styles/tokens/colors.css`.
 defaultTabs:
   - title: app
-    color: '#b5e3d8'
+    color: '#C4D9F8' # --blue-tint-border
     command: cd app && npm run dev
   - title: server
-    color: '#f8cfa8'
+    color: '#f8cfa8' # pale orange, close to --orange-tint-border (#F7C9A4)
     command: cd server && npm run dev
   - title: gates
-    color: '#f6e3a1'
-    command: cd app
+    color: '#0B1F3B' # --salis-navy
+    # A tab whose command exits closes with it; `cd app` alone left this one
+    # dead. The gates are run on demand, so this tab is just a shell that
+    # starts in the right directory.
+    command: cd app && exec "$SHELL"
 
-worktree:
-  # Shared instead of copied per worktree. These are rebuildable and large;
-  # sharing them is what makes four parallel lanes affordable on disk.
-  sharedDirectories:
-    - app/node_modules
-    - server/node_modules
+# No `worktree.sharedDirectories`, deliberately.
+#
+# `app/node_modules` and `server/node_modules` were shared here to keep four
+# parallel lanes affordable on disk. They cannot be: `npm ci` removes
+# `node_modules` before it installs, so creating a second worktree deleted the
+# packages underneath the first one while it was running, and `scripts.archive`
+# below `rm -rf`s the same two paths — archiving one lane would have emptied
+# every lane. Sharing one installed tree across branches is also incompatible
+# with the reason `npm ci` was chosen: two branches with different lockfiles
+# cannot both be satisfied by one directory.
+#
+# The disk and time cost is paid by the shared npm cache instead (`~/.npm`,
+# used by every worktree), which `npm ci` reads and never mutates destructively.
+# `scripts.archive` still reclaims the ~1 GB when a lane is done with.

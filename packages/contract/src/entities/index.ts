@@ -76,6 +76,7 @@ export * from './ai'
 // ── BLK-013 wave 2 · pack AH1 ──
 export * from './csv'
 export * from './data-import'
+export * from './import-templates'
 export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'

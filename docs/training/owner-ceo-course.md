@@ -97,7 +97,7 @@ Upon completing this course, the Owner/CEO will be able to:
 - A) 14
 - B) 21
 - C) 32
-- D) 37
+- D) 39
 
 **Correct Answer**: D -- The owner role has access to 39 of the 40 RBAC modules; `impersonation` is the one it cannot reach.
 

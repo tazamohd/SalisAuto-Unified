@@ -1989,4 +1989,18 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "The grant was not saved.": "لم يتم حفظ التخويل.",
   "This build has no API configured, so the matrix shown is the shipped one and cannot be changed.":
     "هذه النسخة بلا واجهة API مهيّأة، لذا المصفوفة المعروضة هي المُسلَّمة ولا يمكن تغييرها.",
+  /* Data Import / Export — template pack (onboarding migrations). */
+  "Suppliers": "الموردون",
+  "Fleet contracts": "عقود الأساطيل",
+  "Departments": "الأقسام",
+  "Employees": "الموظفون",
+  "Sales leads": "العملاء المحتملون",
+  "Tow providers": "مزودو السطحات",
+  "What each column takes": "ماذا يأخذ كل عمود",
+  "Import these first:": "استورد هذه أولًا:",
+  "What to enter": "ماذا تكتب",
+  "Allowed values:": "القيم المسموحة:",
+  "Download example": "تنزيل مثال",
+  "Money is in halalas (18.40 SAR is 1840). From Excel, save as CSV UTF-8. Up to this many rows per file:":
+    "المبالغ بالهللات (18.40 ريال = 1840). من Excel احفظ الملف بصيغة CSV UTF-8. الحد الأقصى للصفوف في الملف:",
 }

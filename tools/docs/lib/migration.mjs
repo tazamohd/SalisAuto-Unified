@@ -65,6 +65,8 @@ export const RULES = [
   { match: 'brand-guidelines.md', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Brand rules, paired with brand-kit/ and the HTML brand boards.' },
   { match: 'server-request-lifecycle.sequence.json', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Diagram source for server-request-lifecycle.html.' },
 
+  // ── data-import/ — the bulk-import template pack and migration guide
+  { match: 'data-import/', action: 'KEEP', target: '23_BUSINESS_OPERATIONS', why: 'The onboarding guide for bulk data entry and migration from another system, beside the template files it documents (generated from the contract and tested against the importer). Living operational record, correctly placed; indexed from the business-operations section.' },
   // ── gov-access/ — the government and regulated-authority boundary register
   { match: 'gov-access/', action: 'KEEP', target: '17_API_INTEGRATION', why: 'The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section.' },
 
