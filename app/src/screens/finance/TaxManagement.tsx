@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/Badge'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { TAX_TREATMENTS, TAX_TYPE_USES, taxLabel } from '@contract'
 import { TaxFormModal, rateToText } from './TaxFormModal'
 import { invoiceStatusLabel } from './invoice-status'
@@ -47,9 +47,9 @@ import { fromHalalas, invoiceMoney } from './money'
  *  **Every VAT figure is the server's.** Each row shows the `taxHalalas` the API
  *  computed for that one invoice, and the period's figures — output VAT, input
  *  VAT and the net payable — are what `GET /accounting/tax/return` computed.
- *  Nothing here adds a money column up: the list is one page of the invoices
- *  the browser holds, it holds no supplier bill, and it holds no debit or
- *  credit note, while the return counts all three.
+ *  Nothing here adds a money column up: the list holds sale invoices alone —
+ *  no supplier bill, and no debit or credit note — while the return counts
+ *  all three.
  *
  *  **The list is the return's own population (RAC11).** It lists issued sale
  *  invoices and nothing else, dated by the day each was issued, so the rows and
@@ -65,7 +65,10 @@ const VAT_PERCENT = (VAT_RATE_BPS / 100).toFixed(2)
 export function TaxManagement() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
+  /* Every invoice the API serves, not its first page: the list and the export
+   * both read these. With page 1 alone (25 rows on a live API) an export would
+   * carry 25 rows under a total that counts them all. */
+  const { data: invoices = [], isLoading, error, refetch } = useWholeCollection('invoices')
   const { can } = useSession()
   const taxes = useCollection('accountTaxes')
   const [taxForm, setTaxForm] = useState<{ record?: Tax } | null>(null)
@@ -87,9 +90,13 @@ export function TaxManagement() {
    * figures to carry, and the rows export on their own as they always did. */
   const exportReady = isLive ? Boolean(taxReturn.data) : rows.length > 0
 
+  /* The export ignores the search box. It carries every issued invoice of the
+   * chosen period — the invoices the period's figures were computed over — so
+   * its rows add up to the totals. The search narrows what is on screen, never
+   * what is filed. */
   const exportRows = () => {
     const csv = vatReturnCsv({
-      rows,
+      rows: outputVatRows(invoices, { query: '', from, to }),
       vatPercent: VAT_PERCENT,
       taxReturn: isLive ? (taxReturn.data ?? null) : null,
     })

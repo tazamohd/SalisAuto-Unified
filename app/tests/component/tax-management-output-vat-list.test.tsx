@@ -20,15 +20,19 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@/data/useCollection', async () => {
   const actual = await vi.importActual<typeof import('@/data/useCollection')>('@/data/useCollection')
+  const list = (data: Record<string, unknown>[]) => ({
+    data,
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: () => undefined,
+  })
   return {
     ...actual,
-    useCollection: (key: string) => ({
-      data: key === 'invoices' ? state.invoices : [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: () => undefined,
-    }),
+    /* The screen reads invoices through `useWholeCollection` — every page the
+     * API serves — and the tax rates through `useCollection`. */
+    useCollection: (key: string) => list([]),
+    useWholeCollection: (key: string) => list(key === 'invoices' ? state.invoices : []),
   }
 })
 

@@ -20,6 +20,9 @@ import { vatReturnCsv } from '@/screens/finance/output-vat'
 const state = vi.hoisted(() => ({
   live: false,
   invoices: [] as Record<string, unknown>[],
+  /* What the first page of `GET /invoices` would hold on its own; null when
+   * the first page and the whole collection are the same rows. */
+  firstPage: null as Record<string, unknown>[] | null,
   tax: undefined as unknown,
   downloaded: null as { filename: string; csv: string } | null,
 }))
@@ -39,15 +42,19 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 vi.mock('@/data/useCollection', async () => {
   const actual = await vi.importActual<typeof import('@/data/useCollection')>('@/data/useCollection')
+  const list = (data: Record<string, unknown>[]) => ({
+    data,
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: () => undefined,
+  })
   return {
     ...actual,
-    useCollection: (key: string) => ({
-      data: key === 'invoices' ? state.invoices : [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: () => undefined,
-    }),
+    /* The first page alone, as `useCollection` reads it. */
+    useCollection: (key: string) => list(key === 'invoices' ? (state.firstPage ?? []) : []),
+    /* Every page the API serves, as `useWholeCollection` reads it. */
+    useWholeCollection: (key: string) => list(key === 'invoices' ? state.invoices : []),
   }
 })
 
@@ -93,9 +100,9 @@ const invoice = (over: Record<string, unknown>) => ({
   ...over,
 })
 
-/** A server answer: two issued invoices (SAR 180.00 of VAT), two posted
- *  supplier bills (SAR 50.00), a net of SAR 130.00 — while the browser holds
- *  only one of the invoices. */
+/** A server answer: SAR 180.00 of output VAT, SAR 50.00 of input VAT from
+ *  posted supplier bills, a net of SAR 130.00 — while the rows in hand hold
+ *  only SAR 15.00 of it. */
 const answered = (over: Record<string, unknown> = {}) => ({
   data: {
     range: { from: '2025-07-01', to: '2025-07-31' },
@@ -127,6 +134,7 @@ beforeEach(() => {
   state.downloaded = null
   state.tax = answered()
   state.invoices = [invoice({})]
+  state.firstPage = null
 })
 
 describe('vatReturnCsv — the document, without a screen', () => {
@@ -197,6 +205,41 @@ describe('TaxManagement — the export', () => {
       'Period totals computed by the server,2025-07-01,2025-07-31,180.00,50.00,130.00',
     ])
     expect(getByRole('button', { name: /Print/ })).toBeInTheDocument()
+  })
+
+  it('ignores the search box: the export carries every issued invoice of the period', () => {
+    state.invoices = [
+      invoice({}),
+      invoice({ _id: 'INV-2', id: 'INV-2', cust: 'Nasser Workshop', status: 'paid' }),
+      invoice({ _id: 'INV-3', id: 'INV-3', cust: 'Al Rajhi Fleet', status: 'overdue' }),
+    ]
+    const { getByRole, queryByRole } = renderScreen(TaxManagement, { role: 'accountant' })
+    fireEvent.change(screen.getByLabelText('Search invoices'), { target: { value: 'Nasser' } })
+
+    /* The list is narrowed to the one invoice that matches… */
+    expect(getByRole('row', { name: /^INV-2/ })).toBeInTheDocument()
+    expect(queryByRole('row', { name: /^INV-1/ })).toBeNull()
+    expect(queryByRole('row', { name: /^INV-3/ })).toBeNull()
+
+    /* …and the export is not: its rows are the whole period, in the order the
+     * API served them. */
+    fireEvent.click(getByRole('button', { name: /Export CSV/ }))
+    expect(lines().slice(1, 4).map((line) => line.split(',')[0])).toEqual(['INV-1', 'INV-2', 'INV-3'])
+    expect(lines().at(-1)).toBe('Period totals computed by the server,2025-07-01,2025-07-31,180.00,50.00,130.00')
+  })
+
+  it('ignores paging: an invoice beyond the first page the API serves is exported too', () => {
+    state.invoices = [
+      invoice({}),
+      invoice({ _id: 'INV-2', id: 'INV-2', status: 'paid' }),
+      invoice({ _id: 'INV-3', id: 'INV-3', status: 'overdue' }),
+    ]
+    /* What page 1 of `GET /invoices` holds on its own: the first invoice. */
+    state.firstPage = [state.invoices[0]!]
+    const { getByRole } = renderScreen(TaxManagement, { role: 'accountant' })
+
+    fireEvent.click(getByRole('button', { name: /Export CSV/ }))
+    expect(lines().slice(1, 4).map((line) => line.split(',')[0])).toEqual(['INV-1', 'INV-2', 'INV-3'])
   })
 
   it('waits for the return to answer before it exports, and says nothing when it failed', () => {

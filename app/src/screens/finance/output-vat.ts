@@ -1,4 +1,4 @@
-import { toCsv } from '@/lib/csv'
+import { num, toCsv } from '@/lib/csv'
 import type { RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from './money'
 import { invoiceStatusLabel } from './invoice-status'
@@ -108,7 +108,9 @@ export interface VatReturnFigures {
 }
 
 export interface VatReturnCsvInput {
-  /** The issued invoices on screen, already narrowed to the period. */
+  /** Every issued invoice of the chosen period. The export is not narrowed by
+   *  the screen's search box, so its rows cover the same invoices as the
+   *  figures below them. */
   rows: readonly Invoice[]
   /** The rate the VAT column is labelled with, e.g. `15.00`. */
   vatPercent: string
@@ -137,16 +139,17 @@ const RETURN_HEADERS: string[] = [
 ]
 
 /** Integer halalas as a SAR decimal with exactly two places. One division, at
- *  the edge of the document. */
+ *  the edge of the document. A figure, so a negative amount keeps its sign and
+ *  the spreadsheet reads it as a number and not as a formula. */
 const sar = (halalas: number): string => fromHalalas(halalas).toFixed(2)
 
 /** The VAT return as one CSV document: the period's issued invoices, then the
  *  period's three figures — output VAT, input VAT and the net payable.
  *
  *  The three figures are the server's, copied. They are never a sum of the rows
- *  above them: the list is one page of the invoices the browser holds, it holds
- *  no supplier bill, and it holds no debit or credit note, while the return
- *  counts all three. A total added up here would be a different number wearing
+ *  above them: the rows hold sale invoices alone — no supplier bill, and no
+ *  debit or credit note — while the return counts all three. A total added up
+ *  here would be a different number wearing
  *  the same name, which is the one thing a filing must not contain.
  *
  *  Where the server has not recorded input VAT, those two cells are left empty
@@ -166,25 +169,23 @@ export function vatReturnCsv({ rows, vatPercent, taxReturn }: VatReturnCsvInput)
         invoice.cust,
         issuedDay(invoice) ?? '',
         invoiceStatusLabel(invoice.status),
-        money.fromServer ? sar(net) : '',
-        money.fromServer ? sar(money.taxHalalas) : '',
-        sar(money.totalHalalas),
+        money.fromServer ? num(sar(net)) : '',
+        money.fromServer ? num(sar(money.taxHalalas)) : '',
+        num(sar(money.totalHalalas)),
       ]
     }),
   )
   if (!taxReturn) return detail
 
   const inputRecorded = taxReturn.inputVatStatus === 'recorded'
-  const inputVat = inputRecorded && taxReturn.inputVatHalalas !== null ? sar(taxReturn.inputVatHalalas) : ''
-  const netPayable = inputRecorded && taxReturn.netVatPayableHalalas !== null ? sar(taxReturn.netVatPayableHalalas) : ''
   const totals = toCsv(RETURN_HEADERS, [
     [
       'Period totals computed by the server',
       taxReturn.range.from ?? '',
       taxReturn.range.to ?? '',
-      sar(taxReturn.outputVatHalalas),
-      inputVat,
-      netPayable,
+      num(sar(taxReturn.outputVatHalalas)),
+      inputRecorded && taxReturn.inputVatHalalas !== null ? num(sar(taxReturn.inputVatHalalas)) : '',
+      inputRecorded && taxReturn.netVatPayableHalalas !== null ? num(sar(taxReturn.netVatPayableHalalas)) : '',
     ],
   ])
   return `${detail}\r\n\r\n${totals}`
