@@ -98,7 +98,7 @@ Evidence (2026-12-18, A015, in review; not closed):
 - `app/src/screens/workshop/WorkshopCheckIn.tsx` gains a "Technician and bay" panel. It holds `AssignTechnicianControl`, reused from the job card, and the new `CheckInBay.tsx`. Each write happens when its button is pressed, not in the check-in draft, and the current bay is read back from `GET /workshop/bays/board`, so it survives a reload.
 - Only free, in-service bays are offered. A server refusal is shown in the server's own words, and a role without `jobcards:e` sees no controls.
 - Tests: `app/tests/component/workshop-check-in-assignment.test.tsx`.
-- Open for the product owner: `frontdesk` holds `jobcards: 'vc'`, so the counter role cannot assign. Whether reception should get the `e` grant, or a narrower one, is a product/RBAC decision and has not been made here.
+- Decided by the product owner (2026-12-18): technician and bay assignment at check-in stays with roles that hold `jobcards:e` (advisor, manager, owner). `frontdesk` keeps `jobcards: 'vc'` and does not see the panel. No RBAC change.
 
 ### FIX-006
 
