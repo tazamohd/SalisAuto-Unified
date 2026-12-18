@@ -323,7 +323,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
         customerDecidedBy: row.customerDecidedBy ?? null,
         customerDecidedAt: at(row.customerDecidedAt),
         customerDecisionSource: row.customerDecisionSource ?? null,
-        measurements: Array.isArray(row.measurements) ? row.measurements : [],
+        measurements: row.measurements,
       }
     },
   }),

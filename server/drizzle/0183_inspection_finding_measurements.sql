@@ -21,9 +21,13 @@
 -- measured"; it is the default, so every existing finding reads as not
 -- measured rather than as zero.
 --
--- The CHECK keeps the column an array. Key vocabulary, bounds and uniqueness
--- are the contract's to enforce, at the two write paths that reach this column
--- (`POST /job-cards/:id/inspection-findings` and the generic PATCH).
+-- Two CHECKs hold what is true of every reading whoever writes it: the column
+-- is a list, and every value in it is a non-negative whole number of
+-- hundredths. The key vocabulary, the per-key bounds and uniqueness are the
+-- contract's, enforced at the two write paths that reach this column
+-- (`POST /job-cards/:id/inspection-findings` and the generic PATCH): the
+-- bounds are typo guards that may be retuned, and a stored reading must not
+-- become unreadable when they are.
 --
 -- Row security. No policy is added or altered: the column joins a table that
 -- is already ENABLE + FORCE ROW LEVEL SECURITY with the tenant, branch and
@@ -35,3 +39,10 @@ ALTER TABLE "inspection_findings"
 ALTER TABLE "inspection_findings"
   ADD CONSTRAINT "inspection_findings_measurements_array"
   CHECK (jsonb_typeof("measurements") = 'array');
+--> statement-breakpoint
+ALTER TABLE "inspection_findings"
+  ADD CONSTRAINT "inspection_findings_measurements_whole"
+  CHECK (NOT jsonb_path_exists(
+    "measurements",
+    '$[*] ? (!exists(@.hundredths) || @.hundredths.type() != "number" || @.hundredths < 0 || @.hundredths != @.hundredths.floor())'
+  ));

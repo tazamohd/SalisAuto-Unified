@@ -176,7 +176,7 @@ Evidence (2026-12-18, A015, in review; not closed):
   - The fields are disabled once the finding is released.
 - **Not built.** The board's single result-panel measurement list is not drawn (the figures sit on their points), and neither is the customer health-check report.
 - **Tests.**
-  - `server/tests/inspection-finding-measurements.test.ts` (19, against PostgreSQL 16)
+  - `server/tests/inspection-finding-measurements.test.ts` (23, against PostgreSQL 16; a second CHECK refuses a negative, fractional or missing value written straight to the table)
   - `app/tests/component/workshop-inspection-readings.test.tsx` (10)
 
 ### FIX-009

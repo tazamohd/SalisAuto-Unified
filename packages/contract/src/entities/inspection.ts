@@ -257,7 +257,9 @@ export const inspectionFindingRow = appRow({
   customerDecidedBy: ulid.nullable(),
   customerDecidedAt: z.string().nullable(),
   customerDecisionSource: inspectionFindingDecisionSource.nullable(),
-  measurements: z.array(inspectionMeasurement),
+  /* Read looser than written: a bound retuned later must not make a reading
+   * already stored unparseable. */
+  measurements: z.array(z.object({ key: inspectionMeasurementKey, hundredths: z.number().int() })),
 })
 export type InspectionFindingRow = z.infer<typeof inspectionFindingRow>
 

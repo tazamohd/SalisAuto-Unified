@@ -256,4 +256,24 @@ describe('the database', () => {
     expect((pg as { constraint_name?: string } | null)?.constraint_name).toBe('inspection_findings_measurements_array')
     expect(await storedMeasurements(created._id)).toEqual([])
   })
+
+  it.each([
+    ['a negative value', '[{"key":"tread_depth","hundredths":-5}]'],
+    ['a fraction of a hundredth', '[{"key":"tread_depth","hundredths":5.5}]'],
+    ['a value that is not a number', '[{"key":"tread_depth","hundredths":"5"}]'],
+    ['a reading with no value', '[{"key":"tread_depth"}]'],
+  ])('refuses %s written straight to the table', async (_label, value) => {
+    const jobId = await freshJob(`FIX008-WHOLE-${ulid().slice(-6)}`)
+    const created = (await record(jobId)).json() as { _id: string }
+    const failure = await inSeedOrg((tx) =>
+      tx.execute(sql`update inspection_findings set measurements = ${value}::jsonb where id = ${created._id}`),
+    ).then(
+      () => null,
+      (error: unknown) => error as { code?: string; cause?: { code?: string; constraint_name?: string } },
+    )
+    const pg = failure?.cause ?? failure
+    expect(pg?.code, 'expected a check_violation').toBe('23514')
+    expect((pg as { constraint_name?: string } | null)?.constraint_name).toBe('inspection_findings_measurements_whole')
+    expect(await storedMeasurements(created._id)).toEqual([])
+  })
 })
