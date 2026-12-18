@@ -105,9 +105,21 @@ export async function summariseAccounts(tx: Tx, orgId: string): Promise<AccountS
         ), 0)::text as "unmatchedNetMovementHalalas",
         min(s.statement_date)::text as "firstStatementDate",
         max(s.statement_date)::text as "lastStatementDate",
+        /* The movement since the opening balance: the lines dated **after**
+         * the as-of day.
+         *
+         * opening_as_of is the day the balance holds **at the close of**, so
+         * that day's own lines are already inside the balance. Counting them
+         * again -- with >= -- counted the opening day twice: once in the
+         * balance the accountant entered and once in the movement added to it.
+         * The line has to be strictly after the as-of day.
+         *
+         * defaultOpeningAsOf still gives the day **before** the first
+         * statement line, so every line is after it and the balance is the
+         * opening balance plus everything ever imported. */
         coalesce(sum(
           case when s.direction = 'credit' then s.amount_halalas else -s.amount_halalas end
-        ) filter (where o.account is not null and s.statement_date >= o.opening_as_of), 0)::text as "movementSinceOpeningHalalas"
+        ) filter (where o.account is not null and s.statement_date > o.opening_as_of), 0)::text as "movementSinceOpeningHalalas"
       from bank_statements s
       left join bank_accounts o
         on o.org_id = s.org_id and o.account = s.bank_account and o.deleted_at is null

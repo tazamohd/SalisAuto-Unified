@@ -253,7 +253,7 @@ describe('PUT /accounting/bank-accounts/opening-balance · who may', () => {
 describe('the balance, to the halala', () => {
   const MAIN = 'FI6 Main'
 
-  it('is the opening balance plus the lines dated on or after the as-of day, the day itself included', async () => {
+  it('is the opening balance plus the lines dated after the as-of day, that day itself excluded', async () => {
     /* Three lines: 1,000,000 in, 250,000 out, 50,000 in. */
     await line(MAIN, '2026-11-01', 1_000_000, 'credit')
     await line(MAIN, '2026-11-03', 250_000, 'debit', true)
@@ -277,14 +277,15 @@ describe('the balance, to the halala', () => {
       balanceHalalas: null,
     })
 
-    /* Opening SAR 20,000.00 at the close of 31 October, so every line counts:
+    /* Opening SAR 20,000.00 at the close of 31 October — so every line counts,
+     * because the first line is dated the day after:
      * 2,000,000 + 1,000,000 − 250,000 + 50,000 = 2,800,000. */
-    const res = await record(opening(MAIN, 2_000_000, '2026-11-01'))
+    const res = await record(opening(MAIN, 2_000_000, '2026-10-31'))
     expect(res.statusCode, res.body).toBe(200)
     const after = await accountOf(MAIN)
     expect(after).toMatchObject({
       openingBalanceHalalas: 2_000_000,
-      openingAsOf: '2026-11-01',
+      openingAsOf: '2026-10-31',
       movementSinceOpeningHalalas: 800_000,
       balanceHalalas: 2_800_000,
       /* The movement side is unchanged by a balance. */
@@ -297,16 +298,47 @@ describe('the balance, to the halala', () => {
     /* The reply is the account's summary row, field for field. */
     expect(res.json()).toEqual(after)
 
-    /* A later as-of day leaves the earlier lines out: from 3 November only
-     * −250,000 and +50,000 count. 2,000,000 − 250,000 + 50,000 = 1,800,000. */
+    /* A later as-of day leaves the earlier lines out. At the close of
+     * 3 November the balance already holds the 3 November debit, so only the
+     * 5 November credit is movement: 2,000,000 + 50,000 = 2,050,000. */
     const later = await record(opening(MAIN, 2_000_000, '2026-11-03'))
     expect(later.statusCode, later.body).toBe(200)
-    expect(await accountOf(MAIN)).toMatchObject({ openingAsOf: '2026-11-03', movementSinceOpeningHalalas: -200_000, balanceHalalas: 1_800_000 })
+    expect(await accountOf(MAIN)).toMatchObject({ openingAsOf: '2026-11-03', movementSinceOpeningHalalas: 50_000, balanceHalalas: 2_050_000 })
 
     /* An as-of day after the last line: the balance is the opening balance. */
     const future = await record(opening(MAIN, 2_000_000, '2026-12-01'))
     expect(future.statusCode, future.body).toBe(200)
     expect(await accountOf(MAIN)).toMatchObject({ openingAsOf: '2026-12-01', movementSinceOpeningHalalas: 0, balanceHalalas: 2_000_000 })
+  })
+
+  it('counts a line dated on the as-of day once, not twice', async () => {
+    /* The opening balance holds at the CLOSE of its day, so that day's own
+     * lines are already inside it. A line dated on the as-of day must not be
+     * added to the balance a second time. */
+    const LABEL = 'FI6 Same Day'
+    await line(LABEL, '2026-11-04', 300_000, 'credit')
+    await line(LABEL, '2026-11-05', 100_000, 'debit')
+
+    /* At the close of 4 November the balance is 300,000: the credit is inside
+     * it, so the movement since is the 5 November debit alone. */
+    const res = await record(opening(LABEL, 300_000, '2026-11-04'))
+    expect(res.statusCode, res.body).toBe(200)
+    expect(await accountOf(LABEL)).toMatchObject({
+      openingBalanceHalalas: 300_000,
+      openingAsOf: '2026-11-04',
+      /* The 4 November line is NOT counted again. */
+      movementSinceOpeningHalalas: -100_000,
+      balanceHalalas: 200_000,
+    })
+
+    /* The day before, both lines count: 300,000 + 300,000 − 100,000. */
+    const before = await record(opening(LABEL, 300_000, '2026-11-03'))
+    expect(before.statusCode, before.body).toBe(200)
+    expect(await accountOf(LABEL)).toMatchObject({
+      openingAsOf: '2026-11-03',
+      movementSinceOpeningHalalas: 200_000,
+      balanceHalalas: 500_000,
+    })
   })
 
   it('is negative for an overdrawn account, whether it opened overdrawn or was driven there', async () => {
