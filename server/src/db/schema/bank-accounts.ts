@@ -1,5 +1,5 @@
 /** Bank accounts: the opening balance of each account the bank statements
- *  name (FI6, `drizzle/0186`).
+ *  name (FI6, `drizzle/0184`).
  *
  *  There was no bank-account table before this. The statements carry a free
  *  `bank_account` label (`bank_statements`), and the summary grouped by it;
@@ -14,10 +14,12 @@
  *  before its first import, and the summary lists it.
  *
  *  `opening_balance_halalas` is signed: an account can be overdrawn on the
- *  day it opens in the books. `opening_as_of` is the day the balance holds at
- *  the close of; the balance is it plus the lines dated on or after that day.
- *  The balance itself is not stored — it is the opening balance plus whatever
- *  has been imported since, summed when it is read.
+ * day it opens in the books. `opening_as_of` is the day the balance holds at
+ * the close of; the balance is it plus the lines dated **after** that day —
+ * that day's own lines are already inside the balance, so counting them again
+ * would count the opening day twice. The balance itself is not stored — it is
+ * the opening balance plus whatever has been imported since, summed when it
+ * is read.
  *
  *  It is the bank's own figure, entered by the accountant. Nothing is posted
  *  to the ledger by it; the ledger's opening balances are `opening_balances`.

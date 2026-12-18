@@ -1,5 +1,4 @@
--- 0185 — an expense is numbered EXP-NNNN from the org's document counter.
--- (renumber at merge)
+-- 0183 — an expense is numbered EXP-NNNN from the org's document counter.
 --
 -- `POST /accounting/expenses` (FI11) records an expense, and its code comes
 -- from `document_sequences` like every other generated document: EXP-NNNN,
@@ -91,7 +90,7 @@ BEGIN
     SELECT org_id, 'BUD', 0, substring(code from '-(\d{1,15})$')::bigint
       FROM budgets WHERE code ~ '^BUD-\d{1,15}$'
     UNION ALL
-    -- 0185: expenses, EXP-NNNN, never reset. Soft-deleted rows keep their code.
+    -- 0183: expenses, EXP-NNNN, never reset. Soft-deleted rows keep their code.
     SELECT org_id, 'EXP', 0, substring(code from '-(\d{1,15})$')::bigint
       FROM expenses WHERE code ~ '^EXP-\d{1,15}$'
   ) AS issued

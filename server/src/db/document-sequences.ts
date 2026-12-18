@@ -147,8 +147,8 @@ export type SequencePrefix =
    * revenue goal per period; the counter's row lock serialises concurrent
    * creates so the second does not collide on sales_targets_org_code_idx. */
   | 'TGT'
-  /* Expenses, EXP-NNNN, never reset (FI11, drizzle/0185). Allocated when an
-   * expense is recorded, in the format rows already carry; 0185's resync
+  /* Expenses, EXP-NNNN, never reset (FI11, drizzle/0183). Allocated when an
+   * expense is recorded, in the format rows already carry; 0183's resync
    * teaches the counter the codes a tenant already holds. */
   | 'EXP'
 
