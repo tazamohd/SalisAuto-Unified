@@ -7,9 +7,9 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-12-18
 
-39 modules × 15 roles = 585 cells, of which 265 carry at least one grant.
+40 modules × 15 roles = 600 cells, of which 270 carry at least one grant.
 
 ## Grant alphabet
 
@@ -54,6 +54,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | portalsupplier | v | v | v | · | · | · | v | · | · | · | · | v | vx | · | vcedax |
 | portalprocure | v | v | v | · | · | · | v | v | · | · | · | vx | · | · | vcedax |
 | insurance | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | vcedax |
+| expenses | vcax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | vcedax |
 | ai | vcedax | vcedax | vce | v | · | · | · | v | · | · | · | · | · | · | vcedax |
 | aiadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | admin | vcedax | vcedax | v | · | · | · | · | · | · | · | · | · | · | · | vcedax |

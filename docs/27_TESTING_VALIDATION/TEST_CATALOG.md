@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Sources as of:** 2026-12-18
 
-1140 spec files containing 10936 test cases.
+1147 spec files containing 11025 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 856 | 8081 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 863 | 8170 | Handler behaviour, repository seam, presentation |
 | E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 395 | 5060 |
-| app | 587 | 4780 |
+| server | 398 | 5098 |
+| app | 591 | 4831 |
 | browser | 158 | 1096 |
 
 ## Suites
@@ -260,8 +260,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/accounting-receipts.test.tsx` | UNIT_OR_API | 5 | owner, technician |
 | `app/tests/component/accounting-report-suite.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/accounting/AssetsManagement.test.tsx` | UNIT_OR_API | 1 | — |
+| `app/tests/component/accounting/BankOpeningBalance.test.tsx` | UNIT_OR_API | 14 | accountant, owner, manager |
 | `app/tests/component/accounting/ChartOfAccounts.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/EquityManagement.test.tsx` | UNIT_OR_API | 1 | — |
+| `app/tests/component/accounting/ExpenseForm.test.tsx` | UNIT_OR_API | 13 | accountant, manager |
 | `app/tests/component/accounting/Expenses.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/ExpenseTracking.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/FinancialStatements.test.tsx` | UNIT_OR_API | 1 | — |
@@ -482,6 +484,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/StatusChip.test.tsx` | UNIT_OR_API | 5 | qc |
 | `app/tests/component/subscription.test.tsx` | UNIT_OR_API | 6 | owner, manager |
 | `app/tests/component/super-admin.test.tsx` | UNIT_OR_API | 7 | superadmin, owner, test, manager |
+| `app/tests/component/supplier-bill-vat-default.test.tsx` | UNIT_OR_API | 8 | accountant |
 | `app/tests/component/suppliers-port.test.tsx` | UNIT_OR_API | 14 | supplier, procurement, owner |
 | `app/tests/component/support-chat-dashboard.test.tsx` | UNIT_OR_API | 9 | callcenter |
 | `app/tests/component/system-integrations.test.tsx` | UNIT_OR_API | 9 | owner |
@@ -763,6 +766,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/segments-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/sso-start.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/storage.test.ts` | UNIT_OR_API | 9 | — |
+| `app/tests/unit/supplier-bill-vat.test.ts` | UNIT_OR_API | 16 | — |
 | `app/tests/unit/technician-punch-evidence.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/translation-coverage.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/unit/use-whole-collection.test.tsx` | UNIT_OR_API | 1 | — |
@@ -835,6 +839,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/backup-policy.test.ts` | UNIT_OR_API | 14 | — |
 | `server/tests/backup-restore-drill.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/backup-scheduled.test.ts` | UNIT_OR_API | 11 | — |
+| `server/tests/bank-account-opening-balance.test.ts` | UNIT_OR_API | 14 | accountant, owner, manager, frontdesk |
 | `server/tests/bank-account-summary.test.ts` | UNIT_OR_API | 3 | accountant, frontdesk, technician, customer |
 | `server/tests/bank-match-receipt-regression.test.ts` | UNIT_OR_API | 3 | accountant |
 | `server/tests/bank-reconciliation.test.ts` | UNIT_OR_API | 24 | accountant, owner, frontdesk, test |
@@ -935,6 +940,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/estimate-otp.test.ts` | UNIT_OR_API | 16 | customer, manager, advisor, frontdesk, technician, supplier |
 | `server/tests/estimate-status-patch-regression.test.ts` | UNIT_OR_API | 3 | advisor, accountant |
 | `server/tests/expected-duration.test.ts` | UNIT_OR_API | 13 | owner, manager, advisor, technician |
+| `server/tests/expenses-create.test.ts` | UNIT_OR_API | 15 | accountant, owner, manager, technician |
+| `server/tests/expenses-permission-module.test.ts` | UNIT_OR_API | 9 | owner, accountant, manager, technician, advisor, frontdesk |
 | `server/tests/expenses-summary.test.ts` | UNIT_OR_API | 2 | accountant, frontdesk, technician |
 | `server/tests/export.test.ts` | UNIT_OR_API | 8 | owner, advisor, parts, technician, customer |
 | `server/tests/feature-flag-admin.test.ts` | UNIT_OR_API | 11 | manager, advisor, owner |

@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-18
 
 The API surface, per domain, generated from the routers.
 
@@ -34,6 +34,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/departments.md`](endpoints/departments.md) | API — departments | generated |
 | [`endpoints/estimates.md`](endpoints/estimates.md) | API — estimates | generated |
 | [`endpoints/execreports.md`](endpoints/execreports.md) | API — execreports | generated |
+| [`endpoints/expenses.md`](endpoints/expenses.md) | API — expenses | generated |
 | [`endpoints/hr.md`](endpoints/hr.md) | API — hr | generated |
 | [`endpoints/insurance.md`](endpoints/insurance.md) | API — insurance | generated |
 | [`endpoints/inventory.md`](endpoints/inventory.md) | API — inventory | generated |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "totals": {
     "capabilities": 471,
     "product": 410,
@@ -316,12 +316,12 @@
       "dataBacked": 13
     },
     "accounting": {
-      "total": 39,
-      "rendered": 39,
+      "total": 36,
+      "rendered": 36,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 38
+      "e2e": 36,
+      "dataBacked": 35
     },
     "jobcards": {
       "total": 32,
@@ -418,6 +418,14 @@
       "mobileOwed": 0,
       "e2e": 13,
       "dataBacked": 12
+    },
+    "expenses": {
+      "total": 3,
+      "rendered": 3,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 3,
+      "dataBacked": 3
     },
     "vehicles": {
       "total": 19,
