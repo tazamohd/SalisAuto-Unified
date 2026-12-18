@@ -634,7 +634,7 @@ export function Expenses() {
   const { data: expenses = [], isLoading, isError, error, refetch } = useCollection('expenses')
   const { query, setQuery, filtered } = useFilter(expenses, (e) => [e.id, e.category, e.vendor])
   const [creatingExpense, setCreatingExpense] = useState(false)
-  const mayCreate = can('accounting', 'c')
+  const mayCreate = can('expenses', 'c')
 
   const columns: Column<Expense>[] = [
     { header: 'Expense #', cell: (e) => e.id, code: true },

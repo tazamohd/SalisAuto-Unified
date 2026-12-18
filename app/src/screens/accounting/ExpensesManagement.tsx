@@ -102,9 +102,12 @@ export function ExpensesManagement() {
   })
 
   const rows = useMemo(() => (data?.rows ?? []) as readonly Expense[], [data])
-  const mayRecord = can('accounting', 'c')
-  const mayApprove = can('accounting', 'a')
-  const mayPay = can('accounting', 'e')
+  /* The `expenses` module, its own since FI11: recording an operating
+   * expense is not ledger authority. The owner holds `c` here and no `c` on
+   * `accounting`, so the owner records an expense and nothing more. */
+  const mayRecord = can('expenses', 'c')
+  const mayApprove = can('expenses', 'a')
+  const mayPay = can('expenses', 'e')
   const live = financeTotalsApi !== null
 
   const addExpense = mayRecord ? (

@@ -5,7 +5,7 @@
  *  Each use case takes the caller's `tx` (opened by `withTenant()` in the
  *  route) and returns records; the route presents them. Queries live in
  *  `expenses.repository.ts`. The route has already checked the grant
- *  (`accounting:v`, `accounting:c`, `accounting:a`, or `accounting:e` after
+ *  (`expenses:v`, `expenses:c`, `expenses:a`, or `expenses:e` after
  *  the impersonation refusal) before any of this runs. Why the lifecycle is
  *  a named action and which accounts each step posts to is written at the top
  *  of `routes/expenses.ts`.
@@ -28,8 +28,11 @@ export type { ExpenseRow } from './expenses.repository'
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
 
-/** The grant an expense approval's SAR ceiling is read from. */
-const EXPENSE_MODULE = 'accounting'
+/** The grant an expense approval's SAR ceiling is read from.
+ *
+ *  `expenses`, the module the route gates on — so the ceiling is read from
+ *  the same grant the caller had to hold to reach the approval at all. */
+const EXPENSE_MODULE = 'expenses'
 
 /** By id or by code (`EXP-0044`), live rows only, in the caller's tenant —
  *  RLS makes another organization's expense a 404, never a 403. */

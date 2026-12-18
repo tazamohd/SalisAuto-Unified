@@ -43,12 +43,19 @@
  *   - A SAR 0 expense posts nothing (`postOnce`); the contract refuses one at
  *     the create.
  *
- *  Permissions. Recording is `accounting:c`. Approval is `accounting:a` (the
+ *  Permissions. Recording is `expenses:c`. Approval is `expenses:a` (the
  *  accountant and the owner), checked against the role's SAR ceiling on the
  *  expense amount, then segregation of duties against whoever recorded it —
- *  the same order as claims and estimates. Paying is `accounting:e`, which
- *  only the accountant holds: the owner's `vax` on accounting authorises, it
+ *  the same order as claims and estimates. Paying is `expenses:e`, which
+ *  only the accountant holds: the owner's `vax` on expenses authorises, it
  *  does not operate.
+ *
+ *  The module is `expenses` and not `accounting`: the expense lifecycle is not
+ *  ledger authority, and gating it on `accounting` conflated "may record what
+ *  the workshop spends" with "may post journal entries, open supplier bills
+ *  and register payments". Every role's grant here is the one it holds on
+ *  `accounting`, cell for cell, so nothing moves except the owner's, which
+ *  gains `c` — the owner records an expense and nothing more.
  *
  *  The rules (the status moves, the postings, the approval ceiling and
  *  segregation of duties) live in `modules/expenses/expenses.service.ts` and
@@ -66,7 +73,14 @@ import { assertNotImpersonating } from '../security/impersonation'
 import { presentRow, type RouteDeps } from './collections'
 import * as expenses from '../modules/expenses/expenses.service'
 
-const EXPENSE_MODULE = 'accounting'
+/** The permission module the four expense routes are gated on.
+ *
+ *  `expenses`, its own module, and not `accounting`: recording an operating
+ *  expense is not ledger authority. Every role's grant on `expenses` is the
+ *  one it holds on `accounting`, cell for cell, except the owner's, which
+ *  gains `c` — the owner records an expense and nothing more (the owner's
+ *  decision of 17 December). */
+const EXPENSE_MODULE = 'expenses'
 
 function def() {
   const found = collectionByKey('expenses')
