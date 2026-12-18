@@ -1782,8 +1782,13 @@ export function createAuthService(deps: AuthDeps) {
         })
       }
 
-      /* OC-07, validated before anything is written and before the branch
-       * read below, so a bad date costs no queries. */
+      /* OC-07. When an end date is given it is checked here — before the
+       * branch read below and before anything is written — so a refused date
+       * never reaches the insert. An absent date means no expiry.
+       *
+       * The check is not query-free: the email and the duplicate-name reads
+       * above have already run by this point. What it buys is that no
+       * account row is written for a date the account could never use. */
       let expiresAt: Date | null = null
       if (input.expiresAt) {
         const parsed = new Date(input.expiresAt)
