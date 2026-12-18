@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 289,
-    "tenantScoped": 278,
-    "branchScoped": 271,
-    "softDelete": 269,
-    "versioned": 271,
-    "audited": 267,
-    "withMoneyColumns": 84,
-    "rlsEnabled": 287,
-    "columns": 5302
+    "entities": 290,
+    "tenantScoped": 279,
+    "branchScoped": 272,
+    "softDelete": 270,
+    "versioned": 272,
+    "audited": 268,
+    "withMoneyColumns": 85,
+    "rlsEnabled": 288,
+    "columns": 5326
   },
   "entities": [
     {
@@ -404,7 +404,6 @@
         "REL-LOAN-CONTRACTS-ORG-ID",
         "REL-EQUIPMENT-WARRANTIES-ORG-ID",
         "REL-CONTRACTS-ORG-ID",
-        "REL-BANK-ACCOUNTS-ORG-ID",
         "REL-PARTS-ORG-ID",
         "REL-PART-BRANCH-STOCK-ORG-ID",
         "REL-REORDER-RULES-ORG-ID",
@@ -1811,7 +1810,6 @@
         "REL-LOAN-REPAYMENTS-BRANCH-ID",
         "REL-EQUIPMENT-WARRANTIES-BRANCH-ID",
         "REL-CONTRACTS-BRANCH-ID",
-        "REL-BANK-ACCOUNTS-BRANCH-ID",
         "REL-PARTS-BRANCH-ID",
         "REL-INVENTORY-MOVEMENTS-BRANCH-ID",
         "REL-INVENTORY-MOVEMENTS-STOCK-BRANCH-ID",
@@ -1852,6 +1850,8 @@
         "REL-PERFORMANCE-REVIEWS-BRANCH-ID",
         "REL-COMMISSION-RULES-BRANCH-ID",
         "REL-COMMISSION-LINES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-PROFILES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-LINES-BRANCH-ID",
         "REL-LEADS-BRANCH-ID",
         "REL-OPPORTUNITIES-BRANCH-ID",
         "REL-CAMPAIGNS-BRANCH-ID",
@@ -2990,6 +2990,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ACTION-GATING-RBAC-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-COST-CENTERS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
@@ -11616,7 +11617,6 @@
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-ACTION-GATING-RBAC-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-CUSTOMERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
@@ -11635,6 +11635,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-RETENTION-TEST-TS",
+        "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
@@ -12144,7 +12145,6 @@
         "TS-APP-E2E-EXISTING-CUSTOMER-SERVICE-SPEC-TS",
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-VEHICLES-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-ACTION-GATING-RBAC-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-HOME-TEST-TSX",
@@ -12178,6 +12178,7 @@
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HEALTH-TEST-TS",
@@ -28408,6 +28409,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
+        "TS-APP-E2E-LIVE-FD3-APPOINTMENT-RESCHEDULE-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-APPOINTMENTSCALENDAR-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
@@ -37716,6 +37718,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-INVOICES-SPEC-TS",
+        "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
         "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-FINANCE-PAYMENTS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-DAILY-CLOSE-TEST-TSX",
@@ -51070,238 +51073,6 @@
       ]
     },
     {
-      "id": "ENT-BANK-ACCOUNTS",
-      "property": "bankAccounts",
-      "table": "bank_accounts",
-      "description": null,
-      "columns": [
-        {
-          "property": "id",
-          "column": "id",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": false,
-          "primaryKey": true,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "orgId",
-          "column": "org_id",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": {
-            "table": "organizations",
-            "column": "id"
-          },
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "branchId",
-          "column": "branch_id",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": false,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "createdAt",
-          "column": "created_at",
-          "type": "timestamptz",
-          "via": null,
-          "length": null,
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": true,
-          "default": "now()",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "updatedAt",
-          "column": "updated_at",
-          "type": "timestamptz",
-          "via": null,
-          "length": null,
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": true,
-          "default": "now()",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "createdBy",
-          "column": "created_by",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": false,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "updatedBy",
-          "column": "updated_by",
-          "type": "varchar",
-          "via": null,
-          "length": "ULID_LENGTH",
-          "notNull": false,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "deletedAt",
-          "column": "deleted_at",
-          "type": "timestamptz",
-          "via": null,
-          "length": null,
-          "notNull": false,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "version",
-          "column": "version",
-          "type": "integer",
-          "via": null,
-          "length": null,
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": true,
-          "default": "1",
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "account",
-          "column": "account",
-          "type": "varchar",
-          "via": null,
-          "length": "120",
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        },
-        {
-          "property": "openingBalanceHalalas",
-          "column": "opening_balance_halalas",
-          "type": "bigint",
-          "via": "money",
-          "length": null,
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": true,
-          "presentational": false
-        },
-        {
-          "property": "openingAsOf",
-          "column": "opening_as_of",
-          "type": "date",
-          "via": null,
-          "length": null,
-          "notNull": true,
-          "primaryKey": false,
-          "unique": false,
-          "hasDefault": false,
-          "default": null,
-          "references": null,
-          "money": false,
-          "presentational": false
-        }
-      ],
-      "indexes": [
-        {
-          "name": "bank_accounts_org_account_idx",
-          "unique": true,
-          "columns": [
-            "orgId",
-            "account"
-          ]
-        }
-      ],
-      "primaryKey": [
-        "id"
-      ],
-      "foreignKeys": [
-        {
-          "column": "org_id",
-          "referencesProperty": "organizations",
-          "referencesColumn": "id",
-          "referencesTable": "organizations"
-        }
-      ],
-      "compositeForeignKeys": [],
-      "tenantScoped": true,
-      "branchScoped": true,
-      "softDelete": true,
-      "versioned": true,
-      "audited": true,
-      "moneyColumns": [
-        "opening_balance_halalas"
-      ],
-      "presentationalColumns": [],
-      "missingUniversal": [],
-      "endpoints": [],
-      "collection": null,
-      "relationshipsOut": [
-        "REL-BANK-ACCOUNTS-ORG-ID",
-        "REL-BANK-ACCOUNTS-BRANCH-ID"
-      ],
-      "relationshipsIn": [],
-      "rlsEnabled": true,
-      "tests": []
-    },
-    {
       "id": "ENT-PARTS",
       "property": "parts",
       "table": "parts",
@@ -51688,7 +51459,6 @@
         "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-PARTSREQUEST-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-ACCOUNTING-BANKOPENINGBALANCE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-INVENTORY-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-INVENTORY-PROCUREMENT-SCREENS-TEST-TSX",
@@ -51746,6 +51516,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS",
         "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS",
@@ -60843,7 +60614,11 @@
         "REL-STAFF-SCHEDULES-EMPLOYEE-ID",
         "REL-PERFORMANCE-REVIEWS-EMPLOYEE-ID",
         "REL-COMMISSION-RULES-EMPLOYEE-ID",
-        "REL-COMMISSION-LINES-EMPLOYEE-ID"
+        "REL-COMMISSION-LINES-EMPLOYEE-ID",
+        "REL-EMPLOYEE-COST-PROFILES-ORG-ID",
+        "REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID",
+        "REL-EMPLOYEE-COST-LINES-ORG-ID",
+        "REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -66073,6 +65848,712 @@
       "tests": [
         "TS-SERVER-TESTS-COMMISSIONS-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-EMPLOYEE-COST-PROFILES",
+      "property": "employeeCostProfiles",
+      "table": "employee_cost_profiles",
+      "description": "One employee's cost profile: what the monthly cost and billing rate are worked out from, besides the basic salary (`employees.salaryHalalas`) and the lines below. One live row per employee. `annualLeaveDays` null means the Labour Law default (21 days, 30 after five completed years); the monthly figures are never stored, `computeCostBreakdown` in `@salis/contract/rules` works them out on read. The nationality, leave-days and markup CHECKs are SQL only. Gated on `hr`; RLS denies the own, self and external scopes outright.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "employeeId",
+          "column": "employee_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nationality",
+          "column": "nationality",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'non_saudi'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "annualLeaveDays",
+          "column": "annual_leave_days",
+          "type": "smallint",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "overheadHalalas",
+          "column": "overhead_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "markupBasisPoints",
+          "column": "markup_basis_points",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "notes",
+          "column": "notes",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "employee_cost_profiles_org_employee_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "employeeId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "employee_cost_profiles_employee_fk",
+          "columns": [
+            "orgId",
+            "employeeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "employees",
+              "column": "orgId"
+            },
+            {
+              "table": "employees",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "employee_id"
+          ],
+          "referencesTable": "employees",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "overhead_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-EMPLOYEE-COST-PROFILES-ORG-ID",
+        "REL-EMPLOYEE-COST-PROFILES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-EMPLOYEE-COST-LINES",
+      "property": "employeeCostLines",
+      "table": "employee_cost_lines",
+      "description": "The lines of an employee's cost breakdown: allowances, provisions, amortised benefits and government fees. A save replaces the whole set (the old rows are soft-deleted). `amountHalalas` is the monthly amount for `monthly`, the actual cost for `amortised` (spread over `periodMonths`), and 0 for the derived bases (`leave_provision`, `eos_provision`, `percent_of_wage`). The code, category, basis and shape CHECKs are SQL only. Gated on `hr`.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "employeeId",
+          "column": "employee_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "label",
+          "column": "label",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "labelAr",
+          "column": "label_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "category",
+          "column": "category",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "basis",
+          "column": "basis",
+          "type": "varchar",
+          "via": null,
+          "length": "20",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "amountHalalas",
+          "column": "amount_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "periodMonths",
+          "column": "period_months",
+          "type": "smallint",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "rateBasisPoints",
+          "column": "rate_basis_points",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "inWageBase",
+          "column": "in_wage_base",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sort",
+          "column": "sort",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "employee_cost_lines_org_employee_code_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "employeeId",
+            "code"
+          ]
+        },
+        {
+          "name": "employee_cost_lines_employee_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "employeeId",
+            "sort"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "employee_cost_lines_employee_fk",
+          "columns": [
+            "orgId",
+            "employeeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "employees",
+              "column": "orgId"
+            },
+            {
+              "table": "employees",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "employee_id"
+          ],
+          "referencesTable": "employees",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "amount_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-EMPLOYEE-COST-LINES-ORG-ID",
+        "REL-EMPLOYEE-COST-LINES-BRANCH-ID",
+        "REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-LEADS",
@@ -89501,7 +89982,7 @@
       "id": "ENT-AUTOMATION-EVENTS",
       "property": "automationEvents",
       "table": "automation_events",
-      "description": "The automation outbox (0176): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.",
+      "description": "The automation outbox (0178): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.",
       "columns": [
         {
           "property": "id",
@@ -97837,6 +98318,7 @@
         "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
         "TS-APP-TESTS-UNIT-CONTROL-ROOM-STAFF-GROUP-TEST-TSX",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
+        "TS-SERVER-TESTS-IMPORT-TEMPLATES-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]

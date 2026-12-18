@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1132,
-    "cases": 10959,
+    "suites": 1140,
+    "cases": 10936,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
-      "E2E": 946,
+      "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8127,
+      "UNIT_OR_API": 8081,
       "CONTRACT": 397,
-      "DATA_FIDELITY": 18
+      "DATA_FIDELITY": 23
     }
   },
   "suites": [
@@ -1549,6 +1549,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-FD3-APPOINTMENT-RESCHEDULE-SPEC-TS",
+      "file": "app/e2e/live/fd3-appointment-reschedule.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FD3 — front desk creates an appointment, then reschedules it"
+      ],
+      "cases": [
+        "FD3 — front desk creates an appointment, then reschedules it",
+        "book a customer in on the appointments list, then move the booking to a later slot"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
       "file": "app/e2e/live/invite-acceptance.spec.ts",
       "kind": "E2E",
@@ -1711,6 +1743,82 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
+      "file": "app/e2e/live/ra6-estimate-create-send.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RA6 — an estimate is created and sent to the customer"
+      ],
+      "cases": [
+        "RA6 — an estimate is created and sent to the customer",
+        "type the first line, create the estimate, send the approval link"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RH13-LEAVE-DECISIONS-SPEC-TS",
+      "file": "app/e2e/live/rh13-leave-decisions.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RH13 — HR approves and declines a leave request"
+      ],
+      "cases": [
+        "RH13 — HR approves and declines a leave request",
+        "approve one request, reject the other, and the decisions read back final"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/leave-requests/${encodeURIComponent(id)}",
+          "norm": "leave-requests/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
       "file": "app/e2e/live/role-scope.spec.ts",
       "kind": "E2E",
@@ -1743,6 +1851,55 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+      "file": "app/e2e/live/rt6-technician-clock-job-timer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RT6 — a technician clocks in and the job timer starts and stops"
+      ],
+      "cases": [
+        "RT6 — a technician clocks in and the job timer starts and stops",
+        "clock in, start and stop the job timer, clock out"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/current",
+          "norm": "job-timer/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/time-clock/current",
+          "norm": "time-clock/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-out",
+          "norm": "time-clock/clock-out"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -1916,6 +2073,221 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-W7-INSPECTION-PHOTOS-SPEC-TS",
+      "file": "app/e2e/live/w7-inspection-photos.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "W7 — inspection photos are added to a job card and shown on it"
+      ],
+      "cases": [
+        "W7 — inspection photos are added to a job card and shown on it",
+        "fail a checklist point, add evidence, and read the photo back on the job card"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/media",
+          "norm": "media"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-media",
+          "norm": "inspection-media"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF10-DECLINED-WORK-FOLLOW-UP-SPEC-TS",
+      "file": "app/e2e/live/wf10-declined-work-follow-up.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF10 — work the customer declined shows up for follow-up"
+      ],
+      "cases": [
+        "WF10 — work the customer declined shows up for follow-up",
+        "a declined estimate line is tracked, then scheduled for follow-up"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate._id}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimate._id}/lines/${line!.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/declined-jobs",
+          "norm": "declined-jobs"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
+      "file": "app/e2e/live/wf14-day-close.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF14 — day close totals the day and locks it"
+      ],
+      "cases": [
+        "WF14 — day close totals the day and locks it",
+        "total the days payments, count the drawer, close it, and prove it locked"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+      "file": "app/e2e/live/wf2-check-in-becomes-job-card.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF2 — an appointment is checked in and becomes a job card"
+      ],
+      "cases": [
+        "WF2 — an appointment is checked in and becomes a job card",
+        "open the job card from the booking, then complete its check-in"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        },
+        {
+          "method": null,
+          "path": "/transition",
+          "norm": "transition"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/${encodeURIComponent(id)}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF9-APPROVAL-ESCALATION-SPEC-TS",
+      "file": "app/e2e/live/wf9-approval-escalation.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF9 — an approval that waits is escalated to the next person"
+      ],
+      "cases": [
+        "WF9 — an approval that waits is escalated to the next person",
+        "the over-ceiling row waits flagged; the within-ceiling row is decided by the next approver"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions/${row._id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/requisitions/${raised[0]!._id}",
+          "norm": "procurement/requisitions/*"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
@@ -8164,46 +8536,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-BANKOPENINGBALANCE-TEST-TSX",
-      "file": "app/tests/component/accounting/BankOpeningBalance.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "The balance as typed, and the day it is meant for",
-        "BankAccountManagement — the balance column",
-        "BankAccountManagement — Set opening balance"
-      ],
-      "cases": [
-        "opens on the day before the account’s first statement line, so every line counts",
-        "opens on today in Riyadh for an account with no line yet",
-        "shows the balance, and the two parts it is made of, for an account with an opening balance",
-        "labels a negative balance overdrawn, with its icon and its text",
-        "says \"no opening balance\", and draws no figure, for an account without one",
-        "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
-        "offers the form only to a role that holds accounting:e",
-        "renders the labels in Arabic",
-        "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
-        "sends a negative balance for an account that opens overdrawn",
-        "opens on today for an account with no line yet",
-        "refuses a form with no day",
-        "puts a refusal the server attributes to a field on that field, and keeps the form open",
-        "names the account the balance is for, exactly as its lines carry it"
-      ],
-      "caseCount": 14,
-      "touches": [
-        {
-          "method": null,
-          "path": "/bank-accounts",
-          "norm": "bank-accounts"
-        }
-      ],
-      "touchesRoles": [
-        "accountant",
-        "owner",
-        "manager"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-CHARTOFACCOUNTS-TEST-TSX",
       "file": "app/tests/component/accounting/ChartOfAccounts.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8244,49 +8576,6 @@
         }
       ],
       "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSEFORM-TEST-TSX",
-      "file": "app/tests/component/accounting/ExpenseForm.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "The amount, to the halala",
-        "Expenses — Add expense",
-        "Expenses Management — Add expense"
-      ],
-      "cases": [
-        "offers no New Expense to a role without accounting:c",
-        "opens on the workshop’s today (Riyadh, not UTC), with the fields an expense holds and none it does not",
-        "sends the contract, field for field: the day, the category, the amount in whole halalas, the vendor",
-        "leaves the vendor out entirely when the expense has none",
-        "refuses a form with no category, and one with no day",
-        "shows the new expense on the list once the server holds it",
-        "carries an Idempotency-Key: the same one for the same expense, a new one when the expense changes",
-        "puts a refusal the server attributes to the amount on the amount field, and records nothing",
-        "shows a refusal that names no field at the form, and records nothing",
-        "says so, and sends nothing, on a build with no server behind it",
-        "renders in Arabic, with the amount’s digits kept left-to-right",
-        "offers Add Expense to a role that holds accounting:c, records through the same route, and reads its counts again",
-        "offers no Add Expense to a role without accounting:c"
-      ],
-      "caseCount": 13,
-      "touches": [
-        {
-          "method": null,
-          "path": "/expenses",
-          "norm": "expenses"
-        },
-        {
-          "method": null,
-          "path": "/expenses-management",
-          "norm": "expenses-management"
-        }
-      ],
-      "touchesRoles": [
-        "accountant",
-        "manager"
-      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSES-TEST-TSX",
@@ -8558,7 +8847,7 @@
         "manager (accounting:vx, view and export only) sees neither, even with a permissive server authority",
         "owner (admin:vcedax) sees the import controls and the export buttons",
         "manager (admin:v, no create) sees no import card at all",
-        "superadmin (admin:vcedax but no x on customers, vehicles or inventory) gets import without export",
+        "superadmin (admin:vcedax, x on departments only) gets import, and exports departments alone",
         "owner (aiadmin:vcedax) sees both switches and the budget save",
         "manager (ai:vce but no aiadmin) sees the facts read-only, with no switch and no save",
         "technician (jobcards:ve) gets the verdict controls",
@@ -9189,7 +9478,7 @@
       "cases": [
         "names the server read and shows no account or figure without the API",
         "lists each account the server grouped, by its real account label",
-        "shows the server totals in the KPIs, and no balance where no opening balance is recorded",
+        "shows the server totals in the KPIs and claims movement, not a balance",
         "takes the movement from the server\\'s whole-scope total, not from the rows it was given",
         "never names the movement a balance the screen does not hold",
         "shows the read failure with a retry"
@@ -14496,30 +14785,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-VAT-DEFAULT-TEST-TSX",
-      "file": "app/tests/component/supplier-bill-vat-default.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Record a supplier bill — the input VAT it is offered (RAC9)"
-      ],
-      "cases": [
-        "a net with no VAT number yet offers nothing, and says that nothing will be claimed",
-        "the supplier’s VAT number fills in the standard 15% of the net, exactly",
-        "a bill for the whole purchase order carries the order’s own VAT, not the standard rate",
-        "a bill for part of that order is offered the standard rate, never a share of the order’s VAT",
-        "whatever the user types wins, and keeps winning when the net changes",
-        "a VAT typed as zero is the user’s call, warned about and still recordable",
-        "records the figure the form shows: the default is what the server receives",
-        "records the standard rate the same way, when no order is linked"
-      ],
-      "caseCount": 8,
-      "touches": [],
-      "touchesRoles": [
-        "accountant"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-SUPPLIERS-PORT-TEST-TSX",
       "file": "app/tests/component/suppliers-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17926,6 +18191,48 @@
         "hr",
         "parts",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-PARITY-TEST-TS",
+      "file": "app/tests/hr-employee-cost-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the transcribed employee cost rule agrees with the contract"
+      ],
+      "cases": [
+        "has the same standard template",
+        "has the same constants",
+        "works out the same breakdown: ${name}",
+        "rounds and counts years the same way"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-TEST-TSX",
+      "file": "app/tests/hr-employee-cost.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the employee cost breakdown editor"
+      ],
+      "cases": [
+        "previews the sheet total from the standard lines and saves them as halalas",
+        "reads Arabic-Indic digits and refuses text that is not a number",
+        "keeps a huge markup from breaking the preview and blocks the save",
+        "keeps the preview working while a percentage is typed from a leading decimal point",
+        "keeps the draft when someone else saved first, and saves against their version",
+        "lets a read-only HR role read the breakdown without a save",
+        "shows a hidden salary as locked, never as a zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "accountant"
       ]
     },
     {
@@ -23881,40 +24188,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-UNIT-SUPPLIER-BILL-VAT-TEST-TS",
-      "file": "app/tests/unit/supplier-bill-vat.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "standardVatHalalas — 15% of the net, to the halala",
-        "isVatNumber",
-        "defaultInputVat — carried from the order, else the standard rate, else nothing",
-        "zeroVatWarning — what to warn about when the VAT is zero",
-        "halalasToInput — what the form shows is what it records"
-      ],
-      "cases": [
-        "is the contract’s exact VAT on every net up to SAR 5,000.00",
-        "and on nets past where a float would drift",
-        "offers nothing for what is not a bill amount",
-        "a bill for the whole order carries the order’s own VAT, exactly — not the standard rate",
-        "and does so without a VAT number typed: the order’s VAT is the order’s",
-        "a bill for part of the order is offered the standard rate, never a share of the order’s VAT",
-        "an order that carries no VAT offers none, whole or in part",
-        "the standard rate when the supplier has a VAT number and no order is linked",
-        "nothing without a VAT number: input tax is claimable only on a valid tax invoice",
-        "nothing for what is not a bill amount, whatever else is known",
-        "every offered figure is whole halalas the bill can carry",
-        "nothing before there is a net to tax",
-        "nothing once the bill carries VAT",
-        "the likelier cause first: no VAT number on the bill",
-        "a plain zero when the number is there",
-        "an empty field, never a zero, when there is no figure to offer"
-      ],
-      "caseCount": 16,
-      "touches": [],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-APP-TESTS-UNIT-TECHNICIAN-PUNCH-EVIDENCE-TEST-TS",
       "file": "app/tests/unit/technician-punch-evidence.test.ts",
       "kind": "UNIT_OR_API",
@@ -27676,53 +27949,6 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
-    },
-    {
-      "id": "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS",
-      "file": "server/tests/bank-account-opening-balance.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "PUT /accounting/bank-accounts/opening-balance · the contract",
-        "PUT /accounting/bank-accounts/opening-balance · who may",
-        "the balance, to the halala",
-        "recording again",
-        "tenant isolation"
-      ],
-      "cases": [
-        "refuses, naming the field, and records nothing",
-        "trims the label, as the import does before it stores one",
-        "is accounting:e: the accountant records; the owner, the manager and the front desk do not; no token is no one",
-        "is the opening balance plus the lines dated on or after the as-of day, the day itself included",
-        "is negative for an overdrawn account, whether it opened overdrawn or was driven there",
-        "lists a new account given its balance before its first statement, with nothing but the balance",
-        "joins on the label exactly: two labels that differ in case are two accounts",
-        "leaves the lines imported without an account label as they were, and with no balance",
-        "holds for an account with more movement than a 32-bit integer of halalas",
-        "replaces the balance, keeps one row, and leaves both figures in the audit trail",
-        "posts nothing to the ledger",
-        "a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one",
-        "keeps the table to its organization by policy, forced on every role"
-      ],
-      "caseCount": 13,
-      "touches": [
-        {
-          "method": "PUT",
-          "path": "/api/v1/accounting/bank-accounts/opening-balance",
-          "norm": "accounting/bank-accounts/opening-balance"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/accounting/bank-accounts/summary",
-          "norm": "accounting/bank-accounts/summary"
-        }
-      ],
-      "touchesRoles": [
-        "accountant",
-        "owner",
-        "manager",
-        "frontdesk"
-      ]
     },
     {
       "id": "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS",
@@ -35349,6 +35575,55 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+      "file": "server/tests/employee-cost.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the employee cost breakdown",
+        "cost breakdowns never cross the tenant boundary"
+      ],
+      "cases": [
+        "starts unsaved, with the standard profile and no lines",
+        "saves the standard template and works out the sheet total on the server",
+        "replaces the lines on the next save, adds overhead and markup, and bumps the version",
+        "refuses a save made against an old version",
+        "refuses a breakdown that breaks the line rules with a 400",
+        "lets the read-only HR roles read but not save",
+        "refuses a role without the hr grant",
+        "hides every pay figure, line amounts and profile overhead included, from a salary-hidden role granted hr:v",
+        "refuses every save from a salary-hidden role granted hr:ve, whatever the amounts, so the outcome reveals no salary",
+        "lists every employee in the summary, costed or not, and totals only saved breakdowns",
+        "refuses a malformed asOf date",
+        "404s our employee to a neighbour tenant and lists none of our rows"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "accountant",
+        "technician",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ENV-EXAMPLE-TEST-TS",
       "file": "server/tests/env-example.test.ts",
       "kind": "UNIT_OR_API",
@@ -36128,66 +36403,6 @@
         "owner",
         "manager",
         "advisor",
-        "technician"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
-      "file": "server/tests/expenses-create.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "POST /accounting/expenses · the contract",
-        "POST /accounting/expenses · the row",
-        "POST /accounting/expenses · the ledger",
-        "POST /accounting/expenses · a retry is not a second expense",
-        "POST /accounting/expenses · a tenant numbered before the counter existed",
-        "POST /accounting/expenses · tenant isolation"
-      ],
-      "cases": [
-        "refuses, naming the field: a status, an unknown field, and money that is not a positive whole number of halalas",
-        "refuses a role without accounting:c, before touching anything",
-        "records a pending expense under the organization’s next EXP number",
-        "stores what was sent, exactly, and presents it in the collection’s own shape",
-        "a vendor is optional: an expense with none is recorded with no vendor",
-        "writes the audit entry a lifecycle action gets",
-        "is numbered within its own organization: the neighbour starts its own series",
-        "posts nothing at the create; approval by someone else posts Dr 6000 / Cr 2000 once; payment posts Dr 2000 / Cr 1000 once",
-        "counts the new expense as pending on the board’s summary",
-        "with an Idempotency-Key, a retry returns the first response and records one expense",
-        "the same key with a different body is a 409, not a second expense",
-        "a malformed key is refused before anything is recorded",
-        "without a key, a double submission records two visible pending rows",
-        "the resync teaches the counter the codes already there, so the next is past them",
-        "a neighbouring organization cannot approve the expense, and is told it does not exist"
-      ],
-      "caseCount": 15,
-      "touches": [
-        {
-          "method": "POST",
-          "path": "/accounting/expenses",
-          "norm": "accounting/expenses"
-        },
-        {
-          "method": "POST",
-          "path": "/accounting/expenses/${id}/approve",
-          "norm": "accounting/expenses/*/approve"
-        },
-        {
-          "method": "POST",
-          "path": "/accounting/expenses/${id}/pay",
-          "norm": "accounting/expenses/*/pay"
-        },
-        {
-          "method": "GET",
-          "path": "/accounting/expenses/summary",
-          "norm": "accounting/expenses/summary"
-        }
-      ],
-      "touchesRoles": [
-        "accountant",
-        "owner",
-        "manager",
         "technician"
       ]
     },
@@ -38249,6 +38464,39 @@
         "qc",
         "advisor",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-IMPORT-TEMPLATES-TEST-TS",
+      "file": "server/tests/import-templates.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "committed template files",
+        "every example file imports, in migration order",
+        "migration columns are judged row by row",
+        "who may import the new entities"
+      ],
+      "cases": [
+        "${template.order}. ${template.entity}: dry run is clean, then the real run creates every row",
+        "put the example part in the example zone, with its opening stock",
+        "linked the example vehicle to the example customer by phone",
+        "wrote each imported record to the audit log as an import",
+        "reports a customerPhone no customer has, and refuses it with customerId",
+        "reports a zoneCode no zone has on the dry run, before the real run",
+        "refuses a second supplier with a code already taken",
+        "lets HR check an employee file but only the owner commit it",
+        "refuses a role without the module grant even a dry run",
+        "covers every importable entity with a template"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "supplier",
+        "parts",
+        "hr",
+        "technician"
       ]
     },
     {
@@ -51381,6 +51629,68 @@
       "caseCount": 12,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+      "file": "server/tests/seed-e2e.test.ts",
+      "kind": "DATA_FIDELITY",
+      "surface": "server",
+      "describes": [
+        "seed-e2e"
+      ],
+      "cases": [
+        "seeds one user per role and they all sign in with the demo password",
+        "seeds customers, vehicles, parts, bays and one open job card in the e2e organization",
+        "maps the technician login to a technician row and an employee row",
+        "leaves the demo tenant working alongside the e2e tenant",
+        "is safe to run again: the second run converges instead of duplicating"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${E2E.jobCardCode}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-SEED-FIDELITY-TEST-TS",

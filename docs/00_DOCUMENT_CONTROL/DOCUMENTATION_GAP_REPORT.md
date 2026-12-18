@@ -18,18 +18,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 137 |
-| Documents authored by hand | 729 |
+| Documents authored by hand | 730 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 289 of 289 |
-| Relationships documented | 864 (418 FK-backed, 446 convention only) |
-| Endpoints documented | 1570 of 1570 |
-| Endpoints with a linked test | 1570 of 1570 |
-| Business rules documented | 139, each naming its enforcing function |
+| Entities documented | 290 of 290 |
+| Relationships documented | 868 (421 FK-backed, 447 convention only) |
+| Endpoints documented | 1571 of 1571 |
+| Endpoints with a linked test | 1571 of 1571 |
+| Business rules documented | 153, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1132 containing 10959 cases |
+| Test suites catalogued | 1140 containing 10936 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 0 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-446 of 864 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+447 of 868 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 
@@ -141,17 +141,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-17; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `GOLDEN_PATHS.json` at 2026-12-13; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 86 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 83 |
-| `project-control/BASELINE.json` | 2026-09-26 | 82 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 73 |
-| `project-control/BLOCKERS.json` | 2026-12-01 | 16 |
-| `project-control/GOLDEN_PATHS.json` | 2026-12-13 | 3 |
-| `project-control/RELEASE_GATES.json` | 2026-12-13 | 3 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 83 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 80 |
+| `project-control/BASELINE.json` | 2026-09-26 | 79 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 70 |
+| `project-control/BLOCKERS.json` | 2026-12-01 | 13 |
+| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 4 |
+| `project-control/STATUS.json` | 2026-12-10 | 4 |
 
 _No cross-register contradictions detected._
 

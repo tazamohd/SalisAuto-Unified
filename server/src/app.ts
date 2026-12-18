@@ -72,6 +72,8 @@ import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+/* ── HR: employee cost breakdown (`drizzle/0182`) ── */
+import { registerEmployeeCostRoutes } from './routes/employee-cost'
 import { registerCommissionRoutes } from './routes/commissions'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
@@ -805,7 +807,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
   /* Evaluations queued after a response must finish before the pool closes,
-   * or they die on a closed connection. Since 0176 the event itself is
+   * or they die on a closed connection. Since 0178 the event itself is
    * already durable — the outbox row is committed before the response — so
    * this drain is about latency, not loss: whatever it cannot finish, the
    * recovery tick picks up once its lease expires. Recovery is deliberately
@@ -1087,6 +1089,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
       /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerEmployeeCostRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
       registerEquipmentWarrantyRoutes(api, { db: deps.db })
@@ -1291,7 +1294,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     expiry.stop()
   })
 
-  /* The automation outbox recovery tick (AI3 durability, 0176). Started
+  /* The automation outbox recovery tick (AI3 durability, 0178). Started
    * unconditionally like the retention and expiry workers: it only reads and
    * writes this database. No job lease (`jobs/lease.ts`) because the claim
    * itself is `FOR UPDATE SKIP LOCKED` with a committed `claimed_until` — two

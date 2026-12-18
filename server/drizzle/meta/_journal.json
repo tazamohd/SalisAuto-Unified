@@ -1278,6 +1278,13 @@
       "idx": 182,
       "version": "7",
       "when": 1795709017160,
+      "tag": "0182_employee_cost_breakdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1795709017160,
       "tag": "0185_expense_document_sequence",
       "breakpoints": true
     },
