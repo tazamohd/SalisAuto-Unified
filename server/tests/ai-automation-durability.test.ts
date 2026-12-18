@@ -1,4 +1,4 @@
-/** The automation outbox (AI3 durability, 0176).
+/** The automation outbox (AI3 durability, 0178).
  *
  *  Six promises this file pins:
  *

@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-12-15 · 37 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-17 · 37 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@
 | GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/invoices` | invoices:c | token | — | yes | 68 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 25 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 10 | `server/src/routes/invoices.ts` |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 9 | `server/src/routes/invoices.ts` |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/invoices.ts` |

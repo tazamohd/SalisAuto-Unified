@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1130,
-    "cases": 10926,
+    "suites": 1140,
+    "cases": 10936,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
-      "E2E": 946,
-      "FINANCIAL_INTEGRITY": 675,
+      "E2E": 964,
+      "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8073,
+      "UNIT_OR_API": 8081,
       "CONTRACT": 397,
-      "DATA_FIDELITY": 18
+      "DATA_FIDELITY": 23
     }
   },
   "suites": [
@@ -1549,6 +1549,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-FD3-APPOINTMENT-RESCHEDULE-SPEC-TS",
+      "file": "app/e2e/live/fd3-appointment-reschedule.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FD3 — front desk creates an appointment, then reschedules it"
+      ],
+      "cases": [
+        "FD3 — front desk creates an appointment, then reschedules it",
+        "book a customer in on the appointments list, then move the booking to a later slot"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
       "file": "app/e2e/live/invite-acceptance.spec.ts",
       "kind": "E2E",
@@ -1711,6 +1743,82 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
+      "file": "app/e2e/live/ra6-estimate-create-send.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RA6 — an estimate is created and sent to the customer"
+      ],
+      "cases": [
+        "RA6 — an estimate is created and sent to the customer",
+        "type the first line, create the estimate, send the approval link"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RH13-LEAVE-DECISIONS-SPEC-TS",
+      "file": "app/e2e/live/rh13-leave-decisions.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RH13 — HR approves and declines a leave request"
+      ],
+      "cases": [
+        "RH13 — HR approves and declines a leave request",
+        "approve one request, reject the other, and the decisions read back final"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/leave-requests/${encodeURIComponent(id)}",
+          "norm": "leave-requests/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
       "file": "app/e2e/live/role-scope.spec.ts",
       "kind": "E2E",
@@ -1743,6 +1851,55 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+      "file": "app/e2e/live/rt6-technician-clock-job-timer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RT6 — a technician clocks in and the job timer starts and stops"
+      ],
+      "cases": [
+        "RT6 — a technician clocks in and the job timer starts and stops",
+        "clock in, start and stop the job timer, clock out"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/current",
+          "norm": "job-timer/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/time-clock/current",
+          "norm": "time-clock/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-out",
+          "norm": "time-clock/clock-out"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -1916,6 +2073,221 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-W7-INSPECTION-PHOTOS-SPEC-TS",
+      "file": "app/e2e/live/w7-inspection-photos.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "W7 — inspection photos are added to a job card and shown on it"
+      ],
+      "cases": [
+        "W7 — inspection photos are added to a job card and shown on it",
+        "fail a checklist point, add evidence, and read the photo back on the job card"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/media",
+          "norm": "media"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-media",
+          "norm": "inspection-media"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF10-DECLINED-WORK-FOLLOW-UP-SPEC-TS",
+      "file": "app/e2e/live/wf10-declined-work-follow-up.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF10 — work the customer declined shows up for follow-up"
+      ],
+      "cases": [
+        "WF10 — work the customer declined shows up for follow-up",
+        "a declined estimate line is tracked, then scheduled for follow-up"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate._id}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimate._id}/lines/${line!.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/declined-jobs",
+          "norm": "declined-jobs"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
+      "file": "app/e2e/live/wf14-day-close.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF14 — day close totals the day and locks it"
+      ],
+      "cases": [
+        "WF14 — day close totals the day and locks it",
+        "total the days payments, count the drawer, close it, and prove it locked"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+      "file": "app/e2e/live/wf2-check-in-becomes-job-card.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF2 — an appointment is checked in and becomes a job card"
+      ],
+      "cases": [
+        "WF2 — an appointment is checked in and becomes a job card",
+        "open the job card from the booking, then complete its check-in"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        },
+        {
+          "method": null,
+          "path": "/transition",
+          "norm": "transition"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/${encodeURIComponent(id)}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF9-APPROVAL-ESCALATION-SPEC-TS",
+      "file": "app/e2e/live/wf9-approval-escalation.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF9 — an approval that waits is escalated to the next person"
+      ],
+      "cases": [
+        "WF9 — an approval that waits is escalated to the next person",
+        "the over-ceiling row waits flagged; the within-ceiling row is decided by the next approver"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions/${row._id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/requisitions/${raised[0]!._id}",
+          "norm": "procurement/requisitions/*"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
@@ -8475,7 +8847,7 @@
         "manager (accounting:vx, view and export only) sees neither, even with a permissive server authority",
         "owner (admin:vcedax) sees the import controls and the export buttons",
         "manager (admin:v, no create) sees no import card at all",
-        "superadmin (admin:vcedax but no x on customers, vehicles or inventory) gets import without export",
+        "superadmin (admin:vcedax, x on departments only) gets import, and exports departments alone",
         "owner (aiadmin:vcedax) sees both switches and the budget save",
         "manager (ai:vce but no aiadmin) sees the facts read-only, with no switch and no save",
         "technician (jobcards:ve) gets the verdict controls",
@@ -14604,60 +14976,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-TAX-MANAGEMENT-OUTPUT-VAT-LIST-TEST-TSX",
-      "file": "app/tests/component/tax-management-output-vat-list.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "output-vat.ts — the rule, without a screen",
-        "TaxManagement — the output-VAT list"
-      ],
-      "cases": [
-        "carries output VAT for an issued invoice and for nothing else",
-        "reads the issue day in Riyadh, the way the tax return does",
-        "answers null, and never another date, for a row with no issue date",
-        "puts an undated invoice outside any dated range, and inside no range at all",
-        "lists every issued sale invoice and nothing else",
-        "carries a status column, with the word on every row",
-        "names each status in Arabic",
-        "prints the day an invoice was issued, in Riyadh — never the due date",
-        "shows an em dash, not the due date, for an issued invoice with no issue date",
-        "reads a chosen range by issue day, inclusive, and leaves an undated invoice out of it",
-        "exports the status and the issue day, and leaves an undated issue date empty"
-      ],
-      "caseCount": 11,
-      "touches": [],
-      "touchesRoles": [
-        "accountant"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-TAX-MANAGEMENT-VAT-RETURN-EXPORT-TEST-TSX",
-      "file": "app/tests/component/tax-management-vat-return-export.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "vatReturnCsv — the document, without a screen",
-        "TaxManagement — the export"
-      ],
-      "cases": [
-        "carries output VAT, input VAT and the net exactly as the server computed them",
-        "copies the figures and never adds the rows up",
-        "keeps a negative net, which is a repayment position and not an error",
-        "leaves input VAT and the net empty, not zero, where the server has not recorded them",
-        "writes every figure to the halala, with no float drift",
-        "has no return section when the server figures are not in hand",
-        "downloads the return with the figures the server computed, not a sum of the rows",
-        "waits for the return to answer before it exports, and says nothing when it failed",
-        "exports a period that holds no issued invoice, because it still has a return"
-      ],
-      "caseCount": 9,
-      "touches": [],
-      "touchesRoles": [
-        "accountant"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-APP-HOME-TEST-TSX",
       "file": "app/tests/component/technician-app-home.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17523,12 +17841,11 @@
       "describes": [
         "SalesReports — invoicesSummary",
         "TaxManagement — taxReturn",
-        "ReportsAnalytics — the statements and the trial balance, each from its own route",
-        "FinancialReports — the statements route, with the profit counted",
-        "FinancialStatements — the statements route",
+        "ReportsAnalytics — trialBalance",
+        "FinancialReports — trialBalance, F-008 banner stays visible",
         "GeneralLedger — one account’s journal items",
         "TrialBalance — by period",
-        "BalanceSheet — the statements route, with the profit counted",
+        "BalanceSheet — trialBalance accounts",
         "BalanceSheet — nothing posted",
         "IncomeStatement — nothing posted",
         "IncomeStatement — trialBalance accounts",
@@ -17542,33 +17859,19 @@
         "fixture: discloses the VAT-return gap",
         "live: shows output VAT at the rate and honours inputVatModelled:false (no net payable)",
         "fixture: discloses the ledger gap",
-        "live: renders the balance sheet the statements route computed, with its difference, and drops the gap",
-        "live: a workshop that traded and has not closed its year is not called unbalanced",
-        "live: the trial balance keeps to debits against credits, on its own route",
-        "live: reports the balance sheet the server computed, and its difference",
-        "live: a workshop that traded and has not closed its year is not called unbalanced",
+        "live: renders F-008’s imbalance honestly and drops the gap",
+        "live: shows the server trial balance and keeps the imbalance banner",
         "live: reads the server-computed P&L, not a paginated client sum",
         "live: gaps the per-category expense chart instead of a paginated sum",
-        "live: carries the unclosed earnings as a fourth claim on the assets",
-        "fixture: keeps the seeded chart’s own identity — no unclosed earnings, no period to pick",
-        "live: takes the period from the picker, states what the server resolved, and claims no \"period to date\"",
-        "fixture: the chart’s own figures, no period to pick and no unclosed earnings",
-        "live: states the server’s figures for the period, the unclosed earnings among them",
-        "live: reports a difference with the amount the server computed",
         "fixture: names the gap, invents no lines",
         "live: lists the items with the server running balance, ending on the closing balance",
         "fixture: names the gap, invents no account rows",
         "live: renders initial, period and end balances from the server",
         "live: says so when the period does not balance",
         "fixture: names the gap, invents no line items",
-        "live: reads the statements route, and no other",
-        "live: a workshop that traded and has not closed its year is Balanced once the profit is counted",
         "live: sections are real accounts, and the identity is the server’s own balanceSheet block",
-        "live: the totals are the server’s block, never a sum of the rows on screen",
-        "live: takes the period from the picker, and says what date the balance is as at",
         "live: says no balances are posted instead of three sections of zeros",
         "live: an account with a balance is never hidden behind the empty state",
-        "live: neither is a profit on its own, which sits beside equity rather than in an account section",
         "live: says no revenue or expenses are posted instead of a statement of zeros",
         "fixture: names the gap, invents no line items",
         "live: Revenue and Expense sections are real accounts, totals are the server’s P&L",
@@ -17579,7 +17882,7 @@
         "fixture: honest that saved definitions need a server collection",
         "live: offers the saved-reports panel and drops the gap note"
       ],
-      "caseCount": 41,
+      "caseCount": 27,
       "touches": [
         {
           "method": null,
@@ -17888,6 +18191,48 @@
         "hr",
         "parts",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-PARITY-TEST-TS",
+      "file": "app/tests/hr-employee-cost-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the transcribed employee cost rule agrees with the contract"
+      ],
+      "cases": [
+        "has the same standard template",
+        "has the same constants",
+        "works out the same breakdown: ${name}",
+        "rounds and counts years the same way"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-TEST-TSX",
+      "file": "app/tests/hr-employee-cost.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the employee cost breakdown editor"
+      ],
+      "cases": [
+        "previews the sheet total from the standard lines and saves them as halalas",
+        "reads Arabic-Indic digits and refuses text that is not a number",
+        "keeps a huge markup from breaking the preview and blocks the save",
+        "keeps the preview working while a percentage is typed from a leading decimal point",
+        "keeps the draft when someone else saved first, and saves against their version",
+        "lets a read-only HR role read the breakdown without a save",
+        "shows a hidden salary as locked, never as a zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "accountant"
       ]
     },
     {
@@ -35230,6 +35575,55 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+      "file": "server/tests/employee-cost.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the employee cost breakdown",
+        "cost breakdowns never cross the tenant boundary"
+      ],
+      "cases": [
+        "starts unsaved, with the standard profile and no lines",
+        "saves the standard template and works out the sheet total on the server",
+        "replaces the lines on the next save, adds overhead and markup, and bumps the version",
+        "refuses a save made against an old version",
+        "refuses a breakdown that breaks the line rules with a 400",
+        "lets the read-only HR roles read but not save",
+        "refuses a role without the hr grant",
+        "hides every pay figure, line amounts and profile overhead included, from a salary-hidden role granted hr:v",
+        "refuses every save from a salary-hidden role granted hr:ve, whatever the amounts, so the outcome reveals no salary",
+        "lists every employee in the summary, costed or not, and totals only saved breakdowns",
+        "refuses a malformed asOf date",
+        "404s our employee to a neighbour tenant and lists none of our rows"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "accountant",
+        "technician",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ENV-EXAMPLE-TEST-TS",
       "file": "server/tests/env-example.test.ts",
       "kind": "UNIT_OR_API",
@@ -36629,52 +37023,6 @@
       "touchesRoles": [
         "owner",
         "technician",
-        "accountant"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
-      "file": "server/tests/finance-statements-accounting-equation.test.ts",
-      "kind": "FINANCIAL_INTEGRITY",
-      "surface": "server",
-      "describes": [
-        "GET /accounting/reports/statements · assets = liabilities + equity + current-year profit",
-        "the same ledger after 2024 is closed"
-      ],
-      "cases": [
-        "opens on a chart where nothing is carried, so every balance is a posting",
-        "balances at the end of the opening year: the profit is the year’s own",
-        "balances at a mid-year date, where the period is a from/to range",
-        "balances at the end of the current year, with both years’ profits still unclosed",
-        "carries unclosed earnings forward as last year’s plus this year’s profit",
-        "is computed, not forced: a balance no posting explains is reported",
-        "moves the closed year’s profit into equity, leaving only the current year’s beside it"
-      ],
-      "caseCount": 7,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/accounting/reports/statements${query}",
-          "norm": "accounting/reports/*"
-        },
-        {
-          "method": "POST",
-          "path": "/accounting/journal-entries",
-          "norm": "accounting/journal-entries"
-        },
-        {
-          "method": "POST",
-          "path": "/accounting/periods/${period}/lock",
-          "norm": "accounting/periods/*/lock"
-        },
-        {
-          "method": "POST",
-          "path": "/accounting/year-end-close",
-          "norm": "accounting/year-end-close"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
         "accountant"
       ]
     },
@@ -38116,6 +38464,39 @@
         "qc",
         "advisor",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-IMPORT-TEMPLATES-TEST-TS",
+      "file": "server/tests/import-templates.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "committed template files",
+        "every example file imports, in migration order",
+        "migration columns are judged row by row",
+        "who may import the new entities"
+      ],
+      "cases": [
+        "${template.order}. ${template.entity}: dry run is clean, then the real run creates every row",
+        "put the example part in the example zone, with its opening stock",
+        "linked the example vehicle to the example customer by phone",
+        "wrote each imported record to the audit log as an import",
+        "reports a customerPhone no customer has, and refuses it with customerId",
+        "reports a zoneCode no zone has on the dry run, before the real run",
+        "refuses a second supplier with a code already taken",
+        "lets HR check an employee file but only the owner commit it",
+        "refuses a role without the module grant even a dry run",
+        "covers every importable entity with a template"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "supplier",
+        "parts",
+        "hr",
+        "technician"
       ]
     },
     {
@@ -51250,6 +51631,68 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+      "file": "server/tests/seed-e2e.test.ts",
+      "kind": "DATA_FIDELITY",
+      "surface": "server",
+      "describes": [
+        "seed-e2e"
+      ],
+      "cases": [
+        "seeds one user per role and they all sign in with the demo password",
+        "seeds customers, vehicles, parts, bays and one open job card in the e2e organization",
+        "maps the technician login to a technician row and an employee row",
+        "leaves the demo tenant working alongside the e2e tenant",
+        "is safe to run again: the second run converges instead of duplicating"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${E2E.jobCardCode}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-SEED-FIDELITY-TEST-TS",
       "file": "server/tests/seed-fidelity.test.ts",
       "kind": "DATA_FIDELITY",
@@ -53107,69 +53550,6 @@
         "owner",
         "manager",
         "customer"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
-      "file": "server/tests/vat-return-totals.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "GET /accounting/tax/return · the return of one filing period"
-      ],
-      "cases": [
-        "reports output VAT, input VAT and the net for the period, each to the halala",
-        "reports a repayment position as a negative net, and does not clamp it",
-        "reports three zeros, not nulls, for a period with nothing in it",
-        "adds up across the quarter exactly as its months do",
-        "shows a neighbouring organization none of it"
-      ],
-      "caseCount": 5,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/accounting/tax/return${query}",
-          "norm": "accounting/tax/*"
-        },
-        {
-          "method": "POST",
-          "path": "/invoices",
-          "norm": "invoices"
-        },
-        {
-          "method": "POST",
-          "path": "/invoices/${invoice._id}/issue",
-          "norm": "invoices/*/issue"
-        },
-        {
-          "method": "POST",
-          "path": "/accounting/supplier-bills",
-          "norm": "accounting/supplier-bills"
-        },
-        {
-          "method": "POST",
-          "path": "/accounting/supplier-bills/${id}/post",
-          "norm": "accounting/supplier-bills/*/post"
-        },
-        {
-          "method": "PATCH",
-          "path": "/invoices/${cancelled._id}",
-          "norm": "invoices/*"
-        },
-        {
-          "method": "POST",
-          "path": "/procurement/suppliers",
-          "norm": "procurement/suppliers"
-        },
-        {
-          "method": "GET",
-          "path": "/accounting/tax/return",
-          "norm": "accounting/tax/return"
-        }
-      ],
-      "touchesRoles": [
-        "accountant",
-        "owner"
       ]
     },
     {
