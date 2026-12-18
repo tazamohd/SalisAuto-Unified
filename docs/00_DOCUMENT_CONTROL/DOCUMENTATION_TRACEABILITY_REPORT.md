@@ -12,7 +12,7 @@
 
 # Documentation traceability report
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Sources as of:** 2026-12-18
 
 Whether the traceability chain actually resolves, measured rather than asserted. The chain itself and the full matrix are in [the requirements traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md); this is the summary a reader needs before deciding how much to trust the set.
 
@@ -42,7 +42,7 @@ Every business rule names the function that enforces it, every entity is catalog
 
 **Endpoint-to-test matching is by normalised path and visible method.** 0 of 1571 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
 
-**10 rule guard(s) have no test naming them**, and 1 capability has no linked test suite.
+**0 rule guard(s) have no test naming them**, and 1 capability has no linked test suite.
 
 ## Answering the reverse question
 

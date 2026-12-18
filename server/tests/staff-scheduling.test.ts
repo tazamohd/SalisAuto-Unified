@@ -209,7 +209,7 @@ describe('branch scoping', () => {
   })
 })
 
-describe('overlap', () => {
+describe('overlap — checkShiftFree', () => {
   it('refuses an overlapping shift for the same employee on the same day, naming the clash', async () => {
     const owner = await token('owner')
     const first = await create(owner, { employeeId: mainEmployee, workDate: '2026-10-10', startMinute: 8 * 60, endMinute: 16 * 60 })
