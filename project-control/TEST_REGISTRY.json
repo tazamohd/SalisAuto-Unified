@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1147,
-    "cases": 11025,
+    "cases": 11026,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
-      "FINANCIAL_INTEGRITY": 654,
+      "FINANCIAL_INTEGRITY": 655,
       "SECURITY": 347,
       "UNIT_OR_API": 8170,
       "CONTRACT": 397,
@@ -11773,6 +11773,7 @@
         "takes its board counts from the server summary, not the page of rows",
         "offers approve on a pending claim and pay on an approved one, calling the named routes",
         "shows no lifecycle action for a role that holds no grant",
+        "offers the owner Add Expense and Approve, but not Pay",
         "reports a refused transition through the error toast, not a silent drop",
         "approves a pending claim, then pays the approved one — once",
         "reports a refused step in the server\\'s words and leaves the claim where it was",
@@ -11792,11 +11793,12 @@
         "offers no claim where the server would refuse it",
         "names a summary that cannot be read, and retries it"
       ],
-      "caseCount": 21,
+      "caseCount": 22,
       "touches": [],
       "touchesRoles": [
         "accountant",
         "frontdesk",
+        "owner",
         "manager"
       ]
     },
