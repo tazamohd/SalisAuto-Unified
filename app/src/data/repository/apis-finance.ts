@@ -3,12 +3,16 @@
  *
  *  Every figure an aggregate carries is computed in SQL over the caller's
  *  whole scope: bank movement grouped by account label in integer halalas
- *  (with reconciled and unreconciled halves kept separate, and no verified
- *  available balance claimed), expense status and category counts, and
+ *  (with reconciled and unreconciled halves kept separate, and a balance only
+ *  where an opening balance has been recorded for the account — FI6), expense
+ *  status and category counts, and
  *  warranty status totals derived from coverage end against the server's own
  *  calendar day. The expense lifecycle actions live here too, because a
  *  pending -> approved -> paid transition is a named server operation that
- *  posts to the ledger — never a client status edit.
+ *  posts to the ledger — never a client status edit — and recording one is
+ *  the same kind of named operation (`POST /accounting/expenses`, FI11): the
+ *  `expenses` collection is read-only through the generic repository, so a
+ *  create sent through it never reached a route.
  *
  *  Live only, like the Integration Center: there is no fixture that could
  *  answer "what does the whole ledger total", so with no API configured the
@@ -17,19 +21,49 @@
 import { API_URL } from './active'
 import { request } from './http'
 
+/** What `POST /accounting/expenses` accepts — the contract's `expenseCreate`,
+ *  field for field. The server validates it again; a body carrying anything
+ *  else (a status, a description) is refused with the field named. `vendor` is
+ *  left out entirely, not sent empty, when the expense has none. */
+export interface ExpenseRecordInput {
+  /** The day the cost was incurred, `YYYY-MM-DD`. */
+  expenseDate: string
+  category: string
+  vendor?: string
+  /** Whole halalas, more than zero. */
+  amountHalalas: number
+}
+
+/** One bank account as the summary reports it — the contract's
+ *  `bankAccountSummaryRow`, field for field. The balance side is all of
+ *  `openingBalanceHalalas`, `openingAsOf`, `movementSinceOpeningHalalas` and
+ *  `balanceHalalas`, or none of them: an account reports a balance only once
+ *  an opening balance is recorded for it (FI6), and a negative one is an
+ *  overdrawn account. `account` is null for lines imported with no label;
+ *  that account can never take an opening balance. */
+export interface BankAccountView {
+  account: string | null
+  lineCount: number
+  matchedCount: number
+  unmatchedCount: number
+  creditHalalas: number
+  debitHalalas: number
+  netMovementHalalas: number
+  matchedNetMovementHalalas: number
+  unmatchedNetMovementHalalas: number
+  /** Null when the account has no statement line. */
+  firstStatementDate: string | null
+  lastStatementDate: string | null
+  openingBalanceHalalas: number | null
+  openingAsOf: string | null
+  /** The movement of the lines dated on or after `openingAsOf`. */
+  movementSinceOpeningHalalas: number | null
+  /** The opening balance plus that movement. */
+  balanceHalalas: number | null
+}
+
 export interface BankAccountSummaryView {
-  accounts: {
-    account: string | null
-    lineCount: number
-    matchedCount: number
-    unmatchedCount: number
-    creditHalalas: number
-    debitHalalas: number
-    netMovementHalalas: number
-    matchedNetMovementHalalas: number
-    unmatchedNetMovementHalalas: number
-    lastStatementDate: string
-  }[]
+  accounts: BankAccountView[]
   totals: {
     accountCount: number
     lineCount: number
@@ -63,12 +97,28 @@ export interface WarrantySummaryView {
   asOf: string
 }
 
+/** What `PUT /accounting/bank-accounts/opening-balance` accepts — the
+ *  contract's `bankAccountOpeningBalance`. The label exactly as the statement
+ *  lines carry it, the balance in whole signed halalas, and the day it holds
+ *  at the close of. */
+export interface BankOpeningBalanceInput {
+  account: string
+  openingBalanceHalalas: number
+  asOf: string
+}
+
 export interface FinanceTotalsApi {
   bankAccounts(): Promise<BankAccountSummaryView>
   expenses(): Promise<ExpenseSummaryView>
   warranties(): Promise<WarrantySummaryView>
+  /** Records an expense, `pending`. The reply is the row as the collection
+   *  presents it: `id` is its code (`EXP-0046`). */
+  recordExpense(input: ExpenseRecordInput, idempotencyKey?: string): Promise<Record<string, unknown>>
   approveExpense(id: string): Promise<unknown>
   payExpense(id: string): Promise<unknown>
+  /** Records or replaces a bank account's opening balance (FI6). The reply
+   *  is the account as the summary reports it from then on. */
+  setOpeningBalance(input: BankOpeningBalanceInput): Promise<BankAccountView>
 }
 
 export function createFinanceTotalsApi(baseUrl: string): FinanceTotalsApi {
@@ -83,6 +133,13 @@ export function createFinanceTotalsApi(baseUrl: string): FinanceTotalsApi {
     async warranties() {
       return request<WarrantySummaryView>(`${root}/equipment-warranties/summary`)
     },
+    async recordExpense(input, idempotencyKey) {
+      return request(`${root}/accounting/expenses`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        ...(idempotencyKey ? { idempotencyKey } : {}),
+      })
+    },
     async approveExpense(id) {
       return request(`${root}/accounting/expenses/${encodeURIComponent(id)}/approve`, {
         method: 'POST',
@@ -93,6 +150,12 @@ export function createFinanceTotalsApi(baseUrl: string): FinanceTotalsApi {
       return request(`${root}/accounting/expenses/${encodeURIComponent(id)}/pay`, {
         method: 'POST',
         body: '{}',
+      })
+    },
+    async setOpeningBalance(input) {
+      return request<BankAccountView>(`${root}/accounting/bank-accounts/opening-balance`, {
+        method: 'PUT',
+        body: JSON.stringify(input),
       })
     },
   }

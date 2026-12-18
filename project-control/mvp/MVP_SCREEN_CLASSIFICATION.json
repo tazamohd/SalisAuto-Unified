@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-18",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 471,
-    "endpoints": 1571,
+    "endpoints": 1573,
     "byDeliveryClass": {
       "DONE": 410,
       "POST-MVP": 28,
@@ -63,8 +63,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1571,
-      "attributed": 1571,
+      "total": 1573,
+      "attributed": 1573,
       "ok": true
     },
     "surfaces": [
@@ -1145,7 +1145,7 @@
       "screenId": "D-Expenses",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expenses",
       "domain": "accounting",
       "accountAbilityOwner": "12",
@@ -6755,7 +6755,7 @@
       "screenId": "F-164",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expense-tracking",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
@@ -6771,7 +6771,7 @@
       "screenId": "F-165",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expenses-management",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",

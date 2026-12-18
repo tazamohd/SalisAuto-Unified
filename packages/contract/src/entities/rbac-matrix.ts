@@ -18,7 +18,7 @@ export const rbacModule = z.enum([
   'vehicles', 'inventory', 'procurement', 'invoices', 'payments',
   'accounting', 'hr', 'technicians', 'crm', 'callcenter', 'reports',
   'approvals', 'kiosk', 'execreports', 'portaltech', 'portalcustomer',
-  'portalsupplier', 'portalprocure', 'insurance', 'ai', 'aiadmin',
+  'portalsupplier', 'portalprocure', 'insurance', 'expenses', 'ai', 'aiadmin',
   'admin', 'departments', 'settings', 'superadmin', 'audit', 'network',
   'compliance', 'quality', 'safety',
   'timeclock', 'performance',
