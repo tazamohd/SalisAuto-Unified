@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-16",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -106,6 +106,8 @@
       "dtc_codes",
       "dynamic_pricing",
       "emerging_technologies",
+      "employee_cost_lines",
+      "employee_cost_profiles",
       "employees",
       "environmental_compliance",
       "equipment_calibration",
@@ -428,6 +430,8 @@
       "dtc_codes",
       "dynamic_pricing",
       "emerging_technologies",
+      "employee_cost_lines",
+      "employee_cost_profiles",
       "employees",
       "environmental_compliance",
       "equipment_calibration",
@@ -9997,12 +10001,102 @@
       },
       {
         "name": "p_tenant",
+        "appliesTo": "employee_cost_profiles",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "employee_cost_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "p_tenant",
         "appliesTo": "customer_pins",
         "type": "PERMISSIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "r_self",
@@ -10011,7 +10105,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "r_own",
@@ -10020,7 +10114,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "r_external",
@@ -10029,7 +10123,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "p_tenant",
@@ -10038,7 +10132,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "r_self",
@@ -10047,7 +10141,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "r_own",
@@ -10056,7 +10150,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "r_external",
@@ -10065,7 +10159,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       }
     ],
     "triggers": [
@@ -12081,16 +12175,28 @@
         "file": "server/drizzle/0178_automation_outbox.sql"
       },
       {
+        "name": "employee_cost_profiles_bump_version",
+        "table": "employee_cost_profiles",
+        "function": "bump_version",
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "employee_cost_lines_bump_version",
+        "table": "employee_cost_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
         "name": "customer_pins_bump_version",
         "table": "customer_pins",
         "function": "bump_version",
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       },
       {
         "name": "customer_pin_devices_bump_version",
         "table": "customer_pin_devices",
         "function": "bump_version",
-        "file": "server/drizzle/0182_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
       }
     ],
     "contextFunctions": [
@@ -12100,9 +12206,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 279,
-      "rlsEnabled": 320,
-      "forced": 320,
+      "tenantScopedTables": 281,
+      "rlsEnabled": 322,
+      "forced": 322,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12289,7 +12395,8 @@
       "server/drizzle/0179_registration_cr_number_unique.sql",
       "server/drizzle/0180_registration_cr_claim_policy.sql",
       "server/drizzle/0181_payroll_period_month.sql",
-      "server/drizzle/0182_customer_signing_alternatives.sql"
+      "server/drizzle/0182_employee_cost_breakdown.sql",
+      "server/drizzle/0183_customer_signing_alternatives.sql"
     ]
   },
   "authenticationSurface": [

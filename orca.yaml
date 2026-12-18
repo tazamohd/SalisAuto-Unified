@@ -1,0 +1,48 @@
+# Orca project config for SALIS AUTO.
+# Read by Orca when it creates or archives a worktree for this repository.
+# Schema: scripts, setupAgentStartupPolicy, issueCommand, defaultTabs, worktree.
+
+scripts:
+  # Runs after a new worktree is created. Idempotent and non-interactive.
+  # npm ci is used (not npm install) so a worktree matches the lockfiles exactly,
+  # the way CI does.
+  setup: |
+    set -e
+    cd app && npm ci
+    cd ../server && npm ci
+
+  # Runs before a worktree is archived. Drops the heavy rebuildable trees so an
+  # archived worktree does not keep ~1 GB of node_modules on disk.
+  archive: |
+    rm -rf app/node_modules server/node_modules
+
+# The gates take minutes; let the agent start while setup finishes rather than
+# idling behind npm ci.
+setupAgentStartupPolicy: start-immediately
+
+# Prompt template for a worktree started from a linked GitHub issue or Linear
+# issue. {{artifact_url}} is substituted with the issue's URL. (Orca's own
+# default is just "Complete {{artifact_url}}".)
+issueCommand: >-
+  Read {{artifact_url}} and implement it. Use the salis agent to route the work.
+  Before you finish, run the gates that cover what you touched and use the
+  salis-verify skill. Do not weaken a gate to get green.
+
+# Terminal tabs opened once for each new worktree.
+defaultTabs:
+  - title: app
+    color: '#b5e3d8'
+    command: cd app && npm run dev
+  - title: server
+    color: '#f8cfa8'
+    command: cd server && npm run dev
+  - title: gates
+    color: '#f6e3a1'
+    command: cd app
+
+worktree:
+  # Shared instead of copied per worktree. These are rebuildable and large;
+  # sharing them is what makes four parallel lanes affordable on disk.
+  sharedDirectories:
+    - app/node_modules
+    - server/node_modules

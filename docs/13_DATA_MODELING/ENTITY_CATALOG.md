@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-16
 
-290 tables. 279 are tenant-scoped (carry `org_id`) and 288 have row-level security enabled and forced.
+292 tables. 281 are tenant-scoped (carry `org_id`) and 290 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -204,6 +204,8 @@
 | ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-COMMISSION-RULES | `commission_rules` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-COMMISSION-LINES | `commission_lines` | 25 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-EMPLOYEE-COST-PROFILES | `employee_cost_profiles` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-EMPLOYEE-COST-LINES | `employee_cost_lines` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-LEADS | `leads` | 17 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-OPPORTUNITIES | `opportunities` | 16 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |

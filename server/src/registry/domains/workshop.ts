@@ -195,7 +195,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
         : null,
       customerSignatureChannel: row.customerSignatureChannel ?? null,
       /* Set only when staff recorded the signature on the customer's behalf
-       * (0182): who, why, and how the customer said yes. */
+       * (0183): who, why, and how the customer said yes. */
       customerSignedByUserId: row.customerSignedByUserId ?? null,
       customerSignedByName: row.customerSignedByName ?? null,
       customerSignatureNote: row.customerSignatureNote ?? null,
