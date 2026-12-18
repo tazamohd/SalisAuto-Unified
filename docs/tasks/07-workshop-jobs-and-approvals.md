@@ -131,7 +131,15 @@ Evidence (2026-12-18, A015, in review; not closed):
 
 Acceptance: Define action set; deliver row selection, permission checks and partial-failure feedback with persistence, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Disposition (2026-12-18, A015): **closed as an approved exclusion.** The product owner confirmed on 2026-12-18 that the existing exclusion stands.
+- The exclusion: the owner descoped the Job Cards bulk-actions bar on 2026-11-01. It covers row selection, select-all, the navy bulk bar and its one action, "إسناد فني · Assign technician". The decision is recorded in `project-control/design-port/WAVE-0.md` under *Decisions taken*. The 2026-11-02 correction there changed the reason given for the decision, not the decision itself.
+- How it is enforced: `app/e2e/quadrants/JobCards.spec.ts` asserts that the table has no checkbox. `app/src/screens/workshop/JobCards.tsx` passes no `selection` to `DataTable`.
+- If the bar is ever revived: it would loop over `POST /jobs/:id/assign` (`server/src/routes/workshop.ts`, `jobcards:e` plus the garage's assign roles) one card at a time and report each card's success or failure. Two things are open before that:
+  1. Each call supersedes that card's live assignment offer. Someone has to decide what superseding several offers at once should mean.
+  2. The generic `POST /jobs/bulk-update` cannot be used for this. It runs in one transaction, so one refused card fails them all, and it skips the assign route's offer and role checks.
+- No code change.
 
 ### FIX-008
 
