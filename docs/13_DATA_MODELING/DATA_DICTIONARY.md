@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-18
 
 Every column of every table, 5326 in total.
 
@@ -7490,7 +7490,7 @@ A write the assistant drafted and a human has not yet decided on.
 
 ## `automation_events`
 
-The automation outbox (0176): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.
+The automation outbox (0178): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
