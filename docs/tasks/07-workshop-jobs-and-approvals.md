@@ -114,6 +114,11 @@ Acceptance: Resolve competing strips; one stage filter supplies correct counts a
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-18, A015, in review; not closed):
+- The competing strips were the stage pipeline (`?stage=`) and a row of board-status tabs (`?status=`). Both reached `app/src/screens/workshop/JobCards.tsx` through merge `442f251f`. The pipeline counted every card regardless of search, technician, period or status, so a stage could promise rows it would not show. The design (`project/workshop-flow/JobCards.dc.html`) draws one stage strip with counts.
+- The pipeline strip is now the one stage filter and still reads and writes `?stage=`. Its counts are taken over the list with every other filter applied. Board status moved from tabs to a field filter (a Status select beside Technician), still in the URL as `?status=` and listing the shared `BOARD_STATUSES` instead of a local copy.
+- Tests: `app/tests/component/job-cards-stage-filter.test.tsx` (7). Run against the previous screen, 4 fail (the second strip, and counts through status, search, and stage plus status); the 3 URL tests pass on both, since URL handling already worked.
+
 ### FIX-007
 
 **Deliver job-card bulk actions or record approved exclusion**

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-18
 
-1141 spec files containing 10943 test cases.
+1142 spec files containing 10950 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 857 | 8088 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 858 | 8095 | Handler behaviour, repository seam, presentation |
 | E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 395 | 5060 |
-| app | 588 | 4787 |
+| app | 589 | 4794 |
 | browser | 158 | 1096 |
 
 ## Suites
@@ -383,6 +383,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/inventory-management.test.tsx` | INVENTORY_INTEGRITY | 2 | owner |
 | `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 53 | — |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
+| `app/tests/component/job-cards-stage-filter.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/journal-entry-search.test.tsx` | UNIT_OR_API | 5 | accountant |
 | `app/tests/component/live-service-tracking.test.tsx` | UNIT_OR_API | 3 | qc, advisor |
 | `app/tests/component/loaner-vehicles.test.tsx` | UNIT_OR_API | 4 | frontdesk |

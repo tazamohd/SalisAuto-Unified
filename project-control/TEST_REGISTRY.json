@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1141,
-    "cases": 10943,
+    "suites": 1142,
+    "cases": 10950,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8088,
+      "UNIT_OR_API": 8095,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -12265,6 +12265,36 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-STAGE-FILTER-TEST-TSX",
+      "file": "app/tests/component/job-cards-stage-filter.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "one stage filter above the list",
+        "the counts are the rows each stage shows"
+      ],
+      "cases": [
+        "draws the pipeline strip and no second strip of status tabs",
+        "reads the stage from the URL and shows only that stage",
+        "writes the stage to the URL when chosen, and clears it when chosen again",
+        "counts every card when nothing else is chosen",
+        "counts through the board status filter, which stays in the URL",
+        "counts through the search, so a stage never promises rows it will not show",
+        "combines a stage and a status from the URL"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

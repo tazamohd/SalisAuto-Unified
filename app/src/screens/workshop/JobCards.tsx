@@ -11,8 +11,6 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
-import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
-import { Bilingual } from '@/components/ui/Bilingual'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
@@ -24,23 +22,13 @@ import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
 import { JobCardForm } from './JobCardForm'
-import { jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
+import { BOARD_STATUSES, jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
  *  server serves and the generated fixture row does not — `assignedTechId`
  *  among them, which is what the Technician column reads. Shared with the
  *  stage screens rather than redeclared here. */
 type Job = JobRow
-
-/** The status tabs, in the order a card moves through them. `all` first. */
-const STATUS_TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'pending', label: 'Pending' },
-  { id: 'in_progress', label: 'In Progress' },
-  { id: 'completed', label: 'Completed' },
-  { id: 'delivered', label: 'Delivered' },
-  { id: 'cancelled', label: 'Cancelled' },
-] as const
 
 /** A card still on the workshop's books: not yet handed back, not cancelled. */
 const OPEN_STATUSES: ReadonlySet<string> = new Set(['pending', 'in_progress', 'completed'])
@@ -62,8 +50,14 @@ type Period = 'any' | 'week'
  *  filled with a dash on every row. Opened date and technician are drawn
  *  from the row's own `_createdAt` and `assignedTechId`.
  *
- *  The status tab lives in the URL (`?status=`), so the dashboard's pipeline
- *  tiles open the list on their own tab and a reload keeps it. */
+ *  FIX-006 · one stage filter. The design draws a single strip of stages with
+ *  counts; a merge had left two strips competing above the list, the stage
+ *  pipeline and a row of board-status tabs, whose counts disagreed (the
+ *  pipeline counted every card whatever else was chosen). The pipeline strip
+ *  is the stage filter, in the URL as `?stage=`; board status is a field
+ *  filter beside the technician, in the URL as `?status=`. Every count on
+ *  the strip reads the list with every other filter applied, so a stage's
+ *  number is the number of rows choosing it shows. */
 export function JobCards() {
   const { t, language } = usePreferences()
   const { can } = useSession()
@@ -95,7 +89,7 @@ export function JobCards() {
   useMobileAppBar({ title: t('Job Cards') })
 
   const statusParam = params.get('status') ?? 'all'
-  const status = STATUS_TABS.some((tab) => tab.id === statusParam) ? statusParam : 'all'
+  const status = BOARD_STATUSES.some((entry) => entry.id === statusParam) ? statusParam : 'all'
   const rows = jobs as readonly Job[]
 
   /* The technician's name, read off the card where the card carries it. The
@@ -140,14 +134,11 @@ export function JobCards() {
     ]
   }, [rows])
 
-  /** Everything but the status tab, so each tab's count reads the same
-   *  search and filters the list does. */
+  /** Every filter but the stage, so the stage strip counts what the list
+   *  would show for each stage. */
   const narrowed = useMemo(() => {
     let result = rows
-    if (stageFilter) {
-      const railIndex = RAIL_STAGES.findIndex((stage) => stage.id === stageFilter)
-      result = result.filter((job) => railIndexForJob(job) === railIndex)
-    }
+    if (status !== 'all') result = result.filter((job) => jobStatusFor(job).key === status)
     const needle = query.trim().toLowerCase()
     if (needle) {
       result = result.filter((job) =>
@@ -175,26 +166,17 @@ export function JobCards() {
       result = result.filter((job) => job._createdAt !== undefined && Date.parse(job._createdAt) >= since)
     }
     return result
-  }, [rows, query, activeFilters, techFilter, period, stageFilter])
+  }, [rows, query, activeFilters, techFilter, period, status])
 
-  const counts = useMemo(() => {
-    const byStatus = new Map<string, number>()
-    for (const job of narrowed) {
-      const { key } = jobStatusFor(job)
-      byStatus.set(key, (byStatus.get(key) ?? 0) + 1)
-    }
-    return byStatus
-  }, [narrowed])
-
+  const stageIndex = stageFilter ? RAIL_STAGES.findIndex((stage) => stage.id === stageFilter) : -1
   const filtered = useMemo(
-    () => (status === 'all' ? narrowed : narrowed.filter((job) => jobStatusFor(job).key === status)),
-    [narrowed, status]
+    () => (stageIndex < 0 ? narrowed : narrowed.filter((job) => railIndexForJob(job) === stageIndex)),
+    [narrowed, stageIndex]
   )
-  /* The pipeline strip counts every card on the rail, whatever the tab, so
-   * it reads the same stage vocabulary the dashboard and the card use. */
+  /* One count per stage, over the same narrowed list the rows come from. */
   const pipelineStages = RAIL_STAGES.map((stage, index) => ({
     ...stage,
-    count: rows.filter((job) => railIndexForJob(job) === index).length,
+    count: narrowed.filter((job) => railIndexForJob(job) === index).length,
     icon: ['LogIn', 'ClipboardCheck', 'FileText', 'Wrench', 'ShieldCheck', 'Car'][index] ?? 'Circle',
   }))
   const selectStage = (id: string) => {
@@ -300,31 +282,6 @@ export function JobCards() {
     },
   ]
 
-  const tabs = STATUS_TABS.map((tab) => ({
-    ...tab,
-    count: tab.id === 'all' ? narrowed.length : (counts.get(tab.id) ?? 0),
-  }))
-
-  /* A tablist at every width, as both boards draw it: picking a status
-   * narrows the list in place rather than navigating. The phone's is the
-   * scrolling pill row. */
-  const statusFilter = (
-    <Tabs value={status} onChange={pickStatus} variant={isMobile ? 'pill' : 'underline'}>
-      <TabList label="Filter by status">
-        {tabs.map((tab) => (
-          <Tab key={tab.id} id={tab.id}>
-            <span className="inline-flex items-center gap-2">
-              <Bilingual en={tab.label} inline className="whitespace-nowrap" />
-              <span dir="ltr" className="rounded-full bg-chip px-2 font-mono text-xs font-semibold text-body">
-                {tab.count}
-              </span>
-            </span>
-          </Tab>
-        ))}
-      </TabList>
-    </Tabs>
-  )
-
   const toolbar = (
     <ListToolbar className={isMobile ? 'px-4 py-3' : undefined}>
       <Search
@@ -350,6 +307,19 @@ export function JobCards() {
         {techOptions.map((tech) => (
           <option key={tech.id} value={tech.id}>
             {tech.name}
+          </option>
+        ))}
+      </Select>
+      <Select
+        aria-label={t('Status')}
+        value={status}
+        onChange={(event) => pickStatus(event.target.value)}
+        className="w-auto min-w-[140px]"
+      >
+        <option value="all">{t('All statuses')}</option>
+        {BOARD_STATUSES.map((entry) => (
+          <option key={entry.id} value={entry.id}>
+            {t(entry.label)}
           </option>
         ))}
       </Select>
@@ -407,7 +377,6 @@ export function JobCards() {
         filters={
           <div className="flex flex-col gap-3">
             <PipelineStrip stages={pipelineStages} active={stageFilter} onSelect={selectStage} label="Job pipeline" />
-            {statusFilter}
             {showFilters ? (
               <AdvancedFilters
                 groups={filterGroups}
