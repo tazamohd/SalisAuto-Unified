@@ -823,9 +823,9 @@
     "A055": {
       "lvl": "A",
       "title": "agency-ai-engineer",
-      "desc": "Build the AI/Automation capabilities as real features with real backing, not demos. — 2026-12-09 repair lane: automation outbox built (durable event row before the acknowledgement, lease recovery, per-rule idempotency) and verified on a clean HEAD base; BLOCKED on a decision: the outbox row is committed in its own transaction, not atomically with the triggering write, so a database failure in between leaves the write committed and the client told 500 (fail-closed today; atomic needs the write handlers).",
+      "desc": "Build the AI/Automation capabilities as real features with real backing, not demos. — 2026-12-18: the automation outbox is complete and atomic. The event row is written inside the triggering handler's own transaction (AutomationEngine.recordIn), so the write and its event commit or roll back together; lease recovery and per-rule idempotency are unchanged. Threaded through all six triggers, the generated job and appointment creates included. A portal requester (scope self or external) keeps the separate-transaction path, which the table's restrictive policies require — durable, not atomic — and the fallback logs any staff write that reaches it. The 2026-12-09 block, the row committed in its own transaction, is closed by tazamohd/SalisAuto-Unified#528; proven by the durability suite's promise 6, where a failed outbox insert now rolls the write back as well.",
       "owner": "",
-      "status": "risk",
+      "status": "active",
       "up": [
         "D8"
       ]
