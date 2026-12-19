@@ -193,6 +193,34 @@ Acceptance: Define authoritative total calculation/currency and source; render c
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-19, A015, in review; not closed):
+- **What was missing.** `project-control/design-port/WAVE-0.md` records the job-card board's Total column as owed: a job card holds no money, and the list row had nothing to show. This was re-checked before building. `job_cards` has no money column; invoices and estimates each carry a `job_card_id` and a server-computed `total_halalas`.
+- **Total defined.** The product owner chose this rule on 2026-12-19. The contract's `entities/job-total.ts` holds it:
+  1. the job's live invoices (every status but `cancelled` and `rejected`), summed, each net of credit notes (`total − credited`); a draft counts. A fully credited invoice counts as zero and still hides the estimate behind it. Debit notes are not added;
+  2. otherwise the job's most recently approved estimate. Earlier approved estimates are not added, because a changed quote is a new estimate and summing would count the work twice;
+  3. otherwise no total. That is shown as missing, never as zero.
+- **Currency and source.** The currency is SAR, the only one the books keep, in integer halalas. Only the server computes the figure, in `modules/job-totals/` (service and repository). The browser does no arithmetic on it.
+- **Who sees it.** A total comes only from money the caller may already see. Invoice totals need `invoices:v`. Estimate totals need `estimates:v` and the "Estimate prices" field not hidden from the role (`FIELD_RULES`):
+  - QC holds neither grant, so it gets no totals and no column.
+  - Technician holds `estimates:v`, but estimate prices are hidden from it (the same rule that strips them from `GET /estimates`), so it also gets none. salis-db-guard caught this in review.
+  - Parts sees an approved estimate's figure and never an invoice's.
+  - Portal logins and the platform login are refused (403).
+- **Route.** `GET /job-totals?ids=…` takes at most 100 job-card row ids and is gated on `jobcards:v`. It runs under the caller's RLS. It also counts only documents of job cards the caller can read, because `invoices` and `estimates` carry no assigned-technician policy. So another tenant's job card, a deleted one, and (for an own-scoped user) an unassigned one all read exactly like an unquoted job. No migration was needed.
+- **Follow-up (not done).** `invoices` and `estimates` have no index on `job_card_id`, so each lookup filters the org's live documents. That is fine at a page of 100 ids today. salis-db-guard recommends partial indexes `(org_id, job_card_id) WHERE deleted_at IS NULL` on both tables in a later migration.
+- **On screen** (`JobCards.tsx`, `apis-job-totals.ts`):
+  - A Total column on the desktop list and a total row on the mobile card, read for the page on screen.
+  - Each total shows its source under the figure: "Invoiced", "Several invoices" or "Approved estimate".
+  - A job with no total reads "Not quoted", or "Not invoiced" to a caller who sees invoices only. A failed read shows "Total unavailable".
+  - The column is drawn only against the live API, because there is no fixture fallback.
+- **Not built.**
+  - The CSV export still has no totals: it covers every filtered card, and totals are read one page at a time.
+  - The column cannot be sorted by total, for the same reason.
+  - The board's plate and phone sub-lines remain owed.
+- **Tests.**
+  - `server/tests/job-totals.test.ts` (22, against PostgreSQL 16; removing the job-card filter makes the own-scope and deleted-card tests fail)
+  - `packages/contract/test/job-total.test.ts` (5)
+  - `app/tests/component/job-cards-totals.test.tsx` (8)
+
 ### FIX-010
 
 **Resolve estimate validity deferral**

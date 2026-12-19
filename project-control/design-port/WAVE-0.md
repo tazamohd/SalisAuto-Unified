@@ -416,7 +416,9 @@ invented. Five items are owed, and the fifth was found on the way:
 
 1. **technician column** — needs `assignedTechId` on the app's `jobs` row *and* a technician-name
    lookup. The contract already has the id (below).
-2. **total column** — needs an estimate or invoice join.
+2. ~~**total column** — needs an estimate or invoice join.~~ **Built, FIX-009 (2026-12-19)**:
+   `GET /job-totals` serves each job's live invoices net of credit, else its latest approved
+   estimate, to roles that may read those documents; the list draws it as a Total column.
 3. **phone sub-line** — needs a customer join.
 4. **plate sub-line** — needs a vehicle join.
 5. **the Export button** — the board draws it and `GET /jobs/export` **already exists** on the
@@ -1638,7 +1640,8 @@ rendered box rather than assumed.
 
 **Owed across the port** (each its own task, none blocking a screen):
 
-- The jobs read model behind technician / plate / phone / total on the list.
+- The jobs read model behind plate / phone on the list. (Technician now travels on the card; the
+  total is served by `GET /job-totals`, FIX-009, 2026-12-19.)
 - An `export` method on the repository's `Collection` interface (the server route exists).
 - A `job_notes` table, route and collection, for the detail board's free-form note.
 - `PartsRequest` has no route, so "Request parts" has no destination.

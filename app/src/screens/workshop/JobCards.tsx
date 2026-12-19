@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { useCommand, type Command } from '@/components/shell/commands'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -15,12 +16,14 @@ import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
+import { Money } from '@/components/ui/Money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
+import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
 import { BOARD_STATUSES, jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
 
@@ -44,11 +47,21 @@ type Period = 'any' | 'week'
  *  shown-and-rejected. The server re-checks the same grant on `POST /jobs`;
  *  hiding the button is what the user sees, not what stops them (§36).
  *
- *  The design's list also draws a plate and an invoice total per row; the
- *  `jobs` list row carries neither (the plate lives on the vehicle, the total
- *  on the estimate and invoice), so those columns are not drawn rather than
+ *  The design's list also draws a plate per row; the `jobs` list row does not
+ *  carry it (the plate lives on the vehicle), so it is not drawn rather than
  *  filled with a dash on every row. Opened date and technician are drawn
  *  from the row's own `_createdAt` and `assignedTechId`.
+ *
+ *  FIX-009 · the Total column. A job's money lives on its documents, so the
+ *  total is the server's answer to `GET /job-totals` for the page on screen:
+ *  the live invoices net of credit, else the latest approved estimate, else
+ *  none (`entities/job-total.ts`). The column is drawn only for a role that
+ *  may read invoices, or estimates with their prices (not technician or QC),
+ *  and only against the live API — a total
+ *  from fixtures would be a figure no document carries. A job with no total
+ *  says "Not quoted" (or "Not invoiced" to a role that reads invoices only),
+ *  never a zero. The export stays without totals: it covers every filtered
+ *  card, and totals are read a page at a time.
  *
  *  FIX-006 · one stage filter. The design draws a single strip of stages with
  *  counts; a merge had left two strips competing above the list, the stage
@@ -60,7 +73,7 @@ type Period = 'any' | 'week'
  *  number is the number of rows choosing it shows. */
 export function JobCards() {
   const { t, language } = usePreferences()
-  const { can } = useSession()
+  const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -189,6 +202,24 @@ export function JobCards() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const current = Math.min(page, pageCount)
   const pageRows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+
+  /* FIX-009 · the page's totals, read only by a role that may see the money
+   * on the documents they come from: invoices, or estimates whose prices are
+   * not hidden from it (technician's are). The server applies the same rule. */
+  const mayReadMoney = can('invoices', 'v') || (can('estimates', 'v') && !fieldHidden('Estimate prices'))
+  const totalsApi = mayReadMoney ? jobTotalsApi : null
+  const showTotals = totalsApi !== null
+  const pageIds = pageRows.map((job) => job._id).filter((id): id is string => Boolean(id))
+  const jobTotals = useQuery({
+    queryKey: ['job-totals', pageIds],
+    queryFn: () => (totalsApi ? totalsApi.totals(pageIds) : Promise.reject(new Error('No totals API'))),
+    enabled: showTotals && pageIds.length > 0,
+  })
+  const totalOf = useMemo(() => {
+    const byJob = new Map<string, JobTotal>()
+    for (const entry of jobTotals.data?.totals ?? []) byJob.set(entry.jobCardId, entry)
+    return byJob
+  }, [jobTotals.data])
   const openCount = rows.filter((job) => OPEN_STATUSES.has(jobStatusFor(job).key)).length
   const filtering = Boolean(query.trim() || activeFilters.length || techFilter || period !== 'any' || status !== 'all' || stageFilter)
 
@@ -235,9 +266,8 @@ export function JobCards() {
 
   /* The board's columns that the record can fill: the card (with the day it
    * was opened under its code, as the board stacks them), customer, vehicle,
-   * service, status and technician. The board's Total has no field on a job
-   * row and is not drawn; priority, which the board does not give a column,
-   * rides in the service cell so the list still shows it. */
+   * service, status and technician, and — for a role that may read what a
+   * job costs — the board's Total, from the job's documents (FIX-009). */
   const columns: Column<Job>[] = [
     {
       header: 'Job Card',
@@ -280,7 +310,38 @@ export function JobCards() {
       header: 'Technician',
       cell: (job) => techName(job.assignedTechId) ?? <span className="text-muted">{t('Unassigned')}</span>,
     },
+    ...(showTotals
+      ? [
+          {
+            header: 'Total',
+            align: 'end',
+            cell: (job: Job) => totalCell(job),
+          } satisfies Column<Job>,
+        ]
+      : []),
   ]
+
+  /** One job's total, or why there is none. */
+  function totalCell(job: Job) {
+    if (jobTotals.isError) return <span className="text-muted">{t('Total unavailable')}</span>
+    if (!jobTotals.data) return <span className="text-muted">{t('Loading')}</span>
+    const entry = job._id ? totalOf.get(job._id) : undefined
+    if (!entry) {
+      return <span className="text-muted">{jobTotals.data.estimatesVisible ? t('Not quoted') : t('Not invoiced')}</span>
+    }
+    const source =
+      entry.source === 'estimate'
+        ? t('Approved estimate')
+        : entry.documentCount > 1
+          ? t('Several invoices')
+          : t('Invoiced')
+    return (
+      <span className="flex flex-col items-end">
+        <Money halalas={entry.totalHalalas} className="font-semibold text-heading" />
+        <span className="whitespace-nowrap text-xs text-muted">{source}</span>
+      </span>
+    )
+  }
 
   const toolbar = (
     <ListToolbar className={isMobile ? 'px-4 py-3' : undefined}>
@@ -424,6 +485,11 @@ export function JobCards() {
                     <span className="text-xs text-muted">{techName(job.assignedTechId)}</span>
                   ) : null}
                 </div>
+                {showTotals ? (
+                  <MobileCardRow>
+                    {totalCell(job)}
+                  </MobileCardRow>
+                ) : null}
               </>
             )}
             emptyState={

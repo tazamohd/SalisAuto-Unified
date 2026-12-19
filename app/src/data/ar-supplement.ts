@@ -1,5 +1,13 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Job-card totals (FIX-009, 2026-12) ──────────────────────────────────────
+  // The list's Total column: the job's invoices, else its approved quote.
+  // «عرض سعر» is the app's word for an estimate.
+  "Approved estimate": "عرض سعر معتمد",
+  "Several invoices": "عدة فواتير",
+  "Not quoted": "لم يُسعَّر",
+  "Total unavailable": "الإجمالي غير متاح",
+
   // ── Inspection readings (FIX-008, 2026-12) ──────────────────────────────────
   // The figures measured at a point: brake pads and tread in millimetres, the
   // battery's voltage and state of charge. «فولت» is the unit, not a symbol.

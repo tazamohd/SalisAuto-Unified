@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1145,
-    "cases": 10968,
+    "suites": 1147,
+    "cases": 10987,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8113,
+      "UNIT_OR_API": 8132,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -12295,6 +12295,38 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-TOTALS-TEST-TSX",
+      "file": "app/tests/component/job-cards-totals.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the Total column"
+      ],
+      "cases": [
+        "shows each job’s total from the server, with where it came from",
+        "says a job with no total is not quoted, never a zero",
+        "says \"Not invoiced\" to a caller the server shows invoices only",
+        "asks for the rows on screen by their row ids",
+        "says the total is unavailable when the read fails, rather than showing none",
+        "is not drawn for QC, which reads neither invoices nor estimates, and asks nothing",
+        "is not drawn for a technician, from whom estimate prices are hidden, and asks nothing",
+        "is not drawn without the live API: a fixture total would be a figure no document carries"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "qc",
+        "technician"
       ]
     },
     {
@@ -40205,6 +40237,50 @@
         "manager",
         "owner",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS",
+      "file": "server/tests/job-totals.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "FIX-009 · what a job costs",
+        "FIX-009 · who sees a total",
+        "FIX-009 · the query"
+      ],
+      "cases": [
+        "sums the live invoices net of credit, and leaves out cancelled, rejected and deleted ones",
+        "takes the invoice over an approved estimate",
+        "falls back to the most recently approved estimate, ignoring unapproved ones",
+        "counts a fully credited invoice as zero, and it still hides the estimate behind it",
+        "breaks a tie between approvals on the same instant by the later estimate",
+        "gives no total — not a zero — to a job with no invoice and no approved estimate",
+        "answers in the order asked, one entry per job with a total",
+        "parts reads estimates but not invoices, so an invoiced job shows its approved estimate",
+        "counts only documents of job cards an own-scoped caller is assigned to",
+        "counts nothing for a deleted job card",
+        "reads another tenant’s job card exactly like an unquoted one"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/job-totals",
+          "norm": "job-totals"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "owner",
+        "qc",
+        "technician",
+        "parts",
+        "accountant",
+        "advisor",
+        "manager",
+        "customer",
+        "superadmin"
       ]
     },
     {
