@@ -5,7 +5,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // «عرض سعر» is the app's word for an estimate.
   "Approved estimate": "عرض سعر معتمد",
   "Several invoices": "عدة فواتير",
-  "Not quoted": "لم يُسعَّر",
   "Total unavailable": "الإجمالي غير متاح",
 
   // ── Inspection readings (FIX-008, 2026-12) ──────────────────────────────────
