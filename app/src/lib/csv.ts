@@ -27,18 +27,29 @@ export function num(value: string | number): CsvNumber {
 /** One cell, escaped for RFC-4180 and made safe for a spreadsheet. A text cell
  *  that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is run as a
  *  formula when the file is opened; so a single quote goes in front of it
- *  first and the cell reads as text. A figure, marked with `num(...)`, is left
- *  exactly as written. Then the cell is quoted when it holds a comma, quote or
- *  newline, and any embedded quote is doubled. Everything is coerced to string
- *  first so a number or a boolean cannot slip through unquoted-but-unsafe. */
+ *  first and the cell reads as text. A figure is left exactly as written, and
+ *  a figure is either marked with `num(...)` or is a plain JavaScript number:
+ *  the type says it is a number, so its shape never has to be guessed at.
+ *  Then the cell is quoted when it holds a comma, quote or newline, and any
+ *  embedded quote is doubled. Everything is coerced to string first so a
+ *  boolean cannot slip through unquoted-but-unsafe.
+ *
+ *  A plain number is a figure because nothing else can be one: a text cell
+ *  reaches this function as a string, so `-15.00` typed as text keeps its
+ *  apostrophe and a `-15` passed as a number keeps its sign. */
+/** RFC-4180 quoting: quote when the cell holds a comma, a quote or a newline,
+ *  and double an embedded quote. */
+function quote(text: string): string {
+  return /[",\n\x0d\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
 function csvCell(value: unknown): string {
   if (value != null && typeof value === 'object' && 'csvNumber' in value) {
-    const text = String((value as CsvNumber).csvNumber)
-    return /[",\n\x0d\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+    return quote(String((value as CsvNumber).csvNumber))
   }
+  if (typeof value === 'number') return quote(String(value))
   const text = value == null ? '' : String(value)
-  const safe = FORMULA_START.test(text) ? `'${text}` : text
-  return /[",\n\x0d\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  return quote(FORMULA_START.test(text) ? `'${text}` : text)
 }
 
 /** A CSV document from a header row and body rows. Pure — returns the text so a

@@ -19,7 +19,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type SupplierOverview } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { LiveOnlyNotice, PortalLoadError, sarFrom } from './portal-live'
 
 type Order = SupplierOverview['purchaseOrders'][number]
@@ -80,7 +80,7 @@ export function SupplierPortalOrders() {
         o.lines,
         o.qty,
         o.receivedQty,
-        sarFrom(o.totalHalalas).toFixed(2),
+        num(sarFrom(o.totalHalalas).toFixed(2)),
         o.orderedAt?.slice(0, 10) ?? '',
         o.expectedAt?.slice(0, 10) ?? '',
       ]),

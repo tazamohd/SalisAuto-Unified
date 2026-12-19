@@ -92,3 +92,33 @@ describe('toCsv — a figure stays a figure', () => {
     expect(toCsv(['Amount'], [[num('1,234.56')]])).toBe('Amount\r\n"1,234.56"')
   })
 })
+
+describe('toCsv — a plain JavaScript number is a figure', () => {
+  it('keeps a negative number negative, so a spreadsheet reads it as a number', () => {
+    /* Not every export wraps its figures in `num(...)`: some hand a plain
+     * number straight to `toCsv`. A negative one used to be made inert and
+     * arrive as the text `'-15`, which no spreadsheet will sum. The type says
+     * it is a number, so the sign has to survive. */
+    expect(toCsv(['Amount'], [[-15]])).toBe('Amount\r\n-15')
+    expect(toCsv(['Amount'], [[-1500]])).toBe('Amount\r\n-1500')
+    expect(toCsv(['Amount'], [[-1234.56]])).toBe('Amount\r\n-1234.56')
+  })
+
+  it('keeps a positive number as it is', () => {
+    expect(toCsv(['Amount'], [[15]])).toBe('Amount\r\n15')
+    expect(toCsv(['Amount'], [[0]])).toBe('Amount\r\n0')
+  })
+
+  it('still makes a text cell that looks like a figure inert', () => {
+    /* The type is what tells the two apart: a cell typed as text is a name,
+     * and a name stays text. */
+    expect(toCsv(['Amount'], [['-15.00']])).toBe("Amount\r\n'-15.00")
+    expect(toCsv(['Amount'], [['-15']])).toBe("Amount\r\n'-15")
+  })
+
+  it('escapes every cell of a row, not just the first', () => {
+    expect(toCsv(['A', 'B'], [[-15, '=HYPERLINK("http://x")']])).toBe(
+      'A,B\r\n-15,"\'=HYPERLINK(""http://x"")"',
+    )
+  })
+})
