@@ -136,6 +136,12 @@ export const estimateRow = appRow({
    *  authorising the spend against the approval ceiling (DF-007). */
   customerSignedAt: isoDateTime.nullable(),
   customerSignatureChannel: z.string().nullable(),
+  /** The last instant the quoted price holds (FIX-010), or null when none was
+   *  set — in which case no period is assumed. Shown as a calendar day in the
+   *  workshop's time (Riyadh); lapsed strictly after this instant, the same
+   *  test `checkEstimateFresh` runs before an approval. The registry has
+   *  served it since the approval screens needed it; this declares it. */
+  validUntil: isoDateTime.nullable(),
 })
 
 export type EstimateRow = z.infer<typeof estimateRow>

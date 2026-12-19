@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1147,
-    "cases": 10987,
+    "suites": 1150,
+    "cases": 11004,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8132,
+      "UNIT_OR_API": 8149,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -11676,6 +11676,30 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-PRINT-VALIDITY-TEST-TSX",
+      "file": "app/tests/component/estimate-print-validity.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimatePrint — validity (FIX-010)"
+      ],
+      "cases": [
+        "prints the day in Riyadh with its Hijri reading, not the raw instant",
+        "says no date was set rather than printing a period nobody agreed"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-AGGREGATES-TEST-TSX",
       "file": "app/tests/component/finance-aggregates.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -16612,6 +16636,35 @@
       "touches": [],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-VALIDITY-TEST-TSX",
+      "file": "app/tests/component/workshop-estimate-validity.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopEstimate — the quote’s validity (FIX-010)"
+      ],
+      "cases": [
+        "shows the day the price holds until, in both calendars, read in Riyadh",
+        "reads a late-evening UTC instant as the next day in Riyadh",
+        "offers approval of a quote that is still valid",
+        "says a lapsed quote has expired, with the date, and does not offer it for approval",
+        "treats an estimate marked expired as lapsed even with a future date",
+        "says when no date was set, and assumes no period",
+        "states nothing about validity for a row that does not carry the field"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
       ]
     },
     {
@@ -23279,6 +23332,30 @@
         "rejects a replayed challenge as the 409 conflict it is"
       ],
       "caseCount": 10,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-ESTIMATE-VALIDITY-TEST-TS",
+      "file": "app/tests/unit/estimate-validity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "estimateValidity agrees with checkEstimateFresh (FIX-010)",
+        "estimateValidity states (FIX-010)",
+        "endOfWorkshopDay (FIX-010)"
+      ],
+      "cases": [
+        "${label}",
+        "a server-null date is \"none\", which the server never refuses as stale",
+        "a row without the field is unknown, not \"no date\"",
+        "an estimate marked expired has lapsed whatever its date says",
+        "an unparseable date is not treated as a deadline",
+        "ends the chosen day in Riyadh, whatever zone the browser is in",
+        "that instant still reads as the chosen day in Riyadh",
+        "no day chosen, or a malformed one, is no date"
+      ],
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },

@@ -1,5 +1,11 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Estimate validity (FIX-010, 2026-12) ────────────────────────────────────
+  // The estimate board's validity line. «عرض سعر» is the app's word for an
+  // estimate; «ساري» follows the existing "Valid until".
+  "No validity date was set on this estimate.": "لم يُحدَّد تاريخ سريان لعرض السعر هذا.",
+  "This quote has lapsed, so it cannot be approved. The customer needs a quote with a current date.": "انتهت مدة سريان عرض السعر هذا، فلا يمكن اعتماده. يحتاج العميل إلى عرض سعر بتاريخ ساري.",
+
   // ── Job-card totals (FIX-009, 2026-12) ──────────────────────────────────────
   // The list's Total column: the job's invoices, else its approved quote.
   // «عرض سعر» is the app's word for an estimate.

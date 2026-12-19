@@ -235,6 +235,33 @@ Acceptance: Define expiry source and date/time interpretation; render correct va
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-19, A015, in review; not closed):
+- **What was deferred, re-checked.** `project-control/design-port/WAVE-0.md` held the estimate board's "Valid until 31 Oct 2026" line back because `validUntil` "is not a field on `estimateRow`". That was half true. The column `estimates.valid_until` (`timestamptz`) exists and has been accepted on create since the router was written. The registry has also served it on every estimate row since the approval screens needed it (`registry/domains/workshop.ts`, covered by `server/tests/estimate-money.test.ts`). Only the contract row did not declare it. No migration or route change was needed.
+- **Expiry source.** `estimates.valid_until` and nothing else. `estimateRow.validUntil` now declares it as a nullable instant. When it is empty, no period is assumed: a validity date is a term of a priced document, and a screen inventing one would be quoting for the shop.
+- **Date and time interpretation** (`app/src/lib/estimate-validity.ts`):
+  - The stored value is the last instant the price holds.
+  - It is shown as a calendar day in the workshop's time, Riyadh, with its Umm al-Qura Hijri reading (`formatDualDate`). So 21:30 UTC on 31 October reads as 1 November, as it is in Riyadh.
+  - A form that asks for a day stores the end of that day in Riyadh, `T23:59:59+03:00` (Saudi Arabia keeps no daylight saving). `QuoteNew` used to store the end of the day in the browser's own zone.
+  - An estimate has lapsed strictly after the instant, which is the contract's `checkEstimateFresh`, the rule the approve route already runs. It has also lapsed when it is marked `expired`, whatever its date says. A unit test holds the app's reading to the contract rule at the boundary.
+- **On screen.**
+  - **Estimate board** (`WorkshopEstimate.tsx`), under the summary:
+    - a valid quote reads "Valid until" with the Gregorian and Hijri day;
+    - a lapsed quote reads "This estimate has expired" with the date it was valid until, in orange ink with an icon;
+    - an estimate with no date says so;
+    - a row that does not carry the field (the fixture build) says nothing, because it is not known to have none.
+    - A lapsed quote is no longer offered for approval (the server refused it anyway). The hint under the button now explains the lapse instead of the draft message it used to show for an expired estimate.
+  - **Printed estimate** (`EstimatePrint.tsx`). This sheet goes to the customer. It used to print the raw stored instant (`…T20:59:59.000Z`) when a date was set, and "30 days from date of issue" when none was. Its terms list also promised "valid for 30 days" whatever the date said. It now prints the Riyadh day with its Hijri reading, or "Not set", and the 30-day term is gone.
+- **Not built.**
+  - No screen edits an estimate's date after it is created. `estimateUpdate` accepts one, but no form offers it.
+  - Nothing moves an estimate to `expired` when its date passes. The status changes only by hand, and the date alone already stops an approval.
+  - The branded document renderer (`server/src/branding/assemble.ts`, `dateOnly`) reads `estimate.validUntil` as a UTC day. That matches the Riyadh day for every date a form stores (23:59:59 Riyadh is 20:59:59 UTC), but not for an arbitrary instant set through the API.
+  - The print view's "All parts carry manufacturer warranty" term is also not backed by any record (see WAVE-0's warranty row). It is left for its own item.
+- **Tests.**
+  - `packages/contract/test/estimate-validity.test.ts` (4)
+  - `app/tests/unit/estimate-validity.test.ts` (12, including parity with `checkEstimateFresh`)
+  - `app/tests/component/workshop-estimate-validity.test.tsx` (7; removing the lapsed guard on the Approve button makes the lapsed test fail)
+  - `app/tests/component/estimate-print-validity.test.tsx` (2; this test found the 30-day term)
+
 ### FIX-011
 
 **Deliver estimate channel sending or record approved exclusion**

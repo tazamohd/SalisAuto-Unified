@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-19",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 99049,
-      "lines": 1193,
+      "bytes": 99295,
+      "lines": 1196,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4864,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 472688,
-      "lines": 1049,
+      "bytes": 473039,
+      "lines": 1051,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9748,8 +9748,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 54265,
-      "lines": 843,
+      "bytes": 58113,
+      "lines": 870,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

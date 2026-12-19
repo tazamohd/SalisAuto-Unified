@@ -17,6 +17,8 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDualDate } from '@/lib/format'
+import { estimateValidity, type EstimateValidity } from '@/lib/estimate-validity'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { fetchCannedJobLines } from './canned-job-api'
@@ -46,6 +48,8 @@ type Estimate = RowOf<'estimates'> & {
   taxHalalas?: number
   /** When the customer signed it (link or SMS code); null until they do. */
   customerSignedAt?: string | null
+  /** The last instant the quoted price holds (FIX-010); null when none was set. */
+  validUntil?: string | null
 }
 
 /** Stage 3 — price the work found during inspection.
@@ -196,6 +200,11 @@ export function WorkshopEstimate() {
   const grandTotal = estimate?.totalHalalas != null ? estimate.totalHalalas / 100 : 0
 
   const mayApprove = canApprove(grandTotal)
+  /* FIX-010: the quote's own deadline. A lapsed quote is refused by the
+   * server's approval (`checkEstimateFresh`), so the button does not offer it
+   * and the summary says why. */
+  const validity = estimate ? estimateValidity(estimate) : null
+  const lapsed = validity?.kind === 'lapsed'
   const limit = roleMeta.limit
   const linesLoading = estimates.isLoading || (Boolean(ref) && lines.isLoading)
   const lineItemsEmpty = (
@@ -493,6 +502,7 @@ export function WorkshopEstimate() {
           <span>{t('Grand Total')}</span>
           <Money sar={grandTotal} className="font-extrabold" />
         </div>
+        {validity ? <ValidityLine validity={validity} /> : null}
       </Card>
 
       {/* The customer's half of the approval: the approval link, and the
@@ -525,6 +535,7 @@ export function WorkshopEstimate() {
              *  approval link in the customer panel above marks the estimate
              *  sent, and that is the state a decision is made on. */
             !estimateMayApprove(estimate.status) ||
+            lapsed ||
             approving ||
             !stage.chosen
           }
@@ -540,7 +551,12 @@ export function WorkshopEstimate() {
       </div>
 
       {/* Why the button above is not clickable, in the state it is in. */}
-      {estimate && !estimateMayApprove(estimate.status) && estimate.status !== 'approved' && estimate.status !== 'rejected' ? (
+      {estimate && lapsed && estimate.status !== 'approved' && estimate.status !== 'rejected' ? (
+        <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
+          <Icon name="Info" size={14} className="text-salis-blue" />
+          {t('This quote has lapsed, so it cannot be approved. The customer needs a quote with a current date.')}
+        </p>
+      ) : estimate && !estimateMayApprove(estimate.status) && estimate.status !== 'approved' && estimate.status !== 'rejected' ? (
         <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
           <Icon name="Info" size={14} className="text-salis-blue" />
           {t('A draft is not a quote yet. Send it to the customer — issuing the approval link marks it sent — before approving.')}
@@ -559,6 +575,57 @@ export function WorkshopEstimate() {
         </p>
       ) : null}
     </div>
+  )
+}
+
+/** The quote's validity under the summary (FIX-010).
+ *
+ *  The board draws "Valid until 31 Oct 2026" with its Hijri reading; both come
+ *  from `formatDualDate`, read in Riyadh time. A lapsed quote says so in orange
+ *  with an icon and words, never colour alone. An estimate with no date says
+ *  that rather than assuming a period, and a row that does not carry the field
+ *  at all (the fixture build) shows nothing — it is not known to have none. */
+function ValidityLine({ validity }: { validity: EstimateValidity }) {
+  const { t } = usePreferences()
+  if (validity.kind === 'unknown') return null
+  if (validity.kind === 'none') {
+    return (
+      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+        <Icon name="Info" size={14} className="text-salis-blue" />
+        {t('No validity date was set on this estimate.')}
+      </p>
+    )
+  }
+  const pair = validity.until ? formatDualDate(validity.until) : null
+  const dates = pair ? (
+    <>
+      <span dir="ltr" lang="en">{pair.gregorian}</span>
+      <span aria-hidden="true"> · </span>
+      <span lang="ar" dir="rtl">{pair.hijri}</span>
+    </>
+  ) : null
+  if (validity.kind === 'lapsed') {
+    return (
+      <div className="mt-1 flex items-start gap-1.5 text-xs">
+        <Icon name="Clock" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+        <p className="m-0">
+          <span className="font-bold text-salis-orange-ink">{t('This estimate has expired')}</span>
+          {dates ? (
+            <span className="block text-body">
+              {t('It was valid until')} {dates}
+            </span>
+          ) : null}
+        </p>
+      </div>
+    )
+  }
+  return (
+    <p className="mt-1 flex items-start gap-1.5 text-xs text-body">
+      <Icon name="CalendarClock" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+      <span>
+        {t('Valid until')} {dates}
+      </span>
+    </p>
   )
 }
 
