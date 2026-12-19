@@ -7,6 +7,8 @@
   'use strict';
   var OS = window.SalisOS;
   var $ = OS.$, esc = OS.esc, between = OS.between, pad = OS.pad, rand = OS.rand, reduced = OS.reduced;
+  var pal = OS.palette();
+  OS.onMood(function (p) { pal = p; });
 
   function signal() {
     var cv = $('#signalCanvas'), ctx = cv && cv.getContext('2d');
@@ -23,7 +25,7 @@
       var t = (now - t0) / 1000;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(11,179,255,.10)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(' + pal.cyanRgb + ',.10)'; ctx.lineWidth = 1;
       for (var g = 1; g < 4; g++) {
         var y = (h / 4) * g;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
@@ -40,7 +42,7 @@
           var y2 = h / 2 + v * env * h * 0.42;
           if (x === 0) ctx.moveTo(x, y2); else ctx.lineTo(x, y2);
         }
-        ctx.strokeStyle = pass ? 'rgba(249,115,22,.42)' : 'rgba(11,179,255,.9)';
+        ctx.strokeStyle = pass ? 'rgba(' + pal.emberRgb + ',.42)' : 'rgba(' + pal.cyanRgb + ',.9)';
         ctx.lineWidth = pass ? 1 : 1.6;
         ctx.stroke();
       }
@@ -49,13 +51,20 @@
         drift.textContent = between(0.02, 0.94).toFixed(2);
         lastDrift = now;
       }
-      raf = requestAnimationFrame(frame);
+      raf = live ? requestAnimationFrame(frame) : 0;
     }
 
-    var raf = 0;
+    var raf = 0, live = !reduced;
     resize();
     window.addEventListener('resize', resize);
-    if (reduced) { frame(performance.now()); cancelAnimationFrame(raf); if (drift) drift.textContent = '0.00'; }
+    /* Off-screen or hidden tab: stop repainting. */
+    OS.onVisible(cv, function (on) {
+      live = on && !reduced;
+      if (live) { if (!raf) raf = requestAnimationFrame(frame); }
+      else { cancelAnimationFrame(raf); raf = 0; }
+    });
+    OS.onMood(function () { if (reduced) frame(performance.now()); });
+    if (reduced) { frame(performance.now()); if (drift) drift.textContent = '0.00'; }
     else raf = requestAnimationFrame(frame);
   }
 

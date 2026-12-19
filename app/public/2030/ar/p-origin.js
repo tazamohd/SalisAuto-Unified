@@ -80,7 +80,7 @@
     }).join('');
 
     $('#openRoles').innerHTML = OPEN.map(function (r) {
-      return '<div class="role"><div><h4>' + r[0] + '</h4><p>' + r[2] + '</p></div>' +
+      return '<div class="role"><div><h3 class="lvl4">' + r[0] + '</h3><p>' + r[2] + '</p></div>' +
              '<div class="where">' + r[1] + '</div></div>';
     }).join('');
   });

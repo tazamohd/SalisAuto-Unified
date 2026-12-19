@@ -6,6 +6,8 @@
   'use strict';
   var OS = window.SalisOS;
   var $ = OS.$, rand = OS.rand, pick = OS.pick, between = OS.between, pad = OS.pad, reduced = OS.reduced;
+  var pal = OS.palette();
+  OS.onMood(function (p) { pal = p; });
 
   /* ── The flow: suppliers → branch store → bays ───────────────────── */
   var LIBS = ['TOYOTA OEM', 'GULF PARTS CO', 'BOSCH DIST.', 'AL-JAZIRA TYRES', 'DENSO GULF'];
@@ -45,7 +47,7 @@
 
       /* Static wiring, so the flow has something to run along. */
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(11,179,255,.13)';
+      ctx.strokeStyle = 'rgba(' + pal.cyanRgb + ',.13)';
       for (var i = 0; i < LIBS.length; i++) {
         var p = libPos(i);
         ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(core[0], core[1]); ctx.stroke();
@@ -59,7 +61,7 @@
 
       packets.forEach(function (pk) {
         if (pk.t < 2) pk.t = Math.min(2, pk.t + pk.sp * dt * 2.2);
-        var col = pk.pri ? '249,115,22' : '11,179,255';
+        var col = pk.pri ? pal.emberRgb : pal.cyanRgb;
         var a, bb, u;
         if (pk.t <= 1) { a = libPos(pk.from); bb = core; u = pk.t; }
         else { a = core; bb = bayPos(pk.to); u = pk.t - 1; }
@@ -83,10 +85,10 @@
       for (var l = 0; l < LIBS.length; l++) {
         var lp = libPos(l);
         ctx.save(); ctx.translate(lp[0], lp[1]); ctx.rotate(Math.PI / 4);
-        ctx.strokeStyle = '#0BB3FF'; ctx.lineWidth = 1.2; ctx.strokeRect(-4, -4, 8, 8);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.2; ctx.strokeRect(-4, -4, 8, 8);
         ctx.restore();
         if (w > 620) {
-          ctx.fillStyle = 'rgba(141,160,184,.8)';
+          ctx.fillStyle = 'rgba(' + pal.labelRgb + ',.8)';
           ctx.textAlign = 'end';
           ctx.fillText(LIBS[l], lp[0] - 12, lp[1] + 3.5);
         }
@@ -94,7 +96,7 @@
 
       /* Branch store — a hexagon with a rotating inner ring */
       var r = Math.min(w, h) * 0.075;
-      ctx.strokeStyle = 'rgba(11,179,255,.75)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(' + pal.cyanRgb + ',.75)'; ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (var k = 0; k < 6; k++) {
         var ang = (k / 6) * Math.PI * 2 - Math.PI / 2;
@@ -105,17 +107,17 @@
       ctx.save();
       ctx.translate(core[0], core[1]);
       ctx.rotate(reduced ? 0 : t * 0.9);
-      ctx.strokeStyle = 'rgba(249,115,22,.75)';
+      ctx.strokeStyle = 'rgba(' + pal.emberRgb + ',.75)';
       ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0.3, 2.4); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 3.4, 5.6); ctx.stroke();
       ctx.restore();
       var glow = ctx.createRadialGradient(core[0], core[1], 0, core[0], core[1], r * 2.4);
-      glow.addColorStop(0, 'rgba(11,179,255,.16)');
-      glow.addColorStop(1, 'rgba(11,179,255,0)');
+      glow.addColorStop(0, 'rgba(' + pal.cyanRgb + ',.16)');
+      glow.addColorStop(1, 'rgba(' + pal.cyanRgb + ',0)');
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(core[0], core[1], r * 2.4, 0, Math.PI * 2); ctx.fill();
       if (w > 620) {
-        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.textAlign = 'center';
+        ctx.fillStyle = pal.vertex; ctx.textAlign = 'center';
         ctx.fillText('BRANCH STORE', core[0], core[1] + r + 20);
       }
 
@@ -123,23 +125,30 @@
       for (var n = 0; n < 9; n++) {
         var bp = bayPos(n);
         ctx.save(); ctx.translate(bp[0], bp[1]); ctx.rotate(Math.PI / 4);
-        ctx.strokeStyle = 'rgba(11,179,255,.7)'; ctx.lineWidth = 1.1;
+        ctx.strokeStyle = 'rgba(' + pal.cyanRgb + ',.7)'; ctx.lineWidth = 1.1;
         ctx.strokeRect(-3.5, -3.5, 7, 7);
         ctx.restore();
         if (w > 620) {
-          ctx.fillStyle = 'rgba(141,160,184,.8)'; ctx.textAlign = 'start';
+          ctx.fillStyle = 'rgba(' + pal.labelRgb + ',.8)'; ctx.textAlign = 'start';
           ctx.fillText('BAY ' + pad(n + 1), bp[0] + 12, bp[1] + 3.5);
         }
       }
 
-      raf = requestAnimationFrame(frame);
+      raf = live ? requestAnimationFrame(frame) : 0;
     }
 
-    var raf = 0;
+    var raf = 0, live = !reduced;
     resize();
     window.addEventListener('resize', resize);
     for (var s = 0; s < 5; s++) spawn();
-    if (reduced) { frame(performance.now()); cancelAnimationFrame(raf); }
+    /* Off-screen or hidden tab: stop repainting. */
+    OS.onVisible(cv, function (on) {
+      live = on && !reduced;
+      if (live) { if (!raf) raf = requestAnimationFrame(frame); }
+      else { cancelAnimationFrame(raf); raf = 0; }
+    });
+    OS.onMood(function () { if (reduced) frame(performance.now()); });
+    if (reduced) frame(performance.now());
     else raf = requestAnimationFrame(frame);
   }
 
@@ -215,19 +224,26 @@
       ['WAITING — approval over limit', 'PO 4471', 1], ['Supplier price updated', 'TOYOTA OEM', 0],
       ['Reorder raised from forecast', '18 lines', 0], ['Fitted and costed', 'RUH 4821', 0]
     ];
-    var last = -1;
-    function push() {
-      var i = Math.floor(rand() * LINES.length);
-      if (i === last) i = (i + 1) % LINES.length;
-      last = i;
-      var e = LINES[i], d = new Date(), li = document.createElement('li');
+    ul.innerHTML = '';
+    function push(ageMs) {
+      var used = Array.prototype.map.call(ul.children, function (n) {
+        return parseInt(n.getAttribute('data-i'), 10);
+      });
+      var free = [];
+      for (var k = 0; k < LINES.length; k++) if (used.indexOf(k) === -1) free.push(k);
+      if (!free.length) free = LINES.map(function (_, k) { return k; });
+      var i = free[Math.floor(rand() * free.length)];
+      var e = LINES[i], d = new Date(Date.now() - (ageMs || 0)), li = document.createElement('li');
+      li.setAttribute('data-i', i);
       if (e[2]) li.className = 'e';
       li.innerHTML = '<time>' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) +
                      '</time><span>' + e[0] + ' <b>' + e[1] + '</b></span>';
       ul.insertBefore(li, ul.firstChild);
       while (ul.children.length > 9) ul.removeChild(ul.lastChild);
     }
-    for (var i = 0; i < 9; i++) push();
+    var ages = [0];
+    for (var a = 1; a < 9; a++) ages.push(ages[a - 1] + between(15, 55) * 1000);
+    for (var j = 8; j >= 0; j--) push(ages[j]);
     if (!reduced) window.setInterval(push, 2800);
   }
 
