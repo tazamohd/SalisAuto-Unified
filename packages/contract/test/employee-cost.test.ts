@@ -16,7 +16,7 @@ const SHEET = { basicSalaryHalalas: 200_000, hireDate: '2026-01-01', asOf: '2026
 const byCode = (lines: readonly { code: string; monthlyHalalas: number }[]) =>
   Object.fromEntries(lines.map((line) => [line.code, line.monthlyHalalas]))
 
-describe('the standard template reproduces the Cost Breakdown sheet', () => {
+describe('the standard template reproduces the Cost Breakdown sheet — computeCostBreakdown', () => {
   const result = computeCostBreakdown(STANDARD_COST_PROFILE, STANDARD_COST_TEMPLATE, SHEET)
 
   it('works every line out to the sheet figure, to the halala', () => {

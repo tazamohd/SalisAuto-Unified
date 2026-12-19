@@ -25,6 +25,7 @@ export const P = {
   contractRbac: join(ROOT, 'packages', 'contract', 'src', 'rbac.ts'),
   contractRules: join(ROOT, 'packages', 'contract', 'src', 'rules'),
   contractEntities: join(ROOT, 'packages', 'contract', 'src', 'entities'),
+  contractTests: join(ROOT, 'packages', 'contract', 'test'),
   appMasterRegistry: join(ROOT, 'project-control', 'MASTER_REGISTRY.json'),
   appStatus: join(ROOT, 'project-control', 'STATUS.json'),
   goldenPaths: join(ROOT, 'project-control', 'GOLDEN_PATHS.json'),

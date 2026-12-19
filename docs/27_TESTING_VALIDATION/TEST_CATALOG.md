@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-18
 
-1148 spec files containing 11041 test cases.
+1185 spec files containing 11370 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,9 +24,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 864 | 8186 | Handler behaviour, repository seam, presentation |
 | E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 60 | 654 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
-| CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
+| FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
+| CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
+| INVENTORY_INTEGRITY | 35 | 462 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
@@ -794,6 +794,43 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/workshop-stage-gate-targets.test.tsx` | UNIT_OR_API | 5 | qc, technician, advisor |
 | `app/tests/workshop-stage-vocabulary.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/workshop-vehicle-history.test.tsx` | UNIT_OR_API | 2 | manager |
+| `packages/contract/test/account.test.ts` | CONTRACT | 5 | — |
+| `packages/contract/test/accounting-integration-boundary.test.ts` | CONTRACT | 2 | — |
+| `packages/contract/test/auth-otp.test.ts` | CONTRACT | 3 | — |
+| `packages/contract/test/bank-account-summary.test.ts` | CONTRACT | 1 | — |
+| `packages/contract/test/bank-reconciliation.test.ts` | CONTRACT | 21 | — |
+| `packages/contract/test/branch-stock.test.ts` | CONTRACT | 7 | — |
+| `packages/contract/test/daily-close.test.ts` | CONTRACT | 5 | — |
+| `packages/contract/test/diagnostics.test.ts` | CONTRACT | 6 | technician |
+| `packages/contract/test/employee-cost.test.ts` | CONTRACT | 20 | — |
+| `packages/contract/test/envelope.test.ts` | CONTRACT | 11 | — |
+| `packages/contract/test/equipment-warranty.test.ts` | CONTRACT | 4 | — |
+| `packages/contract/test/estimate-customer-sign.test.ts` | CONTRACT | 6 | — |
+| `packages/contract/test/estimate-eligibility.test.ts` | CONTRACT | 6 | — |
+| `packages/contract/test/expense.test.ts` | CONTRACT | 1 | — |
+| `packages/contract/test/finance-glossary.test.ts` | FINANCIAL_INTEGRITY | 5 | — |
+| `packages/contract/test/gate-pass-release.test.ts` | CONTRACT | 6 | — |
+| `packages/contract/test/import-templates.test.ts` | CONTRACT | 11 | — |
+| `packages/contract/test/inventory-cost.test.ts` | INVENTORY_INTEGRITY | 5 | — |
+| `packages/contract/test/invite-membership.test.ts` | CONTRACT | 3 | advisor |
+| `packages/contract/test/invoice-eligibility.test.ts` | FINANCIAL_INTEGRITY | 9 | — |
+| `packages/contract/test/job-check-in-intake.test.ts` | CONTRACT | 5 | qc |
+| `packages/contract/test/journal-search.test.ts` | CONTRACT | 3 | — |
+| `packages/contract/test/journal.test.ts` | CONTRACT | 7 | — |
+| `packages/contract/test/ledger-report.test.ts` | CONTRACT | 13 | accountant, test, frontdesk, advisor, manager, technician |
+| `packages/contract/test/matching.test.ts` | CONTRACT | 15 | — |
+| `packages/contract/test/move.test.ts` | CONTRACT | 8 | — |
+| `packages/contract/test/odoo-import.test.ts` | CONTRACT | 24 | — |
+| `packages/contract/test/opening-balance.test.ts` | CONTRACT | 11 | — |
+| `packages/contract/test/partner-payment-term.test.ts` | FINANCIAL_INTEGRITY | 17 | customer |
+| `packages/contract/test/parts-catalog.test.ts` | CONTRACT | 6 | — |
+| `packages/contract/test/parts-network.test.ts` | CONTRACT | 25 | — |
+| `packages/contract/test/procurement.test.ts` | INVENTORY_INTEGRITY | 9 | — |
+| `packages/contract/test/stage-gates.test.ts` | CONTRACT | 12 | qc, owner, manager, advisor, technician |
+| `packages/contract/test/stock-posting.test.ts` | CONTRACT | 12 | — |
+| `packages/contract/test/tax.test.ts` | CONTRACT | 15 | — |
+| `packages/contract/test/year-end-close.test.ts` | CONTRACT | 5 | — |
+| `packages/contract/test/zatca-admin.test.ts` | CONTRACT | 5 | — |
 | `server/tests/access-cache-staleness.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/access-policy-failure.test.ts` | UNIT_OR_API | 9 | accountant, owner |
 | `server/tests/account-deletion.test.ts` | UNIT_OR_API | 9 | owner, advisor, manager, customer, qc, hr |
