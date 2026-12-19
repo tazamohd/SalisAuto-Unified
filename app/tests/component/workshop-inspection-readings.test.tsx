@@ -184,6 +184,28 @@ describe('recording a reading', () => {
     expect(mutateAsync).not.toHaveBeenCalled()
   })
 
+  it('sends a second reading only after the first save has settled, so the two never race on one version', async () => {
+    seedFinding({ category: 'Electrical & Lighting', item: 'Battery', measurements: [] })
+    let settleFirst: (value: unknown) => void = () => undefined
+    mutateAsync.mockImplementationOnce(() => new Promise((resolve) => { settleFirst = resolve }))
+    renderWithProviders(<WorkshopInspection />, { role: 'technician' })
+    await openDetails('Battery')
+
+    const voltage = within(rowOf('Battery')).getByLabelText('Battery voltage (V)')
+    const charge = within(rowOf('Battery')).getByLabelText('State of charge (%)')
+    fireEvent.change(voltage, { target: { value: '12.5' } })
+    fireEvent.blur(voltage)
+    fireEvent.change(charge, { target: { value: '82' } })
+    fireEvent.blur(charge)
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(mutateAsync).toHaveBeenCalledTimes(1)
+
+    settleFirst({})
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(2))
+  })
+
   it('locks the readings once the finding has been released to the customer', async () => {
     seedFinding({
       category: 'Brakes & Suspension',

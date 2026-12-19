@@ -214,6 +214,14 @@ export function JobCards() {
     queryKey: ['job-totals', pageIds],
     queryFn: () => (totalsApi ? totalsApi.totals(pageIds) : Promise.reject(new Error('No totals API'))),
     enabled: showTotals && pageIds.length > 0,
+    /* A total moves when an estimate is approved or an invoice issued or
+     * credited, and those happen on other screens through their own APIs,
+     * not through a collection mutation that could invalidate this key. So the
+     * totals are never served from cache: coming back to the list, or to the
+     * window, always asks the server again. */
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   })
   const totalOf = useMemo(() => {
     const byJob = new Map<string, JobTotal>()

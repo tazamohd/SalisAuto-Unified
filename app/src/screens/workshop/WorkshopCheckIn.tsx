@@ -495,7 +495,7 @@ export function WorkshopCheckIn() {
             * both are optional — check-in completes without them, and the job
             * card and the bay board can still set them later. Each control
             * hides itself from a role the server would refuse. */}
-          {isLive && can('jobcards', 'e') ? (
+          {isLive && stage.chosen && can('jobcards', 'e') ? (
             <StagePanel icon="UserCog" title="Technician and bay">
               <div className="flex flex-col gap-4">
                 <p className="m-0 text-xs text-muted">

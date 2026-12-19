@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderWithProviders } from '../helpers/render'
 
 /** FIX-009 · the job-card list's Total column.
@@ -128,5 +130,36 @@ describe('the Total column', () => {
     api.current = null
     renderWithProviders(<JobCards />, { role: 'owner', route: '/job-cards' })
     expect(screen.queryByRole('columnheader', { name: /total/i })).not.toBeInTheDocument()
+  })
+})
+
+describe('freshness', () => {
+  it('asks the server again when the list is opened again, so an approval or invoice made elsewhere shows at once', async () => {
+    /* One cache that outlives the list, as in the app: the totals would
+     * otherwise be served from it for the whole default staleTime. */
+    const shared = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 60_000 } } })
+    function Harness() {
+      const [open, setOpen] = useState(true)
+      return (
+        <QueryClientProvider client={shared}>
+          <button type="button" onClick={() => setOpen((value) => !value)}>toggle list</button>
+          {open ? <JobCards /> : null}
+        </QueryClientProvider>
+      )
+    }
+    renderWithProviders(<Harness />, { role: 'owner', route: '/job-cards' })
+    await waitFor(() => expect(rowFor('JC-3').getByText('18.40 SAR')).toBeInTheDocument())
+
+    totals.mockResolvedValue({
+      ...both,
+      totals: both.totals.map((entry) =>
+        entry.jobCardId === rowId('JC-3') ? { ...entry, source: 'invoice', totalHalalas: 2_116 } : entry,
+      ),
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'toggle list' }))
+    fireEvent.click(screen.getByRole('button', { name: 'toggle list' }))
+
+    await waitFor(() => expect(rowFor('JC-3').getByText('21.16 SAR')).toBeInTheDocument())
+    expect(totals).toHaveBeenCalledTimes(2)
   })
 })

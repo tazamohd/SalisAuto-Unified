@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
@@ -108,6 +108,23 @@ export function WorkshopInspection() {
   const media = (mediaQuery.data ?? []) as readonly MediaRow[]
   const updateFinding = useUpdate('inspectionFindings')
 
+  /* A finding's writes go one at a time. Each PATCH carries the row's
+   * `_version` from the cache, and only a settled save brings the new one in:
+   * two overlapping saves (a reading blurred straight into the next field, a
+   * note then a verdict) would send the same version and the second would come
+   * back 409. Chaining per finding makes the later save start from the row the
+   * earlier one returned. A failed save does not block the next. */
+  const findingWrites = useRef(new Map<string, Promise<unknown>>())
+  function patchFinding(id: string, patch: Partial<Finding>) {
+    const previous = findingWrites.current.get(id) ?? Promise.resolve()
+    const next = previous.catch(() => undefined).then(() => updateFinding.mutateAsync({ id, patch }))
+    findingWrites.current.set(id, next)
+    void next.finally(() => {
+      if (findingWrites.current.get(id) === next) findingWrites.current.delete(id)
+    }).catch(() => undefined)
+    return next
+  }
+
   const [naKeys, setNaKeys] = useState<Set<string>>(new Set())
   const [pendingKeys, setPendingKeys] = useState<Set<string>>(new Set())
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
@@ -168,7 +185,7 @@ export function WorkshopInspection() {
     setPendingKeys((prev) => new Set(prev).add(key))
     try {
       if (existing?._id) {
-        await updateFinding.mutateAsync({ id: existing._id, patch: { severity: resolvedSeverity } })
+        await patchFinding(existing._id, { severity: resolvedSeverity })
       } else {
         await createInspectionFinding(jobRef, { category, item, severity: resolvedSeverity })
         await client.invalidateQueries({ queryKey: queryKeys.all('inspectionFindings') })
@@ -192,7 +209,7 @@ export function WorkshopInspection() {
   async function saveReadings(finding: Finding, measurements: InspectionMeasurement[]) {
     if (!finding._id) return
     try {
-      await updateFinding.mutateAsync({ id: finding._id, patch: { measurements } })
+      await patchFinding(finding._id, { measurements })
     } catch (cause) {
       toast.show({
         title: t('Could not save the reading'),
@@ -205,7 +222,7 @@ export function WorkshopInspection() {
   async function saveNotes(finding: Finding, patch: { internalNote?: string; customerNote?: string }) {
     if (!finding._id) return
     try {
-      await updateFinding.mutateAsync({ id: finding._id, patch })
+      await patchFinding(finding._id, patch)
     } catch (cause) {
       toast.show({
         title: t('Could not save notes'),
