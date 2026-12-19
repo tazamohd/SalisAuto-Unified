@@ -19,7 +19,14 @@ import { useJobStage } from './useJobStage'
 import { transitionFailureMessage } from './api'
 import { createInspectionFinding, type InspectionSeverity } from './inspection-api'
 import { InspectionEvidence } from './InspectionEvidence'
-import { INSPECTION_CATEGORIES } from './inspection-points'
+import {
+  INSPECTION_CATEGORIES,
+  READINGS_FOR_ITEM,
+  RELEASED_REVIEW_STATUSES,
+  type InspectionReadingKey,
+} from './inspection-points'
+import { ReadingFields, ReadingSummary } from './InspectionReadings'
+import type { InspectionMeasurement } from '@/data/repository'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 type Verdict = 'pass' | 'fail' | 'na'
@@ -177,6 +184,20 @@ export function WorkshopInspection() {
         const next = new Set(prev)
         next.delete(key)
         return next
+      })
+    }
+  }
+
+  /* FIX-008: a point's measured readings, replaced as a whole list. */
+  async function saveReadings(finding: Finding, measurements: InspectionMeasurement[]) {
+    if (!finding._id) return
+    try {
+      await updateFinding.mutateAsync({ id: finding._id, patch: { measurements } })
+    } catch (cause) {
+      toast.show({
+        title: t('Could not save the reading'),
+        description: transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        error: true,
       })
     }
   }
@@ -360,11 +381,17 @@ export function WorkshopInspection() {
                   const busy = pendingKeys.has(key) || !stage.mayAdvance || !jobRef || findingsQuery.isLoading
                   const expanded = expandedKeys.has(key)
                   const evidenceMedia = finding?._id ? (mediaByFinding.get(finding._id) ?? []) : []
+                  const readingKeys = READINGS_FOR_ITEM[item] ?? []
 
                   return (
                     <div key={item} className="border-b border-border py-2 last:border-b-0">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex-1 text-[13px] text-body">{t(item)}</span>
+                        <span className="flex flex-1 flex-col gap-0.5">
+                          <span className="text-[13px] text-body">{t(item)}</span>
+                          {finding && readingKeys.length > 0 ? (
+                            <ReadingSummary keys={readingKeys} measurements={finding.measurements ?? []} />
+                          ) : null}
+                        </span>
                         {mayInspect ? (
                         <div
                           role="radiogroup"
@@ -432,8 +459,10 @@ export function WorkshopInspection() {
                         <FindingDetails
                           finding={finding}
                           media={evidenceMedia}
+                          readingKeys={readingKeys}
                           disabled={!stage.mayAdvance || !mayInspect}
                           onSaveNotes={(patch) => void saveNotes(finding, patch)}
+                          onSaveReadings={(measurements) => void saveReadings(finding, measurements)}
                         />
                       ) : null}
                     </div>
@@ -515,13 +544,17 @@ function VerdictButton({
 function FindingDetails({
   finding,
   media,
+  readingKeys,
   disabled,
   onSaveNotes,
+  onSaveReadings,
 }: {
   finding: Finding
   media: readonly MediaRow[]
+  readingKeys: readonly InspectionReadingKey[]
   disabled: boolean
   onSaveNotes: (patch: { internalNote?: string; customerNote?: string }) => void
+  onSaveReadings: (measurements: InspectionMeasurement[]) => void
 }) {
   const { t } = usePreferences()
   const [internalNote, setInternalNote] = useState(finding.internalNote ?? '')
@@ -529,6 +562,16 @@ function FindingDetails({
 
   return (
     <div className="mt-2 flex flex-col gap-2.5 rounded-lg bg-inset p-3">
+      {readingKeys.length > 0 ? (
+        <ReadingFields
+          keys={readingKeys}
+          measurements={finding.measurements ?? []}
+          /* Released to the customer: the readings are fixed with the
+           * severity they support (the server refuses the PATCH with 409). */
+          disabled={disabled || RELEASED_REVIEW_STATUSES.has(finding.reviewStatus)}
+          onSave={onSaveReadings}
+        />
+      ) : null}
       <label className="flex flex-col gap-1">
         <span className="text-[11px] font-semibold text-muted">{t('Internal note (shop only)')}</span>
         <textarea

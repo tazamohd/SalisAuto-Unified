@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { useCommand, type Command } from '@/components/shell/commands'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -11,36 +12,26 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
-import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
-import { Bilingual } from '@/components/ui/Bilingual'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
+import { Money } from '@/components/ui/Money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
+import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
-import { jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
+import { BOARD_STATUSES, jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
  *  server serves and the generated fixture row does not — `assignedTechId`
  *  among them, which is what the Technician column reads. Shared with the
  *  stage screens rather than redeclared here. */
 type Job = JobRow
-
-/** The status tabs, in the order a card moves through them. `all` first. */
-const STATUS_TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'pending', label: 'Pending' },
-  { id: 'in_progress', label: 'In Progress' },
-  { id: 'completed', label: 'Completed' },
-  { id: 'delivered', label: 'Delivered' },
-  { id: 'cancelled', label: 'Cancelled' },
-] as const
 
 /** A card still on the workshop's books: not yet handed back, not cancelled. */
 const OPEN_STATUSES: ReadonlySet<string> = new Set(['pending', 'in_progress', 'completed'])
@@ -56,17 +47,33 @@ type Period = 'any' | 'week'
  *  shown-and-rejected. The server re-checks the same grant on `POST /jobs`;
  *  hiding the button is what the user sees, not what stops them (§36).
  *
- *  The design's list also draws a plate and an invoice total per row; the
- *  `jobs` list row carries neither (the plate lives on the vehicle, the total
- *  on the estimate and invoice), so those columns are not drawn rather than
+ *  The design's list also draws a plate per row; the `jobs` list row does not
+ *  carry it (the plate lives on the vehicle), so it is not drawn rather than
  *  filled with a dash on every row. Opened date and technician are drawn
  *  from the row's own `_createdAt` and `assignedTechId`.
  *
- *  The status tab lives in the URL (`?status=`), so the dashboard's pipeline
- *  tiles open the list on their own tab and a reload keeps it. */
+ *  FIX-009 · the Total column. A job's money lives on its documents, so the
+ *  total is the server's answer to `GET /job-totals` for the page on screen:
+ *  the live invoices net of credit, else the latest approved estimate, else
+ *  none (`entities/job-total.ts`). The column is drawn only for a role that
+ *  may read invoices, or estimates with their prices (not technician or QC),
+ *  and only against the live API — a total
+ *  from fixtures would be a figure no document carries. A job with no total
+ *  says "Not quoted" (or "Not invoiced" to a role that reads invoices only),
+ *  never a zero. The export stays without totals: it covers every filtered
+ *  card, and totals are read a page at a time.
+ *
+ *  FIX-006 · one stage filter. The design draws a single strip of stages with
+ *  counts; a merge had left two strips competing above the list, the stage
+ *  pipeline and a row of board-status tabs, whose counts disagreed (the
+ *  pipeline counted every card whatever else was chosen). The pipeline strip
+ *  is the stage filter, in the URL as `?stage=`; board status is a field
+ *  filter beside the technician, in the URL as `?status=`. Every count on
+ *  the strip reads the list with every other filter applied, so a stage's
+ *  number is the number of rows choosing it shows. */
 export function JobCards() {
   const { t, language } = usePreferences()
-  const { can } = useSession()
+  const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -95,7 +102,7 @@ export function JobCards() {
   useMobileAppBar({ title: t('Job Cards') })
 
   const statusParam = params.get('status') ?? 'all'
-  const status = STATUS_TABS.some((tab) => tab.id === statusParam) ? statusParam : 'all'
+  const status = BOARD_STATUSES.some((entry) => entry.id === statusParam) ? statusParam : 'all'
   const rows = jobs as readonly Job[]
 
   /* The technician's name, read off the card where the card carries it. The
@@ -140,14 +147,11 @@ export function JobCards() {
     ]
   }, [rows])
 
-  /** Everything but the status tab, so each tab's count reads the same
-   *  search and filters the list does. */
+  /** Every filter but the stage, so the stage strip counts what the list
+   *  would show for each stage. */
   const narrowed = useMemo(() => {
     let result = rows
-    if (stageFilter) {
-      const railIndex = RAIL_STAGES.findIndex((stage) => stage.id === stageFilter)
-      result = result.filter((job) => railIndexForJob(job) === railIndex)
-    }
+    if (status !== 'all') result = result.filter((job) => jobStatusFor(job).key === status)
     const needle = query.trim().toLowerCase()
     if (needle) {
       result = result.filter((job) =>
@@ -175,26 +179,17 @@ export function JobCards() {
       result = result.filter((job) => job._createdAt !== undefined && Date.parse(job._createdAt) >= since)
     }
     return result
-  }, [rows, query, activeFilters, techFilter, period, stageFilter])
+  }, [rows, query, activeFilters, techFilter, period, status])
 
-  const counts = useMemo(() => {
-    const byStatus = new Map<string, number>()
-    for (const job of narrowed) {
-      const { key } = jobStatusFor(job)
-      byStatus.set(key, (byStatus.get(key) ?? 0) + 1)
-    }
-    return byStatus
-  }, [narrowed])
-
+  const stageIndex = stageFilter ? RAIL_STAGES.findIndex((stage) => stage.id === stageFilter) : -1
   const filtered = useMemo(
-    () => (status === 'all' ? narrowed : narrowed.filter((job) => jobStatusFor(job).key === status)),
-    [narrowed, status]
+    () => (stageIndex < 0 ? narrowed : narrowed.filter((job) => railIndexForJob(job) === stageIndex)),
+    [narrowed, stageIndex]
   )
-  /* The pipeline strip counts every card on the rail, whatever the tab, so
-   * it reads the same stage vocabulary the dashboard and the card use. */
+  /* One count per stage, over the same narrowed list the rows come from. */
   const pipelineStages = RAIL_STAGES.map((stage, index) => ({
     ...stage,
-    count: rows.filter((job) => railIndexForJob(job) === index).length,
+    count: narrowed.filter((job) => railIndexForJob(job) === index).length,
     icon: ['LogIn', 'ClipboardCheck', 'FileText', 'Wrench', 'ShieldCheck', 'Car'][index] ?? 'Circle',
   }))
   const selectStage = (id: string) => {
@@ -207,6 +202,24 @@ export function JobCards() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const current = Math.min(page, pageCount)
   const pageRows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+
+  /* FIX-009 · the page's totals, read only by a role that may see the money
+   * on the documents they come from: invoices, or estimates whose prices are
+   * not hidden from it (technician's are). The server applies the same rule. */
+  const mayReadMoney = can('invoices', 'v') || (can('estimates', 'v') && !fieldHidden('Estimate prices'))
+  const totalsApi = mayReadMoney ? jobTotalsApi : null
+  const showTotals = totalsApi !== null
+  const pageIds = pageRows.map((job) => job._id).filter((id): id is string => Boolean(id))
+  const jobTotals = useQuery({
+    queryKey: ['job-totals', pageIds],
+    queryFn: () => (totalsApi ? totalsApi.totals(pageIds) : Promise.reject(new Error('No totals API'))),
+    enabled: showTotals && pageIds.length > 0,
+  })
+  const totalOf = useMemo(() => {
+    const byJob = new Map<string, JobTotal>()
+    for (const entry of jobTotals.data?.totals ?? []) byJob.set(entry.jobCardId, entry)
+    return byJob
+  }, [jobTotals.data])
   const openCount = rows.filter((job) => OPEN_STATUSES.has(jobStatusFor(job).key)).length
   const filtering = Boolean(query.trim() || activeFilters.length || techFilter || period !== 'any' || status !== 'all' || stageFilter)
 
@@ -253,9 +266,8 @@ export function JobCards() {
 
   /* The board's columns that the record can fill: the card (with the day it
    * was opened under its code, as the board stacks them), customer, vehicle,
-   * service, status and technician. The board's Total has no field on a job
-   * row and is not drawn; priority, which the board does not give a column,
-   * rides in the service cell so the list still shows it. */
+   * service, status and technician, and — for a role that may read what a
+   * job costs — the board's Total, from the job's documents (FIX-009). */
   const columns: Column<Job>[] = [
     {
       header: 'Job Card',
@@ -298,32 +310,38 @@ export function JobCards() {
       header: 'Technician',
       cell: (job) => techName(job.assignedTechId) ?? <span className="text-muted">{t('Unassigned')}</span>,
     },
+    ...(showTotals
+      ? [
+          {
+            header: 'Total',
+            align: 'end',
+            cell: (job: Job) => totalCell(job),
+          } satisfies Column<Job>,
+        ]
+      : []),
   ]
 
-  const tabs = STATUS_TABS.map((tab) => ({
-    ...tab,
-    count: tab.id === 'all' ? narrowed.length : (counts.get(tab.id) ?? 0),
-  }))
-
-  /* A tablist at every width, as both boards draw it: picking a status
-   * narrows the list in place rather than navigating. The phone's is the
-   * scrolling pill row. */
-  const statusFilter = (
-    <Tabs value={status} onChange={pickStatus} variant={isMobile ? 'pill' : 'underline'}>
-      <TabList label="Filter by status">
-        {tabs.map((tab) => (
-          <Tab key={tab.id} id={tab.id}>
-            <span className="inline-flex items-center gap-2">
-              <Bilingual en={tab.label} inline className="whitespace-nowrap" />
-              <span dir="ltr" className="rounded-full bg-chip px-2 font-mono text-xs font-semibold text-body">
-                {tab.count}
-              </span>
-            </span>
-          </Tab>
-        ))}
-      </TabList>
-    </Tabs>
-  )
+  /** One job's total, or why there is none. */
+  function totalCell(job: Job) {
+    if (jobTotals.isError) return <span className="text-muted">{t('Total unavailable')}</span>
+    if (!jobTotals.data) return <span className="text-muted">{t('Loading')}</span>
+    const entry = job._id ? totalOf.get(job._id) : undefined
+    if (!entry) {
+      return <span className="text-muted">{jobTotals.data.estimatesVisible ? t('Not quoted') : t('Not invoiced')}</span>
+    }
+    const source =
+      entry.source === 'estimate'
+        ? t('Approved estimate')
+        : entry.documentCount > 1
+          ? t('Several invoices')
+          : t('Invoiced')
+    return (
+      <span className="flex flex-col items-end">
+        <Money halalas={entry.totalHalalas} className="font-semibold text-heading" />
+        <span className="whitespace-nowrap text-xs text-muted">{source}</span>
+      </span>
+    )
+  }
 
   const toolbar = (
     <ListToolbar className={isMobile ? 'px-4 py-3' : undefined}>
@@ -350,6 +368,19 @@ export function JobCards() {
         {techOptions.map((tech) => (
           <option key={tech.id} value={tech.id}>
             {tech.name}
+          </option>
+        ))}
+      </Select>
+      <Select
+        aria-label={t('Status')}
+        value={status}
+        onChange={(event) => pickStatus(event.target.value)}
+        className="w-auto min-w-[140px]"
+      >
+        <option value="all">{t('All statuses')}</option>
+        {BOARD_STATUSES.map((entry) => (
+          <option key={entry.id} value={entry.id}>
+            {t(entry.label)}
           </option>
         ))}
       </Select>
@@ -407,7 +438,6 @@ export function JobCards() {
         filters={
           <div className="flex flex-col gap-3">
             <PipelineStrip stages={pipelineStages} active={stageFilter} onSelect={selectStage} label="Job pipeline" />
-            {statusFilter}
             {showFilters ? (
               <AdvancedFilters
                 groups={filterGroups}
@@ -455,6 +485,11 @@ export function JobCards() {
                     <span className="text-xs text-muted">{techName(job.assignedTechId)}</span>
                   ) : null}
                 </div>
+                {showTotals ? (
+                  <MobileCardRow>
+                    {totalCell(job)}
+                  </MobileCardRow>
+                ) : null}
               </>
             )}
             emptyState={

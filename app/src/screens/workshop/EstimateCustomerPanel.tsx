@@ -12,7 +12,6 @@ import { useToast } from '@/components/ui/Toast'
 import {
   approvalLinks,
   RepositoryError,
-  type ApprovalLinkDeliveryOutcome,
   type ApprovalLinkIssued,
 } from '@/data/repository'
 import { useUpdate } from '@/data/useCollection'
@@ -20,17 +19,7 @@ import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { StagePanel } from './StageFrame'
-
-/** What the advisor is told after sending. Never "delivered": the provider's
- *  acceptance is the most this deployment can know. */
-const OUTCOME_TEXT: Record<ApprovalLinkDeliveryOutcome, string> = {
-  accepted: 'Sent. The provider accepted the message.',
-  sent_mock: 'Sent through the test messaging transport; no real message left the system.',
-  unavailable: 'Messaging is not set up for this garage. Copy the link and send it yourself.',
-  opted_out: 'The customer turned off estimate messages on this channel. Copy the link instead.',
-  no_phone: 'The customer record has no phone number. Copy the link instead.',
-  failed: 'The message could not be sent. Copy the link instead.',
-}
+import { APPROVAL_LINK_OUTCOME_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
 interface EstimateApprovalState {
   _id?: string
@@ -59,8 +48,14 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   const signed = Boolean(estimate.customerSignedAt)
   const closed = estimate.status === 'approved' || estimate.status === 'rejected'
   const maySend = can('estimates', 'e') && approvalLinks !== null && !closed
+  const deliveryKind = issued?.delivery ? approvalLinkDeliveryKind(issued.delivery.outcome) : null
+  /** The channel a failed send went out on, when a second attempt may work. */
+  const retryChannel = issued?.delivery && deliveryKind === 'retry' ? issued.delivery.channel : null
 
-  async function send() {
+  /** `via` is the channel to send on: the picker's for a first send, and the
+   *  failed attempt's own for Try again, so a retry is the same message again
+   *  rather than whatever the picker was moved to since. */
+  async function send(via: 'whatsapp' | 'sms' = channel) {
     setSending(true)
     try {
       /* SAL-11: a quote is priced first and put forward second, and neither
@@ -70,7 +65,7 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
       if (estimate.status === 'draft') {
         await putForward.mutateAsync({ id: estimate._id ?? estimate.id, patch: { status: 'sent' } })
       }
-      const result = await approvalLinks!.issue(estimate._id ?? estimate.id, { channel })
+      const result = await approvalLinks!.issue(estimate._id ?? estimate.id, { channel: via })
       setIssued(result)
     } catch (cause) {
       toast.show({
@@ -151,16 +146,44 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
             ) : null}
 
             {issued ? (
-              <div className="flex flex-col gap-2 rounded-lg border border-blue-tint-border bg-blue-tint p-3">
+              /* FIX-011: a message that did not go out is a warning — orange,
+               * with an icon and the reason, never colour alone — and the one
+               * that may go out on a second attempt offers it. The link is
+               * there to copy whatever happened. */
+              <div
+                className={
+                  'flex flex-col gap-2 rounded-lg border p-3 ' +
+                  (deliveryKind && deliveryKind !== 'sent'
+                    ? 'border-orange-tint-border bg-orange-tint'
+                    : 'border-blue-tint-border bg-blue-tint')
+                }
+              >
                 {issued.delivery ? (
-                  <p role="status" className="m-0 flex items-start gap-1.5 text-sm text-blue-ink">
+                  <p
+                    role="status"
+                    className={
+                      'm-0 flex items-start gap-1.5 text-sm ' +
+                      (deliveryKind === 'sent' ? 'text-blue-ink' : 'text-salis-orange-ink')
+                    }
+                  >
                     <Icon
-                      name={issued.delivery.outcome === 'accepted' || issued.delivery.outcome === 'sent_mock' ? 'CheckCircle' : 'Info'}
+                      name={deliveryKind === 'sent' ? 'CheckCircle' : 'AlertTriangle'}
                       size={16}
                       className="mt-0.5 flex-shrink-0"
                     />
-                    {t(OUTCOME_TEXT[issued.delivery.outcome])}
+                    {t(APPROVAL_LINK_OUTCOME_TEXT[issued.delivery.outcome])}
                   </p>
+                ) : null}
+                {retryChannel && maySend ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="secondary" onClick={() => void send(retryChannel)} loading={sending}>
+                      <Icon name="RefreshCw" size={14} />
+                      {t('Try again')}
+                    </Button>
+                    <span className="text-xs text-muted">
+                      {t('Sending again issues a new link, and the current one stops working.')}
+                    </span>
+                  </div>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-2">
                   <Input readOnly value={issued.url} dir="ltr" aria-label={t('Approval link')} className="min-w-0 flex-1 font-mono" />

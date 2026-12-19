@@ -416,7 +416,9 @@ invented. Five items are owed, and the fifth was found on the way:
 
 1. **technician column** — needs `assignedTechId` on the app's `jobs` row *and* a technician-name
    lookup. The contract already has the id (below).
-2. **total column** — needs an estimate or invoice join.
+2. ~~**total column** — needs an estimate or invoice join.~~ **Built, FIX-009 (2026-12-19)**:
+   `GET /job-totals` serves each job's live invoices net of credit, else its latest approved
+   estimate, to roles that may read those documents; the list draws it as a Total column.
 3. **phone sub-line** — needs a customer join.
 4. **plate sub-line** — needs a vehicle join.
 5. **the Export button** — the board draws it and `GET /jobs/export` **already exists** on the
@@ -959,10 +961,10 @@ one price, not a quantity times a rate.
 
 | Board element | Why not |
 |---|---|
-| **The per-line "Incl." checkbox** — the boards' whole interaction model | `estimateLine` carries **no included flag**, and `PATCH /estimates/:id` **replaces the whole set**. So unticking could only mean deleting the line, losing its description, quantity and price — which is not what a box you can tick again promises. The accepted-subset shape that does exist, `estimateApproveBody.acceptedLineIds`, belongs to the **customer's** approval, not the advisor's draft. And the totals are the server's, so an unticked line could not move them anyway. |
+| **The per-line "Incl." checkbox** — the boards' whole interaction model | `estimateLine` carries **no included flag**, and `PATCH /estimates/:id` **replaces the whole set**. So unticking could only mean deleting the line, losing its description, quantity and price — which is not what a box you can tick again promises. The accepted-subset shape that does exist, `approvalLinkSign.acceptedLineIds`, belongs to the **customer's** approval, not the advisor's draft. And the totals are the server's, so an unticked line could not move them anyway. |
 | **"+ Add line"**, per group | No per-line create route. The two write paths that do exist both ship: a canned job's lines through the full-replace PATCH, and a finding priced and released by the server. |
 | **The summary's Parts and Labour subtotals** | The row carries `subtotal`, `tax`, `discount` and `total` and **no per-kind split**, so producing one means summing line amounts by `kind` in the browser — a frontend financial calculation, forbidden outright. **Same finding as the job-card board's parts/labour split**, now hit twice. |
-| **"Valid until 31 Oct 2026"** and its Hijri reading | `validUntil` is accepted on `estimateCreate` but is **not a field on `estimateRow`**, so it cannot be read back — and a validity date is exactly the figure not to guess on a priced document. |
+| ~~**"Valid until 31 Oct 2026"** and its Hijri reading~~ | ~~`validUntil` is accepted on `estimateCreate` but is **not a field on `estimateRow`**, so it cannot be read back — and a validity date is exactly the figure not to guess on a priced document.~~ **Built, FIX-010 (2026-12-19)**: the row did carry it; the contract now declares it and the board renders it. |
 | **"Includes 6-month labour warranty"** | No warranty term is recorded against an estimate. A screen is not the place to promise one. |
 | **The three-channel radiogroup** (WhatsApp / SMS / Print) | Two are real and `EstimateCustomerPanel` already owns them, with the provider's own refusals surfaced in words. **Print is not a messaging channel** but the print view, so it ships as the boards' own separate preview control rather than a third radio that would send nothing. |
 
@@ -1638,7 +1640,8 @@ rendered box rather than assumed.
 
 **Owed across the port** (each its own task, none blocking a screen):
 
-- The jobs read model behind technician / plate / phone / total on the list.
+- The jobs read model behind plate / phone on the list. (Technician now travels on the card; the
+  total is served by `GET /job-totals`, FIX-009, 2026-12-19.)
 - An `export` method on the repository's `Collection` interface (the server route exists).
 - A `job_notes` table, route and collection, for the detail board's free-form note.
 - `PartsRequest` has no route, so "Request parts" has no destination.
@@ -1649,9 +1652,12 @@ rendered box rather than assumed.
   visible-damage panel. Photo annotations are a different thing and already exist.
 - **No store for**: bay, a promised delivery time, a check-in signature, or a draft check-in. Four
   separate small decisions, all of which several boards draw.
-- **A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
+- ~~**A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
   inspection board's pad thickness, tread depth and battery voltage. Three boards draw them and no
-  column holds one.
+  column holds one.~~ **Built, FIX-008 (2026-12-18)**: migration 0183 adds `measurements` (a list
+  of `{ key, hundredths }`, the key fixing the unit), and the inspection checklist shows and records
+  pad thickness, tread depth, battery voltage and state of charge. The result panel's
+  measurement *list* is still not drawn; the figures sit on their own points.
 - **A job-card or vehicle link on OBD readings.** `ObdReadingRow` is keyed by `deviceId`, so no
   screen can say whether *this car* has fault codes. The inspection board's "OBD codes" line is
   absent for that reason.
@@ -1670,8 +1676,12 @@ rendered box rather than assumed.
   the frontend financial calculation Part 5b forbids. **Two boards now want this** — the job-card
   board's totals panel and the estimate board's summary — so it is one server-side figure that
   would close both.
-- **`validUntil` on `estimateRow`.** It is accepted on `estimateCreate` and cannot be read back, so
-  the estimate board's validity line cannot be shown at all. One field.
+- ~~**`validUntil` on `estimateRow`.** It is accepted on `estimateCreate` and cannot be read back, so
+  the estimate board's validity line cannot be shown at all. One field.~~ **Built, FIX-010
+  (2026-12-19).** The claim was half wrong: the registry already served `validUntil` on every
+  estimate row; only the contract did not declare it. The board now shows the date in both
+  calendars (Riyadh time), says when a quote has lapsed, and says when none was set. See
+  `docs/tasks/07-workshop-jobs-and-approvals.md#fix-010`.
 - **An included flag on `estimateLine`**, for the estimate board's per-line "Incl." checkbox, which
   is that board's whole interaction model. Needs the flag *and* a patch shape narrower than the
   current full-replace, so a line can be excluded without being destroyed.

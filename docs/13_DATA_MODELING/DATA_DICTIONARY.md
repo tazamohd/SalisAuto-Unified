@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-18
 
-Every column of every table, 5326 in total.
+Every column of every table, 5327 in total.
 
 ## `organizations`
 
@@ -1497,6 +1497,7 @@ Digital Vehicle Health Check — inspection findings (Sprint 2, P0). One row per
 | `customer_decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `customer_decided_at` | timestamptz | nullable | — | — | — |
 | `customer_decision_source` | varchar(16) | nullable | — | — | — |
+| `measurements` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

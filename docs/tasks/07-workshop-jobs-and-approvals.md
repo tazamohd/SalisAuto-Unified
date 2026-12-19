@@ -93,6 +93,13 @@ Acceptance: Inspect existing job-assignment contract and permission; valid selec
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-18, A015, in review; not closed):
+- Contract and permission inspected: no new endpoint. The technician uses `POST /jobs/:id/assign` (`server/src/routes/workshop.ts`), and the bay uses `PUT /jobs/:id/bay` (`server/src/routes/workshop-ops/service-bays.ts`, body `jobBayAssignBody`). Both are gated on `jobcards:e`, and the server owns the stage, blocked-bay, occupied-bay and version rules.
+- `app/src/screens/workshop/WorkshopCheckIn.tsx` gains a "Technician and bay" panel. It holds `AssignTechnicianControl`, reused from the job card, and the new `CheckInBay.tsx`. Each write happens when its button is pressed, not in the check-in draft, and the current bay is read back from `GET /workshop/bays/board`, so it survives a reload.
+- Only free, in-service bays are offered. A server refusal is shown in the server's own words, and a role without `jobcards:e` sees no controls.
+- Tests: `app/tests/component/workshop-check-in-assignment.test.tsx`.
+- Decided by the product owner (2026-12-18): technician and bay assignment at check-in stays with roles that hold `jobcards:e` (advisor, manager, owner). `frontdesk` keeps `jobcards: 'vc'` and does not see the panel. No RBAC change.
+
 ### FIX-006
 
 **Integrate canonical job-card stage filtering**
@@ -107,6 +114,11 @@ Acceptance: Resolve competing strips; one stage filter supplies correct counts a
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-18, A015, in review; not closed):
+- The competing strips were the stage pipeline (`?stage=`) and a row of board-status tabs (`?status=`). Both reached `app/src/screens/workshop/JobCards.tsx` through merge `442f251f`. The pipeline counted every card regardless of search, technician, period or status, so a stage could promise rows it would not show. The design (`project/workshop-flow/JobCards.dc.html`) draws one stage strip with counts.
+- The pipeline strip is now the one stage filter and still reads and writes `?stage=`. Its counts are taken over the list with every other filter applied. Board status moved from tabs to a field filter (a Status select beside Technician), still in the URL as `?status=` and listing the shared `BOARD_STATUSES` instead of a local copy.
+- Tests: `app/tests/component/job-cards-stage-filter.test.tsx` (7). Run against the previous screen, 4 fail (the second strip, and counts through status, search, and stage plus status); the 3 URL tests pass on both, since URL handling already worked.
+
 ### FIX-007
 
 **Deliver job-card bulk actions or record approved exclusion**
@@ -119,7 +131,15 @@ Acceptance: Resolve competing strips; one stage filter supplies correct counts a
 
 Acceptance: Define action set; deliver row selection, permission checks and partial-failure feedback with persistence, or record approved exclusion.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Disposition (2026-12-18, A015): **closed as an approved exclusion.** The product owner confirmed on 2026-12-18 that the existing exclusion stands.
+- The exclusion: the owner descoped the Job Cards bulk-actions bar on 2026-11-01. It covers row selection, select-all, the navy bulk bar and its one action, "إسناد فني · Assign technician". The decision is recorded in `project-control/design-port/WAVE-0.md` under *Decisions taken*. The 2026-11-02 correction there changed the reason given for the decision, not the decision itself.
+- How it is enforced: `app/e2e/quadrants/JobCards.spec.ts` asserts that the table has no checkbox. `app/src/screens/workshop/JobCards.tsx` passes no `selection` to `DataTable`.
+- If the bar is ever revived: it would loop over `POST /jobs/:id/assign` (`server/src/routes/workshop.ts`, `jobcards:e` plus the garage's assign roles) one card at a time and report each card's success or failure. Two things are open before that:
+  1. Each call supersedes that card's live assignment offer. Someone has to decide what superseding several offers at once should mean.
+  2. The generic `POST /jobs/bulk-update` cannot be used for this. It runs in one transaction, so one refused card fails them all, and it skips the assign route's offer and role checks.
+- No code change.
 
 ### FIX-008
 
@@ -135,6 +155,30 @@ Acceptance: Inspect the implementation commit and board, define required reading
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-18, A015, in review; not closed):
+- **What was missing.** The deferral is recorded in `project-control/design-port/WAVE-0.md`: the inspection board shows pad thickness, tread depth and battery voltage and charge, but `inspection_findings` had no number or unit column. This was re-checked against the schema before building, and `diag_findings` has none either.
+- **Readings defined.** The product owner chose to build only the board's own readings:
+  - `pad_thickness` (mm) on Brake Pads
+  - `tread_depth` (mm) on Tire Tread
+  - `battery_voltage` (V) and `battery_charge` (%) on Battery
+
+  The contract's `INSPECTION_MEASUREMENTS` fixes each key's unit and upper bound. The app's `INSPECTION_READINGS` in `inspection-points.ts` mirrors it.
+- **Source and storage.** The source is what the technician measures and types at the point. Migration **0183** was allocated by the product owner on 2026-12-18, since L3 had allocated no range to this lane. It adds `inspection_findings.measurements`:
+  - a jsonb list of `{ key, hundredths }`, defaulting to `[]`, with a CHECK that it is an array;
+  - values are integer hundredths of the unit, so no float is ever stored.
+
+  No RLS change. Both write paths accept the list: `POST /job-cards/:id/inspection-findings` and the generic PATCH, where the list is replaced whole. The contract refuses an unknown key, a value over the bound, a fraction of a hundredth, a negative value, a repeated key, and a unit sent in the body. Readings freeze with the severity once a finding is released to the customer (409).
+- **Missing state.** A point that takes readings and has a verdict but no figure shows "Not measured", never a zero. A point that takes none shows nothing. Findings recorded before 0183, or read from a server that does not send the field, also read as not measured.
+- **On screen** (`WorkshopInspection.tsx`, `InspectionReadings.tsx`):
+  - The figure and unit appear under the point's name. Digits are Latin and LTR; labels and units are translated.
+  - Fields in the point's details save on blur. Arabic digits and the Arabic decimal separator are accepted.
+  - A figure the server would refuse is held back with the reason shown.
+  - The fields are disabled once the finding is released.
+- **Not built.** The board's single result-panel measurement list is not drawn (the figures sit on their points), and neither is the customer health-check report.
+- **Tests.**
+  - `server/tests/inspection-finding-measurements.test.ts` (23, against PostgreSQL 16; a second CHECK refuses a negative, fractional or missing value written straight to the table)
+  - `app/tests/component/workshop-inspection-readings.test.tsx` (10)
+
 ### FIX-009
 
 **Resolve job-card total deferral**
@@ -148,6 +192,34 @@ Acceptance: Inspect the implementation commit and board, define required reading
 Acceptance: Define authoritative total calculation/currency and source; render correct real totals with missing-state handling, or record approved exclusion.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-19, A015, in review; not closed):
+- **What was missing.** `project-control/design-port/WAVE-0.md` records the job-card board's Total column as owed: a job card holds no money, and the list row had nothing to show. This was re-checked before building. `job_cards` has no money column; invoices and estimates each carry a `job_card_id` and a server-computed `total_halalas`.
+- **Total defined.** The product owner chose this rule on 2026-12-19. The contract's `entities/job-total.ts` holds it:
+  1. the job's live invoices (every status but `cancelled` and `rejected`), summed, each net of credit notes (`total − credited`); a draft counts. A fully credited invoice counts as zero and still hides the estimate behind it. Debit notes are not added;
+  2. otherwise the job's most recently approved estimate. Earlier approved estimates are not added, because a changed quote is a new estimate and summing would count the work twice;
+  3. otherwise no total. That is shown as missing, never as zero.
+- **Currency and source.** The currency is SAR, the only one the books keep, in integer halalas. Only the server computes the figure, in `modules/job-totals/` (service and repository). The browser does no arithmetic on it.
+- **Who sees it.** A total comes only from money the caller may already see. Invoice totals need `invoices:v`. Estimate totals need `estimates:v` and the "Estimate prices" field not hidden from the role (`FIELD_RULES`):
+  - QC holds neither grant, so it gets no totals and no column.
+  - Technician holds `estimates:v`, but estimate prices are hidden from it (the same rule that strips them from `GET /estimates`), so it also gets none. salis-db-guard caught this in review.
+  - Parts sees an approved estimate's figure and never an invoice's.
+  - Portal logins and the platform login are refused (403).
+- **Route.** `GET /job-totals?ids=…` takes at most 100 job-card row ids and is gated on `jobcards:v`. It runs under the caller's RLS. It also counts only documents of job cards the caller can read, because `invoices` and `estimates` carry no assigned-technician policy. So another tenant's job card, a deleted one, and (for an own-scoped user) an unassigned one all read exactly like an unquoted job. No migration was needed.
+- **Follow-up (not done).** `invoices` and `estimates` have no index on `job_card_id`, so each lookup filters the org's live documents. That is fine at a page of 100 ids today. salis-db-guard recommends partial indexes `(org_id, job_card_id) WHERE deleted_at IS NULL` on both tables in a later migration.
+- **On screen** (`JobCards.tsx`, `apis-job-totals.ts`):
+  - A Total column on the desktop list and a total row on the mobile card, read for the page on screen.
+  - Each total shows its source under the figure: "Invoiced", "Several invoices" or "Approved estimate".
+  - A job with no total reads "Not quoted", or "Not invoiced" to a caller who sees invoices only. A failed read shows "Total unavailable".
+  - The column is drawn only against the live API, because there is no fixture fallback.
+- **Not built.**
+  - The CSV export still has no totals: it covers every filtered card, and totals are read one page at a time.
+  - The column cannot be sorted by total, for the same reason.
+  - The board's plate and phone sub-lines remain owed.
+- **Tests.**
+  - `server/tests/job-totals.test.ts` (22, against PostgreSQL 16; removing the job-card filter makes the own-scope and deleted-card tests fail)
+  - `packages/contract/test/job-total.test.ts` (5)
+  - `app/tests/component/job-cards-totals.test.tsx` (8)
 
 ### FIX-010
 
@@ -163,6 +235,33 @@ Acceptance: Define expiry source and date/time interpretation; render correct va
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-19, A015, in review; not closed):
+- **What was deferred, re-checked.** `project-control/design-port/WAVE-0.md` held the estimate board's "Valid until 31 Oct 2026" line back because `validUntil` "is not a field on `estimateRow`". That was half true. The column `estimates.valid_until` (`timestamptz`) exists and has been accepted on create since the router was written. The registry has also served it on every estimate row since the approval screens needed it (`registry/domains/workshop.ts`, covered by `server/tests/estimate-money.test.ts`). Only the contract row did not declare it. No migration or route change was needed.
+- **Expiry source.** `estimates.valid_until` and nothing else. `estimateRow.validUntil` now declares it as a nullable instant. When it is empty, no period is assumed: a validity date is a term of a priced document, and a screen inventing one would be quoting for the shop.
+- **Date and time interpretation** (`app/src/lib/estimate-validity.ts`):
+  - The stored value is the last instant the price holds.
+  - It is shown as a calendar day in the workshop's time, Riyadh, with its Umm al-Qura Hijri reading (`formatDualDate`). So 21:30 UTC on 31 October reads as 1 November, as it is in Riyadh.
+  - A form that asks for a day stores the end of that day in Riyadh, `T23:59:59+03:00` (Saudi Arabia keeps no daylight saving). `QuoteNew` used to store the end of the day in the browser's own zone.
+  - An estimate has lapsed strictly after the instant, which is the contract's `checkEstimateFresh`, the rule the approve route already runs. It has also lapsed when it is marked `expired`, whatever its date says. A unit test holds the app's reading to the contract rule at the boundary.
+- **On screen.**
+  - **Estimate board** (`WorkshopEstimate.tsx`), under the summary:
+    - a valid quote reads "Valid until" with the Gregorian and Hijri day;
+    - a lapsed quote reads "This estimate has expired" with the date it was valid until, in orange ink with an icon;
+    - an estimate with no date says so;
+    - a row that does not carry the field (the fixture build) says nothing, because it is not known to have none.
+    - A lapsed quote is no longer offered for approval (the server refused it anyway). The hint under the button now explains the lapse instead of the draft message it used to show for an expired estimate.
+  - **Printed estimate** (`EstimatePrint.tsx`). This sheet goes to the customer. It used to print the raw stored instant (`…T20:59:59.000Z`) when a date was set, and "30 days from date of issue" when none was. Its terms list also promised "valid for 30 days" whatever the date said. It now prints the Riyadh day with its Hijri reading, or "Not set", and the 30-day term is gone.
+- **Not built.**
+  - No screen edits an estimate's date after it is created. `estimateUpdate` accepts one, but no form offers it.
+  - Nothing moves an estimate to `expired` when its date passes. The status changes only by hand, and the date alone already stops an approval.
+  - The branded document renderer (`server/src/branding/assemble.ts`, `dateOnly`) reads `estimate.validUntil` as a UTC day. That matches the Riyadh day for every date a form stores (23:59:59 Riyadh is 20:59:59 UTC), but not for an arbitrary instant set through the API.
+  - The print view's "All parts carry manufacturer warranty" term is also not backed by any record (see WAVE-0's warranty row). It is left for its own item.
+- **Tests.**
+  - `packages/contract/test/estimate-validity.test.ts` (4)
+  - `app/tests/unit/estimate-validity.test.ts` (12, including parity with `checkEstimateFresh`)
+  - `app/tests/component/workshop-estimate-validity.test.tsx` (7; removing the lapsed guard on the Approve button makes the lapsed test fail)
+  - `app/tests/component/estimate-print-validity.test.tsx` (2; this test found the 30-day term)
+
 ### FIX-011
 
 **Deliver estimate channel sending or record approved exclusion**
@@ -177,6 +276,32 @@ Acceptance: Verify real WhatsApp/SMS delivery and failure/retry feedback for agr
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-19, A015, in review; not closed). The product owner chose "feedback and retry only" on 2026-12-19: no migration, and real delivery is verified by a person in staging.
+- **What already existed, re-checked.**
+  - Sending works today from two places: the estimate board's customer panel (`EstimateCustomerPanel.tsx`) and the customer-approval screen's card (`SendApprovalLinkCard.tsx`).
+  - Both call `POST /estimates/:id/issue-approval-link` with a channel (WhatsApp or SMS). The server mints a single-use link, sends it through the messaging transport (Unifonic live, an honest test transport, or a refusing default), audits the outcome, and returns one of six results: `accepted`, `sent_mock`, `failed`, `unavailable`, `opted_out`, `no_phone`.
+  - Issuing a new link marks every earlier active link for that estimate as superseded (`services/approval-link-service.ts`).
+- **What was wrong.**
+  - The estimate board's panel showed every outcome, failures included, in the blue success style with an Info icon. The customer-approval card showed the same failure in orange. The two kept separate copies of the outcome text.
+  - Neither offered a retry after a failed send. The only way to resend was the main Send button, which uses whatever channel the picker shows.
+- **Built.**
+  - One table, `screens/workshop/approval-link-delivery.ts`, holds the outcome text and sorts each outcome into one of three kinds:
+    - **sent** (`accepted`, `sent_mock`): blue, check icon.
+    - **retry** (`failed`): the provider refused or could not be reached. Orange, warning icon, the reason, and a Try again button.
+    - **manual** (`unavailable`, `opted_out`, `no_phone`): sending again cannot help. Orange, warning icon, the reason, and no retry. The link is there to copy, and for an opt-out the other channel is still on the picker.
+  - Try again resends on the channel that failed, not on whatever the picker has moved to since. A note beside it says that a new link is issued and the current one stops working, which is what the server does.
+  - Both screens use the table, so they no longer disagree.
+- **Still says "accepted", never "delivered".** The provider's later delivery report lands in `message_deliveries` through the signed Unifonic webhook. But that row carries no link to the approval link (only a `purpose` and a masked number), so no screen can say the customer received the message. Linking them needs a migration, and the product owner left it out of scope.
+- **Not verified here: real delivery.** This needs a person with a staging deployment and the provider's live credentials. The variable names are in `MESSAGING_KEYS` and `WHATSAPP_KEYS` in `server/src/integrations/config.ts`, and `MESSAGING_WEBHOOK_SECRET` is needed for reports. The check:
+  1. send an approval link by SMS and by WhatsApp to a phone you hold;
+  2. confirm the panel reads "Sent. The provider accepted the message.";
+  3. confirm the message arrives and its link opens the estimate;
+  4. confirm a `message_deliveries` row moves to `delivered`;
+  5. send to a customer with no number and to one opted out of estimate messages, and confirm the warnings.
+- **Tests.**
+  - `app/tests/component/approval-link-retry.test.tsx` (12). It covers the six-outcome sort; the warning, retry and link replacement on both screens; and no retry where it cannot help. If Try again sends on the picker's channel instead, both retry tests fail.
+  - The existing `customer-approval-send-link.test.tsx` still passes unchanged.
+
 ### FIX-012
 
 **Verify customer per-line acceptance flow**
@@ -189,7 +314,30 @@ Acceptance: Verify real WhatsApp/SMS delivery and failure/retry feedback for agr
 
 Acceptance: Verify acceptedLineIds persists, staff/customer links reach the correct flow, and approval permissions and failure behavior are correct.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**FIX-012 evidence (2026-12-19): verified, with four fixes.**
+
+- **The selection persists.**
+  - `POST /public/estimates/:token/sign` checks `acceptedLineIds` before the link is consumed. An empty list, or a line from another estimate or tenant, is a 400 and the link stays live.
+  - The selection is written to `approval_evidence.accepted_line_ids` in the same transaction as the estimate change. Omitting it means every line, stored as `null`; the signed-in portal path (`estimate-otp`) always records `null`, because it signs every line.
+  - Lines left unticked become `declined_jobs` rows and are retired. The totals are recomputed by `computeInvoiceTotals`, so the shop's later approval and the invoice are judged on the accepted total.
+  - New assertions in `server/tests/approval-link-review.test.ts` read the evidence row (`[keep]` for a partial selection, `null` for approve-all). They also run the staff approval after a partial sign and check that it approves the re-totalled estimate.
+- **Each link reaches its flow.**
+  - The customer link is `APPROVAL_LINK_BASE_URL?token=…`. It defaults to `/estimate-approval`, the route `app/src/routes/index.tsx` registers for `EstimateApproval`, and the reminder worker builds the same URL.
+  - Signing records the customer's acceptance only. The estimate stays `sent`, and the shop's approval remains the separate `POST /estimates/:id/approve`.
+- **Permissions.** `issue-approval-link` and `approve` keep their `requirePermission` checks. An advisor approving gets 403 (`estimate-lifecycle.test.ts`). Public routes are reachable only with the token; the token and estimate-binding tests are in `approval-links.test.ts` and `approval-link-review.test.ts`.
+- **Failure behaviour.**
+  - A used link answers 410 `link_used`. An expired link, or one bound to an older estimate version, answers 410 `link_expired`. An unknown token answers 404.
+  - The page names each of these. A refused sign keeps the page open with the server's reason.
+- **Fixed on the way.**
+  1. `estimateApproveBody` accepted `acceptedLineIds`, but staff approval ignored it and approved every line. The field is removed and the body is strict, so the route answers 400 on `acceptedLineIds`. Customers choose lines on the link, and staff decline one line with `POST /estimates/:id/lines/:lineId/decline`.
+  2. The customer page promised "A signed PDF will be emailed to you" (twice). Nothing sends one, so the sentence is removed.
+  3. A decline told the customer "Your vehicle is scheduled for collection". Nothing books a collection, so it now says the decision was sent to the workshop.
+  4. The partial-approve button joined the two totals with an English "of" outside `t()`. It is now one translated template, with Arabic.
+- **Tests.**
+  - `app/tests/component/public-estimate-line-acceptance.test.tsx` (8): only the ticked lines are sent, approve-all sends every line, an approval with no lines is refused, a refused sign keeps the page, the honest copy after a decision, and the used and expired link titles. Mutation check: sending every line regardless of the ticks fails the first test.
+  - The server, the contract (401) and the existing app approval tests pass.
 
 ### BOARD-004
 

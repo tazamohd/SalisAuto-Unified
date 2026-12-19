@@ -17,6 +17,7 @@ import { NotAvailable } from '@/components/shell/NotAvailable'
 import { isLive, RepositoryError, type CannedJobRow } from '@/data/repository'
 import { useCreate, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { endOfWorkshopDay } from '@/lib/estimate-validity'
 import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fetchCannedJobLines } from '@/screens/workshop/canned-job-api'
@@ -166,6 +167,7 @@ export function QuoteNew() {
     const found = validate()
     setIssues(found)
     if (found.length) return
+    const validUntilAt = endOfWorkshopDay(who.validUntil)
     setSaving(true)
     try {
       const created = await create.mutateAsync({
@@ -182,7 +184,9 @@ export function QuoteNew() {
             unitPriceHalalas: priced[index]?.unitPriceHalalas as number,
             ...(line.partSku ? { partSku: line.partSku } : {}),
           })),
-          ...(who.validUntil ? { validUntil: new Date(`${who.validUntil}T23:59:59`).toISOString() } : {}),
+          /* The end of the chosen day in Riyadh, not in the browser's zone
+           * (FIX-010): a laptop set to London stored 02:59 the next day. */
+          ...(validUntilAt ? { validUntil: validUntilAt } : {}),
           ...(notes.trim() ? { notes: notes.trim() } : {}),
         } as unknown as Partial<RowOf<'estimates'>>,
       })

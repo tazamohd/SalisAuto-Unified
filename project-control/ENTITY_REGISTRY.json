@@ -15,7 +15,7 @@
     "audited": 268,
     "withMoneyColumns": 85,
     "rlsEnabled": 288,
-    "columns": 5326
+    "columns": 5327
   },
   "entities": [
     {
@@ -16748,6 +16748,7 @@
         "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-LOOP-TABLES-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
@@ -17748,6 +17749,21 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "measurements",
+          "column": "measurements",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "sql`'[]'::jsonb`",
           "references": null,
           "money": false,
           "presentational": false
@@ -23827,7 +23843,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-ASSIGNMENT-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-WORKSHOP-PHOTOS",
@@ -30116,6 +30134,7 @@
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-DEMO-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-SEND-LINK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-JOB-CARDS-TOTALS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIDEO-ESTIMATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-APPROVAL-INBOX-TEST-TSX",
@@ -30131,6 +30150,7 @@
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
+        "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
@@ -32601,6 +32621,7 @@
         "TS-APP-TESTS-COMPONENT-FINANCE-INVOICE-CREATE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-PAYMENTS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-JOB-CARDS-TOTALS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
         "TS-APP-TESTS-CUSTOMER-APP-PAYMENTS-LIVE-TEST-TSX",
@@ -32631,6 +32652,7 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
+        "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS",
@@ -51504,6 +51526,7 @@
         "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
+        "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
@@ -92455,6 +92478,7 @@
         "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-VERIFICATION-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
+        "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-LOOP-TABLES-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-SIGNING-TEST-TS"

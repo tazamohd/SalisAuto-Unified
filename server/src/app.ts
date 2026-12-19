@@ -95,6 +95,7 @@ import { registerPublicLeadRoutes } from './routes/public-leads'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
+import { registerJobTotalsRoutes } from './routes/job-totals'
 /* ── end CC-03 ── */
 
 /* CC-02: expected duration advice and the comeback link. */
@@ -1042,6 +1043,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
+      /* FIX-009: each job card's total, for the list, by the caller's grants. */
+      registerJobTotalsRoutes(api, { db: deps.db })
 
       /* ── CC-02: expected duration and the comeback link ── */
       registerExpectedDurationRoutes(api, { db: deps.db })

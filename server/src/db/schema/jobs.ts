@@ -248,6 +248,9 @@ export const inspectionFindings = pgTable(
     customerDecidedBy: varchar('customer_decided_by', { length: ULID_LENGTH }),
     customerDecidedAt: timestamp('customer_decided_at', { withTimezone: true }),
     customerDecisionSource: varchar('customer_decision_source', { length: 16 }),
+    /** FIX-008 · what was measured at this point, as `{ key, hundredths }`
+     *  (`inspectionMeasurements` in the contract). Empty is "not measured". */
+    measurements: jsonb('measurements').notNull().default(sql`'[]'::jsonb`),
   },
   (t) => ({
     byJob: index('inspection_findings_job_idx').on(t.orgId, t.jobCardId),

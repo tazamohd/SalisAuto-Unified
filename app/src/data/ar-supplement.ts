@@ -1,5 +1,58 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Customer per-line acceptance (FIX-012, 2026-12) ─────────────────────────
+  // The approval link no longer promises a signed PDF by email or a collection
+  // booking: neither exists. The partial-approve button names both totals.
+  "Thank you. Your advisor will confirm the work and schedule the repair.": "شكرًا لك. سيؤكد المستشار العمل ويحدد موعد الإصلاح.",
+  "Your decision has been sent to the workshop. Nothing has been charged.": "أُرسل قرارك إلى الورشة. لم يتم تحصيل أي مبلغ.",
+  "Signing confirms you authorise the ticked work at the price shown.": "التوقيع يؤكد موافقتك على الأعمال المحددة بالسعر المعروض.",
+  "Approve {accepted} of {total}": "اعتماد {accepted} من أصل {total}",
+
+  // ── Approval-link retry (FIX-011, 2026-12) ──────────────────────────────────
+  // Shown beside Try again after a failed send: a new link replaces the old.
+  "The message could not be sent. Try again, or copy the link and send it yourself.": "تعذّر إرسال الرسالة. حاول مرة أخرى، أو انسخ الرابط وأرسله بنفسك.",
+  "Sending again issues a new link, and the current one stops working.": "الإرسال مرة أخرى يُصدر رابطًا جديدًا، ويتوقف الرابط الحالي عن العمل.",
+
+  // ── Estimate validity (FIX-010, 2026-12) ────────────────────────────────────
+  // The estimate board's validity line. «عرض سعر» is the app's word for an
+  // estimate; «ساري» follows the existing "Valid until".
+  "No validity date was set on this estimate.": "لم يُحدَّد تاريخ سريان لعرض السعر هذا.",
+  "This quote has lapsed, so it cannot be approved. The customer needs a quote with a current date.": "انتهت مدة سريان عرض السعر هذا، فلا يمكن اعتماده. يحتاج العميل إلى عرض سعر بتاريخ ساري.",
+
+  // ── Job-card totals (FIX-009, 2026-12) ──────────────────────────────────────
+  // The list's Total column: the job's invoices, else its approved quote.
+  // «عرض سعر» is the app's word for an estimate.
+  "Approved estimate": "عرض سعر معتمد",
+  "Several invoices": "عدة فواتير",
+  "Total unavailable": "الإجمالي غير متاح",
+
+  // ── Inspection readings (FIX-008, 2026-12) ──────────────────────────────────
+  // The figures measured at a point: brake pads and tread in millimetres, the
+  // battery's voltage and state of charge. «فولت» is the unit, not a symbol.
+  "Pad thickness": "سماكة الفحمات",
+  "Tread depth": "عمق نقشة الإطار",
+  "Battery voltage": "جهد البطارية",
+  "State of charge": "نسبة الشحن",
+  "V": "فولت",
+  "Could not save the reading": "تعذّر حفظ القراءة",
+  "Enter a number with at most two decimals.": "أدخل رقمًا بمنزلتين عشريتين على الأكثر.",
+  "That reading is higher than this check allows.": "هذه القراءة أعلى مما يسمح به هذا الفحص.",
+
+  // ── Check-in technician and bay (FIX-004, 2026-12) ──────────────────────────
+  // The counter assigns the technician and the service bay while receiving the
+  // car. «مسار الخدمة» follows the override already used for "Bay".
+  "Technician and bay": "الفني ومسار الخدمة",
+  "Optional. Assign now, or later from the job card.": "اختياري. عيّن الآن أو لاحقًا من بطاقة العمل.",
+  "Service bay": "مسار الخدمة",
+  "The bays could not be loaded.": "تعذّر تحميل مسارات الخدمة.",
+  "In bay now": "في مسار الخدمة الآن",
+  "Move to another bay": "النقل إلى مسار خدمة آخر",
+  "No free bay right now. Check-in can still go ahead; move the car into a bay later from the bay board.":
+    "لا يوجد مسار خدمة متاح الآن. يمكن إتمام الاستلام، ثم إدخال السيارة إلى مسار خدمة لاحقًا من لوحة المسارات.",
+  "Moving...": "جارٍ النقل...",
+  "Take out of the bay": "إخراج من مسار الخدمة",
+  "The bay could not be assigned.": "تعذّر تعيين مسار الخدمة.",
+
   // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
   // The workshop/portal approval screen's third step: the code only verifies,
   // and the captured signature plus Approve does the signing (DF-007).
