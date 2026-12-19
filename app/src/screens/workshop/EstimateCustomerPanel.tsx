@@ -58,10 +58,9 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   async function send(via: 'whatsapp' | 'sms' = channel) {
     setSending(true)
     try {
-      /* SAL-11: a quote is priced first and put forward second, and neither
-       * the customer nor the shop may decide on a draft. Sending the customer
-       * their link is putting it forward, so a draft moves to `sent` here,
-       * through the same PATCH and status rules as any other edit. */
+      /* Sending the customer their link puts the quote forward, so a draft
+       * moves to `sent` here, through the same PATCH and status rules as any
+       * other edit. (Staff may also decide a draft directly, SAL-D2.) */
       if (estimate.status === 'draft') {
         await putForward.mutateAsync({ id: estimate._id ?? estimate.id, patch: { status: 'sent' } })
       }

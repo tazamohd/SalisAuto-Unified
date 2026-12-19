@@ -18,19 +18,19 @@ export type EstimateStatus = z.infer<typeof estimateStatus>
  *  was an approval bypass, and letting it write `rejected` skipped the reason
  *  and the declined-job capture.
  *
- *  **A decision may only be made on a quote that was put forward (SAL-11).**
- *  `draft → approved` used to be legal here, and the approvals inbox listed
- *  every estimate that was not yet approved or rejected — so a draft that had
- *  never been sent to the customer was offered an Approve button, and the API
- *  accepted it. It is not legal now: a draft is not a quote yet (the customer
- *  has been asked to agree to nothing), so it must be sent first. The
- *  approvals queue already read the world this way — it selects `sent`
- *  estimates — and the contract now agrees with it.
+ *  **Staff may decide a draft (SAL-D2, product decision 2026-12-19).**
+ *  The shop's approval is its authorisation of the spend (ceiling,
+ *  segregation of duties, freshness), not the customer's answer, so a
+ *  draft may be approved or declined without being sent first. The
+ *  customer's agreement is a separate record (the signature on the
+ *  approval link or the portal), and repair still waits for both (D-215).
+ *  An earlier sent-only rule (SAL-11) was reversed by that decision; the
+ *  approvals queue lists drafts and sent estimates alike.
  *
- *  A rejection is the customer saying no, so it may also be recorded on an
- *  **expired** estimate: the quote lapsed, and the decline is still the
- *  outcome. An expired estimate is never approved directly — it is past the
- *  validity the customer was quoted.
+ *  A rejection may also be recorded on an **expired** estimate: the quote
+ *  lapsed, and the decline is still the outcome. An expired estimate is
+ *  never approved directly — it is past the validity the customer was
+ *  quoted.
  *
  *  Both decisions are final. A changed quote after approval or rejection is a
  *  new estimate, never a resurrected one. An expired estimate may be revised
@@ -41,7 +41,7 @@ export type EstimateStatus = z.infer<typeof estimateStatus>
  *  both ways and to expired; approve accepted draft and sent (the approvals
  *  inbox approves fresh drafts); reject accepted draft, sent and expired. */
 export const ESTIMATE_STATUS_TRANSITIONS: Readonly<Record<EstimateStatus, readonly EstimateStatus[]>> = {
-  draft: ['sent', 'expired'],
+  draft: ['sent', 'approved', 'rejected', 'expired'],
   sent: ['draft', 'approved', 'rejected', 'expired'],
   approved: [],
   rejected: [],
@@ -55,22 +55,18 @@ function estimateTargets(status: string): readonly string[] {
   return Object.prototype.hasOwnProperty.call(table, status) ? table[status] : []
 }
 
-/** Whether an estimate in this state may be **approved** (SAL-11).
+/** Whether an estimate in this state may be **approved** (SAL-D2).
  *
- *  Only a quote that was sent: the customer has been asked to agree to it,
- *  and the answer is what the approval records. A draft has to be sent
- *  first; an expired quote is past the validity it was offered under; and
- *  `approved` and `rejected` are final. */
+ *  A draft or a sent quote. An expired quote is past the validity it was
+ *  offered under, and `approved` and `rejected` are final. */
 export function estimateMayApprove(status: string): boolean {
   return estimateTargets(status).includes('approved')
 }
 
-/** Whether an estimate in this state may be **rejected**.
+/** Whether an estimate in this state may be **rejected** (SAL-D2).
  *
- *  `sent` and `expired`: a quote that was put forward and one that lapsed
- *  both have an answer to record, and the rejection captures every line as a
- *  declined job. A draft is neither — it was never sent, so there is nothing
- *  to decline. */
+ *  A draft, a sent quote, or one that lapsed. The rejection captures every
+ *  line as a declined job. `approved` and `rejected` are final. */
 export function estimateMayReject(status: string): boolean {
   return estimateTargets(status).includes('rejected')
 }

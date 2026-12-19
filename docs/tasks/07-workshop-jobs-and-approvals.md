@@ -757,7 +757,32 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Resolve the current draft→approved contract against the proposed sent-only rule. Record Product decision and update contract/API/inbox/detail/fixtures/tests consistently; no claim that hiding controls enforces the server lifecycle.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**SAL-D2 decision (product owner, 2026-12-19): staff may approve or decline a draft.**
+
+- **The decision.** The sent-only proposal was rejected. A draft or a sent estimate may be approved or declined. An expired estimate may be declined but never approved. Approved and rejected stay final.
+  - The shop's approval authorises the spend. The customer's agreement is a separate record (the signature on the approval link or in the portal), and repair still waits for both (D-215).
+- **Applied once, centrally.**
+  - `ESTIMATE_STATUS_TRANSITIONS.draft` in `packages/contract/src/entities/estimate.ts` now includes `approved` and `rejected`. The server's approve and reject routes read the table through `assertTransition`, so they accept a draft with every other control intact: permission, ceiling, segregation of duties, freshness, and declined-job capture.
+  - A plain `PATCH` still cannot write `approved` or `rejected`.
+  - The app's copy of the rule (`screens/workshop/estimate-eligibility.ts`) is held to the contract by its parity test.
+  - The approvals queue (`approvals.repository.ts`) lists `draft` and `sent`.
+  - The inbox, the estimate detail and the estimate board follow the rule. The detail and the board no longer show a draft as "has to be sent first", and the copy that said so is removed from the Arabic catalogue.
+- **Tests.**
+  - Contract: `estimate-eligibility.test.ts`.
+  - Server:
+    - `estimate-lifecycle.test.ts`, block "staff may decide a draft": approve with audit, permission still enforced, decline with declined jobs, edit still refused, and the queue lists both states.
+    - `transitions.test.ts`.
+  - App: `unit/estimate-eligibility.test.ts` (parity and fixtures), plus the inbox and detail component tests.
+  - End to end: `e2e/sal-batch-2.spec.ts`, the `SAL-D2-*` tests, 4 of 4 on desktop and mobile.
+- **Follow-up, not changed here.** `Dashboard.tsx` still counts and lists only `sent` estimates as "awaiting approval". The inbox now also lists drafts, so the two numbers can differ. Whether the dashboard means "waiting on the customer" (then its labels should say so) or "waiting on a decision" (then it should count drafts too) is a product call.
+
+**Review follow-ups on FIX-004, FIX-008 and FIX-009 (2026-12-19).** An automated review of pull request 527 raised three defects. Each was confirmed against the code before it was fixed, and each new test was confirmed to fail with its fix reverted.
+
+- **FIX-004: the panel was shown on a card nobody chose.** Opening `WorkshopCheckIn` with no `?id=` shows a reference card (`useJobStage().chosen` is false), and the technician and bay panel let staff assign that card. The panel now also requires `stage.chosen`, like the screen's other writes. Test: `workshop-check-in-assignment.test.tsx`, "is hidden on the reference card a bare check-in shows".
+- **FIX-008: two quick saves on one finding clashed.** Each save on a finding sends the cached `_version`, and only a settled save updates it. A reading blurred straight into the next field sent two PATCHes with the same version, and the second came back 409. `WorkshopInspection` now runs each finding's writes one after another (verdict, readings and notes alike), and a failed save does not hold up the next. Test: `workshop-inspection-readings.test.tsx`, "sends a second reading only after the first save has settled".
+- **FIX-009: job-card totals were served stale.** Totals change when an estimate is approved or an invoice is issued, and that happens on other screens through their own APIs, so nothing cleared the cache. The list served the old figure for up to the 60-second default. The totals query is now never served from cache: reopening the list or returning to the window asks the server again. Test: `job-cards-totals.test.tsx`, "asks the server again when the list is opened again".
 
 ### SAL-08
 
@@ -804,7 +829,12 @@ Document-derived finding; source diagnoses and proposed regressions have not bee
 
 Acceptance: Draft has no Approve/Decline in inbox/detail under the recommended policy; submitted eligible work does; direct API draft approval is refused; final states stay read-only; no fixture write is represented as success.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**SAL-11 disposition (2026-12-19): closed, superseded by SAL-D2.** The product owner chose the opposite of the recommended policy, so the sent-only behaviour this task built is reversed (see SAL-D2 above). What still holds from its acceptance:
+- final states stay read-only;
+- no fixture write is shown as a success (the inbox test "surfaces the refused fixture write" passes);
+- the buttons only mirror the server rule, which the server enforces itself.
 
 <details><summary>Preserved source scope, implementation notes and regression evidence requirements</summary>
 

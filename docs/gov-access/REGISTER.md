@@ -1049,6 +1049,10 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Customer per-line acceptance (FIX-012, `EstimateApproval`, `POST /estimates/:id/approve`), checked, 2026-12-19**: none found, none added, none touched. The approval link's one-time code goes through the existing OTP transport (a commercial SMS provider, not an authority), and the signature is our own evidence row; no port, adapter, credential, endpoint or `gov_integrations` row is involved.
 
+**Estimate approval eligibility (SAL-D2 / SAL-11, contract transitions, approvals queue, `ApprovalInbox`, `EstimateDetail`), checked, 2026-12-19**: none found, none added, none touched. The change is an internal status rule; no government or regulated authority, port, adapter, credential or `gov_integrations` row is involved.
+
+**Review follow-ups to FIX-004, FIX-008 and FIX-009 (the check-in panel gate, serialised inspection-finding saves, job-card totals freshness), checked, 2026-12-19**: none found, none added, none touched. These are client-side fixes; no government or regulated authority, port, adapter, credential or `gov_integrations` row is involved.
+
 **Estimate validity (FIX-010, `/workshop-estimate`, `/estimate-print`, `/quotes/new`), checked, 2026-12-19**: none found, none added, none touched. The date is the tenant's own `estimates.valid_until`; the change reads no ZATCA field, calls no authority or payment provider, and adds no port, adapter, credential, endpoint or `gov_integrations` row.
 
 **Job-card totals (FIX-009, `/job-cards`, `GET /job-totals`), checked, 2026-12-19**: none found, none added, none touched. The total is read from the tenant's own `invoices.total_halalas`, `invoices.credited_halalas` and `estimates.total_halalas`; it reads no ZATCA field (status, hash, QR or signed XML), calls no authority or payment provider, and adds no port, adapter, credential, endpoint or `gov_integrations` row.

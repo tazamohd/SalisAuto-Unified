@@ -816,8 +816,8 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 102020,
-      "lines": 2423,
+      "bytes": 102047,
+      "lines": 2427,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1806,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 36961,
-      "lines": 638,
+      "bytes": 37004,
+      "lines": 640,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4864,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 473809,
-      "lines": 1055,
+      "bytes": 474475,
+      "lines": 1059,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -7108,7 +7108,7 @@
     {
       "path": "orchestration/DECISION-GATES.md",
       "section": "orchestration",
-      "bytes": 9378,
+      "bytes": 9501,
       "lines": 91,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -7130,7 +7130,7 @@
     {
       "path": "orchestration/LANE-BRIEFS.md",
       "section": "orchestration",
-      "bytes": 24950,
+      "bytes": 25036,
       "lines": 344,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9748,8 +9748,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 64821,
-      "lines": 919,
+      "bytes": 69118,
+      "lines": 949,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

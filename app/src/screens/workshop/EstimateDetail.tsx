@@ -222,10 +222,9 @@ export function EstimateDetail() {
   }
 
   const decided = estimate.status === 'approved' || estimate.status === 'rejected'
-  /* The shared eligibility rule (SAL-11): only a quote that was sent may be
-   * approved, and only a sent or expired one may be declined. A draft has to
-   * be sent first, and the API refuses it either way — this is the button
-   * agreeing with the server, not replacing it. */
+  /* The shared eligibility rule (SAL-D2): a draft or a sent estimate may be
+   * approved, and an expired one only declined. The API enforces the same
+   * rule — this is the button agreeing with the server, not replacing it. */
   const mayApprove =
     can('estimates', 'a') &&
     canApprove(role, amount, 'estimates') &&
@@ -496,13 +495,7 @@ export function EstimateDetail() {
           )}
         </>
       }
-      readOnly={
-        decided
-          ? `${t('This estimate is')} ${t(estimate.status)}.`
-          : estimate.status === 'draft'
-            ? t('This estimate has to be sent before it can be decided.')
-            : undefined
-      }
+      readOnly={decided ? `${t('This estimate is')} ${t(estimate.status)}.` : undefined}
       sections={sections}
     />
   )

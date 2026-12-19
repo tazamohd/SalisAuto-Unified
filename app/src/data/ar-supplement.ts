@@ -1,5 +1,9 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Estimate approval eligibility (SAL-D2, 2026-12) ─────────────────────────
+  // Staff may now decide a draft; only a lapsed or decided estimate is refused.
+  "This estimate can no longer be approved.": "لم يعد من الممكن اعتماد عرض السعر هذا.",
+
   // ── Customer per-line acceptance (FIX-012, 2026-12) ─────────────────────────
   // The approval link no longer promises a signed PDF by email or a collection
   // booking: neither exists. The partial-approve button names both totals.
@@ -4398,10 +4402,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "This invoice is already paid in full.": "هذه الفاتورة مدفوعة بالكامل بالفعل.",
   "This invoice cannot take a payment.": "لا يمكن لهذه الفاتورة أن تستقبل دفعة.",
 
-  // ── SAL-11 · an estimate that has to be sent before it can be decided ──
-  "This estimate has to be sent before it can be decided.":
-    "يجب إرسال عرض السعر قبل أن يتخذ قرار بشأنه.",
-
   // ── SAL-10 · a licence is not a connection ──
   // The three screens that talk about an integration must not contradict
   // each other: one counts what is licensed, one reports the runtime health
@@ -5000,7 +5000,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "On the estimate": "على عرض السعر",
   "Edit draft lines": "تحرير بنود المسودة",
   "The draft has no lines yet. Add one below, or pull the inspection’s failed items in.": "لا تحتوي المسودة على بنود بعد. أضف بندًا أدناه، أو اسحب بنود الفحص المتعثّرة.",
-  "A draft is not a quote yet. Send it to the customer — issuing the approval link marks it sent — before approving.": "المسودة ليست عرضًا بعد. أرسلها إلى العميل — إصدار رابط الموافقة يجعلها مرسلة — قبل الاعتماد.",
   // ── Check-in job card picker (H9/P1-4) ──────────────────────────────────────
   "Choose a job card to check in": "اختر بطاقة عمل للاستلام",
   "No other job cards are waiting at check-in.": "لا توجد بطاقات عمل أخرى في انتظار الاستلام.",

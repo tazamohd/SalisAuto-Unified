@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1191,
-    "cases": 11352,
+    "cases": 11357,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8159,
+      "UNIT_OR_API": 8164,
       "CONTRACT": 690,
       "DATA_FIDELITY": 23
     }
@@ -5890,7 +5890,7 @@
         "SAL-07 — a paid invoice is final",
         "SAL-08 — one job card, one status",
         "SAL-09 — a count is not money",
-        "SAL-11 — a draft is not a decision",
+        "SAL-D2 — staff may decide a draft",
         "SAL-10 — a licence is not a connection",
         "SAL-12 — a link with no estimate behind it"
       ],
@@ -5905,9 +5905,9 @@
         "SAL-09 — a count is not money",
         "SAL-09-service-donut-formats-counts-not-money",
         "SAL-09-a-financial-donut-keeps-its-currency",
-        "SAL-11 — a draft is not a decision",
-        "SAL-11-draft-estimate-is-not-actionable-in-inbox-or-detail",
-        "SAL-11-sent-estimate-is-actionable",
+        "SAL-D2 — staff may decide a draft",
+        "SAL-D2-draft-estimate-is-actionable-in-inbox-and-detail",
+        "SAL-D2-sent-estimate-is-actionable",
         "SAL-10 — a licence is not a connection",
         "SAL-10-licensed-is-not-connected",
         "SAL-10-integration-health-uses-one-runtime-source",
@@ -12348,7 +12348,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "the Total column"
+        "the Total column",
+        "freshness"
       ],
       "cases": [
         "shows each job’s total from the server, with where it came from",
@@ -12358,9 +12359,10 @@
         "says the total is unavailable when the read fails, rather than showing none",
         "is not drawn for QC, which reads neither invoices nor estimates, and asks nothing",
         "is not drawn for a technician, from whom estimate prices are hidden, and asks nothing",
-        "is not drawn without the live API: a fixture total would be a figure no document carries"
+        "is not drawn without the live API: a fixture total would be a figure no document carries",
+        "asks the server again when the list is opened again, so an approval or invoice made elsewhere shows at once"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -16294,7 +16296,7 @@
         "ApprovalInbox"
       ],
       "cases": [
-        "lists the estimates awaiting a decision and drops the draft and the approved one",
+        "lists the draft and the sent estimate, and drops the approved one",
         "offers approve and reject to a role with the authority and ceiling",
         "disables approval for a role without estimates:a and hides reject",
         "surfaces the refused fixture write instead of faking an approval",
@@ -16381,9 +16383,10 @@
         "says when no bay is free, and check-in stays available",
         "assigns through the job card writer",
         "is hidden from the front desk, which holds no jobcards:e and would be refused",
+        "is hidden on the reference card a bare check-in shows, which nobody chose",
         "reads in Arabic"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -16649,7 +16652,7 @@
       "cases": [
         "renders the estimate header and the server total",
         "offers approval to a role with estimates:a and the ceiling",
-        "offers a draft no decision at all",
+        "offers a draft both decisions (SAL-D2)",
         "withholds approval from a role without estimates:a",
         "shows the honest line-items gap rather than fabricated lines",
         "shows a not-found state for an unknown estimate",
@@ -16793,10 +16796,11 @@
         "clearing a field removes that reading and keeps the other one",
         "holds back a figure the server would refuse, says why, and saves nothing",
         "does not save when the figure has not changed",
+        "sends a second reading only after the first save has settled, so the two never race on one version",
         "locks the readings once the finding has been released to the customer",
         "reads figures as hundredths and refuses what the contract refuses"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -23341,18 +23345,18 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "the app copy agrees with the contract (SAL-11)",
+        "the app copy agrees with the contract (SAL-D2)",
         "the eligibility rule",
-        "the fixture estimates (SAL-11)"
+        "the fixture estimates (SAL-D2)"
       ],
       "cases": [
         "decides approve and reject identically for every status",
         "fails closed on a status the contract does not declare",
-        "approves a sent estimate only",
-        "declines a sent or expired estimate, and nothing else",
+        "approves a draft or a sent estimate, and nothing else",
+        "declines a draft, sent or expired estimate, and nothing else",
         "agrees with the lifecycle table it is derived from",
         "carries a draft and a sent estimate to prove the case exists",
-        "makes a draft not actionable and a sent estimate actionable"
+        "makes both a draft and a sent estimate actionable"
       ],
       "caseCount": 7,
       "touches": [],
@@ -25357,11 +25361,11 @@
         "estimate eligibility"
       ],
       "cases": [
-        "approves a sent estimate only",
-        "declines a sent or expired estimate, and nothing else",
+        "approves a draft or a sent estimate, and nothing else",
+        "declines a draft, sent or expired estimate, and nothing else",
         "fails closed on a status the table does not name",
         "is derived from the lifecycle table, not declared beside it",
-        "leaves the draft no way to reach a decision",
+        "lets a draft reach either decision directly",
         "keeps both decisions final"
       ],
       "caseCount": 6,
@@ -37313,7 +37317,7 @@
       "describes": [
         "estimate edits",
         "approve → invoice",
-        "a draft is not a decision (SAL-11)",
+        "staff may decide a draft (SAL-D2)",
         "declined work",
         "estimate exports"
       ],
@@ -37322,16 +37326,18 @@
         "will not approve or reject through an edit: those are decisions with their own route",
         "refuses another tenant (404) and a role without edit (403)",
         "invoices an approved estimate once, carrying its totals exactly",
-        "refuses a direct approval of a draft, and changes nothing",
-        "refuses a direct rejection of a draft, and changes nothing",
+        "approves a draft directly, with the audit row",
+        "still refuses a role without approval permission",
+        "declines a draft directly and captures every line as a declined job",
+        "still refuses approving through a plain edit",
         "approves a draft that was sent first",
-        "lists a sent estimate in the approvals queue and not a draft",
+        "lists both a draft and a sent estimate in the approvals queue",
         "records the declined line at its value and reads it back",
         "moves follow-ups in bulk, stamping resolution only for a resolving status",
         "bulk-deletes declined jobs for owner; manager (no delete) is refused",
         "serve CSV to accountant (export grant), not to advisor"
       ],
-      "caseCount": 12,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,

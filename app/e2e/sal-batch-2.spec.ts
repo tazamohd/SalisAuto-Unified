@@ -132,26 +132,26 @@ test.describe('SAL-09 — a count is not money', () => {
   })
 })
 
-test.describe('SAL-11 — a draft is not a decision', () => {
+test.describe('SAL-D2 — staff may decide a draft', () => {
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'owner')
   })
 
-  test('SAL-11-draft-estimate-is-not-actionable-in-inbox-or-detail', async ({ page }) => {
-    /* EST-0231 is a draft and EST-0230 is a sent estimate. The inbox lists
-     * what is waiting on a signature — a sent quote — and the detail of a
-     * draft offers no Approve and no Decline. */
+  test('SAL-D2-draft-estimate-is-actionable-in-inbox-and-detail', async ({ page }) => {
+    /* Product decision 2026-12-19, reversing the earlier sent-only SAL-11
+     * rule. EST-0231 is a draft and EST-0230 is a sent estimate: the inbox
+     * lists both, and the detail of the draft offers Approve and Decline. */
     await gotoReady(page, '/approval-inbox')
     await expect(page.getByText('EST-0230')).toBeVisible()
-    await expect(page.getByText('EST-0231')).toHaveCount(0)
+    await expect(page.getByText('EST-0231')).toBeVisible()
 
     await gotoReady(page, '/estimate-detail?id=EST-0231')
     await expect(page.getByText('EST-0231').first()).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Decline' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Decline' })).toBeVisible()
   })
 
-  test('SAL-11-sent-estimate-is-actionable', async ({ page }) => {
+  test('SAL-D2-sent-estimate-is-actionable', async ({ page }) => {
     await gotoReady(page, '/estimate-detail?id=EST-0230')
     await expect(page.getByText('EST-0230').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible()

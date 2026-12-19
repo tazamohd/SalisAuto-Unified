@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-19
 
 ## Purpose and scope
 
@@ -408,11 +408,13 @@ stateDiagram-v2
 
 ### `ESTIMATE_STATUS_TRANSITIONS` (estimate)
 
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+**Declared transition table** — 5 states, 10 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
   draft --> sent
+  draft --> approved
+  draft --> rejected
   draft --> expired
   sent --> draft
   sent --> approved

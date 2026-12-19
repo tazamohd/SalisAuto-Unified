@@ -530,10 +530,8 @@ export function WorkshopEstimate() {
           onClick={() => void approve()}
           disabled={
             !estimate ||
-            /* SAL-11 (P1-3): a DRAFT is not a quote yet — the server refuses
-             *  the move (422), so the button must not offer it. Issuing the
-             *  approval link in the customer panel above marks the estimate
-             *  sent, and that is the state a decision is made on. */
+            /* SAL-D2: a draft or a sent estimate may be approved; the server
+             *  refuses any other state (422), so the button does too. */
             !estimateMayApprove(estimate.status) ||
             lapsed ||
             approving ||
@@ -555,11 +553,6 @@ export function WorkshopEstimate() {
         <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
           <Icon name="Info" size={14} className="text-salis-blue" />
           {t('This quote has lapsed, so it cannot be approved. The customer needs a quote with a current date.')}
-        </p>
-      ) : estimate && !estimateMayApprove(estimate.status) && estimate.status !== 'approved' && estimate.status !== 'rejected' ? (
-        <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
-          <Icon name="Info" size={14} className="text-salis-blue" />
-          {t('A draft is not a quote yet. Send it to the customer — issuing the approval link marks it sent — before approving.')}
         </p>
       ) : null}
 
