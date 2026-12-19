@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1190,
-    "cases": 11345,
+    "suites": 1191,
+    "cases": 11352,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8152,
+      "UNIT_OR_API": 8159,
       "CONTRACT": 690,
       "DATA_FIDELITY": 23
     }
@@ -13766,6 +13766,34 @@
         "renders without crashing on the bare route, whatever the seam"
       ],
       "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PUBLIC-ESTIMATE-LINE-ACCEPTANCE-TEST-TSX",
+      "file": "app/tests/component/public-estimate-line-acceptance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "per-line acceptance on the approval link",
+        "after the decision",
+        "a link that can no longer be used"
+      ],
+      "cases": [
+        "sends only the lines left ticked, and shows the accepted total afterwards",
+        "sends every line when none is excluded",
+        "refuses to send an approval with every line excluded",
+        "keeps the page and shows the server’s reason when the sign is refused",
+        "words the partial total through t(), keeping both amounts in Arabic",
+        "says a decline went to the workshop, without promising a collection booking"
+      ],
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -27917,6 +27945,7 @@
         "finding 1: the accepted line set governs what proceeds",
         "finding 2: approval OTPs are bound to their estimate",
         "finding 3: the customer's acceptance is not the shop's approval",
+        "FIX-012: staff approval takes no line selection",
         "findings 4 and 5: the link row and its revocation evidence",
         "findings 7, 8 and 9: the reminder worker"
       ],
@@ -27928,12 +27957,13 @@
         "never lets a login code verify an approval link",
         "never lets an approval-link code log in",
         "records the signature, leaves status for staff, and staff approval still runs",
+        "refuses acceptedLineIds rather than dropping it and approving every line",
         "binds the link to the estimate's customer and revocation evidence to its version",
         "does not remind a fresh link on the next tick",
         "finds a due link under forced RLS and sends a link that actually opens it",
         "leaves the old token live when the provider refuses the reminder"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -27967,6 +27997,11 @@
         },
         {
           "method": "POST",
+          "path": "/api/v1/estimates/${est.id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
           "path": "/api/v1/auth/request-otp",
           "norm": "auth/request-otp"
         },
@@ -27979,11 +28014,6 @@
           "method": "POST",
           "path": "/api/v1/estimates/${est.id}/invoice",
           "norm": "estimates/*/invoice"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/estimates/${est.id}/approve",
-          "norm": "estimates/*/approve"
         }
       ],
       "touchesRoles": [

@@ -314,7 +314,30 @@ Evidence (2026-12-19, A015, in review; not closed). The product owner chose "fee
 
 Acceptance: Verify acceptedLineIds persists, staff/customer links reach the correct flow, and approval permissions and failure behavior are correct.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**FIX-012 evidence (2026-12-19): verified, with four fixes.**
+
+- **The selection persists.**
+  - `POST /public/estimates/:token/sign` checks `acceptedLineIds` before the link is consumed. An empty list, or a line from another estimate or tenant, is a 400 and the link stays live.
+  - The selection is written to `approval_evidence.accepted_line_ids` in the same transaction as the estimate change. Omitting it means every line, stored as `null`; the signed-in portal path (`estimate-otp`) always records `null`, because it signs every line.
+  - Lines left unticked become `declined_jobs` rows and are retired. The totals are recomputed by `computeInvoiceTotals`, so the shop's later approval and the invoice are judged on the accepted total.
+  - New assertions in `server/tests/approval-link-review.test.ts` read the evidence row (`[keep]` for a partial selection, `null` for approve-all). They also run the staff approval after a partial sign and check that it approves the re-totalled estimate.
+- **Each link reaches its flow.**
+  - The customer link is `APPROVAL_LINK_BASE_URL?token=…`. It defaults to `/estimate-approval`, the route `app/src/routes/index.tsx` registers for `EstimateApproval`, and the reminder worker builds the same URL.
+  - Signing records the customer's acceptance only. The estimate stays `sent`, and the shop's approval remains the separate `POST /estimates/:id/approve`.
+- **Permissions.** `issue-approval-link` and `approve` keep their `requirePermission` checks. An advisor approving gets 403 (`estimate-lifecycle.test.ts`). Public routes are reachable only with the token; the token and estimate-binding tests are in `approval-links.test.ts` and `approval-link-review.test.ts`.
+- **Failure behaviour.**
+  - A used link answers 410 `link_used`. An expired link, or one bound to an older estimate version, answers 410 `link_expired`. An unknown token answers 404.
+  - The page names each of these. A refused sign keeps the page open with the server's reason.
+- **Fixed on the way.**
+  1. `estimateApproveBody` accepted `acceptedLineIds`, but staff approval ignored it and approved every line. The field is removed and the body is strict, so the route answers 400 on `acceptedLineIds`. Customers choose lines on the link, and staff decline one line with `POST /estimates/:id/lines/:lineId/decline`.
+  2. The customer page promised "A signed PDF will be emailed to you" (twice). Nothing sends one, so the sentence is removed.
+  3. A decline told the customer "Your vehicle is scheduled for collection". Nothing books a collection, so it now says the decision was sent to the workshop.
+  4. The partial-approve button joined the two totals with an English "of" outside `t()`. It is now one translated template, with Arabic.
+- **Tests.**
+  - `app/tests/component/public-estimate-line-acceptance.test.tsx` (8): only the ticked lines are sent, approve-all sends every line, an approval with no lines is refused, a refused sign keeps the page, the honest copy after a decision, and the used and expired link titles. Mutation check: sending every line regardless of the ticks fails the first test.
+  - The server, the contract (401) and the existing app approval tests pass.
 
 ### BOARD-004
 

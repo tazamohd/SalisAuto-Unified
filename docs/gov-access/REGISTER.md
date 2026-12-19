@@ -1047,6 +1047,8 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Approval-link sending (FIX-011, `EstimateCustomerPanel`, `SendApprovalLinkCard`), checked, 2026-12-19**: none found, none added, none touched. SMS and WhatsApp go through the existing messaging transport (Unifonic, a commercial provider, not an authority); the change is display and retry only, and adds no port, adapter, credential, endpoint or `gov_integrations` row.
 
+**Customer per-line acceptance (FIX-012, `EstimateApproval`, `POST /estimates/:id/approve`), checked, 2026-12-19**: none found, none added, none touched. The approval link's one-time code goes through the existing OTP transport (a commercial SMS provider, not an authority), and the signature is our own evidence row; no port, adapter, credential, endpoint or `gov_integrations` row is involved.
+
 **Estimate validity (FIX-010, `/workshop-estimate`, `/estimate-print`, `/quotes/new`), checked, 2026-12-19**: none found, none added, none touched. The date is the tenant's own `estimates.valid_until`; the change reads no ZATCA field, calls no authority or payment provider, and adds no port, adapter, credential, endpoint or `gov_integrations` row.
 
 **Job-card totals (FIX-009, `/job-cards`, `GET /job-totals`), checked, 2026-12-19**: none found, none added, none touched. The total is read from the tenant's own `invoices.total_halalas`, `invoices.credited_halalas` and `estimates.total_halalas`; it reads no ZATCA field (status, hash, QR or signed XML), calls no authority or payment provider, and adds no port, adapter, credential, endpoint or `gov_integrations` row.

@@ -634,8 +634,8 @@ function ValidityLine({ validity }: { validity: EstimateValidity }) {
  *  The canvas groups these separately and tags the group "Customer optional",
  *  which is accurate: a recommended line is one the customer opts into, and
  *  that choice is already made — with real persistence — on the customer
- *  approval screen, which sends the accepted line ids with the approval
- *  (`estimateApproveBody.acceptedLineIds`, `EstimateApproval.tsx`). So this
+ *  approval link, which sends the accepted line ids with the signature
+ *  (`approvalLinkSign.acceptedLineIds`, `EstimateApproval.tsx`). So this
  *  marks which lines that choice will be about rather than offering a second
  *  copy of the control here, where unticking a line would change nothing. */
 function LineDescription({

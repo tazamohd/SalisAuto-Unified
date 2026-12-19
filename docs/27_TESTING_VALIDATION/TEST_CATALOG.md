@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-19
 
-1190 spec files containing 11345 test cases.
+1191 spec files containing 11352 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 867 | 8152 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 868 | 8159 | Handler behaviour, repository seam, presentation |
 | E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 56 | 690 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 397 | 5076 |
-| app | 596 | 4835 |
+| server | 397 | 5077 |
+| app | 597 | 4841 |
 | browser | 158 | 1096 |
 
 ## Suites
@@ -444,6 +444,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/procurement-insights.test.tsx` | INVENTORY_INTEGRITY | 10 | owner, procurement, technician |
 | `app/tests/component/productivity-tracker.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/public-estimate-approval.test.tsx` | UNIT_OR_API | 2 | — |
+| `app/tests/component/public-estimate-line-acceptance.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/public/FindGarage.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/ProfileCompletion.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/PublicBookDemo.test.tsx` | UNIT_OR_API | 7 | — |
@@ -861,7 +862,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/appointment-bay-clash.test.ts` | UNIT_OR_API | 5 | advisor |
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/appointment-series.test.ts` | UNIT_OR_API | 16 | advisor, technician, customer, owner |
-| `server/tests/approval-link-review.test.ts` | UNIT_OR_API | 11 | test, advisor, owner |
+| `server/tests/approval-link-review.test.ts` | UNIT_OR_API | 12 | test, advisor, owner |
 | `server/tests/approval-link-sign-contract.test.ts` | CONTRACT | 10 | — |
 | `server/tests/approval-links.test.ts` | UNIT_OR_API | 15 | test |
 | `server/tests/approvals-queue.test.ts` | UNIT_OR_API | 13 | manager, advisor, technician, owner, accountant, procurement, hr |

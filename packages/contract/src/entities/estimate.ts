@@ -104,11 +104,17 @@ export const estimateUpdate = estimateCreate.partial().extend({
   status: estimateStatus.optional(),
 })
 
-export const estimateApproveBody = z.object({
-  reason: z.string().max(500).optional(),
-  /** Line ids the customer accepted; omitted means all of them. */
-  acceptedLineIds: z.array(ulid).optional(),
-})
+/** The shop's approval of the spend. It takes no line selection: the
+ *  customer chooses lines on the approval link (`approvalLinkSign.
+ *  acceptedLineIds`), which declines and retires the rest before staff
+ *  approve, and staff decline a single line with
+ *  `POST /estimates/:id/lines/:lineId/decline`. Strict, so a selection sent
+ *  here is refused rather than dropped and every line approved (FIX-012). */
+export const estimateApproveBody = z
+  .object({
+    reason: z.string().max(500).optional(),
+  })
+  .strict()
 
 export type EstimateCreate = z.infer<typeof estimateCreate>
 export type EstimateUpdate = z.infer<typeof estimateUpdate>

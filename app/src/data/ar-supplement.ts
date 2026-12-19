@@ -1,5 +1,13 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Customer per-line acceptance (FIX-012, 2026-12) ─────────────────────────
+  // The approval link no longer promises a signed PDF by email or a collection
+  // booking: neither exists. The partial-approve button names both totals.
+  "Thank you. Your advisor will confirm the work and schedule the repair.": "شكرًا لك. سيؤكد المستشار العمل ويحدد موعد الإصلاح.",
+  "Your decision has been sent to the workshop. Nothing has been charged.": "أُرسل قرارك إلى الورشة. لم يتم تحصيل أي مبلغ.",
+  "Signing confirms you authorise the ticked work at the price shown.": "التوقيع يؤكد موافقتك على الأعمال المحددة بالسعر المعروض.",
+  "Approve {accepted} of {total}": "اعتماد {accepted} من أصل {total}",
+
   // ── Approval-link retry (FIX-011, 2026-12) ──────────────────────────────────
   // Shown beside Try again after a failed send: a new link replaces the old.
   "The message could not be sent. Try again, or copy the link and send it yourself.": "تعذّر إرسال الرسالة. حاول مرة أخرى، أو انسخ الرابط وأرسله بنفسك.",
