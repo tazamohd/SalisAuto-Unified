@@ -273,7 +273,7 @@ describe('CustomerApproval — Send approval link', () => {
     })
 
     expect(
-      await screen.findByText('Shop approval is recorded. Customer signature by one-time code is still required.'),
+      await screen.findByText('Shop approval is recorded. The customer signature is still required.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Send approval link/ })).toBeNull()

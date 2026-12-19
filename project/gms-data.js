@@ -537,7 +537,11 @@ export const PERMS={
  // column and still cannot use it — the server also requires the "platform"
  // data scope, which only superadmin has.
  impersonation:  {superadmin:"vcd",test:"vcedax"},
- receiving:      {owner:"vcedax",superadmin:"v",parts:"ve",procurement:"vcedax",test:"vcedax"}
+ receiving:      {owner:"vcedax",superadmin:"v",parts:"ve",procurement:"vcedax",test:"vcedax"},
+ // Recording the customer's signature on their behalf, with a written reason.
+ // c = record it (v rides with it: no write without its read); never the
+ // shop's approval, which stays on estimates:a.
+ signonbehalf:   {owner:"vc",manager:"vc",advisor:"vc",test:"vcedax"}
 };
 
 // screen -> module

@@ -1280,6 +1280,13 @@
       "when": 1795709017160,
       "tag": "0182_employee_cost_breakdown",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1795709018160,
+      "tag": "0183_customer_signing_alternatives",
+      "breakpoints": true
     }
   ]
 }

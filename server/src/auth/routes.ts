@@ -32,6 +32,7 @@ import {
   ROLE_META,
   authOtpRequest,
   authOtpVerification,
+  customerPinSignInBody,
   organizationKind,
   publicCustomerRegister,
   publicCustomerResend,
@@ -65,6 +66,7 @@ import {
 } from './devices'
 import { ProviderNotConfigured, providerStatus, type Providers } from './providers'
 import { ResendTooSoon, TransportUnavailable } from './otp'
+import { type CustomerPinService } from './customer-pin'
 import {
   AuthFailure,
   CustomerPortalAccessRefused,
@@ -104,6 +106,10 @@ const PUBLIC_AUTH_PATHS = [
   '/public/customers/register',
   '/public/customers/verify-otp',
   '/public/customers/resend-otp',
+  /* A customer's PIN sign-in. Public because it *is* a sign-in; it needs a
+   * device token that only a code-verified device holds, plus the PIN
+   * (`customer-pin.ts`). */
+  '/auth/customer/pin/sign-in',
   /* The garage directory a visitor registers from — read-only, and the only
    * public read; `service.listGarages` says what it exposes. */
   '/public/garages',
@@ -270,13 +276,16 @@ export interface AuthRouteDeps {
   service: AuthService
   config: AuthConfig
   providers: Providers
+  /** The customer PIN (`./customer-pin.ts`): set at sign-up beside the code,
+   *  and the device-bound PIN sign-in. */
+  customerPin: CustomerPinService
   /** `NODE_ENV === 'production'`: the refresh cookie is then `Secure` even on
    *  a loopback host. */
   production: boolean
 }
 
 export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): void {
-  const { service, config, providers, production } = deps
+  const { service, config, providers, customerPin, production } = deps
   const cookieMode = config.AUTH_REFRESH_TRANSPORT === 'cookie'
   const cookiePath = config.AUTH_REFRESH_COOKIE_PATH
 
@@ -645,8 +654,49 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/public/customers/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(publicCustomerVerify, request.body)
     try {
-      await service.verifyCustomer(body.phone, body.code, facts(request))
-      return reply.code(200).send({ verified: true })
+      const activated = await service.verifyCustomer(body.phone, body.code, facts(request))
+      /* Without `signIn` or `pin` the answer is exactly what it always was.
+       * With either, the code just verified is the same proof `/auth/verify-otp`
+       * accepts for a sign-in, so the session opens here rather than texting a
+       * second code — which is what lets a new customer enrol a passkey or
+       * set a PIN as part of signing up (owner request 2026-12-05). */
+      if (!body.signIn && !body.pin) return reply.code(200).send({ verified: true })
+      const pinDevice = body.pin
+        ? await customerPin.setAtRegistration(
+            {
+              userId: activated.userId,
+              orgId: activated.orgId,
+              branchId: activated.branchId,
+              role: 'customer',
+              scope: 'self',
+              customerId: activated.customerId,
+            },
+            body.pin,
+            facts(request),
+          )
+        : null
+      const session = await service.startVerifiedSession(
+        { userId: activated.userId, orgId: activated.orgId },
+        signInFacts(request, reply, production),
+        'otp',
+      )
+      return sendTokens(request, reply, 200, session.tokens, session.user, {
+        verified: true,
+        ...(pinDevice ? { pinDevice } : {}),
+      })
+    } catch (error) {
+      return authFailureReply(reply, request, error)
+    }
+  })
+
+  /* PIN sign-in: the device token a code-verified device was given, plus the
+   * PIN. Rate-limited like the code routes; five wrong PINs lock the account's
+   * PIN for fifteen minutes (429 with retry-after). */
+  app.post('/auth/customer/pin/sign-in', veryStrictLimit, async (request, reply) => {
+    const body = parse(customerPinSignInBody, request.body)
+    try {
+      const result = await customerPin.signIn(body, signInFacts(request, reply, production))
+      return sendTokens(request, reply, 200, result.tokens, result.user)
     } catch (error) {
       return authFailureReply(reply, request, error)
     }
