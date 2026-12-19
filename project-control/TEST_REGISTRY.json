@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1182,
-    "cases": 11327,
+    "suites": 1183,
+    "cases": 11333,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 706,
       "SECURITY": 347,
-      "UNIT_OR_API": 8122,
+      "UNIT_OR_API": 8128,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -10371,6 +10371,26 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CSV-FIGURE-EXPORTS-TEST-TSX",
+      "file": "app/tests/component/csv-figure-exports.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the profit-and-loss export — a negative figure stays a figure",
+        "the receipts export — a negative figure stays a figure"
+      ],
+      "cases": [
+        "writes the amount as a number, so a spreadsheet will sum the column",
+        "writes the amount as a number, so a spreadsheet will sum the column"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant"
       ]
     },
     {
@@ -22992,7 +23012,8 @@
       "surface": "app",
       "describes": [
         "toCsv — a formula in a cell is made inert",
-        "toCsv — a figure stays a figure"
+        "toCsv — a figure stays a figure",
+        "toCsv — a plain JavaScript number is a figure"
       ],
       "cases": [
         "prefixes a cell that starts with = so the spreadsheet reads text",
@@ -23008,9 +23029,13 @@
         "keeps a negative amount negative, so a spreadsheet reads it as a number",
         "keeps a figure that starts with + or = as a figure",
         "treats a name that happens to look like a figure as a name",
-        "quotes a figure that holds a comma, so the columns do not shift"
+        "quotes a figure that holds a comma, so the columns do not shift",
+        "keeps a negative number negative, so a spreadsheet reads it as a number",
+        "keeps a positive number as it is",
+        "still makes a text cell that looks like a figure inert",
+        "escapes every cell of a row, not just the first"
       ],
-      "caseCount": 14,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": []
     },
