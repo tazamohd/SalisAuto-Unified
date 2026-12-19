@@ -1,5 +1,10 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Approval-link retry (FIX-011, 2026-12) ──────────────────────────────────
+  // Shown beside Try again after a failed send: a new link replaces the old.
+  "The message could not be sent. Try again, or copy the link and send it yourself.": "تعذّر إرسال الرسالة. حاول مرة أخرى، أو انسخ الرابط وأرسله بنفسك.",
+  "Sending again issues a new link, and the current one stops working.": "الإرسال مرة أخرى يُصدر رابطًا جديدًا، ويتوقف الرابط الحالي عن العمل.",
+
   // ── Estimate validity (FIX-010, 2026-12) ────────────────────────────────────
   // The estimate board's validity line. «عرض سعر» is the app's word for an
   // estimate; «ساري» follows the existing "Valid until".

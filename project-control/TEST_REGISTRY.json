@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1150,
-    "cases": 11004,
+    "suites": 1151,
+    "cases": 11007,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 347,
-      "UNIT_OR_API": 8149,
+      "UNIT_OR_API": 8152,
       "CONTRACT": 397,
       "DATA_FIDELITY": 23
     }
@@ -9276,6 +9276,27 @@
       "touchesRoles": [
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-LINK-RETRY-TEST-TSX",
+      "file": "app/tests/component/approval-link-retry.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "approvalLinkDeliveryKind (FIX-011)",
+        "the estimate board’s customer panel (FIX-011)",
+        "the customer-approval screen’s send card (FIX-011)"
+      ],
+      "cases": [
+        "shows a failed send as a warning and retries it on the channel it failed on",
+        "retries a failed send on the channel it failed on",
+        "offers no retry when there is no number to send to"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {

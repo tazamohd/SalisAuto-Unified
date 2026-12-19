@@ -276,6 +276,32 @@ Acceptance: Verify real WhatsApp/SMS delivery and failure/retry feedback for agr
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-19, A015, in review; not closed). The product owner chose "feedback and retry only" on 2026-12-19: no migration, and real delivery is verified by a person in staging.
+- **What already existed, re-checked.**
+  - Sending works today from two places: the estimate board's customer panel (`EstimateCustomerPanel.tsx`) and the customer-approval screen's card (`SendApprovalLinkCard.tsx`).
+  - Both call `POST /estimates/:id/issue-approval-link` with a channel (WhatsApp or SMS). The server mints a single-use link, sends it through the messaging transport (Unifonic live, an honest test transport, or a refusing default), audits the outcome, and returns one of six results: `accepted`, `sent_mock`, `failed`, `unavailable`, `opted_out`, `no_phone`.
+  - Issuing a new link marks every earlier active link for that estimate as superseded (`services/approval-link-service.ts`).
+- **What was wrong.**
+  - The estimate board's panel showed every outcome, failures included, in the blue success style with an Info icon. The customer-approval card showed the same failure in orange. The two kept separate copies of the outcome text.
+  - Neither offered a retry after a failed send. The only way to resend was the main Send button, which uses whatever channel the picker shows.
+- **Built.**
+  - One table, `screens/workshop/approval-link-delivery.ts`, holds the outcome text and sorts each outcome into one of three kinds:
+    - **sent** (`accepted`, `sent_mock`): blue, check icon.
+    - **retry** (`failed`): the provider refused or could not be reached. Orange, warning icon, the reason, and a Try again button.
+    - **manual** (`unavailable`, `opted_out`, `no_phone`): sending again cannot help. Orange, warning icon, the reason, and no retry. The link is there to copy, and for an opt-out the other channel is still on the picker.
+  - Try again resends on the channel that failed, not on whatever the picker has moved to since. A note beside it says that a new link is issued and the current one stops working, which is what the server does.
+  - Both screens use the table, so they no longer disagree.
+- **Still says "accepted", never "delivered".** The provider's later delivery report lands in `message_deliveries` through the signed Unifonic webhook. But that row carries no link to the approval link (only a `purpose` and a masked number), so no screen can say the customer received the message. Linking them needs a migration, and the product owner left it out of scope.
+- **Not verified here: real delivery.** This needs a person with a staging deployment and the provider's live credentials. The variable names are in `MESSAGING_KEYS` and `WHATSAPP_KEYS` in `server/src/integrations/config.ts`, and `MESSAGING_WEBHOOK_SECRET` is needed for reports. The check:
+  1. send an approval link by SMS and by WhatsApp to a phone you hold;
+  2. confirm the panel reads "Sent. The provider accepted the message.";
+  3. confirm the message arrives and its link opens the estimate;
+  4. confirm a `message_deliveries` row moves to `delivered`;
+  5. send to a customer with no number and to one opted out of estimate messages, and confirm the warnings.
+- **Tests.**
+  - `app/tests/component/approval-link-retry.test.tsx` (12). It covers the six-outcome sort; the warning, retry and link replacement on both screens; and no retry where it cannot help. If Try again sends on the picker's channel instead, both retry tests fail.
+  - The existing `customer-approval-send-link.test.tsx` still passes unchanged.
+
 ### FIX-012
 
 **Verify customer per-line acceptance flow**
