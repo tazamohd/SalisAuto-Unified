@@ -242,6 +242,56 @@ describe('an expected delivery date cannot be before the order date', () => {
     expect(refused.statusCode, refused.body).toBe(422)
     expect(refused.json()).toMatchObject({ error: { code: 'rule_violated' } })
   })
+
+  it("reads today in the organization's own time zone, not a fixed one", async () => {
+    const owner = await harness.token('owner')
+    /* UTC-12 and UTC+14 are 26 hours apart, so at any instant the day in the
+     * far east is later than the day in the far west. */
+    const FAR_WEST = 'Etc/GMT+12'
+    const FAR_EAST = 'Etc/GMT-14'
+    const dayIn = (timeZone: string) =>
+      new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(
+        new Date(),
+      )
+    const raise = (expectedDate: string) =>
+      harness.app.inject({
+        method: 'POST',
+        url: `${API}/procurement/purchase-orders`,
+        ...json(owner, {
+          supplierName: 'Zoned Delivery Co',
+          expectedDate,
+          lines: [{ description: 'Zoned line', qty: 1, unitPriceHalalas: 1000 }],
+        }),
+      })
+    const setZone = (timezone: string | null, version?: number) =>
+      harness.app.inject({
+        method: 'PATCH',
+        url: `${API}/org-settings/org`,
+        headers: {
+          authorization: `Bearer ${owner}`,
+          'content-type': 'application/json',
+          ...(version === undefined ? {} : { 'if-match-version': String(version) }),
+        },
+        payload: { timezone },
+      })
+
+    const west = await setZone(FAR_WEST)
+    expect([200, 201], west.body).toContain(west.statusCode)
+    /* Today in the far west is today for a workshop there. */
+    const accepted = await raise(dayIn(FAR_WEST))
+    expect(accepted.statusCode, accepted.body).toBe(201)
+
+    const east = await setZone(FAR_EAST, (west.json() as { _version: number })._version)
+    expect(east.statusCode, east.body).toBe(200)
+    /* For a workshop in the far east the same day is already over. */
+    const refused = await raise(dayIn(FAR_WEST))
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect(refused.json()).toMatchObject({ error: { code: 'rule_violated', field: 'expectedDate' } })
+
+    /* Put the org back to "not configured" for the suites after this one. */
+    const reset = await setZone(null, (east.json() as { _version: number })._version)
+    expect(reset.statusCode, reset.body).toBe(200)
+  })
 })
 
 describe('invariant: a purchase order cannot exceed the approval ceiling', () => {

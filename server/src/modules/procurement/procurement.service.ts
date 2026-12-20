@@ -56,6 +56,7 @@ import { ulid } from 'ulid'
 import { supplierDocumentPosting } from '../../accounting/accounts'
 import { postJournalEntry } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
+import { orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -437,35 +438,52 @@ export async function requisitionLines(tx: Tx, id: string) {
  *  (which is then marked ordered so it cannot be raised twice). */
 /** The workshop's calendar day of an instant, as `YYYY-MM-DD`.
  *
- *  Riyadh time, not the server's UTC day: the BI aggregates date by that
- *  one (D-016), but a purchase order's dates are the workshop's — an order
- *  raised after midnight Riyadh is raised that day, not the day before. */
-function workshopDay(value: Date | string = new Date()): string {
+ *  In the organization's own time zone (`orgTimeZone`, Asia/Riyadh when none
+ *  is configured), not the server's UTC day: an order raised after midnight
+ *  in the workshop is raised that day, not the day before. */
+function workshopDay(value: Date | string, timeZone: string): string {
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Riyadh',
+    timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(date)
 }
 
+/** The stored expected delivery date, as the `YYYY-MM-DD` it was written as.
+ *
+ *  `expected_at` holds a date, written as that date's UTC midnight (see
+ *  `createPurchaseOrder`), so it is read back by its UTC day. Reading it in
+ *  the organization's zone would move it a day back in any zone west of
+ *  Greenwich. */
+function storedExpectedDate(value: Date | string | null): string | null {
+  if (!value) return null
+  const date = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10)
+}
+
 /** Refuses an expected delivery date that falls before the order date.
  *
  *  The order date is the day the order was raised, and for an order already
  *  placed it is the day it was placed with the supplier — whichever the
- *  order itself says. An order cannot be expected to arrive before it
- *  existed. */
-function refuseExpectedDateBeforeOrder(args: {
-  expectedDate: string | null | undefined
-  orderedOn: Date | string | null | undefined
-}): void {
+ *  order itself says — read in the organization's own time zone. An order
+ *  cannot be expected to arrive before it existed. */
+async function refuseExpectedDateBeforeOrder(
+  tx: Tx,
+  orgId: string,
+  args: {
+    expectedDate: string | null | undefined
+    /* An order with no date yet is being placed now, so now is its order
+     * date. */
+    orderedOn: Date | string
+  },
+): Promise<void> {
+  if (!args.expectedDate) return
   const failure = checkPurchaseOrderExpectedDate({
     expectedDate: args.expectedDate,
-    /* An order with no date yet is being placed now, so today is its order
-     * date. */
-    orderedOn: args.orderedOn ? workshopDay(args.orderedOn) : workshopDay(),
+    orderedOn: workshopDay(args.orderedOn, await orgTimeZone(tx, orgId)),
   })
   if (failure) throw ruleViolated(failure.message, failure.field)
 }
@@ -497,7 +515,7 @@ export async function createPurchaseOrder(
   }
 
   /* The order is raised now, so the expected date cannot be before today. */
-  refuseExpectedDateBeforeOrder({ expectedDate: input.expectedDate, orderedOn: new Date() })
+  await refuseExpectedDateBeforeOrder(tx, principal.orgId, { expectedDate: input.expectedDate, orderedOn: new Date() })
 
   const totals = purchaseOrderTotals(input.lines)
   const id = ulid()
@@ -570,7 +588,7 @@ export async function updatePurchaseOrder(
   if (input.expectedDate !== undefined) {
     /* The order date is the day the order was raised, or the day it was
      * placed with the supplier when it already was. */
-    refuseExpectedDateBeforeOrder({
+    await refuseExpectedDateBeforeOrder(tx, before.orgId, {
       expectedDate: input.expectedDate,
       orderedOn: before.orderedAt ?? before.createdAt,
     })
@@ -678,8 +696,8 @@ export async function sendPurchaseOrder(
    *
    *  The order is placed today, so it cannot be expected to have arrived
    *  before today. */
-  refuseExpectedDateBeforeOrder({
-    expectedDate: before.expectedAt ? workshopDay(before.expectedAt) : null,
+  await refuseExpectedDateBeforeOrder(tx, before.orgId, {
+    expectedDate: storedExpectedDate(before.expectedAt),
     orderedOn: before.orderedAt ?? new Date(),
   })
 
