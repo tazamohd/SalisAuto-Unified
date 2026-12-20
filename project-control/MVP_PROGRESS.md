@@ -11,26 +11,41 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-| Lane | Work | PR | Status | Migration now → at merge |
-|---|---|---|---|---|
-| 1 | SMS retry | #491 | in progress: catching up with main | none |
-| 1 | One live invoice per job card | #496 | in progress | 0183 → 0183 |
-| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | in progress | 0183 → 0184 |
-| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | in progress | 0183 → 0185 |
-| 1 | Release gates RB-09 and RB-11 | #493 | in progress | 0183 → 0186 |
-| 1 | ZATCA seller identity | #495 | in progress | to be confirmed |
-| 2 | Menus and permissions | #500 | in progress | none |
-| 3 | Parts and purchasing | #510 | in progress | none |
-| 4 | VAT and statements | #509 | waiting for #496 to merge | none |
-| 4 | Terms and overdue | #516 | waiting for #496 to merge | none |
-| 4 | Bills, expenses, bank | #517 | waiting for #496 to merge | 0183, 0184 → 0187, 0188 |
-| 5a | Job card screens | new | waiting for lanes 1 to 3 to merge | none expected |
-| 5b | Payroll and HR | new | waiting for lanes 1 to 3 (and #511) to merge | to be assigned |
-| 6 | Small screens | #511 | in progress | none |
-| 6 | Appointments, bays, seeding, sign-in follow-up | new | scoping; starts after #511 | 0190 (renumber at merge) |
-| 7 | Outside services checklists, FI8 spec | new | waiting for #495 and #491 to merge | none |
-| 8 | Live specs on staging | — | waiting for the first staging deploy | none |
-| 9 | Final audit of all 164 scenarios | — | last | none |
+Status as checked on 2026-12-20 at about 07:45 UTC. "Green" means every repository check on
+that head passed (optional sweeps skipped). Main is at `56544051e` (#535).
+
+| Lane | Work | PR | Head | Status | Migration now → at merge |
+|---|---|---|---|---|---|
+| 1 | SMS retry | #491 | `defd8a409` | green, mergeable | none |
+| 1 | One live invoice per job card | #496 | `59f1dc604` | green, mergeable, draft | 0183 → 0183 |
+| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | `0941dad65` | green, main merged in; GitHub shows "blocked" (review or branch rule) | 0183 → 0184 |
+| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | `821781246` | green, main merged in; GitHub shows "blocked" (review or branch rule) | 0183 → 0185 |
+| 1 | Release gates RB-09 and RB-11 | #493 | `ee7b183ab` | green, mergeable, draft | 0183 → 0186 |
+| 1 | ZATCA seller identity | #495 | `39fe72ce0` | green, mergeable, main merged in | none |
+| 2 | Menus and permissions | #500 | `b5e04dd42` | green, mergeable, draft; RM1 not done (ID undefined) | none |
+| 3 | Parts and purchasing | #510 | `3469ff695` | review fixes pushed and green on `bac936d60`; owner then merged main in, CI running on the new head | none |
+| 4 | VAT and statements | #509 | | waiting for #496 to merge | none |
+| 4 | Terms and overdue | #516 | | waiting for #496 to merge | none |
+| 4 | Bills, expenses, bank | #517 | | waiting for #496 to merge | 0183, 0184 → 0187, 0188 |
+| 5a | Job card screens | new | | waiting for lanes 1 to 3 to merge | none expected |
+| 5b | Payroll and HR | new | | waiting for lanes 1 to 3 (and #511) to merge | to be assigned |
+| 6 | Small screens | #511 | `94d7f024c` | green on `47f29dac0`; owner then merged main in, CI running on the new head | none |
+| 6 | Appointments, bays, seeding, sign-in follow-up | new | | scoped (FD2 and G7 already in #511; RD6, S2, G4 remain); starts after #511 | 0190 (renumber at merge) |
+| 7 | Outside services checklists, FI8 spec | new | | waiting for #495 and #491 to merge | none |
+| 8 | Live specs on staging | — | | waiting for the first staging deploy | none |
+| 9 | Final audit of all 164 scenarios | — | | last | none |
+| — | Re-label six hand-kept data files as authored | #539 | `4e66d73c1` | green, mergeable, draft; header comments only, no data change | none |
+| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | 0190 to 0192 if built |
+
+Not run locally: the whole server suite on #491, #494, #495, #510, #511 and #512 (CI ran it).
+
+## Decisions recorded
+
+- 2026-12-20: Departments moves into the MVP and is gated by the `departments` module (#500).
+  MVP screens 303 → 304.
+- 2026-12-20: Declined work stays as it is.
+- 2026-12-20: the six hand-kept files under `app/src/data/generated/` are labelled authored
+  rather than regenerated (#539).
 
 ## Migration numbers
 
@@ -45,7 +60,8 @@ the order. New work starts at 0190 and is marked "renumber at merge".
 
 1. #491, #496, #494, #512, #493, #495 (lane 1), then deploy main to staging and production
    (audit rows G2, G3).
-2. #500 (lane 2), #510 (lane 3), #511 (lane 6).
+2. #500 (lane 2), #510 (lane 3), #511 (lane 6), #539 (re-label; it and #500 both touch
+   `app/src/data/generated/rbac.ts`, on different lines).
 3. #509, #516, #517 (lane 4). #510 and #516 both add path aliases to `app/tsconfig.json`,
    `app/vite.config.ts` and `app/vitest.config.ts`; the second to merge resolves it by hand.
 4. Lanes 5a, 5b, the lane 6 follow-up, lane 7.
@@ -55,11 +71,32 @@ After each merge every other open lane merges main in and re-runs its checks.
 
 ## Questions waiting for the owner
 
-1. G4: wire "Remember me" to session length, or remove it?
-2. Should storekeepers see Declined work (lane 2)?
-3. Confirm the merge order above, including where #383 lands relative to the lane 1 pull requests.
-4. #527 (workshop fixes FIX-004 to FIX-012) and #532 (appointments tests) are open and touch
+1. G4: wire "Remember me" to session length, or remove it? Today the box is never sent to the server.
+2. Confirm the merge order above, including where #383 lands relative to the lane 1 pull requests.
+3. #527 (workshop fixes FIX-004 to FIX-012) and #532 (appointments tests) are open and touch
    lane 5a and lane 6 files. Do they merge before those lanes start?
+4. Where are the audit source documents (12 Dec audit, 13 Dec gap list, 14 Dec build plan, the
+   list of 164 scenarios)? They are not in the repository. RM1 and C8 have no definition anywhere.
+5. Another session pushed "Merge main" commits to #493, #494, #496 and #512 on 20 Dec without a
+   session trailer. Is it yours? Two sessions on one branch reject each other's pushes.
+6. #510: the new refusal sentence says "choose today or a later date, then send the order", but
+   only a draft can be edited and only an approved order can be sent. Make an approved order's
+   expected date editable, or change the sentence?
+7. #500: superadmin loses Export on four accounting screens (tax management, bank
+   reconciliation, vehicle cost report, partners current account) because the export gate now
+   follows the permission matrix. Change the matrix, or accept?
+8. Technicians can open Declined work and see declined values and lost revenue, though estimate
+   prices are hidden from them elsewhere (not confirmed at runtime). Check and hide?
+9. Workforce work: which charter does it count against (A007 and A015 are the closest), and is
+   rotation, certifications and training sessions built now on main, on a new phase-2 branch, or
+   only the KPI series now? Are certificates recorded by HR only, or verified by an outside body?
+10. S2 says to seed "message templates" at organisation creation; no such table exists. What is meant?
+11. #510 has no charter of its own; A015 (frontend) or A007 (backend)?
+12. #539: the generator drops the `TriangleAlert` icon from the icon registry (already true on
+    main). Fix the scan in a separate change, or accept the regenerated file?
+13. #493 leaves one moderate `semver` advisory (GHSA-rfgr-cjwv-66j6). Accept for the MVP?
+14. Some commits on #495, #500 and #510 carry a trailer naming a model. Removing it needs a
+    history rewrite, which the rules forbid. Leave as is?
 
 ## Staging results
 
