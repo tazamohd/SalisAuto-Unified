@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1177,
-    "cases": 11265,
+    "suites": 1178,
+    "cases": 11269,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8081,
+      "UNIT_OR_API": 8085,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -16873,6 +16873,40 @@
       "touchesRoles": [
         "technician"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-PRINT-LOAD-FAILURE-TEST-TSX",
+      "file": "app/tests/component/workshop-print-load-failure.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "print screens on a failed read"
+      ],
+      "cases": [
+        "shows a retryable error, not \"not found\", when the job card read fails",
+        "shows a retryable error when the estimate read fails",
+        "shows a retryable error when the invoice read fails",
+        "still says \"not found\" for an invoice the server says is not there"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/print/job-card",
+          "norm": "print/job-card"
+        },
+        {
+          "method": null,
+          "path": "/print/estimate",
+          "norm": "print/estimate"
+        },
+        {
+          "method": null,
+          "path": "/print/invoice",
+          "norm": "print/invoice"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
