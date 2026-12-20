@@ -128,7 +128,7 @@ export function checkPurchaseOrderSendDate(args: {
   if (!failure) return null
   return {
     ...failure,
-    message: 'The expected delivery date has passed, so this order cannot be sent to the supplier.',
+    message: 'The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order.',
   }
 }
 

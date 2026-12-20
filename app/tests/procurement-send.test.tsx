@@ -95,7 +95,7 @@ describe('the purchase-order board — sending an order to the supplier', () => 
   it("says the server's refusal of a passed delivery date in the reader's language", async () => {
     const user = userEvent.setup()
     const { api, sendPurchaseOrder } = fakeApi([po()])
-    const SENTENCE = 'The expected delivery date has passed, so this order cannot be sent to the supplier.'
+    const SENTENCE = 'The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order.'
     sendPurchaseOrder.mockRejectedValueOnce(
       new RepositoryError('rule_violated', SENTENCE, { field: 'expectedDate', status: 422 }),
     )
