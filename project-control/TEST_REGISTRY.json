@@ -18936,7 +18936,7 @@
         "warns on the stock tile when a part carries no cost",
         "says nothing extra when every part carries a cost",
         "says one and many in English",
-        "says one, two, 3 to 10 and 11 or more in Arabic"
+        "says one, two, few, many and other in Arabic"
       ],
       "caseCount": 6,
       "touches": [],
