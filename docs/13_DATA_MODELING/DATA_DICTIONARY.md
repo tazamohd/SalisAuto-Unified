@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-17
 
-Every column of every table, 5290 in total.
+Every column of every table, 5326 in total.
 
 ## `organizations`
 
@@ -359,7 +359,7 @@ One impersonation: platform support acting as a named tenant user (`drizzle/0112
 
 ## `user_login_devices`
 
-The devices an account has signed in from, one row per device per user. What a "device" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so "have I seen this device before" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled (`drizzle/0182`, release gate RB-11; 0111 created it as cascade). Users are soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly before anonymising the account, so a hard delete of a `users` row must remove the user's devices first.
+The devices an account has signed in from, one row per device per user. What a "device" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so "have I seen this device before" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled (`drizzle/0183`, release gate RB-11; 0111 created it as cascade). Users are soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly before anonymising the account, so a hard delete of a `users` row must remove the user's devices first.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -5440,6 +5440,65 @@ A derived commission line. Accruals are positive, reversals negative (`status: '
 | `commission_lines_rule_idx` | no | orgId, commissionRuleId |
 | `commission_lines_once_accrued_idx` | yes | invoiceId, commissionRuleId, trigger |
 
+## `employee_cost_profiles`
+
+One employee's cost profile: what the monthly cost and billing rate are worked out from, besides the basic salary (`employees.salaryHalalas`) and the lines below. One live row per employee. `annualLeaveDays` null means the Labour Law default (21 days, 30 after five completed years); the monthly figures are never stored, `computeCostBreakdown` in `@salis/contract/rules` works them out on read. The nationality, leave-days and markup CHECKs are SQL only. Gated on `hr`; RLS denies the own, self and external scopes outright.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `employee_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `nationality` | varchar(12) | NOT NULL | — | 'non_saudi' | — |
+| `annual_leave_days` | smallint | nullable | — | — | — |
+| `overhead_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `markup_basis_points` | integer | NOT NULL | — | 0 | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `employee_cost_profiles_org_employee_idx` | yes | orgId, employeeId |
+
+## `employee_cost_lines`
+
+The lines of an employee's cost breakdown: allowances, provisions, amortised benefits and government fees. A save replaces the whole set (the old rows are soft-deleted). `amountHalalas` is the monthly amount for `monthly`, the actual cost for `amortised` (spread over `periodMonths`), and 0 for the derived bases (`leave_provision`, `eos_provision`, `percent_of_wage`). The code, category, basis and shape CHECKs are SQL only. Gated on `hr`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `employee_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `code` | varchar(24) | NOT NULL | — | — | — |
+| `label` | varchar(120) | NOT NULL | — | — | — |
+| `label_ar` | varchar(120) | nullable | — | — | — |
+| `category` | varchar(16) | NOT NULL | — | — | — |
+| `basis` | varchar(20) | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `period_months` | smallint | nullable | — | — | — |
+| `rate_basis_points` | integer | nullable | — | — | — |
+| `in_wage_base` | boolean | NOT NULL | — | false | — |
+| `active` | boolean | NOT NULL | — | true | — |
+| `sort` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `employee_cost_lines_org_employee_code_idx` | yes | orgId, employeeId, code |
+| `employee_cost_lines_employee_idx` | no | orgId, employeeId, sort |
+
 ## `leads`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -7431,7 +7490,7 @@ A write the assistant drafted and a human has not yet decided on.
 
 ## `automation_events`
 
-The automation outbox (0176): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.
+The automation outbox (0178): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

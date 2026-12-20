@@ -5,7 +5,7 @@
  *  replaying the migration chain's foreign-key declarations. This reads the
  *  live catalogue instead: after every migration has run, no foreign key in
  *  the public schema may delete a child row because its parent went
- *  (`confdeltype = 'c'`). `drizzle/0182` replaced the last six; a new key
+ *  (`confdeltype = 'c'`). `drizzle/0183` replaced the last six; a new key
  *  that cascades fails here with its name, before the gate scan sees it.
  *
  *  The second case pins the behaviour that replaced the cascade on the one key
