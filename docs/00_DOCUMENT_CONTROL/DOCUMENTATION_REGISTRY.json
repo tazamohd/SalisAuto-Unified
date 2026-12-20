@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 26198,
+      "bytes": 26196,
       "lines": 244,
       "type": "GENERATED",
       "archived": false,
@@ -1696,8 +1696,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 27140,
-      "lines": 394,
+      "bytes": 27050,
+      "lines": 393,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1729,8 +1729,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32262,
-      "lines": 544,
+      "bytes": 32352,
+      "lines": 545,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 101200,
-      "lines": 1224,
+      "bytes": 101365,
+      "lines": 1226,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3863,8 +3863,8 @@
     {
       "path": "MASTER_SCOPE_REGISTRY.md",
       "section": "(root)",
-      "bytes": 3547,
-      "lines": 120,
+      "bytes": 3571,
+      "lines": 121,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3973,7 +3973,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 71164,
+      "bytes": 71173,
       "lines": 480,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

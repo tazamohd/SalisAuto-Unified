@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-20
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 57 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -472,6 +472,7 @@ stateDiagram-v2
 | D-Backup | `/backup` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Branches | `/branches` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Dashboard | `/dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Departments | `/departments` | app | data-backed | yes | yes | yes | verified | yes |
 | D-ForcePasswordChange | `/force-password-change` | app | data-backed | yes | yes | yes | verified | yes |
 | D-GlobalSearch | `/global-search` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Integrations | `/integrations` | app | data-backed | yes | yes | yes | verified | yes |
@@ -530,7 +531,7 @@ stateDiagram-v2
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 of 56 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **5 of 57 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

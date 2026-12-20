@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1178,
-    "cases": 11269,
+    "suites": 1180,
+    "cases": 11273,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8085,
+      "UNIT_OR_API": 8089,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -17566,6 +17566,25 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-EXPORT-PRINT-ACTIONS-GATE-TEST-TSX",
+      "file": "app/tests/export-print-actions-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExportPrintActions"
+      ],
+      "cases": [
+        "shows Export CSV for a role with the accounting export right",
+        "hides Export CSV, keeps Print, for a role without it"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
       "file": "app/tests/finance-accounting-dashboard.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -23037,6 +23056,22 @@
         "technician",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-ROLE-MATRIX-TEST-TS",
+      "file": "app/tests/unit/design-nav-role-matrix.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "sidebar against the role matrix"
+      ],
+      "cases": [
+        "maps Departments to the departments module, not hr",
+        "${role}: shows exactly the screens the matrix allows"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
