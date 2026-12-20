@@ -51,6 +51,7 @@ import {
   users,
 } from '../db/schema'
 import { seedFinanceSetup } from '../accounting/templates/seed-finance-setup'
+import { ensureEmployeeRecordForStaff } from '../modules/staff-records/staff-records.service'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -1824,6 +1825,7 @@ export function createAuthService(deps: AuthDeps) {
             })
             .returning()
           await insertTechnician(tx)
+          await ensureEmployeeRecordForStaff(tx, { orgId: principal.orgId, userId, name, branchId: requestedBranchId, actorId: principal.userId })
           await writeAudit(tx, {
             actor: principal,
             action: 'create',
@@ -1864,6 +1866,7 @@ export function createAuthService(deps: AuthDeps) {
           })
           .returning()
         await insertTechnician(tx)
+        await ensureEmployeeRecordForStaff(tx, { orgId: principal.orgId, userId, name, branchId: requestedBranchId, actorId: principal.userId })
         return toUser(row as UserRow)
       })
 
