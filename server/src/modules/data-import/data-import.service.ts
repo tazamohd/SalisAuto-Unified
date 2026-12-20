@@ -39,6 +39,7 @@ export type AuditMeta = Partial<RequestMeta>
 interface ValidRow {
   line: number
   input: Record<string, unknown>
+  lookups: Record<string, string>
 }
 
 /** Where a generic import writes: the entity's collection and its writer. */
@@ -61,6 +62,36 @@ function validationFailed(errorCount: number, rows: number): ApiError {
     'validation_failed',
     `${errorCount} problem(s) in ${rows} row(s); nothing was imported. Run a dry run to see each one.`,
   )
+}
+
+/** Resolves the `lookup` columns (`IMPORT_SPECS`) to the ids the schema takes,
+ *  under the caller's RLS, so a file from another system can link a vehicle to
+ *  its owner by phone. A phone no live customer of this tenant has is a row
+ *  error — never a vehicle silently imported without its owner. */
+async function resolveLookups(tx: Tx, entity: GenericImportEntity, valid: ValidRow[], errors: ImportRowError[], rejected: Set<number>) {
+  if (entity !== 'vehicles') return
+  const phones = [...new Set(valid.map((row) => row.lookups.customerPhone).filter((v): v is string => !!v))]
+  if (phones.length === 0) return
+  const byPhone = new Map((await repo.findCustomersByPhone(tx, phones)).map((row) => [row.phone, row]))
+  for (const row of valid) {
+    const phone = row.lookups.customerPhone
+    if (!phone || rejected.has(row.line)) continue
+    if (row.input.customerId !== undefined) {
+      errors.push({ line: row.line, column: 'customerPhone', message: 'give customerPhone or customerId, not both' })
+      rejected.add(row.line)
+      continue
+    }
+    const customer = byPhone.get(phone)
+    if (!customer) {
+      errors.push({ line: row.line, column: 'customerPhone', message: `no customer with phone "${phone}" (import customers first)` })
+      rejected.add(row.line)
+      continue
+    }
+    row.input.customerId = customer.id
+    // The vehicle lists show `ownerName`, not a join, so a row that names its
+    // owner only by phone takes the customer's name.
+    if (!row.input.ownerName) row.input.ownerName = customer.name
+  }
 }
 
 async function judge(
@@ -89,7 +120,7 @@ async function judge(
   doc.rows.forEach((cells, index) => {
     const line = doc.lines[index] ?? index + 2
     const judged = validateImportRow(spec, doc.headers, cells, line)
-    if (judged.input) valid.push({ line, input: judged.input })
+    if (judged.input) valid.push({ line, input: judged.input, lookups: judged.lookups })
     else errors.push(...judged.errors)
   })
 
@@ -120,6 +151,22 @@ async function judge(
       }
     }
   }
+
+  /* References to records that must already exist. */
+  for (const ref of repo.REFERENCES[entity] ?? []) {
+    const values = [...new Set(valid.map((row) => row.input[ref.field]).filter((v): v is string => typeof v === 'string' && v !== ''))]
+    if (values.length === 0) continue
+    const known = new Set((await repo.findLiveValues(tx, ref, values)).map((row) => row.value))
+    for (const row of valid) {
+      const value = row.input[ref.field]
+      if (typeof value === 'string' && value !== '' && !known.has(value) && !rejected.has(row.line)) {
+        errors.push({ line: row.line, column: ref.field, message: `no ${ref.label} "${value}"` })
+        rejected.add(row.line)
+      }
+    }
+  }
+
+  await resolveLookups(tx, entity, valid, errors, rejected)
 
   const accepted = valid.filter((row) => !rejected.has(row.line))
   errors.sort((a, b) => a.line - b.line)
@@ -158,6 +205,8 @@ export async function importRows(
       updatedBy: principal.userId,
     })
     if (!inserted) throw notFound(def.entity)
+    /* A writer's child rows, exactly as the generic create writes them. */
+    if (writer.afterWrite) await writer.afterWrite({ tx, principal }, inserted, row.input, null)
     await writeAudit(tx, {
       actor: principal,
       action: 'create',
