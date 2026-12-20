@@ -387,12 +387,14 @@ function FilterFigure({
 
 /** How many parts carry no cost, said the way each language counts.
  *
- *  English has one and many. Arabic number agreement has more: one and two
- *  have their own forms (قطعة واحدة, قطعتان), 3 to 10 take the plural (قطع),
- *  and 11 and up take the singular (قطعة). Each form is its own dictionary
- *  key, so the wording belongs to the translation layer, and the numeral sits
- *  outside the translated words so no language has to reorder around it (the
- *  same approach as `ValidationSummary`'s count heading). */
+ *  English has one and many. Arabic follows the CLDR plural categories
+ *  (`Intl.PluralRules('ar')`): one and two have their own forms (قطعة واحدة,
+ *  قطعتان); "few" (3-10, 103-110, ...) takes the plural (قطع); "many"
+ *  (11-99, 111-199, ...) and "other" (100-102, 1000, ...) take the singular
+ *  (قطعة). Each form is its own dictionary key, so the wording belongs to the
+ *  translation layer, and the numeral sits outside the translated words so no
+ *  language has to reorder around it (the same approach as
+ *  `ValidationSummary`'s count heading). */
 export function PartsWithoutCost({ count }: { count: number }) {
   const { t, language } = usePreferences()
   if (count === 1) return <>{t('1 part has no cost on record')}</>
@@ -403,7 +405,7 @@ export function PartsWithoutCost({ count }: { count: number }) {
       <span dir="ltr" className="font-mono">
         {count}
       </span>{' '}
-      {arabicSingular ? t('parts have no cost on record, 11 or more') : t('parts have no cost on record')}
+      {arabicSingular ? t('parts have no cost on record, in the singular count form') : t('parts have no cost on record')}
     </>
   )
 }

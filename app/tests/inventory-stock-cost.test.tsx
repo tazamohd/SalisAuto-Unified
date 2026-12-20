@@ -97,8 +97,9 @@ describe('the stock valuation', () => {
 })
 
 /** The count of unpriced parts agrees with its number in both languages.
- *  English has one and many; Arabic has one, two, 3 to 10 (the plural) and
- *  11 or more (the singular again). */
+ *  English has one and many; Arabic has one, two, the plural for the CLDR
+ *  "few" counts (3-10, 103-110) and the singular for "many" and "other"
+ *  (11-99, 100-102). */
 describe('the count of parts with no cost', () => {
   const said = (count: number, language: 'en' | 'ar') => {
     const { container, unmount } = renderWithProviders(<PartsWithoutCost count={count} />, { language })
@@ -114,12 +115,13 @@ describe('the count of parts with no cost', () => {
     expect(said(12, 'en')).toBe('12 parts have no cost on record')
   })
 
-  it('says one, two, 3 to 10 and 11 or more in Arabic', () => {
+  it('says one, two, few, many and other in Arabic', () => {
     expect(said(1, 'ar')).toBe('قطعة واحدة ليس لها تكلفة مسجّلة')
     expect(said(2, 'ar')).toBe('قطعتان ليس لهما تكلفة مسجّلة')
     expect(said(5, 'ar')).toBe('5 قطع ليس لها تكلفة مسجّلة')
     expect(said(10, 'ar')).toBe('10 قطع ليس لها تكلفة مسجّلة')
     expect(said(11, 'ar')).toBe('11 قطعة ليس لها تكلفة مسجّلة')
     expect(said(100, 'ar')).toBe('100 قطعة ليس لها تكلفة مسجّلة')
+    expect(said(103, 'ar')).toBe('103 قطع ليس لها تكلفة مسجّلة')
   })
 })
