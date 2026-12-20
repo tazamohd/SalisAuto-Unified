@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -4864,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 470073,
-      "lines": 1039,
+      "bytes": 471046,
+      "lines": 1041,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
