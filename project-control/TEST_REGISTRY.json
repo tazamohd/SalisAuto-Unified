@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1180,
-    "cases": 11273,
+    "suites": 1181,
+    "cases": 11274,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8089,
+      "UNIT_OR_API": 8090,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -11466,6 +11466,25 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-ADD-GATE-TEST-TSX",
+      "file": "app/tests/component/departments-add-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Departments add button"
+      ],
+      "cases": [
+        "${role} ${shown ? 'sees' : 'does not see'} Add Department"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "superadmin",
+        "manager"
       ]
     },
     {

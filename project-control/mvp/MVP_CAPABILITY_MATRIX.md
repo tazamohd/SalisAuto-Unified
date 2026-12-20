@@ -1,6 +1,6 @@
 # MVP Capability Matrix
 
-Generated: 2026-12-10 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
+Generated: 2026-12-20 from `project-control/MASTER_REGISTRY.json` (generator: `app/scripts/build-registry.mjs`).
 
 ## Totals
 
@@ -20,8 +20,8 @@ The three words the owner is asked to accept. `MVP` is a step of a frozen journe
 
 | Scope class | Screens | Share |
 |---|---:|---:|
-| MVP | 303 | 64.3% |
-| FULL | 140 | 29.7% |
+| MVP | 304 | 64.5% |
+| FULL | 139 | 29.5% |
 | REFERENCE | 28 | 5.9% |
 
 Registry status rungs (source of truth, not reclassified silently):
@@ -58,12 +58,12 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
 | CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 72 |
 | CAP-HR | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
-| CAP-HR | HR_ADMIN | NOT_FROZEN | FULL | 5 | 5 | 66 |
+| CAP-HR | HR_ADMIN | NOT_FROZEN | FULL | 4 | 4 | 66 |
 | CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | MVP | 12 | 12 | 48 |
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 19 |
 | CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 14 | 39 |
 | CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 13 | 13 | 75 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 50 | 50 | 238 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 51 | 51 | 238 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 40 | 40 | 17 |
