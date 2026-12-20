@@ -46,6 +46,7 @@
 import {
   checkPurchaseOrderApprovable,
   checkPurchaseOrderExpectedDate,
+  checkPurchaseOrderSendDate,
   checkPurchaseOrderSendable,
   checkReceive,
   nextMovingAverageCost,
@@ -478,10 +479,14 @@ async function refuseExpectedDateBeforeOrder(
     /* An order with no date yet is being placed now, so now is its order
      * date. */
     orderedOn: Date | string
+    /* The send step says it in the sender's terms (see
+     * `checkPurchaseOrderSendDate`); every other step uses the plain rule. */
+    rule?: typeof checkPurchaseOrderExpectedDate
   },
 ): Promise<void> {
   if (!args.expectedDate) return
-  const failure = checkPurchaseOrderExpectedDate({
+  const rule = args.rule ?? checkPurchaseOrderExpectedDate
+  const failure = rule({
     expectedDate: args.expectedDate,
     orderedOn: workshopDay(args.orderedOn, await orgTimeZone(tx, orgId)),
   })
@@ -699,6 +704,7 @@ export async function sendPurchaseOrder(
   await refuseExpectedDateBeforeOrder(tx, before.orgId, {
     expectedDate: storedExpectedDate(before.expectedAt),
     orderedOn: before.orderedAt ?? new Date(),
+    rule: checkPurchaseOrderSendDate,
   })
 
   const after = await updateRow(tx, 'purchaseOrder', before, {

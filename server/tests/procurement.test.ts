@@ -9,6 +9,8 @@
  *  new collection (a cross-tenant read is a 404, not a 403).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { sql } from 'drizzle-orm'
+import { createDb } from '../src/db/client'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -31,6 +33,21 @@ const withKey = (token: string, key: string, body: unknown) => ({
 })
 
 const API = '/api/v1'
+
+/** A calendar day counted from today in Riyadh (the zone an organization with
+ *  no time zone configured is read in), as `YYYY-MM-DD`. Counted rather than
+ *  written down, so the suite means the same thing on every day it runs. */
+function riyadhDay(offsetDays: number): string {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Riyadh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  const day = new Date(`${today}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + offsetDays)
+  return day.toISOString().slice(0, 10)
+}
 
 beforeAll(async () => {
   harness = await startHarness()
@@ -184,12 +201,11 @@ describe('the requisition → PO lifecycle', () => {
 })
 
 describe('an expected delivery date cannot be before the order date', () => {
-  /* Far enough in the past and far enough ahead that the day this suite runs
-   * on cannot move the answer: the server compares the expected date with
-   * the workshop's own day, and a date at the edge of the clock would make
-   * the test pass or fail depending on the hour it ran. */
-  const LONG_PAST = '2020-01-01'
-  const FAR_AHEAD = '2099-12-31'
+  /* A month either side of today in Riyadh: far enough that the hour the
+   * suite runs at cannot move the answer, and counted from today so neither
+   * date expires. */
+  const LONG_PAST = riyadhDay(-30)
+  const FAR_AHEAD = riyadhDay(30)
 
   it('refuses a purchase order whose expected date has already passed', async () => {
     const owner = await harness.token('owner')
@@ -569,6 +585,48 @@ describe('the send step — publishing an order to the supplier', () => {
       ...json(procurement, {}),
     })
     expect(second.statusCode, second.body).toBe(409)
+  })
+
+  it('refuses to send an order whose expected delivery date has passed, in words the sender can act on', async () => {
+    const procurement = await harness.token('procurement')
+    const code = await approvedPoWithSupplier()
+    /* The order was approved while its date was still ahead, and the day came
+     * and went before anyone sent it. No route moves a date into the past,
+     * so the passing of time is written straight to the row. */
+    const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+    try {
+      await admin.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        await tx.execute(
+          sql`update purchase_orders set expected_at = ${`${riyadhDay(-1)}T00:00:00Z`}::timestamptz where code = ${code}`,
+        )
+      })
+    } finally {
+      await admin.close()
+    }
+
+    const send = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/send`,
+      ...json(procurement, {}),
+    })
+    expect(send.statusCode, send.body).toBe(422)
+    expect(send.json()).toMatchObject({
+      error: {
+        code: 'rule_violated',
+        field: 'expectedDate',
+        message: 'The expected delivery date has passed, so this order cannot be sent to the supplier.',
+      },
+    })
+
+    /* Nothing moved: the order is still approved and still unplaced. */
+    const after = await harness.app.inject({
+      method: 'GET',
+      url: `${API}/procurement/purchase-orders/${code}`,
+      ...json(procurement),
+    })
+    expect(after.statusCode, after.body).toBe(200)
+    expect(after.json()).toMatchObject({ status: 'approved', orderedAt: null })
   })
 
   it('refuses a send from a role that may not edit procurement orders', async () => {

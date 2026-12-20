@@ -110,6 +110,28 @@ export function checkPurchaseOrderExpectedDate(args: {
   }
 }
 
+/** The same rule at the send step, said for the person sending.
+ *
+ *  An order raised as a draft is placed with the supplier when it is sent, so
+ *  its order date becomes the day it is sent. An expected date that has passed
+ *  by then is refused, and the person pressing Send did not type either date:
+ *  "before the order date" would not tell them what went wrong. This sentence
+ *  says it in their terms. Like the rule above it carries no dates, so the
+ *  screen can translate it. */
+export function checkPurchaseOrderSendDate(args: {
+  /** The expected delivery date, or null when none was set. */
+  expectedDate: string | null | undefined
+  /** The day the order is placed: the day it was placed, or the day it is sent. */
+  orderedOn: string | null | undefined
+}): RuleFailure | null {
+  const failure = checkPurchaseOrderExpectedDate(args)
+  if (!failure) return null
+  return {
+    ...failure,
+    message: 'The expected delivery date has passed, so this order cannot be sent to the supplier.',
+  }
+}
+
 /** A purchase order may only be approved while it is a draft. */
 export function checkPurchaseOrderApprovable(status: string): RuleFailure | null {
   if (status === 'draft') return null

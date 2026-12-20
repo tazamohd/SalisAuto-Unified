@@ -12,6 +12,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, type PurchaseOrderRow } from '@/data/repository'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
+import { errorText } from '@/lib/errorMessage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { type ProcurementApi } from '../Procurement'
@@ -56,7 +57,7 @@ function OrderCard({
   mayReceive: boolean
   maySend: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { role } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -138,14 +139,12 @@ function OrderCard({
       toast.show({ title: t('Purchase order sent'), description: order.code })
       refreshOrders()
     } catch (error) {
+      /* The server's refusal, in the reader's language: the send step's
+       * date rule is one of the sentences `errorText` knows. */
       toast.show({
         title: t('The order was not sent'),
         description:
-          error instanceof RepositoryError
-            ? error.message
-            : error instanceof Error
-              ? error.message
-              : t('The request failed.'),
+          error instanceof Error ? errorText(error.message, t, language) : t('The request failed.'),
         error: true,
       })
     }

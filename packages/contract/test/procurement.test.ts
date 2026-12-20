@@ -5,7 +5,7 @@ import {
   purchaseOrderSendBody,
   purchaseOrderStatus,
 } from '../src'
-import { checkPurchaseOrderExpectedDate, checkPurchaseOrderSendable } from '../src/rules'
+import { checkPurchaseOrderExpectedDate, checkPurchaseOrderSendDate, checkPurchaseOrderSendable } from '../src/rules'
 
 /** The send step of the purchase-order lifecycle (F-022).
  *
@@ -83,6 +83,25 @@ describe('checkPurchaseOrderExpectedDate', () => {
     const one = checkPurchaseOrderExpectedDate({ expectedDate: '2026-12-10', orderedOn: '2026-12-15' })
     const two = checkPurchaseOrderExpectedDate({ expectedDate: '2020-01-01', orderedOn: '2026-12-15' })
     expect(one?.message).toBe(two?.message)
+  })
+})
+
+/** The send step places a draft order with the supplier, so its order date is
+ *  the day it is sent. The person sending typed neither date, so the refusal
+ *  says what went wrong in their terms. */
+describe('checkPurchaseOrderSendDate', () => {
+  it('lets an expected date on or after the day the order is placed through', () => {
+    expect(checkPurchaseOrderSendDate({ expectedDate: '2026-12-15', orderedOn: '2026-12-15' })).toBeNull()
+    expect(checkPurchaseOrderSendDate({ expectedDate: null, orderedOn: '2026-12-15' })).toBeNull()
+  })
+
+  it('refuses an expected date that has passed, with the send step\'s own sentence', () => {
+    const failure = checkPurchaseOrderSendDate({ expectedDate: '2026-12-10', orderedOn: '2026-12-15' })
+    expect(failure).toEqual({
+      code: 'rule_violated',
+      field: 'expectedDate',
+      message: 'The expected delivery date has passed, so this order cannot be sent to the supplier.',
+    })
   })
 })
 

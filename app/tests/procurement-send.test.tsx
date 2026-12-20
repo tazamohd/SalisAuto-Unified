@@ -3,8 +3,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { OrdersPanel } from '@/screens/network/purchase-order/orders'
 import type { ProcurementApi } from '@/screens/network/Procurement'
-import type { PurchaseOrderRow } from '@/data/repository'
-import { renderWithProviders } from './helpers/render'
+import { RepositoryError, type PurchaseOrderRow } from '@/data/repository'
+import { arabic, renderWithProviders } from './helpers/render'
 
 /** The send step on the purchase-order board (F-022).
  *
@@ -90,5 +90,22 @@ describe('the purchase-order board — sending an order to the supplier', () => 
 
     expect(await screen.findByText('PO-2026-0090')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Send to supplier' })).not.toBeInTheDocument()
+  })
+
+  it("says the server's refusal of a passed delivery date in the reader's language", async () => {
+    const user = userEvent.setup()
+    const { api, sendPurchaseOrder } = fakeApi([po()])
+    const SENTENCE = 'The expected delivery date has passed, so this order cannot be sent to the supplier.'
+    sendPurchaseOrder.mockRejectedValueOnce(
+      new RepositoryError('rule_violated', SENTENCE, { field: 'expectedDate', status: 422 }),
+    )
+    renderWithProviders(<OrdersPanel api={api} />, { role: 'procurement', language: 'ar' })
+
+    await user.click(await screen.findByRole('button', { name: arabic('Send to supplier') }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: arabic('Send the order') }))
+
+    expect(await screen.findByText('انقضى تاريخ التسليم المتوقع، لذا لا يمكن إرسال هذا الطلب إلى المورد.')).toBeInTheDocument()
+    expect(screen.queryByText(SENTENCE)).toBeNull()
   })
 })

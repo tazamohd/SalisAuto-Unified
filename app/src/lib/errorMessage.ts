@@ -82,6 +82,10 @@ const CONTRACT_MESSAGES: Record<string, Copy> = {
     en: 'The expected delivery date is before the order date.',
     ar: 'تاريخ التسليم المتوقع يسبق تاريخ الطلب.',
   },
+  'The expected delivery date has passed, so this order cannot be sent to the supplier.': {
+    en: 'The expected delivery date has passed, so this order cannot be sent to the supplier.',
+    ar: 'انقضى تاريخ التسليم المتوقع، لذا لا يمكن إرسال هذا الطلب إلى المورد.',
+  },
   'That SKU is not a part this organization carries.': {
     en: 'That SKU is not a part this organization carries.',
     ar: 'رمز الصنف هذا ليس قطعة تحملها هذه المنشأة.',
