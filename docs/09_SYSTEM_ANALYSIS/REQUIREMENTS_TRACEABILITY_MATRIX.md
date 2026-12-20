@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Sources as of:** 2026-12-20
 
 ## The chain
 
@@ -30,7 +30,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 34 | 9 | 5 | 0 | 73 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 19 | 0 | 61 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 75 | 9 | 13 | 9 | 46 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 40 | 8 | 17 | 6 | 33 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 40 | 8 | 17 | 7 | 33 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 60 | 9 | 13 | 0 | 103 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 251 | 5 | 43 | 0 | 77 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 133 | 10 | 22 | 16 | 52 |
@@ -39,7 +39,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 72 | 10 | 8 | 4 | 19 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 42 | 0 | 10 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 6 | 51 | 6 | 22 | 0 | 22 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 238 | 14 | 56 | 0 | 134 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 238 | 14 | 56 | 0 | 135 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 39 | 0 | 30 | 0 | 47 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 6 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 23 | 0 | 11 | 0 | 12 |
@@ -77,6 +77,6 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 _None._
 
 
-### Rule guards with no test naming them (0 of 33)
+### Rule guards with no test naming them (0 of 34)
 
 _None._

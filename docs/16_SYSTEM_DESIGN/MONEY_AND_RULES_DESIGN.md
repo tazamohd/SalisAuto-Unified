@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-15
+**Status:** GENERATED · **Sources as of:** 2026-12-20
 
 ## Money is an integer count of halalas
 
@@ -125,6 +125,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderExpectedDate | The expected delivery date cannot fall before the order date. An order cannot be expected to arrive before it was placed. The order date is the server's own — it stamps `orderedAt` — so the check is the server's; the form reuses this rule for its inline message rather than deciding a second time. Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates order as strings — so this compares days, not instants. An order with no date yet is not checked: there is no order date to be before. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderSendable | A purchase order may only be sent to the supplier once it is approved. Sending publishes the order to the supplier's portal, so an unapproved order must never reach a supplier: the ceiling and the segregation of duties around the approval are the controls that keep a commitment honest, and the supplier only sees the order after they have passed. | GUARD | procurement | `procurement.ts` |
+| BR-PROCUREMENT-checkPurchaseOrderSendDate | The same rule at the send step, said for the person sending. An order raised as a draft is placed with the supplier when it is sent, so its order date becomes the day it is sent. An expected date that has passed by then is refused, and the person pressing Send did not type either date: "before the order date" would not tell them what went wrong. This sentence says it in their terms. Like the rule above it carries no dates, so the screen can translate it. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-purchaseOrderTotals | `subtotal + VAT`, summed from the lines by the server. Never sent by the client — a purchase order's total is decided here. | HELPER | procurement | `procurement.ts` |
 | BR-PROCUREMENT-requisitionEstimatedTotalHalalas | The VAT-exclusive estimated value of a requisition's lines. | HELPER | procurement | `procurement.ts` |

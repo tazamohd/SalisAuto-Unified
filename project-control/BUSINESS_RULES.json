@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 154,
-    "guards": 29,
+    "rules": 155,
+    "guards": 30,
     "calculations": 4,
     "constants": 31
   },
@@ -1042,6 +1042,19 @@
       "messages": [
         "This purchase order has already been sent to the supplier.",
         "A ${status} purchase order cannot be sent to the supplier — approve it first."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderSendDate",
+      "name": "checkPurchaseOrderSendDate",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "The same rule at the send step, said for the person sending. An order raised as a draft is placed with the supplier when it is sent, so its order date becomes the day it is sent. An expected date that has passed by then is refused, and the person pressing Send did not type either date: \"before the order date\" would not tell them what went wrong. This sentence says it in their terms. Like the rule above it carries no dates, so the screen can translate it.",
+      "section": null,
+      "messages": [
+        "The expected delivery date has passed, so this order cannot be sent to the supplier."
       ],
       "enforcedIn": "packages/contract/src/rules/procurement.ts",
       "evidence": "packages/contract/src/rules/procurement.ts"

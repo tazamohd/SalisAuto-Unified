@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-20
 
 ## Purpose and scope
 
@@ -212,7 +212,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 5 |
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |

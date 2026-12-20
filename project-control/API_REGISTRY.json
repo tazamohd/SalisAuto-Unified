@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -41259,7 +41259,8 @@
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
-        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
+        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {

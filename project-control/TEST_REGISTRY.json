@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1182,
-    "cases": 11302,
+    "cases": 11312,
     "byKind": {
-      "INVENTORY_INTEGRITY": 480,
+      "INVENTORY_INTEGRITY": 487,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8100,
+      "UNIT_OR_API": 8103,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -12619,9 +12619,10 @@
       ],
       "cases": [
         "counts the three open statuses and nothing else, in the portal",
-        "counts the same orders on the parts dashboard"
+        "counts the same orders on the parts dashboard",
+        "counts the same orders on the procurement dashboard"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -18926,15 +18927,18 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "app",
       "describes": [
-        "the stock valuation"
+        "the stock valuation",
+        "the count of parts with no cost"
       ],
       "cases": [
         "values the stock at cost, counting a part with no cost as zero",
         "still keeps the cost away from a role that may not see it",
         "warns on the stock tile when a part carries no cost",
-        "says nothing extra when every part carries a cost"
+        "says nothing extra when every part carries a cost",
+        "says one and many in English",
+        "says one, two, 3 to 10 and 11 or more in Arabic"
       ],
-      "caseCount": 4,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },
@@ -19925,6 +19929,7 @@
         "asks for over-receipt approval before sending overReceiptApproved",
         "tells a role that may view but not receive why it cannot",
         "issues an approved part request waiting on one of the order SKUs",
+        "says the server's refusal of an issue in the reader's language",
         "shows the empty state for an order with no lines",
         "shows a load error with Retry when the order cannot be read",
         "keeps the barcode scan, short-delivery choice and invoice photo as not-available regions",
@@ -19955,7 +19960,7 @@
         "reads the part from ?id=",
         "with no part offers the parts to choose from rather than the first one"
       ],
-      "caseCount": 34,
+      "caseCount": 35,
       "touches": [
         {
           "method": null,
@@ -20572,9 +20577,10 @@
         "offers the send on an approved order and calls the server when it is confirmed",
         "does not send when the confirmation is dismissed",
         "offers no send on a draft order — it is not approved yet",
-        "offers no send to a role that may not edit procurement orders"
+        "offers no send to a role that may not edit procurement orders",
+        "says the server's refusal of a passed delivery date in the reader's language"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "procurement",
@@ -25718,6 +25724,7 @@
         "purchaseOrderSendBody",
         "checkPurchaseOrderSendable",
         "checkPurchaseOrderExpectedDate",
+        "checkPurchaseOrderSendDate",
         "PURCHASE_ORDER_STATUS_TRANSITIONS",
         "OPEN_PURCHASE_ORDER_STATUSES"
       ],
@@ -25733,6 +25740,8 @@
         "refuses an expected date before the order date",
         "checks nothing when there is no expected date, or no order date",
         "says the same thing every time, so the screen can translate it",
+        "lets an expected date on or after the day the order is placed through",
+        "refuses an expected date that has passed, with the send step\\'s own sentence",
         "sends an approved order, and never a draft one",
         "names every state the enum knows",
         "is exactly the orders whose goods have not all arrived",
@@ -25741,7 +25750,7 @@
         "names only statuses the purchase-order enum knows",
         "leaves every status it does not name outside the open set"
       ],
-      "caseCount": 18,
+      "caseCount": 20,
       "touches": [],
       "touchesRoles": []
     },
@@ -44566,6 +44575,7 @@
         "cannot issue an unapproved request, and books nothing trying",
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
         "refuses to issue a part the request does not name, and books nothing",
+        "refuses an issue when the part the request names has left the catalogue, and books nothing",
         "obeys the stock rule: more than is on hand is refused and the request stays approved",
         "needs inventory:e — a manager-approved request is not issued by a technician",
         "asks for the part when the request names no SKU, and issues the one chosen",
@@ -44574,7 +44584,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
           "method": "POST",
@@ -47535,6 +47545,7 @@
         "refuses a purchase order whose expected date has already passed",
         "accepts an expected date that has not passed",
         "refuses an edit that moves the expected date before the order",
+        "reads today in the organization's own time zone, not a fixed one",
         "refuses approval above the role ceiling and allows it below",
         "refuses the raiser approving their own order (segregation of duties)",
         "receives up to ordered, then refuses an over-receipt that is not approved",
@@ -47545,11 +47556,12 @@
         "refuses to send an order that is not approved",
         "refuses to send an order that names no supplier in the directory",
         "refuses to send the same order twice",
+        "refuses to send an order whose expected delivery date has passed, in words the sender can act on",
         "refuses a send from a role that may not edit procurement orders",
         "hides another organization’s requisition, PO and suppliers",
         "refuses a role without procurement access and serves one with it"
       ],
-      "caseCount": 19,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -47585,6 +47597,11 @@
           "method": null,
           "path": "/api/v1/procurement/requisitions/${id}/approve",
           "norm": "procurement/requisitions/*/approve"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/org-settings/org",
+          "norm": "org-settings/org"
         },
         {
           "method": null,
