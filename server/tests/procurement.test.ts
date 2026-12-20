@@ -294,20 +294,26 @@ describe('an expected delivery date cannot be before the order date', () => {
     /* The seed carries no org settings row, so the first write creates it. */
     const west = await setZone(FAR_WEST)
     expect(west.statusCode, west.body).toBe(201)
-    /* Today in the far west is today for a workshop there. */
-    const accepted = await raise(dayIn(FAR_WEST))
-    expect(accepted.statusCode, accepted.body).toBe(201)
+    /* The row's version after the last write that landed, for the reset. */
+    let version = (west.json() as { _version: number })._version
+    try {
+      /* Today in the far west is today for a workshop there. */
+      const accepted = await raise(dayIn(FAR_WEST))
+      expect(accepted.statusCode, accepted.body).toBe(201)
 
-    const east = await setZone(FAR_EAST, (west.json() as { _version: number })._version)
-    expect(east.statusCode, east.body).toBe(200)
-    /* For a workshop in the far east the same day is already over. */
-    const refused = await raise(dayIn(FAR_WEST))
-    expect(refused.statusCode, refused.body).toBe(422)
-    expect(refused.json()).toMatchObject({ error: { code: 'rule_violated', field: 'expectedDate' } })
-
-    /* Put the org back to "not configured" for the suites after this one. */
-    const reset = await setZone(null, (east.json() as { _version: number })._version)
-    expect(reset.statusCode, reset.body).toBe(200)
+      const east = await setZone(FAR_EAST, version)
+      expect(east.statusCode, east.body).toBe(200)
+      version = (east.json() as { _version: number })._version
+      /* For a workshop in the far east the same day is already over. */
+      const refused = await raise(dayIn(FAR_WEST))
+      expect(refused.statusCode, refused.body).toBe(422)
+      expect(refused.json()).toMatchObject({ error: { code: 'rule_violated', field: 'expectedDate' } })
+    } finally {
+      /* Put the org back to "not configured" for the suites after this one,
+       * whether or not an assertion above failed. */
+      const reset = await setZone(null, version)
+      expect(reset.statusCode, reset.body).toBe(200)
+    }
   })
 })
 
