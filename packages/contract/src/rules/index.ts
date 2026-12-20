@@ -41,3 +41,5 @@ export * from './labour'
 export * from './document-lines'
 /* Finance F1-07: matching (payments over open items) and payment state. */
 export * from './matching'
+/* HR: employee cost breakdown (monthly cost, provisions, billing rate). */
+export * from './employee-cost'

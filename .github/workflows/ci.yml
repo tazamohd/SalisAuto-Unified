@@ -521,6 +521,18 @@ jobs:
           NODE_ENV: test
         run: npx tsx scripts/set-demo-passwords.ts
 
+      # The e2e organization the nine MVP-scenario specs sign in as: one
+      # made-up tenant with one e2e-*@salisauto.sa login per role, the
+      # customers/vehicles/parts/bays/services their scenarios key off, and
+      # one open job card. Idempotent (on conflict do update) and refuses
+      # production, like the seed steps above it; the existing demo tenant
+      # keeps running alongside it in the same database.
+      - name: Seed the e2e organization
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/seed-e2e.ts
+
       # A background process outlives its step on the runner, the same pattern
       # the e2e job's preview relies on.
       - name: Start the API

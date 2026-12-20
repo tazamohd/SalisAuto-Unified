@@ -15,6 +15,7 @@ import {  bulkDeleteBody,
   bulkUpdateBody,
   IF_MATCH_VERSION_HEADER,
 } from '@salis/contract'
+import { recordTrigger, triggerFor } from '../ai/triggers'
 import { writeAudit } from '../audit/audit'
 import { markPlatformReadRecorded, notePlatformRead } from '../audit/platform-reads'
 import type { Database } from '../db/client'
@@ -167,6 +168,11 @@ export function registerCollectionRoutes(app: FastifyInstance, deps: RouteDeps):
 
 function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef): void {
   const base = `/${def.path}`
+  /* AI3: whether a create on this collection is an automation event. Looked
+   * up once, at registration, from the one table `onSend` also reads, so a
+   * generated route records its own outbox row inside the same transaction as
+   * the row it describes rather than leaving `onSend` to insert one later. */
+  const createTrigger = triggerFor('POST', `/api/v1${base}`)
   const writer: Writer | undefined = def.writable ? WRITERS[def.key] : undefined
 
   app.get(base, async (request) => {
@@ -331,6 +337,15 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
           after: shown,
           ...metaOf(request),
         })
+
+        /* The outbox row joins this transaction, so a failure after the write
+         * rolls back both: there is no state in which the row exists and the
+         * event that should have followed it does not, nor one in which the
+         * client is told 500 for a write that landed. `onSend` only queues
+         * the evaluation. */
+        if (createTrigger) {
+          await recordTrigger(request, tx, principal, createTrigger.event, String(row.id))
+        }
         return presentRow(def, principal, shown)
       })
 

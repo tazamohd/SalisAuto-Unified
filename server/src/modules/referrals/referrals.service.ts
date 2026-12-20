@@ -21,6 +21,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { appendEntry, loadCustomer } from '../loyalty/loyalty.service'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './referrals.repository'
 import type { ReferralRow } from './referrals.repository'
 
@@ -212,6 +213,7 @@ export async function rewardReferral(
   if (referral.status !== 'pending') {
     throw conflict(`This referral is already ${referral.status}.`)
   }
+  assertTransition('referral', referral.status, 'rewarded')
   const { entry, balance } = await appendEntry(tx, {
     principal,
     customerId: referral.referrerCustomerId,
@@ -245,6 +247,7 @@ export async function cancelReferral(tx: Tx, principal: Principal, id: string, m
   if (referral.status !== 'pending') {
     throw conflict(`Only a pending referral can be cancelled; this one is ${referral.status}.`)
   }
+  assertTransition('referral', referral.status, 'cancelled')
   const updated = await repo.updateReferral(tx, referral.id, { status: 'cancelled', updatedBy: principal.userId })
   if (!updated) throw notFound('Referral')
   await writeAudit(tx, {

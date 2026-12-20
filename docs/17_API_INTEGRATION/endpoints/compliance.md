@@ -10,7 +10,7 @@
 
 # API — compliance
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 25 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-14 · 25 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 | DELETE | `/api/v1/compliance/obligations/:id` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/compliance/obligations/:id` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/compliance/obligations/:id` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/compliance/obligations/bulk-delete` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/compliance/obligations/bulk-update` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/compliance/obligations/export` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -29,7 +29,7 @@
 | DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/environment/waste-disposals/:id` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/environment/waste-disposals/bulk-delete` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/environment/waste-disposals/bulk-update` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/environment/waste-disposals/export` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

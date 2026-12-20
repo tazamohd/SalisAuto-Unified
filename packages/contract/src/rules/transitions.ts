@@ -20,7 +20,11 @@
  *   - customers — vehicle, driver (MM-01), fleet contract (on `contractStatus`),
  *     CRM task, and the tenant's subscription request;
  *   - call center — the call log (logged → follow-up → resolved; pack R);
- *   - part warranty claims against a supplier or the OEM (GL-07).
+ *   - part warranty claims against a supplier or the OEM (GL-07);
+ *   - the remaining money and stock records (PR-14): commission line, daily
+ *     close, fiscal period, saved card, discount code, part line, workshop tool
+ *     and tool request, stored item, loan, ZATCA unit and submission, referral,
+ *     fleet contract version, repair authorization and claim supplement.
  *
  *  Four rules shape every table:
  *
@@ -142,6 +146,32 @@ import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS } from '../entities/staff'
 /* ── GL-07: part warranty claims ── */
 import { PART_WARRANTY_CLAIM_TRANSITIONS } from '../entities/partWarranty'
 /* ── end GL-07 ── */
+/* ── PR-14: the remaining money and stock lifecycles ── */
+import { COMMISSION_LINE_STATUS_TRANSITIONS } from '../entities/commission'
+import { DAILY_CLOSE_STATUS_TRANSITIONS } from '../entities/daily-close'
+import { FISCAL_PERIOD_STATUS_TRANSITIONS } from '../entities/ledger'
+import { PAYMENT_TOKEN_STATUS_TRANSITIONS } from '../entities/payment-token'
+import { DISCOUNT_CODE_STATUS_TRANSITIONS } from '../entities/promotion'
+import { PART_WARRANTY_STATUS_TRANSITIONS } from '../entities/partWarranty'
+import {
+  TOOL_STATUS_TRANSITIONS,
+  TOOL_REQUEST_STATUS_TRANSITIONS,
+} from '../entities/workshop-tool'
+import {
+  STORED_ITEM_STATUS_TRANSITIONS,
+  LOANER_AGREEMENT_STATUS_TRANSITIONS,
+} from '../entities/workshop-ops'
+import {
+  ZATCA_UNIT_STATUS_TRANSITIONS,
+  ZATCA_SUBMISSION_STATUS_TRANSITIONS,
+} from '../entities/zatca-admin'
+import { REFERRAL_STATUS_TRANSITIONS } from '../entities/crm-loyalty'
+import { FLEET_VERSION_STATUS_TRANSITIONS } from '../entities/fleet'
+import {
+  INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS,
+  INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS,
+} from '../entities/insurance'
+/* ── end PR-14 ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -219,6 +249,24 @@ export type LifecycleKey =
   /* ── OC-03: PDPL data-subject requests ── */
   | 'dataSubjectRequest'
   /* ── end OC-03 ── */
+  /* ── PR-14: the remaining money and stock lifecycles ── */
+  | 'commissionLine'
+  | 'dailyClose'
+  | 'fiscalPeriod'
+  | 'paymentToken'
+  | 'discountCode'
+  | 'partWarranty'
+  | 'workshopTool'
+  | 'toolRequest'
+  | 'storedItem'
+  | 'loanerAgreement'
+  | 'zatcaUnit'
+  | 'zatcaSubmission'
+  | 'referral'
+  | 'fleetVersion'
+  | 'insuranceRepairAuth'
+  | 'insuranceSupplement'
+  /* ── end PR-14 ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -652,6 +700,121 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
       'Move it with the request action, which records who handled it and what was done.',
   },
   /* ── end OC-03 ── */
+  /* ── PR-14: the remaining money and stock lifecycles ── */
+  /* Each table says why beside its enum. Where the enum names a state nothing
+   * writes, the table gives it no way in rather than inventing a move. */
+  commissionLine: {
+    table: COMMISSION_LINE_STATUS_TRANSITIONS,
+    label: 'A commission line',
+    field: 'status',
+    editable: [],
+    editHint: 'A reversal is a new line.',
+  },
+  dailyClose: {
+    table: DAILY_CLOSE_STATUS_TRANSITIONS,
+    label: 'A daily close',
+    field: 'status',
+    editable: [],
+    editHint: 'Close the day from the daily close screen.',
+  },
+  fiscalPeriod: {
+    table: FISCAL_PERIOD_STATUS_TRANSITIONS,
+    label: 'A fiscal period',
+    field: 'status',
+    editable: [],
+    editHint: 'Lock or reopen it with the period action.',
+  },
+  paymentToken: {
+    table: PAYMENT_TOKEN_STATUS_TRANSITIONS,
+    label: 'A saved card',
+    field: 'status',
+    editable: [],
+    editHint: 'The customer removes it.',
+  },
+  discountCode: {
+    table: DISCOUNT_CODE_STATUS_TRANSITIONS,
+    label: 'A discount code',
+    field: 'status',
+    editable: ['active', 'paused'],
+  },
+  partWarranty: {
+    table: PART_WARRANTY_STATUS_TRANSITIONS,
+    label: 'A part line',
+    field: 'status',
+    editable: [],
+    editHint: 'Close the part line.',
+  },
+  workshopTool: {
+    table: TOOL_STATUS_TRANSITIONS,
+    label: 'A tool',
+    field: 'status',
+    editable: ['available', 'maintenance', 'retired'],
+    editHint: 'Check it out to a technician.',
+  },
+  toolRequest: {
+    table: TOOL_REQUEST_STATUS_TRANSITIONS,
+    label: 'A tool request',
+    field: 'status',
+    editable: [],
+    editHint: 'Approve, reject or cancel it; a checkout fulfils it.',
+  },
+  storedItem: {
+    table: STORED_ITEM_STATUS_TRANSITIONS,
+    label: 'A stored item',
+    field: 'status',
+    editable: [],
+    editHint: 'Release it.',
+  },
+  loanerAgreement: {
+    table: LOANER_AGREEMENT_STATUS_TRANSITIONS,
+    label: 'A loan',
+    field: 'status',
+    editable: [],
+    editHint: 'Record the return.',
+  },
+  zatcaUnit: {
+    table: ZATCA_UNIT_STATUS_TRANSITIONS,
+    label: 'An EGS unit',
+    field: 'status',
+    editable: [],
+    editHint: 'Use the onboarding steps.',
+  },
+  zatcaSubmission: {
+    table: ZATCA_SUBMISSION_STATUS_TRANSITIONS,
+    label: 'A queued ZATCA submission',
+    field: 'status',
+    editable: [],
+    editHint: "Only the authority's answer settles it.",
+  },
+  referral: {
+    table: REFERRAL_STATUS_TRANSITIONS,
+    label: 'A referral',
+    field: 'status',
+    editable: [],
+    editHint: 'Reward or cancel it.',
+  },
+  fleetVersion: {
+    table: FLEET_VERSION_STATUS_TRANSITIONS,
+    label: 'A contract version',
+    field: 'status',
+    editable: [],
+    editHint: 'Approve or reject it.',
+  },
+  insuranceRepairAuth: {
+    table: INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS,
+    label: 'A repair authorization',
+    field: 'status',
+    editable: [],
+    editHint: 'Record a new authorization, which supersedes it.',
+  },
+  insuranceSupplement: {
+    table: INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS,
+    label: 'A claim supplement',
+    field: 'status',
+    editable: [],
+    editHint: "Record the insurer's answer.",
+  },
+  /* ── end PR-14 ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

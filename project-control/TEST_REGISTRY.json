@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1118,
-    "cases": 10840,
+    "suites": 1178,
+    "cases": 11269,
     "byKind": {
-      "INVENTORY_INTEGRITY": 448,
+      "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 946,
-      "FINANCIAL_INTEGRITY": 654,
+      "E2E": 964,
+      "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8008,
-      "CONTRACT": 397,
-      "DATA_FIDELITY": 18
+      "UNIT_OR_API": 8085,
+      "CONTRACT": 681,
+      "DATA_FIDELITY": 23
     }
   },
   "suites": [
@@ -1549,6 +1549,38 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-FD3-APPOINTMENT-RESCHEDULE-SPEC-TS",
+      "file": "app/e2e/live/fd3-appointment-reschedule.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FD3 — front desk creates an appointment, then reschedules it"
+      ],
+      "cases": [
+        "FD3 — front desk creates an appointment, then reschedules it",
+        "book a customer in on the appointments list, then move the booking to a later slot"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
       "file": "app/e2e/live/invite-acceptance.spec.ts",
       "kind": "E2E",
@@ -1711,6 +1743,82 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
+      "file": "app/e2e/live/ra6-estimate-create-send.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RA6 — an estimate is created and sent to the customer"
+      ],
+      "cases": [
+        "RA6 — an estimate is created and sent to the customer",
+        "type the first line, create the estimate, send the approval link"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RH13-LEAVE-DECISIONS-SPEC-TS",
+      "file": "app/e2e/live/rh13-leave-decisions.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RH13 — HR approves and declines a leave request"
+      ],
+      "cases": [
+        "RH13 — HR approves and declines a leave request",
+        "approve one request, reject the other, and the decisions read back final"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": null,
+          "path": "/unauthorized",
+          "norm": "unauthorized"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/leave-requests/${encodeURIComponent(id)}",
+          "norm": "leave-requests/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
       "file": "app/e2e/live/role-scope.spec.ts",
       "kind": "E2E",
@@ -1743,6 +1851,55 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+      "file": "app/e2e/live/rt6-technician-clock-job-timer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RT6 — a technician clocks in and the job timer starts and stops"
+      ],
+      "cases": [
+        "RT6 — a technician clocks in and the job timer starts and stops",
+        "clock in, start and stop the job timer, clock out"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/current",
+          "norm": "job-timer/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/time-clock/current",
+          "norm": "time-clock/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-out",
+          "norm": "time-clock/clock-out"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
@@ -1916,6 +2073,221 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-W7-INSPECTION-PHOTOS-SPEC-TS",
+      "file": "app/e2e/live/w7-inspection-photos.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "W7 — inspection photos are added to a job card and shown on it"
+      ],
+      "cases": [
+        "W7 — inspection photos are added to a job card and shown on it",
+        "fail a checklist point, add evidence, and read the photo back on the job card"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/media",
+          "norm": "media"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-media",
+          "norm": "inspection-media"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF10-DECLINED-WORK-FOLLOW-UP-SPEC-TS",
+      "file": "app/e2e/live/wf10-declined-work-follow-up.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF10 — work the customer declined shows up for follow-up"
+      ],
+      "cases": [
+        "WF10 — work the customer declined shows up for follow-up",
+        "a declined estimate line is tracked, then scheduled for follow-up"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate._id}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimate._id}/lines/${line!.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/declined-jobs",
+          "norm": "declined-jobs"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
+      "file": "app/e2e/live/wf14-day-close.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF14 — day close totals the day and locks it"
+      ],
+      "cases": [
+        "WF14 — day close totals the day and locks it",
+        "total the days payments, count the drawer, close it, and prove it locked"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/daily-close",
+          "norm": "daily-close"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+      "file": "app/e2e/live/wf2-check-in-becomes-job-card.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF2 — an appointment is checked in and becomes a job card"
+      ],
+      "cases": [
+        "WF2 — an appointment is checked in and becomes a job card",
+        "open the job card from the booking, then complete its check-in"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/appointment-calendar",
+          "norm": "appointment-calendar"
+        },
+        {
+          "method": null,
+          "path": "/transition",
+          "norm": "transition"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/${encodeURIComponent(id)}",
+          "norm": "appointments/*"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WF9-APPROVAL-ESCALATION-SPEC-TS",
+      "file": "app/e2e/live/wf9-approval-escalation.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "WF9 — an approval that waits is escalated to the next person"
+      ],
+      "cases": [
+        "WF9 — an approval that waits is escalated to the next person",
+        "the over-ceiling row waits flagged; the within-ceiling row is decided by the next approver"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/requisitions/${row._id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/requisitions/${raised[0]!._id}",
+          "norm": "procurement/requisitions/*"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
@@ -8475,7 +8847,7 @@
         "manager (accounting:vx, view and export only) sees neither, even with a permissive server authority",
         "owner (admin:vcedax) sees the import controls and the export buttons",
         "manager (admin:v, no create) sees no import card at all",
-        "superadmin (admin:vcedax but no x on customers, vehicles or inventory) gets import without export",
+        "superadmin (admin:vcedax, x on departments only) gets import, and exports departments alone",
         "owner (aiadmin:vcedax) sees both switches and the budget save",
         "manager (ai:vce but no aiadmin) sees the facts read-only, with no switch and no save",
         "technician (jobcards:ve) gets the verdict controls",
@@ -16503,6 +16875,40 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-PRINT-LOAD-FAILURE-TEST-TSX",
+      "file": "app/tests/component/workshop-print-load-failure.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "print screens on a failed read"
+      ],
+      "cases": [
+        "shows a retryable error, not \"not found\", when the job card read fails",
+        "shows a retryable error when the estimate read fails",
+        "shows a retryable error when the invoice read fails",
+        "still says \"not found\" for an invoice the server says is not there"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/print/job-card",
+          "norm": "print/job-card"
+        },
+        {
+          "method": null,
+          "path": "/print/estimate",
+          "norm": "print/estimate"
+        },
+        {
+          "method": null,
+          "path": "/print/invoice",
+          "norm": "print/invoice"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
       "file": "app/tests/component/workshop-schedule.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17822,6 +18228,48 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-PARITY-TEST-TS",
+      "file": "app/tests/hr-employee-cost-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the transcribed employee cost rule agrees with the contract"
+      ],
+      "cases": [
+        "has the same standard template",
+        "has the same constants",
+        "works out the same breakdown: ${name}",
+        "rounds and counts years the same way"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-TEST-TSX",
+      "file": "app/tests/hr-employee-cost.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the employee cost breakdown editor"
+      ],
+      "cases": [
+        "previews the sheet total from the standard lines and saves them as halalas",
+        "reads Arabic-Indic digits and refuses text that is not a number",
+        "keeps a huge markup from breaking the preview and blocks the save",
+        "keeps the preview working while a percentage is typed from a leading decimal point",
+        "keeps the draft when someone else saved first, and saves against their version",
+        "lets a read-only HR role read the breakdown without a save",
+        "shows a hidden salary as locked, never as a zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
       "file": "app/tests/hr-fixture.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18245,7 +18693,7 @@
         "Reserved ≤ Available, and consumption never eats a reservation",
         "no double consumption, no double receiving, no duplicate transfer",
         "the movement types the API records",
-        "receiving against a purchase order"
+        "receiving against a purchase order — checkReceipt"
       ],
       "cases": [
         "applies the same sign to every movement type",
@@ -24392,6 +24840,934 @@
       ]
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ACCOUNT-TEST-TS",
+      "file": "packages/contract/test/account.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "account types (finance F1-01)"
+      ],
+      "cases": [
+        "lists Odoo’s 18 technical types, each with an English and an Arabic label",
+        "derives the five classes the ledger reads",
+        "refuses an unknown type and a malformed currency",
+        "refuses a group range that ends before it starts, and places codes by prefix",
+        "places a code in the narrowest covering group"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ACCOUNTING-INTEGRATION-BOUNDARY-TEST-TS",
+      "file": "packages/contract/test/accounting-integration-boundary.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "unconfigured accounting integration boundary"
+      ],
+      "cases": [
+        "has no selected ERP adapter or speculative credential fields",
+        "cannot report a connection from stale evidence when no adapter exists"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-AUTH-OTP-TEST-TS",
+      "file": "packages/contract/test/auth-otp.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "mobile OTP sign-in contract"
+      ],
+      "cases": [
+        "normalizes Saudi local and international mobile numbers",
+        "refuses malformed or non-international numbers",
+        "requires an explicit login purpose for a session exchange"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-BANK-ACCOUNT-SUMMARY-TEST-TS",
+      "file": "packages/contract/test/bank-account-summary.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "bankAccountSummary"
+      ],
+      "cases": [
+        "defines explicit integer halalas, signed movement, nullable imported labels and server totals"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-BANK-RECONCILIATION-TEST-TS",
+      "file": "packages/contract/test/bank-reconciliation.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "scoreBankMatch",
+        "normaliseBankReference",
+        "bankDayGap",
+        "compareBankMatches",
+        "the import row",
+        "the match body"
+      ],
+      "cases": [
+        "scores a full agreement at 100 and still does not decide",
+        "ranks the amount above the date above the reference",
+        "makes an exact amount suggestable on its own, and a near amount not",
+        "suggests a near amount once the date agrees",
+        "scores nothing for an amount outside the tolerance or a date outside the window",
+        "bands the date: same day, three days, seven days, then nothing",
+        "does not throw on an unparseable date — it scores no date points",
+        "reads a partially matching reference, but not two short numbers coinciding",
+        "scores no reference points when either side has none",
+        "reads the three spellings one bank uses for one reference as one",
+        "is empty for nothing",
+        "counts whole days, in either order, and spans a month end",
+        "is null for a date that is not one",
+        "orders by score, then amount, then date, then id — and is stable",
+        "accepts a line and rejects one that is not a movement",
+        "refuses a negative amount — the direction carries the sign",
+        "refuses a direction that is neither",
+        "publishes a template header that is exactly the accepted columns",
+        "takes one book-side reference, or none",
+        "refuses two, because a line is one movement",
+        "refuses anything else, so a match cannot smuggle an amount"
+      ],
+      "caseCount": 21,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-BRANCH-STOCK-TEST-TS",
+      "file": "packages/contract/test/branch-stock.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "shelfDraw",
+        "movementCreate branch fields",
+        "branchStockQuery"
+      ],
+      "cases": [
+        "takes from the branch shelf first, then from unallocated stock",
+        "refuses to reach another branch’s shelf",
+        "lets a backorderable part run past zero into the unallocated remainder",
+        "uses only unallocated stock when no branch is named",
+        "accepts a transfer from an explicit source or from unallocated stock",
+        "keeps the source on transfers and the shelf on everything else",
+        "reads the low flag and pagination from query strings"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-DAILY-CLOSE-TEST-TS",
+      "file": "packages/contract/test/daily-close.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "dailyCloseBucketOf",
+        "dailyCloseBody"
+      ],
+      "cases": [
+        "puts every contract tender in exactly one drawer",
+        "never guesses an unknown stored tender into the cash drawer",
+        "requires a count to close the day",
+        "opens a day without a count, and refuses a fractional or negative count",
+        "refuses a date that is not YYYY-MM-DD"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-DIAGNOSTICS-TEST-TS",
+      "file": "packages/contract/test/diagnostics.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the diagnostic record bodies"
+      ],
+      "cases": [
+        "trim the required text and refuse a blank one",
+        "default what the report can show without",
+        "accept a finding made by eye — no scan code and no Arabic yet",
+        "keep money whole and non-negative, and time and quantity positive",
+        "refuse a value off the ladders the report tints",
+        "hold the column widths: a finding longer than the column is refused, not cut"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-EMPLOYEE-COST-TEST-TS",
+      "file": "packages/contract/test/employee-cost.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the standard template reproduces the Cost Breakdown sheet — computeCostBreakdown",
+        "Labour Law provisions",
+        "GOSI as a percentage",
+        "billing",
+        "arithmetic helpers",
+        "the save body refuses bad shapes"
+      ],
+      "cases": [
+        "works every line out to the sheet figure, to the halala",
+        "totals the rounded lines plus the basic salary: 4,052.16 SAR",
+        "bills the cost unchanged when there is no overhead or markup, as on the sheet",
+        "uses 21 leave days and the basic salary as the wage",
+        "validates as a save body",
+        "moves to 30 leave days and a full month of end of service after five years",
+        "lets a profile set its own leave days",
+        "counts monthly lines marked as wage toward the provisions",
+        "takes the rate of the wage",
+        "caps the GOSI wage at 45,000 SAR",
+        "adds overhead and a markup on the cost",
+        "leaves inactive lines out of every total",
+        "rounds half up",
+        "multiplies in exact integers before rounding",
+        "counts completed years",
+        "needs months on an amortised line",
+        "needs a rate on a percentage line, and no amount",
+        "refuses a negative or fractional amount",
+        "refuses a standard code twice but allows several custom lines",
+        "only lets a monthly line count toward the wage"
+      ],
+      "caseCount": 20,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ENVELOPE-TEST-TS",
+      "file": "packages/contract/test/envelope.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "listQuery",
+        "paged",
+        "errorEnvelope"
+      ],
+      "cases": [
+        "coerces the flat query-string form and applies the defaults",
+        "trims the free-text search",
+        "accepts field and field:asc|desc sort forms",
+        "refuses a page size over the 200 cap",
+        "refuses a malformed sort expression",
+        "validates the { rows, page } shape every list endpoint returns",
+        "refuses page meta that no client renderer can draw",
+        "parses the failure body shape every non-2xx shares",
+        "accepts the optional both-languages refusal",
+        "refuses a code outside the documented taxonomy",
+        "enum and HTTP status map name exactly the same set of codes"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-EQUIPMENT-WARRANTY-TEST-TS",
+      "file": "packages/contract/test/equipment-warranty.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "equipment warranty write boundary"
+      ],
+      "cases": [
+        "enforces the YYYY-MM-DD shape and lets the server own the calendar check",
+        "lets a backdated entry carry its own status, but never a claimedAt",
+        "keeps expired terminal and allows a claim to be withdrawn",
+        "presents the row with the server-owned warranty number and claimedAt"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ESTIMATE-CUSTOMER-SIGN-TEST-TS",
+      "file": "packages/contract/test/estimate-customer-sign.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "estimate customer sign contract"
+      ],
+      "cases": [
+        "accepts either signature surface beside the verified challenge",
+        "refuses a verified challenge that has no signature behind it",
+        "names the signature as the missing field, so a screen can point at it",
+        "refuses a challenge id that is not a ULID, and fields that are not this route's to take",
+        "bounds the drawn path and the typed name",
+        "describes the result: signed, when, under which challenge, and a status it did not move"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ESTIMATE-ELIGIBILITY-TEST-TS",
+      "file": "packages/contract/test/estimate-eligibility.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "estimate eligibility"
+      ],
+      "cases": [
+        "approves a sent estimate only",
+        "declines a sent or expired estimate, and nothing else",
+        "fails closed on a status the table does not name",
+        "is derived from the lifecycle table, not declared beside it",
+        "leaves the draft no way to reach a decision",
+        "keeps both decisions final"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-EXPENSE-TEST-TS",
+      "file": "packages/contract/test/expense.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "expense summary"
+      ],
+      "cases": [
+        "accepts whole-scope counts and refuses fractional or unsafe counts"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-FINANCE-GLOSSARY-TEST-TS",
+      "file": "packages/contract/test/finance-glossary.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "finance glossary (F1-09, H2)"
+      ],
+      "cases": [
+        "gives every term an English and an Arabic reading, the Arabic in Arabic script",
+        "reads a term in either language",
+        "agrees with the contract label tables where both name the same thing",
+        "reads an enum value from its table, and the raw value for one the table does not name",
+        "labels every journal type"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-GATE-PASS-RELEASE-TEST-TS",
+      "file": "packages/contract/test/gate-pass-release.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "checkGatePassRelease",
+        "customerGatePassResponse"
+      ],
+      "cases": [
+        "refuses a pass while the card has no issued invoice",
+        "refuses a pass while an issued invoice is not paid in full, and names how many",
+        "allows the pass once every issued invoice is paid",
+        "never refuses when the garage releases on account",
+        "is a boolean decision in the catalog, recorded as D-221",
+        "accepts no pass yet, and a pass with its expiry flag"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-IMPORT-TEMPLATES-TEST-TS",
+      "file": "packages/contract/test/import-templates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the pack as a whole"
+      ],
+      "cases": [
+        "documents exactly the importer\\'s columns, in order",
+        "explains every column in English and Arabic",
+        "has example rows that the importer accepts, read back from its own CSV",
+        "names only real columns in its examples",
+        "marks required exactly the columns a row cannot do without",
+        "lists allowed values the schema accepts, and only those",
+        "writes a header-only template that opens in Excel and parses back",
+        "numbers the migration order 1..N with no gaps",
+        "only depends on templates imported earlier",
+        "keeps a lookup column out of the schema input",
+        "refuses money written as SAR rather than halalas, with the reason"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-INVENTORY-COST-TEST-TS",
+      "file": "packages/contract/test/inventory-cost.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "nextMovingAverageCost"
+      ],
+      "cases": [
+        "adopts the receipt cost when an empty part has no valuation basis",
+        "averages known existing stock and a stated inbound cost",
+        "rounds a fractional halala to the nearest whole halala",
+        "does not invent a cost for existing stock whose value is unknown",
+        "leaves the existing basis unchanged across a negative-stock receipt"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-INVITE-MEMBERSHIP-TEST-TS",
+      "file": "packages/contract/test/invite-membership.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "invitation membership contract"
+      ],
+      "cases": [
+        "carries the organization name and the assigned role, in both languages",
+        "refuses any further fact about the organization",
+        "shapes the preview and the acceptance around the same membership"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-INVOICE-ELIGIBILITY-TEST-TS",
+      "file": "packages/contract/test/invoice-eligibility.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "invoice eligibility",
+        "checkPayment refuses what the screen hides (SAL-07)"
+      ],
+      "cases": [
+        "issues a draft and nothing else",
+        "cancels a draft and nothing else",
+        "pays an open invoice and nothing else",
+        "exposes neither a payment nor a cancellation on a final invoice",
+        "fails closed on a status the table does not name",
+        "agrees with the lifecycle table it is derived from",
+        "refuses every state that is not payable, and says why",
+        "accepts a payment on an open invoice",
+        "refuses a paid invoice even when the amount would fit a stale balance"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOB-CHECK-IN-INTAKE-TEST-TS",
+      "file": "packages/contract/test/job-check-in-intake.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "check-in intake contract"
+      ],
+      "cases": [
+        "carries every field the counter records, and tolerates a partial intake",
+        "tells a blank odometer (null) from a zero reading, and refuses what can never be a reading",
+        "offers the five fuel levels and the five belongings, and nothing outside them",
+        "names no vehicle: the card decides whose mileage moves, not the caller",
+        "rides only on the transition body, where the server reads it for the check-in edge alone"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOURNAL-SEARCH-TEST-TS",
+      "file": "packages/contract/test/journal-search.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "journalSearchFacet"
+      ],
+      "cases": [
+        "names the entry, the document behind it and the accounts it posted to",
+        "accepts every facet it names",
+        "is a closed set: a place no column backs is refused"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOURNAL-TEST-TS",
+      "file": "packages/contract/test/journal.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "journalSequenceCode",
+        "accountJournalCreate",
+        "ACCOUNT_ROLES"
+      ],
+      "cases": [
+        "prints Odoo’s JOURNAL/YEAR/NNNNN, five digits",
+        "widens past 99999 rather than wrapping",
+        "refuses a number that is not a positive integer",
+        "takes a branch only for a cash journal",
+        "takes an upper-case code of at most eight letters and digits",
+        "labels every role in English and Arabic",
+        "accepts every role key, null to unmap, and nothing else"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-LEDGER-REPORT-TEST-TS",
+      "file": "packages/contract/test/ledger-report.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "signedBalanceOf",
+        "withRunningBalance",
+        "group levels",
+        "report queries",
+        "finance roles"
+      ],
+      "cases": [
+        "keeps debit-natured classes and flips credit-natured ones",
+        "starts on the opening balance and ends on opening + debits − credits",
+        "returns nothing for no lines",
+        "measures depth from the top",
+        "picks the ancestor at the level, or the deepest one above a shallow chain",
+        "refuses a range that ends before it starts",
+        "coerces the group level and bounds it",
+        "labels every group in both languages",
+        "derives the groups from the matrix",
+        "gives no billing role any view of the ledger",
+        "reads every role’s capabilities from its matrix cells",
+        "puts every role in the group its ledger access defines",
+        "gives no auditor a write letter on the ledger"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "test",
+        "frontdesk",
+        "advisor",
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-MATCHING-TEST-TS",
+      "file": "packages/contract/test/matching.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "planMatching",
+        "paymentStateFromResiduals",
+        "checkGatePassRelease on account (decision D7)",
+        "payment helpers"
+      ],
+      "cases": [
+        "pays the oldest due date first, then by position",
+        "stops part-way through a line when the amount runs out",
+        "leaves the excess on account and skips lines with nothing open",
+        "plans nothing for a zero amount or no lines, and refuses a fraction",
+        "puts a line with no due date after every dated line",
+        "reads not_paid, partial and paid from the residual",
+        "is in_payment when fully matched but some money still waits on an outstanding account",
+        "reads a zero-total document as paid",
+        "releases an unpaid corporate invoice on account",
+        "refuses on account when the credit limit is exceeded, naming the limit and the open amount in both languages",
+        "keeps D-221 for a customer who is not on account",
+        "still needs an issued invoice, on account or not",
+        "numbers matched groups A00001 onwards",
+        "maps a counter tender to a method code",
+        "validates the Register Payment body"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-MOVE-TEST-TS",
+      "file": "packages/contract/test/move.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "move words",
+        "computeResidual",
+        "paymentStateOf"
+      ],
+      "cases": [
+        "names every move type, payment state and state in both languages",
+        "derives state from status as the trigger does",
+        "treats every type but a plain entry as an invoice type",
+        "is the receivable of an invoice, ignoring revenue and VAT lines",
+        "is a positive amount for a bill’s payable credit",
+        "nets two lines on the same reconcilable account and accepts a plain record",
+        "is zero when no line is on a reconcilable or known account",
+        "reads not_paid, partial and paid from the residual"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ODOO-IMPORT-TEST-TS",
+      "file": "packages/contract/test/odoo-import.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "mapOdooAccountType (finance F1-08)",
+        "classOfCodeDigit",
+        "classifyOdooAccountRow",
+        "Odoo headers and rows",
+        "contact cell readers",
+        "odooTieOut"
+      ],
+      "cases": [
+        "maps every display label, English and Arabic, and every technical value to the same type",
+        "ignores case and the spacing around and inside a label",
+        "turns the legacy View type into a group, never an account type",
+        "refuses a word that is none of Odoo’s types",
+        "reads the class off the first digit and has no opinion otherwise",
+        "says nothing about an ordinary account",
+        "offers a zzzz account for archiving",
+        "flags a liability sitting under an assets code, imported as the file says",
+        "does not second-guess an off-balance account",
+        "flags a code no group covers, and one outside the group the account already sits in",
+        "flags a posting account whose code is also a group prefix",
+        "skips a repeated code and says nothing else about it",
+        "keeps the code and the class of an account that has entries",
+        "does not check a group row against the code classes",
+        "matches headers regardless of case and spacing, and refuses the rest",
+        "reads a bool cell in English, digits and Arabic",
+        "tells an empty cell or an absent column from a stated value, so a thinner file changes nothing",
+        "refuses a contact cell longer than its column, and does not cut an Odoo id",
+        "parses an account row and reports what is wrong with a bad one",
+        "parses a contact row, refusing only a missing name or an unreadable bool or rank",
+        "splits a street that starts with a four-digit building number",
+        "reads Odoo language cells",
+        "accepts a Saudi IBAN with a valid checksum and nothing else",
+        "balances when every row is in exactly one bucket"
+      ],
+      "caseCount": 24,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-OPENING-BALANCE-TEST-TS",
+      "file": "packages/contract/test/opening-balance.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "openingBalanceRequest"
+      ],
+      "cases": [
+        "accepts a balanced entry and keeps the line signs as separate integers",
+        "refuses an entry whose debits and credits differ",
+        "refuses a single-line entry — double entry needs two sides",
+        "refuses a line that carries both a debit and a credit, or neither",
+        "refuses the same account twice, so the entry reads as one balance per account",
+        "refuses money that is not an integer count of halalas",
+        "refuses a negative amount rather than guessing the side",
+        "refuses an account code that is not a chart code",
+        "refuses a date that is not a calendar date",
+        "refuses a zero-value entry",
+        "refuses unknown keys rather than silently ignoring them"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PARTNER-PAYMENT-TERM-TEST-TS",
+      "file": "packages/contract/test/partner-payment-term.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "computeDueDate",
+        "paymentTermSchedule",
+        "payment term contract",
+        "identifiers",
+        "partner contract"
+      ],
+      "cases": [
+        "is the invoice date for no term (immediate payment)",
+        "adds the days of a net term, across a month and a year end",
+        "moves an end-of-month line to the last day of the month it lands in",
+        "takes the latest line of a percent + balance term",
+        "refuses a malformed invoice date",
+        "splits a total into integer instalments that sum exactly, remainder on the balance line",
+        "caps a fixed line at the total and keeps every amount an integer",
+        "is one instalment on the invoice date without a term, and keeps the sign of a refund",
+        "accepts a term with exactly one balance line",
+        "refuses no lines, no balance line, two balance lines, and percents over 100",
+        "refuses a line whose value does not match its type",
+        "vatNumber: 15 digits starting and ending with 3",
+        "crNumber: 10 digits",
+        "saudiIban: SA + 22 characters passing mod-97, spaces tolerated",
+        "labels every kind in English and Arabic",
+        "accepts a partner with identification and a National Address",
+        "refuses a bad VAT number, postal code or IBAN, and strips server-owned keys"
+      ],
+      "caseCount": 17,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PARTS-CATALOG-TEST-TS",
+      "file": "packages/contract/test/parts-catalog.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "parts catalogue contract"
+      ],
+      "cases": [
+        "normalises a part number the way references are compared",
+        "shares one set of credential field names with the Integration Center entry",
+        "bounds a search and defaults its type and page",
+        "a result always says where it came from",
+        "a status carries the Center status and never a credential value",
+        "a reference needs a brand and an article number, and infers nothing else"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PARTS-NETWORK-TEST-TS",
+      "file": "packages/contract/test/parts-network.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "partsNetworkRequestCreate",
+        "partsNetworkRequestUpdate",
+        "partsNetworkRequestSummary",
+        "partsNetworkQuotationCreate",
+        "partsNetworkQuotationUpdate",
+        "partsNetworkQuotationCoverage — the quotation-total rule",
+        "acceptQuotationBody"
+      ],
+      "cases": [
+        "takes several part lines",
+        "still takes the single-part fields, as one line",
+        "defaults the single-part quantity to one",
+        "refuses a request that names no part",
+        "refuses an empty line list and one over the ceiling",
+        "refuses lines and the single-part fields together",
+        "refuses a line with no name or a quantity below one",
+        "takes an edit that names no part",
+        "takes a replacement line list, but not with the single-part fields",
+        "cannot relabel the direction",
+        "is line 1's part and the quantity summed",
+        "is null-filled for a line with no SKU or number",
+        "refuses no lines at all",
+        "prices the lines it can supply",
+        "still takes a single price",
+        "refuses a quotation that prices nothing",
+        "refuses the same line priced twice",
+        "refuses lines with a single price, a negative or fractional price, and a negative availability",
+        "takes no total and no status",
+        "can reject, withdraw or reprice, never accept",
+        "totals min(requested, available) × price over the priced lines",
+        "reports a line priced at zero available as short, ordering none",
+        "keeps the request line order and ignores a priced line naming no request line",
+        "takes no money",
+        "takes one quantity or quantities per line, not both, and each line once"
+      ],
+      "caseCount": 25,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PROCUREMENT-TEST-TS",
+      "file": "packages/contract/test/procurement.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "purchaseOrderSendBody",
+        "checkPurchaseOrderSendable",
+        "PURCHASE_ORDER_STATUS_TRANSITIONS"
+      ],
+      "cases": [
+        "takes an empty body — sending is an ordinary step, not an exception",
+        "keeps a reason when one is given",
+        "refuses a reason that is not a string",
+        "lets an approved order be sent",
+        "refuses an unapproved order — the approval is the control",
+        "names an order that has already been sent",
+        "refuses an order that is already receiving or received",
+        "sends an approved order, and never a draft one",
+        "names every state the enum knows"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-STAGE-GATES-TEST-TS",
+      "file": "packages/contract/test/stage-gates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "checkStageGates",
+        "repair → estimate",
+        "closing a job card by hand"
+      ],
+      "cases": [
+        "holds inspection while a finding waits on a supervisor check",
+        "starts repair only on an estimate the shop approved and the customer signed",
+        "holds repair while a supplementary estimate is still open",
+        "sends work to quality check only once every approved line is done",
+        "sends work to quality check only with no live timer and no open hold",
+        "lets a card leave quality check only on a recorded result that matches the move",
+        "marks a card invoiced only once an invoice is issued",
+        "closes a card only when paid in full and signed off",
+        "never fails a gate the garage switched off",
+        "names a catalogued org decision for every gate",
+        "is a legal edge, for work found mid-repair",
+        "is for advisors, managers and the owner — not the QC inspector or the technician"
+      ],
+      "caseCount": 12,
+      "touches": [],
+      "touchesRoles": [
+        "qc",
+        "owner",
+        "manager",
+        "advisor",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-STOCK-POSTING-TEST-TS",
+      "file": "packages/contract/test/stock-posting.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "stockMovementPosting",
+        "movementCreate and the unit cost it may state"
+      ],
+      "cases": [
+        "debits inventory and credits payables for a receipt",
+        "debits cost of sales and credits inventory for a consumption",
+        "puts returned stock back and reverses the cost of sales with it",
+        "writes damage off as an expense",
+        "puts a count difference on the variance side, in both directions",
+        "posts nothing for a transfer: the stock did not leave the organization",
+        "posts nothing when the cost is not known — an unknown cost is not a zero cost",
+        "balances every entry it writes",
+        "accepts a stated cost on a receipt, a return and an upward count",
+        "refuses a stated cost on a movement that releases stock",
+        "refuses a stated cost on a transfer, which posts nothing anyway",
+        "refuses a negative or fractional cost"
+      ],
+      "caseCount": 12,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-TAX-TEST-TS",
+      "file": "packages/contract/test/tax.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "taxAmountHalalas",
+        "tax schemas",
+        "allocateLineAmounts",
+        "allocateProportionally"
+      ],
+      "cases": [
+        "rounds a percent tax half-up on basis points",
+        "mirrors a negative base",
+        "a fixed tax is its amount whatever the base",
+        "a zero rate is zero",
+        "agrees with the invoice header arithmetic",
+        "refuses a fractional base or a negative rate",
+        "accepts a template-shaped tax and fills the defaults",
+        "refuses an unknown use, treatment, a negative rate and a percent over 100 %",
+        "update is partial and strips unknown keys",
+        "carries English and Arabic labels for every value",
+        "sums to the header subtotal to the halala",
+        "is exact for whole-halala lines",
+        "adds up to the total",
+        "puts all on the first part when the weights are zero",
+        "never goes negative when a small total is spread over many weights"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-YEAR-END-CLOSE-TEST-TS",
+      "file": "packages/contract/test/year-end-close.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the year-end close source",
+        "yearEndCloseCreate"
+      ],
+      "cases": [
+        "is the exact string the gateway exemption and the report exclusions match on",
+        "carries the result to a retained-earnings account that is not the owner equity account",
+        "accepts a year and an optional note",
+        "accepts no amount of any kind — the figures are the server’s",
+        "refuses a year that is not a plain four-digit year in range"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ZATCA-ADMIN-TEST-TS",
+      "file": "packages/contract/test/zatca-admin.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "zatcaStepDone",
+        "zatcaStatusView",
+        "zatcaSubmissionsView"
+      ],
+      "cases": [
+        "follows the order the server enforces",
+        "completes nothing without a unit, or for a revoked one",
+        "reads an unconfigured deployment with no unit",
+        "refuses a mode the server cannot send",
+        "refuses a status outside the table constraint"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-ACCESS-CACHE-STALENESS-TEST-TS",
       "file": "server/tests/access-cache-staleness.test.ts",
       "kind": "UNIT_OR_API",
@@ -24622,6 +25998,107 @@
       "caseCount": 1,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+      "file": "server/tests/accounting-opening-and-commissions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "opening balances",
+        "commission rules",
+        "DELETE /invoices/:id/apply-discount-code",
+        "the permission matrix, replaced whole"
+      ],
+      "cases": [
+        "opens the books once, with a balanced entry, by a principal who may administer them",
+        "are written by HR, read by whoever may, and never left without a rate",
+        "answer a month at a time",
+        "takes the code off a draft invoice and gives its redemption back",
+        "is refused when any cell is wrong, and is otherwise what the module then reads"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/opening-balances",
+          "norm": "accounting/opening-balances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/commissions/rules/:id",
+          "norm": "commissions/rules/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/commissions/statement",
+          "norm": "commissions/statement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/discount-codes",
+          "norm": "discount-codes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/apply-discount-code",
+          "norm": "invoices/*/apply-discount-code"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/invoices/:id/apply-discount-code",
+          "norm": "invoices/*/apply-discount-code"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/rbac-matrix/:module",
+          "norm": "admin/rbac-matrix/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "test",
+        "technician",
+        "manager",
+        "hr",
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
@@ -25368,7 +26845,7 @@
       ],
       "cases": [
         "commits the event before the response that acknowledges the write",
-        "refuses to acknowledge a write whose outbox row could not be written",
+        "rolls the write back when its outbox row cannot be written — no write, no event",
         "records an event for a requester whose own scope the table refuses",
         "recovers a pending event a crash left behind, and the rule is dispositioned once",
         "delivers a duplicate without acting twice — one run row per (event, rule)",
@@ -27414,6 +28891,7 @@
       "describes": [
         "a successful run",
         "failure semantics",
+        "the media snapshot",
         "retention",
         "status and the alert surface"
       ],
@@ -27422,13 +28900,15 @@
         "tolerates a media directory that does not exist and says so by omission",
         "a failed dump is recorded, redacts the password, and keeps the last good success",
         "a listing that does not confirm the upload fails the run",
+        "runs after the dump and before media is read, so it holds every uploaded row\\'s file",
+        "a failed snapshot still uploads the database and marks media as not archived",
         "prunes objects older than the window and never the newest of a class",
         "renders the six series an alert needs, and writes them atomically",
         "treats a malformed status file as a failure, not as \"no backup yet\"",
         "is not ok with no status file at all",
         "redacts a DSN password out of any message that reaches the record"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": []
     },
@@ -28525,7 +30005,7 @@
       "kind": "CONTRACT",
       "surface": "server",
       "describes": [
-        "a garage with no policy set",
+        "a garage with no policy set — checkCheckInPolicy",
         "workshop.checkInRequirePhoto",
         "workshop.checkInConditionLog",
         "workshop.checkInLateArrivalApproval",
@@ -28726,6 +30206,296 @@
       ],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS",
+      "file": "server/tests/collection-history.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the audit trail of one record"
+      ],
+      "cases": [
+        "answers for the records the seed carries, and only inside their own organization"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/tax-grids/:id/history",
+          "norm": "accounting/tax-grids/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-case-events/:id/history",
+          "norm": "insurance-case-events/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incident-parties/:id/history",
+          "norm": "insurance-incident-parties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-incidents/:id/history",
+          "norm": "insurance-incidents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-providers/:id/history",
+          "norm": "insurance-providers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payments/:id/history",
+          "norm": "accounting/payments/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/supplier-bills/:id/history",
+          "norm": "accounting/supplier-bills/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/rbac-matrix/:id/history",
+          "norm": "admin/rbac-matrix/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/:id/history",
+          "norm": "appointment-series/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/call-logs/:id/history",
+          "norm": "call-logs/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/compliance/obligations/:id/history",
+          "norm": "compliance/obligations/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/contracts/:id/history",
+          "norm": "contracts/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/document-templates/:id/history",
+          "norm": "document-templates/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/documents/:id/history",
+          "norm": "documents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/emerging-technologies/:id/history",
+          "norm": "emerging-technologies/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/environment/waste-disposals/:id/history",
+          "norm": "environment/waste-disposals/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimate-videos/:id/history",
+          "norm": "estimate-videos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/franchise/units/:id/history",
+          "norm": "franchise/units/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/:id/history",
+          "norm": "fuel-logs/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/gate-passes/:id/history",
+          "norm": "gate-passes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claim-supplements/:id/history",
+          "norm": "insurance-claim-supplements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-repair-authorizations/:id/history",
+          "norm": "insurance-repair-authorizations/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/:id/history",
+          "norm": "loaner-agreements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/next-gen-technologies/:id/history",
+          "norm": "next-gen-technologies/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/:id/history",
+          "norm": "odometer-readings/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranties/:id/history",
+          "norm": "part-warranties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/:id/history",
+          "norm": "part-warranty-claims/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/performance-reviews/:id/history",
+          "norm": "performance-reviews/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/performance/criteria/:id/history",
+          "norm": "performance/criteria/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality-control/:id/history",
+          "norm": "quality-control/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/calibration/equipment/:id/history",
+          "norm": "quality/calibration/equipment/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/calibration/records/:id/history",
+          "norm": "quality/calibration/records/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/quality/nonconformities/:id/history",
+          "norm": "quality/nonconformities/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/reorder-rules/:id/history",
+          "norm": "reorder-rules/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/:id/history",
+          "norm": "repair-case-decisions/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/:id/history",
+          "norm": "repair-case-lines/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id/history",
+          "norm": "repair-case-photos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/history",
+          "norm": "repair-cases/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/safety/incidents/:id/history",
+          "norm": "safety/incidents/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/sales-playbook/:id/history",
+          "norm": "sales-playbook/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/staff-schedules/:id/history",
+          "norm": "staff-schedules/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/:id/history",
+          "norm": "stored-items/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/time-clock/entries/:id/history",
+          "norm": "time-clock/entries/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/providers/:id/history",
+          "norm": "towing/providers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/requests/:id/history",
+          "norm": "towing/requests/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/towing/trucks/:id/history",
+          "norm": "towing/trucks/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/:id/history",
+          "norm": "tyre-measurements/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/:id/history",
+          "norm": "vehicle-checklists/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-walkarounds/:id/history",
+          "norm": "vehicle-walkarounds/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vin/decodes/:id/history",
+          "norm": "vin/decodes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/:id/history",
+          "norm": "workshop-photos/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-checkouts/:id/history",
+          "norm": "workshop-tool-checkouts/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/:id/history",
+          "norm": "workshop-tool-requests/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tools/:id/history",
+          "norm": "workshop-tools/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "supplier",
+        "owner"
       ]
     },
     {
@@ -29326,6 +31096,299 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
+      "file": "server/tests/collections-reads-operations.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a register written only by its action",
+        "GET /workshop-photos/:id/file",
+        "POST /fuel-logs/import"
+      ],
+      "cases": [
+        "carries the action into the record’s own history",
+        "serves the bytes to whoever may read the job, and the storage key to nobody",
+        "lets the front desk try a file but not write it"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/loaner-vehicles",
+          "norm": "loaner-vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/loaners/agreements",
+          "norm": "loaners/agreements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyres",
+          "norm": "tyres"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tyres/:id/measurements",
+          "norm": "tyres/*/measurements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/storage-slots",
+          "norm": "storage-slots"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-storage/items",
+          "norm": "vehicle-storage/items"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fuel-logs/import",
+          "norm": "fuel-logs/import"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/checklist-templates",
+          "norm": "checklist-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-walkarounds",
+          "norm": "vehicle-walkarounds"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-walkarounds/:id/photos",
+          "norm": "vehicle-walkarounds/*/photos"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/part-warranty-settings",
+          "norm": "part-warranty-settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-cards/:id/part-warranties",
+          "norm": "job-cards/*/part-warranties"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/part-warranties/:id/close",
+          "norm": "part-warranties/*/close"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/part-warranties/:id/claims",
+          "norm": "part-warranties/*/claims"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workshop-tools",
+          "norm": "workshop-tools"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workshop-tools/:id/requests",
+          "norm": "workshop-tools/*/requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements",
+          "norm": "loaner-agreements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/:id",
+          "norm": "loaner-agreements/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-agreements/export",
+          "norm": "loaner-agreements/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/:id",
+          "norm": "odometer-readings/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/odometer-readings/export",
+          "norm": "odometer-readings/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements",
+          "norm": "tyre-measurements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/:id",
+          "norm": "tyre-measurements/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-measurements/export",
+          "norm": "tyre-measurements/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs",
+          "norm": "fuel-logs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/:id",
+          "norm": "fuel-logs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fuel-logs/export",
+          "norm": "fuel-logs/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items",
+          "norm": "stored-items"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/:id",
+          "norm": "stored-items/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/stored-items/export",
+          "norm": "stored-items/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/:id",
+          "norm": "vehicle-checklists/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-checklists/export",
+          "norm": "vehicle-checklists/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos",
+          "norm": "workshop-photos"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/:id",
+          "norm": "workshop-photos/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-photos/export",
+          "norm": "workshop-photos/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims",
+          "norm": "part-warranty-claims"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/:id",
+          "norm": "part-warranty-claims/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/part-warranty-claims/export",
+          "norm": "part-warranty-claims/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/:id",
+          "norm": "appointment-series/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series/export",
+          "norm": "appointment-series/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests",
+          "norm": "workshop-tool-requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/:id",
+          "norm": "workshop-tool-requests/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workshop-tool-requests/export",
+          "norm": "workshop-tool-requests/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/stored-items/:id/history",
+          "norm": "stored-items/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop-tool-requests/:id/history",
+          "norm": "workshop-tool-requests/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop-photos/:id/file",
+          "norm": "workshop-photos/*/file"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "parts",
+        "advisor",
+        "manager",
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
       "file": "server/tests/collections-reads-workshop.test.ts",
       "kind": "UNIT_OR_API",
@@ -29519,6 +31582,526 @@
         "advisor",
         "hr",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+      "file": "server/tests/collections-writable-accounting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "an accounting or workflow register, from its first row to its last"
+      ],
+      "cases": [
+        "${spec.name}: created, read, edited, exported, audited and removed by the roles that may",
+        "approval workflows: edited in bulk and audited, for administrators only"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups",
+          "norm": "accounting/account-groups"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/:id",
+          "norm": "accounting/account-groups/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/:id/history",
+          "norm": "accounting/account-groups/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/bulk-update",
+          "norm": "accounting/account-groups/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/bulk-delete",
+          "norm": "accounting/account-groups/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/account-groups/export",
+          "norm": "accounting/account-groups/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals",
+          "norm": "accounting/journals"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/:id",
+          "norm": "accounting/journals/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/:id/history",
+          "norm": "accounting/journals/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/bulk-update",
+          "norm": "accounting/journals/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journals/export",
+          "norm": "accounting/journals/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/:id",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/:id/history",
+          "norm": "accounting/payment-terms/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/bulk-update",
+          "norm": "accounting/payment-terms/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/bulk-delete",
+          "norm": "accounting/payment-terms/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-terms/export",
+          "norm": "accounting/payment-terms/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines",
+          "norm": "accounting/payment-method-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/:id",
+          "norm": "accounting/payment-method-lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/:id/history",
+          "norm": "accounting/payment-method-lines/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/bulk-update",
+          "norm": "accounting/payment-method-lines/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/bulk-delete",
+          "norm": "accounting/payment-method-lines/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/payment-method-lines/export",
+          "norm": "accounting/payment-method-lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes",
+          "norm": "accounting/taxes"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/:id",
+          "norm": "accounting/taxes/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/:id/history",
+          "norm": "accounting/taxes/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/bulk-update",
+          "norm": "accounting/taxes/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/bulk-delete",
+          "norm": "accounting/taxes/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/taxes/export",
+          "norm": "accounting/taxes/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners",
+          "norm": "partners"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/:id",
+          "norm": "partners/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/:id/history",
+          "norm": "partners/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/bulk-update",
+          "norm": "partners/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/partners/export",
+          "norm": "partners/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions",
+          "norm": "workflow-definitions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/:id",
+          "norm": "workflow-definitions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/:id/history",
+          "norm": "workflow-definitions/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/bulk-update",
+          "norm": "workflow-definitions/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/bulk-delete",
+          "norm": "workflow-definitions/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/workflow-definitions/export",
+          "norm": "workflow-definitions/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workflow-builder/bulk-update",
+          "norm": "workflow-builder/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workflow-builder/:id/history",
+          "norm": "workflow-builder/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager",
+        "advisor",
+        "owner",
+        "superadmin",
+        "hr",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
+      "file": "server/tests/collections-writable-workshop.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a workshop register, from its first row to its last"
+      ],
+      "cases": [
+        "${spec.name}: created, read, edited, exported, audited and deleted by the roles that may"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/:id",
+          "norm": "service-bays/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/:id/history",
+          "norm": "service-bays/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/bulk-update",
+          "norm": "service-bays/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/bulk-delete",
+          "norm": "service-bays/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/service-bays/export",
+          "norm": "service-bays/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates",
+          "norm": "checklist-templates"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/:id",
+          "norm": "checklist-templates/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/:id/history",
+          "norm": "checklist-templates/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/bulk-update",
+          "norm": "checklist-templates/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/bulk-delete",
+          "norm": "checklist-templates/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/checklist-templates/export",
+          "norm": "checklist-templates/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets",
+          "norm": "tyre-sets"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/:id",
+          "norm": "tyre-sets/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/:id/history",
+          "norm": "tyre-sets/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/bulk-update",
+          "norm": "tyre-sets/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/bulk-delete",
+          "norm": "tyre-sets/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyre-sets/export",
+          "norm": "tyre-sets/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres",
+          "norm": "tyres"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/:id",
+          "norm": "tyres/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/:id/history",
+          "norm": "tyres/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/bulk-update",
+          "norm": "tyres/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/bulk-delete",
+          "norm": "tyres/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/tyres/export",
+          "norm": "tyres/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots",
+          "norm": "storage-slots"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/:id",
+          "norm": "storage-slots/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/:id/history",
+          "norm": "storage-slots/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/bulk-update",
+          "norm": "storage-slots/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/bulk-delete",
+          "norm": "storage-slots/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/storage-slots/export",
+          "norm": "storage-slots/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles",
+          "norm": "loaner-vehicles"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/:id",
+          "norm": "loaner-vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/:id/history",
+          "norm": "loaner-vehicles/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/bulk-update",
+          "norm": "loaner-vehicles/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/bulk-delete",
+          "norm": "loaner-vehicles/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loaner-vehicles/export",
+          "norm": "loaner-vehicles/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers",
+          "norm": "drivers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/:id",
+          "norm": "drivers/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/:id/history",
+          "norm": "drivers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/bulk-update",
+          "norm": "drivers/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/bulk-delete",
+          "norm": "drivers/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/drivers/export",
+          "norm": "drivers/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties",
+          "norm": "vehicle-parties"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/:id",
+          "norm": "vehicle-parties/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/:id/history",
+          "norm": "vehicle-parties/*/history"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/bulk-update",
+          "norm": "vehicle-parties/bulk-update"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/bulk-delete",
+          "norm": "vehicle-parties/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicle-parties/export",
+          "norm": "vehicle-parties/export"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "hr",
+        "advisor",
+        "accountant",
+        "qc",
+        "manager",
+        "customer"
       ]
     },
     {
@@ -33954,6 +36537,55 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+      "file": "server/tests/employee-cost.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the employee cost breakdown",
+        "cost breakdowns never cross the tenant boundary"
+      ],
+      "cases": [
+        "starts unsaved, with the standard profile and no lines",
+        "saves the standard template and works out the sheet total on the server",
+        "replaces the lines on the next save, adds overhead and markup, and bumps the version",
+        "refuses a save made against an old version",
+        "refuses a breakdown that breaks the line rules with a 400",
+        "lets the read-only HR roles read but not save",
+        "refuses a role without the hr grant",
+        "hides every pay figure, line amounts and profile overhead included, from a salary-hidden role granted hr:v",
+        "refuses every save from a salary-hidden role granted hr:ve, whatever the amounts, so the outcome reveals no salary",
+        "lists every employee in the summary, costed or not, and totals only saved breakdowns",
+        "refuses a malformed asOf date",
+        "404s our employee to a neighbour tenant and lists none of our rows"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "accountant",
+        "technician",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ENV-EXAMPLE-TEST-TS",
       "file": "server/tests/env-example.test.ts",
       "kind": "UNIT_OR_API",
@@ -35512,7 +38144,7 @@
       "surface": "server",
       "describes": [
         "Business rules — SALIS §12",
-        "Rule 2 — a fleet service contract must be eligible when a transaction is raised"
+        "Rule 2 — a fleet service contract must be eligible when a transaction is raised (checkContractUsable)"
       ],
       "cases": [
         "refuses an invoice against an expired fleet contract and accepts one against an active, in-term contract",
@@ -36794,6 +39426,39 @@
         "qc",
         "advisor",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-IMPORT-TEMPLATES-TEST-TS",
+      "file": "server/tests/import-templates.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "committed template files",
+        "every example file imports, in migration order",
+        "migration columns are judged row by row",
+        "who may import the new entities"
+      ],
+      "cases": [
+        "${template.order}. ${template.entity}: dry run is clean, then the real run creates every row",
+        "put the example part in the example zone, with its opening stock",
+        "linked the example vehicle to the example customer by phone",
+        "wrote each imported record to the audit log as an import",
+        "reports a customerPhone no customer has, and refuses it with customerId",
+        "reports a zoneCode no zone has on the dry run, before the real run",
+        "refuses a second supplier with a code already taken",
+        "lets HR check an employee file but only the owner commit it",
+        "refuses a role without the module grant even a dry run",
+        "covers every importable entity with a template"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "supplier",
+        "parts",
+        "hr",
+        "technician"
       ]
     },
     {
@@ -40466,6 +43131,11 @@
         },
         {
           "method": "POST",
+          "path": "/auth/2fa/recovery-codes",
+          "norm": "auth/2fa/recovery-codes"
+        },
+        {
+          "method": "POST",
           "path": "/auth/2fa/disable",
           "norm": "auth/2fa/disable"
         },
@@ -40495,6 +43165,16 @@
           "norm": "auth/biometric/verify"
         },
         {
+          "method": "POST",
+          "path": "/auth/biometric/punch-challenge",
+          "norm": "auth/biometric/punch-challenge"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/credentials/:id",
+          "norm": "auth/biometric/credentials/*"
+        },
+        {
           "method": "PUT",
           "path": "/admin/sso",
           "norm": "admin/sso"
@@ -40513,6 +43193,11 @@
           "method": "GET",
           "path": "/auth/providers",
           "norm": "auth/providers"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/biometric/credentials/:id",
+          "norm": "auth/biometric/credentials/*"
         }
       ],
       "touchesRoles": [
@@ -43050,6 +45735,49 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
+      "file": "server/tests/payroll-period.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "periodInZone across the year end",
+        "the payrollPeriod contract",
+        "creating payroll runs through the API",
+        "the payroll_runs_period_month_chk constraint and its migration"
+      ],
+      "cases": [
+        "files the first hours of a Riyadh new year under January, not December",
+        "keeps the last minute of December in December",
+        "handles the other month boundaries and a zone behind UTC",
+        "only ever produces a month from 01 to 12",
+        "accepts December and the January after it",
+        "refuses a month outside 01 to 12 and malformed periods",
+        "refuses 2026-13 and 2026-00 with a 400",
+        "accepts a December run and the next January run as two different periods",
+        "refuses re-labelling a draft run to month 13",
+        "is present and validated on a database that never stored a bad period",
+        "refuses a raw insert of 2026-13 that bypasses the contract",
+        "soft-deletes bad draft runs and their lines, keeps a posted one frozen, and leaves good rows alone",
+        "left nothing behind: the constraint is back and validated"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/runs/${_id}",
+          "norm": "payroll/runs/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
       "file": "server/tests/payroll-posted-delete-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -44772,7 +47500,7 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "what a code is worth",
+        "what a code is worth — checkDiscountCode and the quote around it",
         "the catalogue",
         "applying a code to an estimate",
         "the cap under concurrency",
@@ -48862,6 +51590,184 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-REPAIR-CASE-EVIDENCE-TEST-TS",
+      "file": "server/tests/repair-case-evidence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the policyholder’s consent code",
+        "the case photos",
+        "the sign-off code",
+        "the case on file"
+      ],
+      "cases": [
+        "is sent to the number on the file, and only the right code verifies",
+        "are taken in their own stage, served to whoever may read the case, and withdrawn before submission",
+        "make the case ready to submit and decide",
+        "is asked for only once the work is finished, and is not the consent code"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/confirm-references",
+          "norm": "repair-cases/*/confirm-references"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id/photos",
+          "norm": "repair-cases/*/photos"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent-otp/request",
+          "norm": "repair-cases/*/consent-otp/request"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent-otp/verify",
+          "norm": "repair-cases/*/consent-otp/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/consent",
+          "norm": "repair-cases/*/consent"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verify-holder",
+          "norm": "repair-cases/*/verify-holder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/verification-complete",
+          "norm": "repair-cases/*/verification-complete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-case-photos/:id/file",
+          "norm": "repair-case-photos/*/file"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/photos/:photoId/remove",
+          "norm": "repair-cases/*/photos/*/remove"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/lines",
+          "norm": "repair-cases/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/submit",
+          "norm": "repair-cases/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/decision",
+          "norm": "repair-cases/*/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/signoff-otp/request",
+          "norm": "repair-cases/*/signoff-otp/request"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/start-repair",
+          "norm": "repair-cases/*/start-repair"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/finish",
+          "norm": "repair-cases/*/finish"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/repair-cases/:id/signoff",
+          "norm": "repair-cases/*/signoff"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/repair-cases/:id",
+          "norm": "repair-cases/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases",
+          "norm": "repair-cases"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/:id",
+          "norm": "repair-cases/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-cases/export",
+          "norm": "repair-cases/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines",
+          "norm": "repair-case-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/:id",
+          "norm": "repair-case-lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-lines/export",
+          "norm": "repair-case-lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions",
+          "norm": "repair-case-decisions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/:id",
+          "norm": "repair-case-decisions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-decisions/export",
+          "norm": "repair-case-decisions/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos",
+          "norm": "repair-case-photos"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/:id",
+          "norm": "repair-case-photos/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/repair-case-photos/export",
+          "norm": "repair-case-photos/export"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner",
+        "manager",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS",
       "file": "server/tests/repair-cases.test.ts",
       "kind": "UNIT_OR_API",
@@ -49340,7 +52246,7 @@
       "describes": [
         "money",
         "payments",
-        "approval ceilings",
+        "approval ceilings — checkApprovalCeiling",
         "segregation of duties",
         "workshop",
         "inventory"
@@ -49687,6 +52593,68 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+      "file": "server/tests/seed-e2e.test.ts",
+      "kind": "DATA_FIDELITY",
+      "surface": "server",
+      "describes": [
+        "seed-e2e"
+      ],
+      "cases": [
+        "seeds one user per role and they all sign in with the demo password",
+        "seeds customers, vehicles, parts, bays and one open job card in the e2e organization",
+        "maps the technician login to a technician row and an employee row",
+        "leaves the demo tenant working alongside the e2e tenant",
+        "is safe to run again: the second run converges instead of duplicating"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/service-bays",
+          "norm": "service-bays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${E2E.jobCardCode}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-SEED-FIDELITY-TEST-TS",
       "file": "server/tests/seed-fidelity.test.ts",
       "kind": "DATA_FIDELITY",
@@ -49946,7 +52914,7 @@
         "the seeded roster",
         "creating, editing and deleting a shift",
         "branch scoping",
-        "overlap",
+        "overlap — checkShiftFree",
         "validation",
         "publishing",
         "who may read and write",
@@ -50842,6 +53810,7 @@
       "surface": "server",
       "describes": [
         "attendance location at punch",
+        "POST /time-clock/entries/:id/location-approval",
         "device biometric at punch"
       ],
       "cases": [
@@ -50849,18 +53818,26 @@
         "records an outside punch with a reason as pending approval",
         "refuses an outside punch without a reason",
         "refuses a punch with no location when the garage requires it",
+        "lets a manager decide an outside punch once, with a reason when it is refused",
+        "refuses a punch that needed no approval, and a manager deciding their own",
         "refuses a punch whose device verification fails"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",
           "path": "/time-clock/clock-in",
           "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "POST",
+          "path": "/time-clock/entries/:id/location-approval",
+          "norm": "time-clock/entries/*/location-approval"
         }
       ],
       "touchesRoles": [
-        "technician"
+        "technician",
+        "manager"
       ]
     },
     {
@@ -51630,6 +54607,122 @@
       "touchesRoles": [
         "accountant",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-CARE-ROUTES-TEST-TS",
+      "file": "server/tests/vehicle-care-routes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a vehicle’s papers",
+        "a vehicle’s upkeep",
+        "workshop read-outs"
+      ],
+      "cases": [
+        "are listed for one vehicle, corrected, and removed once",
+        "raise an alert inside the lead time, which leaves the list once acknowledged",
+        "records the type a maintenance template is matched on, and clears it",
+        "edits a maintenance template but never leaves it without an interval",
+        "lists one vehicle’s reminders, and flips one that has fallen due",
+        "serves the job timer’s pause reasons in both languages, and its settings",
+        "lists the waiting-room displays without the token that opens them"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/vehicle-documents/:id",
+          "norm": "vehicle-documents/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/vehicle-documents/:id",
+          "norm": "vehicle-documents/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiry/settings",
+          "norm": "document-expiry/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiry/sweep",
+          "norm": "document-expiry/sweep"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiries/:id/acknowledge",
+          "norm": "document-expiries/*/acknowledge"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/vehicles/:id/vehicle-type",
+          "norm": "vehicles/*/vehicle-type"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/maintenance-templates",
+          "norm": "maintenance-templates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/maintenance-templates/:id",
+          "norm": "maintenance-templates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/reasons",
+          "norm": "job-timer/reasons"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/settings",
+          "norm": "job-timer/settings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/waiting-room/displays",
+          "norm": "waiting-room/displays"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/waiting-room/displays",
+          "norm": "waiting-room/displays"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "parts",
+        "qc",
+        "owner",
+        "technician",
+        "hr"
       ]
     },
     {
