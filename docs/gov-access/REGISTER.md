@@ -1051,6 +1051,8 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Estimate approval eligibility (SAL-D2 / SAL-11, contract transitions, approvals queue, `ApprovalInbox`, `EstimateDetail`), checked, 2026-12-19**: none found, none added, none touched. The change is an internal status rule; no government or regulated authority, port, adapter, credential or `gov_integrations` row is involved.
 
+**Dashboard awaiting-approval count (SAL-D2 follow-up, `app/src/screens/Dashboard.tsx`), checked, 2026-12-20**: none found, none added, none touched. It is a display count over the existing estimates list; no government or regulated authority is involved.
+
 **Review follow-ups to FIX-004, FIX-008 and FIX-009 (the check-in panel gate, serialised inspection-finding saves, job-card totals freshness), checked, 2026-12-19**: none found, none added, none touched. These are client-side fixes; no government or regulated authority, port, adapter, credential or `gov_integrations` row is involved.
 
 **Estimate validity (FIX-010, `/workshop-estimate`, `/estimate-print`, `/quotes/new`), checked, 2026-12-19**: none found, none added, none touched. The date is the tenant's own `estimates.valid_until`; the change reads no ZATCA field, calls no authority or payment provider, and adds no port, adapter, credential, endpoint or `gov_integrations` row.

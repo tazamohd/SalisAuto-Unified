@@ -1905,7 +1905,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 102407,
+      "bytes": 102416,
       "lines": 1237,
       "type": "GENERATED",
       "archived": false,
@@ -4864,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 474475,
-      "lines": 1059,
+      "bytes": 474732,
+      "lines": 1061,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9748,7 +9748,7 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 69118,
+      "bytes": 69313,
       "lines": 949,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

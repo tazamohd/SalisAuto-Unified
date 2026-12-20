@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1191,
-    "cases": 11357,
+    "cases": 11358,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8164,
+      "UNIT_OR_API": 8165,
       "CONTRACT": 690,
       "DATA_FIDELITY": 23
     }
@@ -11324,15 +11324,17 @@
       ],
       "cases": [
         "counts every job card and every pending estimate, not the page the browser holds",
+        "counts drafts as awaiting approval on the advisor board, as the approvals inbox does",
         "counts the technician\\'s own job cards, not the page",
         "counts every part below its reorder level and every part, from the whole set",
         "re-reads the figures when the acting role changes in the same mount",
         "shows the same figure in Arabic as in English"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "manager",
+        "advisor",
         "technician",
         "parts",
         "test"

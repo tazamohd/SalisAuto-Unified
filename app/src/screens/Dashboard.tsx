@@ -138,6 +138,18 @@ function MetricGrid({ className, children }: { className: string; children: Reac
   return <div className={`grid grid-cols-1 gap-6 ${className}`}>{children}</div>
 }
 
+/** The estimates staff can still decide on — the approvals inbox's own set
+ *  (SAL-D2): a draft as well as one sent to the customer. The list filter is
+ *  exact-match on one status, so the figure is the sum of two counts, and it
+ *  stays unknown until both have answered. */
+const AWAITING_APPROVAL: readonly string[] = ['draft', 'sent']
+
+function useAwaitingApprovalCount(): number | undefined {
+  const drafts = useServerCount('estimates', { filter: { status: 'draft' } })
+  const sent = useServerCount('estimates', { filter: { status: 'sent' } })
+  return drafts !== undefined && sent !== undefined ? drafts + sent : undefined
+}
+
 /** Branch Manager — floor operations rather than the financial view: what's
  *  running, who's assigned, what's waiting on a decision. */
 function ManagerDashboard() {
@@ -150,7 +162,7 @@ function ManagerDashboard() {
   const jobCounts = useJobStatusCounts()
   const appointmentCount = useServerCount('appointments')
   const technicianCount = useServerCount('technicians')
-  const pendingEstimates = useServerCount('estimates', { filter: { status: 'sent' } })
+  const pendingEstimates = useAwaitingApprovalCount()
 
   if (jobs.isLoading) return <Loading label="Loading dashboard..." />
   if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
@@ -224,14 +236,14 @@ function AdvisorDashboard() {
   /* The figures are the server's counts; the pending-estimate list below is
    * this page of them, which is a glance and not a worklist. */
   const jobCounts = useJobStatusCounts()
-  const pendingEstimateCount = useServerCount('estimates', { filter: { status: 'sent' } })
+  const pendingEstimateCount = useAwaitingApprovalCount()
   const appointmentCount = useServerCount('appointments')
   const followUps = useServerCount('declinedJobs', { filter: { status: 'declined' } })
 
   if (jobs.isLoading) return <Loading label="Loading dashboard..." />
   if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
 
-  const pendingEstimates = (estimates.data ?? []).filter((e) => e.status === 'sent')
+  const pendingEstimates = (estimates.data ?? []).filter((e) => AWAITING_APPROVAL.includes(e.status))
   const activeJobs = activeJobCount(jobCounts)
 
   return (

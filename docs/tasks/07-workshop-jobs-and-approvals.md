@@ -776,7 +776,7 @@ Acceptance: Resolve the current draft→approved contract against the proposed s
     - `transitions.test.ts`.
   - App: `unit/estimate-eligibility.test.ts` (parity and fixtures), plus the inbox and detail component tests.
   - End to end: `e2e/sal-batch-2.spec.ts`, the `SAL-D2-*` tests, 4 of 4 on desktop and mobile.
-- **Follow-up, not changed here.** `Dashboard.tsx` still counts and lists only `sent` estimates as "awaiting approval". The inbox now also lists drafts, so the two numbers can differ. Whether the dashboard means "waiting on the customer" (then its labels should say so) or "waiting on a decision" (then it should count drafts too) is a product call.
+- **Dashboard follow-up, decided 2026-12-20.** The product call: the dashboard counts drafts too, so its figure matches the approvals inbox. `Dashboard.tsx` sums the server's `draft` and `sent` counts (the list filter matches one status at a time) for the manager's "Estimates Awaiting Approval" and the advisor's "Pending Estimates", and the advisor's pending list shows both statuses. Evidence: `app/tests/component/dashboard-server-counts.test.tsx` seeds drafts and checks both boards; both assertions fail with the sent-only count restored.
 
 **Review follow-ups on FIX-004, FIX-008 and FIX-009 (2026-12-19).** An automated review of pull request 527 raised three defects. Each was confirmed against the code before it was fixed, and each new test was confirmed to fail with its fix reverted.
 
