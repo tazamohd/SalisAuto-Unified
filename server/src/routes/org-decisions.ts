@@ -91,9 +91,16 @@ export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisi
     }
     const value = parsed.data as unknown
 
-    const row = await withTenant(deps.db, principal, (tx) =>
-      orgDecisions.setDecision(tx, principal, key, value, metaOf(request)),
-    )
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      /* D-002 names one of the organization's existing payment terms: the id
+       * must be an active term this organization keeps, not an arbitrary
+       * ULID and not a term another organization owns. */
+      if (key === 'finance.defaultPaymentTermsDays') {
+        const exists = await orgDecisions.paymentTermExists(tx, principal.orgId, value as string)
+        if (!exists) throw badRequest('Choose one of the payment terms this organization keeps.', 'value')
+      }
+      return orgDecisions.setDecision(tx, principal, key, value, metaOf(request))
+    })
     return present(key, row, principal)
   })
 

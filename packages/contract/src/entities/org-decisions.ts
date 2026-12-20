@@ -14,6 +14,7 @@
  *  the matching `[D]` row to DECISIONS.md. Nothing else changes — the route,
  *  the table and the settings screen read this catalog. */
 import { z } from 'zod'
+import { ulid } from '../primitives'
 import { roleId, type ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
 import { partRequestApproverRole } from './job-part-request'
@@ -40,23 +41,29 @@ export const ORG_DECISIONS = {
     decision: 'D-001',
     description: 'The calendar month (1–12) the financial year starts in.',
   },
-  /** How long the customer has to pay, in days.
+  /** Which of the organization's existing payment terms (`payment_terms`,
+   *  the `paymentTerm` entity's stored rows) sets the due date of the invoices
+   *  it raises. The value is the term's id — not a free number of days, so the
+   *  due date comes from the term's own lines through `computeDueDate`.
    *
-   *  The organization's standing answer for the invoices it raises. Until it
-   *  is set there is no answer: each invoice carries the due date it was
-   *  raised with, because payment terms are a commercial decision the
+   *  Until it is set there is no answer: each invoice carries the due date it
+   *  was raised with, because payment terms are a commercial decision the
    *  workshop takes per customer — a fleet that pays on the thirtieth and a
    *  walk-in customer who pays on the day are not the same workshop.
    *
    *  There is no default here on purpose, for the reason this catalog
    *  exists: a default is the decision taken silently on the organization's
-   *  behalf, and a number of days is exactly the kind of figure that looks
-   *  like a fact and is not one until somebody says it. */
+   *  behalf, and choosing a term is a decision somebody has to make.
+   *
+   *  Governed by `settings`, like the other organization-wide settings, so
+   *  the people who run the business (owner, manager) can set it as well as
+   *  the accountant who keeps the books. The route also checks that the id
+   *  names an active payment term of this organization. */
   'finance.defaultPaymentTermsDays': {
-    schema: z.number().int().min(0).max(365),
-    module: 'accounting',
+    schema: ulid,
+    module: 'settings',
     decision: 'D-002',
-    description: 'Days between an invoice date and its due date.',
+    description: 'The organization’s payment term that sets the due date of the invoices it raises.',
   },
   /* BLK-013 wave 2 — pack AA (Finance/BI). The KPI Dashboard compares what the
    * ledger and the records show for a month against these targets. A target is

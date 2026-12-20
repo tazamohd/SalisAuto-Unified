@@ -5,6 +5,7 @@
  *  key, validates against the key's own schema, gates on the key's module, and
  *  keeps one organization's configuration out of another's reach. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ulid } from 'ulid'
 import { startHarness, SEED, type Harness } from './harness'
 
 let h: Harness
@@ -81,5 +82,82 @@ describe('org settings', () => {
     const other = await h.token('accountant', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
     const row = ((await get(other)).json() as Rows).rows.find((r) => r.key === KEY)
     expect(row).toMatchObject({ configured: false, value: null })
+  })
+})
+
+/** D-002 was gated on `accounting`, which only the accountant may edit. It is
+ *  an organization-wide setting like the others, so it is governed by
+ *  `settings`: the owner and the manager hold `settings:e` and can set it,
+ *  and the accountant — who holds no `settings` grant at all — can neither see
+ *  nor change it. */
+describe('the default payment terms setting (D-002)', () => {
+  const TERMS_KEY = 'finance.defaultPaymentTermsDays'
+  let termId = ''
+
+  beforeAll(async () => {
+    /* A payment term this organization keeps: D-002 stores the id of one of
+     * its existing terms (the contract's `paymentTerm` entity), not a free
+     * number of days. */
+    const res = await h.app.inject({
+      method: 'POST',
+      url: '/api/v1/accounting/payment-terms',
+      headers: {
+        authorization: `Bearer ${await h.token('accountant')}`,
+        'content-type': 'application/json',
+      },
+      payload: {
+        name: 'Default term 30 days',
+        lines: [{ valueType: 'balance', days: 30, endOfMonth: false }],
+      } as object,
+    })
+    expect(res.statusCode, res.body).toBe(201)
+    termId = (res.json() as { _id: string })._id
+  })
+
+  it('lets the owner set it to one of the organization’s payment terms', async () => {
+    const res = await put(TERMS_KEY, termId, await h.token('owner'))
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({
+      key: TERMS_KEY,
+      module: 'settings',
+      configured: true,
+      value: termId,
+      input: { kind: 'paymentTerm' },
+    })
+  })
+
+  it('lets the manager set it', async () => {
+    const res = await put(TERMS_KEY, termId, await h.token('manager'))
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ key: TERMS_KEY, module: 'settings', configured: true, value: termId })
+  })
+
+  it('refuses the accountant, who holds no settings grant', async () => {
+    const res = await put(TERMS_KEY, termId, await h.token('accountant'))
+    expect(res.statusCode, res.body).toBe(403)
+  })
+
+  it('refuses an id that is not an active payment term the organization keeps', async () => {
+    const unknown = await put(TERMS_KEY, ulid(), await h.token('owner'))
+    expect(unknown.statusCode, unknown.body).toBe(400)
+    expect((unknown.json() as { error: { message: string } }).error.message).toBe(
+      'Choose one of the payment terms this organization keeps.',
+    )
+  })
+
+  it('refuses a free number of days: only a payment term id is stored', async () => {
+    const res = await put(TERMS_KEY, 30, await h.token('owner'))
+    expect(res.statusCode, res.body).toBe(400)
+  })
+
+  it('lists the setting for the owner and the manager, and not for the accountant', async () => {
+    const keysFor = async (role: 'owner' | 'manager' | 'accountant') => {
+      const res = await get(await h.token(role))
+      expect(res.statusCode, res.body).toBe(200)
+      return (res.json() as Rows).rows.map((r) => r.key)
+    }
+    expect(await keysFor('owner')).toContain(TERMS_KEY)
+    expect(await keysFor('manager')).toContain(TERMS_KEY)
+    expect(await keysFor('accountant')).not.toContain(TERMS_KEY)
   })
 })
