@@ -142,7 +142,7 @@ export const INVOICE_PAYABLE_STATUSES: readonly InvoiceStatus[] = ['unpaid', 'pa
 export const INVOICE_CREDITABLE_STATUSES: readonly InvoiceStatus[] = [...INVOICE_PAYABLE_STATUSES, 'paid']
 
 /** The statuses in which an invoice no longer bills its job card, so the job
- *  may be invoiced again (`drizzle/0182`, the one-live-invoice-per-job rule).
+ *  may be invoiced again (`drizzle/0183`, the one-live-invoice-per-job rule).
  *
  *  - `cancelled`: a draft that was voided, or a rejected ZATCA submission
  *    voided after the authority refused it. It never reached the ledger.

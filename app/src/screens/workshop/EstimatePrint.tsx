@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
-import { Loading, EmptyState } from '@/components/ui/States'
+import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useRecord, type RowOf } from '@/data/useCollection'
 import {
@@ -57,6 +57,21 @@ export function EstimatePrint() {
   }, [estimate])
 
   if (estimates.isLoading) return <Loading label={t('Loading estimate...')} />
+  /* A failed read is not a missing estimate, and a quotation whose lines
+   * failed to load is not printed as though it had none. */
+  if (estimates.isError || lines.isError) {
+    return (
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={(estimates.error ?? lines.error)?.message}
+        onRetry={() => {
+          void estimates.refetch()
+          void lines.refetch()
+        }}
+      />
+    )
+  }
+  if (lines.isLoading) return <Loading label={t('Loading estimate...')} />
   if (!estimate) {
     return (
       <EmptyState

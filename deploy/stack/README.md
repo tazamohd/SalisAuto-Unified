@@ -328,9 +328,14 @@ CREATE ROLE salis LOGIN PASSWORD '<owner password>';           -- DATABASE_ADMIN
 CREATE ROLE salis_app LOGIN PASSWORD '<app password>';          -- DATABASE_URL
 CREATE ROLE salis_backup LOGIN BYPASSRLS PASSWORD '<backup password>'; -- BACKUP_DATABASE_URL
 GRANT pg_read_all_data TO salis_backup;
+GRANT SET ON PARAMETER "app.scope" TO salis;                 -- migrations 0031, 0040, 0106
 CREATE DATABASE salis_production OWNER salis;
 SQL
 ```
+
+The `GRANT SET ON PARAMETER` line is required: without it the first migration run
+stops at 0031 with `permission denied to set parameter "app.scope"` (see
+`docs/developer/local-development.md` section 7.4). Only a superuser can grant it.
 
 Generate each password on the host (`openssl rand -hex 24`; hex needs no
 URL encoding) and type it only into `/opt/salis/production/.env`. Then let the

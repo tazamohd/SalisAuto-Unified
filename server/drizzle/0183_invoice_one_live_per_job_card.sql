@@ -119,7 +119,7 @@ BEGIN
       UPDATE invoices
          SET status = 'cancelled',
              notes = concat_ws(E'\n', nullif(dup.notes, ''),
-               format('Cancelled automatically: a duplicate draft for the same job card as %s (migration 0182, one live invoice per job card).', dup.kept_code)),
+               format('Cancelled automatically: a duplicate draft for the same job card as %s (migration 0183, one live invoice per job card).', dup.kept_code)),
              updated_at = now(),
              version = version + 1
        WHERE id = dup.id;
@@ -127,7 +127,7 @@ BEGIN
       VALUES (public.mint_ulid(), dup.org_id, dup.branch_id, 'transition', 'invoice', dup.id,
               jsonb_build_object('status', dup.status),
               jsonb_build_object('status', 'cancelled', 'keptInvoiceId', dup.kept_id, 'keptInvoiceCode', dup.kept_code),
-              format('duplicate draft for job card %s; %s kept (migration 0182)', dup.job_card_id, dup.kept_code),
+              format('duplicate draft for job card %s; %s kept (migration 0183)', dup.job_card_id, dup.kept_code),
               'job');
     ELSE
       UPDATE invoices
@@ -139,7 +139,7 @@ BEGIN
       VALUES (public.mint_ulid(), dup.org_id, dup.branch_id, 'update', 'invoice', dup.id,
               jsonb_build_object('jobCardDuplicateOf', null),
               jsonb_build_object('jobCardDuplicateOf', dup.kept_id, 'keptInvoiceCode', dup.kept_code, 'status', dup.status),
-              format('issued duplicate for job card %s; %s kept; needs a credit note (migration 0182)', dup.job_card_id, dup.kept_code),
+              format('issued duplicate for job card %s; %s kept; needs a credit note (migration 0183)', dup.job_card_id, dup.kept_code),
               'job');
     END IF;
   END LOOP;

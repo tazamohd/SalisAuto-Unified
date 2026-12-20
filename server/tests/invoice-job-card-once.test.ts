@@ -1,5 +1,5 @@
 /** One live invoice per job card, and customer spend kept from invoices
- *  (`drizzle/0182`).
+ *  (`drizzle/0183`).
  *
  *  Staging held two invoices, INV-0004 and INV-0005, billing the same job card,
  *  and every report summing invoices counted that job twice. Pinned here:
@@ -176,9 +176,9 @@ describe('one live invoice per job card: the index', () => {
   })
 })
 
-describe('migration 0182 on duplicates that predate the rule', () => {
+describe('migration 0183 on duplicates that predate the rule', () => {
   const migration = readFileSync(
-    fileURLToPath(new URL('../drizzle/0182_invoice_one_live_per_job_card.sql', import.meta.url)),
+    fileURLToPath(new URL('../drizzle/0183_invoice_one_live_per_job_card.sql', import.meta.url)),
     'utf8',
   )
     .split('--> statement-breakpoint')
@@ -191,7 +191,7 @@ describe('migration 0182 on duplicates that predate the rule', () => {
     try {
       await admin.db
         .transaction(async (tx) => {
-          /* The state before 0182: no index, duplicates already written. */
+          /* The state before 0183: no index, duplicates already written. */
           await tx.execute(sql`drop index invoices_org_job_card_id_idx`)
           const jobA = ulid()
           const jobB = ulid()
@@ -233,7 +233,7 @@ describe('migration 0182 on duplicates that predate the rule', () => {
 
           const audit = (await tx.execute(sql`
             select entity_id, action, reason from audit_log
-             where entity = 'invoice' and entity_id in (${ids.a2}, ${ids.b2}) and reason like '%migration 0182%'
+             where entity = 'invoice' and entity_id in (${ids.a2}, ${ids.b2}) and reason like '%migration 0183%'
           `)) as unknown as { entity_id: string; action: string; reason: string }[]
           expect(audit.map((row) => row.entity_id).sort()).toEqual([ids.a2, ids.b2].sort())
 

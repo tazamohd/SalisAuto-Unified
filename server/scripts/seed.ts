@@ -2314,7 +2314,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
   ])
   /* ── end pack U ── */
 
-  /* Customer spend is kept from invoices by triggers (drizzle/0182), so every
+  /* Customer spend is kept from invoices by triggers (drizzle/0183), so every
    * paid invoice seeded above has already been added on top of the figure the
    * customer row was inserted with. The design's figure is the customer's
    * whole history, most of it older than the handful of invoices seeded here,

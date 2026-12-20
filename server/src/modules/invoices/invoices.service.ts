@@ -164,7 +164,7 @@ async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
   if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
 }
 
-/** One live invoice per job card (`drizzle/0182`). Shared by the two ways of
+/** One live invoice per job card (`drizzle/0183`). Shared by the two ways of
  *  linking an invoice to a job, like `assertJobInvoiceable`.
  *
  *  A job card is held by any invoice that is not soft-deleted, not flagged as
@@ -366,7 +366,7 @@ export async function invoiceFromEstimate(
    * rather than a bare unique-violation. */
   const existing = await repo.findInvoiceCodeForEstimate(tx, estimate.id)
   if (existing) throw conflict(`${estimate.code} has already been invoiced as ${existing}.`)
-  /* One live invoice per job card (drizzle/0182): an estimate that names a
+  /* One live invoice per job card (drizzle/0183): an estimate that names a
    * job already billed by another invoice — one typed in by hand, or raised
    * from a second estimate for the same job — is refused here rather than
    * billing the job twice. */

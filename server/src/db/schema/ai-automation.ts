@@ -145,7 +145,7 @@ export const automationRules = pgTable('automation_rules', {
   byEvent: index('automation_rules_event_idx').on(t.orgId, t.event, t.enabled),
 }))
 
-/** The automation outbox (0176): one durable row per triggering write,
+/** The automation outbox (0178): one durable row per triggering write,
  *  committed before the response that acknowledges the write, and drained by
  *  a recoverable worker. `claimedUntil` is the lease that lets two API
  *  replicas claim disjoint events and lets a crashed claim expire on its
@@ -175,7 +175,7 @@ export const automationRuns = pgTable('automation_runs', {
   outcome: varchar('outcome', { length: 16 }).notNull(),
   detail: text('detail'),
   /** The outbox row this run evaluated, when it came through the outbox.
-   *  Unique with `rule_id` (0176): one run per (event, rule) is what makes a
+   *  Unique with `rule_id` (0178): one run per (event, rule) is what makes a
    *  redelivered event idempotent — a rule cannot act twice on one event. */
   eventId: varchar('event_id', { length: ULID_LENGTH }),
 }, (t) => ({

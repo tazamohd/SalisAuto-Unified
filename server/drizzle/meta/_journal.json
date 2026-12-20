@@ -1278,7 +1278,14 @@
       "idx": 182,
       "version": "7",
       "when": 1795709017160,
-      "tag": "0182_invoice_one_live_per_job_card",
+      "tag": "0182_employee_cost_breakdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1795709018160,
+      "tag": "0183_invoice_one_live_per_job_card",
       "breakpoints": true
     }
   ]
