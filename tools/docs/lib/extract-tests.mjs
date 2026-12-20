@@ -239,6 +239,14 @@ export function touchesIn(source) {
 export function extractTests() {
   const files = [
     ...walk(P.serverTests),
+    /* The contract package's own suite. It was missing from this list, and the
+     * omission read as a gap in the product rather than in this extractor: a
+     * business rule proved in `packages/contract/test` counted as unenforced
+     * however plainly its test named it — `checkPurchaseOrderSendable` has a
+     * `describe` block of exactly that name and was still reported as having
+     * no test naming it. Pure rules are tested where they live, so this is
+     * where a `GUARD` or `CALCULATION` is most often pinned. */
+    ...walk(P.contractTests),
     ...walk(P.appE2e),
     ...walk(P.appTests),
     ...walk(P.appSrc).filter((f) => /\.test\.tsx?$/.test(f)),
@@ -253,7 +261,13 @@ export function extractTests() {
       id: `TS-${rel.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`.toUpperCase(),
       file: rel,
       kind: kindOf(rel),
-      surface: rel.startsWith('server/') ? 'server' : rel.includes('/e2e/') ? 'browser' : 'app',
+      surface: rel.startsWith('server/')
+        ? 'server'
+        : rel.startsWith('packages/')
+          ? 'contract'
+          : rel.includes('/e2e/')
+            ? 'browser'
+            : 'app',
       describes: describesIn(source),
       cases: titles,
       caseCount: titles.length,

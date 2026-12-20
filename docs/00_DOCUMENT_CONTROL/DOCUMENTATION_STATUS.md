@@ -8,18 +8,18 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-14
+**Sources as of:** 2026-12-16
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 918 |
+| Documents in `docs/` | 919 |
 | In the numbered architecture | 276 |
-| In the pre-existing folders (classified, not yet migrated) | 642 |
+| In the pre-existing folders (classified, not yet migrated) | 643 |
 | Machine-generated from source | 137 |
-| Authored | 729 |
-| Substantive (> 1.2 kB) | 798 |
+| Authored | 730 |
+| Substantive (> 1.2 kB) | 799 |
 | Thin — placeholder or stub | 120 |
 | Required documents present | 37 of 37 |
 
@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 288 tables |
-| Relationship catalogue | `server/src/db/schema/` | 862 relationships |
-| API reference | the route files | 1568 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 290 tables |
+| Relationship catalogue | `server/src/db/schema/` | 868 relationships |
+| API reference | the route files | 1571 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 139 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 153 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 1038 policies |
-| Test catalogue | the spec files | 1128 suites |
+| Isolation and policies | `server/drizzle/*.sql` | 1048 policies |
+| Test catalogue | the spec files | 1180 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
-| Capability map, requirements, traceability | all of the above | 395 requirements |
+| Capability map, requirements, traceability | all of the above | 398 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

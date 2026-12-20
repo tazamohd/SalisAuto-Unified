@@ -149,12 +149,18 @@ describe('DataImportExport — action-level RBAC', () => {
     expect(screen.queryByRole('button', { name: 'Import' })).toBeNull()
   })
 
-  it('superadmin (admin:vcedax but no x on customers, vehicles or inventory) gets import without export', async () => {
+  it('superadmin (admin:vcedax, x on departments only) gets import, and exports departments alone', async () => {
     const { DataImportExport } = await import('@/screens/admin/DataImportExport')
     renderWithProviders(<DataImportExport />, { role: 'superadmin' })
 
     expect(await screen.findByText('Import from CSV')).toBeInTheDocument()
-    expect(screen.queryByText('Export to CSV')).toBeNull()
+    /* `departments` is importable (template pack) and superadmin holds its
+     * `x`; it holds no `x` on any other importable entity's module. */
+    expect(screen.getByText('Export to CSV')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Departments' })).toBeInTheDocument()
+    for (const name of ['Customers', 'Vehicles', 'Parts', 'Suppliers', 'Employees']) {
+      expect(screen.queryByRole('button', { name })).toBeNull()
+    }
   })
 })
 

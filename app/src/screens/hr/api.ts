@@ -30,10 +30,11 @@
  */
 import { RepositoryError, isLive, type EntityMeta } from '@/data/repository'
 import { apiCall } from '@/data/api-call'
+import type { EmployeeCostBreakdown, EmployeeCostBreakdownSave } from './employee-cost'
 
 /** One request, one place. `body` is omitted for a read, so a GET carries no
  *  payload and no `content-type` claim it does not honour. */
-async function send<TResult>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<TResult> {
+async function send<TResult>(method: 'GET' | 'POST' | 'PATCH' | 'PUT', path: string, body?: unknown): Promise<TResult> {
   if (!isLive) {
     throw new RepositoryError(
       'unsupported',
@@ -139,6 +140,25 @@ export function updateCommissionRule(
 /** The monthly statement for `YYYY-MM`. The server requires that exact form. */
 export function commissionStatement(period: string): Promise<CommissionStatement> {
   return send('GET', `commissions/statement?period=${encodeURIComponent(period)}`)
+}
+
+// ── Employee cost breakdown (`drizzle/0182`) ─────────────────────────────────
+
+/** One employee's cost breakdown, totals worked out by the server. Pay figures
+ *  arrive `null` for a role the `Employee salary` rule hides pay from. */
+export function employeeCostBreakdown(employeeRef: string): Promise<EmployeeCostBreakdown> {
+  return send('GET', `employees/${encodeURIComponent(employeeRef)}/cost-breakdown`)
+}
+
+/** Saves the whole breakdown: the profile, and the lines that replace the old
+ *  set. `version` is the one the screen loaded (0 before the first save); a
+ *  stale one is refused with a 409 (`version_conflict`). A role that may not
+ *  see salaries is refused with a 403. */
+export function saveEmployeeCostBreakdown(
+  employeeRef: string,
+  body: EmployeeCostBreakdownSave,
+): Promise<EmployeeCostBreakdown> {
+  return send('PUT', `employees/${encodeURIComponent(employeeRef)}/cost-breakdown`, body)
 }
 
 /** What to put in front of the user when an action is refused.

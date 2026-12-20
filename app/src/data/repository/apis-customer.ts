@@ -1,7 +1,8 @@
 import { RepositoryError } from './types'
 import { accessToken, type ErrorBody, request } from './http'
 import { API_URL } from './active'
-import type { OdooImportEntity, OdooImportResult } from '@contract'
+import type { OdooImportEntityKey, OdooImportResult, ImportEntityKey, ImportResultView } from './apis-data-import'
+import { IMPORT_EXPORT_PATHS } from './apis-data-import'
 
 /* One slice of `../repository.ts`, the module every importer uses. BLK-013
  * wave 2 packs AH1 and AG: customer app, restore drills, data transfer,
@@ -209,35 +210,6 @@ export interface BackupDrillInput {
   notes?: string
 }
 
-export type ImportEntityKey = 'customers' | 'vehicles' | 'parts'
-export type OdooImportEntityKey = OdooImportEntity
-export type { OdooImportResult }
-
-/** The columns each entity's import accepts — the contract create schema's
- *  field names, not the export's presented keys (`IMPORT_SPECS`). */
-export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>> = {
-  customers: ['name', 'phone', 'email', 'type', 'notes'],
-  vehicles: ['plate', 'makeModel', 'customerId', 'ownerName', 'vin', 'mileageKm', 'tankCapacityLitres', 'status'],
-  parts: ['name', 'sku', 'priceHalalas', 'costHalalas', 'reorderLevel', 'backorderable', 'openingStock'],
-}
-
-/** `IMPORT_MAX_ROWS` in the contract. */
-export const IMPORT_ROW_LIMIT = 1000
-
-export interface ImportRowErrorView {
-  line: number
-  column: string | null
-  message: string
-}
-
-export interface ImportResultView {
-  entity: ImportEntityKey
-  dryRun: boolean
-  rows: number
-  valid: number
-  created: number
-  errors: ImportRowErrorView[]
-}
 
 /** `GET /customer-app/wallet`. `balanceTracked` is false because no stored
  *  value, top-up or ledger exists anywhere in this schema — a screen names the
@@ -460,13 +432,6 @@ export function createBackupDrillsApi(baseUrl: string): BackupDrillsApi {
 
 export const backupDrillsApi: BackupDrillsApi | null = API_URL ? createBackupDrillsApi(API_URL) : null
 
-/** The export path each importable entity already has (`GET /{path}/export`,
- *  gated on the `x` grant and audited server-side). */
-export const IMPORT_EXPORT_PATHS: Readonly<Record<ImportEntityKey, string>> = {
-  customers: 'customers',
-  vehicles: 'vehicles',
-  parts: 'inventory',
-}
 
 export interface DataTransferApi {
   /** `POST /data-import/:entity`. A dry run writes nothing; a real run is

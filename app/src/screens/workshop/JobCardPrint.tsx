@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout'
 import { Money } from '@/components/ui/Money'
-import { Loading, EmptyState } from '@/components/ui/States'
+import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railLabelFor, type JobRow } from './stages'
@@ -31,12 +31,53 @@ export function JobCardPrint() {
   const jobs = useRecord('jobs', jobId)
   const job = jobs.data as JobRow | undefined
 
-  const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
+  /* Asked only once the id they filter by is known: an empty `filter[…]=`
+   * is a wasted round trip, not "no rows". */
+  const invoices = useCollection(
+    'invoices',
+    { filter: { jobCardId: job?._id ?? '' } },
+    { enabled: Boolean(job?._id) },
+  )
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+  const lines = useCollection(
+    'invoiceLines',
+    { filter: { invoiceId: invoice?._id ?? '' } },
+    { enabled: Boolean(invoice?._id) },
+  )
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   if (jobs.isLoading) return <Loading label={t('Loading job card...')} />
+  /* A failed read is not a missing card: "not found" would send the advisor
+   * looking for a card that exists. */
+  if (jobs.isError) {
+    return (
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={jobs.error?.message}
+        onRetry={() => void jobs.refetch()}
+      />
+    )
+  }
+  /* The parts and labour are printed on paper the customer signs, so a card
+   * whose lines failed to load is not printed as though it had none. A role
+   * that may read the card but not the bill (`forbidden`) still prints it:
+   * the billed sections are left off, as for a card with no invoice yet. */
+  const billFailure = [invoices.error, lines.error].find(
+    (error) => error != null && error.code !== 'forbidden',
+  )
+  if (billFailure) {
+    return (
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={billFailure.message}
+        onRetry={() => {
+          void invoices.refetch()
+          void lines.refetch()
+        }}
+      />
+    )
+  }
+  if (invoices.isLoading || lines.isLoading) return <Loading label={t('Loading job card...')} />
   if (!job) {
     return (
       <EmptyState
