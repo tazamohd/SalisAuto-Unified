@@ -38,8 +38,8 @@ import type { Action, RoleId } from '@/data/types'
  *
  *  Several tests below assert an exact set of *current* violations rather than
  *  an empty one. Those are defects found by writing these tests, reported
- *  rather than fixed — `src/data/generated/rbac.ts` is generated from the
- *  design bundle and belongs to another agent. Pinning the exact set means the
+ *  rather than fixed — `src/data/generated/rbac.ts` is an authored file
+ *  that belongs to another agent. Pinning the exact set means the
  *  violation cannot spread silently, and shrinking it fails the test until
  *  someone updates the expectation deliberately. */
 
