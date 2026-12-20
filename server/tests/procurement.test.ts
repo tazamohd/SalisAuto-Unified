@@ -291,8 +291,9 @@ describe('an expected delivery date cannot be before the order date', () => {
         payload: { timezone },
       })
 
+    /* The seed carries no org settings row, so the first write creates it. */
     const west = await setZone(FAR_WEST)
-    expect([200, 201], west.body).toContain(west.statusCode)
+    expect(west.statusCode, west.body).toBe(201)
     /* Today in the far west is today for a workshop there. */
     const accepted = await raise(dayIn(FAR_WEST))
     expect(accepted.statusCode, accepted.body).toBe(201)
