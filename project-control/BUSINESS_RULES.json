@@ -1054,7 +1054,7 @@
       "statement": "The same rule at the send step, said for the person sending. An order raised as a draft is placed with the supplier when it is sent, so its order date becomes the day it is sent. An expected date that has passed by then is refused, and the person pressing Send did not type either date: \"before the order date\" would not tell them what went wrong. This sentence says it in their terms. Like the rule above it carries no dates, so the screen can translate it.",
       "section": null,
       "messages": [
-        "The expected delivery date has passed, so this order cannot be sent to the supplier."
+        "The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order."
       ],
       "enforcedIn": "packages/contract/src/rules/procurement.ts",
       "evidence": "packages/contract/src/rules/procurement.ts"
