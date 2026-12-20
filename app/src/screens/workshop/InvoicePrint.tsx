@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router'
 import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
-import { Loading, EmptyState } from '@/components/ui/States'
+import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { formatDualDate } from '@/lib/format'
 import { InvoiceQr } from '@/screens/finance/InvoiceQr'
@@ -40,19 +40,44 @@ export function InvoicePrint() {
   const single = useEntity('invoices', invoiceId ?? undefined)
   const list = useCollection('invoices')
   const invoice = (invoiceId ? single.data : list.data?.[0]) as InvoiceRow | undefined
-  const isLoading = invoiceId ? single.isLoading : list.isLoading
+  const head = invoiceId ? single : list
+  /* `not_found` is the invoice that is not there (or not this tenant's): the
+   * "not found" state below, never an error that confirms it exists. */
+  const headFailed = head.isError && head.error?.code !== 'not_found'
 
   const serverId = invoice?._id
-  const { data: lines = [] } = useCollection(
+  /* Asked only once the invoice is known: with no filter these would read
+   * every tenant line and payment, page 1, for nothing. */
+  const linesQuery = useCollection(
     'invoiceLines',
-    serverId ? { filter: { invoiceId: serverId }, pageSize: MAX_PAGE_SIZE } : undefined
+    { filter: { invoiceId: serverId ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(serverId) },
   )
-  const { data: payments = [] } = useCollection(
+  const paymentsQuery = useCollection(
     'invoicePayments',
-    serverId ? { filter: { invoiceId: serverId }, pageSize: MAX_PAGE_SIZE } : undefined
+    { filter: { invoiceId: serverId ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(serverId) },
   )
+  const lines = linesQuery.data ?? []
+  const payments = paymentsQuery.data ?? []
 
-  if (isLoading) return <Loading label={t('Loading invoice...')} />
+  if (head.isLoading) return <Loading label={t('Loading invoice...')} />
+  /* A tax invoice is not printed from a partial read: missing lines would
+   * understate it, missing payments would overstate what is owed. */
+  if (headFailed || linesQuery.isError || paymentsQuery.isError) {
+    return (
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={(headFailed ? head.error : linesQuery.error ?? paymentsQuery.error)?.message}
+        onRetry={() => {
+          void head.refetch()
+          void linesQuery.refetch()
+          void paymentsQuery.refetch()
+        }}
+      />
+    )
+  }
+  if (linesQuery.isLoading || paymentsQuery.isLoading) return <Loading label={t('Loading invoice...')} />
   if (!invoice) {
     return (
       <EmptyState
