@@ -36,6 +36,8 @@ const deliveredJobId = ulid()
 const part = { id: ulid(), sku: 'GL05-BRAKE-PAD', onHand: 10 }
 /* A second part, so an issue of the wrong one can be tried. */
 const otherPart = { id: ulid(), sku: 'GL05-OIL-FILTER', onHand: 5 }
+/* A part that leaves the catalogue after a request names it. */
+const retiredPart = { id: ulid(), sku: 'GL05-RETIRED-BELT', onHand: 4 }
 
 async function asPlatform<T>(fn: Parameters<typeof withAuthPlane<T>>[1]): Promise<T> {
   return withAuthPlane(admin.db, fn)
@@ -81,6 +83,10 @@ beforeAll(async () => {
       {
         id: otherPart.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Oil filter', sku: otherPart.sku,
         priceHalalas: 4500, costHalalas: 3000, onHand: otherPart.onHand,
+      },
+      {
+        id: retiredPart.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Drive belt', sku: retiredPart.sku,
+        priceHalalas: 9000, costHalalas: 6000, onHand: retiredPart.onHand,
       },
     ])
   })
@@ -277,6 +283,34 @@ describe('issuing through the inventory ledger', () => {
     /* Nothing was booked: the shelf is as it was and no ledger row landed. */
     expect(await onHand()).toBe(before)
     expect(await movementsFor(created.code)).toHaveLength(0)
+  })
+
+  it('refuses an issue when the part the request names has left the catalogue, and books nothing', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1, { partSku: retiredPart.sku, description: 'Drive belt' })
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    /* The part is removed from the catalogue after the request was approved. */
+    await asPlatform((tx) => tx.update(parts).set({ deletedAt: new Date() }).where(eq(parts.id, retiredPart.id)))
+
+    const [otherBefore] = await asPlatform((tx) =>
+      tx.select({ onHand: parts.onHand }).from(parts).where(eq(parts.id, otherPart.id)),
+    )
+    /* With nothing left to match against, the oil filter must not be booked in its place. */
+    const res = await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), { partId: otherPart.id })
+    expect(res.statusCode, res.body).toBe(422)
+    expect(res.json()).toMatchObject({
+      error: {
+        code: 'rule_violated',
+        field: 'partId',
+        message: "The part this request names is no longer in this organization's catalogue.",
+      },
+    })
+    const [otherAfter] = await asPlatform((tx) =>
+      tx.select({ onHand: parts.onHand }).from(parts).where(eq(parts.id, otherPart.id)),
+    )
+    expect(otherAfter!.onHand).toBe(otherBefore!.onHand)
+    const [stored] = await asPlatform((tx) => tx.select().from(jobPartRequests).where(eq(jobPartRequests.id, created.id)))
+    expect(stored!.status).toBe('approved')
   })
 
   it('obeys the stock rule: more than is on hand is refused and the request stays approved', async () => {

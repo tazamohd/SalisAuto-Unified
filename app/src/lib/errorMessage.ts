@@ -90,6 +90,10 @@ const CONTRACT_MESSAGES: Record<string, Copy> = {
     en: 'That SKU is not a part this organization carries.',
     ar: 'رمز الصنف هذا ليس قطعة تحملها هذه المنشأة.',
   },
+  "The part this request names is no longer in this organization's catalogue.": {
+    en: "The part this request names is no longer in this organization's catalogue.",
+    ar: 'القطعة التي يشير إليها هذا الطلب لم تعد ضمن كتالوج هذه المنشأة.',
+  },
   'That part is not the one this request names.': {
     en: 'That part is not the one this request names.',
     ar: 'هذه القطعة ليست القطعة التي يشير إليها الطلب.',

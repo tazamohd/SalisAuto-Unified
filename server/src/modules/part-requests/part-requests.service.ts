@@ -296,11 +296,18 @@ export async function issueRequest(
    * asked for, and the request row then says the technician asked for it.
    *
    *  A request that names no part (the technician did not know the SKU) has
-   *  nothing to match against: the storekeeper's choice is the point of it. */
+   *  nothing to match against: the storekeeper's choice is the point of it.
+   *
+   *  A request whose named part is no longer in the catalogue (removed since
+   *  the technician asked) is refused rather than matched against nothing:
+   *  skipping the check would let any part be booked against it. */
   if (body.partId && row.partSku) {
     const requested = await findPart(tx, row.partSku)
+    if (!requested) {
+      throw ruleViolated("The part this request names is no longer in this organization's catalogue.", 'partId')
+    }
     const chosen = await findPart(tx, body.partId)
-    if (requested && chosen && requested.id !== chosen.id) {
+    if (chosen && requested.id !== chosen.id) {
       throw ruleViolated('That part is not the one this request names.', 'partId')
     }
   }
