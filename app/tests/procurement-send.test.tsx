@@ -105,7 +105,11 @@ describe('the purchase-order board — sending an order to the supplier', () => 
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: arabic('Send the order') }))
 
-    expect(await screen.findByText('انقضى تاريخ التسليم المتوقع، لذا لا يمكن إرسال هذا الطلب إلى المورد.')).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        'انقضى تاريخ التسليم المتوقع، لذا لا يمكن إرسال هذا الطلب إلى المورد. اختر تاريخ اليوم أو تاريخًا لاحقًا، ثم أرسل الطلب.',
+      ),
+    ).toBeInTheDocument()
     expect(screen.queryByText(SENTENCE)).toBeNull()
   })
 })
