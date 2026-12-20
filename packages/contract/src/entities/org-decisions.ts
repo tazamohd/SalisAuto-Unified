@@ -25,6 +25,15 @@ export interface OrgDecisionDef {
   schema: z.ZodTypeAny
   /** Viewing needs `<module>:v`; changing needs `<module>:e`. */
   module: ModuleId
+  /** The other modules whose grants open this key as well.
+   *
+   *  A setting that is the organization's, not one department's, is governed
+   *  by more than one module: the owner and the manager hold `settings`, the
+   *  accountant holds `accounting`, and the default payment term is a
+   *  decision all three of them take. A caller who may view any of the
+   *  modules may view the key; a caller who may edit any of them may change
+   *  it. */
+  alsoModules?: readonly ModuleId[]
   /** The `[D]` entry in project-control/DECISIONS.md this key records. */
   decision: string
   /** One sentence: what the value decides. */
@@ -55,13 +64,19 @@ export const ORG_DECISIONS = {
    *  exists: a default is the decision taken silently on the organization's
    *  behalf, and choosing a term is a decision somebody has to make.
    *
-   *  Governed by `settings`, like the other organization-wide settings, so
-   *  the people who run the business (owner, manager) can set it as well as
-   *  the accountant who keeps the books. The route also checks that the id
-   *  names an active payment term of this organization. */
+   *  Governed by `settings` and `accounting` together, because it is the
+   *  organization's standing answer and not one department's: the owner and
+   *  the manager, who hold `settings`, may set it, and so may the
+   *  accountant who keeps the books and holds `accounting`. A role that
+   *  holds neither can neither see it nor change it. The route also checks
+   *  that the id names an active payment term of this organization. */
   'finance.defaultPaymentTermsDays': {
     schema: ulid,
     module: 'settings',
+    /* The accountant's module as well: this is the organization's standing
+     * answer, so the person who keeps the books may set it too — and the
+     * owner and the manager, who hold `settings`, may as well. */
+    alsoModules: ['accounting'],
     decision: 'D-002',
     description: 'The organization’s payment term that sets the due date of the invoices it raises.',
   },
@@ -378,6 +393,9 @@ export const orgDecisionPut = z.object({ value: z.unknown() })
 export const orgDecisionRow = z.object({
   key: z.string(),
   module: z.string(),
+  /** Every module whose grants open this key: the first is the one that
+   *  governs it, the rest open it as well. */
+  modules: z.array(z.string()),
   decision: z.string(),
   description: z.string(),
   configured: z.boolean(),

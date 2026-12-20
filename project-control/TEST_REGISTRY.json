@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1183,
-    "cases": 11298,
+    "cases": 11300,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 693,
       "SECURITY": 347,
-      "UNIT_OR_API": 8094,
+      "UNIT_OR_API": 8096,
       "CONTRACT": 693,
       "DATA_FIDELITY": 23
     }
@@ -44314,12 +44314,14 @@
         "never shows one organization's configuration to another",
         "lets the owner set it to one of the organization’s payment terms",
         "lets the manager set it",
-        "refuses the accountant, who holds no settings grant",
+        "lets the accountant set it too, who holds the accounting grant",
+        "refuses a role that holds neither module",
+        "names the modules that open it",
         "refuses an id that is not an active payment term the organization keeps",
         "refuses a free number of days: only a payment term id is stored",
-        "lists the setting for the owner and the manager, and not for the accountant"
+        "lists the setting for the owner, the manager and the accountant"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
         {
           "method": "GET",

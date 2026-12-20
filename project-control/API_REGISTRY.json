@@ -40994,6 +40994,7 @@
       "contracts": [
         "admin-platform.describeOrgDecisionInput",
         "org-decisions.ORG_DECISIONS",
+        "org-decisions.OrgDecisionDef",
         "org-decisions.OrgDecisionKey",
         "org-decisions.OrgDecisionRow"
       ],
@@ -41012,11 +41013,14 @@
       "domain": "platform",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": null,
+      "permissionModule": "(dynamic: def.module)",
       "permissionAction": null,
       "guards": [
         {
-          "kind": "tenant-scoped"
+          "kind": "permission",
+          "module": "(dynamic: def.module)",
+          "action": null,
+          "via": "requireGovernance"
         }
       ],
       "requiresApproval": false,
@@ -41029,6 +41033,7 @@
       "contracts": [
         "admin-platform.describeOrgDecisionInput",
         "org-decisions.ORG_DECISIONS",
+        "org-decisions.OrgDecisionDef",
         "org-decisions.OrgDecisionKey",
         "org-decisions.OrgDecisionRow",
         "org-decisions.isOrgDecisionKey"
@@ -41049,12 +41054,13 @@
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": "(dynamic: def.module)",
-      "permissionAction": "e",
+      "permissionAction": null,
       "guards": [
         {
           "kind": "permission",
           "module": "(dynamic: def.module)",
-          "action": "e"
+          "action": null,
+          "via": "requireGovernance"
         }
       ],
       "requiresApproval": false,
@@ -41067,6 +41073,7 @@
       "contracts": [
         "admin-platform.describeOrgDecisionInput",
         "org-decisions.ORG_DECISIONS",
+        "org-decisions.OrgDecisionDef",
         "org-decisions.OrgDecisionKey",
         "org-decisions.OrgDecisionRow",
         "org-decisions.isOrgDecisionKey",

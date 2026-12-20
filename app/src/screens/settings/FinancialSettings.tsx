@@ -268,7 +268,9 @@ function DefaultPaymentTerms() {
           <p className="m-0 flex items-center gap-1.5 text-[12px] text-muted">
             <Icon name="Lock" size={13} className="flex-shrink-0" />
             {t('View only: changing this needs edit permission on')}{' '}
-            <span dir="ltr" translate="no" className="font-mono">{row.module}</span>
+            <span dir="ltr" translate="no" className="font-mono">
+              {(row.modules ?? [row.module]).join(' or ')}
+            </span>
           </p>
         )}
 

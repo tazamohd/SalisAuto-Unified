@@ -132,9 +132,23 @@ describe('the default payment terms setting (D-002)', () => {
     expect(res.json()).toMatchObject({ key: TERMS_KEY, module: 'settings', configured: true, value: termId })
   })
 
-  it('refuses the accountant, who holds no settings grant', async () => {
+  it('lets the accountant set it too, who holds the accounting grant', async () => {
     const res = await put(TERMS_KEY, termId, await h.token('accountant'))
+    expect(res.statusCode, res.body).toBe(200)
+  })
+
+  it('refuses a role that holds neither module', async () => {
+    const res = await put(TERMS_KEY, termId, await h.token('technician'))
     expect(res.statusCode, res.body).toBe(403)
+  })
+
+  it('names the modules that open it', async () => {
+    const res = await get(await h.token('owner'))
+    const row = (res.json() as { rows: Array<{ key: string; modules: string[] }> }).rows.find(
+      (r) => r.key === TERMS_KEY,
+    )
+    expect(row, res.body).toBeTruthy()
+    expect(row!.modules).toEqual(['settings', 'accounting'])
   })
 
   it('refuses an id that is not an active payment term the organization keeps', async () => {
@@ -150,7 +164,7 @@ describe('the default payment terms setting (D-002)', () => {
     expect(res.statusCode, res.body).toBe(400)
   })
 
-  it('lists the setting for the owner and the manager, and not for the accountant', async () => {
+  it('lists the setting for the owner, the manager and the accountant', async () => {
     const keysFor = async (role: 'owner' | 'manager' | 'accountant') => {
       const res = await get(await h.token(role))
       expect(res.statusCode, res.body).toBe(200)
@@ -158,6 +172,6 @@ describe('the default payment terms setting (D-002)', () => {
     }
     expect(await keysFor('owner')).toContain(TERMS_KEY)
     expect(await keysFor('manager')).toContain(TERMS_KEY)
-    expect(await keysFor('accountant')).not.toContain(TERMS_KEY)
+    expect(await keysFor('accountant')).toContain(TERMS_KEY)
   })
 })
