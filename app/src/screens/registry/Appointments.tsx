@@ -17,6 +17,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { BayPicker } from '@/components/appointments/BayPicker'
 
 type Appointment = RowOf<'appointments'>
 
@@ -164,7 +165,7 @@ export function Appointments() {
           {filters}
           {body}
         </PhoneBoard>
-        <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+        <AppointmentForm open={booking} onClose={() => setBooking(false)} bayPicker={<BayPicker />} />
       </>
     )
   }
@@ -182,7 +183,7 @@ export function Appointments() {
       >
         {body}
       </ListPage>
-      <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+      <AppointmentForm open={booking} onClose={() => setBooking(false)} bayPicker={<BayPicker />} />
     </>
   )
 }

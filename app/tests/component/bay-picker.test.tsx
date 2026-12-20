@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { z } from 'zod'
+import { Form, SubmitButton, useZodForm } from '@/components/ui/Form'
+import { BayPicker } from '@/components/appointments/BayPicker'
+import { Appointments } from '@/screens/registry/Appointments'
+import { repository, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
+import { arabic, renderWithProviders } from '../helpers/render'
+
+/** Audit task 6.1.4 — the bay picker lists the organization's active service
+ *  bays with Arabic and English labels and writes both the bay name and its
+ *  id into the appointment form. */
+
+function seed(key: CollectionKey, row: Record<string, unknown>) {
+  seedFixtureRows(
+    (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
+    [row],
+  )
+}
+
+const LIFT_ID = '01JBAY0000000000000000LFT'
+const OIL_ID = '01JBAY0000000000000000OIL'
+
+function seedBays() {
+  seed('serviceBays', {
+    id: LIFT_ID,
+    code: 'BAY-01',
+    name: 'Lift Bay',
+    nameAr: 'خليّة الرفع',
+    kind: 'lift',
+    status: 'active',
+    blockedReason: null,
+    blockedSince: null,
+    notes: null,
+  })
+  seed('serviceBays', {
+    id: OIL_ID,
+    code: 'BAY-02',
+    name: 'Oil Bay',
+    nameAr: 'خليّة الزيت',
+    kind: 'general',
+    status: 'active',
+    blockedReason: null,
+    blockedSince: null,
+    notes: null,
+  })
+  seed('serviceBays', {
+    id: '01JBAY0000000000000000BLK',
+    code: 'BAY-03',
+    name: 'Blocked Bay',
+    nameAr: 'خليّة متوقفة',
+    kind: 'wash',
+    status: 'blocked',
+    blockedReason: 'Pump down',
+    blockedSince: null,
+    notes: null,
+  })
+}
+
+const schema = z.object({
+  bay: z.string().trim().min(1, 'Pick a bay.'),
+  bayId: z.string().optional(),
+})
+
+let submitted: { bay: string; bayId?: string } | null = null
+
+function Harness() {
+  const form = useZodForm({
+    schema,
+    initial: { bay: '', bayId: '' },
+    onSubmit: async (values) => {
+      submitted = values
+    },
+  })
+  return (
+    <Form form={form}>
+      <BayPicker />
+      <SubmitButton label="Save" />
+    </Form>
+  )
+}
+
+describe('BayPicker', () => {
+  it('lists active bays with Arabic and English labels, hides blocked ones, and submits name + id', async () => {
+    seedBays()
+    submitted = null
+    renderWithProviders(<Harness />, { role: 'advisor' })
+
+    const select = await screen.findByLabelText(/Bay/)
+    await waitFor(() => expect(select.querySelectorAll('option').length).toBeGreaterThan(1))
+    const options = Array.from(select.querySelectorAll('option')).map((option) => option.textContent ?? '')
+    expect(options.some((text) => text.includes('Lift Bay') && text.includes('خليّة الرفع'))).toBe(true)
+    expect(options.some((text) => text.includes('Oil Bay') && text.includes('خليّة الزيت'))).toBe(true)
+    expect(options.some((text) => text.includes('Blocked Bay'))).toBe(false)
+    expect(screen.getByText('Each bay is shown with its Arabic and English names.')).toBeInTheDocument()
+
+    fireEvent.change(select, { target: { value: LIFT_ID } })
+    fireEvent.click(screen.getByRole('button', { name: /Save/i }))
+    await waitFor(() => expect(submitted).toEqual({ bay: 'Lift Bay', bayId: LIFT_ID }))
+  })
+
+  it('puts the Arabic name first when the session language is Arabic', async () => {
+    seedBays()
+    renderWithProviders(<Harness />, { role: 'advisor', language: 'ar' })
+
+    const select = await screen.findByLabelText(new RegExp(arabic('Bay')))
+    await waitFor(() => expect(select.querySelectorAll('option').length).toBeGreaterThan(1))
+    const options = Array.from(select.querySelectorAll('option')).map((option) => option.textContent ?? '')
+    const lift = options.find((text) => text.includes('Lift Bay'))
+    expect(lift).toBeDefined()
+    expect(lift!.indexOf('خليّة الرفع')).toBeLessThan(lift!.indexOf('Lift Bay'))
+    expect(screen.getByText('يظهر كل مسار خدمة باسمه العربي والإنجليزي.')).toBeInTheDocument()
+  })
+
+  it('is the bay picker the Appointments screen shows on its booking form', async () => {
+    seedBays()
+    renderWithProviders(<Appointments />, { role: 'advisor' })
+    await screen.findByText('Ahmed Al-Rashid')
+    fireEvent.click(screen.getByText('New Appointment'))
+
+    const select = await screen.findByLabelText(/Bay/)
+    await waitFor(() => expect(select.querySelectorAll('option').length).toBeGreaterThan(1))
+    expect(select.tagName).toBe('SELECT')
+    const texts = Array.from(select.querySelectorAll('option')).map((option) => option.textContent ?? '')
+    expect(texts.some((text) => text.includes('Lift Bay') && text.includes('خليّة الرفع'))).toBe(true)
+  })
+})
