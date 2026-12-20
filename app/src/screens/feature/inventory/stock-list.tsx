@@ -385,6 +385,29 @@ function FilterFigure({
   )
 }
 
+/** How many parts carry no cost, said the way each language counts.
+ *
+ *  English has one and many. Arabic number agreement has more: one and two
+ *  have their own forms (قطعة واحدة, قطعتان), 3 to 10 take the plural (قطع),
+ *  and 11 and up take the singular (قطعة). Each form is its own dictionary
+ *  key, so the wording belongs to the translation layer, and the numeral sits
+ *  outside the translated words so no language has to reorder around it (the
+ *  same approach as `ValidationSummary`'s count heading). */
+export function PartsWithoutCost({ count }: { count: number }) {
+  const { t, language } = usePreferences()
+  if (count === 1) return <>{t('1 part has no cost on record')}</>
+  if (count === 2) return <>{t('2 parts have no cost on record')}</>
+  const arabicSingular = language === 'ar' && new Intl.PluralRules('ar').select(count) !== 'few'
+  return (
+    <>
+      <span dir="ltr" className="font-mono">
+        {count}
+      </span>{' '}
+      {arabicSingular ? t('parts have no cost on record, 11 or more') : t('parts have no cost on record')}
+    </>
+  )
+}
+
 /** The board's four figures:
  *
  *  1. Stock value — at cost when the server says the stock is valued at
@@ -443,10 +466,7 @@ export function StockFigures({
           <>
             {t('At cost')}
             {' · '}
-            <span dir="ltr" className="font-mono">
-              {figures.partsWithoutCost}
-            </span>{' '}
-            {t('parts have no cost on record')}
+            <PartsWithoutCost count={figures.partsWithoutCost} />
           </>
         ) : (
           t('At cost')
@@ -464,10 +484,7 @@ export function StockFigures({
           <>
             {t('On hand at sell price')}
             {' · '}
-            <span dir="ltr" className="font-mono">
-              {figures.partsWithoutCost}
-            </span>{' '}
-            {t('parts have no cost on record')}
+            <PartsWithoutCost count={figures.partsWithoutCost} />
           </>
         ) : (
           t('On hand at sell price')

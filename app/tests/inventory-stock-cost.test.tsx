@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { StockFigures, figuresFromCollection } from '@/screens/feature/inventory/stock-list'
+import { PartsWithoutCost, StockFigures, figuresFromCollection } from '@/screens/feature/inventory/stock-list'
 import type { Part } from '@/screens/feature/inventory/part-row'
 import { renderWithProviders } from './helpers/render'
 
@@ -71,8 +71,8 @@ describe('the stock valuation', () => {
 
     const tile = screen.getByRole('group', { name: 'Stock Value' })
     /* The warning names the count, so the reader knows how much of the stock
-     * the figure says nothing about. */
-    expect(tile).toHaveTextContent('parts have no cost on record')
+     * the figure says nothing about — one part, said in the singular. */
+    expect(tile).toHaveTextContent('1 part has no cost on record')
     expect(tile).toHaveTextContent('At cost')
   })
 
@@ -92,6 +92,34 @@ describe('the stock valuation', () => {
 
     const tile = screen.getByRole('group', { name: 'Stock Value' })
     expect(tile).toHaveTextContent('At cost')
-    expect(tile).not.toHaveTextContent('parts have no cost on record')
+    expect(tile).not.toHaveTextContent('no cost on record')
+  })
+})
+
+/** The count of unpriced parts agrees with its number in both languages.
+ *  English has one and many; Arabic has one, two, 3 to 10 (the plural) and
+ *  11 or more (the singular again). */
+describe('the count of parts with no cost', () => {
+  const said = (count: number, language: 'en' | 'ar') => {
+    const { container, unmount } = renderWithProviders(<PartsWithoutCost count={count} />, { language })
+    const text = container.textContent ?? ''
+    unmount()
+    return text
+  }
+
+  it('says one and many in English', () => {
+    expect(said(1, 'en')).toBe('1 part has no cost on record')
+    expect(said(2, 'en')).toBe('2 parts have no cost on record')
+    expect(said(5, 'en')).toBe('5 parts have no cost on record')
+    expect(said(12, 'en')).toBe('12 parts have no cost on record')
+  })
+
+  it('says one, two, 3 to 10 and 11 or more in Arabic', () => {
+    expect(said(1, 'ar')).toBe('قطعة واحدة ليس لها تكلفة مسجّلة')
+    expect(said(2, 'ar')).toBe('قطعتان ليس لهما تكلفة مسجّلة')
+    expect(said(5, 'ar')).toBe('5 قطع ليس لها تكلفة مسجّلة')
+    expect(said(10, 'ar')).toBe('10 قطع ليس لها تكلفة مسجّلة')
+    expect(said(11, 'ar')).toBe('11 قطعة ليس لها تكلفة مسجّلة')
+    expect(said(100, 'ar')).toBe('100 قطعة ليس لها تكلفة مسجّلة')
   })
 })
