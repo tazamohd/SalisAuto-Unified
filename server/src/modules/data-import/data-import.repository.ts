@@ -9,7 +9,7 @@
 import { and, inArray, isNull } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { phoneKey, plateKey, skuKey, type GenericImportEntity } from '@salis/contract'
-import { customers, parts, vehicles } from '../../db/schema'
+import { customers, employees, parts, suppliers, vehicles, warehouseZones } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export interface UniqueKey {
@@ -22,7 +22,7 @@ export interface UniqueKey {
 
 /** The columns a record must be unique on, per entity, and where to look.
  *
- *  Phone, plate and SKU are unique on their *key* (drizzle/0182): `key` turns
+ *  Phone, plate and SKU are unique on their *key* (drizzle/0183): `key` turns
  *  a cell into it, with the same rules the database's generated column uses,
  *  and `column` is that generated column — so `0551234567` in the file is
  *  caught against `+966 55 123 4567` on file, and `ruh 4821` against
@@ -57,6 +57,31 @@ export const UNIQUE_KEYS: Record<GenericImportEntity, UniqueKey[]> = {
       liveOnly: { deletedAt: parts.deletedAt, duplicateOfId: parts.duplicateOfId },
     },
   ],
+  suppliers: [{ field: 'code', column: suppliers.code, table: suppliers, key: (value) => value }],
+  warehouseZones: [{ field: 'code', column: warehouseZones.code, table: warehouseZones, key: (value) => value }],
+  employees: [{ field: 'employeeNumber', column: employees.employeeNumber, table: employees, key: (value) => value }],
+  departments: [],
+  fleets: [],
+  leads: [],
+  towProviders: [],
+}
+
+export interface ReferenceKey {
+  field: string
+  column: PgColumn
+  table: PgTable
+  deletedAt: PgColumn
+  label: string
+}
+
+/** Columns that must name a live record that already exists in this tenant,
+ *  checked on the dry run so the answer is a per-row error rather than the
+ *  writer's `not_found` aborting the real run. A part's `zoneCode` is the one
+ *  such column the writer would otherwise be first to refuse. */
+export const REFERENCES: Partial<Record<GenericImportEntity, ReferenceKey[]>> = {
+  parts: [
+    { field: 'zoneCode', column: warehouseZones.code, table: warehouseZones, deletedAt: warehouseZones.deletedAt, label: 'warehouse zone code' },
+  ],
 }
 
 /** The values of `key` among `values` that a visible record already holds. */
@@ -69,6 +94,35 @@ export async function findExistingValues(tx: Tx, key: UniqueKey, values: string[
         ? and(inArray(key.column, values), isNull(key.liveOnly.deletedAt), isNull(key.liveOnly.duplicateOfId))
         : inArray(key.column, values),
     )) as { value: string | null }[]
+}
+
+/** The values of `ref` among `values` that a live (not deleted) record holds. */
+export async function findLiveValues(tx: Tx, ref: ReferenceKey, values: string[]): Promise<{ value: string | null }[]> {
+  return (await tx
+    .select({ value: ref.column })
+    .from(ref.table)
+    .where(and(inArray(ref.column, values), isNull(ref.deletedAt)))) as { value: string | null }[]
+}
+
+/** The live customers, visible under RLS, whose phone key matches one of
+ *  `phones`. Each row carries the phone as the file gave it, so the caller can
+ *  match it back: `0551234567` in the file finds `+966 55 123 4567` on file,
+ *  the same way the unique check above does (drizzle/0183). */
+export async function findCustomersByPhone(tx: Tx, phones: string[]): Promise<{ id: string; phone: string; name: string }[]> {
+  const byKey = new Map<string, string[]>()
+  for (const phone of phones) {
+    const k = phoneKey(phone)
+    if (k === null) continue
+    byKey.set(k, [...(byKey.get(k) ?? []), phone])
+  }
+  if (byKey.size === 0) return []
+  const rows = (await tx
+    .select({ id: customers.id, key: customers.phoneKey, name: customers.name })
+    .from(customers)
+    .where(
+      and(inArray(customers.phoneKey, [...byKey.keys()]), isNull(customers.deletedAt), isNull(customers.duplicateOfId)),
+    )) as { id: string; key: string | null; name: string }[]
+  return rows.flatMap((row) => (row.key === null ? [] : (byKey.get(row.key) ?? []).map((phone) => ({ id: row.id, phone, name: row.name }))))
 }
 
 /** Inserts one imported row into `table` and returns it as stored. */

@@ -132,7 +132,7 @@ const transactions = {
 type TxKind = keyof typeof transactions
 
 describe('Business rules — SALIS §12', () => {
-  describe('Rule 2 — a fleet service contract must be eligible when a transaction is raised', () => {
+  describe('Rule 2 — a fleet service contract must be eligible when a transaction is raised (checkContractUsable)', () => {
     /* V5-26-FOLLOWUP · FLEET-CONTRACT-ELIGIBILITY */
     it('refuses an invoice against an expired fleet contract and accepts one against an active, in-term contract', async () => {
       const expired = await fleetCustomer(EXPIRED)

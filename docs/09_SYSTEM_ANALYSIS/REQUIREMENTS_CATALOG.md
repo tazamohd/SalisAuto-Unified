@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-13 · 395 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-17 · 398 requirements
 
 ## What these requirements are, and what they are not
 
@@ -43,7 +43,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-PROCUREMENT-001 | The system provides procurement through 17 screens and 40 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 40 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 13 screens and 60 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 60 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-ACCOUNTING-001 | The system provides accounting and finance through 43 screens and 251 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 251 | 43 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-HR-001 | The system provides hr and payroll through 22 screens and 130 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 130 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-HR-001 | The system provides hr and payroll through 22 screens and 133 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 133 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 114 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 114 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 18 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 18 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 8 screens and 72 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 72 | 8 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -58,6 +58,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-RULE-APPROVALS-checkQcIndependence | A technician cannot pass QC on a repair they performed. | — | — | — | `packages/contract/src/rules/approvals.ts` |
 | FR-RULE-APPROVALS-checkSelfApproval | The approver must not be the submitter — the first and most-broken SOD pair, and the one that lets a single person move money on their own say-so. | — | — | — | `packages/contract/src/rules/approvals.ts` |
 | FR-RULE-COMMISSIONS-computeCommission | A rule applied to an invoice: does it match, on which base, and how much? | — | — | — | `packages/contract/src/rules/commissions.ts` |
+| FR-RULE-EMPLOYEE-COST-computeCostBreakdown | The whole breakdown: every active line's monthly amount, the total monthly cost, and the billing rate after overhead and markup. Inactive lines are returned with a monthly amount of 0 and count toward nothing. | — | — | — | `packages/contract/src/rules/employee-cost.ts` |
 | FR-RULE-FLEET-checkContractUsable | `canUseContract` as a `RuleFailure`, so a route surfaces the reason the way every other rule does and a form shows it on the customer field. `null` when the contract is usable. The message names which half failed — not active, or outside the term — so the refusal reads on its own. | — | — | — | `packages/contract/src/rules/fleet.ts` |
 | FR-RULE-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | — | — | — | `packages/contract/src/rules/hr.ts` |
 | FR-RULE-INVENTORY-checkMovement | No negative stock unless the part is explicitly backorderable, and never a consumption larger than what is unreserved — unless it consumes a reservation, in which case the reservation is the bound. | — | — | — | `packages/contract/src/rules/inventory.ts` |
@@ -288,6 +289,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-PERFORMANCE-REVIEWS | `performance_reviews` holds 23 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-COMMISSION-RULES | `commission_rules` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-COMMISSION-LINES | `commission_lines` holds 25 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-EMPLOYEE-COST-PROFILES | `employee_cost_profiles` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-EMPLOYEE-COST-LINES | `employee_cost_lines` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-LEADS | `leads` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-OPPORTUNITIES | `opportunities` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CAMPAIGNS | `campaigns` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

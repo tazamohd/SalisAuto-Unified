@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-17
 
 ## The one thing to read first
 
-Of 861 relationships in the model, **416 are backed by a database foreign key** and **445 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 867 relationships in the model, **420 are backed by a database foreign key** and **447 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -616,6 +616,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-COMMISSION-LINES-INVOICE-ID | `commission_lines` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-COMMISSION-LINES-CREDIT-NOTE-ID | `commission_lines` | `credit_note_id` | `credit_notes` | many-to-one | optional | **INFERRED** | no |
 | REL-COMMISSION-LINES-EMPLOYEE-ID | `commission_lines` | `employee_id` | `employees` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-EMPLOYEE-COST-PROFILES-ORG-ID | `employee_cost_profiles` | `org_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMPLOYEE-COST-PROFILES-BRANCH-ID | `employee_cost_profiles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID | `employee_cost_profiles` | `employee_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMPLOYEE-COST-LINES-ORG-ID | `employee_cost_lines` | `org_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMPLOYEE-COST-LINES-BRANCH-ID | `employee_cost_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID | `employee_cost_lines` | `employee_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-LEADS-ORG-ID | `leads` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-LEADS-BRANCH-ID | `leads` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-OPPORTUNITIES-ORG-ID | `opportunities` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |

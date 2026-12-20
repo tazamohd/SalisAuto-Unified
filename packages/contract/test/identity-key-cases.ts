@@ -1,4 +1,4 @@
-/** One table of cases for the identity keys (`drizzle/0182`), read by both
+/** One table of cases for the identity keys (`drizzle/0183`), read by both
  *  implementations: the contract's TypeScript (`identity-keys.test.ts` here)
  *  and the database's SQL functions (`server/tests/identity-keys.test.ts`).
  *  A case added here is a case both have to agree on. */

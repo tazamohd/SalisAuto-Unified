@@ -75,6 +75,7 @@ export * from './ai'
 // ── BLK-013 wave 2 · pack AH1 ──
 export * from './csv'
 export * from './data-import'
+export * from './import-templates'
 export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'
@@ -229,3 +230,6 @@ export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */
+/* -- HR: employee cost breakdown -- */
+export * from './employee-cost'
+/* -- end employee cost breakdown -- */

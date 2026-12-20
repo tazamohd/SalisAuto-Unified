@@ -1,6 +1,6 @@
-/** `npm run db:identity-collisions` — the rows drizzle/0182 flagged.
+/** `npm run db:identity-collisions` — the rows drizzle/0183 flagged.
  *
- *  0182 made phones, plates and SKUs unique per tenant on their key. Records
+ *  0183 made phones, plates and SKUs unique per tenant on their key. Records
  *  that already shared a key were not merged or deleted: the later ones got
  *  `duplicate_of_id` pointing at the oldest, and the unique index skips them.
  *  This prints each one beside the record it duplicates, per organization, so
