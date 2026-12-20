@@ -39,6 +39,10 @@ export const appointments = pgTable(
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
     bay: varchar('bay', { length: 32 }).notNull(),
+    /** The organization's service bay this booking names (0190). Nullable: a
+     *  booking keeps its bay text when no bay of that name existed, and the
+     *  overlap rule keeps comparing `bay`. */
+    bayId: varchar('bay_id', { length: ULID_LENGTH }),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),
     status: varchar('status', { length: 16 }).notNull().default('awaiting'),
@@ -48,6 +52,7 @@ export const appointments = pgTable(
   (t) => ({
     byDate: index('appointments_date_idx').on(t.orgId, t.branchId, t.scheduledDate),
     byBay: index('appointments_bay_idx').on(t.orgId, t.scheduledDate, t.bay),
+    byBayId: index('appointments_bay_id_idx').on(t.orgId, t.bayId),
     /** The series' own bookings, for a series detail and for "this date of the
      *  series" lookups. */
     bySeries: index('appointments_series_idx').on(t.orgId, t.seriesId),
