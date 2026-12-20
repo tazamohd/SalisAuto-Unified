@@ -100,6 +100,7 @@ describe('the purchase-order list', () => {
       order({ _id: 'po-late', id: 'PO-LATE', code: 'PO-LATE', status: 'sent', expectedAt: PAST }),
       order({ _id: 'po-arrived', id: 'PO-ARRIVED', code: 'PO-ARRIVED', status: 'received', expectedAt: PAST }),
       order({ _id: 'po-ahead', id: 'PO-AHEAD', code: 'PO-AHEAD', status: 'sent', expectedAt: AHEAD }),
+      order({ _id: 'po-draft', id: 'PO-DRAFT', code: 'PO-DRAFT', status: 'draft', expectedAt: PAST }),
     ]
   })
 
@@ -146,5 +147,7 @@ describe('the purchase-order list', () => {
     expect(within(rowFor('PO-ARRIVED')).queryByText('Overdue')).toBeNull()
     /* Not yet due. */
     expect(within(rowFor('PO-AHEAD')).queryByText('Overdue')).toBeNull()
+    /* A draft is not an order yet, so nobody is waiting on its goods. */
+    expect(within(rowFor('PO-DRAFT')).queryByText('Overdue')).toBeNull()
   })
 })

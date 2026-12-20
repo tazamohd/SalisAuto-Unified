@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { OPEN_PURCHASE_ORDER_STATUSES } from '@contract/procurement'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -56,11 +57,12 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
 /** Whether this order's goods are late.
  *
  *  The expected date is a calendar day and "today" is the workshop's own
- *  day, so the comparison is between days and not between instants. An order
- *  whose goods have arrived is not late — it is done — and a closed one has
- *  been received on its way there. */
+ *  day, so the comparison is between days and not between instants. Only an
+ *  open order (the contract's one list) can be late: a draft is not an order
+ *  yet, so nobody is waiting on its goods; an order whose goods have arrived
+ *  is done, and a closed one has been received on its way there. */
 function isOverdue(po: PurchaseOrder): boolean {
-  if (po.status === 'received' || po.status === 'closed') return false
+  if (!OPEN_PURCHASE_ORDER_STATUSES.includes(po.status)) return false
   const expected = workshopDay(po.expectedAt)
   if (!expected) return false
   return expected < todayIso()
