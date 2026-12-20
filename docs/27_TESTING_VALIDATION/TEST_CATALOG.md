@@ -582,7 +582,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/customer-app-profile.test.tsx` | UNIT_OR_API | 9 | customer |
 | `app/tests/dashboard-welcome-page.test.tsx` | UNIT_OR_API | 1 | manager |
 | `app/tests/device-security.test.tsx` | SECURITY | 9 | — |
-| `app/tests/export-print-actions-gate.test.tsx` | UNIT_OR_API | 2 | accountant, advisor |
+| `app/tests/export-print-actions-gate.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/finance-accounting-dashboard.test.tsx` | FINANCIAL_INTEGRITY | 8 | accountant, frontdesk |
 | `app/tests/finance-config-permissions.test.tsx` | FINANCIAL_INTEGRITY | 4 | manager, accountant |
 | `app/tests/finance-daily-close.test.tsx` | FINANCIAL_INTEGRITY | 10 | manager, advisor |

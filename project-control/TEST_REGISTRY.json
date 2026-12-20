@@ -17574,15 +17574,12 @@
         "ExportPrintActions"
       ],
       "cases": [
-        "shows Export CSV for a role with the accounting export right",
-        "hides Export CSV, keeps Print, for a role without it"
+        "${name} is gated by ${module}",
+        "${name}: ${role} ${has ? 'sees' : 'does not see'} Export CSV"
       ],
       "caseCount": 2,
       "touches": [],
-      "touchesRoles": [
-        "accountant",
-        "advisor"
-      ]
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
