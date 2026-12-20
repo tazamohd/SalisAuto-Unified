@@ -113,7 +113,8 @@ describe('Dashboard — role-adaptive', () => {
   it('procurement sees requisitions and purchase orders', async () => {
     renderScreen(Dashboard, { role: 'procurement' })
     expect((await screen.findAllByText('Open Requisitions')).length).toBe(2)
-    expect(screen.getByText('Purchase Orders In Transit')).toBeInTheDocument()
+    /* The open-order count, the same figure and label as the parts board. */
+    expect(screen.getByText('Open purchase orders')).toBeInTheDocument()
     expect(screen.getByText('Suppliers')).toBeInTheDocument()
     expect(screen.queryByText('Total Revenue')).toBeNull()
   })

@@ -123,4 +123,13 @@ describe('the open purchase orders', () => {
       'sent',
     ])
   })
+
+  it('counts the same orders on the procurement dashboard', async () => {
+    renderWithProviders(<Dashboard />, { route: '/dashboard', role: 'procurement' })
+
+    /* The procurement agent's board counted sent and receiving only and
+     * called them "in transit"; it shows the same open count now. */
+    const tile = await card('Open purchase orders')
+    await waitFor(() => expect(within(tile).getByText('3')).toBeInTheDocument())
+  })
 })
