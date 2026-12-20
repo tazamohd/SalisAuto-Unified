@@ -8,7 +8,7 @@
  *    their threshold, longest overdue first, under the caller's RLS.
  *  - **The escalation.** Once per stay at a stage, managers, the owner and the
  *    advisors are told (`events.jobStuck`), and the card records when
- *    (`stage_escalated_at`, 0182). `moveJobStage` clears that column on every
+ *    (`stage_escalated_at`, 0183). `moveJobStage` clears that column on every
  *    move, so a card that goes back from QC to repair and sticks there again
  *    is escalated again — and a card that sits still is told about once, not
  *    once per tick.

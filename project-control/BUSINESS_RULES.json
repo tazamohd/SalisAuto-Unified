@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 140,
+    "rules": 154,
     "guards": 29,
-    "calculations": 3,
-    "constants": 22
+    "calculations": 4,
+    "constants": 31
   },
   "rules": [
     {
@@ -240,6 +240,160 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/document-lines.ts",
       "evidence": "packages/contract/src/rules/document-lines.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-ANNUAL_LEAVE_DAYS",
+      "name": "ANNUAL_LEAVE_DAYS",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": "Annual leave under Labour Law art. 109: 21 days, 30 once the employee has completed five years of service. A profile may set its own figure.",
+      "section": null,
+      "value": "21",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-ANNUAL_LEAVE_DAYS_AFTER_FIVE_YEARS",
+      "name": "ANNUAL_LEAVE_DAYS_AFTER_FIVE_YEARS",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "30",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-completedYears",
+      "name": "completedYears",
+      "domain": "employee-cost",
+      "kind": "HELPER",
+      "statement": "Completed years between two `YYYY-MM-DD` dates (0 if `to` is earlier).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-computeCostBreakdown",
+      "name": "computeCostBreakdown",
+      "domain": "employee-cost",
+      "kind": "CALCULATION",
+      "statement": "The whole breakdown: every active line's monthly amount, the total monthly cost, and the billing rate after overhead and markup. Inactive lines are returned with a monthly amount of 0 and count toward nothing.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-COST_LINE_BASES",
+      "name": "COST_LINE_BASES",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": "How a line's monthly amount is worked out. - `monthly` — the amount as entered. - `amortised` — an actual cost spread evenly over `periodMonths`. - `leave_provision` — Labour Law art. 109: wage ÷ 30 × leave days ÷ 12. - `eos_provision` — art. 84: half a month's wage per year for the first five years of service, a full month per year after that. - `percent_of_wage` — a rate in basis points of the wage base (GOSI).",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-COST_LINE_CATEGORIES",
+      "name": "COST_LINE_CATEGORIES",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "['allowance', 'provision', 'benefit', 'government', 'other'] as const",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-COST_LINE_CODES",
+      "name": "COST_LINE_CODES",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": "The standard lines, plus `CUSTOM` for anything an organisation adds. Every code but `CUSTOM` appears at most once per employee.",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-EMPLOYEE_NATIONALITIES",
+      "name": "EMPLOYEE_NATIONALITIES",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "['saudi', 'non_saudi'] as const",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-GOSI_WAGE_CAP_HALALAS",
+      "name": "GOSI_WAGE_CAP_HALALAS",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": "The most of a monthly wage GOSI contributions are worked out on: SAR 45,000. Applied to the `GOSI` line's wage, not to other percentage lines.",
+      "section": null,
+      "value": "4_500_000",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-lineMonthlyHalalas",
+      "name": "lineMonthlyHalalas",
+      "domain": "employee-cost",
+      "kind": "HELPER",
+      "statement": "The monthly amount of one line, given the wage the provisions use.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-MAX_AMORTISATION_MONTHS",
+      "name": "MAX_AMORTISATION_MONTHS",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": "The longest an amortised cost may be spread over.",
+      "section": null,
+      "value": "60",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-roundedDivide",
+      "name": "roundedDivide",
+      "domain": "employee-cost",
+      "kind": "HELPER",
+      "statement": "`numerator ÷ denominator`, rounded half-up, for non-negative integers. BigInt so a large salary times a rate never leaves the exact range.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-roundedMulDiv",
+      "name": "roundedMulDiv",
+      "domain": "employee-cost",
+      "kind": "HELPER",
+      "statement": "`a × b ÷ denominator`, rounded half-up, for non-negative integers. The product is taken in BigInt too, so a large amount times a rate cannot lose a halala before it is divided.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
+    },
+    {
+      "id": "BR-EMPLOYEE-COST-SERVICE_YEARS_FOR_HIGHER_RATES",
+      "name": "SERVICE_YEARS_FOR_HIGHER_RATES",
+      "domain": "employee-cost",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "5",
+      "enforcedIn": "packages/contract/src/rules/employee-cost.ts",
+      "evidence": "packages/contract/src/rules/employee-cost.ts"
     },
     {
       "id": "BR-FLEET-canUseContract",

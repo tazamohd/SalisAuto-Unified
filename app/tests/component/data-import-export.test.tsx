@@ -53,7 +53,12 @@ describe('DataImportExport', () => {
     await mount()
     expect(screen.getByText('name, phone, email, type, notes')).toBeInTheDocument()
     await userEvent.selectOptions(screen.getByLabelText('What to import'), 'parts')
-    expect(screen.getByText(/priceHalalas/)).toBeInTheDocument()
+    expect(
+      screen.getByText('name, sku, priceHalalas, costHalalas, reorderLevel, backorderable, openingStock, zoneCode'),
+    ).toBeInTheDocument()
+    /* The column guide (contract template pack) names each column too. */
+    expect(screen.getByText('What each column takes', { selector: 'summary' })).toBeInTheDocument()
+    expect(screen.getByText('priceHalalas', { selector: 'td' })).toBeInTheDocument()
   })
 
   it('dry run with problems: lists each row error and keeps Import disabled', async () => {

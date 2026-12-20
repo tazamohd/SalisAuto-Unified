@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -104,6 +104,8 @@
       "dtc_codes",
       "dynamic_pricing",
       "emerging_technologies",
+      "employee_cost_lines",
+      "employee_cost_profiles",
       "employees",
       "environmental_compliance",
       "equipment_calibration",
@@ -424,6 +426,8 @@
       "dtc_codes",
       "dynamic_pricing",
       "emerging_technologies",
+      "employee_cost_lines",
+      "employee_cost_profiles",
       "employees",
       "environmental_compliance",
       "equipment_calibration",
@@ -9990,6 +9994,96 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "employee_cost_profiles",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "employee_cost_profiles",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "employee_cost_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "employee_cost_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
       }
     ],
     "triggers": [
@@ -12003,6 +12097,18 @@
         "table": "automation_events",
         "function": "bump_version",
         "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "employee_cost_profiles_bump_version",
+        "table": "employee_cost_profiles",
+        "function": "bump_version",
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
+      },
+      {
+        "name": "employee_cost_lines_bump_version",
+        "table": "employee_cost_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0182_employee_cost_breakdown.sql"
       }
     ],
     "contextFunctions": [
@@ -12012,9 +12118,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 277,
-      "rlsEnabled": 318,
-      "forced": 318,
+      "tenantScopedTables": 279,
+      "rlsEnabled": 320,
+      "forced": 320,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12201,7 +12307,8 @@
       "server/drizzle/0179_registration_cr_number_unique.sql",
       "server/drizzle/0180_registration_cr_claim_policy.sql",
       "server/drizzle/0181_payroll_period_month.sql",
-      "server/drizzle/0182_job_card_stage_clock.sql"
+      "server/drizzle/0182_employee_cost_breakdown.sql",
+      "server/drizzle/0183_job_card_stage_clock.sql"
     ]
   },
   "authenticationSurface": [

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-17",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -11,13 +11,13 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 918,
+    "documents": 919,
     "inNumberedArchitecture": 276,
-    "legacy": 642,
+    "legacy": 643,
     "generated": 137,
-    "authored": 729,
+    "authored": 730,
     "archived": 53,
-    "substantive": 798,
+    "substantive": 799,
     "thin": 120,
     "requiredTotal": 37,
     "requiredPresent": 37,
@@ -299,8 +299,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCS_INDEX.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 7727,
-      "lines": 119,
+      "bytes": 7755,
+      "lines": 120,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -343,8 +343,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 289366,
-      "lines": 10388,
+      "bytes": 289648,
+      "lines": 10399,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -376,7 +376,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_TRACEABILITY_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3948,
+      "bytes": 3947,
       "lines": 59,
       "type": "GENERATED",
       "archived": false,
@@ -398,8 +398,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 165086,
-      "lines": 944,
+      "bytes": 165600,
+      "lines": 950,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -684,8 +684,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 64643,
-      "lines": 452,
+      "bytes": 65245,
+      "lines": 455,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -695,8 +695,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 9338,
-      "lines": 94,
+      "bytes": 4646,
+      "lines": 83,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 497683,
-      "lines": 8531,
+      "bytes": 501368,
+      "lines": 8590,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -838,8 +838,8 @@
     {
       "path": "13_DATA_MODELING/ENTITY_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 31487,
-      "lines": 345,
+      "bytes": 31695,
+      "lines": 347,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 122359,
-      "lines": 1018,
+      "bytes": 123193,
+      "lines": 1024,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 54993,
-      "lines": 201,
+      "bytes": 57932,
+      "lines": 215,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1212,8 +1212,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/hr.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 14212,
-      "lines": 113,
+      "bytes": 14553,
+      "lines": 116,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1399,7 +1399,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/technicians.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 3227,
+      "bytes": 3228,
       "lines": 39,
       "type": "GENERATED",
       "archived": false,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57611,
-      "lines": 776,
+      "bytes": 57966,
+      "lines": 780,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1531,8 +1531,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 173993,
-      "lines": 1439,
+      "bytes": 175520,
+      "lines": 1451,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1696,8 +1696,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 26915,
-      "lines": 391,
+      "bytes": 27140,
+      "lines": 394,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1839,8 +1839,8 @@
     {
       "path": "23_BUSINESS_OPERATIONS/README.md",
       "section": "23_BUSINESS_OPERATIONS",
-      "bytes": 15370,
-      "lines": 123,
+      "bytes": 15488,
+      "lines": 124,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 97471,
-      "lines": 1174,
+      "bytes": 101476,
+      "lines": 1227,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4169,6 +4169,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "data-import/README.md",
+      "section": "data-import",
+      "bytes": 15725,
+      "lines": 171,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "departments/customer-service.md",
       "section": "departments",
       "bytes": 24215,
@@ -4853,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 469009,
-      "lines": 1037,
+      "bytes": 471046,
+      "lines": 1041,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9902,7 +9913,7 @@
     {
       "path": "training/admin-course.md",
       "section": "training",
-      "bytes": 15684,
+      "bytes": 15717,
       "lines": 408,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9957,7 +9968,7 @@
     {
       "path": "training/manager-course.md",
       "section": "training",
-      "bytes": 13347,
+      "bytes": 13357,
       "lines": 337,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9968,7 +9979,7 @@
     {
       "path": "training/owner-ceo-course.md",
       "section": "training",
-      "bytes": 11872,
+      "bytes": 11883,
       "lines": 309,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
