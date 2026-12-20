@@ -17,6 +17,7 @@
     "db:seed:e2e": "tsx scripts/seed-e2e.ts",
     "db:seed:passwords": "tsx scripts/set-demo-passwords.ts",
     "db:backfill-finance": "tsx scripts/backfill-finance-setup.ts",
+    "db:backfill-org-defaults": "tsx scripts/backfill-org-defaults.ts",
     "db:encrypt-backfill": "tsx scripts/encrypt-backfill.ts",
     "db:reencrypt": "tsx scripts/reencrypt-fields.ts",
     "db:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts",
