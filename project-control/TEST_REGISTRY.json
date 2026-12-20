@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1182,
-    "cases": 11294,
+    "suites": 1183,
+    "cases": 11298,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 693,
       "SECURITY": 347,
-      "UNIT_OR_API": 8090,
+      "UNIT_OR_API": 8094,
       "CONTRACT": 693,
       "DATA_FIDELITY": 23
     }
@@ -16894,6 +16894,40 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-PRINT-LOAD-FAILURE-TEST-TSX",
+      "file": "app/tests/component/workshop-print-load-failure.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "print screens on a failed read"
+      ],
+      "cases": [
+        "shows a retryable error, not \"not found\", when the job card read fails",
+        "shows a retryable error when the estimate read fails",
+        "shows a retryable error when the invoice read fails",
+        "still says \"not found\" for an invoice the server says is not there"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/print/job-card",
+          "norm": "print/job-card"
+        },
+        {
+          "method": null,
+          "path": "/print/estimate",
+          "norm": "print/estimate"
+        },
+        {
+          "method": null,
+          "path": "/print/invoice",
+          "norm": "print/invoice"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
       "file": "app/tests/component/workshop-schedule.test.tsx",
       "kind": "UNIT_OR_API",
@@ -25237,7 +25271,9 @@
       ],
       "caseCount": 11,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "parts"
+      ]
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-INVENTORY-COST-TEST-TS",
