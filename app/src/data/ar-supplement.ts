@@ -1,5 +1,46 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── ZATCA Phase 2 onboarding panel (2026-12) ────────────────────────────────
+  // The e-invoicing settings screen's four onboarding steps. «فاتورة» is the
+  // authority's portal name; CSR/CSID stay as the authority's own terms.
+  "4 digits.": "4 أرقام.",
+  "5 digits.": "5 أرقام.",
+  "6 digits.": "6 أرقام.",
+  "Additional number (optional)": "الرقم الإضافي (اختياري)",
+  "Branch location (city or area)": "موقع الفرع (المدينة أو المنطقة)",
+  "Branch name": "اسم الفرع",
+  "Compliance certificate received": "تم استلام شهادة الامتثال",
+  "Compliance checks passed": "اجتازت فحوصات الامتثال",
+  "Create key and certificate request": "إنشاء المفتاح وطلب الشهادة",
+  "Creating the request…": "جارٍ إنشاء الطلب…",
+  "EGS serial number": "الرقم التسلسلي لوحدة الفوترة (EGS)",
+  "Fatoora portal one-time code": "رمز التحقق لمرة واحدة من بوابة فاتورة",
+  "Format: 1-solution name|2-model|3-serial": "الصيغة: 1-اسم الحل|2-الطراز|3-الرقم التسلسلي",
+  "Key and certificate request created": "تم إنشاء المفتاح وطلب الشهادة",
+  "Not accepted": "غير مقبول",
+  "Onboarding needs the organization’s real VAT and commercial registration numbers first.": "يتطلب الربط أولًا الرقم الضريبي والسجل التجاري الحقيقيين للمنشأة.",
+  "Production certificate received": "تم استلام شهادة الإنتاج",
+  "Record the real numbers in settings": "سجّل الأرقام الحقيقية في الإعدادات",
+  "Registered legal name": "الاسم القانوني المسجل",
+  "Request compliance certificate": "طلب شهادة الامتثال",
+  "Request production certificate": "طلب شهادة الإنتاج",
+  "Requesting…": "جارٍ الطلب…",
+  "Run the compliance checks": "تشغيل فحوصات الامتثال",
+  "Run the compliance checks again": "إعادة تشغيل فحوصات الامتثال",
+  "Running the checks…": "جارٍ تشغيل الفحوصات…",
+  "Some samples were not accepted": "لم تُقبل بعض العينات",
+  "Step 1 of 4. Describe the branch and the device that issues invoices. The server creates a signing key, keeps it sealed, and prepares the certificate request.": "الخطوة 1 من 4. صِف الفرع والجهاز الذي يصدر الفواتير. ينشئ الخادم مفتاح توقيع ويحفظه مشفّرًا ويجهّز طلب الشهادة.",
+  "Step 2 of 4. Sign in to the Fatoora portal with the organization’s account, generate a one-time code for a new solution unit, and enter it here. The code is used once and is not stored.": "الخطوة 2 من 4. سجّل الدخول إلى بوابة فاتورة بحساب المنشأة، وأنشئ رمز تحقق لمرة واحدة لوحدة حل جديدة، ثم أدخله هنا. يُستخدم الرمز مرة واحدة ولا يُحفظ.",
+  "Step 3 of 4. The server signs sample documents with the new key and sends them to the authority’s compliance checks.": "الخطوة 3 من 4. يوقّع الخادم مستندات نموذجية بالمفتاح الجديد ويرسلها إلى فحوصات الامتثال لدى الهيئة.",
+  "Step 4 of 4. Request the production certificate. From then on every invoice this organization issues is signed and sent for clearance or reporting.": "الخطوة 4 من 4. اطلب شهادة الإنتاج. بعدها تُوقَّع كل فاتورة تصدرها المنشأة وتُرسل للاعتماد أو الإبلاغ.",
+  "The last run had samples that were not accepted. The messages below are the authority’s.": "في آخر تشغيل لم تُقبل بعض العينات. الرسائل أدناه صادرة عن الهيئة.",
+  "Unit name (common name)": "اسم الوحدة (الاسم الشائع)",
+  "No VAT registration number is recorded for this organization.": "لا يوجد رقم تسجيل ضريبي مسجّل لهذه المنشأة.",
+  "The recorded VAT registration number is not 15 digits starting and ending with 3.": "رقم التسجيل الضريبي المسجّل ليس 15 رقمًا يبدأ وينتهي بالرقم 3.",
+  "The recorded VAT registration number is a published sample or demo number, not a real registration.": "رقم التسجيل الضريبي المسجّل رقم نموذجي منشور أو تجريبي، وليس تسجيلًا حقيقيًا.",
+  "No commercial registration number is recorded for this organization.": "لا يوجد رقم سجل تجاري مسجّل لهذه المنشأة.",
+  "The recorded commercial registration number is not 10 digits.": "رقم السجل التجاري المسجّل ليس 10 أرقام.",
+
   // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
   // The workshop/portal approval screen's third step: the code only verifies,
   // and the captured signature plus Approve does the signing (DF-007).

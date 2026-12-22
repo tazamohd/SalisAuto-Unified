@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -89,7 +89,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 70 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 71 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 11 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
@@ -101,7 +101,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 45 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 46 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 35 |
@@ -197,31 +197,6 @@ stateDiagram-v2
   pending_clearance --> rejected
   pending_reporting --> reported
   pending_reporting --> rejected
-```
-
-### `ZATCA_UNIT_STATUS_TRANSITIONS` (zatca-admin)
-
-**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  csr_generated --> compliance_issued
-  csr_generated --> revoked
-  compliance_issued --> compliance_checked
-  compliance_issued --> revoked
-  compliance_checked --> active
-  compliance_checked --> revoked
-  active --> revoked
-```
-
-### `ZATCA_SUBMISSION_STATUS_TRANSITIONS` (zatca-admin)
-
-**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  pending --> done
-  pending --> rejected
 ```
 
 

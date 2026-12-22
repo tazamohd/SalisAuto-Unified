@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,7 +81,7 @@
 | POST | `/api/v1/franchise/units/bulk-delete` | admin:? | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/franchise/units/bulk-update` | admin:? | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/franchise/units/export` | admin:? | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/organization` | admin:e | token | — | — | 1 | `server/src/routes/org-admin.ts` |
+| PATCH | `/api/v1/organization` | admin:e | token | — | — | 2 | `server/src/routes/org-admin.ts` |
 | GET | `/api/v1/registration` | admin:v | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/registration` | admin:e | token | — | — | 1 | `server/src/routes/registration.ts` |
 | GET | `/api/v1/registration/form` | admin:v | token | — | — | 1 | `server/src/routes/registration.ts` |
@@ -93,12 +93,12 @@
 | PUT | `/api/v1/security/admin-ip-allowlist` | admin:e | token | — | — | 1 | `server/src/routes/security.ts` |
 | POST | `/api/v1/security/admin-ip-allowlist/rules` | admin:e | token | — | — | 1 | `server/src/routes/security.ts` |
 | DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | admin:e | token | — | — | 1 | `server/src/routes/security.ts` |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
-| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 2 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
+| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 4 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes
 
