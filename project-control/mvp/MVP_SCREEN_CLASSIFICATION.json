@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-22",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -26,7 +26,7 @@
     },
     "byCapability": {
       "CAP-IDENTITY": 30,
-      "CAP-PLATFORM": 56,
+      "CAP-PLATFORM": 57,
       "CAP-AI": 22,
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
@@ -37,9 +37,9 @@
       "CAP-CUSTOMERAPP": 11,
       "CAP-CUSTOMERS": 5,
       "CAP-PORTALS": 42,
-      "CAP-HR": 22,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
+      "CAP-HR": 21,
       "CAP-BILLING": 13,
       "CAP-WEBSITE": 43,
       "CAP-PROCUREMENT": 17
@@ -1024,9 +1024,9 @@
     },
     {
       "screenId": "D-Departments",
-      "capability": "CAP-HR",
+      "capability": "CAP-PLATFORM",
       "surface": "app",
-      "module": "hr",
+      "module": "departments",
       "route": "/departments",
       "domain": "accounting",
       "accountAbilityOwner": "12",
@@ -1034,7 +1034,7 @@
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
-      "slice": "MINIMUM_MECHANICS",
+      "slice": "CORE",
       "sliceScope": "MVP_REQUIRED",
       "journeys": []
     },
