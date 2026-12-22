@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import type { JobPartRequestRow } from '@contract'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -30,6 +31,7 @@ import { useJobStage } from './useJobStage'
 import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 import { fetchWorkLines, type JobWorkLines } from './api'
+import { IssuedPartRows, useIssuedParts } from './issued-parts'
 import {
   ActivityCard,
   ExpectedDone,
@@ -111,6 +113,11 @@ export function JobCardDetail() {
     retry: false,
   })
   const workRows = workLines.data?.rows ?? []
+  /* The parts this card consumed: the requests the storekeeper issued to the
+   * workshop for it. Not the invoice's lines — an invoice line is what was
+   * billed, which may carry a markup and may sit on another job. */
+  const issuedParts = useIssuedParts(job?._id)
+  const issuedRows = issuedParts.data?.rows ?? []
   /* The approval the activity trail falls back to: only an `approved`
    * estimate on this card is one. */
   const estimates = useCollection('estimates', { filter: { jobCardId: job?._id ?? '' } }, { enabled: Boolean(job?._id) })
@@ -212,7 +219,8 @@ export function JobCardDetail() {
     technician,
     invoice,
     lines: (lines.data ?? []) as readonly LineRow[],
-    linesLoading: lines.isLoading,
+    issuedParts: issuedRows,
+    issuedLoading: issuedParts.isLoading,
     hideContact,
     status,
     actions,
@@ -286,7 +294,7 @@ export function JobCardDetail() {
           <NextStep job={job} invoice={invoice} />
           <WorkItemsPanel rows={workRows} loading={workLines.isLoading} />
           <TechnicianNotesPanel rows={workRows} loading={workLines.isLoading} />
-          <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
+          <PartsPanel parts={issuedRows} loading={issuedParts.isLoading} />
           {/* The replaced parts' warranties belong to the Parts section above:
             * a sub-heading, so the page keeps the board's six sections. */}
           <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} headingLevel={3} />
@@ -375,7 +383,8 @@ function MobileLayout({
   technician,
   invoice,
   lines,
-  linesLoading,
+  issuedParts,
+  issuedLoading,
   hideContact,
   stageLabel,
   status,
@@ -454,7 +463,7 @@ function MobileLayout({
         <AssignTechnicianControl job={job} currentName={technicianName} />
 
         <ServicesPanel job={job} />
-        <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
+        <PartsPanel parts={issuedParts} loading={issuedLoading} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
         <CostSummary invoice={invoice} job={job} />
 
@@ -643,20 +652,22 @@ function ServicesPanel({ job }: { job: JobRow }) {
   )
 }
 
-/** Parts consumed, read from the job's invoice lines — the only place the API
- *  records what a job actually used. */
+/** The parts this card consumed: the requests the storekeeper issued to the
+ *  workshop for it.
+ *
+ *  Not the invoice's lines. An invoice line is what was *billed* — it may
+ *  carry a markup and it may sit on another job — while an issued part
+ *  request is what the workshop was handed. No price either: a part request
+ *  carries none, and what the job was billed is on the invoice. */
 function PartsPanel({
-  lines,
+  parts,
   loading,
-  invoice,
 }: {
-  lines: readonly LineRow[]
+  parts: readonly JobPartRequestRow[]
   loading: boolean
-  invoice?: InvoiceRow
 }) {
   const { t } = usePreferences()
   const title = useBiLabel('Parts')
-  const parts = lines.filter((line) => line.kind === 'part')
 
   return (
     <Panel icon="Package" title={title.both}>
@@ -666,34 +677,10 @@ function PartsPanel({
         <EmptyState
           icon="Package"
           title={t('No parts recorded')}
-          description={
-            invoice
-              ? t('This job card has an invoice, but no part lines on it yet.')
-              : t('Parts appear here once they are billed to this job card.')
-          }
+          description={t('Parts appear here once they are issued to this job card.')}
         />
       ) : (
-        <ul className="flex list-none flex-col p-0">
-          {parts.map((line, index) => (
-            <li
-              key={line._id ?? `${line.part}-${index}`}
-              className="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium text-body">{line.desc}</p>
-                {line.part ? (
-                  <p className="m-0 mt-0.5 font-mono text-xs text-muted" dir="ltr">
-                    {line.part}
-                  </p>
-                ) : null}
-              </div>
-              <span className="flex-shrink-0 font-mono text-xs text-muted" dir="ltr">
-                ×{line.qty}
-              </span>
-              <Money sar={line.unit} className="flex-shrink-0 text-[13px] font-semibold text-heading" />
-            </li>
-          ))}
-        </ul>
+        <IssuedPartRows rows={parts} />
       )}
     </Panel>
   )
@@ -866,7 +853,10 @@ interface SharedProps {
   technician?: TechnicianRow
   invoice?: InvoiceRow
   lines: readonly LineRow[]
-  linesLoading: boolean
+  /** The parts issued to the workshop for this card, and whether they are
+   *  still being read. */
+  issuedParts: readonly JobPartRequestRow[]
+  issuedLoading: boolean
   hideContact: boolean
   /** The canonical board status, read once by the shared rule (SAL-08) and
    *  shown by both layouts — so the phone and the desktop cannot disagree. */

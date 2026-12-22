@@ -84,28 +84,32 @@ describe('TechnicianPortalJobDetail', () => {
     expect(screen.queryByText(/Elapsed/)).toBeNull()
   })
 
-  it('is honest with a technician about billing they cannot read', async () => {
+  it('shows the parts issued for the job, not the invoice the technician cannot read', async () => {
     renderWithProviders(<TechnicianPortalJobDetail />, {
       route: `/technician-portal/job-detail?id=${CURRENT.id}`,
       role: 'technician',
     })
     await screen.findByText(CURRENT.id)
+    /* The parts a job consumed are the requests the storekeeper issued for it.
+     * A part request carries no price, so the technician may read them without
+     * reading the invoice — and no invoice line is shown in their place. */
     expect(
-      screen.getByText(/your role cannot read invoices/)
+      await screen.findByText(/Parts appear here once they are issued to this job card/)
     ).toBeInTheDocument()
+    expect(screen.queryByText(/your role cannot read invoices/)).toBeNull()
 
     cleanup()
-    // A manager viewing the same portal screen may read billing, and gets the
-    // real empty state instead of the refusal.
+    // A manager viewing the same portal screen reads the same list: the issued
+    // parts, never the billed ones.
     renderWithProviders(<TechnicianPortalJobDetail />, {
       route: `/technician-portal/job-detail?id=${CURRENT.id}`,
       role: 'manager',
     })
     await screen.findByText(CURRENT.id)
     expect(
-      await screen.findByText(/Parts appear here once they are billed/)
+      await screen.findByText(/Parts appear here once they are issued to this job card/)
     ).toBeInTheDocument()
-    expect(screen.queryByText(/your role cannot read invoices/)).toBeNull()
+    expect(screen.queryByText(/Parts appear here once they are billed/)).toBeNull()
   })
 
   it('offers no stage move on a job that has not reached the repair bay', async () => {

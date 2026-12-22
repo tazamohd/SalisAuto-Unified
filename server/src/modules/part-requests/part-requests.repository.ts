@@ -24,6 +24,29 @@ export function listOwnRequests(tx: Tx): Promise<RequestRow[]> {
     .orderBy(sql`${jobPartRequests.createdAt} desc`, sql`${jobPartRequests.id} desc`)
 }
 
+/** The requests issued to the workshop for one job card, oldest first.
+ *
+ *  Only the `issued` ones: a request that is still `requested` or
+ *  `approved` was asked for and agreed to, but nothing was handed over yet,
+ *  so it is not a part the job consumed. A declined one never was.
+ *
+ *  The job card is named by the caller's own row: the technician's scope
+ *  (`r_own`) leaves only their cards, so another technician's card has no
+ *  rows here — the same 404 the card itself gives. */
+export async function listIssuedRequestsOnJob(tx: Tx, jobCardId: string): Promise<RequestRow[]> {
+  return tx
+    .select()
+    .from(jobPartRequests)
+    .where(
+      and(
+        eq(jobPartRequests.jobCardId, jobCardId),
+        eq(jobPartRequests.status, 'issued'),
+        isNull(jobPartRequests.deletedAt),
+      ),
+    )
+    .orderBy(jobPartRequests.issuedAt, jobPartRequests.id)
+}
+
 /** The queue, oldest first, optionally narrowed to one status. */
 export function listRequests(tx: Tx, status: string | undefined): Promise<RequestRow[]> {
   const filters: SQL[] = [isNull(jobPartRequests.deletedAt)]
