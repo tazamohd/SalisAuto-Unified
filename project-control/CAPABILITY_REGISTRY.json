@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 470,
-    "screensTotal": 470,
+    "screensMapped": 471,
+    "screensTotal": 471,
     "endpointsMapped": 1575,
     "endpointsTotal": 1575
   },
@@ -1581,9 +1581,10 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 21,
+      "screenCount": 22,
       "screens": [
         "D-HRPayroll",
+        "D-HRReports",
         "D-TechnicianKB",
         "D-Technicians",
         "D-TechnicianSchedule",
@@ -1605,7 +1606,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 19,
+      "dataBackedScreens": 20,
       "entities": [
         "employees",
         "leaveRequests",

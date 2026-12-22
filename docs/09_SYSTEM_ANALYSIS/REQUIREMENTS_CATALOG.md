@@ -43,7 +43,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-PROCUREMENT-001 | The system provides procurement through 17 screens and 40 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 40 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 13 screens and 60 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 60 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-ACCOUNTING-001 | The system provides accounting and finance through 43 screens and 251 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 251 | 43 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-HR-001 | The system provides hr and payroll through 21 screens and 134 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 134 | 21 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-HR-001 | The system provides hr and payroll through 22 screens and 134 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 134 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 114 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 114 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 18 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 18 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 8 screens and 72 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 72 | 8 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -102,8 +102,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | NFR-REL-001 | A replayed Idempotency-Key returns the stored response and creates no second business effect; the same key with a different body is refused. | server/src/http/idempotency.ts + idempotency_keys unique index | CODE_AND_SCHEMA |
 | NFR-REL-002 | Concurrent updates are resolved optimistically on a database-maintained version column; a stale write is refused, not silently applied. | bump_version trigger on every tenant table | DATABASE_CONSTRAINT |
 | NFR-A11Y-001 | Colour-contrast violations do not increase. The axe sweep is ratcheted per route and per viewport. | project-control/BASELINE.json axeColourContrastNodes + app/e2e/a11y.spec.ts | RATCHETED_BASELINE |
-| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 470 of 470, rtlHazards 0 | MEASURED_REGISTRY |
-| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 470 of 470 | MEASURED_REGISTRY |
+| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 471 of 471, rtlHazards 0 | MEASURED_REGISTRY |
+| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 471 of 471 | MEASURED_REGISTRY |
 | NFR-PERF-001 | Bundle size and golden-path timings stay within the recorded ratchet. | app/scripts/check-bundle.mjs, app/scripts/golden-paths.mjs | RATCHETED_BASELINE |
 | NFR-OPS-001 | The service exposes liveness and readiness probes that are reachable without a token. | GET /health, GET /ready (server/src/routes/health.ts) | CODE |
 

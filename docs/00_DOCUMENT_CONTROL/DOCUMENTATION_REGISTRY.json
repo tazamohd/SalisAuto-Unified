@@ -1608,7 +1608,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 12088,
+      "bytes": 12084,
       "lines": 261,
       "type": "GENERATED",
       "archived": false,
@@ -1696,8 +1696,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 27120,
-      "lines": 394,
+      "bytes": 27207,
+      "lines": 395,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 103825,
-      "lines": 1255,
+      "bytes": 103976,
+      "lines": 1257,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3973,8 +3973,8 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 71038,
-      "lines": 479,
+      "bytes": 71160,
+      "lines": 480,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

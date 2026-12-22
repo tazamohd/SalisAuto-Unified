@@ -2948,6 +2948,16 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Payroll Management": "إدارة الرواتب",
   "Payroll preparation": "تجهيز الرواتب",
   "Payroll run posted": "تم ترحيل دورة الرواتب",
+  // HR Reports (2.2.2): the report HR owns.
+  "HR Reports": "تقارير الموارد البشرية",
+  "Headcount, payroll and recorded time": "عدد الموظفين والرواتب والوقت المسجل",
+  "Headcount, payroll runs and recorded time": "عدد الموظفين ومسيرات الرواتب والوقت المسجل",
+  "Recorded time": "الوقت المسجل",
+  "Open the productivity report": "فتح تقرير الإنتاجية",
+  "Loading the headcount...": "جارٍ تحميل عدد الموظفين...",
+  "Loading recorded time...": "جارٍ تحميل الوقت المسجل...",
+  "A payroll run appears here once the month is drafted.": "تظهر مسيرة الرواتب هنا بمجرد تجهيز الشهر.",
+  "Payroll runs and their totals": "مسيرات الرواتب وإجمالياتها",
   // Payroll Management (5.2.2): the draft action and the run's totals.
   "Draft the lines from the staff list": "إنشاء البنود من قائمة الموظفين",
   "Payroll run drafted": "تم إنشاء بنود دورة الرواتب",

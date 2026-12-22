@@ -231,7 +231,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-InvoiceCreate | `/invoice-create` | app | data-backed | yes | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | data-backed | yes | yes | yes | verified | yes |
-| D-InvoicePreview | `/invoice-preview` | app | data-backed | yes | yes | yes | verified | yes |
+| D-InvoicePreview | `/invoice-preview` | app | data-backed | — | — | yes | verified | yes |
 | D-Invoices | `/invoices` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Payments | `/payments` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | data-backed | yes | yes | yes | verified | yes |
@@ -247,7 +247,7 @@ stateDiagram-v2
 
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 of 13 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 13 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

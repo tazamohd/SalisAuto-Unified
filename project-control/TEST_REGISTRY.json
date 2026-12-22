@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1209,
-    "cases": 11453,
+    "suites": 1211,
+    "cases": 11470,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
-      "FINANCIAL_INTEGRITY": 717,
+      "FINANCIAL_INTEGRITY": 722,
       "SECURITY": 347,
-      "UNIT_OR_API": 8225,
+      "UNIT_OR_API": 8237,
       "CONTRACT": 693,
       "DATA_FIDELITY": 23
     }
@@ -11925,9 +11925,11 @@
         "prints the invoice and the totals the server computed",
         "prints the invoice’s own lines",
         "says the invoice was not found when the register holds no such row",
+        "opens the full credit note when an issued invoice is cancelled",
+        "issues the full credit note the dialog describes",
         "shows the load error when the invoice cannot be read"
       ],
-      "caseCount": 4,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -11935,7 +11937,9 @@
           "norm": "invoice-detail"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
@@ -15293,6 +15297,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-JOB-QUEUE-TEST-TSX",
+      "file": "app/tests/component/technician-job-queue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician\\'s job queue"
+      ],
+      "cases": [
+        "offers the open cards only, on the job timer",
+        "shows the server\\'s assigned count on the job timer",
+        "lists the same open cards on the parts request"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-JOB-TIMER-TEST-TSX",
       "file": "app/tests/component/technician-job-timer.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16131,9 +16165,10 @@
       "cases": [
         "shows the due reminder as next service and tags the row",
         "tags only the vehicle whose paper ends inside 30 days",
-        "fills the figures from the server’s counts, not the page"
+        "fills the figures from the server’s counts, not the page",
+        "shows the same vehicles-in-the-workshop count on the phone"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -18636,6 +18671,8 @@
       "describes": [
         "the runs list and lines",
         "posting a draft run",
+        "the run totals",
+        "drafting the lines from the staff list",
         "the posting invariant is reflected in the UI",
         "the role gate is UX, honestly surfaced"
       ],
@@ -18644,14 +18681,38 @@
         "opens a run and shows its per-employee lines with server figures",
         "posts through the action endpoint",
         "cannot post a run with no lines",
+        "shows what the lines stand at while the run is a draft",
+        "shows the server\\'s frozen totals once the run is posted",
+        "offers the draft action on an empty draft and calls the endpoint",
+        "does not offer it once the run carries lines",
         "offers no edit or post affordance once a run is posted, only a read-only notice",
         "disables creating and posting for a view-only role"
       ],
-      "caseCount": 6,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "hr",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-REPORTS-TEST-TSX",
+      "file": "app/tests/hr-reports.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "HR Reports"
+      ],
+      "cases": [
+        "counts the headcount from the server, over every row",
+        "shows the payroll runs with the totals the server froze on them",
+        "shows a hidden pay figure as hidden, never as a zero",
+        "shows the recorded time the server totalled"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "hr"
       ]
     },
     {
@@ -19293,9 +19354,10 @@
         "heads the log «Activity» as the board does, naming the method from the contract and the date as recorded",
         "prints the server’s ageing as four tiles, and the unavailable credit panel",
         "titles the page as the board and counts open invoices from the server, not the loaded page",
+        "lists only the invoices that can still be collected",
         "says ageing is not available when the API gives none, rather than showing zeros"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -21728,6 +21790,8 @@
         "offers the customer’s open invoices only, sends the wizard body and shows the server’s figures",
         "reuses the attempt’s key when the same payment is retried after a failure",
         "refuses an on-account payment with no amount before it reaches the server",
+        "raises the invoice without a due date, so the payment term dates it",
+        "sends the due date the desk typed, when it types one",
         "names the account the invoice is on, and whose",
         "says it in Arabic with the Arabic name",
         "says nothing of an account for an invoice that is not on one",
@@ -21739,7 +21803,7 @@
         "keeps each invoice’s choice to itself",
         "offers no partial payment to a role without accounting:c"
       ],
-      "caseCount": 16,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "customer",

@@ -68,7 +68,7 @@ export const JOURNEY_GROUPS: readonly JourneyGroup[] = [
       'email-marketing', 'sms-campaigns', 'whatsapp-campaigns', 'crm-calendar',
     ],
   },
-  { label: 'People', icon: 'HardHat', keys: ['hr-payroll'] },
+  { label: 'People', icon: 'HardHat', keys: ['hr-payroll', 'hr-reports'] },
   {
     label: 'Portals',
     icon: 'Building2',
@@ -155,6 +155,7 @@ export const ITEM_ICONS: Readonly<Record<string, string>> = {
   'whatsapp-campaigns': 'MessageCircle',
   'crm-calendar': 'CalendarCheck',
   'hr-payroll': 'Briefcase',
+  'hr-reports': 'FileBarChart',
   'technician-portal': 'Wrench',
   'customer-portal': 'Car',
   'supplier-portal': 'Truck',

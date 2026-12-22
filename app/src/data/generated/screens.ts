@@ -28,6 +28,10 @@ import type { ScreenMeta } from '../types'
  *    drawn, so `hasMobile` is false: it is responsive like every other
  *    undesigned screen, and claiming a `.Mobile.dc.html` that does not exist
  *    would put a design source in the registry that nobody drew.
+ *  - `HRReports` — HR's own reports: the headcount, the payroll runs and the
+ *    recorded time (audit RH4, which found the report library listing only
+ *    finance reports while HR had none of its own). No design source exists
+ *    for it either, so `hasMobile` is false for the same reason.
  *
  *  `npm run registry` (`build-registry.mjs`) still discovers each correctly
  *  from its route plus its screen file; leaving them here rather than
@@ -456,6 +460,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/hrpayroll",
     "hasMobile": true,
     "purpose": null
+  },
+  {
+    "name": "HRReports",
+    "route": "/hr-reports",
+    "hasMobile": false,
+    "purpose": "Headcount, payroll and recorded time"
   },
   {
     "name": "Index",

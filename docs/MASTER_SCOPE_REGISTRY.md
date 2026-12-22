@@ -8,28 +8,28 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 470 |
-| product | 409 |
+| capabilities | 471 |
+| product | 410 |
 | reference only | 28 |
 | external dependency | 33 |
-| rendered | 470 |
+| rendered | 471 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 359 |
-| e2e covered | 470 |
-| content asserted | 470 |
+| data backed | 360 |
+| e2e covered | 471 |
+| content asserted | 471 |
 | rendered without assertion | 0 |
 | has loading state | 347 |
 | has error state | 341 |
-| has empty state | 350 |
+| has empty state | 351 |
 | has success state | 94 |
-| axe swept | 470 |
+| axe swept | 471 |
 | success state owed | 0 |
-| tablet verified | 470 |
-| arabic verified | 470 |
+| tablet verified | 471 |
+| arabic verified | 471 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -37,19 +37,19 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
 | crud create | 75 |
-| crud read | 237 |
+| crud read | 238 |
 | crud update | 75 |
 | crud delete | 46 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 373 |
+| production ready | 372 |
 
 ## By surface
 
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 344 | 344 | 0 | 0 | 344 |
+| app | 345 | 345 | 0 | 0 | 345 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -63,7 +63,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Domain | Agent | Group | Progress | Rendering | Total |
 |---|---|---|---|---|---|
 | Auth & onboarding | 06 | G3 | `████████████████████` 100% | 30 | 30 |
-| Administration | 25 | G9 | `████████████████████` 100% | 27 | 27 |
+| Administration | 25 | G9 | `████████████████████` 100% | 28 | 28 |
 | AI & automation | 15 | G9 | `████████████████████` 100% | 11 | 11 |
 | Workshop & Mini ERP | 08 | G5 | `████████████████████` 100% | 47 | 47 |
 | Parts & inventory | 10 | G6 | `████████████████████` 100% | 11 | 11 |
@@ -96,7 +96,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | departments | 1 | 1 |
 | estimates | 12 | 12 |
 | execreports | 11 | 11 |
-| hr | 12 | 12 |
+| hr | 13 | 13 |
 | insurance | 4 | 4 |
 | inventory | 13 | 13 |
 | invoices | 8 | 8 |

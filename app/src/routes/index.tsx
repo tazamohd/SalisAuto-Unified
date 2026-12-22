@@ -482,6 +482,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Technician-Performance',
     'Training-LMS',
     'Productivity-Tracker',
+    'HRReports',
   ]),
   portals: lazyBarrel(
     () => import('@/screens/domains/portals'),

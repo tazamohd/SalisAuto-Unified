@@ -1153,6 +1153,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "HRReports",
+          "route": "/hr-reports",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Integrations",
           "route": "/integrations",
           "status": "built",
@@ -4345,8 +4354,8 @@
     }
   ],
   "totals": {
-    "total": 470,
-    "built": 470,
+    "total": 471,
+    "built": 471,
     "designedMobile": 113
   }
 }

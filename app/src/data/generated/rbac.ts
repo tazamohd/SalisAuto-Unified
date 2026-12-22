@@ -1332,6 +1332,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "BankReconciliation": "accounting",
   "FinancialReports": "accounting",
   "HRPayroll": "hr",
+  "HRReports": "hr",
   "Technicians": "technicians",
   "TechnicianSchedule": "technicians",
   "Departments": "departments",

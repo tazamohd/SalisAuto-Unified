@@ -28,6 +28,7 @@ const LINKS: readonly [string, string, string, string][] = [
   ['/payroll-management', 'CreditCard', 'Payroll Management', 'Runs, lines and posting'],
   ['/timesheet-management', 'Clock', 'Timesheets', 'Clock records and worked hours'],
   ['/leave-requests', 'CalendarClock', 'Leave Requests', 'Review and decide leave'],
+  ['/hr-reports', 'FileBarChart', 'HR Reports', 'Headcount, payroll and recorded time'],
 ]
 
 export function HRPayroll() {
