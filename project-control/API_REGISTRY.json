@@ -1344,7 +1344,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "impersonation.accountExpired"
+      ]
     },
     {
       "key": "departments",
@@ -57274,7 +57276,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",
@@ -57322,7 +57326,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "Read one row by ULID or business code — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",
@@ -57379,7 +57385,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -57392,7 +57400,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "Export the filtered collection as a file — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",

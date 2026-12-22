@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1215,
-    "cases": 11527,
+    "cases": 11530,
     "byKind": {
-      "INVENTORY_INTEGRITY": 466,
+      "INVENTORY_INTEGRITY": 467,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8310,
+      "UNIT_OR_API": 8312,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -19243,10 +19243,11 @@
       "cases": [
         "names the branch instead of printing its id",
         "names the branch in Arabic when the session is in Arabic",
+        "names a branch that is not on the first page of the directory",
         "says the name needs the server when there is no server to read it from",
         "says the same in Arabic"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -22014,10 +22015,11 @@
       "cases": [
         "offers the technicians who are still here, and not the ones who have left",
         "writes the chosen technician to the booking, by id and by name",
+        "takes the technician off the booking when Unassigned is chosen",
         "shows the typed name for a booking that carries no roster id",
         "reads the name instead of a control for a role that may not edit bookings"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -54869,9 +54871,10 @@
       ],
       "cases": [
         "marks the roster by the state of the account behind each row",
+        "reads the expiry beside the status, which stays active after it passes",
         "never leaves the flag off, so a client can rely on it"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": "GET",
