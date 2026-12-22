@@ -224,6 +224,47 @@ describe('with automation on', () => {
     )
   })
 
+  it('skips a low-stock requisition when the part has only an estimated cost', async () => {
+    /* The estimate (task 3.3.1, decision D2) exists so that a part with no cost
+     * can still be reported on — margin and stock valuation, where it is
+     * labelled. A requisition is a money document, and a provisional price is
+     * not one to put in it, so the rule keeps its footing: no recorded cost, no
+     * draft. */
+    const [part] = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.select().from(parts).where(and(eq(parts.orgId, SEED.orgId), eq(parts.id, partId))),
+    )
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .update(parts)
+        .set({ costHalalas: 2_750, costIsEstimated: true, onHand: 10, reserved: 0, reorderLevel: 8 })
+        .where(eq(parts.id, partId)),
+    )
+    const ruleId = await rule({
+      name: 'Reorder estimated cost',
+      event: 'part.low_stock',
+      action: 'create_draft',
+      actionParams: { kind: 'requisition' },
+      enabled: true,
+    })
+    await send(
+      'POST',
+      `/inventory/${partId}/movement`,
+      manager,
+      { type: 'out', qty: 3, reason: 'test' },
+      { 'idempotency-key': 'automation-low-stock-estimated' },
+    )
+    await harness.app.automation.drain()
+    const runs = await runsFor(ruleId)
+    expect(runs.map((r) => r.outcome)).toEqual(['skipped'])
+    expect(runs[0]?.detail).toMatch(/an estimate/)
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .update(parts)
+        .set({ costHalalas: part?.costHalalas ?? null, costIsEstimated: false })
+        .where(eq(parts.id, partId)),
+    )
+  })
+
   it('stops running a rule whose author no longer holds aiadmin', async () => {
     const ruleId = await rule({
       name: 'Diagnostics',

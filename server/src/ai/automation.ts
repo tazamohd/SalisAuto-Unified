@@ -169,6 +169,9 @@ export async function loadPayload(tx: Tx, event: AutomationEvent, subjectId: str
     available,
     reorderLevel: part.reorderLevel,
     costHalalas: part.costHalalas === null ? null : Number(part.costHalalas),
+    /* Whether that cost is an estimate (task 3.3.1, decision D2): the rule
+     * below has to tell a recorded cost from an estimated one. */
+    costIsEstimated: part.costIsEstimated,
     branchId: part.branchId,
   }
 }
@@ -295,9 +298,22 @@ async function performAction(
   if (event !== 'part.low_stock') return { outcome: 'skipped', detail: 'A draft requisition needs a low-stock event.' }
   /* An unknown cost is not a zero cost. A 0-halala line would give the draft a
    * 0 estimated total, which every approval ceiling then passes — so a part
-   * with no recorded cost is skipped, and the run says why. */
+   * with no recorded cost is skipped, and the run says why.
+   *
+   *  An estimated cost is not a recorded cost either (task 3.3.1, decision D2):
+   *  a part whose cost is the price it was last bought for carries no cost the
+   *  books know, and a provisional figure is not one to put in a money
+   *  document. So the estimate serves reporting — margin and stock valuation,
+   *  where it is labelled — and the requisition still waits for someone to set
+   *  a real cost. */
   if (typeof payload.costHalalas !== 'number') {
     return { outcome: 'skipped', detail: `Part ${String(payload.sku)} has no recorded cost, so no requisition was drafted.` }
+  }
+  if (payload.costIsEstimated === true) {
+    return {
+      outcome: 'skipped',
+      detail: `Part ${String(payload.sku)} has no recorded cost (its cost is an estimate), so no requisition was drafted.`,
+    }
   }
   const reorderQty = Math.max(1, Number(payload.reorderLevel ?? 0) * 2 - Number(payload.available ?? 0))
   const id = ulid()
