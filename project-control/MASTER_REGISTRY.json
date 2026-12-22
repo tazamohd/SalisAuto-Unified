@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 75,
-    "crudRead": 237,
+    "crudRead": 238,
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
@@ -3860,6 +3860,7 @@
         "employees",
         "estimates",
         "invoices",
+        "invoices/summary",
         "jobs",
         "leads",
         "leaveRequests",
@@ -29304,11 +29305,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "organization"
+        "org-decisions",
+        "organization",
+        "paymentTerms"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },

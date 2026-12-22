@@ -71,7 +71,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 3 |
-| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 12 |
+| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 13 |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/daily-close` | payments:v | explicit | — | 3 |
 | POST | `/api/v1/daily-close` | payments:a | explicit | yes | 3 |
@@ -88,9 +88,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 71 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 26 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 73 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 28 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 11 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
@@ -105,8 +105,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 35 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 23 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 27 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |

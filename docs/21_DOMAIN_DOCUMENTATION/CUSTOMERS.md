@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 42 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 43 |
 | POST | `/api/v1/customers` | customers:? | generated | — | 49 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |

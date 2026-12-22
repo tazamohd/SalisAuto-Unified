@@ -31,10 +31,10 @@
 | Relationship catalogue | `server/src/db/schema/` | 867 relationships |
 | API reference | the route files | 1572 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 154 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 159 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1048 policies |
-| Test catalogue | the spec files | 1208 suites |
+| Test catalogue | the spec files | 1218 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
 | Capability map, requirements, traceability | all of the above | 399 requirements |
 
