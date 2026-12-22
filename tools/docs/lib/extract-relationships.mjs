@@ -1,11 +1,17 @@
 /** The relationship catalogue, and the honest caveat that comes with it.
  *
- *  `server/src/db/schema/` declares almost no foreign keys — two
- *  `.references()` calls across sixty-eight tables. Every other association is
+ *  `server/src/db/schema/` now declares a real constraint for just under half
+ *  of its associations: single-column `.references()` keys, most of them the
+ *  `org_id` one the shared `tenant` spread gives every tenant-scoped table,
+ *  and the composite `(org_id, <ref>)` keys ADR-009 mandates. The rest are
  *  carried by a `*_id` column with no constraint behind it, and by the
- *  `relations()` helpers Drizzle uses for joins. Referential integrity is
- *  therefore enforced by application code and by row-level security, not by
- *  the database.
+ *  `relations()` helpers Drizzle uses for joins; for those, referential
+ *  integrity is enforced by application code and by row-level security rather
+ *  than by the database.
+ *
+ *  Counts belong in the generated catalogue, not in this comment, which is why
+ *  none are quoted here: an earlier version of it named a figure that the
+ *  schema had long since left behind.
  *
  *  That is a fact about the system, not a defect in this parser, so the
  *  catalogue records it: every relationship carries `enforcement`, which is
@@ -140,7 +146,13 @@ export function extractRelationships(entities) {
         onDelete: declaredComposite
           ? `database ${declaredComposite.onDelete} (composite, tenant-scoped: (${['org_id', column.column].join(', ')}) → ${to} (org_id, ${declaredComposite.referencesColumn}))`
           : declaredFk
-            ? 'database default (no action)'
+            ? // A single-column key states the behaviour the schema declares.
+              // Only a key written without options falls back to Postgres's
+              // default; saying "no action" for every one of them denied the
+              // `restrict` that RB-11 put on them.
+              declaredFk.onDelete
+              ? `database ${declaredFk.onDelete}`
+              : 'database default (no action)'
             : 'application-enforced; no database cascade',
         tenantScope: entity.tenantScoped ? 'org_id' : 'global',
         branchScope: entity.branchScoped ? 'branch_id' : 'not branch-scoped',
