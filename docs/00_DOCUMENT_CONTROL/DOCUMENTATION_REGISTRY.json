@@ -4864,7 +4864,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 472098,
+      "bytes": 472167,
       "lines": 1045,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5062,8 +5062,8 @@
     {
       "path": "gov-access/maps-geocoding-routing.md",
       "section": "gov-access",
-      "bytes": 10628,
-      "lines": 178,
+      "bytes": 10844,
+      "lines": 180,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
