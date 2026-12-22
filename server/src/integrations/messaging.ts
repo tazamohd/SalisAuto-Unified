@@ -1,5 +1,5 @@
-/** SMS and WhatsApp — Unifonic as the live provider, an honest mock, and a
- *  refusing default. Two consumers ride this module:
+/** SMS and WhatsApp — Unifonic and Twilio as the live providers, SMSGate as a
+ *  self-hosted test gateway, an honest mock, and a refusing default. Two consumers ride this module:
  *
  *   - **Campaign dispatch** (`routes/crm.ts`), through `MessagingTransport`.
  *   - **One-time codes** (sign-in, registration, estimate approval), through
@@ -29,12 +29,12 @@ import { messageDeliveries } from '../db/schema'
 import { ApiError } from '../http/errors'
 import {
   MESSAGING_KEYS,
-  twilioKeysFor,
+  smsKeysFor,
   twilioUsesApiKey,
   WHATSAPP_KEYS,
   type IntegrationConfig,
 } from './config'
-import { callProvider, type FetchLike } from './http'
+import { SMS_SEND_RETRY, callProvider, type FetchLike } from './http'
 import type { IntegrationStatus } from './config'
 import { renderOtpSms, whatsappLanguage, type Locale, type OtpPurpose } from './templates'
 
@@ -116,8 +116,13 @@ export class MessagingUnavailable extends Error {
     super(`${what} is not configured in this deployment.`)
     this.name = 'MessagingUnavailable'
     this.requires = requires
+    const transport = requires.some((key) => key.startsWith('TWILIO_'))
+      ? 'twilio'
+      : requires.some((key) => key.startsWith('SMSGATE_'))
+        ? 'smsgate'
+        : 'unifonic'
     this.detail =
-      `Set MESSAGING_TRANSPORT=${requires.some((key) => key.startsWith('TWILIO_')) ? 'twilio' : 'unifonic'} and ${requires.join(', ')}, then restart the API. ` +
+      `Set MESSAGING_TRANSPORT=${transport} and ${requires.join(', ')}, then restart the API. ` +
       'Until then nothing is sent — no campaign, automation run or reminder — and this endpoint will keep refusing.'
   }
 }
@@ -290,7 +295,7 @@ export function createMessageLedger(db: Database, perNumberPerHour: number): Mes
  *  ledger row is attributed to (absent means Unifonic). `whatsapp` says
  *  whether `sendWhatsAppTemplate` can work; every WhatsApp path checks it. */
 export interface UnifonicClient {
-  readonly provider?: 'unifonic' | 'twilio'
+  readonly provider?: 'unifonic' | 'twilio' | 'smsgate'
   sendSms(to: string, body: string): Promise<{ messageId: string | null }>
   sendWhatsAppTemplate(to: string, template: string, locale: Locale, params: string[]): Promise<{ messageId: string | null }>
   readonly whatsapp: boolean
@@ -339,7 +344,7 @@ export function unifonicClient(config: IntegrationConfig, fetchImpl: FetchLike =
       })
       const { body: response } = await callProvider<UnifonicSmsResponse>(
         'Unifonic',
-        { method: 'POST', url: `${smsBase}/rest/SMS/messages`, body: form },
+        { method: 'POST', url: `${smsBase}/rest/SMS/messages`, body: form, retry: SMS_SEND_RETRY },
         fetchImpl,
       )
       /* Unifonic answers 200 with `success: false` for a business refusal
@@ -428,6 +433,7 @@ export function twilioClient(config: IntegrationConfig, fetchImpl: FetchLike = f
           url: `${base}/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`,
           headers: { authorization },
           body: form,
+          retry: SMS_SEND_RETRY,
         },
         fetchImpl,
       )
@@ -479,7 +485,7 @@ function twilioVerify(config: IntegrationConfig, service: string, authorization:
       const form = new URLSearchParams({ To: `+${to}`, Channel: 'sms', CustomCode: code, Locale: locale })
       const { body: response } = await callProvider<TwilioVerificationResponse>(
         'Twilio Verify',
-        { method: 'POST', url: base, headers: { authorization }, body: form },
+        { method: 'POST', url: base, headers: { authorization }, body: form, retry: SMS_SEND_RETRY },
         fetchImpl,
       )
       if (!response?.sid) {
@@ -494,6 +500,57 @@ function twilioVerify(config: IntegrationConfig, service: string, authorization:
     },
     async cancel(messageId) {
       await setStatus(messageId, 'canceled')
+    },
+  }
+}
+
+/* -------------------------------------------------------------- SMSGate */
+
+interface SmsGateMessageResponse {
+  id?: string
+  state?: string
+}
+
+/** The SMSGate test gateway — a self-hosted, open-source server
+ *  (github.com/android-sms-gateway/server, Apache-2.0) that hands each text to
+ *  the SMSGate app on an Android phone, which sends it from its own SIM.
+ *
+ *  `POST {origin}/api/3rdparty/v1/messages`, HTTP Basic with the login the app
+ *  generated, JSON `{ phoneNumbers: ['+9665…'], textMessage: { text } }`; the
+ *  gateway answers 202 with the message `id`. https://docs.sms-gate.app/
+ *
+ *  For testing before a provider account is approved: no registered sender
+ *  name stands behind it, so customers see the phone's own number. SMS only
+ *  (`whatsapp` is false), no delivery-report webhook, so a send stops at
+ *  `sent` in the ledger. A refusal is a 503, never a simulated send. */
+export function smsgateClient(config: IntegrationConfig, fetchImpl: FetchLike = fetch): SmsClient {
+  const base = config.SMSGATE_API_BASE.trim().replace(/\/+$/, '')
+  const authorization = `Basic ${Buffer.from(`${config.SMSGATE_USERNAME.trim()}:${config.SMSGATE_PASSWORD.trim()}`).toString('base64')}`
+  return {
+    provider: 'smsgate',
+    whatsapp: false,
+    async sendSms(to, body) {
+      /* `to` arrives normalised without the plus (`9665…`); the gateway wants E.164. */
+      const { body: response } = await callProvider<SmsGateMessageResponse>(
+        'SMSGate',
+        {
+          method: 'POST',
+          url: `${base}/api/3rdparty/v1/messages`,
+          headers: { authorization },
+          body: { phoneNumbers: [`+${to}`], textMessage: { text: body } },
+          retry: SMS_SEND_RETRY,
+        },
+        fetchImpl,
+      )
+      if (!response?.id) {
+        throw new ApiError('external_dependency_unavailable', 'SMSGate answered without a message id. No message is recorded as sent.', {
+          detail: { provider: 'smsgate', upstream: response },
+        })
+      }
+      return { messageId: String(response.id) }
+    },
+    async sendWhatsAppTemplate() {
+      throw new MessagingUnavailable(WHATSAPP_KEYS, 'WhatsApp through the SMSGate test gateway')
     },
   }
 }
@@ -727,19 +784,13 @@ export function messagingTransportFor(
       return mockMessagingTransport
     case 'unifonic':
     case 'twilio':
+    case 'smsgate': {
       if (config.messagingConfigured && live) return unifonicMessagingTransport(config, live.client, live.ledger)
-      return {
-        ...unconfiguredMessagingTransport,
-        async dispatch() {
-          throw new MessagingUnavailable(
-            config.missing.messaging.length
-              ? config.missing.messaging
-              : config.MESSAGING_TRANSPORT === 'twilio'
-                ? twilioKeysFor(config)
-                : MESSAGING_KEYS,
-          )
-        },
+      const refuse = async (): Promise<never> => {
+        throw new MessagingUnavailable(config.missing.messaging.length ? config.missing.messaging : smsKeysFor(config))
       }
+      return { ...unconfiguredMessagingTransport, dispatch: refuse, remind: refuse }
+    }
     default:
       return unconfiguredMessagingTransport
   }
@@ -747,22 +798,29 @@ export function messagingTransportFor(
 
 export function messagingStatus(config: IntegrationConfig, transport: MessagingTransport): IntegrationStatus {
   const twilio = config.MESSAGING_TRANSPORT === 'twilio'
+  const smsgate = config.MESSAGING_TRANSPORT === 'smsgate'
   return {
     id: 'messaging',
     configured: transport.configured,
-    requires: twilio ? twilioKeysFor(config) : MESSAGING_KEYS,
+    requires: smsKeysFor(config),
     state:
       transport.name === 'unifonic'
         ? `live: Unifonic SMS${config.whatsappConfigured ? ' and WhatsApp' : ' (WhatsApp not configured)'}; ` +
           `${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
         : transport.name === 'twilio'
           ? `live: Twilio SMS${config.TWILIO_VERIFY_SERVICE_SID ? ', one-time codes through Twilio Verify' : ''} (no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
-          : transport.name === 'mock'
-            ? 'mock transport: dispatch accepted deterministically, no provider is called'
-            : config.MESSAGING_TRANSPORT === 'unifonic' || twilio
-              ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
-              : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
-    dependency: twilio ? 'SMS provider (Twilio)' : 'SMS/WhatsApp provider (Unifonic)',
+          : transport.name === 'smsgate'
+            ? `live test gateway: SMSGate texts from a team Android phone's SIM (not a provider, no approved sender name, no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
+            : transport.name === 'mock'
+              ? 'mock transport: dispatch accepted deterministically, no provider is called'
+              : config.MESSAGING_TRANSPORT === 'unifonic' || twilio || smsgate
+                ? `unconfigured: MESSAGING_TRANSPORT=${config.MESSAGING_TRANSPORT} but ${config.missing.messaging.join(', ')} missing`
+                : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
+    dependency: twilio
+      ? 'SMS provider (Twilio)'
+      : smsgate
+        ? 'SMS test gateway (SMSGate, self-hosted)'
+        : 'SMS/WhatsApp provider (Unifonic)',
   }
 }
 

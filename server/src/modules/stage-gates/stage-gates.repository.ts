@@ -20,6 +20,7 @@ import {
   qualityControl,
   vehicles,
 } from '../../db/schema'
+import type { PgUpdateSetSource } from 'drizzle-orm/pg-core'
 import type { Tx } from '../../db/tenant'
 
 export type JobRow = typeof jobCards.$inferSelect
@@ -171,10 +172,17 @@ export type CheckInIntakeColumns = Partial<
   >
 >
 
+/** The stage clock (0186): a new stay at a stage starts now, by the database's
+ *  clock, and has not been escalated yet. */
+export function freshStageClock() {
+  return { stageEnteredAt: sql`now()`, stageEscalatedAt: null }
+}
+
 export async function updateJobAtVersion(
   tx: Tx,
   before: Pick<JobRow, 'id' | 'version'>,
-  values: Partial<typeof jobCards.$inferInsert>,
+  /* `PgUpdateSetSource` so a column can take SQL (the stage clock's `now()`). */
+  values: PgUpdateSetSource<typeof jobCards>,
 ): Promise<JobRow | undefined> {
   const [after] = await tx
     .update(jobCards)

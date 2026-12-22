@@ -42,7 +42,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `drivers` | 21 | yes | yes | yes | yes | — |
-| `vehicles` | 24 | yes | yes | yes | yes | — |
+| `vehicles` | 26 | yes | yes | yes | yes | — |
 | `tyres` | 17 | yes | yes | yes | yes | — |
 
 ### Relationships

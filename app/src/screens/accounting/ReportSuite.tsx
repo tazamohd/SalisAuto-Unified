@@ -39,6 +39,10 @@ interface ReportLink {
   route: string
   icon: string
   module: string
+  /** Modules the report reads besides `module`. The card shows only when the
+   *  role may view every one, so a role never lands on a report that fails
+   *  with a 403 halfway down the page. */
+  alsoNeeds?: readonly string[]
   /** The collection whose server-side record count this card shows, if any. */
   countKey?: CollectionKey
   /** Named when the surface is honest about a missing server capability. */
@@ -92,11 +96,52 @@ const REPORT_LINKS: readonly ReportLink[] = [
     module: 'accounting',
     countKey: 'journalEntries',
   },
+  /* Audit RH4, RP11, RPR10: the storekeeper, the procurement officer and HR
+   * hold `reports:v`, yet the library listed only finance reports, so each
+   * was told no report was available while their own reports opened by
+   * typing the address. These are those reports. HR still has none of its
+   * own: a headcount and payroll report is a new screen in the build plan. */
+  {
+    name: 'Inventory Reports',
+    description: 'Stock movements and valuation by part',
+    route: '/inventory-reports',
+    icon: 'Package',
+    module: 'reports',
+    alsoNeeds: ['inventory'],
+  },
+  {
+    name: 'Procurement Reports',
+    description: 'Supplier spend, open orders and lead times',
+    route: '/purchase-agent-reports',
+    icon: 'ShoppingCart',
+    module: 'procurement',
+  },
+  {
+    name: 'Workshop Reports',
+    description: 'Jobs and technician output',
+    route: '/workshop-reports',
+    icon: 'Wrench',
+    module: 'reports',
+    alsoNeeds: ['jobcards', 'technicians'],
+  },
+  {
+    name: 'Operational Reports',
+    description: 'Throughput, bookings and bay use',
+    route: '/operational-reports',
+    icon: 'Activity',
+    module: 'reports',
+    alsoNeeds: ['jobcards', 'appointments', 'technicians', 'invoices', 'expenses'],
+  },
 ]
 
 function ReportCard({ link }: { link: ReportLink }) {
   const { t } = usePreferences()
-  const paged = usePagedCollection(link.countKey ?? 'invoices', undefined)
+  /* Read the count only for a card that shows one. The fallback key used to
+   * fire an invoices read for every card, which a role without invoice view
+   * (HR, the storekeeper) saw fail as soon as it opened the library. */
+  const paged = usePagedCollection(link.countKey ?? 'invoices', undefined, {
+    enabled: Boolean(link.countKey),
+  })
   const total = link.countKey ? paged.data?.page.total : undefined
 
   return (
@@ -141,7 +186,12 @@ export function Reports() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const visible = REPORT_LINKS.filter((link) => can(link.module, 'v'))
+  const visible = REPORT_LINKS.filter(
+    (link) => can(link.module, 'v') && (link.alsoNeeds ?? []).every((mod) => can(mod, 'v'))
+  )
+  /* The overview is a period summary of invoices; a role without invoice view
+   * got an error box at the top of the page (audit RH4). */
+  const overview = can('invoices', 'v') ? <ReportsOverview /> : null
 
   /** `REPORT_LINKS` above is navigation, not data — a route, an icon and the
    *  module the role must hold to see it — so it stays a constant. The reports
@@ -152,7 +202,11 @@ export function Reports() {
    *  — the fixture build persists nothing, so it shows exactly that rather than
    *  a list of reports nobody saved. */
   const mayBuild = can('accounting', 'v')
-  const { data: saved = [], isLoading, isError, error, refetch } = useCollection('savedReports')
+  const { data: saved = [], isLoading, isError, error, refetch } = useCollection(
+    'savedReports',
+    undefined,
+    { enabled: mayBuild }
+  )
 
   const savedSection = mayBuild ? (
     <Section title={t('Saved reports')} subtitle={t('Persist this definition and reuse it later')}>
@@ -195,7 +249,7 @@ export function Reports() {
     return (
       <>
         <MobilePageHeader icon="FileText" title={t('Reports')} />
-        <ReportsOverview />
+        {overview}
         <Section title={t('Report library')}>
           {visible.length === 0 ? (
             <EmptyState
@@ -225,7 +279,7 @@ export function Reports() {
         subtitle="Reports and analytics"
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Reports' }]}
       />
-      <ReportsOverview />
+      {overview}
       <Section
         title={t('Report library')}
         subtitle={t('Each opens a report over live server data')}

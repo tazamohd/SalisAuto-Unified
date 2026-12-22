@@ -195,31 +195,6 @@ stateDiagram-v2
   out_of_service --> retired
 ```
 
-### `ZATCA_UNIT_STATUS_TRANSITIONS` (zatca-admin)
-
-**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  csr_generated --> compliance_issued
-  csr_generated --> revoked
-  compliance_issued --> compliance_checked
-  compliance_issued --> revoked
-  compliance_checked --> active
-  compliance_checked --> revoked
-  active --> revoked
-```
-
-### `ZATCA_SUBMISSION_STATUS_TRANSITIONS` (zatca-admin)
-
-**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  pending --> done
-  pending --> rejected
-```
-
 
 ## Screens
 

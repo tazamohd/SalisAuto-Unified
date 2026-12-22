@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 75,
-    "crudRead": 238,
+    "crudRead": 237,
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
@@ -3902,13 +3902,13 @@
       "route": "/departments",
       "surface": "app",
       "shell": "AppShell",
-      "module": "hr",
+      "module": "departments",
       "permissions": [
         "owner:vcedax",
-        "manager:vx",
-        "hr:vcedax",
-        "accountant:vx",
-        "superadmin:v",
+        "manager:v",
+        "hr:vc",
+        "accountant:v",
+        "superadmin:vcedax",
         "test:vcedax"
       ],
       "category": "PRODUCT",
@@ -13080,7 +13080,7 @@
       "title": "TechnicianKB",
       "route": "/technician-kb",
       "surface": "app",
-      "shell": "AppShell",
+      "shell": "TechnicianShell",
       "module": "technicians",
       "permissions": [
         "owner:vcedax",
@@ -13377,7 +13377,7 @@
       "title": "TechnicianSchedule",
       "route": "/technician-schedule",
       "surface": "app",
-      "shell": "AppShell",
+      "shell": "TechnicianShell",
       "module": "technicians",
       "permissions": [
         "owner:vcedax",
@@ -16190,6 +16190,7 @@
         "invoiceLines",
         "invoices",
         "jobs/:id/history",
+        "qualityControl",
         "technicians"
       ],
       "crud": {
@@ -16485,7 +16486,8 @@
       "dataSource": [
         "job-holds/:id/release",
         "jobs/:id/holds",
-        "workshop/blocked-work"
+        "workshop/blocked-work",
+        "workshop/stuck-jobs"
       ],
       "crud": {
         "create": false,
@@ -29302,13 +29304,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "org-decisions",
-        "organization",
-        "paymentTerms"
+        "organization"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },

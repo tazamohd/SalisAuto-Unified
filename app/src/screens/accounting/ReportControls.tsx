@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/Input'
 import { formatSar } from '@/components/ui/Money'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 
 /** Controls shared by every reporting surface — the date range, the export and
  *  print actions, and the notice that stands in for a total the server does not
@@ -72,15 +73,19 @@ export function DateRangeFilter({
 export function ExportPrintActions({
   onExport,
   exportDisabled,
+  module = 'accounting',
 }: {
   /** Omit for a surface that has nothing meaningful to export — only Print shows. */
   onExport?: () => void
   exportDisabled?: boolean
+  /** The permission module whose export (`x`) right gates the button. */
+  module?: string
 }) {
   const { t } = usePreferences()
+  const { can } = useSession()
   return (
     <>
-      {onExport ? (
+      {onExport && can(module, 'x') ? (
         <Button variant="subtle" size="md" onClick={onExport} disabled={exportDisabled}>
           <Icon name="FileDown" size={15} />
           {t('Export CSV')}

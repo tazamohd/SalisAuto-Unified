@@ -111,9 +111,17 @@ export interface NotifyDeps {
   inbox?: InboxSink
 }
 
-interface Recipient {
+export interface Recipient {
   id: string
   role: string
+}
+
+/** An event whose inbox row is on file and whose recipients are resolved —
+ *  the product of `fileNotificationInTx`, ready for `pushFiledNotification`. */
+export interface FiledNotification {
+  notification: Record<string, unknown> & { id: string }
+  recipients: Recipient[]
+  unknown: number
 }
 
 /** Staff only: a portal (`customer`) login is denied the `notifications`
@@ -146,20 +154,33 @@ function recipientPrincipal(orgId: string, recipient: Recipient): Principal {
   return { userId: recipient.id, orgId, branchId: null, role: recipient.role as Principal['role'], scope: 'own' }
 }
 
-export async function notify(
-  deps: NotifyDeps,
+/** Files one event's inbox row and its audit entry inside the caller's
+ *  transaction and resolves its recipients; nothing is pushed yet. A producer
+ *  that must not lose the alert — the stuck-job worker — calls this beside its
+ *  own write so both commit together, then calls `pushFiledNotification` after
+ *  the commit. */
+export async function fileNotificationInTx(
+  tx: Tx,
   principal: Principal,
   event: NotificationEvent,
   meta: Partial<RequestMeta> = {},
-): Promise<{ notification: Record<string, unknown> & { id: string }; push: PushSummary }> {
-  const inbox = deps.inbox ?? notificationsInbox
+  inbox: InboxSink = notificationsInbox,
+): Promise<FiledNotification> {
+  const row = await inbox.write(tx, principal, event, meta)
+  const resolved = await resolveRecipients(tx, principal, event)
+  return { notification: row, ...resolved }
+}
 
-  const { notification, recipients, unknown } = await withTenant(deps.db, principal, async (tx) => {
-    const row = await inbox.write(tx, principal, event, meta)
-    const resolved = await resolveRecipients(tx, principal, event)
-    return { notification: row, ...resolved }
-  })
-
+/** Pushes one filed event to its recipients. Runs after its inbox row
+ *  committed and never throws: a fault is counted against that recipient's
+ *  push. */
+export async function pushFiledNotification(
+  deps: NotifyDeps,
+  principal: Principal,
+  event: NotificationEvent,
+  filed: FiledNotification,
+): Promise<PushSummary> {
+  const { notification, recipients, unknown } = filed
   const summary: PushSummary = {
     transport: deps.push.name,
     mock: false,
@@ -177,7 +198,19 @@ export async function notify(
   let attempted = 0
   let mocked = 0
 
+  /* The inbox row is committed above and is the record. A fault from here on
+   * (a preference or device read, a token clean-up) is counted against that
+   * recipient's push and never thrown: throwing would tell the producer that
+   * nothing was filed, and a producer that retries would file it twice. */
   for (const recipient of recipients) {
+    try {
+      await pushToRecipient(recipient)
+    } catch {
+      summary.failed += 1
+    }
+  }
+
+  async function pushToRecipient(recipient: Recipient): Promise<void> {
     const self = recipientPrincipal(principal.orgId, recipient)
     const devices = await withTenant(deps.db, self, async (tx) => {
       const [pref] = await tx
@@ -193,11 +226,11 @@ export async function notify(
     })
     if (devices === null) {
       summary.optedOut += 1
-      continue
+      return
     }
     if (devices.length === 0) {
       summary.noDevice += 1
-      continue
+      return
     }
 
     const dead: string[] = []
@@ -229,5 +262,17 @@ export async function notify(
 
   summary.mock = attempted > 0 && mocked === attempted
   summary.requires = [...requires]
-  return { notification, push: summary }
+  return summary
+}
+
+export async function notify(
+  deps: NotifyDeps,
+  principal: Principal,
+  event: NotificationEvent,
+  meta: Partial<RequestMeta> = {},
+): Promise<{ notification: Record<string, unknown> & { id: string }; push: PushSummary }> {
+  const inbox = deps.inbox ?? notificationsInbox
+  const filed = await withTenant(deps.db, principal, (tx) => fileNotificationInTx(tx, principal, event, meta, inbox))
+  const push = await pushFiledNotification(deps, principal, event, filed)
+  return { notification: filed.notification, push }
 }
