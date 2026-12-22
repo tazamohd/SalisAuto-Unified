@@ -83,11 +83,10 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     /* ── Reschedule: the calendar's edit modal, opened from the booking. */
     await page.goto('/appointment-calendar')
     await expect(page.getByRole('heading', { name: 'Appointment Schedule' })).toBeVisible()
-    // The day-hop below must not start before the board's data has loaded:
-    // the calendar fetches the whole collection once and filters days
-    // client-side, so hopping while still loading can stride straight past
-    // the booking and its block never renders. "Bookings · N" is the board's
-    // own data-loaded signal.
+    // The board has answered for today before the day-hop starts:
+    // "Bookings · N" is its own data-loaded signal. Each hop reads that day
+    // alone (`filter[scheduledDate]`), so the block assertion after the hops
+    // waits for the booking's day to load.
     await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
 
     // The calendar opens on the browser's today; the booking is two Riyadh
