@@ -75,9 +75,14 @@ describe('DeliveryBilling', () => {
     expect(screen.getByText(/EST-0300/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Raise invoice/ }))
 
+    /* No due date in the request: the desk's field starts empty and the
+     *  organization answers with its own payment term (D-002,
+     *  `finance.defaultPaymentTermsDays`). The desk used to send today's date,
+     *  which quietly decided the due date of every invoice the workshop
+     *  raised (1.5.4); a date it was given is a date it carries. */
     expect(invoiceFromEstimate).toHaveBeenCalledWith(
       APPROVED._id,
-      { dueDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) },
+      {},
       expect.stringMatching(/^inv-/),
     )
     expect(issueInvoice).toHaveBeenCalledWith(ISSUED._id)
