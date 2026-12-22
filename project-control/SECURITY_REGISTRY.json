@@ -12334,7 +12334,8 @@
       "server/drizzle/0182_employee_cost_breakdown.sql",
       "server/drizzle/0183_no_cascading_deletes.sql",
       "server/drizzle/0184_invoice_one_live_per_job_card.sql",
-      "server/drizzle/0185_identity_keys_vehicle_links.sql"
+      "server/drizzle/0185_identity_keys_vehicle_links.sql",
+      "server/drizzle/0186_job_card_stage_clock.sql"
     ]
   },
   "authenticationSurface": [

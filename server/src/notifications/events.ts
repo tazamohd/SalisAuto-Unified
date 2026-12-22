@@ -55,6 +55,8 @@ export const EVENT_TITLES = {
   /** A service reminder's threshold has arrived — the odometer crossed its
    *  kilometre bound, or its date has passed. */
   serviceReminderDue: 'A vehicle service reminder is due',
+  /** A job card has stayed at one stage past the garage's threshold. */
+  jobStuck: 'A job is stuck at its stage',
 } as const
 
 export interface EventTarget {
@@ -102,6 +104,24 @@ export const events = {
     message: jobCode,
     link: '/job-cards',
     recipientRoles: ['advisor', 'frontdesk', 'manager'],
+  }),
+  /** A job card has stayed at its stage past the garage's threshold
+   *  (`workshop.stuck*Minutes`). Filed once per stay by the stuck-job worker
+   *  (`jobs/stuck-jobs.ts`). The message is the job code, the stage and how
+   *  long it has been there; the title carries the meaning in both
+   *  languages. Managers and the owner, who can unblock it, and the advisor
+   *  who answers for the car. */
+  /* The message is the job code alone, like the other events: the inbox shows
+   * it verbatim, so a stage key or an English duration would reach Arabic
+   * readers untranslated. The stage and how long are on Blocked Work, where
+   * the link lands and both are rendered in the reader's language. */
+  jobStuck: (jobCode: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'warning',
+    title: EVENT_TITLES.jobStuck,
+    message: jobCode,
+    link: '/blocked-work',
+    recipientRoles: ['owner', 'manager', 'advisor'],
   }),
   /** The customer signed the estimate (OTP), so the work can start. */
   estimateSigned: (estimateCode: string): NotificationEvent => ({
