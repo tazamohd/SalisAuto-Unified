@@ -161,7 +161,8 @@ export function AppointmentCalendar() {
    * one day at a time, as the desktop's day view does. */
   const appointments = useScheduleRows(view === 'week' && !isMobile ? weekDays(cursor) : [cursor])
   /* Whether anything is booked at all, so an empty day is not mistaken for an
-   * empty book: one row is enough to tell. */
+   * empty book: one row is enough to tell, and an answer of none means the
+   * days on screen hold none either. */
   const anyBooking = useCollection('appointments', { pageSize: 1 })
   const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE })
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
@@ -231,7 +232,7 @@ export function AppointmentCalendar() {
     <Card className="p-6">
       <Loading label="Loading appointments..." />
     </Card>
-  ) : rows.length === 0 && anyBooking.isSuccess && anyBooking.data.length === 0 ? (
+  ) : anyBooking.data?.length === 0 ? (
     /* No booking at all says so in place of the grid: an empty day would look
      * the same as "nothing booked today" and leave the reader paging back and
      * forth for bookings that do not exist. The booking link stays. */
