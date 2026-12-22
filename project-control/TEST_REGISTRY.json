@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1178,
-    "cases": 11269,
+    "suites": 1179,
+    "cases": 11283,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8085,
+      "UNIT_OR_API": 8099,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -11542,6 +11542,52 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-DOD-TEST-TSX",
+      "file": "app/tests/component/diagnostics-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Diagnostics & OBD Hub — load states",
+        "Diagnostics & OBD Hub — phone",
+        "Diagnostics & OBD Hub — Arabic (RTL)",
+        "Diagnostic Report — load states",
+        "Diagnostic Report — phone",
+        "Diagnostic Report — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows the device list error in an alert whose Retry reads again",
+        "shows a loading state for each list while its read is in flight",
+        "shows both empty states, and no alert, when nothing is registered or recorded",
+        "shows the devices as cards, not a table, under the phone header",
+        "shows the error and empty states on a phone too",
+        "renders right-to-left with the title and sections in Arabic",
+        "shows the empty states and the error in Arabic",
+        "shows one error, with a Retry that reads all five again, when any read fails",
+        "shows a loading state, and no report, while a read is in flight",
+        "shows every section empty for a job card with nothing recorded",
+        "renders the phone board with the empty sections",
+        "shows the error on a phone too",
+        "renders right-to-left, with the job card number kept left-to-right",
+        "shows the loading and error states in Arabic"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostics-obd-hub",
+          "norm": "diagnostics-obd-hub"
+        },
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-OBD-HUB-TEST-TSX",
