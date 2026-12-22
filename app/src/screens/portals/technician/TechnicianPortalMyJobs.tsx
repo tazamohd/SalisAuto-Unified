@@ -21,6 +21,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone } from '../portal-data'
 import { formatHm, useServerClock } from './time-clock-parts'
+import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 
 type Job = JobRow
 
@@ -79,6 +80,7 @@ export function TechnicianPortalMyJobs() {
   const nowMs = useServerClock(timer.data?.serverNow)
   const timerMinutes = entry ? Math.max(0, Math.floor((nowMs - Date.parse(entry.startedAt)) / 60_000) - entry.pausedMinutes) : 0
 
+  const summary = useTechnicianJobSummary()
   const open = jobs.filter((j) => !isDone(j) && j.st !== 'cancelled')
   const active = jobs.filter((j) => ACTIVE_STAGES.has(j.stage ?? ''))
   const now = open.filter((j) => NOW_STAGES.has(j.stage ?? ''))
@@ -86,9 +88,13 @@ export function TechnicianPortalMyJobs() {
   const next = open.filter((j) => !NOW_STAGES.has(j.stage ?? '') && !WAITING_LABEL[j.stage ?? ''])
   const done = jobs.filter(isDone)
 
+  /* "Assigned" is the server's figure (4.3.1): the job cards assigned to
+   * this technician that are still open, counted in SQL over every row the
+   * technician may see. The two counts beside it are this board's own: the
+   * cards in an active stage, and the cards it has finished. */
   const counts = [
     { label: 'Active Jobs', value: active.length },
-    { label: 'Assigned Jobs', value: jobs.length },
+    { label: 'Assigned Jobs', value: assignedFigure(summary) },
     { label: 'Completed', value: done.length },
   ]
 

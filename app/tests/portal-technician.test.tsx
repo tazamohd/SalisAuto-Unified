@@ -20,10 +20,14 @@ describe('TechnicianPortal', () => {
     await screen.findByText(CURRENT.cust)
 
     const stats = screen.getAllByRole('definition')
-    // Assigned = jobs not yet done; Completed = the done ones; Today = the
-    // whole fixture board, which carries no dates and reads as today's.
+    // Assigned is the server's own count (4.3.1) — the job cards assigned to
+    // this technician that are still open — and the portal API is live-only,
+    // so a fixture build has no server to ask and the tile says so rather
+    // than counting the fixture rows for itself. In Progress and Completed
+    // come from the records; Today is the whole fixture board, which carries
+    // no dates and reads as today's.
     const values = stats.map((node) => node.textContent)
-    expect(values).toContain(String(JOBS.length - DONE.length))
+    expect(values).toContain('—')
     expect(values).toContain(String(DONE.length))
     expect(values).toContain(String(APPOINTMENTS.length))
     // The design's invented "6.5h logged" tile is gone.
