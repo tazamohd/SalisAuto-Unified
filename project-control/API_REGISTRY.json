@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1572,
+    "endpoints": 1573,
     "generated": 757,
-    "explicit": 815,
+    "explicit": 816,
     "unauthenticated": 35,
-    "withPermissionGuard": 1472,
+    "withPermissionGuard": 1473,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1572
+    "withTests": 1573
   },
   "collections": [
     {

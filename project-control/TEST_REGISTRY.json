@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1208,
-    "cases": 11503,
+    "suites": 1211,
+    "cases": 11519,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8290,
+      "UNIT_OR_API": 8306,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -29423,6 +29423,29 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-BACKFILL-STAFF-EMPLOYEES-TEST-TS",
+      "file": "server/tests/backfill-staff-employees.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "parseBackfillArgs",
+        "backfillStaffEmployees"
+      ],
+      "cases": [
+        "is a dry run by default and writes only with --apply",
+        "dry run by default: reports what it would change and writes nothing",
+        "--apply creates and links the records, and a second run changes nothing"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-BACKUP-ARCHIVE-REGRESSION-TEST-TS",
       "file": "server/tests/backup-archive-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -46739,6 +46762,74 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
+      "file": "server/tests/payroll-draft.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "drafting a payroll run"
+      ],
+      "cases": [
+        "adds one line per active employee, each from that employee\\'s salary",
+        "leaves an employee who is not active off the roster",
+        "pays an employee who joins the roster and drops one who leaves it",
+        "leaves the run\\'s totals at zero and freezes them from the lines when it is posted",
+        "refuses a posted run",
+        "refuses a run that already carries lines",
+        "refuses a role without the edit grant, and drafts nothing",
+        "answers 404 for another tenant\\'s run, and that tenant sees no line",
+        "audits the draft"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/:id/draft",
+          "norm": "payroll/runs/*/draft"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/employees/:id",
+          "norm": "employees/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs/:id",
+          "norm": "payroll/runs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/:id/post",
+          "norm": "payroll/runs/*/post"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "technician",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
       "file": "server/tests/payroll-period.test.ts",
       "kind": "UNIT_OR_API",
@@ -53933,6 +54024,34 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS",
+      "file": "server/tests/staff-employee-record.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /admin/staff creates the employee record in the same transaction"
+      ],
+      "cases": [
+        "direct mode: the active account has a linked employee record with the next EMP number",
+        "invite mode: the pending account also has a linked employee record",
+        "links an existing unlinked employee record with the same name instead of creating a duplicate",
+        "rolls the whole account back when the employee step fails (direct and invite)"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician"
       ]
     },
     {

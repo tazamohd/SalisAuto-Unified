@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 66515,
-      "lines": 414,
+      "bytes": 66654,
+      "lines": 415,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1212,8 +1212,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/hr.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 14553,
-      "lines": 116,
+      "bytes": 14657,
+      "lines": 117,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1696,8 +1696,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 27050,
-      "lines": 393,
+      "bytes": 27120,
+      "lines": 394,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 103611,
-      "lines": 1254,
+      "bytes": 103899,
+      "lines": 1257,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
