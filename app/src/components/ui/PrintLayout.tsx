@@ -78,7 +78,7 @@ export function PrintLayout({
     )
 
   return (
-    <div className="print-layout mx-auto max-w-[850px] bg-white p-6 text-heading print:max-w-none print:p-0">
+    <div className="print-layout mx-auto w-full max-w-[850px] bg-white p-6 text-heading print:max-w-none print:p-0">
       {/* Print button — hidden when printing */}
       <div className="mb-6 flex items-center justify-between print:hidden">
         <Button variant="outline" size="md" onClick={() => window.history.back()}>
