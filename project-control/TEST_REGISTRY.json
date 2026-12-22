@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1201,
-    "cases": 11483,
+    "suites": 1204,
+    "cases": 11490,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8270,
+      "UNIT_OR_API": 8277,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -8060,7 +8060,7 @@
       "cases": [
         "says what happened",
         "names the role the reader actually holds",
-        "names Admin as the required role whatever the reader holds",
+        "says what to do about it, and never claims Admin is the role required",
         "offers two ways out, and both are routes the design bundle knows",
         "carries no protected record",
         "says the same in Arabic"
@@ -11646,6 +11646,25 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-ADD-GATE-TEST-TSX",
+      "file": "app/tests/component/departments-add-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Departments add button"
+      ],
+      "cases": [
+        "${role} ${shown ? 'sees' : 'does not see'} Add Department"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "superadmin",
+        "manager"
       ]
     },
     {
@@ -17977,6 +17996,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-EXPORT-PRINT-ACTIONS-GATE-TEST-TSX",
+      "file": "app/tests/export-print-actions-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExportPrintActions"
+      ],
+      "cases": [
+        "${name} is gated by ${module}",
+        "${name}: ${role} ${has ? 'sees' : 'does not see'} Export CSV"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-FINANCE-ACCOUNTING-DASHBOARD-TEST-TSX",
       "file": "app/tests/finance-accounting-dashboard.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -23448,6 +23483,22 @@
         "technician",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-ROLE-MATRIX-TEST-TS",
+      "file": "app/tests/unit/design-nav-role-matrix.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "sidebar against the role matrix"
+      ],
+      "cases": [
+        "maps Departments to the departments module, not hr",
+        "${role}: shows exactly the screens the matrix allows"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
@@ -39792,9 +39843,10 @@
         "does not let a booking make its customer the owner of a registered car",
         "refuses a vehicle id this tenant does not hold",
         "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
+        "links the visible winner when two requests register the same plate at once",
         "flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
@@ -41564,12 +41616,13 @@
         "does not show another organization's cards",
         "is a staff surface: a customer is refused",
         "tells managers once per stay, audits it, and does it again after the next move",
-        "takes the mark back when the notification is not filed, and retries on the next pass",
+        "rolls the mark back when the inbox row cannot be filed, and retries on the next pass",
+        "keeps the mark and its inbox row when the process stops before the push is delivered",
         "does not mark a fresh stay at the same stage on the old stay's age",
         "lists a superadmin's own organization only, under its own thresholds",
         "reaches every organization from the tick, each under its own context"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "DELETE",

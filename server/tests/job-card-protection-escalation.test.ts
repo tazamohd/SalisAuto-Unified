@@ -16,12 +16,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { STUCK_JOB_DEFAULT_MINUTES } from '@salis/contract'
-import type { DbHandle } from '../src/db/client'
+import { createDb, type DbHandle } from '../src/db/client'
 import { jobCards } from '../src/db/schema'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { escalateStuckJobsForOrg, markEscalated, readStuckJobs, runStuckJobTick } from '../src/jobs/stuck-jobs'
-import type { EventTarget, Notifier } from '../src/notifications/events'
+import { createNotifier, type EventTarget, type Notifier } from '../src/notifications/events'
 import type { NotificationEvent } from '../src/notifications/notify'
+import { createMockPushTransport } from '../src/notifications/push'
 import { moveJobStage } from '../src/modules/stage-gates/stage-gates.service'
 import { SEED, startHarness, type Harness } from './harness'
 
@@ -90,13 +91,34 @@ async function readJob(id: string) {
   return row
 }
 
+/** Rows the notifier filed in the inbox, read past RLS so the test sees what
+ *  really committed. */
+async function filedStuck(jobCode: string): Promise<number> {
+  const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+  try {
+    return await admin.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      const result = await tx.execute(
+        sql`select count(*)::int as n from notifications where org_id = ${SEED.orgId} and title = 'A job is stuck at its stage' and message = ${jobCode}`,
+      )
+      const rows = result as unknown as Array<{ n: number }>
+      return rows[0]?.n ?? 0
+    })
+  } finally {
+    await admin.close()
+  }
+}
+
 function recordingNotifier(): Notifier & { sent: Array<{ target: EventTarget; event: NotificationEvent }> } {
   const sent: Array<{ target: EventTarget; event: NotificationEvent }> = []
+  const real = createNotifier({ db: harness.handle.db, push: createMockPushTransport() })
   return {
     sent,
-    async emit(target, event) {
-      sent.push({ target, event })
-      return ulid()
+    emit: real.emit,
+    fileInTx: real.fileInTx,
+    async deliver(entry) {
+      sent.push({ target: entry.target, event: entry.event })
+      await real.deliver(entry)
     },
   }
 }
@@ -283,18 +305,53 @@ describe('escalating a stuck card', () => {
     expect(notifier.sent.filter((entry) => entry.event.message.startsWith(job.code))).toHaveLength(2)
   })
 
-  it('takes the mark back when the notification is not filed, and retries on the next pass', async () => {
+  it('rolls the mark back when the inbox row cannot be filed, and retries on the next pass', async () => {
     const job = await insertJob({ stage: 'qc', minutesAgo: STUCK_JOB_DEFAULT_MINUTES.qc + 5 })
-    const failing: Notifier = { emit: async () => undefined }
-    const first = await escalateStuckJobsForOrg({ db: harness.handle.db, notifier: failing }, SEED.orgId)
-    expect(first.some((row) => row.jobCardId === job.id)).toBe(false)
+    const failing: Notifier = {
+      emit: async () => undefined,
+      fileInTx: async () => {
+        throw new Error('inbox unavailable')
+      },
+      deliver: async () => undefined,
+    }
+    await expect(escalateStuckJobsForOrg({ db: harness.handle.db, notifier: failing }, SEED.orgId)).rejects.toThrow(
+      'inbox unavailable',
+    )
     expect((await readJob(job.id))?.stage_escalated_at).toBeNull()
+    expect(await filedStuck(job.code)).toBe(0)
 
     const notifier = recordingNotifier()
     const second = await escalateStuckJobsForOrg({ db: harness.handle.db, notifier }, SEED.orgId)
     expect(second.some((row) => row.jobCardId === job.id)).toBe(true)
     expect(notifier.sent.filter((entry) => entry.event.message.startsWith(job.code))).toHaveLength(1)
     expect((await readJob(job.id))?.stage_escalated_at).not.toBeNull()
+    expect(await filedStuck(job.code)).toBe(1)
+  })
+
+  it('keeps the mark and its inbox row when the process stops before the push is delivered', async () => {
+    const job = await insertJob({ stage: 'qc', minutesAgo: STUCK_JOB_DEFAULT_MINUTES.qc + 5 })
+    const real = createNotifier({ db: harness.handle.db, push: createMockPushTransport() })
+    /* The mark and the inbox row commit together; the process dies before the
+     * push goes out. The alert must still be on file, and the next tick must
+     * neither mark the card again nor file a second row. */
+    const crashing: Notifier = {
+      emit: real.emit,
+      fileInTx: real.fileInTx,
+      deliver: async () => {
+        throw new Error('process stopped before pushing')
+      },
+    }
+    await expect(escalateStuckJobsForOrg({ db: harness.handle.db, notifier: crashing }, SEED.orgId)).rejects.toThrow(
+      'process stopped before pushing',
+    )
+    expect((await readJob(job.id))?.stage_escalated_at).not.toBeNull()
+    expect(await filedStuck(job.code)).toBe(1)
+
+    const notifier = recordingNotifier()
+    const next = await escalateStuckJobsForOrg({ db: harness.handle.db, notifier }, SEED.orgId)
+    expect(next.some((row) => row.jobCardId === job.id)).toBe(false)
+    expect(notifier.sent.filter((entry) => entry.event.message.startsWith(job.code))).toHaveLength(0)
+    expect(await filedStuck(job.code)).toBe(1)
   })
 
   it("does not mark a fresh stay at the same stage on the old stay's age", async () => {

@@ -786,9 +786,9 @@ export const OUT_OF_SCOPE = [
   },
   {
     id: 'EX-HR-ADMIN',
-    what: 'HR administration: departments, leave, training, commissions, performance reviews',
+    what: 'HR administration: leave, training, commissions, performance reviews',
     reason: 'neither minimum mechanics nor payroll; held out pending an owner decision',
-    screens: ['D-Departments', 'F-135', 'F-136', 'F-142', 'F-143'],
+    screens: ['F-135', 'F-136', 'F-142', 'F-143'],
     disposition: 'NOT_FROZEN',
   },
   {
