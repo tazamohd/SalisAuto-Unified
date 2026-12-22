@@ -75,6 +75,32 @@ export function checkInvoiceable(args: { stage: JobStage; status: string }): Rul
   return null
 }
 
+/** Stages from which a job card can no longer be deleted. QC has passed by
+ *  `delivery`, so the card is the record of work that was done, and from
+ *  there it can carry an invoice, a payment, a gate pass and the vehicle's
+ *  service history. Deleting it would take those links with it. */
+export const JOB_DELETE_LOCKED_STAGES: readonly JobStage[] = ['delivery', 'invoiced', 'closed']
+
+/** Whether a job card can still be deleted. One rule for the screen, which
+ *  hides the Delete action, and for the server, which refuses the delete
+ *  itself, so neither can let through what the other blocks. Board statuses
+ *  `completed` and `delivered` are checked as well as the stage, so a row
+ *  whose two columns disagree is still protected. */
+export function checkJobDeletable(args: { stage: string; status: string }): RuleFailure | null {
+  if (
+    (JOB_DELETE_LOCKED_STAGES as readonly string[]).includes(args.stage) ||
+    args.status === 'completed' ||
+    args.status === 'delivered'
+  ) {
+    return {
+      code: 'rule_violated',
+      message: 'A job card that has passed quality check cannot be deleted.',
+      field: 'stage',
+    }
+  }
+  return null
+}
+
 /** An expired estimate cannot be approved. */
 export function checkEstimateFresh(args: {
   validUntil: string | null

@@ -119,9 +119,9 @@ operator and a named organisation admin.
 |---|---|---|---|
 | 1 | Install `ZATCA_KEY_ENCRYPTION_KEY` (32 bytes base64) and `ZATCA_API_BASE`/`ZATCA_MODE` in the deployment's secret store. Keep a copy of the key outside the database backups: losing it means every organisation must re-onboard. | Operator | The fact of installation and where it is held — **never the key** |
 | 2 | Restart, then `GET /api/v1/zatca/status`. Expect the chosen mode, `configured: true`, `missing: []`, `unit: null`. | Operator | The JSON with the mode and an empty `missing` |
-| 3 | Organisation records its seller VAT number and CR (Phase 1 already refuses to issue without the VAT number). | Org admin | The organisation's settings row, VAT number as on the certificate |
-| 4 | `POST /zatca/onboarding/csr` with the seller identity from the certificate and `egsSerialNumber` as `1-<solution>\|2-<model>\|3-<serial>`. | Org admin | Unit id, status `csr_generated` |
-| 5 | In the Fatoora portal, the org's admin obtains the OTP and submits `POST /zatca/onboarding/compliance-csid { otp }`. The OTP is used once and stored nowhere. | Org admin | Unit status `compliance_issued`, the portal's request id and disposition message — **never the OTP** |
+| 3 | Organisation records its **real** seller VAT number and CR in Settings → Organization (Phase 1 already refuses to issue without the VAT number). The CSR reads both from this row; a missing number, a malformed one, or a published sample / demo VAT number (`ZATCA_TEST_VAT_NUMBERS`: `300000000000003`, `399999999900003`, `300123456700003`) is refused against `simulation` and `production`. | Org admin | The organisation's settings row, VAT number as on the certificate; `GET /zatca/status` → `seller.problems: []` |
+| 4 | Settings → E-invoicing, step 1 (or `POST /zatca/onboarding/csr`): the branch's EGS details, the national address and, if the display name is a trade name, the registered legal name; `egsSerialNumber` as `1-<solution>\|2-<model>\|3-<serial>`. The VAT and CR numbers are not typed. | Org admin | Unit id, status `csr_generated` |
+| 5 | In the Fatoora portal, the org's admin obtains the OTP and enters it in step 2 (`POST /zatca/onboarding/compliance-csid { otp }`). The OTP is used once and stored nowhere. | Org admin | Unit status `compliance_issued`, the portal's request id and disposition message — **never the OTP** |
 | 6 | `POST /zatca/onboarding/compliance-checks` — six signed samples. Capture every result, including warnings. | Org admin | The `{ passed, results[] }` response |
 | 7 | `POST /zatca/onboarding/production-csid`. The unit becomes `active` and signs from then on. | Org admin | Certificate issuer, serial and expiry as `presentUnit` shows them — **never the token or secret** |
 | 8 | First real **simplified** invoice: issue, then read `GET /zatca/submissions` until `reported`. | Operator | Queue row (`status: done`, mode `reporting`), invoice `zatca_status = reported` |
@@ -141,7 +141,10 @@ request ids and statuses — those are the point.
 
 These are engineering items, discovered while preparing this pack. None is a legal question and none is done.
 
-1. **The ZATCA settings screen states the wrong thing once the mode is not `off`.** `app/src/screens/compliance/ZATCASettings.tsx`
+1. **Done (earlier).** ~~The ZATCA settings screen states the wrong thing once the mode is not `off`.~~ It reads
+   `GET /zatca/status`; since 2026-12-13 it also drives the four onboarding steps for `admin:e`
+   (`app/src/screens/compliance/ZatcaOnboardingPanel.tsx`) and names a missing or sample/demo seller number.
+   Original note: `app/src/screens/compliance/ZATCASettings.tsx`
    prints a fixed sentence — "no ZATCA integration is configured in this deployment … nothing clears, reports or
    syncs" — which is true today (mode `off`) and false the moment an organisation is onboarded. It must read
    `GET /zatca/status` and say what the deployment actually does.
@@ -150,8 +153,10 @@ These are engineering items, discovered while preparing this pack. None is a leg
    `GET /zatca/status` requires `admin:v`, which an accountant does not hold (`packages/contract/src/rbac.ts:245`).
    Wiring the screen as it stands would answer 403 for the accountant. Which audience should see the deployment's
    tax mode is a permission decision, not a code decision.
-3. **Certificate renewal** (§13 of the design): `certificate_expires_at` is stored and nothing renews it or warns
-   ahead of it. A CSID that expires mid-pilot stops issuance.
+3. **Certificate renewal** (§13 of the design): `certificate_expires_at` is stored and the settings screen shows the
+   days left, but nothing renews it. Until a renewal route exists, the way through is to revoke the unit and onboard a
+   new one (a new OTP from the portal); the chain is organisation-wide, so the new unit continues it. A CSID that
+   expires mid-pilot stops issuance.
 4. **Reporting-deadline breach** (§13): a submission still pending past `deadline_at` (24 h) raises no alert today;
    it is only visible in `GET /zatca/submissions`.
 5. **KEK rotation** (§13): the decrypt-and-reseal script does not exist. Rotation is a production event, not an
