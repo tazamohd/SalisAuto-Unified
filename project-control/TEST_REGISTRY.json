@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1207,
-    "cases": 11500,
+    "cases": 11501,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8287,
+      "UNIT_OR_API": 8288,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -27504,12 +27504,13 @@
         "drafts a requisition on low stock — a draft, never a purchase",
         "files the notification in the branch of the job, not the trigger’s",
         "skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0",
+        "skips a low-stock requisition when the part has only an estimated cost",
         "stops running a rule whose author no longer holds aiadmin",
         "stops the moment the kill switch is thrown again",
         "dry-runs a rule without acting, and records the dry run",
         "toggles and soft-deletes a rule, audited"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": "POST",
