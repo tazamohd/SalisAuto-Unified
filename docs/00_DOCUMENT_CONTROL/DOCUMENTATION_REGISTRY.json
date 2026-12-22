@@ -541,7 +541,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 11508,
+      "bytes": 11504,
       "lines": 114,
       "type": "GENERATED",
       "archived": false,
@@ -827,7 +827,7 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 501926,
+      "bytes": 501862,
       "lines": 8598,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 102607,
-      "lines": 1241,
+      "bytes": 102676,
+      "lines": 1242,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

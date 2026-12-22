@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1195,
-    "cases": 11445,
+    "suites": 1196,
+    "cases": 11447,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8240,
+      "UNIT_OR_API": 8242,
       "CONTRACT": 689,
       "DATA_FIDELITY": 23
     }
@@ -38515,6 +38515,24 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-FK-NO-CASCADE-TEST-TS",
+      "file": "server/tests/fk-no-cascade.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RB-11: no foreign key cascades a delete"
+      ],
+      "cases": [
+        "has no ON DELETE CASCADE key in the public schema",
+        "refuses to hard-delete a user who still owns a sign-in device"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",
