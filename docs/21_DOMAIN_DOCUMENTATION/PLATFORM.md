@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-13
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -213,8 +213,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
 | PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
-| GET | `/api/v1/organization` | — | explicit | — | 5 |
-| PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/organization` | — | explicit | — | 6 |
+| PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/parts-network/members` | network:? | generated | — | 4 |
 | POST | `/api/v1/parts-network/members` | network:? | generated | — | 5 |
@@ -301,12 +301,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 3 |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 4 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 2 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 4 |
 | GET | `/health` | — | explicit | — | 5 |
 | GET | `/ready` | — | explicit | — | 3 |
 
