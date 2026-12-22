@@ -3860,6 +3860,7 @@
         "employees",
         "estimates",
         "invoices",
+        "invoices/summary",
         "jobs",
         "leads",
         "leaveRequests",

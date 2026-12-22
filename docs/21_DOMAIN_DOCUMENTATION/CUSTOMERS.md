@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -40,7 +40,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `fleets` | 23 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas` |
-| `customers` | 22 | yes | yes | yes | yes | `total_spent_halalas` |
+| `customers` | 20 | yes | yes | yes | yes | `total_spent_halalas` |
 | `partners` | 45 | yes | yes | yes | yes | `credit_limit_halalas` |
 
 ### Relationships
@@ -67,8 +67,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 42 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 49 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 43 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 48 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |

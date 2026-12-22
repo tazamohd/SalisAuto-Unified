@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1185,
-    "cases": 11316,
+    "suites": 1208,
+    "cases": 11458,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
-      "FINANCIAL_INTEGRITY": 685,
+      "FINANCIAL_INTEGRITY": 717,
       "SECURITY": 347,
-      "UNIT_OR_API": 8131,
-      "CONTRACT": 681,
+      "UNIT_OR_API": 8229,
+      "CONTRACT": 693,
       "DATA_FIDELITY": 23
     }
   },
@@ -7993,7 +7993,7 @@
       "cases": [
         "says what happened",
         "names the role the reader actually holds",
-        "names Admin as the required role whatever the reader holds",
+        "says what to do about it, and never claims Admin is the role required",
         "offers two ways out, and both are routes the design bundle knows",
         "carries no protected record",
         "says the same in Arabic"
@@ -9342,6 +9342,53 @@
       "touchesRoles": [
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-DOD-TEST-TSX",
+      "file": "app/tests/component/approval-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Approval inbox — the estimates read",
+        "Approval inbox — on a phone",
+        "Approval inbox — Arabic",
+        "Customer approval link — the line items read (live)"
+      ],
+      "cases": [
+        "a failed read is an alert with Retry, never \"Everything is handled\"",
+        "while the read is in flight it says so, with no queue and no empty state",
+        "with nothing waiting it says everything is handled, with a count of 0",
+        "a waiting estimate is listed and the empty state is not",
+        "shows the failed read with Retry",
+        "shows the loading state",
+        "shows the empty queue",
+        "lays out right to left with the Arabic title",
+        "translates the loading, empty and error states",
+        "a failed read is an alert with Retry, not \"connect a live server\"",
+        "while the lines load it says so",
+        "an estimate with no lines says so, with no alert",
+        "on a phone a failed read is the same alert with Retry",
+        "on a phone an empty estimate says so",
+        "in Arabic the failed read is translated and right to left",
+        "in Arabic the empty and loading states are translated"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer"
       ]
     },
     {
@@ -11535,6 +11582,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-ADD-GATE-TEST-TSX",
+      "file": "app/tests/component/departments-add-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Departments add button"
+      ],
+      "cases": [
+        "${role} ${shown ? 'sees' : 'does not see'} Add Department"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "superadmin",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",
       "file": "app/tests/component/departments-calendar-export-callcenter.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11608,6 +11674,52 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-DOD-TEST-TSX",
+      "file": "app/tests/component/diagnostics-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Diagnostics & OBD Hub — load states",
+        "Diagnostics & OBD Hub — phone",
+        "Diagnostics & OBD Hub — Arabic (RTL)",
+        "Diagnostic Report — load states",
+        "Diagnostic Report — phone",
+        "Diagnostic Report — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows the device list error in an alert whose Retry reads again",
+        "shows a loading state for each list while its read is in flight",
+        "shows both empty states, and no alert, when nothing is registered or recorded",
+        "shows the devices as cards, not a table, under the phone header",
+        "shows the error and empty states on a phone too",
+        "renders right-to-left with the title and sections in Arabic",
+        "shows the empty states and the error in Arabic",
+        "shows one error, with a Retry that reads all five again, when any read fails",
+        "shows a loading state, and no report, while a read is in flight",
+        "shows every section empty for a job card with nothing recorded",
+        "renders the phone board with the empty sections",
+        "shows the error on a phone too",
+        "renders right-to-left, with the job card number kept left-to-right",
+        "shows the loading and error states in Arabic"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostics-obd-hub",
+          "norm": "diagnostics-obd-hub"
+        },
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-OBD-HUB-TEST-TSX",
@@ -11835,6 +11947,25 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
+      "file": "app/tests/component/finance-invoices-overdue.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "The invoice register — which invoices are late"
+      ],
+      "cases": [
+        "badges an invoice whose due date has passed, though its status still says unpaid",
+        "badges nothing on an invoice that is due today or not yet due",
+        "filters the register down to the invoices that are late"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
@@ -12366,6 +12497,42 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
+      "file": "app/tests/component/job-detail-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job Detail — load states",
+        "Job Detail — desktop and phone",
+        "Job Detail — Arabic, right to left"
+      ],
+      "cases": [
+        "says it is loading the job card, and draws none of it yet",
+        "says the read failed, in an alert whose Retry reads again",
+        "says a stale link names no job card, and leads back to the list",
+        "shows the breadcrumb trail back to the list on desktop",
+        "drops the breadcrumb on a phone and keeps Print in reach",
+        "shows the same not-found state on a phone",
+        "turns the document right to left and keeps the card number left to right",
+        "writes the not-found state and its way back in Arabic",
+        "writes the failure in Arabic"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
@@ -15129,6 +15296,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-ASSIGNED-COUNT-TEST-TSX",
+      "file": "app/tests/component/technician-assigned-count.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician\\'s assigned count"
+      ],
+      "cases": [
+        "is the server\\'s number on the portal dashboard",
+        "is the same number on the My Jobs board",
+        "is the same number on the technician\\'s home board",
+        "is the same number on the role dashboard",
+        "follows the server when the count changes",
+        "says there is no number rather than counting rows for itself"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-ATTENDANCE-TEST-TSX",
       "file": "app/tests/component/technician-attendance.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16800,6 +16989,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-CARD-ISSUED-PARTS-TEST-TSX",
+      "file": "app/tests/component/workshop-job-card-issued-parts.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the job card\\'s parts"
+      ],
+      "cases": [
+        "shows the parts issued to the workshop, not the invoice\\'s lines",
+        "says the parts are not there yet, in both languages"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-CARDS-TECHNICIAN-TEST-TSX",
       "file": "app/tests/component/workshop-job-cards-technician.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17697,6 +17910,22 @@
           "norm": "dashboard"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-EXPORT-PRINT-ACTIONS-GATE-TEST-TSX",
+      "file": "app/tests/export-print-actions-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExportPrintActions"
+      ],
+      "cases": [
+        "${name} is gated by ${module}",
+        "${name}: ${role} ${has ? 'sees' : 'does not see'} Export CSV"
+      ],
+      "caseCount": 2,
+      "touches": [],
       "touchesRoles": []
     },
     {
@@ -19672,6 +19901,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ORG-DECISIONS-PAYMENT-TERM-TEST-TSX",
+      "file": "app/tests/org-decisions-payment-term.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the default payment term in the organization decisions editor"
+      ],
+      "cases": [
+        "shows the chosen term by name and saves the chosen term id"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-PART-WARRANTY-HISTORY-TEST-TSX",
       "file": "app/tests/part-warranty-history.test.tsx",
       "kind": "UNIT_OR_API",
@@ -20491,7 +20737,7 @@
         "reads the job from the query string",
         "says so when the link points at a job that does not exist",
         "draws the task list from the record’s stage, not component state",
-        "is honest with a technician about billing they cannot read",
+        "shows the parts issued for the job, not the invoice the technician cannot read",
         "offers no stage move on a job that has not reached the repair bay"
       ],
       "caseCount": 8,
@@ -21800,6 +22046,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-SETTINGS-FINANCIAL-PAYMENT-TERMS-TEST-TSX",
+      "file": "app/tests/settings-financial-payment-terms.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Financial Settings — the default payment term"
+      ],
+      "cases": [
+        "names the chosen term, previews the due date for an invoice raised today, and saves the chosen term id",
+        "draws the sentence, the term name and the due date in Arabic",
+        "is view-only for a role that cannot edit settings, and still shows the preview",
+        "says there is no default term when the organization has not chosen one, and never invents days"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-SETTINGS-FINANCIAL-SETTINGS-TEST-TSX",
       "file": "app/tests/settings-financial-settings.test.tsx",
       "kind": "UNIT_OR_API",
@@ -22700,11 +22967,12 @@
         "only allows fromReservation on out type",
         "accepts all movement types",
         "accepts a valid part",
+        "refuses a part with no cost on record",
         "defaults reorderLevel and openingStock to 0",
         "rejects a negative price",
         "rejects a non-integer price"
       ],
-      "caseCount": 113,
+      "caseCount": 114,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -23171,6 +23439,22 @@
         "technician",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-ROLE-MATRIX-TEST-TS",
+      "file": "app/tests/unit/design-nav-role-matrix.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "sidebar against the role matrix"
+      ],
+      "cases": [
+        "maps Departments to the departments module, not hr",
+        "${role}: shows exactly the screens the matrix allows"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
@@ -25347,7 +25631,9 @@
       ],
       "caseCount": 11,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "parts"
+      ]
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-INVENTORY-COST-TEST-TS",
@@ -25629,6 +25915,34 @@
         "refuses a date that is not a calendar date",
         "refuses a zero-value entry",
         "refuses unknown keys rather than silently ignoring them"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-OVERDUE-TEST-TS",
+      "file": "packages/contract/test/overdue.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "riyadhToday",
+        "workshopDay",
+        "isPastDue",
+        "isInvoiceOverdue"
+      ],
+      "cases": [
+        "reads an evening instant as the next day, where UTC would still be on this one",
+        "reads the hours around the Riyadh midnight on the day they belong to",
+        "is the same day for an instant at noon, whatever the season",
+        "reads a date column at UTC midnight as the day it was written for",
+        "has no day for a value that is not a date",
+        "is not late on the day it is due, and late the day after",
+        "is late once the due date has passed, whatever the stored status says",
+        "is not late on the day it is due, nor before it",
+        "is not late once the money is settled or the document is finished",
+        "believes the ageing job when it has already marked the invoice",
+        "is not late without a due date — there is nothing to be late against"
       ],
       "caseCount": 11,
       "touches": [],
@@ -27022,7 +27336,7 @@
         "assigns an unassigned job card to the recommended technician",
         "drafts a requisition on low stock — a draft, never a purchase",
         "files the notification in the branch of the job, not the trigger’s",
-        "skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0",
+        "values the low-stock draft at the part\\'s own cost, never at a number of its own making",
         "stops running a rule whose author no longer holds aiadmin",
         "stops the moment the kill switch is thrown again",
         "dry-runs a rule without acting, and records the dry run",
@@ -34344,6 +34658,42 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CREDIT-NOTE-LEDGER-TEST-TS",
+      "file": "server/tests/credit-note-ledger.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a credit note reverses the ledger and marks the invoice (1.9.1)"
+      ],
+      "cases": [
+        "marks an open invoice credited and relieves the receivable",
+        "keeps a paid invoice paid and makes its credit money owed back",
+        "posts the reversal once: a second issue is refused and moves no money",
+        "does not show this organization's invoice to the neighbouring tenant"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/:id",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/credit-notes/:id/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
       "file": "server/tests/credit-note-rules.test.ts",
       "kind": "CONTRACT",
@@ -35603,6 +35953,32 @@
         "customer",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-TOTAL-SPENT-TEST-TS",
+      "file": "server/tests/customer-total-spent.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the customer's total spent (1.6.1)"
+      ],
+      "cases": [
+        "follows what the customer paid, and nothing more",
+        "adds only the part of a payment that was paid",
+        "takes the credit back off when the invoice is credited in full",
+        "never writes another organization's customer"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
@@ -38108,6 +38484,7 @@
       ],
       "cases": [
         "returns totals equal to the sum of every invoice in the tenant, not the page",
+        "leaves draft and cancelled invoices out of the totals but keeps them in the split",
         "never lets another organization contribute to the total",
         "refuses a role without the invoices grant",
         "reports output VAT as the sum of charged VAT, at the contract rate",
@@ -38116,7 +38493,7 @@
         "is tenant-scoped: a tenant with no chart of accounts gets zeros, not ours",
         "refuses a role without the accounting grant"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",
@@ -38127,6 +38504,16 @@
           "method": "GET",
           "path": "/api/v1/invoices/summary",
           "norm": "invoices/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/invoices/${draft.id}",
+          "norm": "invoices/*"
         },
         {
           "method": "GET",
@@ -39612,8 +39999,8 @@
       "touches": [],
       "touchesRoles": [
         "owner",
-        "supplier",
         "parts",
+        "supplier",
         "hr",
         "technician"
       ]
@@ -40491,6 +40878,111 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
+      "file": "server/tests/invoice-due-date-default.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the due date an invoice takes when the caller sends none (1.5.2)"
+      ],
+      "cases": [
+        "dates the invoice from the organization\\'s own payment term",
+        "keeps a due date the caller sent of its own",
+        "refuses an invoice it cannot date, rather than dating it by a number nobody chose",
+        "does not take the neighbouring tenant\\'s term"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/org-decisions/finance.defaultPaymentTermsDays",
+          "norm": "org-decisions/finance.defaultPaymentTermsDays"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/org-decisions/finance.defaultPaymentTermsDays",
+          "norm": "org-decisions/finance.defaultPaymentTermsDays"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+      "file": "server/tests/invoice-job-card-once.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "one live invoice per job card: the routes",
+        "one live invoice per job card: the index",
+        "migration 0184 on duplicates that predate the rule",
+        "customer spend follows paid, non-cancelled invoices"
+      ],
+      "cases": [
+        "refuses a second invoice for the same job, naming the first, and writes nothing",
+        "releases the job once the holding draft is cancelled",
+        "refuses an approved estimate for a job another invoice already bills",
+        "leaves invoices with no job card unaffected",
+        "refuses a second live invoice even when the routes are bypassed",
+        "lets cancelled and credited invoices sit beside the live one",
+        "cancels a duplicate draft, flags an issued duplicate, audits both and deletes nothing",
+        "adds payments, skips drafts and cancelled invoices, and follows deletes",
+        "counts a paid invoice credited in full once, not again beside its reissue",
+        "never writes spend to a customer of another org",
+        "moves spend with the invoice when its customer changes"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${firstCode}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/invoice",
+          "norm": "estimates/*/invoice"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
       "file": "server/tests/invoice-moves.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -40558,6 +41050,43 @@
         "owner",
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
+      "file": "server/tests/invoice-overdue-summary.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /invoices/summary — the payable set and the overdue rule (1.1.2, 1.2.1)"
+      ],
+      "cases": [
+        "counts what is still owed, and the late part of it, by the one rule",
+        "calls an invoice late when its due date has passed, and not before",
+        "takes the ageing job at its word: a row already marked overdue is late",
+        "leaves a draft, a paid invoice and a cancelled invoice out of the payable set",
+        "answers the neighbouring tenant about its own invoices only"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/summary",
+          "norm": "invoices/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
@@ -40688,6 +41217,31 @@
         "callcenter",
         "manager",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-SETTLEMENT-TEST-TS",
+      "file": "server/tests/invoice-settlement.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the settlement does not count the same money twice (1.6.2)"
+      ],
+      "cases": [
+        "books the payment once on the invoice and once on the customer",
+        "keeps the money in one place: the invoice's paid figure and the customer's spend agree",
+        "does not count the same payment twice when it arrives in two parts"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/:id",
+          "norm": "invoices/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
@@ -41006,6 +41560,68 @@
         "owner",
         "qc",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
+      "file": "server/tests/job-issued-parts.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the parts a job card shows"
+      ],
+      "cases": [
+        "lists the requests issued to the workshop for that card",
+        "counts neither a request that was only asked for nor one that was declined",
+        "does not answer with the card\\'s invoice lines",
+        "is the technician\\'s own card: another technician\\'s is not found",
+        "is not found for another tenant either",
+        "is readable by the staff who own the card",
+        "is found by the job code as well as the id"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/org-decisions/inventory.partRequestApproverRoles",
+          "norm": "org-decisions/inventory.partRequestApproverRoles"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/technician/part-requests",
+          "norm": "portal/technician/part-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/part-requests/${issued.id}/approve",
+          "norm": "part-requests/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/part-requests/${issued.id}/issue",
+          "norm": "part-requests/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${mine.jobId}/issued-parts",
+          "norm": "jobs/*/issued-parts"
+        },
+        {
+          "method": "POST",
+          "path": "/part-requests/${declined.id}/decline",
+          "norm": "part-requests/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/ISSUED-MINE/issued-parts",
+          "norm": "jobs/ISSUED-MINE/issued-parts"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "parts",
+        "owner"
       ]
     },
     {
@@ -44370,7 +44986,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "org settings"
+        "org settings",
+        "the default payment terms setting (D-002)"
       ],
       "cases": [
         "reports an unset key as unconfigured with no value — never a default",
@@ -44379,9 +44996,17 @@
         "answers 404 for a key that is not in the catalog",
         "refuses an edit without the key's module grant (owner holds accounting vax, no e)",
         "hides keys whose module the caller cannot view, and refuses a role that can view none",
-        "never shows one organization's configuration to another"
+        "never shows one organization's configuration to another",
+        "lets the owner set it to one of the organization’s payment terms",
+        "lets the manager set it",
+        "lets the accountant set it too, who holds the accounting grant",
+        "refuses a role that holds neither module",
+        "names the modules that open it",
+        "refuses an id that is not an active payment term the organization keeps",
+        "refuses a free number of days: only a payment term id is stored",
+        "lists the setting for the owner, the manager and the accountant"
       ],
-      "caseCount": 7,
+      "caseCount": 15,
       "touches": [
         {
           "method": "GET",
@@ -44392,13 +45017,19 @@
           "method": "PUT",
           "path": "/api/v1/org-decisions/${key}",
           "norm": "org-decisions/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
         }
       ],
       "touchesRoles": [
         "accountant",
         "owner",
         "technician",
-        "customer"
+        "customer",
+        "manager"
       ]
     },
     {
@@ -44585,6 +45216,57 @@
       "caseCount": 4,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PART-COST-BACKFILL-TEST-TS",
+      "file": "server/tests/part-cost-backfill.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the part-cost backfill (3.3.3)"
+      ],
+      "cases": [
+        "prices a part from the organization\\'s own purchase history, and writes nothing on a dry run",
+        "writes the price when it is told to, and only that price",
+        "reports a part it cannot price and leaves it without one",
+        "does not touch another organization\\'s parts"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
+      "file": "server/tests/part-cost-required.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /inventory — a new part must be priced"
+      ],
+      "cases": [
+        "refuses a part with no cost on record",
+        "accepts a part with a cost, and keeps it",
+        "accepts a cost of zero — a part priced at nothing is a fact, not a missing one"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
@@ -53939,6 +54621,38 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS",
+      "file": "server/tests/technician-assigned-count.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the technician\\'s assigned count"
+      ],
+      "cases": [
+        "counts the job cards assigned to the technician that are still open",
+        "is counted over every row, not the page the browser holds",
+        "is the caller\\'s own count, and nobody else\\'s",
+        "refuses a staff account: \"my own\" has no meaning for it",
+        "refuses another tenant the same way",
+        "refuses an account that is not a technician\\'s, and says why",
+        "counts nothing for a technician with no job cards",
+        "does not count a job card that is not assigned to anybody",
+        "leaves a deleted job card out of the count"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/portal/technician/job-summary",
+          "norm": "portal/technician/job-summary"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS",
       "file": "server/tests/technician-leaderboard.test.ts",
       "kind": "UNIT_OR_API",
@@ -55275,6 +55989,48 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
+      "file": "server/tests/vehicle-presence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the vehicles in the workshop (3.8.1)"
+      ],
+      "cases": [
+        "counts a vehicle that has an open job card",
+        "takes the vehicle out again when its card is closed",
+        "counts a vehicle once, however many open cards it has",
+        "does not count a vehicle with no job card at all",
+        "does not count another organization's vehicles",
+        "refuses a role that may not read the vehicles",
+        "gives the customer only what the customer's own scope shows"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-presence",
+          "norm": "vehicle-presence"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "customer",
+        "parts"
       ]
     },
     {
