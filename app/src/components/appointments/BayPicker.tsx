@@ -5,7 +5,7 @@
  *
  *   - `bay` (the bay's English name) — the text the bay-overlap rule compares,
  *     so the booking and the server rule agree on which bay it is;
- *   - `bayId` — the `service_bays` row the booking links to (migration 0190).
+ *   - `bayId` — the `service_bays` row the booking links to (migration 0184).
  *
  *  Every option carries both names: the Arabic name and the English name, with
  *  the session's language first, so a bay reads the same to an Arabic-speaking

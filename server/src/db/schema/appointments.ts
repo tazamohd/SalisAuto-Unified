@@ -39,7 +39,7 @@ export const appointments = pgTable(
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
     bay: varchar('bay', { length: 32 }).notNull(),
-    /** The organization's service bay this booking names (0190). Nullable: a
+    /** The organization's service bay this booking names (0184). Nullable: a
      *  booking keeps its bay text when no bay of that name existed, and the
      *  overlap rule keeps comparing `bay`. */
     bayId: varchar('bay_id', { length: ULID_LENGTH }),
