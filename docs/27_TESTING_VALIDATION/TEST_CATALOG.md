@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1179 spec files containing 11281 test cases.
+1180 spec files containing 11282 test cases.
 
 ## What this document claims, and what it does not
 
@@ -23,7 +23,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
 | UNIT_OR_API | 857 | 8085 | Handler behaviour, repository seam, presentation |
-| E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
+| E2E | 140 | 965 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 35 | 462 | Stock movement, reservation, procurement receipt arithmetic |
@@ -37,7 +37,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- |
 | server | 396 | 5072 |
 | app | 588 | 4784 |
-| browser | 158 | 1096 |
+| browser | 159 | 1097 |
 
 ## Suites
 
@@ -105,6 +105,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/offline.spec.ts` | E2E | 5 | owner |
 | `app/e2e/org-branch-setup.spec.ts` | E2E | 12 | superadmin, owner, manager |
 | `app/e2e/parts-procurement.spec.ts` | INVENTORY_INTEGRITY | 7 | owner |
+| `app/e2e/print-phone-width.spec.ts` | E2E | 1 | owner |
 | `app/e2e/quadrants/AppointmentsCalendar.spec.ts` | E2E | 9 | frontdesk |
 | `app/e2e/quadrants/Approvals.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/Arrivals.spec.ts` | E2E | 7 | frontdesk |
