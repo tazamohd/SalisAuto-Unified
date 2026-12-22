@@ -31,7 +31,7 @@ import {
   type CreditNoteStatus,
   type CreditNotesPage,
 } from '@/data/repository'
-import { actionFailureMessage, isRefusal, newIdempotencyKey, refunds } from './refunds-api'
+import { CREDIT_NOTE_REASONS, actionFailureMessage, isRefusal, newIdempotencyKey, refunds } from './refunds-api'
 
 /** Refund Management (BLK-013, Batch 4 pack S).
  *
@@ -71,14 +71,6 @@ const STATUS_TONE: Record<CreditNoteStatus, { bg: string; fg: string }> = {
   issued: TONES.blue,
   cancelled: TONES.neutral,
 }
-
-const REASONS: readonly [CreditNoteReasonCode, string][] = [
-  ['cancellation', 'Supply cancelled'],
-  ['returned', 'Goods returned'],
-  ['amount_changed', 'Price corrected'],
-  ['supply_changed', 'Supply changed'],
-  ['other', 'Other reason'],
-]
 
 const REFUND_METHODS = ['Bank transfer', 'Cash', 'Mada', 'Visa', 'Mastercard', 'Cheque'] as const
 
@@ -477,7 +469,7 @@ function NewCreditNoteDialog({ onClose }: { onClose: () => void }) {
           onChange={(e) => setReasonCode(e.target.value as CreditNoteReasonCode)}
           className={SELECT_CLASS}
         >
-          {REASONS.map(([code, label]) => (
+          {CREDIT_NOTE_REASONS.map(([code, label]) => (
             <option key={code} value={code}>
               {t(label)}
             </option>

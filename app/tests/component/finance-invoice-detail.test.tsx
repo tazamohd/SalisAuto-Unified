@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { InvoiceDetail } from '@/screens/finance/InvoiceDetail'
 import { RepositoryError } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
@@ -17,6 +18,20 @@ const h = vi.hoisted(() => ({
   rows: {} as Record<string, Record<string, unknown>[]>,
   rejectGet: null as unknown,
 }))
+
+/* The credit-note seam, so the test can see what the dialog asks the server
+ * to do without a live API. */
+const refundsMock = vi.hoisted(() => ({
+  create: vi.fn(async () => ({ _id: 'CN-1', code: 'CN-2026-0001' })),
+  issue: vi.fn(async () => ({})),
+  cancel: vi.fn(async () => ({})),
+  refund: vi.fn(async () => ({})),
+}))
+
+vi.mock('@/screens/accounting/refunds-api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/accounting/refunds-api')>()
+  return { ...actual, refunds: refundsMock }
+})
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
@@ -112,6 +127,41 @@ describe('Invoice detail', () => {
 
     expect(await screen.findByText('Invoice not found')).toBeInTheDocument()
     expect(screen.getByText('It may have been deleted, or the link is out of date.')).toBeInTheDocument()
+  })
+
+  /* An issued invoice cannot be cancelled — the server refuses it — so the
+   * cancel the user asks for opens the one thing that can undo it. */
+  it('opens the full credit note when an issued invoice is cancelled', async () => {
+    renderWithProviders(<InvoiceDetail />, { route: '/invoice-detail?id=INV-2026-0142', role: 'owner' })
+
+    await screen.findByText('Customer invoice')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel invoice' }))
+
+    expect(await screen.findByRole('heading', { name: 'Issue a full credit note' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'This invoice is already issued, so it cannot be cancelled. A full credit note reverses it: it credits everything still creditable on the invoice, and any part already paid becomes a refund.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('issues the full credit note the dialog describes', async () => {
+    refundsMock.create.mockClear()
+    refundsMock.issue.mockClear()
+    renderWithProviders(<InvoiceDetail />, { route: '/invoice-detail?id=INV-2026-0142', role: 'owner' })
+
+    await screen.findByText('Customer invoice')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel invoice' }))
+    await userEvent.type(await screen.findByLabelText('Reason in words'), 'The customer cancelled the supply.')
+    await userEvent.click(screen.getByRole('button', { name: 'Issue full credit note' }))
+
+    // No lines: the contract reads the omitted lines as the whole remaining
+    // amount — the full credit — and the note is issued straight after.
+    expect(refundsMock.create).toHaveBeenCalledWith('INV-2026-0142', {
+      reasonCode: 'cancellation',
+      reason: 'The customer cancelled the supply.',
+    })
+    expect(refundsMock.issue).toHaveBeenCalledWith('CN-1')
   })
 
   it('shows the load error when the invoice cannot be read', async () => {

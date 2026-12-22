@@ -20,6 +20,7 @@ import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
+import { FullCreditNoteDialog } from './FullCreditNote'
 import { InvoiceQr } from './InvoiceQr'
 import type { PayableInvoice } from './RecordPaymentModal'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -180,6 +181,10 @@ export function InvoiceDetail() {
   const entries = (journal.data ?? []).filter((entry) => entry.ref === invoice?.id)
 
   const { issue, cancel, busy } = useInvoiceLifecycle()
+  /* Cancelling an issued invoice is refused by the server — it is immutable
+   * and is undone by a credit note — so the cancel the user asks for opens
+   * the one thing that can do it. */
+  const [crediting, setCrediting] = useState(false)
 
   if (isLoading) return <Loading label="Loading invoice..." />
 
@@ -561,9 +566,16 @@ export function InvoiceDetail() {
             <Icon name="Printer" size={15} />
             {t('Print')}
           </Button>
-          {/* Cancel sits apart from the forward actions: it is the destructive one. */}
-          {allowed.cancel ? (
-            <Button variant="ghost" disabled={pending} onClick={() => void cancel(payable)}>
+          {/* Cancel sits apart from the forward actions: it is the destructive one.
+              On an issued invoice it cannot cancel — the invoice is immutable and
+              is undone by a credit note — so it opens the full credit note
+              instead, which is the same intent done the only way it can be. */}
+          {allowed.cancel || (issued && can('invoices', 'e')) ? (
+            <Button
+              variant="ghost"
+              disabled={pending}
+              onClick={() => (allowed.cancel ? void cancel(payable) : setCrediting(true))}
+            >
               <Icon name="CircleX" size={15} />
               {t('Cancel invoice')}
             </Button>
@@ -604,6 +616,9 @@ export function InvoiceDetail() {
         </div>
       </div>
 
+      {crediting ? (
+        <FullCreditNoteDialog invoice={payable} onClose={() => setCrediting(false)} />
+      ) : null}
     </div>
   )
 }

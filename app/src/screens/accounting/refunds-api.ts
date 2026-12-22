@@ -18,6 +18,19 @@ import {
 
 export { actionFailureMessage, isRefusal, newIdempotencyKey } from './payables-api'
 
+/** Why a credit note was issued — the code half of ZATCA KSA-10, in the words
+ *  the screens show.
+ *
+ *  One list, so the credit-notes screen and the invoice detail's full-credit
+ *  note dialog cannot offer different words for the same code. */
+export const CREDIT_NOTE_REASONS: readonly [CreditNoteReasonCode, string][] = [
+  ['cancellation', 'Supply cancelled'],
+  ['returned', 'Goods returned'],
+  ['amount_changed', 'Price corrected'],
+  ['supply_changed', 'Supply changed'],
+  ['other', 'Other reason'],
+]
+
 function require(): CreditNotesApi {
   if (!creditNotesApi || !isLive) {
     throw new RepositoryError(
