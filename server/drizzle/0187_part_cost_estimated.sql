@@ -1,0 +1,1 @@
+ALTER TABLE "parts" ADD COLUMN "cost_is_estimated" boolean DEFAULT false NOT NULL;

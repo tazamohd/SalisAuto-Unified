@@ -197,23 +197,49 @@ export async function bookMovement(
    * reservation releases it as it goes. */
   const onHandDelta = isTransfer ? 0 : delta
   const reservedDelta = input.type === 'out' && input.fromReservation ? -input.qty : 0
-  /* A stated inbound cost values this movement and becomes the basis for later
-   * releases. Keep it on the part in the same row lock and transaction; without
-   * this update a first receipt posts to the ledger but its later issue cannot
-   * be valued. Existing known stock uses the shared moving-average rule. */
-  const costHalalas = input.unitCostHalalas === undefined
-    ? part.costHalalas
-    : nextMovingAverageCost({
-        onHand: part.onHand,
-        costHalalas: part.costHalalas,
-        incomingQty: input.qty,
-        incomingUnitCostHalalas: input.unitCostHalalas,
-      })
+  /* What the part is worth after this movement, and whether that figure is an
+   * estimate rather than a cost the books carry.
+   *
+   *  Three cases, in order:
+   *
+   *  1. The movement states its own cost — a receipt that knows what it was
+   *     bought for. That is a real cost: the shared moving-average rule turns
+   *     it into the part's basis, and where the books now carry a cost it
+   *     supersedes an estimate.
+   *  2. The part already carries a cost. It is kept as it is, estimate flag
+   *     and all.
+   *  3. The part has no cost on record (task 3.3.1, decision D2). The last
+   *     price recorded for it on a purchase order is the best estimate
+   *     available — so it becomes the cost, marked as an estimate, so that
+   *     every screen showing a cost can say so.
+   *     With no prior purchase there is nothing to fall back to: the cost
+   *     stays null, because an unknown cost is not a zero cost, and the
+   *     movement is recorded without being posted. */
+  let costHalalas: number | null
+  let costIsEstimated = part.costIsEstimated
+  if (input.unitCostHalalas !== undefined) {
+    costHalalas = nextMovingAverageCost({
+      onHand: part.onHand,
+      costHalalas: part.costHalalas,
+      incomingQty: input.qty,
+      incomingUnitCostHalalas: input.unitCostHalalas,
+    })
+    /* A real cost supersedes an estimate — but only where one is now carried:
+     * an unknown cost stays unknown rather than becoming one. */
+    if (costHalalas !== null) costIsEstimated = false
+  } else if (part.costHalalas !== null) {
+    costHalalas = part.costHalalas
+  } else {
+    const lastPrice = await repo.lastPurchasePriceForPart(tx, part.sku)
+    costHalalas = lastPrice?.unitPriceHalalas ?? null
+    costIsEstimated = costHalalas !== null
+  }
 
   const updated = await repo.updatePart(tx, part.id, {
     onHand: part.onHand + onHandDelta,
     reserved: part.reserved + reservedDelta,
     costHalalas,
+    costIsEstimated,
     ...(promotes ? { branchId: null } : {}),
     updatedBy: principal.userId,
   })
@@ -280,7 +306,7 @@ export async function bookMovement(
     movementId,
     type: input.type,
     qty: input.qty,
-    unitCostHalalas: input.unitCostHalalas ?? part.costHalalas,
+    unitCostHalalas: input.unitCostHalalas ?? costHalalas,
     partSku: part.sku,
     ref: input.ref ?? null,
   })
@@ -300,6 +326,11 @@ export async function bookMovement(
        * carry the accounting consequence too, not only the quantity. */
       journalEntryId: posting.entryId,
       valuedHalalas: posting.valueHalalas,
+      /* The cost the part now carries, and whether it is an estimate: a
+       * trail that says a movement was valued without saying at what leaves
+       * the reader to guess. */
+      costHalalas: updated.costHalalas,
+      costIsEstimated: updated.costIsEstimated,
       ...(posting.reason ? { postingReason: posting.reason } : {}),
       ...(transferId ? { transferId, fromBranchId: source, toBranchId: input.toBranchId } : {}),
       ...(transferId ? {} : { stockBranchId: shelf }),

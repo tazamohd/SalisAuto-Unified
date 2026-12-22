@@ -38,10 +38,48 @@ export async function findPart(tx: Tx, ref: string): Promise<PartRow | undefined
 export async function updatePart(
   tx: Tx,
   id: string,
-  values: Partial<Pick<PartRow, 'onHand' | 'reserved' | 'costHalalas' | 'branchId'>> & { updatedBy: string },
+  values: Partial<
+    Pick<PartRow, 'onHand' | 'reserved' | 'costHalalas' | 'costIsEstimated' | 'branchId'>
+  > & { updatedBy: string },
 ): Promise<PartRow | undefined> {
   const [row] = await tx.update(parts).set(values).where(eq(parts.id, id)).returning()
   return row
+}
+
+/** The price this part was last bought for: the unit price on the newest
+ *  purchase-order line for the same SKU. Null when the part has never been
+ *  bought.
+ *
+ *  This is the estimate a missing part cost falls back to (task 3.3.1,
+ *  decision D2) — a last price, not a current price, so whatever it produces
+ *  is marked as an estimate. The newest order wins, and the line order breaks
+ *  a tie inside one order, exactly as the reorder report reads it. */
+export async function lastPurchasePriceForPart(
+  tx: Tx,
+  sku: string,
+): Promise<{ unitPriceHalalas: number; poCode: string | null; orderedAt: Date | null } | null> {
+  const [row] = await rows<{
+    unit_price_halalas: string | number
+    po_code: string | null
+    ordered_at: Date | null
+  }>(
+    tx,
+    sql`select l.unit_price_halalas, po.code as po_code, po.ordered_at as ordered_at
+          from purchase_order_lines l
+          join purchase_orders po on po.id = l.purchase_order_id
+         where l.part_sku = ${sku}
+           and l.deleted_at is null
+           and po.deleted_at is null
+           and po.org_id = l.org_id
+         order by po.created_at desc, l.sort asc
+         limit 1`,
+  )
+  if (!row) return null
+  return {
+    unitPriceHalalas: Number(row.unit_price_halalas),
+    poCode: row.po_code ?? null,
+    orderedAt: row.ordered_at ?? null,
+  }
 }
 
 /* ──────────────────────────────────────────────────────────── movements */
