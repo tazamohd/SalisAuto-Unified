@@ -1003,8 +1003,8 @@
     {
       "path": "17_API_INTEGRATION/PROVIDERS.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 37662,
-      "lines": 392,
+      "bytes": 38465,
+      "lines": 394,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 102013,
-      "lines": 1234,
+      "bytes": 102151,
+      "lines": 1236,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
