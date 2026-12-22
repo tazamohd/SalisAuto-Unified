@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1572,
+    "endpoints": 1574,
     "generated": 757,
-    "explicit": 815,
+    "explicit": 817,
     "unauthenticated": 35,
-    "withPermissionGuard": 1472,
+    "withPermissionGuard": 1474,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1572
+    "withTests": 1574
   },
   "collections": [
     {
@@ -37755,6 +37755,39 @@
       ]
     },
     {
+      "id": "API-GET-JOBS-ID-ISSUED-PARTS",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/issued-parts",
+      "source": "server/src/routes/part-requests.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "job-part-request.JobPartRequestRow"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-JOBS-ID-QC-RESULT",
       "method": "POST",
       "path": "/api/v1/jobs/:id/qc-result",
@@ -41106,6 +41139,7 @@
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
+        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
@@ -41434,6 +41468,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
@@ -41478,6 +41513,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
@@ -41513,6 +41549,7 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
+        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
@@ -47648,6 +47685,38 @@
       ]
     },
     {
+      "id": "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
+      "method": "GET",
+      "path": "/api/v1/portal/technician/job-summary",
+      "source": "server/src/routes/portal.ts",
+      "kind": "EXPLICIT",
+      "domain": "portaltech",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portaltech",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portaltech",
+          "action": "v",
+          "via": "requirePersona"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-PORTALS",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-PORTAL-TECHNICIAN-PART-REQUESTS",
       "method": "POST",
       "path": "/api/v1/portal/technician/part-requests",
@@ -47686,6 +47755,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
