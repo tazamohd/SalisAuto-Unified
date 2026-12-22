@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1208,
-    "cases": 11502,
+    "cases": 11503,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8289,
+      "UNIT_OR_API": 8290,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -20786,7 +20786,7 @@
       "cases": [
         "matches the flat hyphenated sub-routes as well as nested ones",
         "never lets a prefix swallow a longer sibling route",
-        "gives the technician five real tabs on the phone bar, on the flat routes too",
+        "gives the technician seven real tabs on the phone bar, on the flat routes too",
         "gives the purchase agent a surface whose brand link lands on a real route",
         "gives the technician their own chrome on a route no surface claims",
         "gives the client portal its five tabs, home first",
@@ -20862,6 +20862,16 @@
           "method": null,
           "path": "/technician-portal-parts",
           "norm": "technician-portal-parts"
+        },
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
         },
         {
           "method": null,
@@ -25328,13 +25338,14 @@
       "cases": [
         "checks the garage’s own list and records the pass before moving the card",
         "needs a reason to send the car back, and records it with what failed",
+        "re-reads the attempt after a result is recorded, so a returned card stops reading as a pass",
         "flips each row’s bilingual status chip with that row’s own answer",
         "moves nothing when the server refuses the record",
         "keeps one choice per item, and moves it when another is picked",
         "will not pass a card with an item on Monitor, and records nothing",
         "sends Monitor and Needs repair back as not passed, with the reason"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,

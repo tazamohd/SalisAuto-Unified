@@ -204,18 +204,27 @@ const SURFACES: readonly PortalConfig[] = [
       /* The two screens the technician opens from the operational sidebar.
        * They are in the portal chrome now, so the portal nav has to be able
        * to reach them — otherwise the technician would have no way back to
-       * the schedule from their own workspace. */
+       * the schedule from their own workspace.
+       *
+       * Both are flagged primary, which is what puts them on the phone bar.
+       * The operational shell these two used to wear has a drawer on a
+       * phone; the portal chrome has none, so without the flag they would
+       * have been reachable on a desktop and lost on a phone — the same
+       * screen reachable and unreachable depending on the width. The bar
+       * carries seven destinations here, as the procurement portal's does. */
       {
         to: '/technician-schedule',
         icon: 'CalendarClock',
         label: 'Workshop schedule',
         screen: 'TechnicianSchedule',
+        primary: true,
       },
       {
         to: '/technician-kb',
         icon: 'BookOpen',
         label: 'Knowledge base',
         screen: 'TechnicianKB',
+        primary: true,
       },
       {
         to: '/technician-portal-software',

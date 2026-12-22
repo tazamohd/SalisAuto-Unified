@@ -145,9 +145,17 @@ describe('PortalShell', () => {
     // Inline header tabs would not fit beside the identity block, so a railed
     // surface does not render them.
     expect(document.querySelector('[data-shell-nav="inline"]')).toBeNull()
-    // The phone bar narrows to five, each still wide enough to hit.
+    /* The phone bar narrows to the destinations that named themselves
+     * primary, each still wide enough to hit. Seven, not five: the schedule
+     * and the knowledge base used to be reachable on a phone through the
+     * operational shell's drawer, and the portal chrome has no drawer - so
+     * both flag themselves primary or they would be reachable on a desktop
+     * and lost on a phone. */
     const tabs = document.querySelector('[data-shell-nav="tabs"]')
-    expect(within(tabs as HTMLElement).getAllByRole('link')).toHaveLength(5)
+    const tabLinks = within(tabs as HTMLElement).getAllByRole('link')
+    expect(tabLinks).toHaveLength(7)
+    expect(tabLinks.map((tab) => tab.textContent)).toContain('Workshop schedule')
+    expect(tabLinks.map((tab) => tab.textContent)).toContain('Knowledge base')
   })
 
   it('keeps every allowed tab when RBAC shrinks a deep nav back under the threshold', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
@@ -17,7 +17,7 @@ import { history, isLive, RepositoryError, type EntityHistory } from '@/data/rep
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy } from './StageNotice'
 import { ItemsLeftBadge, StageActions, StageHeader, StagePanel, useIsWorkshopTablet } from './StageFrame'
 import { useJobStage } from './useJobStage'
@@ -82,6 +82,7 @@ export function WorkshopQC() {
   const isTablet = useIsWorkshopTablet()
   const toast = useToast()
   const stage = useJobStage()
+  const client = useQueryClient()
   /* Each item's result on the three-way control (MASTER §5). Only «سليم ·
    * OK» records the item as passed: Monitor and Needs repair are both "not
    * passed" to the server (D-219), which refuses a pass that has any — so the
@@ -241,7 +242,6 @@ export function WorkshopQC() {
     setRecording(true)
     try {
       await recordQcResult(job._id ?? job.id, { result, items: itemResults(), ...(notes ? { notes } : {}) })
-      return true
     } catch (cause) {
       toast.show({
         title: t('Could not record the quality check'),
@@ -252,6 +252,15 @@ export function WorkshopQC() {
     } finally {
       setRecording(false)
     }
+    /* The attempt on file just changed, so the record this screen reads has
+     * to change with it: a pass that has just been returned would still read
+     * as a pass here, "Ready for Delivery" would stay lit, and the next
+     * approval would skip recording the pass it believes is already there.
+     * The write is the authority, not the transition that follows it — a
+     * return that moved the card back to repair is the attempt on file even
+     * when the move itself failed. */
+    await client.invalidateQueries({ queryKey: queryKeys.all('qualityControl') })
+    return true
   }
 
   const technician = job?.assignedTechId
