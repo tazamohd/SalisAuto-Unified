@@ -262,6 +262,21 @@ describe('reception queue', () => {
     expect(response.statusCode).toBe(200)
     expect(response.json().entries).toEqual([])
   })
+
+  it('keeps another tenant out: their queue omits the ticket and a move on it is 404, never 403 (API-002)', async () => {
+    const entry = (await call('POST', '/reception/queue', tokens.frontdesk, { customerName: 'Not Theirs' })).json()
+
+    const theirs = await call('GET', '/reception/queue', tokens.foreignOwner)
+    expect(theirs.statusCode, theirs.body).toBe(200)
+    expect((theirs.json().entries as Array<{ id: string }>).map((e) => e.id)).not.toContain(entry.id)
+
+    const moved = await call('POST', `/reception/queue/${entry.id}/transition`, tokens.foreignOwner, { to: 'called' })
+    expect(moved.statusCode).toBe(404)
+
+    // And the probe changed nothing: the owning tenant still sees it waiting.
+    const ours = (await call('GET', '/reception/queue', tokens.frontdesk)).json().entries as Array<{ id: string; status: string }>
+    expect(ours.find((e) => e.id === entry.id)?.status).toBe('waiting')
+  })
 })
 
 /* ─────────────────────────────────────────────────────── waiting-room board */

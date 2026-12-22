@@ -10,7 +10,7 @@
 
 # API — appointments
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,8 +37,8 @@
 | POST | `/api/v1/appointments/bulk-delete` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointments/bulk-update` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/export` | appointments:? | token | `appointments` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/reception/queue` | appointments:v | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
-| POST | `/api/v1/reception/queue` | appointments:c | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| GET | `/api/v1/reception/queue` | appointments:v | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/reception/queue` | appointments:c | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | POST | `/api/v1/reception/queue/:id/transition` | appointments:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/waiting-room/displays` | appointments:v | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | POST | `/api/v1/waiting-room/displays` | appointments:e | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |

@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-19
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -276,8 +276,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/quality-control/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/quality-control/export` | jobcards:? | generated | — | 1 |
-| GET | `/api/v1/reception/queue` | appointments:v | explicit | — | 1 |
-| POST | `/api/v1/reception/queue` | appointments:c | explicit | — | 1 |
+| GET | `/api/v1/reception/queue` | appointments:v | explicit | — | 2 |
+| POST | `/api/v1/reception/queue` | appointments:c | explicit | — | 2 |
 | POST | `/api/v1/reception/queue/:id/transition` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |

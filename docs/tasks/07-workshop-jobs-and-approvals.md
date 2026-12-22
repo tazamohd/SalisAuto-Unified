@@ -677,6 +677,20 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
 
+**API-002 evidence (2026-12-22): built and connected; verified on the live server.** No code was missing. The demo's "unavailable" is the no-API build telling the truth.
+
+- **Data mode.** `/reception-queue` (`app/src/screens/workshop-ops/ReceptionQueue.tsx`) reads `workshopFloorApi`. With no API configured (the deployed demo), it shows only its not-configured notice: "The reception queue needs the live server", naming `reception/queue`. Ticket numbers come from the database, so it never numbers tickets from fixtures. With an API configured, it is the live queue.
+- **Contract and API.** `packages/contract/src/entities/workshop-floor.ts` (walk-in, ticket transition and the `RECEPTION_QUEUE_TRANSITIONS` table). The routes are in `server/src/routes/workshop-floor.ts`: `GET` and `POST /reception/queue`, `POST /appointments/:id/arrive` and `POST /reception/queue/:id/transition`. Each requires `appointments` v, c or e, and staff only.
+- **Permissions and tenant boundaries** (`server/tests/workshop-floor.test.ts`):
+  - tickets are numbered in arrival order, and concurrent counters never get the same number;
+  - a booking arrives once, and a cancelled booking is refused;
+  - waiting → called → served links the job card and cannot be reopened;
+  - a technician sees an empty queue, enforced by RLS and not only at the route;
+  - new: another tenant's queue does not list the ticket, and their move on it answers 404 (never 403) and changes nothing.
+- **Persistence through the screen.** New live spec `app/e2e/live/api-002-reception-queue.spec.ts` runs a real browser, API and PostgreSQL. The front desk adds a walk-in, calls them to the counter and serves them using the screen's own buttons. Each status is read back from `GET /reception/queue`, and a served ticket offers no further move. It passed locally against a freshly migrated and seeded database.
+- **Loading and error states.** "Reading the queue…" while loading, and "Could not read the queue" with Retry on failure (screen code). The existing component tests are in `app/tests/workshop-reception-check-in.test.tsx`.
+- **Disposition:** awaiting the product owner. The evidence supports "connected for this release". The demo build keeps its not-configured notice.
+
 - [ ] Evidence and closure disposition recorded.
 
 ### API-003

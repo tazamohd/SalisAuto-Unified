@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1192,
-    "cases": 11362,
+    "suites": 1193,
+    "cases": 11365,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 964,
+      "E2E": 966,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8169,
+      "UNIT_OR_API": 8170,
       "CONTRACT": 690,
       "DATA_FIDELITY": 23
     }
@@ -1384,6 +1384,38 @@
           "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-API-002-RECEPTION-QUEUE-SPEC-TS",
+      "file": "app/e2e/live/api-002-reception-queue.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "API-002 — the reception queue runs on the live server"
+      ],
+      "cases": [
+        "API-002 — the reception queue runs on the live server",
+        "a walk-in is ticketed, called to the counter and served, and the server records each move"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/reception-queue",
+          "norm": "reception-queue"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/reception/queue",
+          "norm": "reception/queue"
+        },
+        {
+          "method": null,
+          "path": "/reception/queue",
+          "norm": "reception/queue"
         }
       ],
       "touchesRoles": []
@@ -56056,6 +56088,7 @@
         "refuses an arrival for a cancelled booking",
         "moves a ticket waiting → called → served, links the job card, and refuses to reopen it",
         "is closed to a technician at the database, not only at the route",
+        "keeps another tenant out: their queue omits the ticket and a move on it is 404, never 403 (API-002)",
         "serves the board by token without a session",
         "stores only the hash of the token",
         "can be revoked, and a revoked link answers exactly what an unknown one does",
@@ -56065,7 +56098,7 @@
         "shows only its own branch",
         "runs under a principal that may read job cards and may write none"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
           "method": "POST",
