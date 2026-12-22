@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1185,
-    "cases": 11336,
+    "suites": 1186,
+    "cases": 11352,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8151,
+      "UNIT_OR_API": 8167,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -9342,6 +9342,53 @@
       "touchesRoles": [
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-DOD-TEST-TSX",
+      "file": "app/tests/component/approval-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Approval inbox — the estimates read",
+        "Approval inbox — on a phone",
+        "Approval inbox — Arabic",
+        "Customer approval link — the line items read (live)"
+      ],
+      "cases": [
+        "a failed read is an alert with Retry, never \"Everything is handled\"",
+        "while the read is in flight it says so, with no queue and no empty state",
+        "with nothing waiting it says everything is handled, with a count of 0",
+        "a waiting estimate is listed and the empty state is not",
+        "shows the failed read with Retry",
+        "shows the loading state",
+        "shows the empty queue",
+        "lays out right to left with the Arabic title",
+        "translates the loading, empty and error states",
+        "a failed read is an alert with Retry, not \"connect a live server\"",
+        "while the lines load it says so",
+        "an estimate with no lines says so, with no alert",
+        "on a phone a failed read is the same alert with Retry",
+        "on a phone an empty estimate says so",
+        "in Arabic the failed read is translated and right to left",
+        "in Arabic the empty and loading states are translated"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer"
       ]
     },
     {
