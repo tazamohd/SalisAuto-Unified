@@ -11,33 +11,37 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-22 03:20 UTC. No lane 1 pull request has merged yet. "Green" means every
-repository check on that head passed (optional sweeps skipped). Main is at `fcac675ca` (#537) and
-holds migration 0183 (from #538, RB-11 no cascading deletes). Also merged on 22 Dec: #542 (clears
-the plist and parse5 advisories; the audit allowlist is now empty). Every pull request below
-contains main `fcac675ca` and has no conflict.
+Status as checked on 2026-12-22 04:25 UTC. No lane 1 pull request has merged yet. "Green" means every
+repository check on that head passed (optional sweeps skipped). Main is at `7d53c89e7` (#532) and
+holds migration 0183 (from #538). Merged to main on 22 Dec so far: #538, #542, #537, #534, #545, #532.
+
+**Every lane pull request below conflicts with main again**, in generated test and documentation
+registries only. Lane 1 was caught up three times on 22 Dec (to `4612b7351`, `fcac675ca`,
+`356091e5b`) and was green each time; #532 merged two minutes after the third. Each merge to main
+that adds a test re-conflicts every open branch that also adds one. A fourth catch-up waits for the
+owner's answer to question 15.
 
 | Lane | Work | PR | Head | Status | Migration now → at merge |
 |---|---|---|---|---|---|
-| 1 | SMS retry | #491 | `45e8a63b0` | 13 checks passed, 2 still running, none failed | none |
-| 1 | One live invoice per job card | #496 | `0023d4114` | green, mergeable, ready for review | 0184 → 0184 |
-| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | `536124303` | green; GitHub shows "blocked" (review or branch rule) | 0184 → 0185 |
-| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | `202471327` | green; GitHub shows "blocked"; three review threads on `server/src/jobs/stuck-jobs.ts` are unresolved (replies say fixed, not yet checked against the code) | 0184 → 0186 |
-| 1 | Release gates RB-09 and RB-11 | #493 | `b67796f56` | 13 checks passed, 2 still running, none failed; its RB-11 migration was identical to #538's and was removed | none |
-| 1 | ZATCA seller identity | #495 | `09f943798` | green, mergeable | none |
-| 2 | Menus and permissions | #500 | `9a53e4940` | green, mergeable, draft; RM1 not done (ID undefined) | none |
-| 3 | Parts and purchasing | #510 | `379b9b91b` | green, mergeable, draft | none |
+| 1 | SMS retry | #491 | `c8c438dad` | green on this head; conflicts with main `7d53c89e7` | none |
+| 1 | One live invoice per job card | #496 | `4670e4647` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7` | 0184 → 0184 |
+| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | `8a9ac4062` | green on this head; conflicts with main `7d53c89e7` | 0184 → 0185 |
+| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | `58857ed57` | green on this head; conflicts with main `7d53c89e7`; the three review threads on `server/src/jobs/stuck-jobs.ts` were checked against the code on 22 Dec and are fixed with tests (threads left open on GitHub); a fourth thread (duplicate alert after a failed push) is not yet checked | 0184 → 0186 |
+| 1 | Release gates RB-09 and RB-11 | #493 | `abb88df0a` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7`; its RB-11 migration was identical to #538's and was removed | none |
+| 1 | ZATCA seller identity | #495 | `6c0d91ab4` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7` | none |
+| 2 | Menus and permissions | #500 | `9a53e4940` | green on this head, draft, held at main `fcac675ca` until lane 1 lands; RM1 not done (ID undefined) | none |
+| 3 | Parts and purchasing | #510 | `379b9b91b` | green on this head, draft, held at main `fcac675ca` until lane 1 lands | none |
 | 4 | VAT and statements | #509 | | waiting for #496 to merge | none |
 | 4 | Terms and overdue | #516 | | waiting for #496 to merge | none |
 | 4 | Bills, expenses, bank | #517 | | waiting for #496 to merge | two migrations → 0187, 0188 |
 | 5a | Job card screens | new | | waiting for lanes 1 to 3 to merge | none expected |
 | 5b | Payroll and HR | new | | waiting for lanes 1 to 3 (and #511) to merge | to be assigned |
-| 6 | Small screens | #511 | `c2cb08ad6` | green, mergeable, draft | none |
+| 6 | Small screens | #511 | `c2cb08ad6` | green on this head, draft, held at main `fcac675ca` until lane 1 lands | none |
 | 6 | Appointments, bays, seeding, sign-in follow-up | new | | scoped (FD2 and G7 already in #511; RD6, S2, G4 remain); starts after #511 | 0190 (renumber at merge) |
 | 7 | Outside services checklists, FI8 spec | new | | waiting for #495 and #491 to merge | none |
 | 8 | Live specs on staging | — | | waiting for the first staging deploy | none |
 | 9 | Final audit of all 164 scenarios | — | | last | none |
-| — | Re-label six hand-kept data files as authored | #539 | `208c9767d` | 15 checks passed, 1 still running, draft; permission files change in comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
+| — | Re-label six hand-kept data files as authored | #539 | `208c9767d` | green on this head, draft, held at main `fcac675ca` until lane 1 lands; permission files change in comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | 0190 to 0192 if built |
 
 Not run locally after the 22 Dec catch-up: the full suites on any branch (CI ran them). Locally: type checks,
@@ -102,6 +106,8 @@ After each merge every other open lane merges main in and re-runs its checks.
 13. #493 leaves one moderate `semver` advisory (GHSA-rfgr-cjwv-66j6). Accept for the MVP?
 14. Some commits on #495, #500 and #510 carry a trailer naming a model. Removing it needs a
     history rewrite, which the rules forbid. Leave as is?
+15. Merge lane 1 (#491, #496, #494, #512, #493, #495) before any more test-adding pull requests,
+    or keep re-catching-up every lane after each merge to main (one full CI run per branch each time)?
 
 ## Staging results
 
