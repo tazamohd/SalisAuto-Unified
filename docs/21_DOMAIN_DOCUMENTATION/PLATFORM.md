@@ -97,7 +97,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/admin/sso` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/admin/sso` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 3 |
-| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 10 |
+| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 11 |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | explicit | — | 3 |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | explicit | — | 1 |

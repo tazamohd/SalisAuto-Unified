@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1573,
-    "endpointsTotal": 1573
+    "endpointsMapped": 1572,
+    "endpointsTotal": 1572
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 283,
+      "endpointCount": 282,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -243,7 +243,6 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
-        "API-GET-JOBS-ID-ISSUED-PARTS",
         "API-POST-JOBS-ID-QC-RESULT",
         "API-POST-JOBS-ID-TRANSITION",
         "API-GET-JOBS-ID-WORK-LINES",
@@ -1445,7 +1444,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 133,
+      "endpointCount": 134,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1499,6 +1498,7 @@
         "API-PAYROLLRUNS-DELETEID",
         "API-PAYROLLRUNS-GETID",
         "API-PAYROLLRUNS-PATCHID",
+        "API-POST-PAYROLL-RUNS-ID-DRAFT",
         "API-GET-PAYROLL-RUNS-ID-HISTORY",
         "API-POST-PAYROLL-RUNS-ID-POST",
         "API-PAYROLLRUNS-POSTBULK-DELETE",
@@ -2036,7 +2036,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 18,
+      "endpointCount": 17,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2051,7 +2051,6 @@
         "API-GET-PORTAL-LOYALTY",
         "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-GET-PORTAL-TECHNICIAN-DOCUMENTATION",
-        "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",

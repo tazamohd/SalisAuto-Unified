@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1573,
+    "endpoints": 1572,
     "generated": 757,
-    "explicit": 816,
+    "explicit": 815,
     "unauthenticated": 35,
-    "withPermissionGuard": 1473,
+    "withPermissionGuard": 1472,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1573
+    "withTests": 1572
   },
   "collections": [
     {
@@ -9709,7 +9709,8 @@
         "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
-        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -26466,6 +26467,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -26526,6 +26528,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
@@ -26664,6 +26667,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
@@ -37730,39 +37734,6 @@
       ]
     },
     {
-      "id": "API-GET-JOBS-ID-ISSUED-PARTS",
-      "method": "GET",
-      "path": "/api/v1/jobs/:id/issued-parts",
-      "source": "server/src/routes/part-requests.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "jobcards",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "contracts": [
-        "job-part-request.JobPartRequestRow"
-      ],
-      "capability": "CAP-WORKSHOP",
-      "tests": [
-        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS"
-      ]
-    },
-    {
       "id": "API-POST-JOBS-ID-QC-RESULT",
       "method": "POST",
       "path": "/api/v1/jobs/:id/qc-result",
@@ -41112,7 +41083,6 @@
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
-        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
@@ -41439,7 +41409,6 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
@@ -41484,7 +41453,6 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
@@ -41520,7 +41488,6 @@
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
@@ -44758,6 +44725,7 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
@@ -45167,6 +45135,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -45265,6 +45234,7 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -45312,6 +45282,37 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PAYROLL-RUNS-ID-DRAFT",
+      "method": "POST",
+      "path": "/api/v1/payroll/runs/:id/draft",
+      "source": "server/src/routes/payroll.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS"
       ]
     },
     {
@@ -45377,6 +45378,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
@@ -45507,6 +45509,7 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -47656,38 +47659,6 @@
       ]
     },
     {
-      "id": "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
-      "method": "GET",
-      "path": "/api/v1/portal/technician/job-summary",
-      "source": "server/src/routes/portal.ts",
-      "kind": "EXPLICIT",
-      "domain": "portaltech",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "portaltech",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "portaltech",
-          "action": "v",
-          "via": "requirePersona"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "contracts": [],
-      "capability": "CAP-PORTALS",
-      "tests": [
-        "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS"
-      ]
-    },
-    {
       "id": "API-POST-PORTAL-TECHNICIAN-PART-REQUESTS",
       "method": "POST",
       "path": "/api/v1/portal/technician/part-requests",
@@ -47726,7 +47697,6 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS"
       ]
     },
