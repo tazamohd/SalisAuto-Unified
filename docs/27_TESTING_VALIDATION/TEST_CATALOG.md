@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-20
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1179 spec files containing 11270 test cases.
+1180 spec files containing 11286 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 857 | 8085 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 858 | 8101 | Handler behaviour, repository seam, presentation |
 | E2E | 140 | 965 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 395 | 5060 |
-| app | 588 | 4784 |
+| app | 589 | 4800 |
 | browser | 159 | 1097 |
 
 ## Suites
@@ -283,6 +283,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/appointments-board.test.tsx` | UNIT_OR_API | 6 | advisor, technician |
 | `app/tests/component/appointments-port.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/appointments-registry.test.tsx` | UNIT_OR_API | 5 | advisor, technician |
+| `app/tests/component/approval-dod.test.tsx` | UNIT_OR_API | 16 | owner, customer |
 | `app/tests/component/auth-content-pages.test.tsx` | UNIT_OR_API | 16 | — |
 | `app/tests/component/auth-customer-register.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/auth-forgot-password.test.tsx` | UNIT_OR_API | 2 | — |
