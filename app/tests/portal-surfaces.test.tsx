@@ -94,13 +94,22 @@ describe('PortalShell surfaces', () => {
    * nobody claims. */
   it.each([
     ['/unmapped-portal-demo', 'owner'],
-    ['/another-unclaimed-portal', 'technician'],
   ] as const)('still gives an unclaimed portal route (%s) working chrome', (route, role) => {
     mount(route, role)
     expect(screen.getByRole('link', { name: /SALIS AUTO/ })).toHaveTextContent('Portal')
     expect(screen.getByRole('link', { name: 'Logout' })).toHaveAttribute('href', '/logout-confirmation')
     expect(screen.getByText('portal body')).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).toBeNull()
+  })
+
+  /* The technician is the exception (4.3.3 · RT5): their chrome is their own
+   * on every screen they can open, so a route no surface claims does not
+   * leave them standing in a nameless frame with no nav in it at all. */
+  it('gives the technician their own chrome on a route no surface claims', () => {
+    mount('/another-unclaimed-portal', 'technician')
+    expect(screen.getByRole('link', { name: /SALIS AUTO/ })).toHaveTextContent('Technician Portal')
+    expect(screen.getByText('portal body')).toBeInTheDocument()
+    expect(screen.getAllByRole('navigation', { name: 'Technician Portal' }).length).toBeGreaterThan(0)
   })
 
   it('gives the client portal its five tabs, home first', () => {

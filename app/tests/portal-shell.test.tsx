@@ -130,10 +130,17 @@ describe('PortalShell', () => {
      * item in the surface, the pause-approval queue, is deliberately absent —
      * it carries `requires: timeclock:a`, which a technician's `vc` does not
      * include, so the nav does not offer a tab that opens on "No approval
-     * access". */
+     * access".
+     *
+     * Thirteen since 4.3.3 (RT5): the two workshop screens the technician opens
+     * from the operational sidebar — the schedule and the knowledge base —
+     * wear the technician's chrome now, so the technician's own nav has to be
+     * able to reach them. */
     const railLinks = within(rail as HTMLElement).getAllByRole('link')
-    expect(railLinks).toHaveLength(11)
+    expect(railLinks).toHaveLength(13)
     expect(railLinks.map((link) => link.textContent)).toContain('Job Timer')
+    expect(railLinks.map((link) => link.textContent)).toContain('Workshop schedule')
+    expect(railLinks.map((link) => link.textContent)).toContain('Knowledge base')
     expect(within(rail as HTMLElement).queryByText('Pause Approvals')).toBeNull()
     // Inline header tabs would not fit beside the identity block, so a railed
     // surface does not render them.

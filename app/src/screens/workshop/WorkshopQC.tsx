@@ -10,7 +10,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Money } from '@/components/ui/Money'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { sodRuleFor } from '@/data/rbac'
 import { history, isLive, RepositoryError, type EntityHistory } from '@/data/repository'
@@ -22,6 +22,8 @@ import { StageNotice, stageBusy } from './StageNotice'
 import { ItemsLeftBadge, StageActions, StageHeader, StagePanel, useIsWorkshopTablet } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { fetchQcChecklist, recordQcResult, type QcChecklistItem } from './api'
+import { QcSavedResult, latestQcAttempt } from './qc-saved-result'
+import type { QualityControlRow } from '@/data/repository'
 import { Textarea } from '@/components/ui/Textarea'
 
 /** The standard six, for a build with no API to ask. The server's list
@@ -89,6 +91,28 @@ export function WorkshopQC() {
   const [recording, setRecording] = useState(false)
 
   const job = stage.job
+  /* The result already recorded for this card (4.4.1 · RQ4).
+   *
+   *  A QC attempt is a `quality_control` row: what was checked, as the
+   *  inspector saw it, and the decision. The register keeps every attempt —
+   *  a return and then a pass are two rows — and the gate reads the latest
+   *  one to decide the card's next move (D-219). Until now the screen held
+   *  the answers in local state and never read that record back, so opening
+   *  the QC screen of a card that had already been checked showed an empty
+   *  checklist as though nothing had been recorded.
+   *
+   *  The read is the registered collection — tenant-scoped and permission-
+   *  checked by the router, like every other read on this screen. */
+  const jobRef = job?._id ?? job?.id
+  const attempts = useCollection(
+    'qualityControl',
+    { filter: { jobCardId: jobRef ?? '' } },
+    { enabled: Boolean(jobRef) }
+  )
+  const savedAttempt = latestQcAttempt((attempts.data ?? []) as readonly QualityControlRow[])
+  /* A pass already on file is the approval this screen acts on: the card
+   * moves, and the attempt is not written a second time. */
+  const savedPass = savedAttempt?.passed === true
   const technicians = useCollection('technicians')
   const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
   const invoice = invoices.data?.[0] as { _id?: string } | undefined
@@ -105,8 +129,14 @@ export function WorkshopQC() {
   const labelOf = (item: QcChecklistItem) => (rtl && item.labelAr ? item.labelAr : item.label)
   const itemResults = () => qcItems.map((item) => ({ key: item.key, passed: results[item.key] === 'ok' }))
 
-  const done = qcItems.filter((item) => results[item.key] === 'ok').length
-  const answered = qcItems.filter((item) => results[item.key]).length
+  /* The counts follow the record when there is one: a card whose approval is
+   * already on file has passed its checks, whatever the empty draft beneath
+   * it says. */
+  const recorded = savedPass ? (savedAttempt?.checklist ?? []) : []
+  const done = recorded.length
+    ? recorded.filter((item) => item.passed).length
+    : qcItems.filter((item) => results[item.key] === 'ok').length
+  const answered = recorded.length ? recorded.length : qcItems.filter((item) => results[item.key]).length
   const returned = qcItems.filter((item) => results[item.key] === 'repair').length
   const complete = done === qcItems.length
 
@@ -142,7 +172,6 @@ export function WorkshopQC() {
   // must not also pass its quality check — so the screen highlights it per row
   // rather than standing on the role proxy above. Live only: null on the
   // fixtures, where the proxy note remains the honest fallback.
-  const jobRef = job?._id ?? job?.id
   const trail = useQuery<EntityHistory, RepositoryError>({
     queryKey: ['job-history', jobRef],
     queryFn: () => history!.job(jobRef as string),
@@ -173,18 +202,24 @@ export function WorkshopQC() {
       })
       return
     }
-    if (!complete) {
-      toast.show({
-        title: t('Incomplete checklist'),
-        description: `${done}/${qcItems.length} ${t('checks recorded')}`,
-        error: true,
-      })
-      return
+    /* An approval already on file is the approval this button acts on: the
+     * card moves and the attempt is not written a second time. The register
+     * keeps every attempt, so a second copy of the same decision would make
+     * it read as though it had happened twice. */
+    if (!savedPass) {
+      if (!complete) {
+        toast.show({
+          title: t('Incomplete checklist'),
+          description: `${done}/${qcItems.length} ${t('checks recorded')}`,
+          error: true,
+        })
+        return
+      }
+      /* The attempt is recorded first (D-219: the move out of QC reads it), then
+       * the card moves, through the gate that checks the approval and the duty
+       * conflict. A refused record stops here; nothing moved. */
+      if (!(await record('pass'))) return
     }
-    /* The attempt is recorded first (D-219: the move out of QC reads it), then
-     * the card moves, through the gate that checks the approval and the duty
-     * conflict. A refused record stops here; nothing moved. */
-    if (!(await record('pass'))) return
     await stage.advance('delivery', {
       reason: `qc ${done}/${qcItems.length} passed`,
       then: '/workshop-signature',
@@ -357,19 +392,29 @@ export function WorkshopQC() {
         </Card>
       ) : null}
 
+      {/* The attempt on file, read-only: the record the gate reads, not a
+          draft of one. */}
+      {savedAttempt ? <QcSavedResult attempt={savedAttempt} /> : null}
+
       <div className="flex flex-wrap items-start gap-6">
         <StagePanel
           icon="ClipboardCheck"
           title="QC Checklist"
           className="flex-[999_1_560px]"
           action={
-            complete ? (
+            complete || savedPass ? (
               <StatusChip tone="done">{t('Ready for Delivery')}</StatusChip>
             ) : (
               <ItemsLeftBadge left={qcItems.length - answered} />
             )
           }
         >
+          {savedPass ? (
+            /* The approval on file stands in for the checklist: the draft
+               beneath it would say every item is pending, which is not what
+               the record says. */
+            <ReadOnlyNotice message={t('This result has already been recorded and cannot be changed here.')} />
+          ) : (
           <ul className="m-0 flex list-none flex-col p-0">
             {qcItems.map((item) => {
               const label = labelOf(item)
@@ -393,6 +438,7 @@ export function WorkshopQC() {
               )
             })}
           </ul>
+          )}
         </StagePanel>
 
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
