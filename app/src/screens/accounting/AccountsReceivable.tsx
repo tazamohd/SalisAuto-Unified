@@ -44,7 +44,9 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *    hold, and there is no statement document), so they are said to be not
  *    available yet — not drawn as zeros or invented figures.
  *
- *  Below, the invoice-level list stays: the API names its fields differently
+ *  Below, the invoice-level list stays, and it holds the payable statuses
+ *  only — `INVOICE_PAYABLE_STATUSES` — so a draft or a cancelled invoice is
+ *  not listed as money owed. The API names its fields differently
  *  from the design-bundle fixture (`customerName`/`dueDate`/`code` vs.
  *  `cust`/`due`/`id`), so each row reads whichever shape is present. The per-row
  *  amount is `invoiceMoney(row).balanceHalalas` — the server's own
@@ -124,7 +126,11 @@ export function AccountsReceivable() {
   const rows = useMemo(
     () =>
       (invoices as readonly InvoiceRow[])
-        .filter((r) => r.status !== 'paid')
+        /* Only the money that can still be collected: the contract's payable
+         * statuses. A draft is not an invoice yet and a cancelled one is not
+         * money owed, so neither is outstanding — this list is what the
+         * workshop is owed, not every invoice that ever existed. */
+        .filter((r) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(r.status ?? ''))
         .map((r) => {
           const overdue = daysOverdue(dueDateOf(r))
           return {

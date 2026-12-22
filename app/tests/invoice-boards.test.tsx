@@ -304,6 +304,27 @@ describe('Receivables board', () => {
     expect(within(table).getByText('Dec 31, 2026')).toHaveAttribute('dir', 'ltr')
   })
 
+  it('lists only the invoices that can still be collected', async () => {
+    /* A draft is not an invoice yet and a cancelled one is not money owed.
+     * Both used to sit in the outstanding list, because the list only asked
+     * for "not paid". */
+    rows.invoices = [
+      invoice({}),
+      invoice({ _id: '3', id: 'INV-2026-0903', status: 'partial', balanceHalalas: 50_000 }),
+      invoice({ _id: '4', id: 'INV-2026-0904', status: 'draft' }),
+      invoice({ _id: '5', id: 'INV-2026-0905', status: 'cancelled' }),
+      invoice({ _id: '2', id: 'INV-2026-0902', status: 'paid', paidHalalas: 115_000, balanceHalalas: 0 }),
+    ]
+    const { AccountsReceivable } = await import('@/screens/accounting/AccountsReceivable')
+    renderScreen(AccountsReceivable, { role: 'owner' })
+    const table = screen.getByRole('table', { name: 'Outstanding receivable invoices' })
+    expect(within(table).getByRole('row', { name: /INV-2026-0901/ })).toBeInTheDocument()
+    expect(within(table).getByRole('row', { name: /INV-2026-0903/ })).toBeInTheDocument()
+    expect(within(table).queryByRole('row', { name: /INV-2026-0904/ })).not.toBeInTheDocument()
+    expect(within(table).queryByRole('row', { name: /INV-2026-0905/ })).not.toBeInTheDocument()
+    expect(within(table).queryByRole('row', { name: /INV-2026-0902/ })).not.toBeInTheDocument()
+  })
+
   it('says ageing is not available when the API gives none, rather than showing zeros', async () => {
     const { AccountsReceivable } = await import('@/screens/accounting/AccountsReceivable')
     renderScreen(AccountsReceivable, { role: 'owner' })
