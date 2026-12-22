@@ -3,7 +3,10 @@
  *
  *  - direct and invite accounts both get a linked `employees` row;
  *  - an existing unlinked employee record of the organization with the same
- *    name is linked instead of duplicated;
+ *    name is linked instead of duplicated — but only when it is the only one
+ *    with that name; two or more mean a new record, and a result that says so;
+ *  - an invited account that is still pending gets a pending employee record;
+ *  - every link and every create writes an audit row;
  *  - when the employee step fails, the login (and its technician row, for a
  *    technician) is rolled back with it — no account is left behind.
  */
@@ -28,6 +31,31 @@ interface EmployeeRow {
   user_id: string | null
 }
 
+interface EmployeeRecordWire {
+  action: 'created' | 'linked' | 'already_linked'
+  employeeId: string
+  employeeNumber: string
+  nameMatches: number
+  createdReason: 'no_match' | 'ambiguous_name' | null
+  note: string | null
+}
+
+interface StaffCreated {
+  mode: string
+  user: { id: string; name: string }
+  employeeRecord: EmployeeRecordWire
+}
+
+interface AuditRow {
+  action: string
+  entity: string
+  entity_id: string | null
+  actor_id: string | null
+  actor_role: string | null
+  source: string
+  after: Record<string, unknown> | null
+}
+
 async function employeesOfUser(userId: string): Promise<EmployeeRow[]> {
   return (await withAuthPlane(h.handle.db, async (tx) =>
     (await tx.execute(sql`
@@ -47,6 +75,29 @@ async function employeesNamed(name: string): Promise<EmployeeRow[]> {
        order by employee_number
     `)) as unknown as EmployeeRow[],
   )) as EmployeeRow[]
+}
+
+async function auditRowsFor(employeeId: string): Promise<AuditRow[]> {
+  return (await withAuthPlane(h.handle.db, async (tx) =>
+    (await tx.execute(sql`
+      select action, entity, entity_id, actor_id, actor_role, source, after
+        from audit_log
+       where entity = 'employee' and entity_id = ${employeeId}
+       order by ts
+    `)) as unknown as AuditRow[],
+  )) as AuditRow[]
+}
+
+/** An employee record of the seeded organization with no login behind it. */
+async function insertUnlinkedEmployee(employeeNumber: string, name: string): Promise<string> {
+  const id = ulid()
+  await withAuthPlane(h.handle.db, async (tx) => {
+    await tx.execute(sql`
+      insert into employees (id, org_id, branch_id, employee_number, name, status, salary_halalas)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${employeeNumber}, ${name}, 'active', 0)
+    `)
+  })
+  return id
 }
 
 async function userByEmail(email: string): Promise<{ id: string; status: string; role: string } | null> {
@@ -91,8 +142,14 @@ describe('POST /admin/staff creates the employee record in the same transaction'
     const email = `direct-${ulid()}@salisauto.test`
     const response = await createStaff({ name: 'Noura Direct', email, role: 'advisor', mode: 'direct' })
     expect(response.statusCode, response.body).toBe(201)
-    const body = response.json() as { mode: string; user: { id: string; name: string } }
+    const body = response.json() as StaffCreated
     expect(body.mode).toBe('direct')
+    expect(body.employeeRecord).toMatchObject({
+      action: 'created',
+      nameMatches: 0,
+      createdReason: 'no_match',
+      note: null,
+    })
 
     const linked = await employeesOfUser(body.user.id)
     expect(linked).toHaveLength(1)
@@ -103,45 +160,50 @@ describe('POST /admin/staff creates the employee record in the same transaction'
       status: 'active',
       user_id: body.user.id,
     })
+    expect(linked[0]!.employee_number).toBe(body.employeeRecord.employeeNumber)
     expect(linked[0]!.employee_number).toMatch(/^EMP-\d+$/)
 
     const secondEmail = `direct2-${ulid()}@salisauto.test`
     const second = await createStaff({ name: 'Noura Second', email: secondEmail, role: 'advisor', mode: 'direct' })
     expect(second.statusCode, second.body).toBe(201)
-    const secondUser = (second.json() as { user: { id: string } }).user
+    const secondUser = (second.json() as StaffCreated).user
     const secondLinked = await employeesOfUser(secondUser.id)
     expect(secondLinked).toHaveLength(1)
     expect(numberValue(secondLinked[0]!.employee_number)).toBe(numberValue(linked[0]!.employee_number) + 1)
   })
 
-  it('invite mode: the pending account also has a linked employee record', async () => {
+  it('invite mode: the pending account gets a pending employee record, not an active one', async () => {
     const email = `invite-${ulid()}@salisauto.test`
     const response = await createStaff({ name: 'Huda Invited', email, role: 'advisor', mode: 'invite' })
     expect(response.statusCode, response.body).toBe(201)
-    const body = response.json() as { mode: string; user: { id: string } }
+    const body = response.json() as StaffCreated
     expect(body.mode).toBe('invite')
+    expect(body.employeeRecord.action).toBe('created')
 
     const user = await userByEmail(email)
     expect(user).toMatchObject({ id: body.user.id, status: 'pending', role: 'advisor' })
     const linked = await employeesOfUser(body.user.id)
     expect(linked).toHaveLength(1)
-    expect(linked[0]).toMatchObject({ name: 'Huda Invited', status: 'active', user_id: body.user.id })
+    expect(linked[0]).toMatchObject({ name: 'Huda Invited', status: 'pending', user_id: body.user.id })
   })
 
   it('links an existing unlinked employee record with the same name instead of creating a duplicate', async () => {
-    const existingId = ulid()
     const existingNumber = 'EMP-8071'
-    await withAuthPlane(h.handle.db, async (tx) => {
-      await tx.execute(sql`
-        insert into employees (id, org_id, branch_id, employee_number, name, status, salary_halalas)
-        values (${existingId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${existingNumber}, 'Kareem Existing', 'active', 0)
-      `)
-    })
+    const existingId = await insertUnlinkedEmployee(existingNumber, 'Kareem Existing')
 
     const email = `link-${ulid()}@salisauto.test`
     const response = await createStaff({ name: '  kareem existing ', email, role: 'advisor', mode: 'direct' })
     expect(response.statusCode, response.body).toBe(201)
-    const userId = (response.json() as { user: { id: string } }).user.id
+    const body = response.json() as StaffCreated
+    const userId = body.user.id
+    expect(body.employeeRecord).toMatchObject({
+      action: 'linked',
+      employeeId: existingId,
+      employeeNumber: existingNumber,
+      nameMatches: 1,
+      createdReason: null,
+      note: null,
+    })
 
     const linked = await employeesOfUser(userId)
     expect(linked).toHaveLength(1)
@@ -150,6 +212,88 @@ describe('POST /admin/staff creates the employee record in the same transaction'
     const named = (await employeesNamed('Kareem Existing')).filter((row) => row.employee_number === existingNumber)
     expect(named).toHaveLength(1)
     expect(named[0]!.user_id).toBe(userId)
+  })
+
+  it('creates a new record when two unlinked employees share the name, and says so in the result', async () => {
+    const firstId = await insertUnlinkedEmployee('EMP-8081', 'Sami Twin')
+    const secondId = await insertUnlinkedEmployee('EMP-8082', '  sami twin ')
+
+    const email = `duplicate-${ulid()}@salisauto.test`
+    const response = await createStaff({ name: 'Sami Twin', email, role: 'advisor', mode: 'direct' })
+    expect(response.statusCode, response.body).toBe(201)
+    const body = response.json() as StaffCreated
+    expect(body.employeeRecord).toMatchObject({ action: 'created', nameMatches: 2, createdReason: 'ambiguous_name' })
+    expect(body.employeeRecord.note).toContain('Sami Twin')
+    expect(body.employeeRecord.note).toContain('ambiguous')
+
+    /* The new record is a third one — neither of the two existing records was
+     *  guessed at, so payroll cannot land on the wrong person. */
+    const linked = await employeesOfUser(body.user.id)
+    expect(linked).toHaveLength(1)
+    expect(linked[0]).toMatchObject({ name: 'Sami Twin', status: 'active', user_id: body.user.id })
+    expect(linked[0]!.id).not.toBe(firstId)
+    expect(linked[0]!.id).not.toBe(secondId)
+    expect(linked[0]!.employee_number).toBe(body.employeeRecord.employeeNumber)
+    expect(linked[0]!.employee_number).not.toBe('EMP-8081')
+    expect(linked[0]!.employee_number).not.toBe('EMP-8082')
+
+    const named = await employeesNamed('Sami Twin')
+    expect(named).toHaveLength(3)
+    const untouched = named.filter((row) => row.id === firstId || row.id === secondId)
+    expect(untouched).toHaveLength(2)
+    expect(untouched.every((row) => row.user_id === null)).toBe(true)
+  })
+
+  it('writes an audit row for a create and for a link', async () => {
+    const created = await createStaff({
+      name: 'Audit Created',
+      email: `audit-create-${ulid()}@salisauto.test`,
+      role: 'advisor',
+      mode: 'direct',
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const createdBody = created.json() as StaffCreated
+    const createRows = await auditRowsFor(createdBody.employeeRecord.employeeId)
+    expect(createRows).toHaveLength(1)
+    expect(createRows[0]).toMatchObject({
+      action: 'create',
+      entity: 'employee',
+      entity_id: createdBody.employeeRecord.employeeId,
+      actor_role: 'owner',
+      source: 'api',
+    })
+    expect(createRows[0]!.after).toMatchObject({
+      event: 'staff_employee_created',
+      userId: createdBody.user.id,
+      employeeNumber: createdBody.employeeRecord.employeeNumber,
+      status: 'active',
+      createdReason: 'no_match',
+    })
+
+    const existingId = await insertUnlinkedEmployee('EMP-8091', 'Audit Linked')
+    const linked = await createStaff({
+      name: 'Audit Linked',
+      email: `audit-link-${ulid()}@salisauto.test`,
+      role: 'advisor',
+      mode: 'direct',
+    })
+    expect(linked.statusCode, linked.body).toBe(201)
+    const linkedBody = linked.json() as StaffCreated
+    expect(linkedBody.employeeRecord).toMatchObject({ action: 'linked', employeeId: existingId })
+    const linkRows = await auditRowsFor(existingId)
+    expect(linkRows).toHaveLength(1)
+    expect(linkRows[0]).toMatchObject({
+      action: 'update',
+      entity: 'employee',
+      entity_id: existingId,
+      actor_role: 'owner',
+      source: 'api',
+    })
+    expect(linkRows[0]!.after).toMatchObject({
+      event: 'staff_employee_linked',
+      userId: linkedBody.user.id,
+      employeeNumber: 'EMP-8091',
+    })
   })
 
   it('rolls the whole account back when the employee step fails (direct and invite)', async () => {

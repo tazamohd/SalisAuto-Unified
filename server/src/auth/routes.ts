@@ -882,12 +882,16 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           user: presentUser(result.user),
           /* Shown once. Not persisted anywhere in plaintext past this response. */
           temporaryPassword: result.temporaryPassword,
+          /* What happened to the employee record: created, linked, or created
+           * because the name matched more than one unlinked record. */
+          employeeRecord: result.employeeRecord,
         })
       }
       return reply.code(201).send({
         mode: 'invite',
         user: presentUser(result.user),
         expiresAt: result.expiresAt.toISOString(),
+        employeeRecord: result.employeeRecord,
       })
     } catch (error) {
       if (error instanceof StaffCreationRefused) {

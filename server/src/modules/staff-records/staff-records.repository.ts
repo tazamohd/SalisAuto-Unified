@@ -7,7 +7,7 @@
  *  inside a transaction whose tenant context is the organization being
  *  processed.
  */
-import { and, asc, eq, isNull, ne, notExists, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, notExists, notInArray, sql } from 'drizzle-orm'
 import { employees, users } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -103,6 +103,8 @@ export interface NewEmployeeRow {
   branchId: string | null
   name: string
   employeeNumber: string
+  /** The status the record starts in — the status of the login it belongs to. */
+  status: string
   userId: string
   actorId: string
 }
@@ -114,7 +116,7 @@ export async function insertEmployee(tx: Tx, row: NewEmployeeRow): Promise<void>
     branchId: row.branchId,
     name: row.name,
     employeeNumber: row.employeeNumber,
-    status: 'active',
+    status: row.status,
     userId: row.userId,
     createdBy: row.actorId,
     updatedBy: row.actorId,
@@ -126,10 +128,18 @@ export interface StaffAccountRow {
   name: string
   branchId: string | null
   role: string
+  /** The login's own status; the employee record is created to match it. */
+  status: string
 }
 
+/** Logins that are never staff and so never get an employee record: portal
+ *  customers, platform administrators (`superadmin`, whose scope is the whole
+ *  platform rather than one garage) and the all-access `test` account, which
+ *  is provisioning-only. */
+export const NON_STAFF_ROLES: readonly string[] = ['customer', 'superadmin', 'test']
+
 /** Staff logins of the organization that have no live employee record linked
- *  to them. Customers (portal logins) are not staff and are left alone. */
+ *  to them. The roles in `NON_STAFF_ROLES` are not staff and are left alone. */
 export async function listStaffAccountsWithoutEmployee(
   tx: Tx,
   orgId: string,
@@ -140,12 +150,13 @@ export async function listStaffAccountsWithoutEmployee(
       name: users.name,
       branchId: users.branchId,
       role: users.role,
+      status: users.status,
     })
     .from(users)
     .where(
       and(
         eq(users.orgId, orgId),
-        ne(users.role, 'customer'),
+        notInArray(users.role, [...NON_STAFF_ROLES]),
         isNull(users.deletedAt),
         notExists(
           tx

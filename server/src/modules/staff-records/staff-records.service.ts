@@ -3,16 +3,29 @@
  *
  *  - `ensureEmployeeRecordForStaff` is called by `createStaffUser` inside the
  *    same database transaction that inserts the login. It links an existing
- *    unlinked employee record of the organization with the same name, or
- *    creates one with the next `EMP-####` number. If it throws, the caller's
- *    transaction rolls back and no account is left behind.
+ *    unlinked employee record of the organization with the same name when
+ *    there is exactly one, and creates one with the next `EMP-####` number
+ *    otherwise. If it throws, the caller's transaction rolls back and no
+ *    account is left behind.
  *  - `syncOrganizationStaffEmployeeRecords` is the backfill used by
  *    `scripts/backfill-staff-employees.ts`. It plans the same link-or-create
  *    for every staff login that has no employee record, without writing in
  *    dry-run mode, and applies it when asked to.
+ *
+ *  Three rules both of them keep:
+ *
+ *  1. A name is trusted only when it is unambiguous. Exactly one unlinked
+ *     employee record with the name is linked; none, or several, means a new
+ *     record is created — and when several matched, the result says so, so
+ *     payroll can never attach to the wrong person.
+ *  2. The record's status matches the account's. An invited login that is
+ *     still `pending` gets a `pending` employee record, not an `active` one.
+ *  3. Every link and every create writes an audit row, in the same
+ *     transaction as the change it records.
  */
 import { ulid } from 'ulid'
-import type { Tx } from '../../db/tenant'
+import { writeAudit } from '../../audit/audit'
+import type { Principal, Tx } from '../../db/tenant'
 import * as repo from './staff-records.repository'
 
 export interface StaffEmployeeInput {
@@ -20,16 +33,42 @@ export interface StaffEmployeeInput {
   userId: string
   name: string
   branchId: string | null
-  /** The user credited as creator/updater of an employee row this creates. */
-  actorId: string
+  /** The login's own `status`; a record this creates starts in the matching
+   *  status. */
+  accountStatus: string
+  /** The principal the link or create is attributed to and audited under. */
+  actor: Principal
+  /** How the change arrived, for the audit row. An API call by default. */
+  source?: 'api' | 'job'
 }
 
 export type EmployeeRecordAction = 'created' | 'linked' | 'already_linked'
+
+/** Why a new record was created rather than an existing one linked. */
+export type CreatedReason = 'no_match' | 'ambiguous_name'
 
 export interface EmployeeRecordOutcome {
   action: EmployeeRecordAction
   employeeId: string
   employeeNumber: string
+  /** How many unlinked employee records of the organization shared the name. */
+  nameMatches: number
+  /** Set when `action` is `created`: why nothing was linked. */
+  createdReason: CreatedReason | null
+  /** A sentence for the caller to pass on when the name was ambiguous. */
+  note: string | null
+}
+
+/** The employee status that matches an account's. A login that is still
+ *  `pending` — invited, not yet accepted — gets a `pending` record, so it is
+ *  not an active employee before the person has signed in for the first time.
+ *  Any other account status is an active employee. */
+export function employeeStatusFor(accountStatus: string): string {
+  return accountStatus === 'pending' ? 'pending' : 'active'
+}
+
+function ambiguityNote(name: string, matches: number): string {
+  return `${matches} unlinked employee records share the name "${name}", so the name is ambiguous and no existing record is linked.`
 }
 
 /** The next `EMP-####` number after every number already used, soft-deleted
@@ -52,52 +91,110 @@ function trimName(name: string): string {
 
 /** Creates or links the employee record of a staff login, inside the caller's
  *  transaction. A login that already has a live employee record is returned
- *  unchanged (`already_linked`). An unlinked employee record of the same
- *  organization with the same name (trimmed, case-insensitive) is linked;
- *  otherwise a new `active` employee record is created with the next number.
- *  The name of the action is deliberately explicit so callers can audit it. */
+ *  unchanged (`already_linked`). Exactly one unlinked employee record of the
+ *  same organization with the same name (trimmed, case-insensitive) is linked,
+ *  and its own status is left as it was — it is an existing employee, not a
+ *  new one. Otherwise a new employee record is created with the next number,
+ *  in the status that matches the account. The name of the action is
+ *  deliberately explicit so callers can audit it. */
 export async function ensureEmployeeRecordForStaff(
   tx: Tx,
   input: StaffEmployeeInput,
 ): Promise<EmployeeRecordOutcome> {
   const orgId = input.orgId
   const name = trimName(input.name)
+  const source = input.source ?? 'api'
 
   await repo.lockEmployeeNumbering(tx, orgId)
 
   const existing = await repo.findEmployeeByUserId(tx, orgId, input.userId)
   if (existing) {
-    return { action: 'already_linked', employeeId: existing.id, employeeNumber: existing.employeeNumber }
+    return {
+      action: 'already_linked',
+      employeeId: existing.id,
+      employeeNumber: existing.employeeNumber,
+      nameMatches: 0,
+      createdReason: null,
+      note: null,
+    }
   }
 
   const candidates = await repo.listUnlinkedEmployeesByName(tx, orgId, name)
-  if (candidates.length > 0) {
+  /* More than one match is the case this must never guess at: two unlinked
+   *  employees share a name, and linking either could put one person's pay on
+   *  the other's record. A new record is created instead, and the outcome
+   *  says why. */
+  const ambiguous = candidates.length > 1
+  if (candidates.length === 1) {
     const target = candidates[0]!
     const linked = await repo.linkEmployeeToUser(tx, {
       orgId,
       employeeId: target.id,
       userId: input.userId,
-      actorId: input.actorId,
+      actorId: input.actor.userId,
     })
     const linkedRow = linked ?? (await repo.findEmployeeByUserId(tx, orgId, input.userId))
     if (linkedRow) {
-      return { action: 'linked', employeeId: linkedRow.id, employeeNumber: linkedRow.employeeNumber }
+      await writeAudit(tx, {
+        actor: input.actor,
+        action: 'update',
+        entity: 'employee',
+        entityId: linkedRow.id,
+        before: { userId: null },
+        after: {
+          event: 'staff_employee_linked',
+          userId: input.userId,
+          employeeNumber: linkedRow.employeeNumber,
+          name,
+        },
+        source,
+      })
+      return {
+        action: 'linked',
+        employeeId: linkedRow.id,
+        employeeNumber: linkedRow.employeeNumber,
+        nameMatches: 1,
+        createdReason: null,
+        note: null,
+      }
     }
+    /* The one candidate was linked or removed between the read and the write;
+     *  nothing is left to link, so a record is created below. */
   }
 
   const used = await repo.listEmployeeNumbers(tx, orgId)
   const employeeNumber = nextEmployeeNumber(used)
   const employeeId = ulid()
+  const status = employeeStatusFor(input.accountStatus)
+  const createdReason: CreatedReason = ambiguous ? 'ambiguous_name' : 'no_match'
+  const note = ambiguous ? ambiguityNote(name, candidates.length) : null
   await repo.insertEmployee(tx, {
     id: employeeId,
     orgId,
     branchId: input.branchId,
     name,
     employeeNumber,
+    status,
     userId: input.userId,
-    actorId: input.actorId,
+    actorId: input.actor.userId,
   })
-  return { action: 'created', employeeId, employeeNumber }
+  await writeAudit(tx, {
+    actor: input.actor,
+    action: 'create',
+    entity: 'employee',
+    entityId: employeeId,
+    after: {
+      event: 'staff_employee_created',
+      userId: input.userId,
+      employeeNumber,
+      name,
+      status,
+      nameMatches: candidates.length,
+      createdReason,
+    },
+    source,
+  })
+  return { action: 'created', employeeId, employeeNumber, nameMatches: candidates.length, createdReason, note }
 }
 
 export type PlannedEmployeeAction = 'create' | 'link' | 'already_linked'
@@ -110,6 +207,12 @@ export interface PlannedEmployeeRecord {
   /** For `link` / `already_linked`: that record's number. For `create`: the
    *  number the new record would receive. */
   employeeNumber: string
+  /** How many unlinked employee records of the organization shared the name. */
+  nameMatches: number
+  /** Set when `action` is `create`: why nothing would be linked. */
+  createdReason: CreatedReason | null
+  /** A sentence for the caller to pass on when the name is ambiguous. */
+  note: string | null
 }
 
 /** Read-only twin of `ensureEmployeeRecordForStaff` for the dry run. It never
@@ -126,19 +229,45 @@ export async function planEmployeeRecordForStaff(
 
   const existing = await repo.findEmployeeByUserId(tx, orgId, input.userId)
   if (existing) {
-    return { action: 'already_linked', employeeId: existing.id, employeeNumber: existing.employeeNumber }
+    return {
+      action: 'already_linked',
+      employeeId: existing.id,
+      employeeNumber: existing.employeeNumber,
+      nameMatches: 0,
+      createdReason: null,
+      note: null,
+    }
   }
 
   const candidates = await repo.listUnlinkedEmployeesByName(tx, orgId, name)
-  const target = candidates.find((candidate) => !state.claimedEmployeeIds.has(candidate.id))
+  /* The write path's rule, with one extra condition: a record an earlier
+   *  login of this plan would already have linked is not available to this
+   *  one. */
+  const target =
+    candidates.length === 1 ? candidates.find((candidate) => !state.claimedEmployeeIds.has(candidate.id)) : undefined
   if (target) {
     state.claimedEmployeeIds.add(target.id)
-    return { action: 'link', employeeId: target.id, employeeNumber: target.employeeNumber }
+    return {
+      action: 'link',
+      employeeId: target.id,
+      employeeNumber: target.employeeNumber,
+      nameMatches: 1,
+      createdReason: null,
+      note: null,
+    }
   }
 
   const employeeNumber = nextEmployeeNumber(state.reservedNumbers)
   state.reservedNumbers.add(employeeNumber)
-  return { action: 'create', employeeId: '(new)', employeeNumber }
+  const ambiguous = candidates.length > 1
+  return {
+    action: 'create',
+    employeeId: '(new)',
+    employeeNumber,
+    nameMatches: candidates.length,
+    createdReason: ambiguous ? 'ambiguous_name' : 'no_match',
+    note: ambiguous ? ambiguityNote(name, candidates.length) : null,
+  }
 }
 
 export interface StaffRecordChange {
@@ -148,6 +277,12 @@ export interface StaffRecordChange {
   action: PlannedEmployeeAction
   employeeId: string
   employeeNumber: string
+  /** How many unlinked employee records of the organization shared the name. */
+  nameMatches: number
+  /** Set when `action` is `create`: why nothing was (or would be) linked. */
+  createdReason: CreatedReason | null
+  /** A sentence for the caller to pass on when the name was ambiguous. */
+  note: string | null
 }
 
 export interface OrganizationStaffRecordsResult {
@@ -163,7 +298,7 @@ export interface OrganizationStaffRecordsResult {
  *  with the organization's tenant context already set. */
 export async function syncOrganizationStaffEmployeeRecords(
   tx: Tx,
-  input: { orgId: string; actorId: string; apply: boolean },
+  input: { orgId: string; actor: Principal; apply: boolean },
 ): Promise<OrganizationStaffRecordsResult> {
   const missing = await repo.listStaffAccountsWithoutEmployee(tx, input.orgId)
   const result: OrganizationStaffRecordsResult = { missing: missing.length, created: 0, linked: 0, changes: [] }
@@ -177,7 +312,14 @@ export async function syncOrganizationStaffEmployeeRecords(
     for (const staff of missing) {
       const plan = await planEmployeeRecordForStaff(
         tx,
-        { orgId: input.orgId, userId: staff.userId, name: staff.name, branchId: staff.branchId, actorId: input.actorId },
+        {
+          orgId: input.orgId,
+          userId: staff.userId,
+          name: staff.name,
+          branchId: staff.branchId,
+          accountStatus: staff.status,
+          actor: input.actor,
+        },
         state,
       )
       if (plan.action === 'create') result.created += 1
@@ -189,6 +331,9 @@ export async function syncOrganizationStaffEmployeeRecords(
         action: plan.action,
         employeeId: plan.employeeId,
         employeeNumber: plan.employeeNumber,
+        nameMatches: plan.nameMatches,
+        createdReason: plan.createdReason,
+        note: plan.note,
       })
     }
     return result
@@ -200,7 +345,9 @@ export async function syncOrganizationStaffEmployeeRecords(
       userId: staff.userId,
       name: staff.name,
       branchId: staff.branchId,
-      actorId: input.actorId,
+      accountStatus: staff.status,
+      actor: input.actor,
+      source: 'job',
     })
     if (outcome.action === 'created') result.created += 1
     if (outcome.action === 'linked') result.linked += 1
@@ -211,6 +358,9 @@ export async function syncOrganizationStaffEmployeeRecords(
       action: outcome.action === 'created' ? 'create' : outcome.action === 'linked' ? 'link' : 'already_linked',
       employeeId: outcome.employeeId,
       employeeNumber: outcome.employeeNumber,
+      nameMatches: outcome.nameMatches,
+      createdReason: outcome.createdReason,
+      note: outcome.note,
     })
   }
   return result
