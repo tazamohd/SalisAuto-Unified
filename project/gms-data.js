@@ -556,7 +556,7 @@ export const SCREEN_MODULE={
  "Inventory":"inventory","PurchaseOrder":"procurement","PartsNetwork":"network","PartsSupplyNetwork":"network",
  "Invoices":"invoices","InvoiceDetail":"invoices","InvoiceCreate":"invoices","InvoicePreview":"invoices","Payments":"payments","Receipts":"payments",
  "ChartOfAccounts":"accounting","JournalEntries":"accounting","Expenses":"accounting","TaxManagement":"accounting","BankReconciliation":"accounting","FinancialReports":"accounting","FinancialStatements":"accounting",
- "HRPayroll":"hr","Technicians":"technicians","TechnicianSchedule":"technicians","Departments":"hr",
+ "HRPayroll":"hr","Technicians":"technicians","TechnicianSchedule":"technicians","Departments":"departments",
  "Staff-Directory":"hr","HR-Management":"hr",
  "LeadPipeline":"crm","LeadDetail":"crm","Opportunities":"crm","Campaigns":"crm","EmailMarketing":"crm","SMSCampaigns":"crm","WhatsAppCampaigns":"crm","CustomerSegments":"crm","CRMTasks":"crm","CRMCalendar":"crm",
  "CallCenter":"callcenter","CallCenter.Logs":"callcenter",

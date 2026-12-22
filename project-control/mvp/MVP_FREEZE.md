@@ -107,14 +107,16 @@ CAP-HR is 22 screens (20 data-backed) and 130 endpoints.
 |---|---|---:|---:|---|
 | MINIMUM_MECHANICS | MVP_REQUIRED | 12 | 48 | `D-Technicians`, `D-TechnicianKB`, `D-TechnicianSchedule`, `F-099`, `F-137` (profile, assignment, scheduling); `F-092`, `F-096`, `F-105`, `F-139` (time clock, attendance, timesheets); `F-100`, `F-101`, `F-134` (workload, performance) |
 | PAYROLL | POST_MVP | 3 | 19 | `D-HRPayroll`, `F-140`, `F-141`; endpoints `/api/v1/payroll/*` |
-| HR_ADMIN | NOT_FROZEN | 5 | 63 | `D-Departments`, `F-135`, `F-136`, `F-142`, `F-143` (directory, leave, training; commissions and performance reviews) |
+| HR_ADMIN | NOT_FROZEN | 4 | 63 | `F-135`, `F-136`, `F-142`, `F-143` (directory, leave, training; commissions and performance reviews) |
 | EXTERNAL | EXTERNAL_DEPENDENCY | 2 | 0 | `F-144` wearables, `F-208` AR repair guide |
 
 Judgement calls, stated plainly. Payroll is POST_MVP per `GAP-007` and
 `BL-EXCL-PAYROLL-DISBURSE`. The registry does not label any HR screen
 POST_MVP, so the screen assignment is this document's. HR administration is
 neither Minimum Mechanics nor payroll; it is held out of the freeze pending an
-owner decision rather than labelled post-MVP. The brief's "skills" element has
+owner decision rather than labelled post-MVP. Decided 2026-12-20: the owner put
+Departments (`D-Departments`) in the MVP, as CAP-PLATFORM / CORE; the remaining
+HR administration stays held out. The brief's "skills" element has
 no registered screen, and whether the technician record carries it was not
 verified. QC evidence sits in CAP-WORKSHOP and CAP-GOVERNANCE, which are frozen
 whole (section 3), so it is not duplicated here.
@@ -193,7 +195,7 @@ references, not run results: this freeze records no pass of its own.
 ## 5. Explicitly OUT of the freeze
 
 - **Reference-only platform screens:** 28 (`CAP-PLATFORM/REFERENCE`, matrix class POST-MVP), plus 6 platform screens blocked on external hardware or credentials.
-- **Post-MVP payroll:** `D-HRPayroll`, `F-140`, `F-141` and the 19 `/api/v1/payroll/*` endpoints. HR administration (5 screens, 63 endpoints) is held out pending owner decision.
+- **Post-MVP payroll:** `D-HRPayroll`, `F-140`, `F-141` and the 19 `/api/v1/payroll/*` endpoints. HR administration (4 screens, 63 endpoints; Departments moved into the MVP on 2026-12-20) is held out pending owner decision.
 - **Externally blocked integrations, not live and not certifiable here:** `EXT-003` ZATCA, `EXT-004` Moyasar, `EXT-005` Unifonic, `EXT-006` Wathq (all NOT_ASSESSED or NOT_STARTED in `EXTERNAL_DEPENDENCIES.json`; code exists or is unwritten, nothing is claimed live). The code paths stay in scope; live behaviour does not. `EXT-001` (no git remote) and `EXT-002` (no pg client on host) are environment blockers, not integrations.
 - **Matrix classes:** 7 EXTERNAL DEPENDENCY and 24 FUTURE screens system-wide.
 - **Customer app:** Insurance, Loans, Marketplace, Wallet (4 screens, 6 endpoints), pending owner decision. Insurance is outside the approved MVP per `GAP-008`.
