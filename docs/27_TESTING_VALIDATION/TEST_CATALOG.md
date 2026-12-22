@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1221 spec files containing 11593 test cases.
+1222 spec files containing 11600 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 890 | 8367 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 891 | 8374 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 971 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 59 | 704 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 405 | 5174 |
-| app | 612 | 4964 |
+| app | 613 | 4971 |
 | browser | 162 | 1103 |
 
 ## Suites
@@ -281,6 +281,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/ai-platform-screens.test.tsx` | UNIT_OR_API | 15 | owner, advisor |
 | `app/tests/component/ai-recommenders.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/app-shell.test.tsx` | UNIT_OR_API | 22 | owner, technician |
+| `app/tests/component/appointment-calendar-board.test.tsx` | UNIT_OR_API | 6 | advisor |
 | `app/tests/component/appointment-calendar-days.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/appointment-reminders.test.tsx` | UNIT_OR_API | 5 | frontdesk |
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
@@ -303,7 +304,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/billing/SalesManagement.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/board-approvals-roles-gaps.test.tsx` | UNIT_OR_API | 12 | owner |
 | `app/tests/component/board-page-phone.test.tsx` | UNIT_OR_API | 8 | — |
-| `app/tests/component/Button.test.tsx` | UNIT_OR_API | 5 | — |
+| `app/tests/component/Button.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/call-center-logs.test.tsx` | UNIT_OR_API | 9 | callcenter, frontdesk, manager |
 | `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 8 | callcenter, owner |
 | `app/tests/component/camera-capture.test.tsx` | UNIT_OR_API | 9 | — |

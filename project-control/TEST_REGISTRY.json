@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1221,
-    "cases": 11593,
+    "suites": 1222,
+    "cases": 11600,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8367,
+      "UNIT_OR_API": 8374,
       "CONTRACT": 704,
       "DATA_FIDELITY": 23
     }
@@ -9324,6 +9324,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-CALENDAR-BOARD-TEST-TSX",
+      "file": "app/tests/component/appointment-calendar-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointment calendar — the board (BOARD-004)"
+      ],
+      "cases": [
+        "keeps a blocked bay on the grid, dashed with its reason, instead of dropping it",
+        "heads a bay's column with its Arabic name in an Arabic session, the English name and code under it",
+        "counts the week's bookings in the week view, not the cursor's day alone",
+        "names the subject when the schedule cannot load, with the reassurance line, not the server text",
+        "offers the booking link inside the empty book on the desktop",
+        "says the bay is empty, not the day, when a bay filter leaves no booking on the phone"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-CALENDAR-DAYS-TEST-TSX",
       "file": "app/tests/component/appointment-calendar-days.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9916,11 +9944,12 @@
       "cases": [
         "renders the primary as a flat orange fill with on-orange text",
         "keeps outline and subtle as the secondary treatment",
+        "draws the blue variant solid with its busy ring in the white label colour",
         "paints disabled as a colour change rather than a fade",
         "marks a busy button, keeps its name and swallows the click",
         "calls onClick when not busy"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },

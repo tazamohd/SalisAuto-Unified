@@ -15,11 +15,13 @@ describe('AppointmentCalendar', () => {
   it('renders the schedule with its day/week and bay/technician toggles', async () => {
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
     expect(await screen.findByRole('heading', { name: 'Appointment Schedule' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Day' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Week' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Bays' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Technicians' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: "Today's arrivals" })).toHaveAttribute('href', '/reception-queue')
+    /* The board pairs its chrome labels in both languages: an English
+     * session reads the English first and the Arabic after it. */
+    expect(screen.getByRole('tab', { name: 'Day · يوم' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Week · الأسبوع' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Bays · مسارات الخدمة' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Technicians · الفنيون' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: "Today's arrivals · وصول اليوم" })).toHaveAttribute('href', '/reception-queue')
   })
 
   it('places real appointments on the grid', async () => {
@@ -33,7 +35,7 @@ describe('AppointmentCalendar', () => {
     const user = userEvent.setup()
     renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
     await screen.findAllByText(/Ahmed Al-Rashid/)
-    await user.click(screen.getByRole('tab', { name: 'Technicians' }))
+    await user.click(screen.getByRole('tab', { name: /^Technicians/ }))
     /* The fixture booking's technician heads a column of its own. */
     expect((await screen.findAllByText('Saeed Al-Zahrani')).length).toBeGreaterThan(0)
   })

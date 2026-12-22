@@ -2011,4 +2011,8 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Download example": "تنزيل مثال",
   "Money is in halalas (18.40 SAR is 1840). From Excel, save as CSV UTF-8. Up to this many rows per file:":
     "المبالغ بالهللات (18.40 ريال = 1840). من Excel احفظ الملف بصيغة CSV UTF-8. الحد الأقصى للصفوف في الملف:",
+
+  // ── AppointmentCalendar ──
+  "Couldn't load appointments": "تعذّر تحميل المواعيد",
+  "Bay blocked": "منصة محجوزة",
 }

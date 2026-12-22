@@ -1885,8 +1885,24 @@ its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue`
   side panel (Confirm booking for an awaiting live row, Open booking, Remind → reminders
   screen, Reschedule). «Book appointment» is a link to the new booking page, shown only with
   `appointments:c`. **Gaps:** the open-slot count in the header (no working hours to count
-  against); the phone number on a booking (an appointment carries none); the «blocked» bay
-  (no bay-closure record); the «Suggestion only» card (no source).
+  against); the phone number on a booking (an appointment carries none); the «Suggestion
+  only» card (no source). The «blocked» bay was listed here as having no bay-closure record;
+  `service_bays` has carried `status`, `blocked_reason` and `blocked_since` since migration
+  0042, so BOARD-004 (2026-12-22) draws it: the column dashed across the whole window with
+  its reason, since the record has no end time.
+  - **BOARD-004 follow-up (2026-12-22).** A fresh design review against the desktop, dark,
+    mobile and States boards closed, with existing data: hour lines on `--chip`; the dark
+    column head on the page colour; bay heads from `nameAr`; the week's count in the week
+    view; the board's load-error and empty-state copy and action; «No bookings on this bay»
+    under a bay filter; controls on the title row and «Today's arrivals» at the end of the
+    trail; the chrome labels as Arabic · English pairs in both languages (`tPair`, with the
+    calendar's pairs added to `chrome-pairs.ts` from the dictionaries); the phone card's
+    Confirm solid blue, so the Book bar is the only orange. Still open, by decision or data:
+    the segmented group-by control (no such component; `Tabs` pill kept), the block's third
+    line, the legend's clock time, the mobile size nits, and the product questions on status
+    naming, the panel's stage action and a default selection. The «`OWNS_MOBILE_CHROME`»
+    note above is stale: that symbol no longer exists; the phone screens sit under the
+    shell's app bar.
 - **BookAppointment** (`/book-appointment`, class B′, the edit modal's `AppointmentForm` in a
   `page` layout, so both share one schema and the server's bay rule). Numbered sections, a
   7-day strip and a half-hour time grid that marks a time taken only when the picked bay holds

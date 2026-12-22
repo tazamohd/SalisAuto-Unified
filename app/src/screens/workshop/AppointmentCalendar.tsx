@@ -9,7 +9,7 @@ import { PhoneBoard } from '@/components/shell/BoardPage'
 import { MobileFilterPills } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Bilingual } from '@/components/ui/Bilingual'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { DatePill } from '@/components/ui/DatePill'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -60,9 +60,10 @@ import { labelOfMinute, minuteOf, type Appointment } from './schedule'
  *
  *  Left out because nothing supplies them, so a value would be invented: the
  *  "N open slots" count (no working-hours or bay-capacity setting exists), the
- *  customer's phone (the booking carries no phone), the blocked-bay treatment
- *  (a bay out of service has no time range), and the "Suggestion only"
+ *  customer's phone (the booking carries no phone), and the "Suggestion only"
  *  earlier-slot card (no suggestion source). See WAVE-0's appointments gap list.
+ *  A blocked bay (`service_bays.status`) is drawn across the whole window with
+ *  its reason: the record has no end time, so the day is all it can cover.
  *
  *  Phone, under the shell's app bar: `PhoneBoard`'s `h1` with the arrivals
  *  link beside it, a five-day strip, the bay filter, the day's bookings as
@@ -82,19 +83,36 @@ type Group = 'bay' | 'tech'
 
 const techOf = (appt: Appointment): string => (appt.tech ?? '').trim()
 
-/** The day's columns: the garage's active bays (or its technicians) in their
- *  own order, plus any lane a booking names that the list does not — a bay
- *  typed before the bays were set up stays visible rather than vanishing. */
+/** A bay's column head, as the board draws it: the name in the session's
+ *  language over the other one, then the code. A bay with no Arabic name
+ *  keeps its name and code. */
+function bayLane(bay: ServiceBayRow, rtl: boolean): CalendarLane {
+  const arabic = bay.nameAr?.trim() || null
+  const label = rtl && arabic ? arabic : bay.name
+  const other = arabic ? (rtl ? bay.name : arabic) : null
+  return {
+    key: bay.name.trim(),
+    label,
+    sub: [other, bay.code].filter(Boolean).join(' · '),
+    ...(bay.status === 'blocked' ? { blocked: { reason: bay.blockedReason?.trim() || null } } : {}),
+  }
+}
+
+/** The day's columns: the garage's bays (or its technicians) in their own
+ *  order — a blocked bay stays, drawn blocked, rather than vanishing — plus
+ *  any lane a booking names that the list does not: a bay typed before the
+ *  bays were set up stays visible too. */
 function lanesFor(
   group: Group,
   dayRows: readonly Appointment[],
   bays: readonly ServiceBayRow[],
   techNames: readonly string[],
   t: (key: string) => string,
+  rtl: boolean,
 ): CalendarLane[] {
   const lanes: CalendarLane[] =
     group === 'bay'
-      ? bays.filter((bay) => bay.status === 'active').map((bay) => ({ key: bay.name.trim(), label: bay.name, sub: bay.code }))
+      ? bays.map((bay) => bayLane(bay, rtl))
       : techNames.map((name) => ({ key: name.trim(), label: name }))
   const known = new Set(lanes.map((lane) => lane.key))
   const laneOf = group === 'bay' ? bayOf : techOf
@@ -189,8 +207,8 @@ export function AppointmentCalendar() {
     [technicians.data],
   )
   const lanes = useMemo(
-    () => lanesFor(group, dayRows, (bays.data ?? []) as readonly ServiceBayRow[], techNames, t),
-    [group, dayRows, bays.data, techNames, t],
+    () => lanesFor(group, dayRows, (bays.data ?? []) as readonly ServiceBayRow[], techNames, t, rtl),
+    [group, dayRows, bays.data, techNames, t, rtl],
   )
   const selected = dayRows.find((appt) => apptKey(appt) === selectedKey) ?? null
 
@@ -218,15 +236,16 @@ export function AppointmentCalendar() {
     }
   }
 
-  const bookedLine = `${t('Bookings')} · ${dayRows.length}`
+  /* The count is of what the grid shows: the day, or in the week view the
+   * week's placeable bookings. */
+  const shownCount = view === 'week' && !isMobile ? rows.filter((appt) => minuteOf(appt) !== null).length : dayRows.length
+  const bookedLine = `${t('Bookings')} · ${shownCount}`
 
   const body = appointments.isError ? (
     <Card>
-      <ErrorState
-        title={t("Couldn't load this")}
-        description={appointments.error?.message}
-        onRetry={() => void appointments.refetch()}
-      />
+      {/* The board's load error: the subject in the title and the
+       * reassurance line under it, not the server's own wording. */}
+      <ErrorState title={t("Couldn't load appointments")} onRetry={() => void appointments.refetch()} />
     </Card>
   ) : appointments.isLoading ? (
     <Card className="p-6">
@@ -241,6 +260,15 @@ export function AppointmentCalendar() {
         icon="CalendarX"
         title={t('No appointments booked yet')}
         description={t('Appointments appear on this calendar as soon as one is booked.')}
+        action={
+          /* The phone keeps "Book appointment" in its action bar. */
+          canCreate && !isMobile ? (
+            <Link to="/book-appointment" className={BOOK_LINK}>
+              <Icon name="Plus" size={16} />
+              {t('Book appointment')}
+            </Link>
+          ) : undefined
+        }
       />
     </Card>
   ) : null
@@ -274,7 +302,7 @@ export function AppointmentCalendar() {
             setSelectedKey(null)
           }}
           rows={rows}
-          bays={lanesFor('bay', dayRows, (bays.data ?? []) as readonly ServiceBayRow[], [], t)}
+          bays={lanesFor('bay', dayRows, (bays.data ?? []) as readonly ServiceBayRow[], [], t, rtl)}
           state={body}
           canCreate={canCreate}
           canEdit={canEdit}
@@ -289,17 +317,19 @@ export function AppointmentCalendar() {
 
   return (
     <div className="flex min-w-0 animate-fade-up flex-col gap-5 motion-reduce:animate-none">
+      {/* The board's trail, with today's arrivals at its end. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Breadcrumbs separator="slash" items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Appointments' }]} />
+        <Link to="/reception-queue" className="ms-auto text-sm font-semibold text-link">
+          <Pair en="Today's arrivals" />
+        </Link>
+      </div>
       <PageHeader
-        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Appointments' }]}
         title="Appointment Schedule"
         titleEn="Appointments"
         subtitle={appointments.isSuccess ? bookedLine : undefined}
-      />
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Link to="/reception-queue" className="me-auto text-sm font-semibold text-link">
-          {t("Today's arrivals")}
-        </Link>
+        actions={
+          <>
         <button
           type="button"
           aria-label={t(view === 'week' ? 'Previous week' : 'Previous day')}
@@ -318,15 +348,15 @@ export function AppointmentCalendar() {
           <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={18} />
         </button>
         <Button variant="secondary" className="min-h-11" onClick={() => setCursor(new Date())}>
-          <Bilingual inline en="Today" />
+          <Pair en="Today" />
         </Button>
         <Tabs variant="pill" value={view} onChange={(next) => setView(next as 'day' | 'week')}>
           <TabList label="View">
             <Tab id="day">
-              <Bilingual inline en="Day" subClassName="text-current opacity-80" />
+              <Pair en="Day" />
             </Tab>
             <Tab id="week">
-              <Bilingual inline en="Week" subClassName="text-current opacity-80" />
+              <Pair en="Week" />
             </Tab>
           </TabList>
         </Tabs>
@@ -334,21 +364,25 @@ export function AppointmentCalendar() {
           <Tabs variant="pill" value={group} onChange={(next) => setGroup(next as Group)}>
             <TabList label="Group by">
               <Tab id="bay">
-                <Bilingual inline en="Bays" subClassName="text-current opacity-80" />
+                <Pair en="Bays" />
               </Tab>
               <Tab id="tech">
-                <Bilingual inline en="Technicians" subClassName="text-current opacity-80" />
+                <Pair en="Technicians" />
               </Tab>
             </TabList>
           </Tabs>
         ) : null}
-        {canCreate ? (
+        {/* While the book is empty, its empty state carries the one Book
+         * link (the States board); the view keeps one orange action. */}
+        {canCreate && anyBooking.data?.length !== 0 ? (
           <Link to="/book-appointment" className={BOOK_LINK}>
             <Icon name="Plus" size={16} />
-            {t('Book appointment')}
+            <Pair en="Book appointment" />
           </Link>
         ) : null}
-      </div>
+          </>
+        }
+      />
 
       <Legend />
 
@@ -391,24 +425,28 @@ function Legend() {
     <ul className="m-0 flex list-none flex-wrap items-center gap-4 p-0 text-xs text-muted" aria-label={t('Legend')}>
       <li className="inline-flex items-center gap-1.5">
         <span aria-hidden className={cn(swatch, 'bg-salis-blue')} />
-        {t('Completed')}
+        <Pair en="Completed" />
       </li>
       <li className="inline-flex items-center gap-1.5">
         <span aria-hidden className={cn(swatch, 'border border-salis-blue bg-blue-tint')} />
-        {t('Confirmed')}
+        <Pair en="Confirmed" />
       </li>
       <li className="inline-flex items-center gap-1.5">
         <span aria-hidden className={cn(swatch, 'border border-dashed border-salis-orange bg-orange-tint')} />
         <Icon name="AlertTriangle" size={12} className="text-orange-ink" />
-        {t('Unconfirmed')}
+        <Pair en="Unconfirmed" />
       </li>
       <li className="inline-flex items-center gap-1.5">
         <span aria-hidden className={cn(swatch, 'border border-border bg-chip')} />
-        {t('Cancelled')}
+        <Pair en="Cancelled" />
+      </li>
+      <li className="inline-flex items-center gap-1.5">
+        <span aria-hidden className={cn(swatch, 'border-2 border-dashed border-border')} />
+        <Pair en="Bay blocked" />
       </li>
       <li className="inline-flex items-center gap-1.5">
         <span aria-hidden className="inline-block h-[3px] w-3.5 bg-salis-orange" />
-        {t('Now')}
+        <Pair en="Now" />
       </li>
     </ul>
   )
@@ -469,12 +507,12 @@ function BookingPanel({
         awaiting && live ? (
           <Button size="lg" className="w-full" loading={busy} onClick={() => onConfirm(appt)}>
             <Icon name="CalendarCheck" size={16} />
-            {t('Confirm booking')}
+            <Pair en="Confirm booking" />
           </Button>
         ) : (
           <Button size="lg" className="w-full" onClick={() => onOpen(appt)}>
             <Icon name="Pencil" size={16} />
-            {t('Open booking')}
+            <Pair en="Open booking" />
           </Button>
         )
       ) : null}
@@ -482,11 +520,11 @@ function BookingPanel({
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" onClick={() => navigate('/appointment-reminders')}>
             <Icon name="Bell" size={14} />
-            {t('Remind')}
+            <Pair en="Remind" />
           </Button>
           <Button variant="secondary" onClick={() => onOpen(appt)}>
             <Icon name="CalendarClock" size={14} />
-            {t('Reschedule')}
+            <Pair en="Reschedule" />
           </Button>
         </div>
       ) : null}
@@ -495,10 +533,11 @@ function BookingPanel({
 }
 
 function PanelFact({ label, children }: { label: string; children: ReactNode }) {
-  const { t } = usePreferences()
   return (
     <div>
-      <dt className="text-muted">{t(label)}</dt>
+      <dt className="text-muted">
+        <Pair en={label} />
+      </dt>
       <dd className="m-0 mt-0.5 font-semibold text-heading">{children}</dd>
     </div>
   )
@@ -554,14 +593,14 @@ function MobileCalendar({
           to="/reception-queue"
           className="inline-flex h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-link no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
         >
-          {t('Arrivals')}
+          <Pair en="Arrivals" />
         </Link>
       }
       actionBar={
         canCreate ? (
           <Link to="/book-appointment" className={cn(BOOK_LINK, 'h-13 w-full')}>
             <Icon name="Plus" size={18} />
-            {t('Book appointment')}
+            <Pair en="Book appointment" />
           </Link>
         ) : undefined
       }
@@ -602,7 +641,7 @@ function MobileCalendar({
       <div className="flex flex-col gap-2.5">
         {state ??
           (items.length === 0 ? (
-            <p className="m-0 py-8 text-center text-sm text-muted">{t('No bookings on this day')}</p>
+            <p className="m-0 py-8 text-center text-sm text-muted">{t(bay === 'all' ? 'No bookings on this day' : 'No bookings on this bay')}</p>
           ) : (
             items.map((appt) => {
               const key = apptKey(appt)
@@ -653,14 +692,21 @@ function MobileCalendar({
                         </span>
                         {canEdit ? (
                           appt.status === 'awaiting' && rowId(appt) ? (
-                            <Button size="md" loading={busy} onClick={() => onConfirm(appt)}>
+                            /* The board's card action is solid blue: the orange
+                             * is the Book bar's, one per view. */
+                            <Button
+                              size="md"
+                              variant="blue"
+                              loading={busy}
+                              onClick={() => onConfirm(appt)}
+                            >
                               <Icon name="CalendarCheck" size={16} />
-                              {t('Confirm booking')}
+                              <Pair en="Confirm booking" />
                             </Button>
                           ) : (
                             <Button size="md" variant="secondary" onClick={() => onOpen(appt)}>
                               <Icon name="Pencil" size={16} />
-                              {t('Open booking')}
+                              <Pair en="Open booking" />
                             </Button>
                           )
                         ) : null}
@@ -673,5 +719,27 @@ function MobileCalendar({
           ))}
       </div>
     </PhoneBoard>
+  )
+}
+
+/** One of the board's paired chrome labels — "حجز موعد · Book appointment" —
+ *  in both languages, the session's reading first. The second reading comes
+ *  from `tPair` (the chrome map in English, the dictionary in Arabic); a label
+ *  with no second reading shows one line rather than the same word twice. */
+function Pair({ en }: { en: string }) {
+  const { tPair, rtl } = usePreferences()
+  const pair = tPair(en)
+  return (
+    <span>
+      <span lang={rtl ? 'ar' : 'en'}>{pair.primary}</span>
+      {pair.secondary ? (
+        <>
+          {' · '}
+          <span lang={rtl ? 'en' : 'ar'} className="opacity-80">
+            {pair.secondary}
+          </span>
+        </>
+      ) : null}
+    </span>
   )
 }

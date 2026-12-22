@@ -356,7 +356,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
-Evidence (2026-12-22, A015, in progress; not closed):
+Evidence (2026-12-22, A015, in progress; not closed — product questions open):
 - **Identity.** The board `AppointmentsCalendar` is the routed screen `AppointmentCalendar` at `/appointment-calendar` (`app/src/screens/workshop/AppointmentCalendar.tsx`). Both alias maps carry it, and it is ported per `project-control/design-port/WAVE-0.md` ("Screens — appointments", 2026-11-12), with its four recorded gaps.
 - **Defect found and fixed: whole days fell off the calendar.** The screen read one list page of appointments, at most 200 rows, sorted by start minute across every date. Once a garage had more than 200 bookings on its books, whole days dropped off the grid with no message. Saving a booking did not bring them back.
   - It now reads only the days on screen: the selected day in the day view and on the phone, and the Sunday-to-Saturday week the grid draws in the week view (`weekDays`, now shared with `CalendarGrid.tsx`).
@@ -370,7 +370,19 @@ Evidence (2026-12-22, A015, in progress; not closed):
   - confirming a booking from the calendar sends its version.
   - Mutation checks: with the old read, both variants of the first test fail; with the schedule cached as a plain array, the version test fails.
   - The other appointment suites (50 tests), `npm run gates` and the app typecheck pass.
-- **Not yet done against the shared board checklist:** a fresh design comparison against `AppointmentsCalendar.dc.html`, the sweep suites (light/dark, mobile/tablet, RTL geometry, axe), and a live-lane browser run. WAVE-0's four gaps remain open, each for lack of a data source: the open-slot count, the customer's phone, the blocked bay and the "Suggestion only" card.
+- **Live lane.** CI's "Live API end-to-end" job ran FD3 (book on `/appointments`, reschedule from the calendar's panel, the moved block drawn on its day) and WF2 (open the job card from a calendar booking) against the real API and PostgreSQL on the merge of `d442f2f0` (`dde899b8`): both passed, 48 passed and 1 skipped in the lane. Their comments on how the calendar reads were corrected in `303d81b3`.
+- **Sweeps (salis-sweeps, before the design fixes).** Quadrants 28/28 (`e2e/quadrants/AppointmentsCalendar.spec.ts`, light/dark × en/ar); axe inventory, tablet (8 sizes) and RTL geometry 12/12 for `/appointment-calendar`; `audit-arabic --only /appointment-calendar` clean at 1280 (owner, frontdesk) and 390.
+- **Design review (salis-design-review) against `AppointmentsCalendar{,.Dark,.Mobile}.dc.html` and `States.dc.html`.** Fixed with existing data:
+  - hour lines on `--chip` (they were near-invisible), the dark day-view column head on the page colour, and the week's weekday names from `Intl` instead of hand-kept arrays;
+  - bay heads from `nameAr` in an Arabic session, the other name and code under it;
+  - the blocked bay: WAVE-0 recorded it as having no data, but `service_bays.status`/`blocked_reason` exist (migration 0042). A blocked bay used to vanish from the grid; it now stays, dashed across the window with its reason, with a legend entry;
+  - the subtitle counts the week in the week view;
+  - load error: "Couldn't load appointments" with the board's reassurance line, not the server's raw text; the empty book carries the Book link on the desktop; a bay filter with no bookings says "No bookings on this bay";
+  - the controls on the title row and "Today's arrivals" at the end of the trail; the chrome labels as Arabic · English pairs in both languages through `tPair` (the calendar's pairs added to `chrome-pairs.ts`, copied from the dictionaries; "Bay blocked" Arabic copied from the board);
+  - the phone card's Confirm solid blue, so the Book bar is the view's one orange.
+  - Tests: `app/tests/component/appointment-calendar-board.test.tsx` (6), each failing against the code before the fixes; `workshop-schedule.test.tsx` now asserts the paired tab and link names.
+- **Gate-keeper (salis-gate-keeper) and the sweeps re-run after the fixes.** Gates, logical CSS, aria copy and typecheck clean; every new `chrome-pairs.ts` value equals the dictionaries'. The sweeps re-ran on a fresh build: quadrants 28/28, axe/tablet/RTL 12/12, the Arabic audit clean in all three runs. Two defects it found are fixed: the empty book showed two Book links (the header's now steps aside while the empty state carries one; `tests/read-empty-states.test.tsx` caught it), and the phone Confirm's busy ring was blue on blue, so `Button` gained a `blue` variant whose ring takes the white label colour (`tests/component/Button.test.tsx`). Its advisories stay open: the Arabic "منصة محجوزة" (the board's wording) can read as "booked" on a booking calendar and uses منصة where the screen says مسار الخدمة; the desktop panel's Confirm is orange beside the orange Book link; a blocked bay has no blocked state on the phone; 11px text in the column heads; and the local `Pair` repeats `Bilingual`'s inline mode with `tPair`.
+- **Still open.** WAVE-0's three data gaps (open-slot count, customer phone, "Suggestion only" card). The segmented group-by control (no such component; the `Tabs` pill stays), the block's third line, the legend's clock time and small phone sizes. Three product questions are with the product owner: whether solid blue reads "Completed" or "In service", whether the panel's main action should follow the booking's stage (check in, open job card), and whether a booking is selected by default.
 
 ### BOARD-005
 

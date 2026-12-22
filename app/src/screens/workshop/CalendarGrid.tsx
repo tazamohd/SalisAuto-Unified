@@ -1,6 +1,7 @@
 // Design: project/workshop-flow/AppointmentsCalendar.dc.html
 import { useMemo } from 'react'
 import { cn } from '@/lib/cn'
+import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import { Icon } from '@/components/ui/Icon'
@@ -46,11 +47,13 @@ const DAY_PX_PER_MIN = 64 / 60
 
 /** One column of the day view. `key` is what `laneOf` returns for a booking
  *  in it; `label` and `sub` are shown in the column head as given — a bay's
- *  or a technician's own name. */
+ *  or a technician's own name. `blocked` marks a bay taken out of service
+ *  (`service_bays.status`), with the reason given when it was blocked. */
 export interface CalendarLane {
   key: string
   label: string
   sub?: string
+  blocked?: { reason: string | null }
 }
 
 export interface CalendarGridProps {
@@ -299,7 +302,7 @@ function nowMinute(now: Date): number | null {
 }
 
 export function CalendarGrid({ appointments, date, view, onSelect, lanes, laneOf = bayOf, selectedKey }: CalendarGridProps) {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, language } = usePreferences()
 
   const hours = useMemo(() => {
     const out: number[] = []
@@ -323,7 +326,7 @@ export function CalendarGrid({ appointments, date, view, onSelect, lanes, laneOf
       <ScrollRegion label="Day schedule" className="rounded-xl border border-border bg-card">
         <div style={{ minWidth: 64 + Math.max(columns.length, 1) * 120 }}>
           <div
-            className="grid rounded-t-xl border-0 border-b border-solid border-border bg-page dark:bg-chip"
+            className="grid rounded-t-xl border-0 border-b border-solid border-border bg-page"
             style={{ gridTemplateColumns: template }}
           >
             <span />
@@ -347,10 +350,25 @@ export function CalendarGrid({ appointments, date, view, onSelect, lanes, laneOf
                   <span
                     key={m}
                     aria-hidden
-                    className="absolute inset-x-0 h-px bg-row-hover"
+                    className="absolute inset-x-0 h-px bg-chip"
                     style={{ top: (m - DAY_START) * DAY_PX_PER_MIN }}
                   />
                 ))}
+                {lane.blocked ? (
+                  /* The board's blocked bay: the column dashed for the whole
+                   * window. A blocked bay has no end time, so it covers the
+                   * day; any booking still in it is drawn over it. */
+                  <div
+                    data-blocked-bay
+                    className="absolute inset-x-1 bottom-0.5 top-0.5 flex flex-col gap-0.5 rounded-lg border-2 border-dashed border-border bg-page px-2 py-1.5 text-muted"
+                  >
+                    <span className="flex items-center gap-1 text-xs font-semibold">
+                      <Icon name="Construction" size={12} />
+                      {t('Bay blocked')}
+                    </span>
+                    {lane.blocked.reason ? <span className="text-[11px] leading-snug">{lane.blocked.reason}</span> : null}
+                  </div>
+                ) : null}
                 {forDay
                   .filter((a) => laneOf(a) === lane.key)
                   .map((appt) => {
@@ -394,9 +412,9 @@ export function CalendarGrid({ appointments, date, view, onSelect, lanes, laneOf
   // Week view — Sun–Sat around `date`.
   const gridHeight = WINDOW * WEEK_PX_PER_MIN
   const days = weekDays(date)
-  const dayNames = rtl
-    ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
-    : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  /* The weekday names from the platform's calendar data for the session's
+   * language, not a hand-kept list. */
+  const dayNames = days.map((d) => formatDate(d, language, { weekday: 'short' }))
 
   return (
     <ScrollRegion label="Calendar" className="rounded-xl border border-border bg-card">
