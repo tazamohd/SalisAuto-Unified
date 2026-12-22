@@ -72,12 +72,16 @@ GitHub Actions tab puts the secrets to work without a human typing a credential.
 Proposed, not run:
 
 ```
-# 1. create/migrate the staging database, then the UAT tenant (uses repo secrets)
+# 1. take and verify a staging backup FIRST (read-only on staging). The
+#    migrations in step 2 change the schema, so the restore point has to exist
+#    and be verified before they are dispatched - a migration that fails then
+#    leaves a verified pre-migration restore point behind it.
+gh workflow run staging-backup-drill.yml --repo tazamohd/SalisAuto-Unified
+
+# 2. only once the drill has succeeded: create/migrate the staging database,
+#    then the UAT tenant (uses repo secrets)
 gh workflow run staging-db-setup.yml --repo tazamohd/SalisAuto-Unified
 gh workflow run staging-uat-tenant.yml  --repo tazamohd/SalisAuto-Unified
-
-# 2. take and verify a staging backup before any migration (read-only on staging)
-gh workflow run staging-backup-drill.yml --repo tazamohd/SalisAuto-Unified
 
 # 3. deploy the reviewed commit to stage, then run the live e2e lane against it
 gh workflow run deploy-api.yml --repo tazamohd/SalisAuto-Unified \
@@ -130,11 +134,16 @@ gh workflow run staging-backup-drill.yml --repo tazamohd/SalisAuto-Unified
 # production: the deploy path already dumps before it migrates; to take an
 # independent one first, run the repo's own drill against the production URL
 # (requires the production database URL, which does not exist as a secret yet)
-npm --prefix server run ops:backup
+npm --prefix server run ops:backup -- run
 npm --prefix server run ops:restore-drill
 ```
 
-Both commands need a database URL that is not in the repository today. The staging
+ops:backup takes a subcommand and exits 2 without one, so the run above is not
+"npm run ops:backup" on its own: "run" dumps, encrypts, archives, uploads and prunes;
+"check" reports whether the last good backup is late (exit 1 when it is) and never
+touches the network; "verify-latest" downloads what is stored and verifies it.
+
+All of these need a database URL that is not in the repository today. The staging
 one can be supplied by the backup-drill workflow, which already holds the staging
 secret. The production one needs a production database URL to be provisioned (section 5).
 
