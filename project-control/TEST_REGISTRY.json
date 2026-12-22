@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1204,
-    "cases": 11491,
+    "suites": 1208,
+    "cases": 11504,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8278,
+      "UNIT_OR_API": 8291,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -15704,6 +15704,55 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-SHELL-TEST-TSX",
+      "file": "app/tests/component/technician-shell.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician's chrome",
+        "the technician surface"
+      ],
+      "cases": [
+        "is the portal chrome on the workshop screens the technician opens",
+        "leaves another role the operational shell",
+        "claims the two workshop screens the technician opens",
+        "is the technician's own chrome on any other screen they may open",
+        "leaves every other role the surface the route belongs to"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/health-check-report",
+          "norm": "customer-portal/health-check-report"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/client-portal-invoices",
+          "norm": "client-portal-invoices"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-TIME-CLOCK-TEST-TSX",
       "file": "app/tests/component/technician-time-clock.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17003,6 +17052,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-CARD-ACCESS-TEST-TSX",
+      "file": "app/tests/component/workshop-job-card-access.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job card — a panel the role may not read"
+      ],
+      "cases": [
+        "says so on the invoice-backed panels instead of claiming the card is empty",
+        "leaves a role that may read the invoice the real empty state"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-CARD-DETAIL-TEST-TSX",
       "file": "app/tests/component/workshop-job-card-detail.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17298,6 +17372,30 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-QC-SAVED-RESULT-TEST-TSX",
+      "file": "app/tests/component/workshop-qc-saved-result.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the QC screen and the result already recorded"
+      ],
+      "cases": [
+        "shows the attempt on file, read-only",
+        "shows no record for a card that has none"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
       "file": "app/tests/component/workshop-reports-dod.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17524,6 +17622,22 @@
         "technician",
         "qc"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-STEPPER-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-stepper.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the stage rail"
+      ],
+      "cases": [
+        "marks the stage the card is really at, not the screen it is on",
+        "falls back to the screen stage when the card records none"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-TECHNICIAN-KB-TEST-TSX",
@@ -20672,8 +20786,9 @@
       "cases": [
         "matches the flat hyphenated sub-routes as well as nested ones",
         "never lets a prefix swallow a longer sibling route",
-        "gives the technician five real tabs on the phone bar, on the flat routes too",
+        "gives the technician seven real tabs on the phone bar, on the flat routes too",
         "gives the purchase agent a surface whose brand link lands on a real route",
+        "gives the technician their own chrome on a route no surface claims",
         "gives the client portal its five tabs, home first",
         "shows skeleton numerals while loading, then the current job with Open Job as its action",
         "does not read the schedule a QC login has no grant for, and shows no schedule",
@@ -20681,7 +20796,7 @@
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -20750,6 +20865,16 @@
         },
         {
           "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
           "path": "/technician-portal-profile",
           "norm": "technician-portal-profile"
         },
@@ -20765,13 +20890,13 @@
         },
         {
           "method": null,
-          "path": "/another-unclaimed-portal",
-          "norm": "another-unclaimed-portal"
+          "path": "/logout-confirmation",
+          "norm": "logout-confirmation"
         },
         {
           "method": null,
-          "path": "/logout-confirmation",
-          "norm": "logout-confirmation"
+          "path": "/another-unclaimed-portal",
+          "norm": "another-unclaimed-portal"
         },
         {
           "method": null,
@@ -25213,13 +25338,14 @@
       "cases": [
         "checks the garage’s own list and records the pass before moving the card",
         "needs a reason to send the car back, and records it with what failed",
+        "re-reads the attempt after a result is recorded, so a returned card stops reading as a pass",
         "flips each row’s bilingual status chip with that row’s own answer",
         "moves nothing when the server refuses the record",
         "keeps one choice per item, and moves it when another is picked",
         "will not pass a card with an item on Monitor, and records nothing",
         "sends Monitor and Needs repair back as not passed, with the reason"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,

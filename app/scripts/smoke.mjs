@@ -1782,6 +1782,14 @@ const SHELL_CONTRACT = {
     if (page.aside) problems.push('portal shell rendered the operational sidebar')
     return problems
   },
+  /* The technician shell resolves by role: a technician gets the portal
+   * chrome, everyone else the operational one. The registry walk signs in as
+   * the owner (see `openPage`), so a route that declares this shell is judged
+   * here against the operational shell it draws for that role - the same
+   * 1-2 sidebars and one <main> the AppShell contract demands. A walk that
+   * seeded the technician role instead would find no operational sidebar at
+   * all, which the caller already treats as a screen with its own layout. */
+  TechnicianShell: (page) => SHELL_CONTRACT.AppShell(page),
   KioskShell: (page) => {
     const problems = []
     if (page.aside) problems.push('kiosk shell rendered the operational sidebar')
