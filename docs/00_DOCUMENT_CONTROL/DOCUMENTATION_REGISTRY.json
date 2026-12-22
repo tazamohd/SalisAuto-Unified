@@ -2697,8 +2697,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 11549,
-      "lines": 108,
+      "bytes": 13796,
+      "lines": 136,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
