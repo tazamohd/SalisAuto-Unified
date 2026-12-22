@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1186 spec files containing 11352 test cases.
+1187 spec files containing 11367 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 864 | 8167 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 865 | 8182 | Handler behaviour, repository seam, presentation |
 | E2E | 140 | 965 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 395 | 5060 |
-| app | 595 | 4866 |
+| app | 596 | 4881 |
 | browser | 159 | 1097 |
 
 ## Suites
@@ -569,6 +569,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-obd-bridge.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/workshop-obd.test.tsx` | UNIT_OR_API | 5 | technician |
 | `app/tests/component/workshop-print-load-failure.test.tsx` | UNIT_OR_API | 4 | — |
+| `app/tests/component/workshop-reports-dod.test.tsx` | UNIT_OR_API | 15 | manager |
 | `app/tests/component/workshop-schedule.test.tsx` | UNIT_OR_API | 13 | owner, technician |
 | `app/tests/component/workshop-signature.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-stage-chain.test.tsx` | UNIT_OR_API | 7 | owner, manager, technician |

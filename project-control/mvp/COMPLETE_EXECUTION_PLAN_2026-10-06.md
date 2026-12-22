@@ -355,7 +355,7 @@ This section exists so the MVP plan is not only frontend/backend/database work. 
 - Payments: Moyasar account, live/sandbox keys, webhook secret, refund support, reconciliation exports, payout account.
 - ZATCA: sandbox/onboarding path, CSR/CSID, e-invoice settings, clearance/reporting, credit/debit note testing.
 - Wathq/business verification: account/access, API terms, CR/UNN/VAT data mapping, fallback pending state.
-- Maps/location: provider decision, terms, production key, quota/cost, geocoding, fallback and privacy rules.
+- Maps/location: out of the MVP by owner decision, 2026-12-22 (`docs/gov-access/maps-geocoding-routing.md` §2). After the MVP: provider, terms, production key, quota/cost, geocoding, fallback and privacy rules.
 - Storage/media: production bucket/account, media size/type policy, retention, signed URLs, wrong-tenant tests.
 - Analytics: product analytics provider or first-party events, consent handling, event dictionary, dashboard ownership.
 - Error/support tooling: error tracker, support mailbox/helpdesk, incident channel, status page if used.
