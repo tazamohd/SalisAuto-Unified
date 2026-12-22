@@ -235,7 +235,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 14,
       "dataBacked": 14,
-      "endpoints": 135
+      "endpoints": 136
     },
     {
       "capability": "CAP-VEHICLES",
@@ -301,8 +301,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1572,
-      "attributed": 1572,
+      "total": 1573,
+      "attributed": 1573,
       "ok": true
     },
     "surfaces": [
