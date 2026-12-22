@@ -25,7 +25,7 @@
 | UNF-014 | P1 | 7 | alert must reach a named on-call person | Operations / release | 0 task(s) |
 | UNF-015 | P1 | 7 | certified database and backup host | Operations / release | 0 task(s) |
 | API-010 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
-| API-002 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
+| API-002 | P1 | 8 | product disposition — **decided 2026-12-22: connected for this release** (see `docs/tasks/07-workshop-jobs-and-approvals.md#api-002`) | Product | 0 task(s) |
 | API-003 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
 | API-004 | P1 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |
 | API-043 | P2 | 8 | product disposition: connect for this release, or truthful not-configured | Product | 0 task(s) |

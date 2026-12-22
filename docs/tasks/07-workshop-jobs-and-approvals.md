@@ -668,7 +668,7 @@ Acceptance: Reconcile technician directory, schedule and report fixtures with ac
 **Reception arrival queue**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Open
+- Status: Closed — connected for this release (product owner, 2026-12-22)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18
 - Source: LIVE unavailable-feature table and page inventory
@@ -689,9 +689,9 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
   - new: another tenant's queue does not list the ticket, and their move on it answers 404 (never 403) and changes nothing.
 - **Persistence through the screen.** New live spec `app/e2e/live/api-002-reception-queue.spec.ts` runs a real browser, API and PostgreSQL. The front desk adds a walk-in, calls them to the counter and serves them using the screen's own buttons. Each status is read back from `GET /reception/queue`, and a served ticket offers no further move. It passed locally against a freshly migrated and seeded database.
 - **Loading and error states.** "Reading the queue…" while loading, and "Could not read the queue" with Retry on failure (screen code). The existing component tests are in `app/tests/workshop-reception-check-in.test.tsx`.
-- **Disposition:** awaiting the product owner. The evidence supports "connected for this release". The demo build keeps its not-configured notice.
+- **Disposition (product owner, 2026-12-22): connected for this release.** The live queue is the release behaviour. A build with no API, such as the deployed demo, keeps its truthful not-configured notice, which is not a defect.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
 ### API-003
 
