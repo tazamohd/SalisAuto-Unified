@@ -175,6 +175,8 @@ export const CHROME_PAIRS: Readonly<Record<string, string>> = {
   "Reschedule": "إعادة جدولة",
   "Confirm booking": "تأكيد الحجز",
   "Open booking": "فتح الحجز",
+  "Check in": "استقبال",
+  "Open job card": "فتح بطاقة العمل",
   "Completed": "مكتمل",
   "Confirmed": "مؤكد",
   "Unconfirmed": "غير مؤكد",

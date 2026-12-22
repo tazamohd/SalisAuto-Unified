@@ -583,6 +583,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "serviceBays",
         "technicians"
       ],

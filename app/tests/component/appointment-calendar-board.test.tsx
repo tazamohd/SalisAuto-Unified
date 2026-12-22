@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Route, Routes, useLocation } from 'react-router'
 import { renderWithProviders } from '../helpers/render'
 import { arrange } from '../helpers/fixture-arrange'
 /* Static named import so the registry's component-test detector credits this
@@ -8,7 +9,7 @@ import { arrange } from '../helpers/fixture-arrange'
 import { AppointmentCalendar } from '@/screens/workshop/AppointmentCalendar'
 import { isoDay } from '@/screens/workshop/BookingSlots'
 import { weekDays } from '@/screens/workshop/CalendarGrid'
-import { RepositoryError } from '@/data/repository'
+import { RepositoryError, repository } from '@/data/repository'
 
 /** BOARD-004 — the calendar against AppointmentsCalendar.dc.html, on the
  *  differences the design review found that existing data can close: the
@@ -104,7 +105,6 @@ describe('Appointment calendar — the board (BOARD-004)', () => {
   })
 
   it('names the subject when the schedule cannot load, with the reassurance line, not the server text', async () => {
-    const { repository } = await import('@/data/repository')
     vi.spyOn(repository.appointments, 'list').mockRejectedValue(
       new RepositoryError('internal', 'relation "appointments" timed out after 30000ms'),
     )
@@ -137,5 +137,86 @@ describe('Appointment calendar — the board (BOARD-004)', () => {
     await user.click(screen.getByRole('tab', { name: /^Bay 2/ }))
     expect(await screen.findByText('No bookings on this bay')).toBeInTheDocument()
     expect(screen.queryByText('No bookings on this day')).toBeNull()
+  })
+})
+
+/** The panel's main action follows the booking's stage (product owner,
+ *  2026-12-22): confirm it, check it in, then open the job card it became. */
+describe('Appointment calendar — the panel follows the booking (BOARD-004)', () => {
+  function Where() {
+    const location = useLocation()
+    return <p data-testid="where">{location.pathname + location.search}</p>
+  }
+
+  function renderCalendar() {
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<AppointmentCalendar />} />
+        <Route path="*" element={<Where />} />
+      </Routes>,
+      { role: 'advisor' },
+    )
+  }
+
+  async function pick(user: ReturnType<typeof userEvent.setup>, name: string) {
+    await user.click((await screen.findAllByText(name))[0] as HTMLElement)
+    return screen.getByRole('complementary', { name: 'Selected booking' })
+  }
+
+  it('offers Check in for a confirmed booking due today, and takes it to the arrivals board', async () => {
+    arrange('appointments', [booking('BK-1', 'Due Today', 'Bay 1')])
+    const user = userEvent.setup()
+    renderCalendar()
+    const panel = await pick(user, 'Due Today')
+    expect(within(panel).queryByRole('button', { name: /^Open booking/ })).toBeNull()
+    await user.click(within(panel).getByRole('button', { name: /^Check in/ }))
+    expect(await screen.findByTestId('where')).toHaveTextContent('/reception-queue')
+  })
+
+  it('keeps Open booking for a confirmed booking on another day', async () => {
+    const other = weekDays(new Date()).map(isoDay).find((day) => day !== today) as string
+    arrange('appointments', [booking('BK-1', 'Another Day', 'Bay 1', other)])
+    const user = userEvent.setup()
+    renderCalendar()
+    await user.click(screen.getByRole('tab', { name: /^Week/ }))
+    const panel = await pick(user, 'Another Day')
+    expect(within(panel).queryByRole('button', { name: /^Check in/ })).toBeNull()
+    expect(within(panel).getByRole('button', { name: /^Open booking/ })).toBeInTheDocument()
+  })
+
+  it('opens the job card a completed booking became', async () => {
+    arrange('appointments', [{ ...booking('BK-1', 'Kept Booking', 'Bay 1'), status: 'completed' }])
+    /* The server id fixture mode gives the booking, as the server's own
+     * `job_cards.appointment_id` would hold it. */
+    const [kept] = (await repository.appointments.list({})).rows as { _id: string }[]
+    arrange('jobs', [
+      { id: 'JC-0900', cust: 'Kept Booking', veh: 'Toyota Camry 2022', appointmentId: kept!._id },
+      { id: 'JC-0901', cust: 'Someone Else', veh: 'Nissan Patrol 2021', appointmentId: 'apt_other' },
+    ] as never)
+    const user = userEvent.setup()
+    renderCalendar()
+    const panel = await pick(user, 'Kept Booking')
+    await user.click(await within(panel).findByRole('button', { name: /^Open job card/ }))
+    expect(await screen.findByTestId('where')).toHaveTextContent('/job-card-detail?id=JC-0900')
+  })
+
+  it('falls back to Open booking when a completed booking has no job card to read', async () => {
+    arrange('appointments', [{ ...booking('BK-1', 'No Card', 'Bay 1'), status: 'completed' }])
+    arrange('jobs', [])
+    const user = userEvent.setup()
+    renderCalendar()
+    const panel = await pick(user, 'No Card')
+    expect(await within(panel).findByRole('button', { name: /^Open booking/ })).toBeInTheDocument()
+    expect(within(panel).queryByRole('button', { name: /^Open job card/ })).toBeNull()
+  })
+
+  it('follows the stage on the phone card too, in solid blue', async () => {
+    phone.on = true
+    arrange('appointments', [booking('BK-1', 'Phone Today', 'Bay 1')])
+    const user = userEvent.setup()
+    renderCalendar()
+    await user.click(await screen.findByRole('button', { name: /Phone Today/ }))
+    const checkIn = await screen.findByRole('button', { name: /^Check in/ })
+    expect(checkIn.className).toContain('bg-salis-blue')
   })
 })

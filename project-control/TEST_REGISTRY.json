@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1226,
-    "cases": 11613,
+    "suites": 1227,
+    "cases": 11621,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8387,
+      "UNIT_OR_API": 8395,
       "CONTRACT": 704,
       "DATA_FIDELITY": 23
     }
@@ -9329,7 +9329,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Appointment calendar — the board (BOARD-004)"
+        "Appointment calendar — the board (BOARD-004)",
+        "Appointment calendar — the panel follows the booking (BOARD-004)"
       ],
       "cases": [
         "keeps a blocked bay on the grid, dashed with its reason, instead of dropping it",
@@ -9337,14 +9338,29 @@
         "counts the week's bookings in the week view, not the cursor's day alone",
         "names the subject when the schedule cannot load, with the reassurance line, not the server text",
         "offers the booking link inside the empty book on the desktop",
-        "says the bay is empty, not the day, when a bay filter leaves no booking on the phone"
+        "says the bay is empty, not the day, when a bay filter leaves no booking on the phone",
+        "offers Check in for a confirmed booking due today, and takes it to the arrivals board",
+        "keeps Open booking for a confirmed booking on another day",
+        "opens the job card a completed booking became",
+        "falls back to Open booking when a completed booking has no job card to read",
+        "follows the stage on the phone card too, in solid blue"
       ],
-      "caseCount": 6,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
           "path": "/book-appointment",
           "norm": "book-appointment"
+        },
+        {
+          "method": null,
+          "path": "/reception-queue",
+          "norm": "reception-queue"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -42737,6 +42753,41 @@
         "accountant",
         "frontdesk",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
+      "file": "server/tests/jobs-by-appointment.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "job cards read by the booking they were opened from"
+      ],
+      "cases": [
+        "finds the card a booking became, and no other",
+        "answers an empty list, not an error, for an id that is no booking at all",
+        "reads nothing for another organization's booking id"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${kept}/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {

@@ -19,7 +19,7 @@
 | POST | `/api/v1/ai/damage-assessments/:id/discard` | jobcards:e | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/predict/diagnostics` | jobcards:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/recommend/assignment` | jobcards:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | token | — | — | 11 | `server/src/routes/workshop.ts` |
+| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | token | — | — | 12 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/checklist-templates` | jobcards:? | token | `checklistTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/checklist-templates` | jobcards:? | token | `checklistTemplates` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/checklist-templates/:id` | jobcards:? | token | `checklistTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -107,7 +107,7 @@
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | token | — | — | 3 | `server/src/routes/part-warranties.ts` |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/job-totals` | jobcards:v | token | — | — | 1 | `server/src/routes/job-totals.ts` |
-| GET | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 18 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 19 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 33 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -234,7 +234,7 @@
 | vehicleWalkarounds | `/vehicle-walkarounds` | `vehicleLabel`, `notes` | `createdAt`, `damageCount` | `kind`, `jobCardId`, `vehicleId` | createdAt desc | read-only |
 | partWarranties | `/part-warranties` | `partNumber`, `partName`, `vehicleLabel`, `jobCardCode`, `serialNumber` | `warrantyEnd`, `warrantyStart`, `createdAt`, `status` | `jobCardId`, `vehicleId`, `customerId`, `status`, `invoiceLineId` | warrantyEnd asc | read-only |
 | services | `/services` | `label` | `label`, `createdAt` | — | createdAt asc | read-only |
-| jobs | `/jobs` | `code`, `customerName`, `vehicleLabel` | `code`, `customerName`, `status`, `priority`, `createdAt` | `id`, `status`, `stage`, `priority`, `service`, `assignedTechId` | createdAt asc | yes |
+| jobs | `/jobs` | `code`, `customerName`, `vehicleLabel` | `code`, `customerName`, `status`, `priority`, `createdAt` | `id`, `status`, `stage`, `priority`, `service`, `assignedTechId`, `appointmentId` | createdAt asc | yes |
 | inspectionFindings | `/inspection-findings` | `category`, `item` | `createdAt`, `severity` | `jobCardId`, `severity`, `estimateLineId`, `reviewStatus` | createdAt asc | yes |
 | inspectionMedia | `/inspection-media` | — | `createdAt` | `findingId`, `jobCardId`, `kind`, `stage` | createdAt asc | yes |
 | deliverySignoffs | `/delivery-signoffs` | — | `createdAt` | `jobCardId` | createdAt asc | yes |

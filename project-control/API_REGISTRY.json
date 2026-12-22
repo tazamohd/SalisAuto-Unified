@@ -831,7 +831,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "codeColumn": "code",
       "defaultSort": {
@@ -11680,6 +11681,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+        "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
@@ -11958,6 +11960,7 @@
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
@@ -37117,7 +37120,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -37140,6 +37144,7 @@
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
+        "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
@@ -37187,7 +37192,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -37272,7 +37278,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -37332,7 +37339,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -37408,7 +37416,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -38052,7 +38061,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -38112,7 +38122,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -38171,7 +38182,8 @@
         "stage",
         "priority",
         "service",
-        "assignedTechId"
+        "assignedTechId",
+        "appointmentId"
       ],
       "defaultSort": {
         "column": "createdAt",

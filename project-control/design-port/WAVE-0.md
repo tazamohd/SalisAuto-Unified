@@ -1899,8 +1899,8 @@ its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue`
     calendar's pairs added to `chrome-pairs.ts` from the dictionaries); the phone card's
     Confirm solid blue, so the Book bar is the only orange. Still open, by decision or data:
     the segmented group-by control (no such component; `Tabs` pill kept), the block's third
-    line, the legend's clock time, the mobile size nits, and the product questions on the panel's
-    stage action and a default selection (status naming decided 2026-12-22: «Completed»). The «`OWNS_MOBILE_CHROME`»
+    line, the legend's clock time, the mobile size nits, and the product question on a default selection (status naming decided 2026-12-22: «Completed»; the panel's
+    stage action decided the same day: it follows the booking's stage, confirm → check in → open job card). The «`OWNS_MOBILE_CHROME`»
     note above is stale: that symbol no longer exists; the phone screens sit under the
     shell's app bar.
 - **BookAppointment** (`/book-appointment`, class B′, the edit modal's `AppointmentForm` in a

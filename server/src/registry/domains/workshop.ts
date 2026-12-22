@@ -17,7 +17,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     entity: 'job_card',
     search: ['code', 'customerName', 'vehicleLabel'],
     sortable: ['code', 'customerName', 'status', 'priority', 'createdAt'],
-    filterable: ['id', 'status', 'stage', 'priority', 'service', 'assignedTechId'],
+    filterable: ['id', 'status', 'stage', 'priority', 'service', 'assignedTechId', 'appointmentId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     writable: true,

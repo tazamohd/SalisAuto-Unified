@@ -1256,7 +1256,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 34633,
+      "bytes": 34650,
       "lines": 257,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 105240,
-      "lines": 1272,
+      "bytes": 105316,
+      "lines": 1273,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -9748,7 +9748,7 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 85200,
+      "bytes": 86602,
       "lines": 1030,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

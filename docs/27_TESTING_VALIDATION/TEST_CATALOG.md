@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1226 spec files containing 11613 test cases.
+1227 spec files containing 11621 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 895 | 8387 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 896 | 8395 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 971 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 59 | 704 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 405 | 5174 |
-| app | 617 | 4984 |
+| server | 406 | 5177 |
+| app | 617 | 4989 |
 | browser | 162 | 1103 |
 
 ## Suites
@@ -281,7 +281,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/ai-platform-screens.test.tsx` | UNIT_OR_API | 15 | owner, advisor |
 | `app/tests/component/ai-recommenders.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/app-shell.test.tsx` | UNIT_OR_API | 22 | owner, technician |
-| `app/tests/component/appointment-calendar-board.test.tsx` | UNIT_OR_API | 6 | advisor |
+| `app/tests/component/appointment-calendar-board.test.tsx` | UNIT_OR_API | 11 | advisor |
 | `app/tests/component/appointment-calendar-days.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/appointment-reminders.test.tsx` | UNIT_OR_API | 5 | frontdesk |
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
@@ -1071,6 +1071,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/job-totals.test.ts` | UNIT_OR_API | 12 | test, owner, qc, technician, parts, accountant, advisor, manager, customer, superadmin |
 | `server/tests/jobcard-evidence.test.ts` | UNIT_OR_API | 7 | manager, technician, owner, advisor, parts, frontdesk, qc, accountant |
 | `server/tests/jobs-assign.test.ts` | UNIT_OR_API | 8 | owner, manager, advisor, qc, accountant, frontdesk, hr |
+| `server/tests/jobs-by-appointment.test.ts` | UNIT_OR_API | 3 | advisor |
 | `server/tests/journal-entry-search.test.ts` | UNIT_OR_API | 8 | accountant, technician |
 | `server/tests/journal-items.test.ts` | UNIT_OR_API | 11 | owner, accountant, procurement, advisor |
 | `server/tests/journal-sequences.test.ts` | UNIT_OR_API | 5 | test |

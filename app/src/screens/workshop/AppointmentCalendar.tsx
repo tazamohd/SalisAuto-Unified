@@ -479,8 +479,6 @@ function BookingPanel({
   }
   const status = statusText(appt.status)
   const tone = statusTone(appt.status)
-  const awaiting = appt.status === 'awaiting'
-  const live = Boolean(rowId(appt))
   return (
     <Card className="flex flex-col gap-3 px-6 py-5">
       {status ? (
@@ -503,19 +501,17 @@ function BookingPanel({
         <PanelFact label="Bay">{appt.bay ? t(appt.bay) : '—'}</PanelFact>
         <PanelFact label="Technician">{appt.tech || t('Unassigned')}</PanelFact>
       </dl>
-      {canEdit ? (
-        awaiting && live ? (
-          <Button size="lg" className="w-full" loading={busy} onClick={() => onConfirm(appt)}>
-            <Icon name="CalendarCheck" size={16} />
-            <Pair en="Confirm booking" />
-          </Button>
-        ) : (
-          <Button size="lg" className="w-full" onClick={() => onOpen(appt)}>
-            <Icon name="Pencil" size={16} />
-            <Pair en="Open booking" />
-          </Button>
-        )
-      ) : null}
+      <StageAction
+        appt={appt}
+        canEdit={canEdit}
+        busy={busy}
+        onConfirm={onConfirm}
+        onOpen={onOpen}
+        size="lg"
+        variant="primary"
+        openVariant="primary"
+        className="w-full"
+      />
       {canEdit ? (
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" onClick={() => navigate('/appointment-reminders')}>
@@ -690,26 +686,18 @@ function MobileCalendar({
                           {appt.veh}
                           {appt.plate ? <PlateTag plate={appt.plate} /> : null}
                         </span>
-                        {canEdit ? (
-                          appt.status === 'awaiting' && rowId(appt) ? (
-                            /* The board's card action is solid blue: the orange
-                             * is the Book bar's, one per view. */
-                            <Button
-                              size="md"
-                              variant="blue"
-                              loading={busy}
-                              onClick={() => onConfirm(appt)}
-                            >
-                              <Icon name="CalendarCheck" size={16} />
-                              <Pair en="Confirm booking" />
-                            </Button>
-                          ) : (
-                            <Button size="md" variant="secondary" onClick={() => onOpen(appt)}>
-                              <Icon name="Pencil" size={16} />
-                              <Pair en="Open booking" />
-                            </Button>
-                          )
-                        ) : null}
+                        {/* The board's card action is solid blue: the orange
+                         * is the Book bar's, one per view. */}
+                        <StageAction
+                          appt={appt}
+                          canEdit={canEdit}
+                          busy={busy}
+                          onConfirm={onConfirm}
+                          onOpen={onOpen}
+                          size="md"
+                          variant="blue"
+                          openVariant="secondary"
+                        />
                       </div>
                     ) : null}
                   </div>
@@ -719,6 +707,98 @@ function MobileCalendar({
           ))}
       </div>
     </PhoneBoard>
+  )
+}
+
+/** What a booking's stage calls for next, as the panel's and the phone
+ *  card's main action:
+ *  - unconfirmed: confirm it here;
+ *  - confirmed and due today: check it in on the arrivals board, where the
+ *    arrival is recorded and the job card is opened;
+ *  - completed: open the job card it became, found by `filter[appointmentId]`
+ *    (DF-007 records which booking a card was opened from);
+ *  - anything else, or a completed booking whose card cannot be read: open
+ *    the booking itself.
+ *  A row with no id to address it by only ever opens the booking. */
+type StageStep = { kind: 'confirm' } | { kind: 'check-in' } | { kind: 'job'; jobId: string } | { kind: 'open' }
+
+function useStageStep(appt: Appointment): StageStep {
+  const { can } = useSession()
+  const id = rowId(appt)
+  const completed = appt.status === 'completed'
+  const job = useCollection(
+    'jobs',
+    { filter: { appointmentId: id ?? '' }, pageSize: 1 },
+    { enabled: Boolean(id && completed && can('jobcards', 'v')) },
+  )
+  if (!id) return { kind: 'open' }
+  if (appt.status === 'awaiting') return { kind: 'confirm' }
+  /* Due today by its own date: an undated row is not assumed to be today's. */
+  const dated = Boolean((appt as { scheduledDate?: string | null }).scheduledDate)
+  if (appt.status === 'confirmed' && dated && sameDay(apptDate(appt, new Date()), new Date())) return { kind: 'check-in' }
+  const jobId = completed ? job.data?.[0]?.id : undefined
+  return jobId ? { kind: 'job', jobId } : { kind: 'open' }
+}
+
+function StageAction({
+  appt,
+  canEdit,
+  busy,
+  onConfirm,
+  onOpen,
+  size,
+  variant,
+  openVariant,
+  className,
+}: {
+  appt: Appointment
+  canEdit: boolean
+  busy: boolean
+  onConfirm: (appt: Appointment) => void
+  onOpen: (appt: Appointment) => void
+  size: 'md' | 'lg'
+  variant: 'primary' | 'blue'
+  /** Open booking is the fallback, not the next step: the phone card draws it quieter. */
+  openVariant: 'primary' | 'secondary'
+  className?: string
+}) {
+  const navigate = useNavigate()
+  const step = useStageStep(appt)
+  if (step.kind === 'job') {
+    return (
+      <Button
+        size={size}
+        variant={variant}
+        className={className}
+        onClick={() => navigate(`/job-card-detail?id=${encodeURIComponent(step.jobId)}`)}
+      >
+        <Icon name="ClipboardList" size={16} />
+        <Pair en="Open job card" />
+      </Button>
+    )
+  }
+  if (!canEdit) return null
+  if (step.kind === 'confirm') {
+    return (
+      <Button size={size} variant={variant} className={className} loading={busy} onClick={() => onConfirm(appt)}>
+        <Icon name="CalendarCheck" size={16} />
+        <Pair en="Confirm booking" />
+      </Button>
+    )
+  }
+  if (step.kind === 'check-in') {
+    return (
+      <Button size={size} variant={variant} className={className} onClick={() => navigate('/reception-queue')}>
+        <Icon name="LogIn" size={16} />
+        <Pair en="Check in" />
+      </Button>
+    )
+  }
+  return (
+    <Button size={size} variant={openVariant} className={className} onClick={() => onOpen(appt)}>
+      <Icon name="Pencil" size={16} />
+      <Pair en="Open booking" />
+    </Button>
   )
 }
 
