@@ -193,6 +193,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  smsgateClient,
   twilioClient,
   unifonicClient,
   type MessagingTransport,
@@ -222,6 +223,7 @@ import {
 } from './jobs/approval-link-reminders'
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
+import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -523,12 +525,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
   /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
-   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
+   * Twilio (SMS only) or the SMSGate test gateway (SMS only). All are live-only and refuse with 503 when their
    * credentials are missing, never a simulated send. */
   const unifonic = integrationConfig.messagingConfigured
     ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
       ? twilioClient(integrationConfig)
-      : unifonicClient(integrationConfig)
+      : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
+        ? smsgateClient(integrationConfig)
+        : unifonicClient(integrationConfig)
     : null
   const messagingTransport =
     deps.messagingTransport ??
@@ -1313,6 +1317,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const expiry: ExpiryScheduler = startExpiryScheduler({ db: deps.db, log: app.log, notifier })
   app.addHook('onClose', async () => {
     expiry.stop()
+  })
+
+  /* Stuck-job escalation (MVP fix list item 8). Started unconditionally like
+   * the expiry sweep: it only reads and writes this database and files inbox
+   * rows. Every five minutes, under its lease, it marks each job card that has
+   * stayed at one stage past the garage's threshold and tells managers once
+   * per stay (`jobs/stuck-jobs.ts`). */
+  const stuckJobs: StuckJobScheduler = startStuckJobScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    stuckJobs.stop()
   })
 
   /* The automation outbox recovery tick (AI3 durability, 0178). Started

@@ -40,11 +40,19 @@ export function TechnicianSchedule() {
   /* "Today's assignments": the server filters to today's date and returns the
    * whole day (up to the page ceiling), so another day's bookings never count
    * toward today's list or utilisation. */
-  const appointments = useCollection('appointments', {
-    filter: { scheduledDate: todayIso() },
-    sort: 'startMinute:asc',
-    pageSize: MAX_PAGE_SIZE,
-  })
+  /* Audit RH2: HR opens this page with technicians:v but no appointments:v,
+   * and the read used to 403 the whole page. Without the right we skip the
+   * read and show the roster alone, with a line saying why the day is empty. */
+  const canSeeAppointments = can('appointments', 'v')
+  const appointments = useCollection(
+    'appointments',
+    {
+      filter: { scheduledDate: todayIso() },
+      sort: 'startMinute:asc',
+      pageSize: MAX_PAGE_SIZE,
+    },
+    { enabled: canSeeAppointments },
+  )
   const [assigning, setAssigning] = useState(false)
   useMobileAppBar({ title: t('Technician Schedule') })
 
@@ -102,6 +110,12 @@ export function TechnicianSchedule() {
           ) : undefined
         }
       />
+
+      {!canSeeAppointments ? (
+        <p className="m-0 text-sm text-muted">
+          {t("Bookings are hidden because your role can't view appointments.")}
+        </p>
+      ) : null}
 
       {isError ? (
         <Card>

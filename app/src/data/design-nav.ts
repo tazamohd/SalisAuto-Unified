@@ -391,7 +391,9 @@ export const PENDING_ROUTES: readonly { key: DesignNavKey; route: string; wants:
  *  Tabs are checked on their own, not through their item: a role that may
  *  not open an item's first page but may open one of its tabs keeps the item,
  *  and the link opens the first tab it may open. Folding pages into tabs must
- *  not take away a destination the role had as a link of its own. */
+ *  not take away a destination the role had as a link of its own. When only
+ *  one tab is left, the link takes that tab's name, so the label says where
+ *  it goes. */
 export function designNavFor(
   canScreen: (screen: string) => boolean,
   featureOff: (screen: string) => boolean
@@ -404,7 +406,12 @@ export function designNavFor(
       const tabs = item.tabs.filter((t) => open(t.screen))
       if (open(item.screen)) return [{ ...item, tabs }]
       const first = tabs[0]
-      return first ? [{ ...item, route: first.route, screen: first.screen, tabs }] : []
+      if (!first) return []
+      // With one tab left the link is that page alone, so it carries that
+      // page's name: an advisor who may open only Technicians sees
+      // "Technicians", not "Staff & payroll" (audit RA1, RD1, RQ1, RH1, RAC1).
+      const named = tabs.length === 1 ? { en: first.en, ar: first.ar } : {}
+      return [{ ...item, ...named, route: first.route, screen: first.screen, tabs }]
     }),
   })).filter((group) => group.items.length > 0)
 }

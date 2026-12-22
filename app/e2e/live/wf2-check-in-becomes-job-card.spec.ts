@@ -10,12 +10,13 @@
  *  complete the check-in, and proves each state change through the API.
  *
  *  Setup books the appointment through the API as the seeded front desk, two
- *  Riyadh days out at a stamp-unique slot, against the seeded customer so
- *  the card carries a real customer id.
+ *  Riyadh days out at a slot the appointments collection says is free in Bay 2
+ *  that day (freeSlots), against the seeded customer so the card carries a
+ *  real customer id.
  */
 import type { APIRequestContext } from '@playwright/test'
 import { apiToken, expect, test, uniq } from './fixtures'
-import { E2E_LOGIN, E2E_SEED, riyadhDateOffset, uniqueSlot } from './e2e-org'
+import { E2E_LOGIN, E2E_SEED, freeSlots, riyadhDateOffset, stepCalendarTo } from './e2e-org'
 
 test.describe('WF2 — an appointment is checked in and becomes a job card', () => {
   test('open the job card from the booking, then complete its check-in', async ({ page, request, signIn }, testInfo) => {
@@ -24,8 +25,8 @@ test.describe('WF2 — an appointment is checked in and becomes a job card', () 
     const stamp = uniq(testInfo)
     const plate = `RNG ${stamp.slice(-4)}`
     const date = riyadhDateOffset(2)
-    const slot = uniqueSlot(stamp)
     const token = await apiToken(request, E2E_LOGIN.frontdesk)
+    const slot = (await freeSlots(request, token, { date, bay: 'Bay 2', count: 1 }))[0]!
 
     /* ── Setup: the booking, on the seeded customer, through the API. */
     const customers = await request.get('/api/v1/customers?pageSize=100', {
@@ -68,10 +69,10 @@ test.describe('WF2 — an appointment is checked in and becomes a job card', () 
     await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
 
     const esc = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const block = page.getByRole('button', { name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(slot)}`) })
-    for (let hops = 0; hops < 5 && (await block.count()) === 0; hops++) {
-      await page.getByRole('button', { name: 'Next day' }).click()
-    }
+    const block = page.getByRole('button', {
+      name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(slot)}($| · )`),
+    })
+    await stepCalendarTo(page, date)
     await expect(block.first()).toBeVisible()
     await block.first().click()
 

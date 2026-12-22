@@ -36,6 +36,14 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
+/* The line items are not what this file tests. Left unserved, their read
+ * fails on this live build and the page rightly shows that failure as an alert
+ * of its own, which would sit beside the signing alerts asserted below. */
+vi.mock('@/screens/workshop/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/workshop/api')>()
+  return { ...actual, fetchEstimateLines: () => Promise.resolve({ rows: [] }) }
+})
+
 vi.mock('@/lib/customerSigning', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/lib/customerSigning')>()
   return {

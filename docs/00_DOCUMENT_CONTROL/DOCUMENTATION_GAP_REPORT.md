@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-19
+**Sources as of:** 2026-12-20
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -21,17 +21,17 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents authored by hand | 731 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 292 of 292 |
-| Relationships documented | 876 (424 FK-backed, 452 convention only) |
-| Endpoints documented | 1583 of 1583 |
-| Endpoints with a linked test | 1583 of 1583 |
-| Business rules documented | 153, each naming its enforcing function |
+| Relationships documented | 875 (425 FK-backed, 450 convention only) |
+| Endpoints documented | 1584 of 1584 |
+| Endpoints with a linked test | 1584 of 1584 |
+| Business rules documented | 154, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1186 containing 11374 cases |
+| Test suites catalogued | 1216 containing 11609 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-452 of 876 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+450 of 875 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 
@@ -151,17 +151,15 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `GOLDEN_PATHS.json` at 2026-12-13; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-12-22; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 83 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 80 |
-| `project-control/BASELINE.json` | 2026-09-26 | 79 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 70 |
-| `project-control/BLOCKERS.json` | 2026-12-01 | 13 |
-| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 4 |
-| `project-control/STATUS.json` | 2026-12-10 | 4 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 91 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 88 |
+| `project-control/BASELINE.json` | 2026-09-26 | 87 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 78 |
+| `project-control/BLOCKERS.json` | 2026-12-01 | 21 |
 
 _No cross-register contradictions detected._
 
@@ -191,7 +189,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/17_API_INTEGRATION/endpoints/signonbehalf.md` | 837 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1015 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1066 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |

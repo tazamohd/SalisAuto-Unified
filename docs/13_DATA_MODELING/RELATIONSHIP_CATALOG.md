@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-16
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-20
 
 ## The one thing to read first
 
-Of 876 relationships in the model, **424 are backed by a database foreign key** and **452 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 875 relationships in the model, **425 are backed by a database foreign key** and **450 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -20,7 +20,7 @@ Referential integrity for those rests on application code and on row-level secur
 
 | ID | From | Column | To | Cardinality | Optionality | Enforcement | Indexed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| REL-ORGANIZATIONS-SAAS-PLAN-ID | `organizations` | `saas_plan_id` | `saas_plans` | many-to-one | optional | **INFERRED** | no |
+| REL-ORGANIZATIONS-SAAS-PLAN-ID | `organizations` | `saas_plan_id` | `saas_plans` | many-to-one | optional | DECLARED (FK) | no |
 | REL-TENANT-FEATURE-FLAGS-ORG-ID | `tenant_feature_flags` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-TENANT-FEATURE-FLAGS-BRANCH-ID | `tenant_feature_flags` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-BRANCHES-ORG-ID | `branches` | `org_id` | `organizations` | one-to-many | mandatory | DECLARED (FK) | yes |
@@ -311,7 +311,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INVOICES-ORG-ID | `invoices` | `org_id` | `estimates` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INVOICES-BRANCH-ID | `invoices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-INVOICES-CUSTOMER-ID | `invoices` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
-| REL-INVOICES-JOB-CARD-ID | `invoices` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-INVOICES-JOB-CARD-ID | `invoices` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
 | REL-INVOICES-ESTIMATE-ID | `invoices` | `estimate_id` | `estimates` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-INVOICES-VEHICLE-ID | `invoices` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
 | REL-INVOICES-DISCOUNT-CODE-ID | `invoices` | `discount_code_id` | `discount_codes` | many-to-one | optional | **INFERRED** | no |
@@ -495,7 +495,6 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CONTRACTS-BRANCH-ID | `contracts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CONTRACTS-CUSTOMER-ID | `contracts` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-CONTRACTS-SUPPLIER-ID | `contracts` | `supplier_id` | `suppliers` | many-to-one | optional | **INFERRED** | no |
-| REL-PARTS-ORG-ID | `parts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PARTS-BRANCH-ID | `parts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-INVENTORY-MOVEMENTS-ORG-ID | `inventory_movements` | `org_id` | `parts` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INVENTORY-MOVEMENTS-BRANCH-ID | `inventory_movements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
@@ -850,7 +849,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-BRANDED-DOCUMENTS-BRANCH-ID | `branded_documents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-FRANCHISE-UNITS-ORG-ID | `franchise_units` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FRANCHISE-UNITS-BRANCH-ID | `franchise_units` | `branch_id` | `branches` | many-to-one | mandatory | **INFERRED** | yes |
-| REL-GARAGE-APPLICATIONS-ORG-ID | `garage_applications` | `org_id` | `organizations` | many-to-one | optional | **INFERRED** | no |
+| REL-GARAGE-APPLICATIONS-ORG-ID | `garage_applications` | `org_id` | `organizations` | many-to-one | optional | DECLARED (FK) | no |
 | REL-ORGANIZATION-ACTIVITIES-ORG-ID | `organization_activities` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ORGANIZATION-ACTIVITIES-BRANCH-ID | `organization_activities` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ORGANIZATION-LICENCES-ORG-ID | `organization_licences` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |

@@ -11,7 +11,7 @@ import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/Bottom
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
 import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
 import { SignaturePad } from '@/components/ui/SignaturePad'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -798,6 +798,13 @@ export function CustomerApproval() {
           <div className="p-4">
             <Loading inline label="Loading line items..." />
           </div>
+        ) : lines.isError && estimateOtp ? (
+          /* With a server configured, a failed read is a failure, not the demo build:
+           * "connect a live server" would be untrue, and the customer needs a retry.
+           * The one-time code below stays live either way. */
+          <div className="p-4">
+            <ErrorState description={lines.error?.message} onRetry={() => void lines.refetch()} />
+          </div>
         ) : lineRows.length ? (
           /* `C07-Approve` in the customer-flow canvas: one card per line, the
            * work on the start side and its price on the end. The board's
@@ -910,6 +917,13 @@ export function CustomerApproval() {
             ) : lines.isLoading ? (
               <div className="p-4">
                 <Loading inline label="Loading line items..." />
+              </div>
+            ) : lines.isError && estimateOtp ? (
+              /* With a server configured, a failed read is a failure, not the demo build:
+               * "connect a live server" would be untrue, and the customer needs a retry.
+               * The one-time code below stays live either way. */
+              <div className="p-4">
+                <ErrorState description={lines.error?.message} onRetry={() => void lines.refetch()} />
               </div>
             ) : lineRows.length ? (
               <ul className="m-0 flex list-none flex-col p-0">

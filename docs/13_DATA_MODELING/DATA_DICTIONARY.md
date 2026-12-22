@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-20
 
-Every column of every table, 5362 in total.
+Every column of every table, 5371 in total.
 
 ## `organizations`
 
@@ -34,7 +34,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `status_reason` | text | nullable | — | — | — |
 | `status_changed_at` | timestamptz | nullable | — | — | — |
 | `status_changed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `saas_plan_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `saas_plan_id` | varchar(ULID_LENGTH) | nullable | FK → saasPlans | — | — |
 
 ## `saas_plans`
 
@@ -359,7 +359,7 @@ One impersonation: platform support acting as a named tenant user (`drizzle/0112
 
 ## `user_login_devices`
 
-The devices an account has signed in from, one row per device per user. What a "device" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so "have I seen this device before" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key cascades, which is the one departure from the RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a digest and a browser-family label mean nothing once the account they belong to is gone, the event is already in the append-only audit log, and RESTRICT would make every hard delete of a `users` row fail the moment that user had ever signed in.
+The devices an account has signed in from, one row per device per user. What a "device" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so "have I seen this device before" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled (`drizzle/0183`, release gate RB-11; 0111 created it as cascade). Users are soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly before anonymising the account, so a hard delete of a `users` row must remove the user's devices first.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -461,7 +461,7 @@ Registered passkeys / security keys (WebAuthn).
 
 ## `customer_pins`
 
-A customer's PIN (0183) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.
+A customer's PIN (0187) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -489,7 +489,7 @@ A customer's PIN (0183) — an alternative to a texted code for signing an estim
 
 ## `customer_pin_devices`
 
-A device trusted for PIN sign-in (0183). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.
+A device trusted for PIN sign-in (0187). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1040,11 +1040,13 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `last_visit_at` | timestamptz | nullable | — | — | — |
 | `last_visit_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `notes` | text | nullable | — | — | — |
+| `phone_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `customers_org_idx` | no | orgId, branchId |
-| `customers_org_phone_idx` | yes | orgId, phone |
+| `customers_org_phone_idx` | yes | orgId, phoneKey |
 | `customers_org_id_key` | yes | orgId, id |
 
 ## `vehicles`
@@ -1075,11 +1077,13 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `last_service_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `vehicle_type` | varchar(16) | nullable | — | — | — |
+| `plate_key` | varchar(32) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `vehicles_org_idx` | no | orgId, branchId |
-| `vehicles_org_plate_idx` | yes | orgId, plate |
+| `vehicles_org_plate_idx` | yes | orgId, plateKey |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles_org_id_key` | yes | orgId, id |
 
@@ -1464,6 +1468,8 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `redoes_job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `eta_at` | timestamptz | nullable | — | — | — |
 | `eta_paused` | boolean | NOT NULL | — | false | — |
+| `stage_entered_at` | timestamptz | NOT NULL | — | now() | — |
+| `stage_escalated_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1472,6 +1478,7 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 
 ## `declined_jobs`
@@ -2798,6 +2805,7 @@ Video Estimates — a walkthrough clip on an estimate. The bytes live in the A1 
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `estimate_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `job_card_duplicate_of` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `due_date` | date | NOT NULL | — | — | — |
 | `status` | varchar(20) | NOT NULL | — | 'draft' | — |
@@ -2834,6 +2842,7 @@ Video Estimates — a walkthrough clip on an estimate. The bytes live in the A1 
 | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices_org_job_card_id_idx` | yes | orgId, jobCardId |
 | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices_org_id_key` | yes | orgId, id |
 
@@ -4292,10 +4301,12 @@ Contracts — Contract Management's register, for every agreement that is not al
 | `backorderable` | boolean | NOT NULL | — | false | — |
 | `zone_code` | varchar(16) | nullable | — | — | — |
 | `customer_visible` | boolean | NOT NULL | — | false | — |
+| `sku_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `parts_org_sku_idx` | yes | orgId, sku |
+| `parts_org_sku_idx` | yes | orgId, skuKey |
 | `parts_org_idx` | no | orgId, branchId |
 | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts_org_id_key` | yes | orgId, id |
@@ -7907,7 +7918,7 @@ The organization's business registration — its legal identity (V5-01, 0103). 0
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
-| `org_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `org_id` | varchar(ULID_LENGTH) | nullable | FK → organizations | — | — |
 | `kind` | varchar(16) | NOT NULL | — | 'garage' | — |
 | `legal_name` | varchar(200) | NOT NULL | — | — | — |
 | `legal_name_ar` | varchar(200) | nullable | — | — | — |

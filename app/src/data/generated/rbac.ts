@@ -1352,7 +1352,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "HRPayroll": "hr",
   "Technicians": "technicians",
   "TechnicianSchedule": "technicians",
-  "Departments": "hr",
+  "Departments": "departments",
   "Staff-Directory": "hr",
   "HR-Management": "hr",
   "LeadPipeline": "crm",

@@ -144,7 +144,7 @@ export function EstimatePrint() {
             <p className="mb-3 text-xs text-body">
               {t('I authorize the work described above and accept the total amount.')}
             </p>
-            <div className="flex items-end justify-between gap-8">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
               <SignatureLine label={t('Customer Signature')} />
               <div className="text-end">
                 <p className="text-xs text-muted">{t('Date')}: _______________</p>

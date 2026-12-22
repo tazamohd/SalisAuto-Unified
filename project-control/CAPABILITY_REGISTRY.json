@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1583,
-    "endpointsTotal": 1583
+    "endpointsMapped": 1584,
+    "endpointsTotal": 1584
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 286,
+      "endpointCount": 287,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -355,6 +355,7 @@
         "API-GET-WORKSHOP-QC-RESULTS",
         "API-GET-WORKSHOP-QC-SUMMARY",
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
+        "API-GET-WORKSHOP-STUCK-JOBS",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
       "screenCount": 51,
@@ -1585,9 +1586,8 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 22,
+      "screenCount": 21,
       "screens": [
-        "D-Departments",
         "D-HRPayroll",
         "D-TechnicianKB",
         "D-Technicians",
@@ -1610,7 +1610,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 19,
       "entities": [
         "employees",
         "leaveRequests",
@@ -2498,12 +2498,13 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 56,
+      "screenCount": 57,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
         "D-Branches",
         "D-Dashboard",
+        "D-Departments",
         "D-ForcePasswordChange",
         "D-GlobalSearch",
         "D-Integrations",
@@ -2557,7 +2558,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 51,
+      "dataBackedScreens": 52,
       "entities": [
         "departments",
         "branches",

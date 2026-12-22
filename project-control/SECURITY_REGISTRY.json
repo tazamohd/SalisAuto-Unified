@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -10096,7 +10096,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "r_self",
@@ -10105,7 +10105,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "r_own",
@@ -10114,7 +10114,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "r_external",
@@ -10123,7 +10123,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "p_tenant",
@@ -10132,7 +10132,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "r_self",
@@ -10141,7 +10141,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "r_own",
@@ -10150,7 +10150,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "r_external",
@@ -10159,7 +10159,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       }
     ],
     "triggers": [
@@ -12187,16 +12187,40 @@
         "file": "server/drizzle/0182_employee_cost_breakdown.sql"
       },
       {
+        "name": "invoices_customer_spend_insert",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "invoices_customer_spend_update",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "invoices_customer_spend_delete",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "customers_phone_e164",
+        "table": "customers",
+        "function": "public",
+        "file": "server/drizzle/0185_identity_keys_vehicle_links.sql"
+      },
+      {
         "name": "customer_pins_bump_version",
         "table": "customer_pins",
         "function": "bump_version",
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       },
       {
         "name": "customer_pin_devices_bump_version",
         "table": "customer_pin_devices",
         "function": "bump_version",
-        "file": "server/drizzle/0183_customer_signing_alternatives.sql"
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
       }
     ],
     "contextFunctions": [
@@ -12396,7 +12420,11 @@
       "server/drizzle/0180_registration_cr_claim_policy.sql",
       "server/drizzle/0181_payroll_period_month.sql",
       "server/drizzle/0182_employee_cost_breakdown.sql",
-      "server/drizzle/0183_customer_signing_alternatives.sql"
+      "server/drizzle/0183_no_cascading_deletes.sql",
+      "server/drizzle/0184_invoice_one_live_per_job_card.sql",
+      "server/drizzle/0185_identity_keys_vehicle_links.sql",
+      "server/drizzle/0186_job_card_stage_clock.sql",
+      "server/drizzle/0187_customer_signing_alternatives.sql"
     ]
   },
   "authenticationSurface": [

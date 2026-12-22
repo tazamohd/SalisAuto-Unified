@@ -76,6 +76,7 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     audience: options.env.JWT_AUDIENCE,
     accessTokenTtlSeconds: config.accessTokenTtlSeconds,
     refreshTokenTtlSeconds: config.refreshTokenTtlSeconds,
+    rememberMeTokenTtlSeconds: config.rememberMeTokenTtlSeconds,
   })
   const transport =
     options.transport ??

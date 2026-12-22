@@ -16,7 +16,7 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   IMPERSONATION_MAX_MINUTES,
@@ -299,6 +299,11 @@ export interface TokenPair {
   expiresIn: number
   tokenType: 'Bearer'
   sessionId: string
+  /** Seconds until the refresh token — and the session row behind it —
+   *  expires. Internal to the API: `sendTokens` uses it to size the refresh
+   *  cookie in cookie mode, and it is not added to the JSON response, which
+   *  keeps the fields it has always returned. */
+  refreshExpiresIn: number
 }
 
 /** Sign-in step one succeeded and a second factor is owed. No session exists
@@ -772,6 +777,10 @@ export function createAuthService(deps: AuthDeps) {
     facts: RequestFacts,
     familyId = newFamilyId(),
     impersonation?: NonNullable<Principal['impersonation']>,
+    /** "Remember me": issue the longer remembered-session refresh token. The
+     *  intent rides the signed token and is kept on every rotation; omitted or
+     *  false is the ordinary session, unchanged. */
+    rememberMe = false,
   ): Promise<TokenPair> {
     const principal = principalOf(user)
     /* ── OC-06: before anything is written, and before a token is signed ── */
@@ -788,7 +797,11 @@ export function createAuthService(deps: AuthDeps) {
       userId: user.id,
       orgId: user.orgId,
       branchId: user.branchId,
+      rememberMe,
     })
+    const refreshExpiresIn = rememberMe
+      ? signer.rememberMeTokenTtlSeconds
+      : signer.refreshTokenTtlSeconds
     return withTenant(db, principal, async (tx) => {
       /* ── BLK-013 pack Q ── */
       await assertOrganizationActive(tx, user.orgId)
@@ -826,6 +839,7 @@ export function createAuthService(deps: AuthDeps) {
         expiresIn: accessTokenLifetimeSeconds(impersonation, signer.accessTokenTtlSeconds),
         tokenType: 'Bearer' as const,
         sessionId,
+        refreshExpiresIn,
       }
     })
   }
@@ -922,8 +936,9 @@ export function createAuthService(deps: AuthDeps) {
     user: AuthenticatedUser,
     facts: RequestFacts,
     method: SignInMethod,
+    rememberMe = false,
   ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
-    const tokens = await openSession(user, facts)
+    const tokens = await openSession(user, facts, newFamilyId(), undefined, rememberMe)
     await withTenant(db, principalOf(user), async (tx) => {
       await writeAudit(tx, {
         actor: principalOf(user),
@@ -945,10 +960,11 @@ export function createAuthService(deps: AuthDeps) {
   return {
     /** `POST /auth/login`. */
     async login(
-      input: { email: string; password: string; orgSlug?: string },
+      input: { email: string; password: string; orgSlug?: string; rememberMe?: boolean },
       facts: RequestFacts,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const email = input.email.trim().toLowerCase()
+      const rememberMe = input.rememberMe === true
       /* Reserved before the user lookup and identically for every address, so
        * the lockout adds no signal about which addresses exist. Reserving (not
        * merely checking) is what bounds a parallel burst: see
@@ -1040,12 +1056,12 @@ export function createAuthService(deps: AuthDeps) {
       if (enrolled) {
         return {
           mfaRequired: true,
-          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId }),
+          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId, rememberMe }),
           methods: ['totp', 'recovery_code'],
         }
       }
 
-      return startSession(user, facts, 'password')
+      return startSession(user, facts, 'password', rememberMe)
     },
 
     /** Opens a session for a user whose identity another factor has already
@@ -1053,7 +1069,7 @@ export function createAuthService(deps: AuthDeps) {
      *  callback. Re-reads the row so a disabled account or a changed role is
      *  honoured, exactly as a password sign-in would. */
     async startVerifiedSession(
-      target: { userId: string; orgId: string },
+      target: { userId: string; orgId: string; rememberMe?: boolean },
       facts: RequestFacts,
       method: SignInMethod,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
@@ -1069,7 +1085,7 @@ export function createAuthService(deps: AuthDeps) {
       /* OC-07. A second factor, a passkey or an SSO callback proves identity;
        * it does not extend an account past its end date. */
       assertAccountNotExpired(row)
-      return startSession(toUser(row), facts, method)
+      return startSession(toUser(row), facts, method, target.rememberMe === true)
     },
 
     /** `POST /auth/register` — a brand-new organization and its first user.
@@ -1484,7 +1500,15 @@ export function createAuthService(deps: AuthDeps) {
                * customer. A staff-created pending account with no login phone
                * of its own simply never matches here. */
               eq(users.phone, destination),
-              isNotNull(users.customerId),
+              /* 0185: a record flagged as another's duplicate, or deleted, is
+               * never the one a code is for — the record of reference is. */
+              inArray(
+                users.customerId,
+                tx
+                  .select({ id: customers.id })
+                  .from(customers)
+                  .where(and(isNull(customers.deletedAt), isNull(customers.duplicateOfId))),
+              ),
             ),
           )
           .returning({ id: users.id, orgId: users.orgId, branchId: users.branchId, customerId: users.customerId })
@@ -1542,7 +1566,15 @@ export function createAuthService(deps: AuthDeps) {
                * never the staff-editable `customers.phone`. */
               eq(users.phone, destination),
               eq(users.role, 'customer'),
-              isNotNull(users.customerId),
+              /* 0185: a record flagged as another's duplicate, or deleted, is
+               * never the one a code is for — the record of reference is. */
+              inArray(
+                users.customerId,
+                tx
+                  .select({ id: customers.id })
+                  .from(customers)
+                  .where(and(isNull(customers.deletedAt), isNull(customers.duplicateOfId))),
+              ),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
             ),
@@ -2321,6 +2353,13 @@ export function createAuthService(deps: AuthDeps) {
       await assertAdminIpAllowed(db, user, facts)
       /* ── end OC-06 ── */
       const secretHash = hashSecret(claims.secret)
+      /* Every successor of a remembered session keeps the longer lifetime; an
+       * ordinary session stays on the default one. Fixed by the signed `rmb`
+       * claim, so a client cannot ask a rotation for a lifetime the sign-in
+       * did not earn. */
+      const refreshExpiresIn = claims.rememberMe
+        ? signer.rememberMeTokenTtlSeconds
+        : signer.refreshTokenTtlSeconds
 
       const outcome = await withTenant(db, principal, async (tx) => {
         /* ── BLK-013 pack Q: before `judge`, so a suspended tenant's refresh is
@@ -2412,10 +2451,11 @@ export function createAuthService(deps: AuthDeps) {
                 userId: user.id,
                 orgId: user.orgId,
                 branchId: user.branchId,
+                rememberMe: claims.rememberMe,
               },
               {
                 secret: signer.deriveSuccessorSecret(claims.secret, successor.id),
-                issuedAtSeconds: Math.round(successor.expiresAt.getTime() / 1000) - signer.refreshTokenTtlSeconds,
+                issuedAtSeconds: Math.round(successor.expiresAt.getTime() / 1000) - refreshExpiresIn,
               },
             )
             await writeAudit(tx, {
@@ -2473,6 +2513,7 @@ export function createAuthService(deps: AuthDeps) {
             userId: user.id,
             orgId: user.orgId,
             branchId: user.branchId,
+            rememberMe: claims.rememberMe,
           },
           { secret: signer.deriveSuccessorSecret(claims.secret, nextId) },
         )
@@ -2539,6 +2580,7 @@ export function createAuthService(deps: AuthDeps) {
           expiresIn: accessTokenLifetimeSeconds(outcome.impersonation, signer.accessTokenTtlSeconds),
           tokenType: 'Bearer',
           sessionId: outcome.sessionId,
+          refreshExpiresIn,
         },
         user,
       }

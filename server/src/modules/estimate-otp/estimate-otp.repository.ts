@@ -67,7 +67,7 @@ export async function stampSignature(
       customerSignatureChallengeId: challengeId,
       /* A restamp by the customer's own code replaces a signature staff
        * recorded on their behalf, so the who/why of that one goes too
-       * (0183's CHECK pairs them with `staff_on_behalf` only). */
+       * (0187's CHECK pairs them with `staff_on_behalf` only). */
       customerSignedByUserId: null,
       customerSignatureNote: null,
       customerSignatureMethod: null,

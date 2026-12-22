@@ -137,6 +137,12 @@ export function isPublicAuthPath(path: string, apiPrefix = '/api/v1'): boolean {
 const loginBody = z.object({
   email: z.string().trim().min(3).max(254),
   password: z.string().min(1).max(200),
+  /** "Remember me": ask for the longer remembered-session lifetime
+   *  (`REMEMBER_ME_TTL_DAYS`, default 90 days). Optional boolean; omitted or
+   *  false is the ordinary session (`REFRESH_TOKEN_TTL_DAYS`, default 30
+   *  days), exactly as before. For an account with a second factor the intent
+   *  rides the MFA ticket, so `/auth/2fa/verify` needs no extra field. */
+  rememberMe: z.boolean().optional(),
   /** Optional tenant hint. One address can legitimately exist in two
    *  organizations — the unique index is `(org_id, email)`. */
   orgSlug: z.string().trim().min(1).max(80).optional(),
@@ -289,12 +295,20 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   const cookieMode = config.AUTH_REFRESH_TRANSPORT === 'cookie'
   const cookiePath = config.AUTH_REFRESH_COOKIE_PATH
 
-  function setRefreshCookie(request: FastifyRequest, reply: FastifyReply, token: string) {
+  function setRefreshCookie(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    token: string,
+    /** The token's own lifetime: a remembered session's cookie must outlive
+     *  the default 30 days, or the browser would drop it while the server
+     *  still honours the refresh token. */
+    maxAgeSeconds: number,
+  ) {
     reply.header(
       'set-cookie',
       refreshCookie({
         value: token,
-        maxAgeSeconds: config.refreshTokenTtlSeconds,
+        maxAgeSeconds,
         path: cookiePath,
         secure: secureFor(request, production),
       }),
@@ -317,7 +331,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     extra: Record<string, unknown> = {},
   ) {
     if (cookieMode) {
-      setRefreshCookie(request, reply, tokens.refreshToken)
+      setRefreshCookie(request, reply, tokens.refreshToken, tokens.refreshExpiresIn)
       return reply.code(status).send({
         accessToken: tokens.accessToken,
         expiresIn: tokens.expiresIn,

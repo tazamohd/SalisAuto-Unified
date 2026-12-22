@@ -166,12 +166,11 @@ export const impersonationSessions = pgTable(
  *  the safe direction for this feature to fail in — an alert too many, never
  *  one too few.
  *
- *  The `user_id` foreign key cascades, which is the one departure from the
- *  RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a
- *  digest and a browser-family label mean nothing once the account they belong
- *  to is gone, the event is already in the append-only audit log, and RESTRICT
- *  would make every hard delete of a `users` row fail the moment that user had
- *  ever signed in. */
+ *  The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled
+ *  (`drizzle/0183`, release gate RB-11; 0111 created it as cascade). Users are
+ *  soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly
+ *  before anonymising the account, so a hard delete of a `users` row must
+ *  remove the user's devices first. */
 export const userLoginDevices = pgTable(
   'user_login_devices',
   {
@@ -262,7 +261,7 @@ export const webauthnCredentials = pgTable(
   }),
 )
 
-/** A customer's PIN (0183) — an alternative to a texted code for signing an
+/** A customer's PIN (0187) — an alternative to a texted code for signing an
  *  estimate while signed in, and for signing in on a device that has already
  *  completed a code. One live row per account. The PIN is argon2id-hashed with
  *  the password primitive (`auth/password.ts`); five wrong tries lock it for
@@ -288,7 +287,7 @@ export const customerPins = pgTable(
   }),
 )
 
-/** A device trusted for PIN sign-in (0183). Issued only to a device that has
+/** A device trusted for PIN sign-in (0187). Issued only to a device that has
  *  just answered a texted code; the token is 256 random bits, shown once and
  *  stored as its SHA-256. Revoked when the PIN changes or is removed. */
 export const customerPinDevices = pgTable(
