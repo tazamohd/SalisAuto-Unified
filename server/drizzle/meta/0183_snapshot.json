@@ -22245,13 +22245,6 @@
           "type": "varchar(16)",
           "primaryKey": false,
           "notNull": false
-        },
-        "measurements": {
-          "name": "measurements",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
         }
       },
       "indexes": {
@@ -25305,7 +25298,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -56261,6 +56254,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f69ba9c7-858d-40fa-b136-66f9d872b82d",
+  "id": "fda7e923-628f-44fa-a6a2-8a8c1d80daaf",
   "prevId": "636027c7-66dd-42c1-9824-e950137a2f5c"
 }
