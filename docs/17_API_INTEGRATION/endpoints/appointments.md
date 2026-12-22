@@ -27,7 +27,7 @@
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | token | — | — | 1 | `server/src/routes/appointment-series.ts` |
 | GET | `/api/v1/appointment-series/export` | appointments:? | token | `appointmentSeries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments` | appointments:? | token | `appointments` | — | 17 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/appointments` | appointments:? | token | `appointments` | — | 21 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/appointments` | appointments:? | token | `appointments` | — | 22 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

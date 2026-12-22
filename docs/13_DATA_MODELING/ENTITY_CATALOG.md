@@ -60,8 +60,8 @@
 | ENT-VEHICLE-MAINTENANCE-SCHEDULES | `vehicle_maintenance_schedules` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FUEL-LOGS | `fuel_logs` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-CUSTOMERS | `customers` | 20 | yes | yes | yes | yes | yes | yes | 1 | 8 |
-| ENT-VEHICLES | `vehicles` | 24 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-CUSTOMERS | `customers` | 22 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-VEHICLES | `vehicles` | 26 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-DOCUMENTS | `vehicle_documents` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -74,7 +74,7 @@
 | ENT-TYRES | `tyres` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-TYRE-MEASUREMENTS | `tyre_measurements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SERVICES | `services` | 11 | yes | yes | yes | yes | yes | yes | — | 3 |
-| ENT-JOB-CARDS | `job_cards` | 40 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-CARDS | `job_cards` | 42 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 32 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-MEDIA | `inspection_media` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -116,7 +116,7 @@
 | ENT-APPROVAL-LINKS | `approval_links` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPROVAL-EVIDENCE | `approval_evidence` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ESTIMATE-VIDEOS | `estimate_videos` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-INVOICES | `invoices` | 42 | yes | yes | yes | yes | yes | yes | 7 | 3 |
+| ENT-INVOICES | `invoices` | 43 | yes | yes | yes | yes | yes | yes | 7 | 3 |
 | ENT-INVOICE-SUMMARY-ROLLUP | `invoice_summary_rollup` | 12 | yes | yes | no | no | no | yes | 7 | 0 |
 | ENT-INVOICE-LINES | `invoice_lines` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CREDIT-NOTES | `credit_notes` | 46 | yes | yes | yes | yes | yes | yes | 7 | 0 |
@@ -163,7 +163,7 @@
 | ENT-LOAN-REPAYMENTS | `loan_repayments` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-EQUIPMENT-WARRANTIES | `equipment_warranties` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CONTRACTS | `contracts` | 26 | yes | yes | yes | yes | yes | yes | 1 | 8 |
-| ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
+| ENT-PARTS | `parts` | 21 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PART-BRANCH-STOCK | `part_branch_stock` | 5 | yes | yes | no | no | no | yes | — | 0 |
 | ENT-REORDER-RULES | `reorder_rules` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |

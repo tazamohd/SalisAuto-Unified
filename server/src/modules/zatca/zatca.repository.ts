@@ -29,9 +29,14 @@ export function countSubmissionsByStatus(tx: Tx) {
 
 /* ──────────────────────────────────────────────────────────── onboarding */
 
-export async function findOrgVatNumber(tx: Tx, orgId: string): Promise<{ vatNumber: string | null } | undefined> {
+/** The organization's own seller identity: its name and the VAT and CR
+ *  numbers recorded in Settings → Organization. */
+export async function findOrgSeller(
+  tx: Tx,
+  orgId: string,
+): Promise<{ name: string; vatNumber: string | null; crNumber: string | null } | undefined> {
   const [org] = await tx
-    .select({ vatNumber: organizations.vatNumber })
+    .select({ name: organizations.name, vatNumber: organizations.vatNumber, crNumber: organizations.crNumber })
     .from(organizations)
     .where(eq(organizations.id, orgId))
   return org

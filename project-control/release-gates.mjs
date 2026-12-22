@@ -1520,8 +1520,8 @@ async function main(database) {
           `\`npm audit --json\` in app/, server/ and packages/contract/ — ${counts}. ` +
           `${blocking.length} blocking advisory/advisories: ` +
           `${blocking.map(describe).join('; ')}.${allowlistNote} ` +
-          `${rule} Note CI audits app/ only (\`npm audit --audit-level=high\` in the security job), so the ` +
-          `server advisories are not currently gated there. Scope: this decides dependency advisories. ` +
+          `${rule} CI gates all three lockfiles at high and above (\`tools/ci/npm-audit.mjs\` per workspace ` +
+          `in the security job). Scope: this decides dependency advisories. ` +
           `Application-code vulnerabilities are covered only insofar as tests/security.test.ts and the ` +
           `authorization suites assert them; no SAST or penetration test has been run against this tree.`,
         checkedBy: 'npm-audit',

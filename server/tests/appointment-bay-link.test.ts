@@ -1,13 +1,13 @@
 /** Audit task 6.1.3 — appointments link to the organization's service bays.
  *
- *  0184 adds `appointments.bay_id` and moves the existing bay text into it by
+ *  0187 adds `appointments.bay_id` and moves the existing bay text into it by
  *  matching a live `service_bays` row of the same organization by name (the
  *  English name or the Arabic one, trimmed and case-insensitively). Rows that
  *  do not match keep their bay text, stay unlinked, and are counted in the
  *  migration's notice output.
  *
  *  The test inserts fixtures into the migrated database with `bay_id` still
- *  null and then executes the real 0184 SQL file against it, capturing the
+ *  null and then executes the real 0187 SQL file against it, capturing the
  *  RAISE NOTICE lines:
  *
  *   - matching rows are linked (English name, Arabic name, trimmed/case folding);
@@ -36,7 +36,7 @@ import { SEED, startHarness, type Harness } from './harness'
 let h: Harness
 let admin: ReturnType<typeof postgres>
 
-const MIGRATION_SQL = readFileSync(new URL('../drizzle/0184_appointment_bay_link.sql', import.meta.url), 'utf8')
+const MIGRATION_SQL = readFileSync(new URL('../drizzle/0187_appointment_bay_link.sql', import.meta.url), 'utf8')
 
 const bayAlpha = ulid()
 const bayBeta = ulid()
@@ -183,10 +183,10 @@ afterAll(async () => {
   await h?.close()
 })
 
-describe('0184 · appointments link to the organization\'s service bays', () => {
+describe('0187 · appointments link to the organization\'s service bays', () => {
   it('moves the bay text into bay_id by bay name within the organization and reports counts', async () => {
     const notices = await runMigrationSql()
-    const migrationNotice = notices.filter((line) => line.startsWith('0184 appointment bay link'))
+    const migrationNotice = notices.filter((line) => line.startsWith('0187 appointment bay link'))
     expect(migrationNotice, JSON.stringify(notices)).toHaveLength(1)
 
     const rows = await linkedRows()
@@ -213,7 +213,7 @@ describe('0184 · appointments link to the organization\'s service bays', () => 
           from appointments
       `)) as unknown as { linked: number; unmatched: number }[],
     ))[0]!
-    const match = /0184 appointment bay link: (\d+) appointment\(s\) linked to a service bay, (\d+) unmatched row\(s\)/.exec(
+    const match = /0187 appointment bay link: (\d+) appointment\(s\) linked to a service bay, (\d+) unmatched row\(s\)/.exec(
       migrationNotice[0]!,
     )
     expect(match, migrationNotice[0]).not.toBeNull()
@@ -241,9 +241,9 @@ describe('0184 · appointments link to the organization\'s service bays', () => 
       }[],
     )
     const notices = await runMigrationSql()
-    const line = notices.find((text) => text.startsWith('0184 appointment bay link'))
+    const line = notices.find((text) => text.startsWith('0187 appointment bay link'))
     expect(line).toBeDefined()
-    expect(line).toMatch(/0184 appointment bay link: 0 appointment\(s\) linked/)
+    expect(line).toMatch(/0187 appointment bay link: 0 appointment\(s\) linked/)
     const after = await platform(async (tx) =>
       (await tx.execute(sql`select count(*)::int as linked from appointments where bay_id is not null`)) as unknown as {
         linked: number

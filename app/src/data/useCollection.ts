@@ -98,23 +98,27 @@ export interface ListOptions {
  *  `useRecord` / `useEntity`, and search with the `q` parameter so the server
  *  searches every row. */
 export function useCollection<K extends CollectionKey>(key: K, query?: Query, opts?: ListOptions) {
+  const retry = useRetryRule()
   return useQuery<Paged<RowOf<K>>, RepositoryError, readonly RowOf<K>[]>({
     queryKey: queryKeys.list(key, query),
     queryFn: () =>
       (repository[key] as Collection<RowOf<K>>).list(query) as Promise<Paged<RowOf<K>>>,
     select: (paged) => paged.rows,
     enabled: opts?.enabled ?? true,
+    retry,
     ...(opts?.keepPrevious ? { placeholderData: keepPreviousData } : {}),
   })
 }
 
 /** The same read, keeping the `{ rows, page }` envelope. */
 export function usePagedCollection<K extends CollectionKey>(key: K, query?: Query, opts?: ListOptions) {
+  const retry = useRetryRule()
   return useQuery<Paged<RowOf<K>>, RepositoryError>({
     queryKey: queryKeys.list(key, query),
     queryFn: () =>
       (repository[key] as Collection<RowOf<K>>).list(query) as Promise<Paged<RowOf<K>>>,
     enabled: opts?.enabled ?? true,
+    retry,
     ...(opts?.keepPrevious ? { placeholderData: keepPreviousData } : {}),
   })
 }

@@ -1,4 +1,4 @@
--- 0184 — appointments link to the organization's service bays (audit task 6.1.3).
+-- 0187 — appointments link to the organization's service bays (audit task 6.1.3).
 --
 -- `appointments.bay` stays the bay's name: the overlap rule in the writer and
 -- `appointment_bay_slots()` (0171) compare that text, and they keep working
@@ -12,8 +12,8 @@
 -- match. The composite foreign key keeps a booking from naming another
 -- organization's bay.
 --
--- Numbered 0184, the next free number after main's 0183. Renumber at merge
--- if another migration has taken 0184 by then: check-migrations requires the
+-- Numbered 0187, the next free number after main's 0186. Renumber at merge
+-- if another migration has taken 0187 by then: check-migrations requires the
 -- tag prefix to equal the journal position.
 
 ALTER TABLE "appointments" ADD COLUMN IF NOT EXISTS "bay_id" varchar(26);
@@ -58,5 +58,5 @@ BEGIN
 
   SELECT count(*) INTO v_unmatched FROM "appointments" WHERE "bay_id" IS NULL;
 
-  RAISE NOTICE '0184 appointment bay link: % appointment(s) linked to a service bay, % unmatched row(s) kept their bay text with no link', v_linked, v_unmatched;
+  RAISE NOTICE '0187 appointment bay link: % appointment(s) linked to a service bay, % unmatched row(s) kept their bay text with no link', v_linked, v_unmatched;
 END $$;

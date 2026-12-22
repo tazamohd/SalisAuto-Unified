@@ -13,6 +13,7 @@ import { z } from 'zod'
 import { nextDocumentCode } from '../db/document-sequences'
 import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
 import { assertActivatable } from '../workflow/runner'
+import { checkJobDeletable } from '@salis/contract/rules'
 import {
   canWorkflowTransition,
   workflowCreate,
@@ -178,6 +179,7 @@ import { customers, jobCards, vehicles } from '../db/schema'
 /* Vehicle party roles (V5-05). */
 import { organizations } from '../db/schema'
 import { resolvePayerForBilling } from '../vehicle-parties'
+import { resolveJobVehicle } from '../vehicle-registry'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from '../db/schema'
@@ -495,6 +497,31 @@ const RAW_WRITERS: Record<string, Writer> = {
         await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* The register link (`vehicle-registry.ts`, drizzle/0185): a picked
+       * vehicle must be a live one of this tenant, and a typed plate is found
+       * on its plate key — or registered — so a card no longer opens against
+       * a free-text label alone. `vehiclePlate` is never a column. On an edit
+       * a plate only fills a card that has no vehicle yet; it never moves a
+       * linked card to another car. */
+      const vehiclePlate = typeof value.vehiclePlate === 'string' ? value.vehiclePlate : undefined
+      delete value.vehiclePlate
+      const pickedVehicle = typeof value.vehicleId === 'string' ? value.vehicleId : undefined
+      if (pickedVehicle || (vehiclePlate && !existing?.vehicleId)) {
+        const merged = { ...(existing ?? {}), ...value }
+        const linked = await resolveJobVehicle(ctx.tx, ctx.principal, {
+          vehicleId: pickedVehicle ?? null,
+          vehiclePlate: vehiclePlate ?? null,
+          customerId: (merged.customerId as string | null | undefined) ?? null,
+          customerName: (merged.customerName as string | null | undefined) ?? null,
+          vehicleLabel: (merged.vehicleLabel as string | null | undefined) ?? null,
+          vehicleBrand: (merged.vehicleBrand as string | null | undefined) ?? null,
+          vehicleSeries: (merged.vehicleSeries as string | null | undefined) ?? null,
+          vehicleModel: (merged.vehicleModel as string | null | undefined) ?? null,
+          vehicleYear: (merged.vehicleYear as number | null | undefined) ?? null,
+          branchId: (merged.branchId as string | null | undefined) ?? null,
+        })
+        if (linked) value.vehicleId = linked
+      }
       /* Who pays (V5-05): a new card for a known vehicle, opened without a
        * customer named, is billed to the responsible payer recorded on that
        * vehicle — the `responsible_payer` party, or the `legal_owner` when
@@ -542,6 +569,30 @@ const RAW_WRITERS: Record<string, Writer> = {
         })
       }
       return value
+    },
+    /* A job card that has passed QC is the record of work that was done: from
+     * `delivery` on it can carry an invoice, a payment, a gate pass and the
+     * vehicle's service history. The screen hides Delete on such a card; this
+     * is the refusal a direct API call meets, on DELETE and bulk-delete both.
+     * The rule itself is the contract's, so the two cannot disagree. */
+    async beforeDelete(ctx, existing) {
+      /* `existing` was read without a lock, so a QC approval committing in
+       * between could move the card to `delivery` after that read. Lock the
+       * row and judge its current stage: a concurrent move then either
+       * finished first (and is seen here) or waits until this delete commits. */
+      const [current] = await ctx.tx
+        .select({ stage: jobCards.stage, status: jobCards.status })
+        .from(jobCards)
+        .where(eq(jobCards.id, String(existing.id)))
+        .for('update')
+      const row = current ?? existing
+      const failure = checkJobDeletable({ stage: String(row.stage), status: String(row.status) })
+      if (failure) {
+        throw conflict(failure.message, {
+          en: failure.message,
+          ar: 'لا يمكن حذف أمر عمل اجتاز فحص الجودة.',
+        })
+      }
     },
   },
 

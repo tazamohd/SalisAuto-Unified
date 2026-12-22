@@ -55,12 +55,12 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 8 |
 | POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 6 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 26 |
-| POST | `/api/v1/auth/logout` | — | explicit | — | 4 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 27 |
+| POST | `/api/v1/auth/logout` | — | explicit | — | 5 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 20 |
 | PATCH | `/api/v1/auth/me` | — | explicit | — | 11 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/refresh` | — | explicit | — | 17 |
+| POST | `/api/v1/auth/refresh` | — | explicit | — | 18 |
 | POST | `/api/v1/auth/register` | — | explicit | — | 6 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 7 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { repository, type QualityControlRow } from '@/data/repository'
 import { renderWithProviders } from './helpers/render'
 
 /** Workshop flow phase 5: quality control that is recorded.
@@ -114,6 +115,69 @@ describe('WorkshopQC recorded', () => {
       notes: 'Brake judder on test drive',
     })
     expect(advance).toHaveBeenCalledWith('repair', { reason: 'returned to repair by qc: Brake judder on test drive' })
+  })
+
+  it('re-reads the attempt after a result is recorded, so a returned card stops reading as a pass', async () => {
+    /* The pass on file is what the screen opens with. The write that follows
+     * is the return the inspector just recorded, so the server's answer
+     * changes at that moment - and only a screen that re-reads sees it. A
+     * screen that kept the attempt it opened with would still show the pass,
+     * and "Ready for Delivery" would stay lit on a card that had just been
+     * sent back to repair. */
+    const PASS: QualityControlRow = {
+      id: 'QC-PASS-01',
+      jobCardId: '01JOB00000000000000000000Q',
+      status: 'passed',
+      passed: true,
+      result: 'pass',
+      inspectedBy: 'QC Inspector',
+      inspectedAt: '2026-12-20T10:00:00.000Z',
+      checklist: [{ key: 'test_drive', label: 'Test Drive', passed: true }],
+    }
+    const RETURNED: QualityControlRow = {
+      id: 'QC-RETURN-01',
+      jobCardId: '01JOB00000000000000000000Q',
+      status: 'returned',
+      passed: false,
+      result: 'return',
+      inspectedBy: 'QC Inspector',
+      inspectedAt: '2026-12-22T09:00:00.000Z',
+      notes: 'Brake judder on test drive',
+      checklist: [{ key: 'test_drive', label: 'Test Drive', passed: false }],
+    }
+    let onFile: QualityControlRow[] = [PASS]
+    const list = vi.spyOn(repository.qualityControl, 'list')
+    list.mockImplementation(async () => ({
+      rows: onFile,
+      page: { page: 1, pageSize: 25, total: onFile.length, totalPages: 1 },
+    }))
+    recordQcResult.mockImplementation(async () => {
+      onFile = [RETURNED]
+      return {}
+    })
+
+    try {
+      renderWithProviders(<WorkshopQC />, { role: 'qc' })
+
+      const panel = await screen.findByTestId('qc-saved-result')
+      /* The panel says 'Passed', and so does the one checklist row it shows -
+       * two chips, both reading the same. The mark that is not ambiguous is
+       * the chip above the checklist: a card with a pass on file is ready
+       * for delivery, and stops being the moment the attempt says return. */
+      expect(within(panel).queryByText('Return to Repair')).toBeNull()
+      expect(screen.getByText('Ready for Delivery')).toBeInTheDocument()
+
+      await userEvent.type(
+        screen.getByRole('textbox', { name: /Why does it go back to repair/ }),
+        'Brake judder on test drive',
+      )
+      await userEvent.click(screen.getByRole('button', { name: /Return to Repair/ }))
+
+      await waitFor(() => expect(within(panel).getByText('Return to Repair')).toBeInTheDocument())
+      expect(screen.queryByText('Ready for Delivery')).toBeNull()
+    } finally {
+      list.mockRestore()
+    }
   })
 
   it('flips each row’s bilingual status chip with that row’s own answer', async () => {
