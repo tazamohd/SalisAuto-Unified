@@ -178,7 +178,11 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
         z
           .object({
             customerName: z.string().trim().min(1, 'Name the customer this invoice bills.'),
-            dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Give a due date.'),
+            /* Empty is allowed: the organization answers with its own default
+             * payment term when the request names no date (1.5.2). */
+            dueDate: z
+              .string()
+              .refine((value) => value === '' || /^\d{4}-\d{2}-\d{2}$/.test(value), 'Give a due date.'),
             discount: z.string(),
             discountPercent: z.string(),
             buyerVatNumber: z.string(),
@@ -215,7 +219,9 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     ),
     initial: {
       customerName: prefill?.customerName ?? '',
-      dueDate: dueInDays(30),
+      /* No date of its own: the server dates the invoice from the
+       * organization's default payment term. */
+      dueDate: '',
       discount: prefill?.discount ?? '',
       discountPercent: '',
       buyerVatNumber: '',
@@ -232,7 +238,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
              * delivery (DF-002), which is the refusal worth surfacing. */
             ...(prefill?.jobCardId ? { jobCardId: prefill.jobCardId } : {}),
             ...customerIdFor(pickedCustomer, customers, values.customerName),
-            dueDate: values.dueDate,
+            ...(values.dueDate ? { dueDate: values.dueDate } : {}),
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
             ...(values.discount.trim()
               ? { discountHalalas: Math.max(0, toHalalas(values.discount) ?? 0) }
@@ -410,7 +416,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                   name="dueDate"
                   label="Due date"
                   kind="date"
-                  required
+                  hint="Leave empty to use the organization's payment term."
                   readOnly={Boolean(saved)}
                 />
                 <Field
@@ -943,13 +949,6 @@ function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
     ...(taxId ? { taxId } : {}),
     ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),
   }
-}
-
-/** ISO date `days` from today, for the default payment term. */
-function dueInDays(days: number): string {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
 }
 
 /** The customer's server id, when the register knows one. Without it the API

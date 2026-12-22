@@ -723,6 +723,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Total quantity in stock": "إجمالي الكمية في المخزون",
   "Fee": "الرسوم",
   "Optional. Required only for VAT-registered customers.": "اختياري. مطلوب فقط للعملاء المسجلين في ضريبة القيمة المضافة.",
+  "Leave empty to use the organization's payment term.": "اتركه فارغًا ليستخدم المنشأة شروط دفعها الافتراضية.",
   "VAT registration": "التسجيل في ضريبة القيمة المضافة",
   "Cancel invoice": "إلغاء الفاتورة",
   "ZATCA e-invoice": "فاتورة إلكترونية ZATCA",

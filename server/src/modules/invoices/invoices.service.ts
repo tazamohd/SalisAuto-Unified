@@ -20,6 +20,7 @@ import {
   INVOICE_CREDITABLE_STATUSES,
   INVOICE_JOB_RELEASED_STATUSES,
   QTY_SCALE,
+  computeDueDate,
   type CreditNoteRefundCreate,
 } from '@salis/contract'
 import type { BuyerAddress, InvoiceCreate, InvoiceUpdate, CreditNoteCreate } from '@salis/contract'
@@ -32,6 +33,7 @@ import {
   computeCreditNoteTotals,
   computeInvoiceTotals,
   quantityToMilli,
+  riyadhToday,
 } from '@salis/contract/rules'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from '../../accounting/posting'
 import { recordAccountPayment } from '../../accounting/account-payments'
@@ -56,6 +58,7 @@ import { requireApproval } from '../../security/permissions'
 import { sarString } from '../../present'
 import { assertTransition } from '../../writers/writers'
 import { resolvePayerForBilling } from '../../vehicle-parties'
+import { readDefaultPaymentTerm } from '../../services/org-decisions'
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { accrueForInvoice } from '../commissions/commissions.service'
 import { pihOf, v1Hash } from '../../zatca/chain'
@@ -214,6 +217,32 @@ function invoiceLineRows(principal: Principal, invoiceId: string, lines: readonl
 }
 
 /** A draft invoice from the caller's lines; every figure is computed here. */
+/** The due date an invoice gets when the caller sends none.
+ *
+ *  The organization's own answer (D-002, `finance.defaultPaymentTermsDays`):
+ *  the payment term it names, through that term's own lines and the contract's
+ *  `computeDueDate`, counted on the day the invoice was raised.
+ *
+ *  A date the caller sends is a caller's own commercial decision — a fleet
+ *  that pays on the thirtieth is not a walk-in customer who pays on the day —
+ *  and it is kept. This is only the answer for the invoices that name no date.
+ *
+ *  An organization with no term set has no answer, and an invoice with no due
+ *  date cannot be stored (`due_date` is NOT NULL), so this refuses rather than
+ *  inventing one: a due date nobody chose is a commercial decision taken
+ *  silently on the organization's behalf, which is the thing the organization
+ *  decision catalog exists to stop. */
+async function dueDateFromOrgSetting(tx: Tx, orgId: string, raisedOn: string): Promise<string> {
+  const term = await readDefaultPaymentTerm(tx, orgId)
+  if (!term) {
+    throw ruleViolated(
+      'This organization has no default payment term set, so the server cannot date this invoice. Set one in Financial Settings, or send a due date with the request.',
+      'dueDate',
+    )
+  }
+  return computeDueDate(raisedOn, term)
+}
+
 export async function createInvoice(
   tx: Tx,
   principal: Principal,
@@ -251,6 +280,9 @@ export async function createInvoice(
   )
 
   const id = ulid()
+  /* The day the invoice was raised, in the workshop's own calendar: the date
+   * the organization's payment term runs from. */
+  const raisedOn = riyadhToday()
   const invoice = await repo.insertInvoice(tx, {
     id,
     orgId: principal.orgId,
@@ -260,7 +292,9 @@ export async function createInvoice(
     customerName: billingCustomerName,
     jobCardId: input.jobCardId ?? null,
     vehicleId: input.vehicleId ?? null,
-    dueDate: input.dueDate,
+    /* A date the caller sent is kept; a caller that sent none gets the
+     * organization's own term (1.5.2). */
+    dueDate: input.dueDate ?? (await dueDateFromOrgSetting(tx, principal.orgId, raisedOn)),
     status: 'draft',
     subtotalHalalas: totals.subtotalHalalas,
     taxHalalas: totals.taxHalalas,
@@ -330,7 +364,9 @@ export async function updateInvoice(
 
 /** What raising an invoice from an estimate still needs from the caller. */
 export interface EstimateInvoiceInput {
-  dueDate: string
+  /** Optional: a caller that sends none gets the organization's own default
+   *  payment term (1.5.2), computed on the day the invoice was raised. */
+  dueDate?: string
   buyerVatNumber?: string
   buyerAddress?: BuyerAddress
   notes?: string
@@ -399,7 +435,9 @@ export async function invoiceFromEstimate(
     estimateId: estimate.id,
     jobCardId: estimate.jobCardId,
     vehicleId: estimate.vehicleId,
-    dueDate: input.dueDate,
+    /* A date the caller sent is kept; a caller that sent none gets the
+     * organization's own term (1.5.2). */
+    dueDate: input.dueDate ?? (await dueDateFromOrgSetting(tx, principal.orgId, riyadhToday())),
     status: 'draft',
     subtotalHalalas: totals.subtotalHalalas,
     taxHalalas: totals.taxHalalas,
