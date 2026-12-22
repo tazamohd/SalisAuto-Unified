@@ -1,0 +1,223 @@
+/** The payroll draft: a draft run's lines are built from the roster.
+ *
+ *  Task 5.2.1 — "Draft payroll run adds one line per active employee from
+ *  their salary" — and the tests for it (5.2.3).
+ *
+ *  The rule, read literally: a draft run carries exactly one line per
+ *  **active** employee, and that line's amount is **that employee's salary**.
+ *  Nothing else is invented — no allowance, no bonus, no overtime — so a
+ *  drafted line's allowances and deductions are zero and its net is its gross.
+ *  Whatever allowance or deduction the month really carries is set afterwards
+ *  on the same lines, while the run is still a draft.
+ *
+ *  What this file proves:
+ *
+ *   - the roster: exactly the active employees, each with one line at their
+ *     own salary, and nobody else — an employee on leave or terminated is not
+ *     paid, and one who joins the roster is;
+ *   - the totals: a draft run's totals stay at zero, and posting freezes them
+ *     from the lines;
+ *   - the refusals: a posted run, a run that already carries lines, a role
+ *     without the edit grant, and another tenant's run;
+ *   - the boundary: the roster is read in the caller's tenant, so another
+ *     organization's employee is never paid, and the draft is audited.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { SEED, startHarness, type Harness, type TokenOverrides } from './harness'
+import { auditFor, client, expectStatus } from './route-client'
+
+let harness: Harness
+let api: ReturnType<typeof client>
+
+const OTHER = { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId }
+
+beforeAll(async () => {
+  harness = await startHarness()
+  api = client(harness)
+}, 120_000)
+
+afterAll(async () => {
+  await harness?.close()
+})
+
+interface EmployeeRow {
+  _id: string
+  name: string
+  status: string
+  /** Money in integer halalas. Null for a role the salary rule hides it from. */
+  salaryHalalas: number | null
+}
+
+interface LineRow {
+  _id: string
+  payrollRunId: string
+  employeeId: string
+  employeeName: string
+  grossPayHalalas: number | null
+  allowancesHalalas: number | null
+  deductionsHalalas: number | null
+  netPayHalalas: number | null
+}
+
+interface RunRow {
+  _id: string
+  period: string
+  status: string
+  grossPayHalalas: number | null
+  netPayHalalas: number | null
+}
+
+/** Every employee the tenant holds, with the status the roster is read from. */
+async function employees(): Promise<EmployeeRow[]> {
+  return expectStatus(
+    await api('hr').get('/api/v1/employees', undefined, { query: { pageSize: 50 } }),
+    200,
+  ).rows as EmployeeRow[]
+}
+
+/** A fresh draft run for a period the seed does not use. */
+async function draftRun(period: string): Promise<RunRow> {
+  return expectStatus(await api('hr').post('/api/v1/payroll/runs', undefined, { period }), 201) as RunRow
+}
+
+/** The live lines of one run, as the caller sees them. */
+async function linesOf(
+  runId: string,
+  role: Parameters<typeof api>[0] = 'hr',
+  overrides: Partial<TokenOverrides> = {},
+): Promise<LineRow[]> {
+  return expectStatus(
+    await api(role, overrides).get('/api/v1/payroll/lines', undefined, {
+      query: { 'filter[payrollRunId]': runId, pageSize: 50 },
+    }),
+    200,
+  ).rows as LineRow[]
+}
+
+describe('drafting a payroll run', () => {
+  it('adds one line per active employee, each from that employee\'s salary', async () => {
+    const roster = (await employees()).filter((employee) => employee.status === 'active')
+    expect(roster.length).toBeGreaterThan(0)
+
+    const run = await draftRun('2032-01')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+
+    const lines = await linesOf(run._id)
+    /* Exactly one line per active employee — no employee twice, nobody
+     * missing. */
+    expect(lines.map((line) => line.employeeId).sort()).toEqual(roster.map((employee) => employee._id).sort())
+
+    for (const line of lines) {
+      const employee = roster.find((candidate) => candidate._id === line.employeeId)!
+      expect(employee, `the line names an employee of this tenant: ${line.employeeId}`).toBeDefined()
+      expect(line.employeeName).toBe(employee.name)
+      /* The line's amount is that employee's salary, and nothing else: no
+       * allowance, no deduction, no bonus. */
+      expect(line.grossPayHalalas).toBe(employee.salaryHalalas)
+      expect(line.allowancesHalalas).toBe(0)
+      expect(line.deductionsHalalas).toBe(0)
+      expect(line.netPayHalalas).toBe(employee.salaryHalalas)
+    }
+  })
+
+  it('leaves an employee who is not active off the roster', async () => {
+    const notActive = (await employees()).filter((employee) => employee.status !== 'active')
+    expect(notActive.length).toBeGreaterThan(0)
+
+    const run = await draftRun('2032-02')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+
+    const drafted = (await linesOf(run._id)).map((line) => line.employeeId)
+    for (const employee of notActive) {
+      expect(drafted, `${employee.name} is not active and is not paid`).not.toContain(employee._id)
+    }
+  })
+
+  it('pays an employee who joins the roster and drops one who leaves it', async () => {
+    const hired = expectStatus(
+      await api('hr').post('/api/v1/employees', undefined, {
+        name: 'Draft Fixture Employee',
+        salaryHalalas: 321_000,
+      }),
+      201,
+    ) as { _id: string }
+
+    const run = await draftRun('2032-03')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+    const line = (await linesOf(run._id)).find((candidate) => candidate.employeeId === hired._id)
+    expect(line, 'the new employee is drafted').toBeDefined()
+    expect(line!.grossPayHalalas).toBe(321_000)
+    expect(line!.netPayHalalas).toBe(321_000)
+
+    /* Terminated is not active, so the next run does not pay them. */
+    expectStatus(
+      await api('hr').patch('/api/v1/employees/:id', { id: hired._id }, { status: 'terminated' }),
+      200,
+    )
+    const next = await draftRun('2032-04')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: next._id }), 200)
+    expect((await linesOf(next._id)).map((candidate) => candidate.employeeId)).not.toContain(hired._id)
+  })
+
+  it('leaves the run\'s totals at zero and freezes them from the lines when it is posted', async () => {
+    const roster = (await employees()).filter((employee) => employee.status === 'active')
+    const run = await draftRun('2032-05')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+
+    /* The totals are frozen from the lines when the run is posted, not
+     * written by the draft. */
+    expect(expectStatus(await api('hr').get('/api/v1/payroll/runs/:id', { id: run._id }), 200)).toMatchObject({
+      status: 'draft',
+      grossPayHalalas: 0,
+      netPayHalalas: 0,
+    })
+
+    const expected = roster.reduce((sum, employee) => sum + (employee.salaryHalalas ?? 0), 0)
+    expect(expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)).toMatchObject({
+      status: 'posted',
+      grossPayHalalas: expected,
+      netPayHalalas: expected,
+    })
+  })
+
+  it('refuses a posted run', async () => {
+    const run = await draftRun('2032-06')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/post', { id: run._id }), 200)
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 409)
+  })
+
+  it('refuses a run that already carries lines', async () => {
+    const run = await draftRun('2032-07')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 409)
+
+    /* The refusal leaves the run as it was: one line per employee, no second
+     * line for anybody. */
+    const lines = await linesOf(run._id)
+    expect(new Set(lines.map((line) => line.employeeId)).size).toBe(lines.length)
+  })
+
+  it('refuses a role without the edit grant, and drafts nothing', async () => {
+    const run = await draftRun('2032-08')
+    expectStatus(await api('technician').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 403)
+    expect(await linesOf(run._id)).toHaveLength(0)
+  })
+
+  it('answers 404 for another tenant\'s run, and that tenant sees no line', async () => {
+    const run = await draftRun('2032-09')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+
+    expectStatus(await api('owner', OTHER).post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 404)
+    expect(await linesOf(run._id, 'owner', OTHER)).toHaveLength(0)
+  })
+
+  it('audits the draft', async () => {
+    const run = await draftRun('2032-10')
+    expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: run._id }), 200)
+
+    const trail = await auditFor(api('owner'), run._id, 'draft')
+    expect(trail).toHaveLength(1)
+    expect(trail[0]).toMatchObject({ action: 'draft', entity: 'payroll_run' })
+  })
+})
