@@ -137,7 +137,7 @@ export function JobCardPrint() {
           </div>
 
           {/* Signature lines */}
-          <div className="flex items-end justify-between gap-8 pt-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 pt-4">
             <div className="space-y-6">
               <SignatureLine label={t('Technician Signature')} />
               {technicianName && (
@@ -204,32 +204,35 @@ export function JobCardPrint() {
           <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-salis-blue">
             {t('Work Performed')}
           </h4>
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-surface">
-                <Th align="start">#</Th>
-                <Th align="start">{t('Description')}</Th>
-                <Th align="end">{t('Qty')}</Th>
-                <Th align="end">{t('Rate')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {labour.map((line, index) => (
-                <tr key={line._id ?? `l-${index}`} className="border-b border-border">
-                  <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
-                  <td className="px-3 py-2 text-heading">
-                    {rtl && line.ar ? line.ar : line.desc}
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <span dir="ltr" className="font-mono">{line.qty}</span>
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <Money sar={line.unit} className="text-body" />
-                  </td>
+          {/* Only the table scrolls on a narrow screen, not the document. */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-surface">
+                  <Th align="start">#</Th>
+                  <Th align="start">{t('Description')}</Th>
+                  <Th align="end">{t('Qty')}</Th>
+                  <Th align="end">{t('Rate')}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {labour.map((line, index) => (
+                  <tr key={line._id ?? `l-${index}`} className="border-b border-border">
+                    <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
+                    <td className="px-3 py-2 text-heading">
+                      {rtl && line.ar ? line.ar : line.desc}
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <span dir="ltr" className="font-mono">{line.qty}</span>
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <Money sar={line.unit} className="text-body" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -239,38 +242,41 @@ export function JobCardPrint() {
           <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-salis-blue">
             {t('Parts Used')}
           </h4>
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-surface">
-                <Th align="start">#</Th>
-                <Th align="start">{t('Part')}</Th>
-                <Th align="start">{t('Code')}</Th>
-                <Th align="end">{t('Qty')}</Th>
-                <Th align="end">{t('Unit Price')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {parts.map((part, index) => (
-                <tr key={part._id ?? `p-${index}`} className="border-b border-border">
-                  <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
-                  <td className="px-3 py-2 text-heading">
-                    {rtl && part.ar ? part.ar : part.desc}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className="font-mono text-xs text-muted" dir="ltr">
-                      {part.part || '-'}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <span dir="ltr" className="font-mono">{part.qty}</span>
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <Money sar={part.unit} className="text-body" />
-                  </td>
+          {/* Only the table scrolls on a narrow screen, not the document. */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-surface">
+                  <Th align="start">#</Th>
+                  <Th align="start">{t('Part')}</Th>
+                  <Th align="start">{t('Code')}</Th>
+                  <Th align="end">{t('Qty')}</Th>
+                  <Th align="end">{t('Unit Price')}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {parts.map((part, index) => (
+                  <tr key={part._id ?? `p-${index}`} className="border-b border-border">
+                    <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
+                    <td className="px-3 py-2 text-heading">
+                      {rtl && part.ar ? part.ar : part.desc}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className="font-mono text-xs text-muted" dir="ltr">
+                        {part.part || '-'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <span dir="ltr" className="font-mono">{part.qty}</span>
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <Money sar={part.unit} className="text-body" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

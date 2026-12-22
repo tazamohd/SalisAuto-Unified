@@ -164,7 +164,7 @@ export function InvoicePrint() {
           </div>
 
           {/* Signature */}
-          <div className="flex items-end justify-between gap-8 pt-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 pt-4">
             <SignatureLine label={t('Authorized Signature')} />
             <SignatureLine label={t('Customer Signature')} />
           </div>
@@ -251,37 +251,40 @@ export function InvoicePrint() {
           <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-salis-blue">
             {t('Payments Received')}
           </h4>
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-inset">
-                <Th align="start">{t('Date')}</Th>
-                <Th align="start">{t('Method')}</Th>
-                <Th align="start">{t('Reference')}</Th>
-                <Th align="end">{t('Amount')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {payments.map((payment, index) => (
-                <tr key={`${payment.ref || 'pay'}-${index}`} className="border-b border-border">
-                  <td className="px-3 py-2 text-body">{t(payment.date)}</td>
-                  <td className="px-3 py-2 text-heading">
-                    {rtl && payment.ar_method ? payment.ar_method : payment.method}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className="font-mono text-xs text-muted" dir="ltr">
-                      {payment.ref || '-'}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <Money
-                      sar={fromHalalas(paymentHalalas(payment))}
-                      className="font-semibold text-heading"
-                    />
-                  </td>
+          {/* Only the table scrolls on a narrow screen, not the document. */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-inset">
+                  <Th align="start">{t('Date')}</Th>
+                  <Th align="start">{t('Method')}</Th>
+                  <Th align="start">{t('Reference')}</Th>
+                  <Th align="end">{t('Amount')}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {payments.map((payment, index) => (
+                  <tr key={`${payment.ref || 'pay'}-${index}`} className="border-b border-border">
+                    <td className="px-3 py-2 text-body">{t(payment.date)}</td>
+                    <td className="px-3 py-2 text-heading">
+                      {rtl && payment.ar_method ? payment.ar_method : payment.method}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className="font-mono text-xs text-muted" dir="ltr">
+                        {payment.ref || '-'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <Money
+                        sar={fromHalalas(paymentHalalas(payment))}
+                        className="font-semibold text-heading"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {money.fromServer && (
             <div className="mt-2 flex justify-end">
               <div className="w-72">
