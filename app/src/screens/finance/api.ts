@@ -235,11 +235,13 @@ export async function issueInvoice(ref: string): Promise<InvoiceResult> {
  *  The server copies the estimate's lines, customer, vehicle and job card, and
  *  refuses unless the estimate is approved, the card has reached delivery, the
  *  estimate is not already invoiced and its lines still come to the approved
- *  total. The client sends only what the server cannot know: the due date.
+ *  total. The client sends only what the server cannot know: the due date,
+ *  and only when the desk names one — an invoice that names none is dated by
+ *  the server from the organization's default payment term (D-002).
  *  The key makes a double-click one invoice, not two. */
 export async function invoiceFromEstimate(
   estimateRef: string,
-  input: { dueDate: string },
+  input: { dueDate?: string },
   idempotencyKey: string
 ): Promise<InvoiceResult & { code?: string }> {
   requireLive('raise invoices')

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { InvoiceRow } from '@/data/repository'
+import type { EstimateRow, InvoiceRow } from '@/data/repository'
 import { arabic, renderScreen, renderWithProviders } from './helpers/render'
 
 /** Payments in Accounting (finance F1-07).
@@ -24,7 +24,11 @@ const rows = vi.hoisted(() => ({
   partners: [] as Record<string, unknown>[],
   accountPayments: [] as Record<string, unknown>[],
 }))
-const { registerPayment } = vi.hoisted(() => ({ registerPayment: vi.fn() }))
+const { registerPayment, invoiceFromEstimate, issueInvoice } = vi.hoisted(() => ({
+  registerPayment: vi.fn(),
+  invoiceFromEstimate: vi.fn(),
+  issueInvoice: vi.fn(),
+}))
 
 vi.mock('@/data/useCollection', async () => {
   const actual = await vi.importActual<typeof import('@/data/useCollection')>('@/data/useCollection')
@@ -45,7 +49,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 })
 vi.mock('@/screens/finance/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/screens/finance/api')>()
-  return { ...actual, registerPayment }
+  return { ...actual, registerPayment, invoiceFromEstimate, issueInvoice }
 })
 
 const invoice = (over: Record<string, unknown>) => ({
@@ -189,6 +193,38 @@ describe('the delivery desk', () => {
     onAccountPartnerNameAr: 'شركة الأسطول',
     jobCardId: 'J1',
   }) as unknown as InvoiceRow
+
+  /* The due date the desk names is the organization's payment term, or the
+   * desk's own commercial decision — never a date the screen made up. */
+  it('raises the invoice without a due date, so the payment term dates it', async () => {
+    invoiceFromEstimate.mockResolvedValue({ _id: 'I9', id: 'INV-2026-0909' })
+    issueInvoice.mockResolvedValue(undefined)
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    const estimate = { _id: 'E1', id: 'EST-0230', status: 'approved' } as unknown as EstimateRow
+    renderWithProviders(<DeliveryBilling invoices={[]} estimates={[estimate]} />, { role: 'owner' })
+
+    // The field starts empty, and says what an empty field means.
+    const due = screen.getByLabelText('Due date') as HTMLInputElement
+    expect(due.value).toBe('')
+    expect(screen.getByText("Leave empty to use the organization's payment term.")).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /Raise invoice/ }))
+    await waitFor(() => expect(invoiceFromEstimate).toHaveBeenCalled())
+    expect(invoiceFromEstimate.mock.calls[0][1]).toEqual({})
+  })
+
+  it('sends the due date the desk typed, when it types one', async () => {
+    invoiceFromEstimate.mockResolvedValue({ _id: 'I9', id: 'INV-2026-0909' })
+    issueInvoice.mockResolvedValue(undefined)
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    const estimate = { _id: 'E1', id: 'EST-0230', status: 'approved' } as unknown as EstimateRow
+    renderWithProviders(<DeliveryBilling invoices={[]} estimates={[estimate]} />, { role: 'owner' })
+
+    await userEvent.type(screen.getByLabelText('Due date'), '2026-12-31')
+    await userEvent.click(screen.getByRole('button', { name: /Raise invoice/ }))
+    await waitFor(() => expect(invoiceFromEstimate).toHaveBeenCalled())
+    expect(invoiceFromEstimate.mock.calls[0][1]).toEqual({ dueDate: '2026-12-31' })
+  })
 
   it('names the account the invoice is on, and whose', async () => {
     const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')

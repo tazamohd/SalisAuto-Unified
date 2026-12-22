@@ -61,11 +61,18 @@ type Settle = 'now' | 'partial' | 'account'
 /** Statuses that leave nothing to collect on an invoice. */
 const SETTLED = new Set(['paid', 'credited', 'cancelled'])
 
-/** Today as the `YYYY-MM-DD` the due-date field holds. The advisor may change
- *  it; payment terms are the garage's call, so the field is shown, not hidden. */
-function today(): string {
-  return new Date().toLocaleDateString('en-CA')
-}
+/** The due date the desk may set — empty means "the organization's payment
+ *  term applies".
+ *
+ *  The field starts empty because the organization answers for itself: the
+ *  server dates an invoice that names no date from its own default payment
+ *  term (D-002, `finance.defaultPaymentTermsDays`). The desk used to send
+ *  today's date, which quietly decided the due date of every invoice the
+ *  workshop raised and overrode the answer the organization had given.
+ *
+ *  The field is shown rather than hidden, because a date the advisor types is
+ *  a caller's own commercial decision — a fleet that pays on the thirtieth is
+ *  not a walk-in customer who pays on the day — and the server keeps it. */
 
 /** What the delivery desk still has to do about money on this card, read from
  *  the rows the server sent — the same split the panel below acts on, shared
@@ -140,7 +147,9 @@ export function DeliveryBilling({
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  const [dueDate, setDueDate] = useState(today)
+  /* Empty by default: the server dates the invoice from the organization's
+   * default payment term unless the desk names a date of its own. */
+  const [dueDate, setDueDate] = useState('')
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [method, setMethod] = useState<PaymentMethod>('Mada')
@@ -196,7 +205,10 @@ export function DeliveryBilling({
   }
 
   async function raise() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+    /* A malformed date is refused; an empty one is not — it is the
+     * organization's payment term to answer with, or the server's own refusal
+     * to say that no term is set. */
+    if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
       toast.show({ title: t('Enter the due date'), error: true })
       return
     }
@@ -205,7 +217,11 @@ export function DeliveryBilling({
       for (const estimate of toInvoice) {
         let created: Awaited<ReturnType<typeof invoiceFromEstimate>>
         try {
-          created = await invoiceFromEstimate(estimate._id!, { dueDate }, newIdempotencyKey('inv'))
+          created = await invoiceFromEstimate(
+            estimate._id!,
+            dueDate ? { dueDate } : {},
+            newIdempotencyKey('inv'),
+          )
         } catch (cause) {
           toast.show({
             title: t('Could not raise the invoice'),
@@ -299,6 +315,9 @@ export function DeliveryBilling({
                   dir="ltr"
                   className="font-mono"
                 />
+                <p className="m-0 text-xs text-muted">
+                  {t("Leave empty to use the organization's payment term.")}
+                </p>
               </div>
               <Button onClick={() => void raise()} loading={busy}>
                 <Icon name="Receipt" size={16} />
