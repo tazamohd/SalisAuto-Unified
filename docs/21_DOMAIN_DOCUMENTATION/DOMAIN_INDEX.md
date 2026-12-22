@@ -29,7 +29,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 | 18 data-backed |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 | 8 data-backed |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 17 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 18 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |
 | AI and automation | [CAP-AI](AI.md) | 22 | 51 | 6 | 13 of 22 | 13 data-backed, 9 external dependency |
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 57 | 238 | 13 | 52 of 57 | 52 data-backed, 5 external dependency |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 39 | 0 | 14 of 30 | 16 content only, 14 data-backed |

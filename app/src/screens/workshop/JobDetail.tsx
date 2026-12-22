@@ -13,6 +13,7 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { Money } from '@/components/ui/Money'
+import { IssuedPartRows, useIssuedParts } from './issued-parts'
 import { useModal } from '@/components/ui/Modal'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
@@ -65,7 +66,9 @@ export function JobDetail() {
    * its invoice. Filtered server-side; an empty id matches nothing. */
   const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+  /* The parts this card consumed: the requests the storekeeper issued to the
+   * workshop for it — not the invoice's lines, which are what was billed. */
+  const issuedParts = useIssuedParts(job?._id)
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   /* What used to be two constant lists — the same three file names and the
@@ -135,7 +138,6 @@ export function JobDetail() {
    * card and holds no roster grant — still sees who is working on it. The
    * roster read stays as the fallback for the offline fixture. */
   const technicianName = job.assignedTechName ?? technician?.name
-  const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
 
   const evidence: AttachmentFile[] = ((media.data ?? []) as readonly InspectionMediaRow[]).map((row, index) => ({
     id: row._id ?? `${row.url}-${index}`,
@@ -276,29 +278,14 @@ export function JobDetail() {
 
           <Card padded>
             <h2 className="m-0 mb-3 text-base font-bold text-heading">{t('Parts Used')}</h2>
-            {lines.isLoading ? (
+            {issuedParts.isLoading ? (
               <Loading inline label="Loading parts..." />
-            ) : parts.length === 0 ? (
+            ) : (issuedParts.data?.rows.length ?? 0) === 0 ? (
               <p className="text-[13px] text-muted">
-                {t('Parts appear here once they are billed to this job card.')}
+                {t('Parts appear here once they are issued to this job card.')}
               </p>
             ) : (
-              <div className="flex flex-col gap-2">
-                {parts.map((part, index) => (
-                  <div
-                    key={part._id ?? `${part.part}-${index}`}
-                    className="flex justify-between gap-3 text-[13px]"
-                  >
-                    <span className="min-w-0 truncate text-body">{part.desc}</span>
-                    {/* Part prices follow the same redaction rule as the totals. */}
-                    {hideCosts ? (
-                      <span className="text-muted">—</span>
-                    ) : (
-                      <Money sar={part.unit} className="flex-shrink-0 text-muted" />
-                    )}
-                  </div>
-                ))}
-              </div>
+              <IssuedPartRows rows={issuedParts.data?.rows ?? []} />
             )}
           </Card>
 
@@ -420,4 +407,3 @@ type InvoiceRow = RowOf<'invoices'> & {
   taxHalalas?: number
   totalHalalas?: number
 }
-type LineRow = RowOf<'invoiceLines'> & { _id?: string }

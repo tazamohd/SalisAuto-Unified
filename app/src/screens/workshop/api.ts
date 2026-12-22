@@ -37,6 +37,7 @@ import type {
   DiagnosticPartCreateBody,
   DiagnosticStageCreateBody,
   JobCheckInIntake,
+  JobPartRequestRow,
 } from '@contract'
 import type { JobStage } from './stages'
 
@@ -407,6 +408,24 @@ export interface JobWorkLines {
 /** `GET /jobs/:id/work-lines` — the live lines of the card's approved estimates. */
 export function fetchWorkLines(jobRef: string): Promise<JobWorkLines> {
   return get(`jobs/${encodeURIComponent(jobRef)}/work-lines`)
+}
+
+/** The issued part requests of one job card, as the server presents them. */
+export interface IssuedParts {
+  jobCardId: string
+  jobCode: string
+  rows: JobPartRequestRow[]
+}
+
+/** `GET /jobs/:id/issued-parts` — the parts the storekeeper issued to the
+ *  workshop for this job card.
+ *
+ *  These, and not the card's invoice lines, are the parts the job consumed: an
+ *  invoice line is what was *billed* — possibly with a markup, possibly on
+ *  another job — while a part request that reached `issued` is what the
+ *  workshop was handed for this card. */
+export function fetchIssuedParts(jobRef: string): Promise<IssuedParts> {
+  return get(`jobs/${encodeURIComponent(jobRef)}/issued-parts`)
 }
 
 /** Marks one approved line done, or takes it back. Only while the card is at

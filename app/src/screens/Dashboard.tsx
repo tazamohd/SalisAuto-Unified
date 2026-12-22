@@ -20,6 +20,7 @@ import {
   useLowStockCount,
   useServerCount,
 } from './dashboard/role-counts'
+import { assignedFigure, useTechnicianJobSummary } from './portals/technician/technician-job-summary'
 
 /** How many rows a role board's own glance list reads.
  *
@@ -308,9 +309,14 @@ function TechnicianDashboard() {
 
   /* The server counts the technician's own job cards — the row-level security
    * leaves them only their own — so the figure is their own count, not the
-   * page the browser happens to hold. */
+   * page the browser happens to hold.
+   *
+   *  "My Jobs" is the *assigned* count (4.3.1): the job cards assigned to this
+   *  technician that are still open, counted in SQL over every row the
+   *  technician may see. It is the same figure the technician's portal board
+   *  shows, from the same server answer, so the two cannot disagree. */
   const jobCounts = useJobStatusCounts()
-  const ownJobs = useServerCount('jobs')
+  const summary = useTechnicianJobSummary()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
@@ -328,7 +334,7 @@ function TechnicianDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('My Jobs')}
-          value={figure(ownJobs)}
+          value={assignedFigure(summary)}
         />
         <MetricCard
           icon="Wrench"

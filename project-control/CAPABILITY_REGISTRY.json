@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1572,
-    "endpointsTotal": 1572
+    "endpointsMapped": 1573,
+    "endpointsTotal": 1573
   },
   "capabilities": [
     {
@@ -243,6 +243,7 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
+        "API-GET-JOBS-ID-ISSUED-PARTS",
         "API-POST-JOBS-ID-QC-RESULT",
         "API-POST-JOBS-ID-TRANSITION",
         "API-GET-JOBS-ID-WORK-LINES",
@@ -350,7 +351,6 @@
         "API-GET-WORKSHOP-QC-RESULTS",
         "API-GET-WORKSHOP-QC-SUMMARY",
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
-        "API-GET-WORKSHOP-STUCK-JOBS",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
       "screenCount": 51,
@@ -539,7 +539,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 136,
+      "endpointCount": 135,
       "endpoints": [
         "API-GET-AI-PREDICT-MAINTENANCE",
         "API-GET-DOCUMENT-EXPIRIES",
@@ -650,7 +650,6 @@
         "API-VEHICLEPARTIES-POSTBULK-DELETE",
         "API-VEHICLEPARTIES-POSTBULK-UPDATE",
         "API-VEHICLEPARTIES-GETEXPORT",
-        "API-GET-VEHICLE-PRESENCE",
         "API-POST-VEHICLE-STORAGE-ITEMS",
         "API-POST-VEHICLE-STORAGE-ITEMS-ID-RELEASE",
         "API-GET-VEHICLE-STORAGE-SUMMARY",
@@ -1582,8 +1581,9 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 21,
+      "screenCount": 22,
       "screens": [
+        "D-Departments",
         "D-HRPayroll",
         "D-TechnicianKB",
         "D-Technicians",
@@ -1606,7 +1606,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 19,
+      "dataBackedScreens": 20,
       "entities": [
         "employees",
         "leaveRequests",
@@ -2036,7 +2036,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 17,
+      "endpointCount": 18,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2051,6 +2051,7 @@
         "API-GET-PORTAL-LOYALTY",
         "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-GET-PORTAL-TECHNICIAN-DOCUMENTATION",
+        "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",
@@ -2494,13 +2495,12 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 57,
+      "screenCount": 56,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
         "D-Branches",
         "D-Dashboard",
-        "D-Departments",
         "D-ForcePasswordChange",
         "D-GlobalSearch",
         "D-Integrations",
@@ -2554,7 +2554,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 52,
+      "dataBackedScreens": 51,
       "entities": [
         "departments",
         "branches",

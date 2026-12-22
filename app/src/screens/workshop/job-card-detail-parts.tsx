@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { JobPartRequestRow } from '@contract'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { formatDate } from '@/lib/format'
@@ -15,6 +16,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { type RowOf } from '@/data/useCollection'
 import { history, type EntityHistory } from '@/data/repository'
 import { type JobWorkLine } from './api'
+import { IssuedPartRows } from './issued-parts'
 import { CloseJobCardButton } from './CloseJobCard'
 import { AUDIT_ACTION, railIndexFor, railLabelFor, stageScreenFor, type JobRow } from './stages'
 import { StageSegments } from './stage-chrome'
@@ -616,20 +618,21 @@ export function ActivityCard({
   )
 }
 
-/** Parts consumed, read from the job's invoice lines — the only place the API
- *  records what a job actually used. Not on the board, which leaves billed
- *  parts to the invoice; kept because it is the record of what the car got. */
+/** The parts this card consumed: the requests the storekeeper issued to the
+ *  workshop for it.
+ *
+ *  Not the invoice's lines. An invoice line is what was *billed* — it may
+ *  carry a markup and it may sit on another job — while an issued part
+ *  request is what the workshop was handed. No price either: a part request
+ *  carries none, and what the job was billed is on the invoice. */
 export function PartsPanel({
-  lines,
+  parts,
   loading,
-  invoice,
 }: {
-  lines: readonly LineRow[]
+  parts: readonly JobPartRequestRow[]
   loading: boolean
-  invoice?: InvoiceRow
 }) {
   const { t } = usePreferences()
-  const parts = lines.filter((line) => line.kind === 'part')
 
   return (
     <Card className="flex flex-col gap-3 p-6">
@@ -640,34 +643,10 @@ export function PartsPanel({
         <EmptyState
           icon="Package"
           title={t('No parts recorded')}
-          description={
-            invoice
-              ? t('This job card has an invoice, but no part lines on it yet.')
-              : t('Parts appear here once they are billed to this job card.')
-          }
+          description={t('Parts appear here once they are issued to this job card.')}
         />
       ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {parts.map((line, index) => (
-            <li
-              key={line._id ?? `${line.part}-${index}`}
-              className="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="m-0 truncate text-label text-body">{line.desc}</p>
-                {line.part ? (
-                  <p className="m-0 mt-px font-mono text-caption text-muted" dir="ltr">
-                    {line.part}
-                  </p>
-                ) : null}
-              </div>
-              <span className="flex-shrink-0 font-mono text-caption text-muted" dir="ltr">
-                ×{line.qty}
-              </span>
-              <Money sar={line.unit} className="flex-shrink-0 text-label font-semibold text-heading" />
-            </li>
-          ))}
-        </ul>
+        <IssuedPartRows rows={parts} />
       )}
     </Card>
   )
