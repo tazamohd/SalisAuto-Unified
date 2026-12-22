@@ -11,38 +11,43 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-22 04:25 UTC. No lane 1 pull request has merged yet. "Green" means every
-repository check on that head passed (optional sweeps skipped). Main is at `7d53c89e7` (#532) and
-holds migration 0183 (from #538). Merged to main on 22 Dec so far: #538, #542, #537, #534, #545, #532.
+Status as checked on 2026-12-22 14:55 UTC. Main is at `6815ee37c` (#563) and holds migrations up to
+0186. "Green" means every repository check on that head passed (optional sweeps skipped).
 
-**Every lane pull request below conflicts with main again**, in generated test and documentation
-registries only. Lane 1 was caught up three times on 22 Dec (to `4612b7351`, `fcac675ca`,
-`356091e5b`) and was green each time; #532 merged two minutes after the third. Each merge to main
-that adds a test re-conflicts every open branch that also adds one. A fourth catch-up waits for the
-owner's answer to question 15.
+**Lane 1 and lane 2 are merged.** The owner merged #491, #496, #494, #512, #493 and #495 between
+07:29 and 08:26 UTC on 22 Dec, in the planned order, and #500 at 09:49 UTC.
 
-| Lane | Work | PR | Head | Status | Migration now → at merge |
+Other sessions have opened draft pull requests that cover most of the remaining lanes (#555 to
+#560) and are keeping #509 and #517 current. This session has not started lanes 4 to 7, to avoid
+duplicating them; the owner decides which session owns each (question 16).
+
+| Lane | Work | PR | Head | Status | Migration |
 |---|---|---|---|---|---|
-| 1 | SMS retry | #491 | `c8c438dad` | green on this head; conflicts with main `7d53c89e7` | none |
-| 1 | One live invoice per job card | #496 | `4670e4647` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7` | 0184 → 0184 |
-| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | `8a9ac4062` | green on this head; conflicts with main `7d53c89e7` | 0184 → 0185 |
-| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | `58857ed57` | green on this head; conflicts with main `7d53c89e7`; the three review threads on `server/src/jobs/stuck-jobs.ts` were checked against the code on 22 Dec and are fixed with tests (threads left open on GitHub); a fourth thread (duplicate alert after a failed push) is not yet checked | 0184 → 0186 |
-| 1 | Release gates RB-09 and RB-11 | #493 | `abb88df0a` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7`; its RB-11 migration was identical to #538's and was removed | none |
-| 1 | ZATCA seller identity | #495 | `6c0d91ab4` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7` | none |
-| 2 | Menus and permissions | #500 | `9a53e4940` | green on this head, draft, held at main `fcac675ca` until lane 1 lands; RM1 not done (ID undefined) | none |
-| 3 | Parts and purchasing | #510 | `379b9b91b` | green on this head, draft, held at main `fcac675ca` until lane 1 lands | none |
-| 4 | VAT and statements | #509 | | waiting for #496 to merge | none |
-| 4 | Terms and overdue | #516 | | waiting for #496 to merge | none |
-| 4 | Bills, expenses, bank | #517 | | waiting for #496 to merge | two migrations → 0187, 0188 |
-| 5a | Job card screens | new | | waiting for lanes 1 to 3 to merge | none expected |
-| 5b | Payroll and HR | new | | waiting for lanes 1 to 3 (and #511) to merge | to be assigned |
-| 6 | Small screens | #511 | `c2cb08ad6` | green on this head, draft, held at main `fcac675ca` until lane 1 lands | none |
-| 6 | Appointments, bays, seeding, sign-in follow-up | new | | scoped (FD2 and G7 already in #511; RD6, S2, G4 remain); starts after #511 | 0190 (renumber at merge) |
-| 7 | Outside services checklists, FI8 spec | new | | waiting for #495 and #491 to merge | none |
-| 8 | Live specs on staging | — | | waiting for the first staging deploy | none |
+| 1 | SMS retry | #491 | | merged 22 Dec | none |
+| 1 | One live invoice per job card | #496 | | merged 22 Dec | 0184 on main |
+| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | | merged 22 Dec | 0185 on main |
+| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | | merged 22 Dec | 0186 on main |
+| 1 | Release gates RB-09 and RB-11 | #493 | | merged 22 Dec | none (RB-11 migration came from #538 as 0183) |
+| 1 | ZATCA seller identity | #495 | | merged 22 Dec | none |
+| 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
+| 3 | Parts and purchasing | #510 | `0ed21107f` | draft, contains main `6815ee37c`, no conflict, CI running; another session opened #559 for the same lane | none |
+| 4 | VAT and statements | #509 | `0e1035904` | draft, kept current by another session | none |
+| 4 | Terms and overdue | #516 | `0c4554a76` | draft, conflicts with main, untouched since 20 Dec | none |
+| 4 | Bills, expenses, bank | #517 | `9ee429f59` | draft, kept current by another session | two migrations, next free numbers are 0187 and 0188 |
+| 4 | Money and invoices (other session) | #557 | `2b68ec50a` | draft | not checked |
+| 5a | Job card screens (other session) | #560 | `16c7e7841` | draft | not checked |
+| 5b | Payroll and HR (other session) | #556, #555 | `164c9625b`, `104061720` | drafts | not checked |
+| 6 | Small screens | #511 | `74383a34a` | draft, contains main `6815ee37c`, no conflict, CI running | none |
+| 6 | Appointments, bays, seeding, sign-in follow-up | | | RD6 and S2 not started here; G4 (remember me) merged by another session in #562 | to be assigned |
+| 7 | Outside services and release (other session) | #558 | `e5c41a549` | draft | not checked |
+| 8 | Live specs on staging | — | | waiting for the staging deploy of lane 1 (audit rows G2, G3) | none |
 | 9 | Final audit of all 164 scenarios | — | | last | none |
-| — | Re-label six hand-kept data files as authored | #539 | `208c9767d` | green on this head, draft, held at main `fcac675ca` until lane 1 lands; permission files change in comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
-| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | 0190 to 0192 if built |
+| — | Re-label six hand-kept data files as authored | #539 | `5b4675f00` | draft, contains main `6815ee37c`, no conflict, CI running; the six data files and `packages/contract/src/rbac.ts` differ from main in header comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
+| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
+
+Known on main: the live end-to-end check failed once on `5ea348d4e` (customer portal "Reviews & Chat":
+the reply was not linked to the review). It passed on the three earlier main commits checked. Not
+investigated.
 
 Not run locally after the 22 Dec catch-up: the full suites on any branch (CI ran them). Locally: type checks,
 the migration check and the documentation check on every branch, and two server test files on #512.
@@ -58,19 +63,16 @@ the migration check and the documentation check on every branch, and two server 
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Every open branch
-therefore carries its migration as **0184** today (main holds 0183 since #538). #493 no longer
-adds one. The right-hand number above is the one it
-takes when merged in the suggested order; each branch renumbers after the one before it lands.
-#383 (OTP, passkey, PIN override) takes the next free number wherever the owner places it in
-the order. New work starts at 0190 and is marked "renumber at merge".
+be green in CI when its migration sits directly after main's last one. Main holds 0186, so any
+branch that adds a migration carries it as **0187** today and renumbers if another lands first.
+#517 adds two (0187 and 0188). #383 (OTP, passkey, PIN override) takes the next free number
+wherever the owner places it.
 
 ## Suggested merge order for the owner
 
-1. #491, #496, #494, #512, #493, #495 (lane 1), then deploy main to staging and production
+1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
-2. #500 (lane 2), #510 (lane 3), #511 (lane 6), #539 (re-label; it and #500 both touch
-   `app/src/data/generated/rbac.ts`, on different lines).
+2. #511 (lane 6), #539 (re-label), and #510 or #559 for lane 3 (question 16).
 3. #509, #516, #517 (lane 4). #510 and #516 both add path aliases to `app/tsconfig.json`,
    `app/vite.config.ts` and `app/vitest.config.ts`; the second to merge resolves it by hand.
 4. Lanes 5a, 5b, the lane 6 follow-up, lane 7.
@@ -107,7 +109,10 @@ After each merge every other open lane merges main in and re-runs its checks.
 14. Some commits on #495, #500 and #510 carry a trailer naming a model. Removing it needs a
     history rewrite, which the rules forbid. Leave as is?
 15. Merge lane 1 (#491, #496, #494, #512, #493, #495) before any more test-adding pull requests,
-    or keep re-catching-up every lane after each merge to main (one full CI run per branch each time)?
+    or keep re-catching-up every lane after each merge to main (one full CI run per branch each time)? Answered by events: lane 1 merged on 22 Dec.
+16. Lanes 3 to 7 now have pull requests from more than one session (#510 and #559 for parts and
+    purchasing; #509, #516, #517 and #557 for money). Which session owns each lane, and which pull
+    request is the one to merge?
 
 ## Staging results
 
