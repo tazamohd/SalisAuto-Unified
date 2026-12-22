@@ -234,6 +234,10 @@ export interface InvoiceSummary {
   discountHalalas: number
   paidHalalas: number
   outstandingHalalas: number
+  /** Statuses listed in `byStatus` but not added into the totals above: with
+   *  no status filter, the ones that are not a sale (draft, pending clearance,
+   *  rejected, cancelled). Empty when a single status was asked for. */
+  excludedStatuses?: string[]
   byStatus: {
     status: string
     count: number

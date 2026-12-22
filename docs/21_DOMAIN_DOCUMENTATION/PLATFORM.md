@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
@@ -126,7 +126,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | 1 |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | 4 |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:? | generated | — | 3 |
-| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 1 |
+| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 2 |
 | DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
@@ -207,7 +207,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/notifications/export` | dashboard:? | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/org-decisions/:key` | — | explicit | — | 2 |
-| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | explicit | — | 12 |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | explicit | — | 13 |
 | GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |

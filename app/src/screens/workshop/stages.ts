@@ -300,4 +300,5 @@ export const AUDIT_ACTION: Readonly<Record<string, string>> = {
   update: 'Job card edited',
   transition: 'Stage changed',
   assign: 'Technician assigned',
+  escalate: 'Flagged as stuck',
 }

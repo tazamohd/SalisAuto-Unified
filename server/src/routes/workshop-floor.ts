@@ -51,6 +51,7 @@ import { requirePermission } from '../security/permissions'
 import * as floor from '../modules/workshop-floor/workshop-floor.service'
 import { iso, presentDisplay, presentEntry } from '../modules/workshop-floor/workshop-floor.service'
 import type { RouteDeps } from './collections'
+import { readStuckJobs } from '../jobs/stuck-jobs'
 
 /** The floor screens are staff surfaces. */
 function requireStaff(principal: Principal): void {
@@ -79,6 +80,20 @@ export function registerWorkshopFloorRoutes(app: FastifyInstance, deps: RouteDep
     requireStaff(principal)
     const now = new Date()
     const rows = await withTenant(deps.db, principal, (tx) => floor.blockedWork(tx, now))
+    return { generatedAt: now.toISOString(), rows }
+  })
+
+  /* Stuck jobs: live cards that have stayed at one stage past the garage's
+   * threshold (`workshop.stuck*Minutes`), longest overdue first. The same
+   * read the escalation worker uses (`jobs/stuck-jobs.ts`), so the list and
+   * the notifications cannot disagree; `escalatedAt` says whether managers
+   * have been told yet. */
+  app.get('/workshop/stuck-jobs', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'v')
+    requireStaff(principal)
+    const now = new Date()
+    const rows = await withTenant(deps.db, principal, (tx) => readStuckJobs(tx, principal.orgId, now))
     return { generatedAt: now.toISOString(), rows }
   })
 
