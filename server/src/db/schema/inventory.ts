@@ -29,8 +29,16 @@ export const parts = pgTable(
     name: varchar('name', { length: 200 }).notNull(),
     sku: varchar('sku', { length: 64 }).notNull(),
     priceHalalas: money('price_halalas').notNull().default(0),
-    /** Redacted from roles that may not see margin (`FIELD_RULES`). */
-    costHalalas: money('cost_halalas'),
+    /** Redacted from roles that may not see margin (`FIELD_RULES`).
+     *
+     *  **Not null from migration 0184.** A part with no cost on record cannot
+     *  be valued when it moves: its stock never reaches the chart of accounts,
+     *  and the stock figure is short by whatever that stock is worth. A part
+     *  added from now on must carry one (the contract's `partCreate`), and
+     *  the parts already in the catalogue were priced by
+     *  `scripts/backfill-part-costs.ts` — the number the organization itself
+     *  paid for the part, never one this codebase invented. */
+    costHalalas: money('cost_halalas').notNull(),
     onHand: integer('on_hand').notNull().default(0),
     reserved: integer('reserved').notNull().default(0),
     reorderLevel: integer('reorder_level').notNull().default(0),

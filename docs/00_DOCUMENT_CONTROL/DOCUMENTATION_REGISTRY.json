@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 501315,
-      "lines": 8589,
+      "bytes": 501181,
+      "lines": 8587,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,7 +860,7 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 123194,
+      "bytes": 123193,
       "lines": 1024,
       "type": "GENERATED",
       "archived": false,
@@ -1245,7 +1245,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5527,
+      "bytes": 5526,
       "lines": 63,
       "type": "GENERATED",
       "archived": false,
@@ -1421,8 +1421,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/vehicles.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21987,
-      "lines": 172,
+      "bytes": 22099,
+      "lines": 173,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 58028,
-      "lines": 781,
+      "bytes": 57945,
+      "lines": 780,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1531,8 +1531,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 175919,
-      "lines": 1454,
+      "bytes": 175520,
+      "lines": 1451,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1608,7 +1608,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 12088,
+      "bytes": 12087,
       "lines": 261,
       "type": "GENERATED",
       "archived": false,
@@ -1784,8 +1784,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18371,
-      "lines": 339,
+      "bytes": 18440,
+      "lines": 340,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 101974,
-      "lines": 1233,
+      "bytes": 102117,
+      "lines": 1235,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2796,7 +2796,7 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/BILLING_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 1666,
+      "bytes": 1657,
       "lines": 80,
       "type": "GENERATED",
       "archived": false,
@@ -2895,7 +2895,7 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/MASTER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 5806,
+      "bytes": 5797,
       "lines": 231,
       "type": "GENERATED",
       "archived": false,

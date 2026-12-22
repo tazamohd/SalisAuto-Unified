@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -141,7 +141,7 @@ sequenceDiagram
 | insurance | 102 | CAP-ACCOUNTING |
 | inventory | 75 | CAP-INVENTORY |
 | invoices | 37 | CAP-BILLING |
-| jobcards | 207 | CAP-WORKSHOP |
+| jobcards | 206 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
 | payments | 23 | CAP-BILLING |
 | performance | 12 | CAP-HR |
@@ -156,4 +156,4 @@ sequenceDiagram
 | superadmin | 2 | CAP-PLATFORM |
 | technicians | 13 | CAP-HR |
 | timeclock | 24 | CAP-HR |
-| vehicles | 135 | CAP-VEHICLES |
+| vehicles | 136 | CAP-VEHICLES |

@@ -12109,30 +12109,6 @@
         "table": "employee_cost_lines",
         "function": "bump_version",
         "file": "server/drizzle/0182_employee_cost_breakdown.sql"
-      },
-      {
-        "name": "invoices_customer_spend_insert",
-        "table": "invoices",
-        "function": "customer_spend_apply",
-        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
-      },
-      {
-        "name": "invoices_customer_spend_update",
-        "table": "invoices",
-        "function": "customer_spend_apply",
-        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
-      },
-      {
-        "name": "invoices_customer_spend_delete",
-        "table": "invoices",
-        "function": "customer_spend_apply",
-        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
-      },
-      {
-        "name": "customers_phone_e164",
-        "table": "customers",
-        "function": "public",
-        "file": "server/drizzle/0185_identity_keys_vehicle_links.sql"
       }
     ],
     "contextFunctions": [
@@ -12333,9 +12309,7 @@
       "server/drizzle/0181_payroll_period_month.sql",
       "server/drizzle/0182_employee_cost_breakdown.sql",
       "server/drizzle/0183_no_cascading_deletes.sql",
-      "server/drizzle/0184_invoice_one_live_per_job_card.sql",
-      "server/drizzle/0185_identity_keys_vehicle_links.sql",
-      "server/drizzle/0186_job_card_stage_clock.sql"
+      "server/drizzle/0184_parts_cost_not_null.sql"
     ]
   },
   "authenticationSurface": [
