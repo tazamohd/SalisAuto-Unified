@@ -15,10 +15,10 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCollection, useCreate, useWholeCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
-import { actionFailureMessage, isRefusal, postPayrollRun } from './api'
+import { actionFailureMessage, draftPayrollRun, isRefusal, postPayrollRun } from './api'
 import { CommissionRulesCard, CommissionStatementCard } from './Commissions'
 import { Pay, StatusPill } from './bits'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -28,12 +28,21 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 /** Payroll Management (`Payroll-Management`, `/payroll-management`).
  *
  *  Runs list → open a run to see its per-employee lines (gross / allowances /
- *  deductions / net, every figure the server's, redaction-aware). A draft run
- *  can gain lines and then be **posted** — `POST /payroll/runs/:id/post` freezes
+ *  deductions / net, every figure the server's, redaction-aware) and the run's
+ *  totals. A draft run takes its lines one of two ways: the server drafts them
+ *  from the roster — one line per active employee, at that employee's salary
+ *  (`POST /payroll/runs/:id/draft`, 5.2.1) — or a person adds them by hand.
+ *  A draft run can then be **posted** — `POST /payroll/runs/:id/post` freezes
  *  the totals from the lines. Posting encodes the §5b invariant: **a posted run
  *  cannot be reopened or edited**, so once `status === 'posted'` every edit
  *  affordance (add line, post) is gone and a read-only notice takes its place.
  *  The server is the boundary — a second post 409s regardless of the UI.
+ *
+ *  The totals under the lines are the server's frozen figures once the run is
+ *  posted; before that they are what the lines stand at — each line's own
+ *  server figure, over every line of the run. The run's own row keeps its
+ *  totals at zero until posting, because they are frozen there and not
+ *  guessed at draft time.
  *
  *  Net pay is never computed here: it is `gross + allowances − deductions` on the
  *  server, and the client only displays it. Create/edit are gated on `hr:c`/`hr:e`
@@ -175,7 +184,10 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   const client = useQueryClient()
   const runRef = run._id ?? run.period
 
-  const lines = useCollection('payrollLines', { filter: { payrollRunId: run._id ?? '' } })
+  /* Every line of the run, not the first page: a workshop with thirty
+   * staff has thirty lines on the run, and a page of twenty-five would leave
+   * five employees out of the table - and out of the totals under it. */
+  const lines = useWholeCollection('payrollLines', { filter: { payrollRunId: run._id ?? '' } })
   const lineRows = (lines.data ?? []) as readonly PayrollLineRow[]
 
   const posted = run.status === 'posted'
@@ -183,6 +195,22 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   const canPost = canEdit
   const [adding, setAdding] = useState(false)
   const [posting, setPosting] = useState(false)
+  const [drafting, setDrafting] = useState(false)
+
+  /* The run's totals. A posted run carries them frozen on the row - the
+   * server sums its lines in SQL when it posts - and a draft carries none
+   * yet, so before posting the figures are what the lines stand at: each of
+   * them the server's own figure for that line, over every line of the run.
+   * A line whose pay is hidden for the role leaves the total unknown rather
+   * than a smaller number, so nothing is summed from half the truth. */
+  const totals = posted
+    ? {
+        gross: run.grossPayHalalas,
+        allowances: run.allowancesHalalas,
+        deductions: run.deductionsHalalas,
+        net: run.netPayHalalas,
+      }
+    : totalsOfLines(lineRows)
 
   const lineColumns: Column<PayrollLineRow>[] = [
     { header: 'Employee', cell: (line) => line.employeeName },
@@ -191,6 +219,27 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     { header: 'Deductions', cell: (line) => <span className="text-salis-orange-ink"><Pay halalas={line.deductionsHalalas} bare /></span>, code: true },
     { header: 'Net', cell: (line) => <span className="font-bold"><Pay halalas={line.netPayHalalas} bare /></span>, code: true },
   ]
+
+  /* Drafting the lines: one per active employee, at that employee's
+   * salary (5.2.1). The server refuses a run that already carries lines, so
+   * the action is offered on an empty draft only. */
+  async function draft() {
+    setDrafting(true)
+    try {
+      await draftPayrollRun(runRef)
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollRuns') })
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
+      toast.show({ title: t('Payroll run drafted'), description: run.period })
+    } catch (cause) {
+      toast.show({
+        title: isRefusal(cause) ? t('Cannot draft this run') : t('Drafting failed'),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        error: true,
+      })
+    } finally {
+      setDrafting(false)
+    }
+  }
 
   async function post() {
     setPosting(true)
@@ -277,17 +326,53 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
             the record of what the frozen totals were built from. */}
         <CommissionStatementCard period={run.period} />
 
-        {/* Frozen run totals — the server's figures, shown after posting. */}
-        {posted ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-inset px-3.5 py-2.5">
-            <span className="text-[13px] font-bold text-heading">{t('Total net pay')}</span>
-            <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
+        {/* The run's totals: the server's frozen figures once the run is
+            posted, and before that what the lines stand at. */}
+        {totals ? (
+          <div className="flex flex-col gap-2 rounded-lg bg-inset px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[13px] font-bold text-heading">{t('Run totals')}</span>
+              <span className="text-[11px] text-muted">
+                {posted
+                  ? t('Frozen from the lines when the run was posted.')
+                  : t('What the lines stand at; the run freezes them when it is posted.')}
+              </span>
+            </div>
+            <dl className="m-0 flex flex-wrap gap-x-5 gap-y-1.5">
+              {(
+                [
+                  ['Gross', totals.gross],
+                  ['Allowances', totals.allowances],
+                  ['Deductions', totals.deductions],
+                  ['Net pay', totals.net],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="flex flex-col">
+                  <dt className="text-[11px] text-muted">{t(label)}</dt>
+                  <dd className="m-0 font-mono text-[13px] font-bold text-heading">
+                    <Pay halalas={value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ) : null}
 
         {/* Edit affordances only while draft — the invariant, in the UI. */}
         {!posted ? (
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            {!posted && lineRows.length === 0 ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void draft()}
+                disabled={drafting || !canEdit}
+                title={canEdit ? undefined : t('Your role cannot edit a payroll run')}
+              >
+                <Icon name="Users" size={13} />
+                {t('Draft the lines from the staff list')}
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               size="sm"
@@ -322,6 +407,39 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
       ) : null}
     </Modal>
   )
+}
+
+/** What the run's lines come to, while the run is still a draft.
+ *
+ *  Each figure is the server's own for that line - the net is computed there
+ *  as gross + allowances - deductions - and every line of the run is in the
+ *  sum, because the screen reads the whole set rather than a page of it.
+ *  A line whose pay is hidden for the role leaves the whole total unknown:
+ *  half a payroll added up would be a smaller payroll, and a smaller payroll
+ *  that looks right is worse than one that says it does not know. */
+function totalsOfLines(
+  rows: readonly PayrollLineRow[],
+): { gross: number; allowances: number; deductions: number; net: number } | null {
+  if (rows.length === 0) return null
+  let gross = 0
+  let allowances = 0
+  let deductions = 0
+  let net = 0
+  for (const line of rows) {
+    if (
+      line.grossPayHalalas == null ||
+      line.allowancesHalalas == null ||
+      line.deductionsHalalas == null ||
+      line.netPayHalalas == null
+    ) {
+      return null
+    }
+    gross += line.grossPayHalalas
+    allowances += line.allowancesHalalas
+    deductions += line.deductionsHalalas
+    net += line.netPayHalalas
+  }
+  return { gross, allowances, deductions, net }
 }
 
 function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {

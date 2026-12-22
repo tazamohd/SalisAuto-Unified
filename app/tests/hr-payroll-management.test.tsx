@@ -12,6 +12,7 @@ import { renderScreen } from './helpers/render'
  */
 
 const post = vi.hoisted(() => vi.fn())
+const draft = vi.hoisted(() => vi.fn())
 
 const rows = vi.hoisted(
   () => ({ payrollRuns: [], payrollLines: [], employees: [] }) as Record<string, Record<string, unknown>[]>,
@@ -24,7 +25,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 vi.mock('@/screens/hr/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/screens/hr/api')>()
-  return { ...actual, postPayrollRun: post }
+  return { ...actual, postPayrollRun: post, draftPayrollRun: draft }
 })
 
 vi.mock('@/data/useCollection', async (importOriginal) => {
@@ -32,6 +33,15 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   return {
     ...actual,
     useCollection: (key: string) => ({
+      data: rows[key] ?? [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
+    /* The run's lines are read whole, so a run with more employees than one
+       page still shows all of them. */
+    useWholeCollection: (key: string) => ({
       data: rows[key] ?? [],
       isLoading: false,
       isError: false,
@@ -97,6 +107,7 @@ beforeEach(() => {
   rows.payrollLines = [line()]
   rows.employees = [{ _id: '01EMP0001', employeeNumber: 'EMP-0001', name: 'Yousef Al-Otaibi' }]
   post.mockResolvedValue(postedRun())
+  draft.mockResolvedValue(draftRun())
 })
 
 afterEach(() => vi.clearAllMocks())
@@ -131,6 +142,57 @@ describe('posting a draft run', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     expect(screen.getByRole('button', { name: 'Post run' })).toBeDisabled()
+  })
+})
+
+describe('the run totals', () => {
+  it('shows what the lines stand at while the run is a draft', () => {
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const dialog = screen.getByRole('dialog')
+
+    /* A draft run carries no totals of its own - they are frozen from the
+       lines when it is posted - so the figures are the lines': the server's
+       own figure for each line, over every line of the run. */
+    const card = within(dialog).getByText('Run totals').closest('div')?.parentElement
+    expect(card).toBeTruthy()
+    const totals = within(card as HTMLElement)
+    expect(totals.getByText('6,500.00 SAR')).toBeInTheDocument()
+    expect(totals.getByText('975.00 SAR')).toBeInTheDocument()
+    expect(totals.getByText('585.00 SAR')).toBeInTheDocument()
+    expect(totals.getByText('6,890.00 SAR')).toBeInTheDocument()
+  })
+
+  it('shows the server\'s frozen totals once the run is posted', () => {
+    rows.payrollRuns = [postedRun({ allowancesHalalas: 250_000, deductionsHalalas: 375_000 })]
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const dialog = screen.getByRole('dialog')
+
+    const card = within(dialog).getByText('Run totals').closest('div')?.parentElement
+    const totals = within(card as HTMLElement)
+    expect(totals.getByText('40,000.00 SAR')).toBeInTheDocument()
+    expect(totals.getByText('2,500.00 SAR')).toBeInTheDocument()
+    expect(totals.getByText('3,750.00 SAR')).toBeInTheDocument()
+    expect(totals.getByText('38,750.00 SAR')).toBeInTheDocument()
+  })
+})
+
+describe('drafting the lines from the staff list', () => {
+  it('offers the draft action on an empty draft and calls the endpoint', async () => {
+    rows.payrollLines = []
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Draft the lines from the staff list' }))
+    await waitFor(() => expect(draft).toHaveBeenCalledWith('01RUN0001'))
+  })
+
+  it('does not offer it once the run carries lines', () => {
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(
+      screen.queryByRole('button', { name: 'Draft the lines from the staff list' }),
+    ).not.toBeInTheDocument()
   })
 })
 

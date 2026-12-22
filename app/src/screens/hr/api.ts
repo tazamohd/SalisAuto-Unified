@@ -57,6 +57,18 @@ export function postPayrollRun(ref: string): Promise<Record<string, unknown>> {
   return post(`payroll/runs/${encodeURIComponent(ref)}/post`, {})
 }
 
+/** Drafts the run's lines: one per active employee, each at that
+ *  employee's salary (5.2.1).
+ *
+ *  The server refuses a posted run (its lines are frozen with its totals) and
+ *  a run that already carries lines (a second draft would give an employee a
+ *  second line), so the screen only offers this on an empty draft. The run's
+ *  own totals stay at zero: they are frozen from the lines when the run is
+ *  posted, not written by the draft. */
+export function draftPayrollRun(ref: string): Promise<Record<string, unknown>> {
+  return post(`payroll/runs/${encodeURIComponent(ref)}/draft`, {})
+}
+
 /** Approves a leave request. The reason is optional on approval. */
 export function approveLeave(ref: string, reason?: string): Promise<Record<string, unknown>> {
   return post(`leave-requests/${encodeURIComponent(ref)}/approve`, reason ? { reason } : {})
