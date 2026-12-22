@@ -415,7 +415,7 @@
       "title": "agency-search-relevance-engineer",
       "desc": "Make a job card findable by plate, phone or customer name in one field, because the paper system's worst failure was a card nobody could find.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -993,9 +993,9 @@
     "A072": {
       "lvl": "A",
       "title": "agency-bookkeeper-controller",
-      "desc": "Validate that the accounting module closes a real month with real controls.",
+      "desc": "Validate that the accounting module closes a real month with real controls. 2026-12-13: one live invoice per job card (drizzle/0182, duplicates cancelled or flagged, never deleted) and report/customer totals that skip cancelled and unbilled invoices.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D10"
       ]

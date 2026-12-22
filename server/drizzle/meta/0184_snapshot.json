@@ -25409,6 +25409,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "job_card_duplicate_of": {
+          "name": "job_card_duplicate_of",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "vehicle_id": {
           "name": "vehicle_id",
           "type": "varchar(26)",
@@ -25700,6 +25706,28 @@
           "method": "btree",
           "with": {}
         },
+        "invoices_org_job_card_id_idx": {
+          "name": "invoices_org_job_card_id_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "job_card_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "job_card_id IS NOT NULL AND deleted_at IS NULL AND job_card_duplicate_of IS NULL AND status NOT IN ('cancelled', 'credited')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "invoices_customer_idx": {
           "name": "invoices_customer_idx",
           "columns": [
@@ -25765,6 +25793,21 @@
           "columnsFrom": [
             "org_id",
             "estimate_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "invoices_job_card_duplicate_of_fk": {
+          "name": "invoices_job_card_duplicate_of_fk",
+          "tableFrom": "invoices",
+          "tableTo": "invoices",
+          "columnsFrom": [
+            "org_id",
+            "job_card_duplicate_of"
           ],
           "columnsTo": [
             "org_id",
@@ -26300,19 +26343,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "stage_entered_at": {
-          "name": "stage_entered_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "stage_escalated_at": {
-          "name": "stage_escalated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -26423,28 +26453,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "job_cards_stage_clock_idx": {
-          "name": "job_cards_stage_clock_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "stage_entered_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"job_cards\".\"deleted_at\" is null and \"job_cards\".\"stage\" <> 'closed' and \"job_cards\".\"stage_escalated_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -56289,6 +56297,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "8f097cbd-4d32-495a-84d0-0090f2c159d9",
+  "id": "54d1024d-895b-43a2-be46-6cab815f31ba",
   "prevId": "fda7e923-628f-44fa-a6a2-8a8c1d80daaf"
 }
