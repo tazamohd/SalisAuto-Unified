@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1196,
-    "cases": 11447,
+    "suites": 1199,
+    "cases": 11467,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8242,
-      "CONTRACT": 689,
+      "UNIT_OR_API": 8256,
+      "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
   },
@@ -25203,6 +25203,32 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ZATCA-ONBOARDING-PANEL-TEST-TSX",
+      "file": "app/tests/zatca-onboarding-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ZatcaOnboardingPanel"
+      ],
+      "cases": [
+        "renders nothing while the deployment has ZATCA off",
+        "will not start with a demo VAT number against a real environment, and links to settings",
+        "asks for the branch and address, never the VAT or CR number",
+        "sends the portal OTP once, as typed digits only",
+        "shows the authority’s messages after a failed compliance run",
+        "offers the production certificate after the checks pass, and nothing once active"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-ACCOUNT-TEST-TS",
       "file": "packages/contract/test/account.test.ts",
       "kind": "CONTRACT",
@@ -26166,6 +26192,27 @@
         "refuses a status outside the table constraint"
       ],
       "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ZATCA-SELLER-TEST-TS",
+      "file": "packages/contract/test/zatca-seller.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "zatcaSellerProblems — the seller identity a CSR certifies",
+        "zatcaCsrRequest"
+      ],
+      "cases": [
+        "accepts a well-formed VAT and CR that are not published samples",
+        "names what is missing",
+        "names what is malformed",
+        "flags every published sample and demo VAT number",
+        "needs no VAT, CR or name: those come from the organization",
+        "still checks the EGS serial and the national address"
+      ],
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },
@@ -57684,6 +57731,42 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-SELLER-IDENTITY-TEST-TS",
+      "file": "server/tests/zatca-seller-identity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "against the simulation environment",
+        "against the local mock"
+      ],
+      "cases": [
+        "reports the seeded demo VAT number as a stand-in, and the missing CR, on the status",
+        "refuses to certify the demo VAT number",
+        "refuses while no VAT or CR number is recorded, naming both",
+        "refuses a body that names a different CR number",
+        "puts the recorded VAT and CR numbers on the unit when the body names none",
+        "takes a registered legal name in place of the display name",
+        "accepts the demo VAT number, whose certificate certifies nothing",
+        "still refuses a missing CR number"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
