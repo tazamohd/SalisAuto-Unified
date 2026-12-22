@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1203 spec files containing 11476 test cases.
+1204 spec files containing 11490 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 876 | 8263 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 877 | 8277 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 57 | 695 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 402 | 5137 |
+| server | 403 | 5151 |
 | app | 601 | 4897 |
 | browser | 160 | 1099 |
 
@@ -878,6 +878,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/auth-invite-preview-throttle.test.ts` | UNIT_OR_API | 7 | owner, advisor |
 | `server/tests/auth-me-organization.test.ts` | UNIT_OR_API | 3 | owner |
 | `server/tests/auth-password-change-devices.test.ts` | UNIT_OR_API | 23 | advisor, owner, parts |
+| `server/tests/auth-remember-me.test.ts` | UNIT_OR_API | 14 | — |
 | `server/tests/auth-staff-password-tenant.test.ts` | UNIT_OR_API | 8 | superadmin, owner, advisor |
 | `server/tests/auth-test-account.test.ts` | UNIT_OR_API | 25 | test, superadmin, technician, customer, accountant, manager, owner, supplier |
 | `server/tests/auth.test.ts` | UNIT_OR_API | 51 | owner, manager, technician, frontdesk, parts, superadmin, customer, supplier, test |
