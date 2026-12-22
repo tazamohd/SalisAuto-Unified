@@ -89,6 +89,18 @@ export function apptDate(appt: Appointment, fallback: Date): Date {
   return Number.isNaN(parsed.getTime()) ? fallback : parsed
 }
 
+/** The week the grid draws around `date`, Sunday to Saturday. The schedule
+ *  reads exactly these days, so what is fetched and what is drawn agree. */
+export function weekDays(date: Date): Date[] {
+  const weekStart = new Date(date)
+  weekStart.setDate(date.getDate() - date.getDay())
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekStart)
+    d.setDate(weekStart.getDate() + i)
+    return d
+  })
+}
+
 /** A stable identity for a booking: the server's id, or for a fixture row
  *  (which has none) its customer and start. */
 export function apptKey(appt: Appointment): string {
@@ -381,13 +393,7 @@ export function CalendarGrid({ appointments, date, view, onSelect, lanes, laneOf
 
   // Week view — Sun–Sat around `date`.
   const gridHeight = WINDOW * WEEK_PX_PER_MIN
-  const weekStart = new Date(date)
-  weekStart.setDate(date.getDate() - date.getDay())
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(weekStart)
-    d.setDate(weekStart.getDate() + i)
-    return d
-  })
+  const days = weekDays(date)
   const dayNames = rtl
     ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
     : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']

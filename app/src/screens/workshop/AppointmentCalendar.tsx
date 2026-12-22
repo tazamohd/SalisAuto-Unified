@@ -1,5 +1,6 @@
 // Design: project/workshop-flow/AppointmentsCalendar.dc.html
 import { useMemo, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDualDate } from '@/lib/format'
@@ -20,7 +21,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useUpdate } from '@/data/useCollection'
-import { RepositoryError, type ServiceBayRow } from '@/data/repository'
+import { isLive, repository, RepositoryError, type Paged, type ServiceBayRow } from '@/data/repository'
 import { rowId } from '../registry/writes'
 import {
   CalendarGrid,
@@ -30,9 +31,11 @@ import {
   rangeLabel,
   sameDay,
   statusText,
+  weekDays,
   type CalendarLane,
 } from './CalendarGrid'
 import { AppointmentForm } from './AppointmentForm'
+import { isoDay } from './BookingSlots'
 import { labelOfMinute, minuteOf, type Appointment } from './schedule'
 
 /** The appointment schedule — the Workshop Flow "Appointments calendar"
@@ -103,20 +106,67 @@ function lanesFor(
   return lanes
 }
 
+/** The bookings of the days on screen, every one of them.
+ *
+ *  The list API caps a page at 200 rows and filters by exact value only, so
+ *  reading "the first 200 bookings" — as this screen once did — dropped whole
+ *  days once a garage had more than 200 on its books. Each day on screen is
+ *  read with `filter[scheduledDate]` instead, paged to its end (bounded as
+ *  `useWholeCollection` is). Fixture rows carry no date, so in fixture mode
+ *  the whole collection is read and the grid places them as before.
+ *
+ *  The key sits under `appointments`, so a confirm or an edit refreshes it.
+ *  The result is cached in the list envelope (`{ rows, page }`), the shape
+ *  `useUpdate` looks in for a row's `_version`: cached any other way, an edit
+ *  from the calendar would go out with no version and could silently overwrite
+ *  a newer change instead of meeting a 409. */
+function useScheduleRows(days: readonly Date[]) {
+  const dates = days.map(isoDay)
+  return useQuery<Paged<Appointment>, RepositoryError>({
+    queryKey: ['appointments', 'schedule', isLive, dates] as const,
+    queryFn: async () => {
+      const read = async (filter?: Record<string, string>) => {
+        const rows: Appointment[] = []
+        for (let page = 1; page <= 50; page += 1) {
+          const next = (await repository.appointments.list({
+            pageSize: MAX_PAGE_SIZE,
+            page,
+            sort: 'startMinute:asc',
+            ...(filter ? { filter } : {}),
+          })) as Paged<Appointment>
+          rows.push(...next.rows)
+          /* Only a short page ends the read: `totalPages` stops at the
+           * server's count ceiling (see `useWholeCollection`). */
+          if (next.rows.length < MAX_PAGE_SIZE) break
+        }
+        return rows
+      }
+      const rows = isLive ? (await Promise.all(dates.map((date) => read({ scheduledDate: date })))).flat() : await read()
+      return {
+        rows,
+        page: { page: 1, pageSize: Math.max(1, rows.length), total: rows.length, totalPages: 1, totalIsLowerBound: false },
+      }
+    },
+  })
+}
+
 export function AppointmentCalendar() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
-  /* The page ceiling, not the 25-row default: a busy week has more bookings
-   * than one default page, and the grid must not quietly drop them. */
-  const appointments = useCollection('appointments', { pageSize: MAX_PAGE_SIZE, sort: 'startMinute:asc' })
+  const [view, setView] = useState<'day' | 'week'>('day')
+  const [cursor, setCursor] = useState(() => new Date())
+  /* Only the days on screen are read; see `useScheduleRows`. The phone shows
+   * one day at a time, as the desktop's day view does. */
+  const appointments = useScheduleRows(view === 'week' && !isMobile ? weekDays(cursor) : [cursor])
+  /* Whether anything is booked at all, so an empty day is not mistaken for an
+   * empty book: one row is enough to tell. */
+  const anyBooking = useCollection('appointments', { pageSize: 1 })
   const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE })
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const update = useUpdate('appointments')
-  const [view, setView] = useState<'day' | 'week'>('day')
   const [group, setGroup] = useState<Group>('bay')
-  const [cursor, setCursor] = useState(() => new Date())
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   /* The booking open for editing — and, once the car is here, for opening its
    * job card (the form's "Open Job Card"). Keyed on the id so the form's state
@@ -125,7 +175,7 @@ export function AppointmentCalendar() {
   const canEdit = can('appointments', 'e')
   const canCreate = can('appointments', 'c')
 
-  const rows = (appointments.data ?? []) as readonly Appointment[]
+  const rows: readonly Appointment[] = appointments.data?.rows ?? []
   const dayRows = useMemo(
     () =>
       rows
@@ -181,7 +231,7 @@ export function AppointmentCalendar() {
     <Card className="p-6">
       <Loading label="Loading appointments..." />
     </Card>
-  ) : rows.length === 0 ? (
+  ) : rows.length === 0 && anyBooking.isSuccess && anyBooking.data.length === 0 ? (
     /* No booking at all says so in place of the grid: an empty day would look
      * the same as "nothing booked today" and leave the reader paging back and
      * forth for bookings that do not exist. The booking link stays. */

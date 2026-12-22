@@ -1063,6 +1063,8 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Staff-side customer approval (API-004, `/customer-approval`, `CustomerApproval.tsx`, estimate OTP routes), checked, 2026-12-22**: no government or regulated authority. The one external dependency is SMS delivery of the one-time code: row G-26, the existing `OtpTransport` (`OTP_TRANSPORT`; the default `unconfigured` refuses with 503, and `log` is for development and tests only). This task added no port, adapter or `gov_integrations` row and touched none. The same transport serves `/estimate-approval`, login 2FA and the OBD consent code.
 
+**Appointment calendar (BOARD-004, `/appointment-calendar`, `AppointmentCalendar.tsx`), checked, 2026-12-22**: none found, none added, none touched. Bookings, bays and technicians are the tenant's own records. Reminders are scheduled on the reminders screen, which this change did not touch. No authority, port, adapter or `gov_integrations` row is involved.
+
 **Review follow-ups to FIX-004, FIX-008 and FIX-009 (the check-in panel gate, serialised inspection-finding saves, job-card totals freshness), checked, 2026-12-19**: none found, none added, none touched. These are client-side fixes; no government or regulated authority, port, adapter, credential or `gov_integrations` row is involved.
 
 **Estimate validity (FIX-010, `/workshop-estimate`, `/estimate-print`, `/quotes/new`), checked, 2026-12-19**: none found, none added, none touched. The date is the tenant's own `estimates.valid_until`; the change reads no ZATCA field, calls no authority or payment provider, and adds no port, adapter, credential, endpoint or `gov_integrations` row.

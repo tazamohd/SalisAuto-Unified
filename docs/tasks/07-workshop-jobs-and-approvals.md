@@ -356,6 +356,22 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-22, A015, in progress; not closed):
+- **Identity.** The board `AppointmentsCalendar` is the routed screen `AppointmentCalendar` at `/appointment-calendar` (`app/src/screens/workshop/AppointmentCalendar.tsx`). Both alias maps carry it, and it is ported per `project-control/design-port/WAVE-0.md` ("Screens — appointments", 2026-11-12), with its four recorded gaps.
+- **Defect found and fixed: whole days fell off the calendar.** The screen read one list page of appointments, at most 200 rows, sorted by start minute across every date. Once a garage had more than 200 bookings on its books, whole days dropped off the grid with no message. Saving a booking did not bring them back.
+  - It now reads only the days on screen: the selected day in the day view and on the phone, and the Sunday-to-Saturday week the grid draws in the week view (`weekDays`, now shared with `CalendarGrid.tsx`).
+  - Each day is read with `filter[scheduledDate]` and paged to its end, bounded at 50 pages as `useWholeCollection` is. The server already filters on that column (`server/tests/appointment-series.test.ts`).
+  - Fixture rows carry no date, so fixture mode reads the whole collection.
+  - "No appointments booked yet" now comes from a one-row read of the collection, so an empty day is never shown as an empty book.
+  - The read sits under the `appointments` cache key, so a confirm or an edit refreshes it. It is cached in the list envelope (`{ rows, page }`), which is where `useUpdate` finds a row's `_version`. salis-gate-keeper caught that the first version cached a plain array: edits from the calendar then went out with no version and could silently overwrite a newer change instead of meeting a 409.
+- **Tests.** `app/tests/component/appointment-calendar-days.test.tsx` (4):
+  - a booking of today is shown with 210 bookings of another day ahead of it, against the API and on fixtures; against the API only the day on screen is read;
+  - the week view reads all seven days of the week it draws;
+  - confirming a booking from the calendar sends its version.
+  - Mutation checks: with the old read, both variants of the first test fail; with the schedule cached as a plain array, the version test fails.
+  - The other appointment suites (50 tests), `npm run gates` and the app typecheck pass.
+- **Not yet done against the shared board checklist:** a fresh design comparison against `AppointmentsCalendar.dc.html`, the sweep suites (light/dark, mobile/tablet, RTL geometry, axe), and a live-lane browser run. WAVE-0's four gaps remain open, each for lack of a data source: the open-slot count, the customer's phone, the blocked bay and the "Suggestion only" card.
+
 ### BOARD-005
 
 **Port and verify CheckIn**

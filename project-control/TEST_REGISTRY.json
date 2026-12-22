@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1220,
-    "cases": 11591,
+    "suites": 1221,
+    "cases": 11593,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8365,
+      "UNIT_OR_API": 8367,
       "CONTRACT": 704,
       "DATA_FIDELITY": 23
     }
@@ -9321,6 +9321,24 @@
       "touchesRoles": [
         "owner",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-CALENDAR-DAYS-TEST-TSX",
+      "file": "app/tests/component/appointment-calendar-days.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointment calendar — the days on screen (BOARD-004)"
+      ],
+      "cases": [
+        "reads every day of the week in week view — against the API",
+        "confirms a booking from the calendar with its version, so a stale edit meets a conflict"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
