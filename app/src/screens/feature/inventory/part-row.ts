@@ -37,6 +37,17 @@ export function costHalalasOf(part: Part): number | null {
   return typeof value === 'number' ? value : null
 }
 
+/** Whether the part's cost is an estimate rather than a cost the books carry
+ *  (task 3.3.1, decision D2): a part with no cost of its own takes the price
+ *  it was last bought for, and a last price is not a current price.
+ *
+ *  Absent means "this row does not say" — the same reading as every other
+ *  accessor here, so a fixture row and a redacted row both read as "not an
+ *  estimate" rather than as an unknown that must be shown. */
+export function costIsEstimatedOf(part: Part): boolean {
+  return part.costIsEstimated === true
+}
+
 export function backorderableOf(part: Part): boolean {
   return part.backorderable === true
 }
