@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1202,
-    "cases": 11472,
+    "cases": 11474,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8261,
+      "UNIT_OR_API": 8263,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -39728,9 +39728,10 @@
         "does not let a booking make its customer the owner of a registered car",
         "refuses a vehicle id this tenant does not hold",
         "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
+        "links the visible winner when two requests register the same plate at once",
         "flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
@@ -41500,12 +41501,13 @@
         "does not show another organization's cards",
         "is a staff surface: a customer is refused",
         "tells managers once per stay, audits it, and does it again after the next move",
-        "takes the mark back when the notification is not filed, and retries on the next pass",
+        "rolls the mark back when the inbox row cannot be filed, and retries on the next pass",
+        "keeps the mark and its inbox row when the process stops before the push is delivered",
         "does not mark a fresh stay at the same stage on the old stay's age",
         "lists a superadmin's own organization only, under its own thresholds",
         "reaches every organization from the tick, each under its own context"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "DELETE",
