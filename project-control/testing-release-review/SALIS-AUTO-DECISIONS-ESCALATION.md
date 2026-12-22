@@ -37,28 +37,42 @@ about who inside the garage may see a declined quote.
 
 ---
 
-## D2 - Task 3.3.1: how are missing part costs filled?  STILL OPEN
+## D2 - Task 3.3.1: how are missing part costs filled?  ANSWERED AND BUILT
 
-**Current behaviour on main (verified):**
-- server/src/modules/inventory/inventory.service.ts:283 still resolves a costing as
-  unitCostHalalas ?? part.costHalalas, so a missing cost stays null rather than being
-  invented. Nothing was changed by the merged PRs.
-- The last PO price already exists as a concept: procurement-reports.repository.ts
-  (last_po_price) and reorder.repository.ts (last_po_price). It is permission-gated:
-  procurement-reports.service.ts:393 includes it only for a principal holding procurement:v.
+**Your decision: (a) — fall back to the last PO price, labelled as an estimate, and fall
+back to (b) when there is no prior PO. It is built on this branch.**
 
-**Options:**
-- (a) Fall back to the last PO price and label the row as an estimate. The data and the
-  permission model already exist; the work is to wire the fallback into the part costing
-  path and to show the estimate as an estimate.
-- (b) Leave the cost null and show Cost unknown. Nothing to build; keeps margin figures
-  honest; leaves stock valuation incomplete.
-- (c) Ask the garage to enter the price on the part. Slowest, and puts a data-entry
-  burden on every first-time part.
+What it was on main (verified before the change):
+- server/src/modules/inventory/inventory.service.ts:283 resolved a costing as
+  unitCostHalalas ?? part.costHalalas, so a missing cost stayed null rather than being
+  invented. Nothing the merged PRs changed.
+- The last PO price already existed as a concept: procurement-reports.repository.ts
+  (last_po_price) and reorder.repository.ts (last_po_price) — both keyed on the SKU
+  rather than the part, and permission-gated: procurement-reports.service.ts:393 includes
+  it only for a principal holding procurement:v.
 
-**Recommendation:** (a), falling back to (b) when there is no prior PO. The estimate must
-be visible as an estimate, because a last PO price is not a current price and mixing the
-two silently corrupts margin reporting.
+What it is now:
+- server/drizzle/0187_part_cost_estimated.sql adds `parts.cost_is_estimated`, and the
+  flag travels with the figure: it is redacted with the cost it qualifies
+  (registry/redactions.ts) and presented on the wire (registry/domains/parts.ts).
+- server/src/modules/inventory/inventory.repository.ts adds `lastPurchasePriceForPart` —
+  the part-level lookup: the unit price on the newest purchase-order line for the same
+  SKU, the rule the reorder report already reads.
+- server/src/modules/inventory/inventory.service.ts books the estimate: a receipt that
+  states no cost, on a part with no cost on record, takes that price and marks the cost
+  estimated. A receipt that states its own cost supersedes the estimate. With no prior
+  purchase there is nothing to fall back to, so the cost stays null and the movement is
+  recorded without being posted — an unknown cost is not a zero cost.
+- The marker on screen: app/src/components/ui/EstimatedChip.tsx, beside the cost in the
+  inventory pricing tab, the inventory screen's unit-cost column and the part detail, in
+  English and Arabic ("Estimated" / "تقديري").
+
+The rule the estimate rests on: it is visible as an estimate, because a last PO price is
+not a current price and mixing the two silently corrupts margin reporting.
+
+**Still open:** the figure is only ever as good as the last PO price. The estimate does
+not replace entering the real cost — the flag is what says so — and a part bought once
+still wants its cost entered.
 
 ---
 

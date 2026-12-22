@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1205,
-    "cases": 11493,
+    "suites": 1207,
+    "cases": 11500,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8280,
+      "UNIT_OR_API": 8287,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -19978,6 +19978,26 @@
         "offers a retry when the organization cannot be read"
       ],
       "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PART-COST-ESTIMATED-TEST-TSX",
+      "file": "app/tests/part-cost-estimated.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the estimated-cost marker"
+      ],
+      "cases": [
+        "marks a cost that is an estimate",
+        "does not mark a cost the books carry",
+        "does not mark a part whose row does not say",
+        "says it in Arabic too"
+      ],
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -45334,6 +45354,48 @@
       "caseCount": 4,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PART-COST-ESTIMATE-TEST-TS",
+      "file": "server/tests/part-cost-estimate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a part with no cost on record"
+      ],
+      "cases": [
+        "takes the last purchase price and says the figure is an estimate",
+        "stays unvalued when the part has never been bought",
+        "a stated cost supersedes the estimate"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/:id/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/:id",
+          "norm": "inventory/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",

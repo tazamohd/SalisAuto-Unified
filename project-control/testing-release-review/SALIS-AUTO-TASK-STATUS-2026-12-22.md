@@ -61,7 +61,7 @@ check-migrations OK - 187 migrations, journal and files in step,
 | 1.11.2 Re-run all WS1 audit rows on staging | BLOCKED on staging | |
 | 2.2.1 Decide whether storekeepers see Declined work | DECISION | Still open: on current main the storekeeper role holds estimates = v, read only, so they still see Declined work |
 | 2.3.1 Compare each role's sidebar and buttons with the matrix | DONE for the sidebar | The role-matrix unit test from PR 500 is on main and asserts both directions for every role. The in-screen BUTTON half is still unchecked |
-| 3.3.1 Decide how to fill missing part costs | DECISION | Still open: the part costing path is still unitCostHalalas ?? part.costHalalas, with no last-PO fallback |
+| 3.3.1 Decide how to fill missing part costs | DONE on this branch | The decision was (a): a part with no cost on record takes the last PO price for its SKU, marked as an estimate (migration 0187, parts.cost_is_estimated). With no prior PO the cost stays null — see section 5 |
 | 3.9.1 Re-run all WS3 audit rows on staging | BLOCKED on staging | 494 has landed, so the key format is settled |
 | 4.5.1 Check the dashboard ready count on staging | BLOCKED on staging | Two different ready figures exist; see the note in section 5 |
 | 4.5.2 Re-run all WS4 audit rows on staging | BLOCKED on staging | |
@@ -235,8 +235,9 @@ the options are in SALIS-AUTO-DECISIONS-ESCALATION.md.
 - No external service called: no Fatoora, no SMS provider, no payment provider. Only the
   repository's own local ZATCA mock was started.
 - No production data read or written.
-- No application code changed by the review itself. The only application change on this
-  branch is the Remember me wiring for task 6.3.1, which the owner asked for (section 5).
+- No application code changed by the review itself. The two application changes on this
+  branch are the ones the owner asked for: the Remember me wiring for task 6.3.1 and the
+  part-cost estimate for task 3.3.1 (both in section 5).
 
 ---
 
@@ -267,10 +268,11 @@ SALIS_E2E_LIVE=1 LIVE_API_URL=http://127.0.0.1:3101 npm run e2e:live
 
 ## 8. Immediate next steps, in order
 
-1. Answer the two decisions still open: 2.2.1 (storekeepers and Declined work) and
-   3.3.1 (missing part costs). See SALIS-AUTO-DECISIONS-ESCALATION.md.
-2. T-NEW-09: pass the remember flag from the checkbox to the login request. The server
-   already honours it; the browser never sends it.
+1. Answer the one decision still open: 2.2.1 (storekeepers and Declined work). The
+   other, 3.3.1 (missing part costs), was answered and built on this branch. See
+   SALIS-AUTO-DECISIONS-ESCALATION.md.
+2. Review this branch: the Remember me wiring (T-NEW-09, closed here) and the part-cost
+   estimate (3.3.1, closed here). Both need a review before they land.
 3. T-NEW-05: add STAGING_UAT_PASSWORD, then dispatch the staging DB setup, UAT tenant
    and backup drill workflows. This is the single blocker behind the nine staging audit
    rows (0.4.1, 1.11.2, 3.9.1, 4.5.2, 5.4.1, 6.4.1, 7.1.5, 7.2.3, 8.3.1).

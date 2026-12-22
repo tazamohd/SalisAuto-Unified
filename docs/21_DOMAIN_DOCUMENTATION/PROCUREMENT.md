@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -64,7 +64,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | 1 |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 15 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 16 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 6 |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 5 |
 | POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 13 |
