@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 import { arrange } from '../helpers/fixture-arrange'
@@ -66,7 +66,9 @@ describe('Appointment calendar — the days on screen (BOARD-004)', () => {
       const list = vi.spyOn(repository.appointments, 'list')
       try {
         renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
-        expect(await screen.findByText('Today Customer')).toBeInTheDocument()
+        // On the grid itself: the panel may name the day's next booking too.
+        const grid = await screen.findByRole('region', { name: 'Day schedule' })
+        expect(await within(grid).findByText('Today Customer')).toBeInTheDocument()
         expect(screen.queryByText('Past Customer 0')).toBeNull()
         // Against the server only the day on screen is read, never the whole book.
         await waitFor(() => {

@@ -36,7 +36,25 @@ import {
 } from './CalendarGrid'
 import { AppointmentForm } from './AppointmentForm'
 import { isoDay } from './BookingSlots'
-import { labelOfMinute, minuteOf, type Appointment } from './schedule'
+import { durationOf, labelOfMinute, minuteOf, type Appointment } from './schedule'
+
+/** Statuses that need nothing more: the board does not open on one. */
+const CLOSED = new Set(['completed', 'cancelled', 'no-show'])
+
+/** The booking the board opens on for `day` (product owner, 2026-12-22): the
+ *  next one still to happen. Today that is the first open booking that has not
+ *  yet ended, so the one in the bay now counts; a later day opens on its first
+ *  open booking; a past day, or a day with nothing left, opens on none.
+ *  `rows` are the day's bookings in start order. */
+function nextBookingKey(rows: readonly Appointment[], day: Date, now: Date): string | null {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (day < midnight) return null
+  const nowMinute = sameDay(day, now) ? now.getHours() * 60 + now.getMinutes() : -1
+  const next = rows.find(
+    (appt) => !CLOSED.has(appt.status ?? '') && (minuteOf(appt) as number) + durationOf(appt) > nowMinute,
+  )
+  return next ? apptKey(next) : null
+}
 
 /** The appointment schedule — the Workshop Flow "Appointments calendar"
  *  board, over the real `appointments` collection.
@@ -174,7 +192,13 @@ export function AppointmentCalendar() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const [view, setView] = useState<'day' | 'week'>('day')
-  const [cursor, setCursor] = useState(() => new Date())
+  /* The day shown and the moment it was opened: "next" is judged as of then, so
+   * time passing does not swap the panel's booking under a hand about to press
+   * its action. */
+  const [{ cursor, openedAt }, setShown] = useState(() => {
+    const now = new Date()
+    return { cursor: now, openedAt: now }
+  })
   /* Only the days on screen are read; see `useScheduleRows`. The phone shows
    * one day at a time, as the desktop's day view does. */
   const appointments = useScheduleRows(view === 'week' && !isMobile ? weekDays(cursor) : [cursor])
@@ -186,7 +210,8 @@ export function AppointmentCalendar() {
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const update = useUpdate('appointments')
   const [group, setGroup] = useState<Group>('bay')
-  const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  /* The booking picked on the grid; until one is, the day's next booking. */
+  const [pickedKey, setPickedKey] = useState<string | null>(null)
   /* The booking open for editing — and, once the car is here, for opening its
    * job card (the form's "Open Job Card"). Keyed on the id so the form's state
    * starts fresh for each record. */
@@ -210,15 +235,23 @@ export function AppointmentCalendar() {
     () => lanesFor(group, dayRows, (bays.data ?? []) as readonly ServiceBayRow[], techNames, t, rtl),
     [group, dayRows, bays.data, techNames, t, rtl],
   )
+  /* A pick wins only while it is on the day shown: one moved to another day or
+   * deleted gives way to the next booking. The week view has no default, as the
+   * panel would not say which of the seven days it meant. */
+  const picked = dayRows.some((appt) => apptKey(appt) === pickedKey)
+  const selectedKey = picked ? pickedKey : view === 'day' ? nextBookingKey(dayRows, cursor, openedAt) : null
   const selected = dayRows.find((appt) => apptKey(appt) === selectedKey) ?? null
 
+  /** Every change of day goes through here, so none leaves an old pick behind. */
+  function showDay(day: Date) {
+    setShown({ cursor: day, openedAt: new Date() })
+    setPickedKey(null)
+  }
+
   function shift(direction: -1 | 1) {
-    setCursor((current) => {
-      const next = new Date(current)
-      next.setDate(current.getDate() + direction * (view === 'week' ? 7 : 1))
-      return next
-    })
-    setSelectedKey(null)
+    const next = new Date(cursor)
+    next.setDate(cursor.getDate() + direction * (view === 'week' ? 7 : 1))
+    showDay(next)
   }
 
   async function confirmBooking(appt: Appointment) {
@@ -297,10 +330,8 @@ export function AppointmentCalendar() {
       <>
         <MobileCalendar
           cursor={cursor}
-          onPickDay={(day) => {
-            setCursor(day)
-            setSelectedKey(null)
-          }}
+          openedAt={openedAt}
+          onPickDay={showDay}
           rows={rows}
           bays={lanesFor('bay', dayRows, (bays.data ?? []) as readonly ServiceBayRow[], [], t, rtl)}
           state={body}
@@ -347,7 +378,7 @@ export function AppointmentCalendar() {
         >
           <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={18} />
         </button>
-        <Button variant="secondary" className="min-h-11" onClick={() => setCursor(new Date())}>
+        <Button variant="secondary" className="min-h-11" onClick={() => showDay(new Date())}>
           <Pair en="Today" />
         </Button>
         <Tabs variant="pill" value={view} onChange={(next) => setView(next as 'day' | 'week')}>
@@ -399,10 +430,10 @@ export function AppointmentCalendar() {
               onSelect={(appt) => {
                 if (view === 'week') {
                   /* A week block opens its day, where the panel lives. */
-                  setCursor(apptDate(appt, cursor))
+                  showDay(apptDate(appt, cursor))
                   setView('day')
                 }
-                setSelectedKey(apptKey(appt))
+                setPickedKey(apptKey(appt))
               }}
             />
           </div>
@@ -544,6 +575,7 @@ function PanelFact({ label, children }: { label: string; children: ReactNode }) 
  *  link in the action bar. */
 function MobileCalendar({
   cursor,
+  openedAt,
   onPickDay,
   rows,
   bays,
@@ -555,6 +587,7 @@ function MobileCalendar({
   onOpen,
 }: {
   cursor: Date
+  openedAt: Date
   onPickDay: (day: Date) => void
   rows: readonly Appointment[]
   bays: readonly CalendarLane[]
@@ -567,7 +600,9 @@ function MobileCalendar({
 }) {
   const { t, language } = usePreferences()
   const [bay, setBay] = useState('all')
-  const [open, setOpen] = useState<string | null>(null)
+  /* The card opened or closed by hand, for the day it was on; until then the
+   * day's next booking opens. */
+  const [touched, setTouched] = useState<{ day: string; key: string | null } | null>(null)
   const [today] = useState(() => new Date())
   const strip = Array.from({ length: 5 }, (_, i) => {
     const day = new Date(today)
@@ -579,6 +614,8 @@ function MobileCalendar({
     .filter((appt) => bay === 'all' || bayOf(appt) === bay)
     .sort((a, b) => (minuteOf(a) as number) - (minuteOf(b) as number))
   const dual = formatDualDate(cursor)
+  const day = isoDay(cursor)
+  const open = touched?.day === day ? touched.key : nextBookingKey(items, cursor, openedAt)
 
   return (
     <PhoneBoard
@@ -653,7 +690,7 @@ function MobileCalendar({
                     <button
                       type="button"
                       aria-expanded={expanded}
-                      onClick={() => setOpen(expanded ? null : key)}
+                      onClick={() => setTouched({ day, key: expanded ? null : key })}
                       className={cn(
                         'flex w-full cursor-pointer flex-col gap-0.5 px-3.5 py-2.5 text-start font-ui',
                         expanded ? 'rounded-t-[10px]' : 'rounded-[10px]',

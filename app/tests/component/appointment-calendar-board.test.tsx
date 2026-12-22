@@ -25,10 +25,17 @@ vi.mock('@/lib/useMediaQuery', async (importOriginal) => ({
 
 afterEach(() => {
   phone.on = false
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
 const today = isoDay(new Date())
+
+/** Puts the clock at `time` today; only `Date` is faked, so queries run. */
+function at(time: string) {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(`${today}T${time}:00`))
+}
 
 function booking(id: string, cust: string, bay: string, scheduledDate = today, startMinute = 10 * 60) {
   return {
@@ -212,11 +219,119 @@ describe('Appointment calendar — the panel follows the booking (BOARD-004)', (
 
   it('follows the stage on the phone card too, in solid blue', async () => {
     phone.on = true
+    /* Evening, so the 10:00 card starts closed whatever time the suite runs. */
+    at('20:00')
     arrange('appointments', [booking('BK-1', 'Phone Today', 'Bay 1')])
     const user = userEvent.setup()
     renderCalendar()
     await user.click(await screen.findByRole('button', { name: /Phone Today/ }))
     const checkIn = await screen.findByRole('button', { name: /^Check in/ })
     expect(checkIn.className).toContain('bg-salis-blue')
+  })
+})
+
+describe('Appointment calendar — opens on the next booking (BOARD-004)', () => {
+  const panel = () => screen.getByRole('complementary', { name: 'Selected booking' })
+  const inPanel = async (name: string) =>
+    within(await screen.findByRole('complementary', { name: 'Selected booking' })).findByRole('heading', { name })
+
+  it('selects the booking still in the bay, past the ones that have ended', async () => {
+    at('10:30')
+    arrange('appointments', [
+      booking('BK-1', 'Ended Early', 'Bay 1', today, 8 * 60),
+      booking('BK-2', 'In The Bay', 'Bay 1', today, 10 * 60),
+      booking('BK-3', 'Afternoon', 'Bay 1', today, 14 * 60),
+    ])
+    renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+    expect(await inPanel('In The Bay')).toBeInTheDocument()
+  })
+
+  it('passes over completed, cancelled and no-show bookings', async () => {
+    at('08:00')
+    arrange('appointments', [
+      { ...booking('BK-1', 'Done One', 'Bay 1', today, 9 * 60), status: 'completed' },
+      { ...booking('BK-2', 'Cancelled One', 'Bay 1', today, 10 * 60), status: 'cancelled' },
+      { ...booking('BK-3', 'Missing One', 'Bay 1', today, 11 * 60), status: 'no-show' },
+      booking('BK-4', 'Still To Come', 'Bay 1', today, 12 * 60),
+    ])
+    renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+    expect(await inPanel('Still To Come')).toBeInTheDocument()
+  })
+
+  it('selects none once the day is over, and asks for a pick', async () => {
+    at('20:00')
+    arrange('appointments', [booking('BK-1', 'Morning Only', 'Bay 1')])
+    renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+    expect(await screen.findByText('Morning Only')).toBeInTheDocument()
+    expect(within(panel()).getByText('Pick a booking on the schedule to see it here.')).toBeInTheDocument()
+  })
+
+  it('returns to the next booking when Today is pressed after a pick on another day', async () => {
+    at('08:00')
+    const now = new Date()
+    const tomorrow = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
+    arrange('appointments', [
+      booking('BK-1', 'Next Today', 'Bay 1', today, 9 * 60),
+      booking('BK-2', 'First Tomorrow', 'Bay 1', tomorrow, 7 * 60),
+      booking('BK-3', 'Second Tomorrow', 'Bay 1', tomorrow, 11 * 60),
+    ])
+    const user = userEvent.setup()
+    renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+    expect(await inPanel('Next Today')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next day' }))
+    /* A later day opens on its first booking, whatever the time now. */
+    expect(await inPanel('First Tomorrow')).toBeInTheDocument()
+    await user.click(screen.getByText('Second Tomorrow'))
+    expect(await inPanel('Second Tomorrow')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Today/ }))
+    expect(await inPanel('Next Today')).toBeInTheDocument()
+  })
+
+  it('opens a past day, and the week, on no booking', async () => {
+    at('08:00')
+    const now = new Date()
+    const yesterday = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))
+    arrange('appointments', [
+      booking('BK-1', 'Next Today', 'Bay 1', today, 9 * 60),
+      booking('BK-2', 'Left Open Yesterday', 'Bay 1', yesterday, 15 * 60),
+    ])
+    const user = userEvent.setup()
+    renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+    expect(await inPanel('Next Today')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: /^Week/ }))
+    expect(within(panel()).queryByRole('heading')).toBeNull()
+    await user.click(screen.getByRole('tab', { name: /^Day/ }))
+    await user.click(screen.getByRole('button', { name: 'Previous day' }))
+    expect(await screen.findByText('Left Open Yesterday')).toBeInTheDocument()
+    expect(within(panel()).queryByRole('heading')).toBeNull()
+  })
+
+  it('keeps the booking picked by hand over the next one', async () => {
+    at('08:00')
+    arrange('appointments', [
+      booking('BK-1', 'Next Up', 'Bay 1', today, 9 * 60),
+      booking('BK-2', 'Picked Later', 'Bay 1', today, 14 * 60),
+    ])
+    const user = userEvent.setup()
+    renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+    expect(await inPanel('Next Up')).toBeInTheDocument()
+    await user.click(screen.getByText('Picked Later'))
+    expect(await inPanel('Picked Later')).toBeInTheDocument()
+  })
+
+  it('opens the next card on the phone, and lets it be closed', async () => {
+    phone.on = true
+    at('08:00')
+    arrange('appointments', [
+      booking('BK-1', 'Phone Next', 'Bay 1', today, 9 * 60),
+      booking('BK-2', 'Phone Later', 'Bay 1', today, 14 * 60),
+    ])
+    const user = userEvent.setup()
+    renderWithProviders(<AppointmentCalendar />, { role: 'advisor' })
+    const next = await screen.findByRole('button', { name: /Phone Next/ })
+    expect(next).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: /Phone Later/ })).toHaveAttribute('aria-expanded', 'false')
+    await user.click(next)
+    expect(next).toHaveAttribute('aria-expanded', 'false')
   })
 })

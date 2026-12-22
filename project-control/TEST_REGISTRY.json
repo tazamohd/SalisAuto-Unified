@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1227,
-    "cases": 11622,
+    "cases": 11629,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8396,
+      "UNIT_OR_API": 8403,
       "CONTRACT": 704,
       "DATA_FIDELITY": 23
     }
@@ -9330,7 +9330,8 @@
       "surface": "app",
       "describes": [
         "Appointment calendar — the board (BOARD-004)",
-        "Appointment calendar — the panel follows the booking (BOARD-004)"
+        "Appointment calendar — the panel follows the booking (BOARD-004)",
+        "Appointment calendar — opens on the next booking (BOARD-004)"
       ],
       "cases": [
         "keeps a blocked bay on the grid, dashed with its reason, instead of dropping it",
@@ -9343,9 +9344,16 @@
         "keeps Open booking for a confirmed booking on another day",
         "opens the job card a completed booking became",
         "falls back to Open booking when a completed booking has no job card to read",
-        "follows the stage on the phone card too, in solid blue"
+        "follows the stage on the phone card too, in solid blue",
+        "selects the booking still in the bay, past the ones that have ended",
+        "passes over completed, cancelled and no-show bookings",
+        "selects none once the day is over, and asks for a pick",
+        "returns to the next booking when Today is pressed after a pick on another day",
+        "opens a past day, and the week, on no booking",
+        "keeps the booking picked by hand over the next one",
+        "opens the next card on the phone, and lets it be closed"
       ],
-      "caseCount": 11,
+      "caseCount": 18,
       "touches": [
         {
           "method": null,
