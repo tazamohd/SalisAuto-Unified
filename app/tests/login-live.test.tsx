@@ -129,6 +129,9 @@ describe('Login — server lockout navigation', () => {
     expect(JSON.parse(request.body as string)).toEqual({
       email: 'owner@example.sa',
       password: 'not-the-password',
+      /* "Remember me" reaches the server now (task 6.3.1). The box starts
+       * ticked, so the remembered session is what the sign-in asks for. */
+      rememberMe: true,
     })
   })
 })
@@ -248,7 +251,14 @@ describe('Login — an enrolled second factor', () => {
     expect(window.localStorage.getItem('salis-refresh')).toBeNull()
     expect(window.localStorage.getItem('salis-refresh-mode')).toBeNull()
     const request = fetchMock.mock.calls[0]?.[1] as RequestInit
-    expect(JSON.parse(request.body as string)).toEqual({ email: 'owner@example.sa', password: 'the-password' })
+    expect(JSON.parse(request.body as string)).toEqual({
+      email: 'owner@example.sa',
+      password: 'the-password',
+      /* The intent rides the ticket, so the second-factor leg carries no field
+       * of its own; the password leg still has to say which session was asked
+       * for. */
+      rememberMe: true,
+    })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
