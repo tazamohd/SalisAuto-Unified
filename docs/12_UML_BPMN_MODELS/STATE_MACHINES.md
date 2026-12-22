@@ -2267,7 +2267,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `auto` · `pending` · `approved` · `rejected`
 
-Money or stock: no — a pause’s approval standing. The contract declares the field and nothing under `server/src` or `app/src` writes it, so no move happens at all yet — the billable-time path to watch when it is wired is the timer’s own `jobTimerStatus`, which declares its table.
+Money or stock: no — a pause’s approval standing, written in three places in `job-timer.service.ts`: `pauseTimer` opens it at `pending` or `auto` depending on whether the reason needs approval, and `approvePause`/`rejectPause` settle it, each refusing a pause that is no longer `pending` and each writing at the row’s version. Settling it recomputes the timer, because `sumCountedPauseMinutes` counts only `auto` and `approved` pauses, so a rejected pause’s minutes count as work. Those minutes reach `netMinutes`, which is read only by `technician-leaderboard` and `expected-duration` — a leaderboard and an ETA estimate. No invoice, payroll or stock path reads it, so the decision moves no money and no stock.
 
 Guarded by: `elapsedWholeMinutes` (packages/contract/src/rules/job-timer.ts), `JOB_TIMER_SETTINGS_DEFAULTS` (packages/contract/src/rules/job-timer.ts), `jobNetMinutes` (packages/contract/src/rules/job-timer.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts).
 
@@ -2287,7 +2287,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `completed` · `failed`
 
-Money or stock: no — a retention run’s outcome (completed/failed), written once by `src/retention/service.ts` when the run ends — the run erases records under the retention policy; it moves no money and no stock.
+Money or stock: no — a retention run’s own standing, and it moves fail-safe rather than once: `src/retention/service.ts` inserts the run as `failed` before any work begins, then updates it to `completed` with a `finishedAt` when the run finishes. A run that is still executing, and a run whose process died half way, both read `failed` — the second with no `finishedAt` — deliberately, so a crash never leaves a run claiming success with zero totals. The run anonymises and archives records under the retention policy; it moves no money and no stock.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
