@@ -3497,6 +3497,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Plate, model, owner or VIN": "اللوحة أو الطراز أو المالك أو رقم الهيكل",
   "Total vehicles": "إجمالي المركبات",
   "Vehicles in the workshop now": "المركبات في الورشة الآن",
+  "In the workshop now": "في الورشة الآن",
+  "Vehicles with an open job card": "مركبات بطاقة عمل مفتوحة",
   "By kilometres or date": "حسب الكيلومترات أو التاريخ",
   "Docs expiring within 30 days": "وثائق تنتهي خلال 30 يوماً",
   "Docs expiring": "وثائق تنتهي",

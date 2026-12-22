@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+import { setViewportWidth } from '@/test-setup'
 
 /** The Vehicles board's live-only reads (workshop-flow port): the next service
  *  per row and the «Service due» figure from `GET /service-reminders`, and the
@@ -20,6 +21,8 @@ const h = vi.hoisted(() => ({
   reminders: [] as Record<string, unknown>[],
   alerts: [] as Record<string, unknown>[],
   due: 0,
+  /** The server's count of the vehicles with an open job card. */
+  inWorkshop: 0,
 }))
 
 vi.mock('@/screens/registry/vehicles-api', () => ({
@@ -29,6 +32,18 @@ vi.mock('@/screens/registry/vehicles-api', () => ({
         summary: { total: h.reminders.length, pending: 0, due: h.due, sent: 0, done: 0, dismissed: 0 },
         limit: 200,
         rows: h.reminders,
+      }
+    },
+  },
+  /* The presence read (3.8.1): the vehicles in the workshop now, counted by
+   * the server from the open job cards. */
+  vehiclePresenceApi: {
+    async read() {
+      return {
+        asOf: '2026-12-22T06:00:00.000Z',
+        totalVehicles: h.vehicles.length,
+        inWorkshop: h.inWorkshop,
+        vehicles: [],
       }
     },
   },
@@ -98,6 +113,7 @@ const alert = (subjectId: string, subjectKind: 'vehicle' | 'driver', days: numbe
 
 beforeEach(() => {
   h.vehicles = [vehicle(1, 'RUH 1001', 'service'), vehicle(2, 'RUH 1002'), vehicle(3, 'RUH 1003')]
+  h.inWorkshop = 1
   h.reminders = [
     // V1: a due reminder and a later pending one — the due one is next.
     { vehicleId: 'V1', serviceType: 'Oil change', dueKm: 55000, dueDate: null, status: 'due' },
@@ -154,8 +170,19 @@ describe('Vehicles board — live signals', () => {
     expect(await within(due).findByText('7')).toBeInTheDocument()
     const docs = screen.getByRole('group', { name: 'Docs expiring within 30 days' })
     expect(await within(docs).findByText('1')).toBeInTheDocument()
-    const inService = screen.getByRole('group', { name: 'In Service' })
-    expect(await within(inService).findByText('1')).toBeInTheDocument()
+    const inWorkshop = screen.getByRole('group', { name: 'In the workshop now' })
+    expect(await within(inWorkshop).findByText('1')).toBeInTheDocument()
     expect(await screen.findByRole('radio', { name: 'All (3)' })).toBeInTheDocument()
+  })
+
+  it('shows the same vehicles-in-the-workshop count on the phone', async () => {
+    setViewportWidth(390)
+    renderWithProviders(<Vehicles />, { role: 'owner', route: '/vehicles' })
+
+    /* The phone board has no figure strip: the count rides under the total,
+     * with the same figure the wide board's tile shows. */
+    const row = (await screen.findByText('In the workshop now')).closest('div')
+    expect(row).not.toBeNull()
+    expect(await within(row as HTMLElement).findByText('1')).toBeInTheDocument()
   })
 })

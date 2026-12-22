@@ -27,6 +27,7 @@ import {
   VehicleFigures,
   VehicleTags,
   countText,
+  presenceFigure,
   useVehicleCounts,
   useVehiclePresence,
   useVehicleSignals,
@@ -216,6 +217,22 @@ export function Vehicles() {
     </div>
   )
 
+  /* The phone board carries no figure strip, so the one count the server
+   * owns — the vehicles in the workshop now — rides under the total. It is
+   * the same figure the wide board's tile shows, read the same way, so the
+   * two compositions of this screen cannot disagree. */
+  const presenceStat = presence.on ? (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5">
+      <span className="flex min-w-0 items-center gap-2 text-[12.5px] font-semibold text-heading">
+        <Icon name="Wrench" size={14} className="shrink-0 text-salis-blue" />
+        {t('In the workshop now')}
+      </span>
+      <span dir="ltr" className="font-mono text-sm font-bold text-heading">
+        {presenceFigure(presence)}
+      </span>
+    </div>
+  ) : null
+
   const newVehicle = mayCreate ? (
     <Button size={isMobile ? 'lg' : 'md'} className={isMobile ? 'w-full' : undefined} onClick={() => setForm(null)}>
       <Icon name="Plus" size={16} />
@@ -304,6 +321,7 @@ export function Vehicles() {
           }
           actionBar={newVehicle ?? undefined}
         >
+          {presenceStat}
           {searchAndFilter}
           {table}
         </PhoneBoard>

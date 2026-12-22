@@ -164,6 +164,17 @@ export function useVehiclePresence(enabled: boolean) {
 
 type VehiclePresenceSignal = ReturnType<typeof useVehiclePresence>
 
+/** The vehicles-in-the-workshop figure, as it is drawn: the server's number,
+ *  an ellipsis while the read runs, an em dash when the read failed.
+ *
+ *  One figure, read the same way by the wide board's tile and by the phone's
+ *  row, so the two compositions of this screen cannot disagree about how many
+ *  cars are in the workshop. */
+export function presenceFigure(presence: VehiclePresenceSignal): string {
+  if (presence.presence.data) return presence.presence.data.inWorkshop.toLocaleString('en-US')
+  return presence.presence.isError ? '—' : '…'
+}
+
 // ── The figures ─────────────────────────────────────────────────────────────
 
 /** The board's four tiles, each drawn only when something can fill it: the
@@ -181,11 +192,7 @@ export function VehicleFigures({
 }) {
   const { t } = usePreferences()
   const due = signals.reminders.data?.summary.due
-  const inWorkshopText = presence.presence.data
-    ? presence.presence.data.inWorkshop.toLocaleString('en-US')
-    : presence.presence.isError
-      ? '—'
-      : '…'
+  const inWorkshopText = presenceFigure(presence)
   const expiringText = signals.alerts.data
     ? `${signals.expiring.size.toLocaleString('en-US')}${signals.alerts.data.truncated ? '+' : ''}`
     : signals.alerts.isError
@@ -200,13 +207,17 @@ export function VehicleFigures({
         value={countText(counts.all)}
         context={`${countText(counts.active)} ${t('Active')} · ${countText(counts.inactive)} ${t('Inactive')}`}
       />
+      {/* Named for what it counts, not for the register's own status:
+          the tile is the vehicles with an open job card, while the «In
+          Service» chip above the list counts the register's stored status —
+          two different numbers, so they do not share a name. */}
       {presence.on ? (
         <KpiCard
-          label={t('In Service')}
-          labelEn="In Service"
+          label={t('In the workshop now')}
+          labelEn="In the workshop now"
           icon="Wrench"
           value={inWorkshopText}
-          context={t('Vehicles in the workshop now')}
+          context={t('Vehicles with an open job card')}
         />
       ) : null}
       {signals.remindersOn ? (
