@@ -17,19 +17,19 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 137 |
+| Documents generated from source | 138 |
 | Documents authored by hand | 730 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 290 of 290 |
-| Relationships documented | 868 (421 FK-backed, 447 convention only) |
-| Endpoints documented | 1571 of 1571 |
-| Endpoints with a linked test | 1571 of 1571 |
+| Entities documented | 291 of 291 |
+| Relationships documented | 870 (422 FK-backed, 448 convention only) |
+| Endpoints documented | 1573 of 1573 |
+| Endpoints with a linked test | 1573 of 1573 |
 | Business rules documented | 153, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1180 containing 11280 cases |
+| Test suites catalogued | 1187 containing 11373 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 0 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-447 of 868 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+448 of 870 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 
@@ -141,17 +141,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `GOLDEN_PATHS.json` at 2026-12-13; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-18; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 83 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 80 |
-| `project-control/BASELINE.json` | 2026-09-26 | 79 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 70 |
-| `project-control/BLOCKERS.json` | 2026-12-01 | 13 |
-| `project-control/MASTER_REGISTRY.json` | 2026-12-10 | 4 |
-| `project-control/STATUS.json` | 2026-12-10 | 4 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 87 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 84 |
+| `project-control/BASELINE.json` | 2026-09-26 | 83 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 74 |
+| `project-control/BLOCKERS.json` | 2026-12-01 | 17 |
+| `project-control/GOLDEN_PATHS.json` | 2026-12-13 | 4 |
+| `project-control/RELEASE_GATES.json` | 2026-12-13 | 4 |
 
 _No cross-register contradictions detected._
 
@@ -169,7 +169,7 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 115 documents are thin
+### 116 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
@@ -177,6 +177,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 998 |
+| `docs/17_API_INTEGRATION/endpoints/expenses.md` | 1165 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
@@ -224,9 +225,8 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/READY_QUEUE.md` | 404 |
 
-_…and 65 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 66 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 

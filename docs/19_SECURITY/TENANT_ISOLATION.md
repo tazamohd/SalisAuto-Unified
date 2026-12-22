@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-22
 
 ## Position
 
@@ -1429,7 +1429,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `automation_events_bump_version` | `automation_events` | `bump_version` | `server/drizzle/0178_automation_outbox.sql` |
 | `employee_cost_profiles_bump_version` | `employee_cost_profiles` | `bump_version` | `server/drizzle/0182_employee_cost_breakdown.sql` |
 | `employee_cost_lines_bump_version` | `employee_cost_lines` | `bump_version` | `server/drizzle/0182_employee_cost_breakdown.sql` |
-| `bank_accounts_bump_version` | `bank_accounts` | `bump_version` | `server/drizzle/0184_bank_account_opening_balance.sql` |
+| `bank_accounts_bump_version` | `bank_accounts` | `bump_version` | `server/drizzle/0185_bank_account_opening_balance.sql` |
 
 ## Sequence: a request that reads tenant data
 

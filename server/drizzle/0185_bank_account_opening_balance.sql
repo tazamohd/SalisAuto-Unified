@@ -1,4 +1,4 @@
--- 0184 — a bank account takes an opening balance (FI6).
+-- 0185 — a bank account takes an opening balance (FI6).
 -- (renumber at merge)
 --
 -- The Bank Account Management screen could say how each account moved and
