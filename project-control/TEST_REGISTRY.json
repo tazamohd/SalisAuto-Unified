@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1182,
-    "cases": 11299,
+    "suites": 1183,
+    "cases": 11309,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8114,
+      "UNIT_OR_API": 8124,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -15109,6 +15109,40 @@
       "touches": [],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
+      "file": "app/tests/component/tech-assign-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tech Assign — desktop states",
+        "Tech Assign — phone",
+        "Tech Assign — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows a loading line, and no form, while the duration advice is on its way",
+        "says the technicians could not be loaded, in place of the picker, and cannot assign",
+        "says no technicians match when the list is empty, and offers only the placeholder",
+        "reads \"Reassign\" and names the current technician when the card already has one",
+        "renders the control in the phone layout and lists the technicians",
+        "shows the list error on a phone too",
+        "shows the empty list on a phone too",
+        "renders right-to-left with Arabic labels, and keeps the minutes field left-to-right",
+        "shows the loading line in Arabic",
+        "shows the list error and the empty list in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
       ]
     },
     {
