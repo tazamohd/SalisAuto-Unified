@@ -39,7 +39,7 @@ export function DashboardHome() {
   const upcomingAppointments = useMemo(() => appointments.slice(0, 5), [appointments])
 
   const jobColumns: Column<(typeof recentJobs)[number]>[] = [
-    { header: 'Job', kind: 'id', cell: (job) => job.id, to: (job) => `/job-detail?id=${job.id}` },
+    { header: 'Job', kind: 'id', cell: (job) => job.id, to: (job) => `/job-card-detail?id=${job.id}` },
     { header: 'Customer', cell: (job) => <span className="font-medium text-heading">{job.cust}</span> },
     { header: 'Vehicle', cell: (job) => job.veh },
     { header: 'Status', cell: (job) => <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip> },
@@ -118,7 +118,7 @@ export function DashboardHome() {
             rows={recentJobs}
             rowKey={(job) => job.id}
             empty={t('No job cards yet')}
-            onRowClick={isMobile ? (job) => navigate(`/job-detail?id=${job.id}`) : undefined}
+            onRowClick={isMobile ? (job) => navigate(`/job-card-detail?id=${job.id}`) : undefined}
             mobileCard={(job) => (
               <>
                 <MobileCardHeader

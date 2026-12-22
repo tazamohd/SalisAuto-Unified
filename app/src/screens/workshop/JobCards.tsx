@@ -261,7 +261,7 @@ export function JobCards() {
       header: 'Job Card',
       cell: (job) => (
         <span className="flex flex-col items-start">
-          <MonoId id={job.id} to={`/job-detail?id=${job.id}`} />
+          <MonoId id={job.id} to={`/job-card-detail?id=${job.id}`} />
           <span className="whitespace-nowrap text-xs text-muted">{opened(job)}</span>
         </span>
       ),
@@ -436,7 +436,7 @@ export function JobCards() {
             loading={isLoading}
             toolbar={toolbar}
             minWidth={960}
-            onRowClick={(job) => navigate(`/job-detail?id=${job.id}`)}
+            onRowClick={(job) => navigate(`/job-card-detail?id=${job.id}`)}
             /* The pager is always drawn, as the board's footer is, so its
              * "of n" is the list's own count even on one page. */
             pagination={{ page: current, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setPage }}

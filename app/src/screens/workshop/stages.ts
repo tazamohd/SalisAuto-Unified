@@ -120,7 +120,7 @@ export const STAGE_ROUTES: Readonly<Record<(typeof RAIL_STAGES)[number]['id'], s
   checkin: '/workshop-check-in',
   inspection: '/workshop-inspection',
   estimate: '/workshop-estimate',
-  repair: '/job-detail',
+  repair: '/job-card-detail',
   qc: '/workshop-qc',
   delivery: '/workshop-delivery',
 }

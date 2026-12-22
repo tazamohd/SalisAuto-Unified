@@ -64,10 +64,9 @@ for (const lang of ['en', 'ar'] as const) {
       await expectDocumentLanguage(page)
       await expect(page.getByRole('heading', { level: 1, name: say('Job Cards') })).toBeVisible()
 
-      // The board opens the job; the job opens its job card.
+      // The board opens the job card itself: there is no second job screen
+      // between the list and the card.
       await page.getByText(JOB, { exact: true }).first().click()
-      await expect(page).toHaveURL(new RegExp(`/job-detail\\?id=${JOB}$`))
-      await page.getByRole('link', { name: say('Job Card'), exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`/job-card-detail\\?id=${JOB}$`))
       await expect(page.getByRole('heading', { level: 1, name: JOB })).toBeVisible()
 

@@ -205,7 +205,7 @@ describe('CustomerDetail', () => {
     expect(within(activity).getByText('INV-2026-0142')).toBeInTheDocument()
     // Each line links to the record it is about.
     const links = within(activity).getAllByRole('link').map((link) => link.getAttribute('href'))
-    expect(links).toEqual(expect.arrayContaining(['/job-detail?id=A3F8B2C1', '/invoice-detail?id=INV-2026-0142']))
+    expect(links).toEqual(expect.arrayContaining(['/job-card-detail?id=A3F8B2C1', '/invoice-detail?id=INV-2026-0142']))
   })
 
   it('switches to the invoices and bookings tabs', async () => {

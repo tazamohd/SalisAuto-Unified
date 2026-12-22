@@ -19,12 +19,6 @@ test.describe('Workshop flow', () => {
     expect(text).toContain('Quality Check')
   })
 
-  test('job detail loads with timeline', async ({ page }) => {
-    await gotoReady(page, '/job-detail')
-    const text = await bodyText(page)
-    expect(text).toContain('Timeline')
-  })
-
   test('workshop check-in renders', async ({ page }) => {
     await gotoReady(page, '/workshop-check-in')
     const text = await bodyText(page)

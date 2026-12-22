@@ -725,7 +725,7 @@ function CostSummary({
           icon="Receipt"
           title={t('Not invoiced yet')}
           description={t('Totals appear once this job card is invoiced.')}
-          /* P0-3: the offer «/job-detail» already carries, on the screen the
+          /* P0-3: the offer «/job-card-detail» already carries, on the screen the
            *  app actually opens. Every job-card link in the product lands
            *  here — the Repair tab, the floor board, the QC queue, the
            *  invoice's own back-link — so without it there is no way to

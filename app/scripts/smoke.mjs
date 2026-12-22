@@ -59,7 +59,6 @@ const EXPECTED_TEXT = {
   '/login': 'Sign In',
   '/dashboard': 'Dashboard',
   '/job-cards': 'Job Cards',
-  '/job-detail': 'Timeline',
   '/workshop-check-in': 'Vehicle Check-In',
   '/workshop-inspection': 'Vehicle Inspection',
   '/workshop-estimate': 'Cost Estimate',
@@ -1665,7 +1664,6 @@ Object.assign(EXPECTED_TEXT, {
   '/vehicle-detail': 'Vehicles',
   '/whats-app-campaigns': 'WhatsApp Campaigns',
   '/bidashboard': 'BI Dashboard',
-  '/job-detail': 'Timeline',
   // Public portal pages render human-readable titles, not component names
   '/public-portal/about': 'About',
   '/public-portal/accounting': 'Accounting',

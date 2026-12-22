@@ -43,7 +43,7 @@ test.describe('keyboard', () => {
     await row.focus()
     await expect(row).toBeFocused()
     await page.keyboard.press('Enter')
-    await page.waitForURL('**/job-detail**')
+    await page.waitForURL('**/job-card-detail**')
   })
 
   test('a sortable header is a button and announces its sort state', async ({ page }) => {

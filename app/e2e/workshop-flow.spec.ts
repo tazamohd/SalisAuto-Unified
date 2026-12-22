@@ -92,12 +92,12 @@ test.describe('Workshop golden path', () => {
     const rowCount = await firstRow.count()
     if (rowCount > 0) {
       await firstRow.click()
-      // Should navigate to job detail
-      await page.waitForURL('**/job-detail**')
+      // Should navigate to the job card detail
+      await page.waitForURL('**/job-card-detail**')
       // The shell alone is more than 100 characters, so waiting on body length
       // read the page while it still said «Loading job card...». Wait for the
-      // detail's own Timeline section instead.
-      await expect(page.getByRole('heading', { name: 'Timeline', exact: true })).toBeVisible()
+      // card's own heading instead.
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     }
   })
 

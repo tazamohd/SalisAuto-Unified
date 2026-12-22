@@ -6,7 +6,7 @@
  *  then shows it. So this spec fails a checklist point on the inspection
  *  screen, adds evidence to the finding, and proves the photo is on the card:
  *  the thumbnail strip on the inspection screen, the "Inspection evidence"
- *  list on `/job-detail`, and the API's own media rows.
+ *  list on `/job-card-detail`, and the API's own media rows.
  *
  *  The technician login drives the screen — `jobcards:e` is the grant both
  *  the finding and the upload check. Setup creates the card and moves it to
@@ -75,8 +75,8 @@ test.describe('W7 — inspection photos are added to a job card and shown on it'
     // The thumbnail the strip now draws for the finding's evidence.
     await expect(page.getByRole('button', { name: 'Photo — Before' })).toBeVisible()
 
-    /* ── The photo is on the job card: /job-detail's evidence list. */
-    await page.goto(`/job-detail?id=${encodeURIComponent(job.id)}`)
+    /* ── The photo is on the job card: the card's own evidence list. */
+    await page.goto(`/job-card-detail?id=${encodeURIComponent(job.id)}`)
     await expect(page.getByRole('heading', { name: 'Inspection evidence' })).toBeVisible()
     // The list names the file "Photo · Before" (a middle dot, not the strip's
     // em dash) with its size beside it.
