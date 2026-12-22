@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,12 +11,12 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1179,
-    "cases": 11271,
+    "suites": 1180,
+    "cases": 11272,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 964,
+      "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
       "UNIT_OR_API": 8087,
@@ -3003,6 +3003,37 @@
           "method": null,
           "path": "/purchase-order",
           "norm": "purchase-order"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-PRINT-PHONE-WIDTH-SPEC-TS",
+      "file": "app/e2e/print-phone-width.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "${route} fits a 390px phone (${lang})"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        },
+        {
+          "method": null,
+          "path": "/job-card-print",
+          "norm": "job-card-print"
+        },
+        {
+          "method": null,
+          "path": "/invoice-print",
+          "norm": "invoice-print"
         }
       ],
       "touchesRoles": [
