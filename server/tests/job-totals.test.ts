@@ -55,19 +55,23 @@ interface InvoiceSeed {
   paid?: number
   credited?: number
   deleted?: boolean
+  /** Set only on a duplicate that predates the one-live-invoice rule (migration 0184). */
+  duplicateOf?: string
 }
 
-async function invoice(jobCardId: string, seed: InvoiceSeed, orgId: string = SEED.orgId): Promise<void> {
+async function invoice(jobCardId: string, seed: InvoiceSeed, orgId: string = SEED.orgId): Promise<string> {
   const id = ulid()
   await inOrg(orgId, (tx) =>
     tx.execute(sql`
       insert into invoices (id, org_id, branch_id, code, customer_name, job_card_id, due_date, status,
-                            subtotal_halalas, total_halalas, paid_halalas, credited_halalas, credit_applied_halalas, deleted_at)
+                            subtotal_halalas, total_halalas, paid_halalas, credited_halalas, credit_applied_halalas, deleted_at,
+                            job_card_duplicate_of)
       values (${id}, ${orgId}, ${branchOf(orgId)}, ${`JTI-${id.slice(-10)}`}, 'FIX-009 Customer', ${jobCardId}, '2026-12-31', ${seed.status},
               ${seed.total}, ${seed.total}, ${seed.paid ?? 0}, ${seed.credited ?? 0}, ${seed.credited ?? 0},
-              ${seed.deleted ? sql`now()` : null})
+              ${seed.deleted ? sql`now()` : null}, ${seed.duplicateOf ?? null})
     `),
   )
+  return id
 }
 
 async function estimate(
@@ -97,18 +101,28 @@ async function totals(role: string, ids: readonly string[], orgId: string = SEED
 }
 
 describe('FIX-009 · what a job costs', () => {
-  it('sums the live invoices net of credit, and leaves out cancelled, rejected and deleted ones', async () => {
+  it('sums the live invoices net of credit, and leaves out cancelled and deleted ones', async () => {
     const id = await job()
-    await invoice(id, { status: 'draft', total: 10_000 })
     /* Paid in part, the rest credited: paid + credit applied may not pass the total. */
-    await invoice(id, { status: 'paid', total: 5_000, paid: 4_000, credited: 1_000 })
+    const kept = await invoice(id, { status: 'paid', total: 5_000, paid: 4_000, credited: 1_000 })
+    /* Since 0184 a job card holds one live invoice. A second one can only be an
+     * issued duplicate from before that rule, flagged by the migration: it is a
+     * real tax document until finance credits it, so the job's cost includes it. */
+    await invoice(id, { status: 'issued', total: 10_000, duplicateOf: kept })
     await invoice(id, { status: 'cancelled', total: 99_900 })
-    await invoice(id, { status: 'rejected', total: 88_800 })
     await invoice(id, { status: 'draft', total: 77_700, deleted: true })
 
     const { status, body } = await totals('owner', [id])
     expect(status).toBe(200)
     expect(body.totals).toEqual([{ jobCardId: id, source: 'invoice', totalHalalas: 14_000, documentCount: 2 }])
+  })
+
+  it('leaves out a ZATCA-rejected invoice, so the approved estimate shows', async () => {
+    const id = await job()
+    await estimate(id, 'approved', 12_000, '2026-12-01T10:00:00Z')
+    await invoice(id, { status: 'rejected', total: 88_800 })
+    const { body } = await totals('owner', [id])
+    expect(body.totals).toEqual([{ jobCardId: id, source: 'estimate', totalHalalas: 12_000, documentCount: 1 }])
   })
 
   it('takes the invoice over an approved estimate', async () => {
