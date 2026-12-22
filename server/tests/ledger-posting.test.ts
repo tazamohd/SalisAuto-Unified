@@ -183,7 +183,7 @@ describe('DF-002 · checkInvoiceable is enforced, not merely defined', () => {
   it('allows one against a job card that has', async () => {
     const accountant = await harness.token('accountant')
     /* A delivered job no invoice bills yet. Every seeded delivered job is
-     * already invoiced, and a job card is invoiced once (drizzle/0183), so one
+     * already invoiced, and a job card is invoiced once (drizzle/0184), so one
      * is copied from a seeded delivered job under a fresh id and code. */
     const id = ulid()
     await rows(sql`

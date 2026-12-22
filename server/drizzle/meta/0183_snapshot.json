@@ -25298,7 +25298,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -25405,12 +25405,6 @@
         },
         "estimate_id": {
           "name": "estimate_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "job_card_duplicate_of": {
-          "name": "job_card_duplicate_of",
           "type": "varchar(26)",
           "primaryKey": false,
           "notNull": false
@@ -25706,28 +25700,6 @@
           "method": "btree",
           "with": {}
         },
-        "invoices_org_job_card_id_idx": {
-          "name": "invoices_org_job_card_id_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "job_card_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "job_card_id IS NOT NULL AND deleted_at IS NULL AND job_card_duplicate_of IS NULL AND status NOT IN ('cancelled', 'credited')",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "invoices_customer_idx": {
           "name": "invoices_customer_idx",
           "columns": [
@@ -25793,21 +25765,6 @@
           "columnsFrom": [
             "org_id",
             "estimate_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "invoices_job_card_duplicate_of_fk": {
-          "name": "invoices_job_card_duplicate_of_fk",
-          "tableFrom": "invoices",
-          "tableTo": "invoices",
-          "columnsFrom": [
-            "org_id",
-            "job_card_duplicate_of"
           ],
           "columnsTo": [
             "org_id",
@@ -56297,6 +56254,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "6112e03f-4975-4eb4-8a7e-d954cd3e2d0c",
+  "id": "fda7e923-628f-44fa-a6a2-8a8c1d80daaf",
   "prevId": "636027c7-66dd-42c1-9824-e950137a2f5c"
 }

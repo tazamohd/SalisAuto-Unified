@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -40352,7 +40352,7 @@
       "describes": [
         "one live invoice per job card: the routes",
         "one live invoice per job card: the index",
-        "migration 0183 on duplicates that predate the rule",
+        "migration 0184 on duplicates that predate the rule",
         "customer spend follows paid, non-cancelled invoices"
       ],
       "cases": [
