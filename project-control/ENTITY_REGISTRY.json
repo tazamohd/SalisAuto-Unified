@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 268,
     "withMoneyColumns": 85,
     "rlsEnabled": 288,
-    "columns": 5326
+    "columns": 5335
   },
   "entities": [
     {
@@ -275,7 +275,11 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": null,
+          "references": {
+            "table": "saasPlans",
+            "column": "id",
+            "onDelete": "restrict"
+          },
           "money": false,
           "presentational": false
         }
@@ -284,7 +288,15 @@
       "primaryKey": [
         "id"
       ],
-      "foreignKeys": [],
+      "foreignKeys": [
+        {
+          "column": "saas_plan_id",
+          "referencesProperty": "saasPlans",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "saas_plans"
+        }
+      ],
       "compositeForeignKeys": [],
       "tenantScoped": false,
       "branchScoped": false,
@@ -404,7 +416,6 @@
         "REL-LOAN-CONTRACTS-ORG-ID",
         "REL-EQUIPMENT-WARRANTIES-ORG-ID",
         "REL-CONTRACTS-ORG-ID",
-        "REL-PARTS-ORG-ID",
         "REL-PART-BRANCH-STOCK-ORG-ID",
         "REL-REORDER-RULES-ORG-ID",
         "REL-WAREHOUSE-ZONES-ORG-ID",
@@ -985,7 +996,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -1159,6 +1171,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -1215,7 +1228,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -1658,6 +1672,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -2011,7 +2026,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -2375,6 +2391,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -2490,7 +2507,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -2664,6 +2682,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -2746,7 +2765,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -2956,6 +2976,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -2993,6 +3014,7 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ACTION-GATING-RBAC-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-COST-CENTERS-TEST-TSX",
+        "TS-APP-TESTS-UNIT-DESIGN-NAV-ROLE-MATRIX-TEST-TS",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
@@ -3032,7 +3054,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -3191,6 +3214,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -3247,7 +3271,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -3421,6 +3446,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -3477,7 +3503,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -3808,6 +3835,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -3864,7 +3892,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -4113,6 +4142,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -4195,7 +4225,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -4549,6 +4580,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -4575,7 +4607,7 @@
       "id": "ENT-USER-LOGIN-DEVICES",
       "property": "userLoginDevices",
       "table": "user_login_devices",
-      "description": "The devices an account has signed in from, one row per device per user. What a \"device\" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so \"have I seen this device before\" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key cascades, which is the one departure from the RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a digest and a browser-family label mean nothing once the account they belong to is gone, the event is already in the append-only audit log, and RESTRICT would make every hard delete of a `users` row fail the moment that user had ever signed in.",
+      "description": "The devices an account has signed in from, one row per device per user. What a \"device\" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so \"have I seen this device before\" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled (`drizzle/0183`, release gate RB-11; 0111 created it as cascade). Users are soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly before anonymising the account, so a hard delete of a `users` row must remove the user's devices first.",
       "columns": [
         {
           "property": "id",
@@ -4605,7 +4637,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -4848,6 +4881,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -5102,7 +5136,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -5306,6 +5341,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -5363,7 +5399,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -5634,6 +5671,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -5858,7 +5896,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -6076,6 +6115,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -6132,7 +6172,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -6307,6 +6348,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -6499,7 +6541,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -6672,6 +6715,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -6728,7 +6772,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -6926,6 +6971,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -6983,7 +7029,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -7142,6 +7189,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -7198,7 +7246,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -7373,6 +7422,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -7429,7 +7479,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -7775,6 +7826,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -7857,7 +7909,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -7980,7 +8033,8 @@
           "default": null,
           "references": {
             "table": "fleets",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -8134,12 +8188,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "fleet_id",
           "referencesProperty": "fleets",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "fleets"
         }
       ],
@@ -8203,7 +8259,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -8326,7 +8383,8 @@
           "default": null,
           "references": {
             "table": "fleetContractVersions",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -8480,12 +8538,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "version_id",
           "referencesProperty": "fleetContractVersions",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "fleet_contract_versions"
         }
       ],
@@ -8545,7 +8605,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -8668,7 +8729,8 @@
           "default": null,
           "references": {
             "table": "fleetContractVersions",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -8746,12 +8808,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "version_id",
           "referencesProperty": "fleetContractVersions",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "fleet_contract_versions"
         }
       ],
@@ -8809,7 +8873,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -8932,7 +8997,8 @@
           "default": null,
           "references": {
             "table": "fleetContractVersions",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -8950,7 +9016,8 @@
           "default": null,
           "references": {
             "table": "fleets",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -9043,18 +9110,21 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "version_id",
           "referencesProperty": "fleetContractVersions",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "fleet_contract_versions"
         },
         {
           "column": "fleet_id",
           "referencesProperty": "fleets",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "fleets"
         }
       ],
@@ -9113,7 +9183,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -9438,6 +9509,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -9510,7 +9582,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -9838,6 +9911,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -9894,7 +9968,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -10098,6 +10173,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -10156,7 +10232,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -10279,7 +10356,8 @@
           "default": null,
           "references": {
             "table": "vehicles",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -10297,7 +10375,8 @@
           "default": null,
           "references": {
             "table": "maintenanceTemplates",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -10405,18 +10484,21 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "vehicle_id",
           "referencesProperty": "vehicles",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "vehicles"
         },
         {
           "column": "template_id",
           "referencesProperty": "maintenanceTemplates",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "maintenance_templates"
         }
       ],
@@ -10475,7 +10557,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -10718,6 +10801,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -10827,7 +10911,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -10950,7 +11035,8 @@
           "default": null,
           "references": {
             "table": "vehicles",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -11133,12 +11219,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "vehicle_id",
           "referencesProperty": "vehicles",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "vehicles"
         }
       ],
@@ -11201,7 +11289,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -11475,6 +11564,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "phoneKey",
+          "column": "phone_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -11491,7 +11610,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "phone"
+            "phoneKey"
           ]
         },
         {
@@ -11511,6 +11630,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -11537,6 +11657,30 @@
             "fleet_id"
           ],
           "referencesTable": "fleets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "customers_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -11675,7 +11819,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -12009,6 +12154,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "plateKey",
+          "column": "plate_key",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -12025,7 +12200,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "plate"
+            "plateKey"
           ]
         },
         {
@@ -12053,6 +12228,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -12079,6 +12255,30 @@
             "customer_id"
           ],
           "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "vehicles_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -12221,7 +12421,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -12344,7 +12545,8 @@
           "default": null,
           "references": {
             "table": "vehicles",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -12507,12 +12709,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "vehicle_id",
           "referencesProperty": "vehicles",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "vehicles"
         }
       ],
@@ -12570,7 +12774,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -12693,7 +12898,8 @@
           "default": null,
           "references": {
             "table": "vehicles",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -12861,12 +13067,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "vehicle_id",
           "referencesProperty": "vehicles",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "vehicles"
         }
       ],
@@ -12924,7 +13132,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -13160,6 +13369,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -13217,7 +13427,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -13375,6 +13586,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -13431,7 +13643,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -13745,6 +13958,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -13805,7 +14019,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -14115,6 +14330,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -14172,7 +14388,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -14460,6 +14677,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -14518,7 +14736,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -14792,6 +15011,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -14849,7 +15069,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -15068,6 +15289,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -15131,7 +15353,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -15380,6 +15603,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -15451,7 +15675,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -15701,6 +15926,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -15760,7 +15986,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -15910,6 +16137,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -15978,7 +16206,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -16552,6 +16781,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "stageEnteredAt",
+          "column": "stage_entered_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stageEscalatedAt",
+          "column": "stage_escalated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -16597,6 +16856,14 @@
           ]
         },
         {
+          "name": "job_cards_stage_clock_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "stageEnteredAt"
+          ]
+        },
+        {
           "name": "job_cards_redoes_idx",
           "unique": false,
           "columns": [
@@ -16613,6 +16880,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -16739,6 +17007,7 @@
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-DIAGNOSTIC-WRITE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
@@ -16787,7 +17056,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -17203,6 +17473,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -17297,7 +17568,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -17787,6 +18059,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -17847,7 +18120,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -18119,6 +18393,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -18176,7 +18451,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -18425,6 +18701,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -18482,7 +18759,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -18754,6 +19032,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -18813,7 +19092,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -18936,7 +19216,8 @@
           "default": null,
           "references": {
             "table": "jobCards",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -19082,12 +19363,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "job_card_id",
           "referencesProperty": "jobCards",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "job_cards"
         }
       ],
@@ -19145,7 +19428,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -19268,7 +19552,8 @@
           "default": null,
           "references": {
             "table": "jobCards",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -19286,7 +19571,8 @@
           "default": null,
           "references": {
             "table": "estimateLines",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -19363,18 +19649,21 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "job_card_id",
           "referencesProperty": "jobCards",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "job_cards"
         },
         {
           "column": "estimate_line_id",
           "referencesProperty": "estimateLines",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "estimate_lines"
         }
       ],
@@ -19433,7 +19722,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -19729,6 +20019,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -19794,7 +20085,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -20043,6 +20335,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -20127,7 +20420,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -20376,6 +20670,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -20435,7 +20730,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -20679,6 +20975,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -20738,7 +21035,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -21176,6 +21474,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -21235,7 +21534,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -21577,6 +21877,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -21636,7 +21937,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -21804,7 +22106,8 @@
           "default": null,
           "references": {
             "table": "appointments",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -22002,7 +22305,8 @@
           "default": null,
           "references": {
             "table": "jobCards",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -22046,18 +22350,21 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "appointment_id",
           "referencesProperty": "appointments",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "appointments"
         },
         {
           "column": "job_card_id",
           "referencesProperty": "jobCards",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "job_cards"
         }
       ],
@@ -22120,7 +22427,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -22331,6 +22639,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -22387,7 +22696,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -22780,6 +23090,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -22836,7 +23147,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -23101,6 +23413,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -23158,7 +23471,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -23492,6 +23806,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -23549,7 +23864,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -23807,6 +24123,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -23863,7 +24180,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -24143,6 +24461,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -24200,7 +24519,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -24405,6 +24725,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -24461,7 +24782,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -24794,6 +25116,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -24854,7 +25177,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -25142,6 +25466,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -25202,7 +25527,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -25430,6 +25756,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -25488,7 +25815,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -25798,6 +26126,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -25860,7 +26189,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -26094,6 +26424,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -26152,7 +26483,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -26522,6 +26854,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -26582,7 +26915,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -26895,6 +27229,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -26956,7 +27291,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -27371,6 +27707,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -27430,7 +27767,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -27664,6 +28002,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -27720,7 +28059,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -27863,6 +28203,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -27919,7 +28260,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -28366,6 +28708,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -28465,7 +28808,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -28933,6 +29277,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -28998,7 +29343,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -29121,7 +29467,8 @@
           "default": null,
           "references": {
             "table": "appointmentSeries",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -29214,12 +29561,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "series_id",
           "referencesProperty": "appointmentSeries",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "appointment_series"
         }
       ],
@@ -29278,7 +29627,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -29558,6 +29908,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -29616,7 +29967,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -30062,6 +30414,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -30176,7 +30529,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -30425,6 +30779,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -30515,7 +30870,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -30770,6 +31126,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -30831,7 +31188,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -31126,6 +31484,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -31186,7 +31545,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -31503,6 +31863,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -31561,7 +31922,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -31780,6 +32142,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -31837,7 +32200,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -32010,6 +32374,21 @@
         {
           "property": "estimateId",
           "column": "estimate_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "jobCardDuplicateOf",
+          "column": "job_card_duplicate_of",
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
@@ -32486,6 +32865,14 @@
           ]
         },
         {
+          "name": "invoices_org_job_card_id_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        },
+        {
           "name": "invoices_customer_idx",
           "unique": false,
           "columns": [
@@ -32510,6 +32897,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -32536,6 +32924,30 @@
             "estimate_id"
           ],
           "referencesTable": "estimates",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "invoices_job_card_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "jobCardDuplicateOf"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_duplicate_of"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -32631,6 +33043,7 @@
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
@@ -32664,7 +33077,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -32842,6 +33256,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -32913,7 +33328,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -33223,6 +33639,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -33364,7 +33781,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -33502,7 +33920,8 @@
           "default": null,
           "references": {
             "table": "invoices",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -34083,12 +34502,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "invoice_id",
           "referencesProperty": "invoices",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "invoices"
         }
       ],
@@ -34192,7 +34613,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -34315,7 +34737,8 @@
           "default": null,
           "references": {
             "table": "creditNotes",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -34333,7 +34756,8 @@
           "default": null,
           "references": {
             "table": "invoiceLines",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -34532,18 +34956,21 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "credit_note_id",
           "referencesProperty": "creditNotes",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "credit_notes"
         },
         {
           "column": "invoice_line_id",
           "referencesProperty": "invoiceLines",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "invoice_lines"
         }
       ],
@@ -34680,7 +35107,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -34803,7 +35231,8 @@
           "default": null,
           "references": {
             "table": "creditNotes",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -34932,12 +35361,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "credit_note_id",
           "referencesProperty": "creditNotes",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "credit_notes"
         }
       ],
@@ -35026,7 +35457,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -35164,7 +35596,8 @@
           "default": null,
           "references": {
             "table": "invoices",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -35685,12 +36118,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "invoice_id",
           "referencesProperty": "invoices",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "invoices"
         }
       ],
@@ -35764,7 +36199,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -35887,7 +36323,8 @@
           "default": null,
           "references": {
             "table": "debitNotes",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -36062,12 +36499,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "debit_note_id",
           "referencesProperty": "debitNotes",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "debit_notes"
         }
       ],
@@ -36181,7 +36620,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -36304,7 +36744,8 @@
           "default": null,
           "references": {
             "table": "debitNotes",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -36403,12 +36844,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "debit_note_id",
           "referencesProperty": "debitNotes",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "debit_notes"
         }
       ],
@@ -36453,7 +36896,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -36541,6 +36985,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -36604,7 +37049,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -37062,6 +37508,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -37122,7 +37569,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -37170,7 +37618,8 @@
           "default": null,
           "references": {
             "table": "zatcaEgsUnits",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -37361,12 +37810,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "egs_unit_id",
           "referencesProperty": "zatcaEgsUnits",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "zatca_egs_units"
         }
       ],
@@ -37430,7 +37881,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -37664,6 +38116,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -37738,6 +38191,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-CALLBACKS-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -37788,7 +38242,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -38098,6 +38553,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -38160,7 +38616,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -38402,6 +38859,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -38482,7 +38940,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -38829,6 +39288,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -38892,7 +39352,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -39172,6 +39633,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -39369,7 +39831,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -39643,6 +40106,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -39700,7 +40164,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -40055,6 +40520,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -40164,7 +40630,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -40392,6 +40859,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -40448,7 +40916,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -40744,6 +41213,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -40908,7 +41378,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -41426,6 +41897,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -42093,7 +42565,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -42166,6 +42639,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -42255,7 +42729,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -42513,6 +42988,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -42569,7 +43045,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -42988,6 +43465,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -43110,7 +43588,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -43488,6 +43967,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -43617,7 +44097,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -43716,6 +44197,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -43791,7 +44273,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -43890,6 +44373,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -43980,7 +44464,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -44192,6 +44677,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -44255,7 +44741,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -44964,6 +45451,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -45194,7 +45682,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -45534,6 +46023,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -45621,7 +46111,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -45961,6 +46452,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -46076,7 +46568,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -46288,6 +46781,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -46346,7 +46840,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -46546,6 +47041,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -46653,7 +47149,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -46947,6 +47444,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -47056,7 +47554,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -47459,6 +47958,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -47645,7 +48145,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -47858,6 +48359,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -47967,7 +48469,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -48166,6 +48669,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -48222,7 +48726,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -48571,6 +49076,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -48634,7 +49140,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -48853,6 +49360,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -48924,7 +49432,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -49234,6 +49743,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -49368,7 +49878,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -49557,6 +50068,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -49615,7 +50127,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -49896,6 +50409,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -49959,7 +50473,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -50209,6 +50724,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -50294,7 +50810,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -50582,6 +51099,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -50638,7 +51156,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -51032,6 +51551,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -51109,7 +51629,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -51368,6 +51889,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "skuKey",
+          "column": "sku_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -51376,7 +51927,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "sku"
+            "skuKey"
           ]
         },
         {
@@ -51412,10 +51963,36 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "parts_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -51439,7 +52016,6 @@
       ],
       "collection": "parts",
       "relationshipsOut": [
-        "REL-PARTS-ORG-ID",
         "REL-PARTS-BRANCH-ID"
       ],
       "relationshipsIn": [
@@ -51560,7 +52136,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -51803,7 +52380,8 @@
           "default": null,
           "references": {
             "table": "branches",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -51827,12 +52405,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "stock_branch_id",
           "referencesProperty": "branches",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "branches"
         }
       ],
@@ -51901,7 +52481,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -51919,7 +52500,8 @@
           "default": null,
           "references": {
             "table": "parts",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -51937,7 +52519,8 @@
           "default": null,
           "references": {
             "table": "branches",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -51989,18 +52572,21 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "part_id",
           "referencesProperty": "parts",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "parts"
         },
         {
           "column": "branch_id",
           "referencesProperty": "branches",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "branches"
         }
       ],
@@ -52065,7 +52651,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -52188,7 +52775,8 @@
           "default": null,
           "references": {
             "table": "parts",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -52236,7 +52824,8 @@
           "default": null,
           "references": {
             "table": "suppliers",
-            "column": "id"
+            "column": "id",
+            "onDelete": "set null"
           },
           "money": false,
           "presentational": false
@@ -52299,7 +52888,8 @@
           "default": null,
           "references": {
             "table": "requisitions",
-            "column": "id"
+            "column": "id",
+            "onDelete": "set null"
           },
           "money": false,
           "presentational": false
@@ -52347,24 +52937,28 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "part_id",
           "referencesProperty": "parts",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "parts"
         },
         {
           "column": "preferred_supplier_id",
           "referencesProperty": "suppliers",
           "referencesColumn": "id",
+          "onDelete": "set null",
           "referencesTable": "suppliers"
         },
         {
           "column": "last_requisition_id",
           "referencesProperty": "requisitions",
           "referencesColumn": "id",
+          "onDelete": "set null",
           "referencesTable": "requisitions"
         }
       ],
@@ -52426,7 +53020,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -52684,6 +53279,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -52740,7 +53336,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -53058,6 +53655,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -53140,7 +53738,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -53413,6 +54012,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -53495,7 +54095,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -53927,6 +54528,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -53991,7 +54593,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -54362,6 +54965,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -54422,7 +55026,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -54688,6 +55293,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -54774,7 +55380,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -55085,6 +55692,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -55162,7 +55770,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -55396,6 +56005,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -55482,7 +56092,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -55853,6 +56464,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -55925,7 +56537,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -56174,6 +56787,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -56258,7 +56872,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -56396,7 +57011,8 @@
           "default": null,
           "references": {
             "table": "suppliers",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -56489,7 +57105,8 @@
           "default": null,
           "references": {
             "table": "purchaseOrders",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -56748,18 +57365,21 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "supplier_id",
           "referencesProperty": "suppliers",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "suppliers"
         },
         {
           "column": "purchase_order_id",
           "referencesProperty": "purchaseOrders",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "purchase_orders"
         }
       ],
@@ -56830,7 +57450,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -56953,7 +57574,8 @@
           "default": null,
           "references": {
             "table": "supplierBills",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -57052,12 +57674,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "supplier_bill_id",
           "referencesProperty": "supplierBills",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "supplier_bills"
         }
       ],
@@ -57117,7 +57741,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -57435,6 +58060,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -57517,7 +58143,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -57934,6 +58561,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -58000,7 +58628,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -58356,6 +58985,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -58449,7 +59079,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -58851,6 +59482,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -58968,7 +59600,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -59219,6 +59852,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -59304,7 +59938,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -59509,6 +60144,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -59618,7 +60254,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -59861,6 +60498,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -59971,7 +60609,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -60175,6 +60814,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -60240,8 +60880,10 @@
         "TS-APP-E2E-QUADRANTS-TECHBOARD-SPEC-TS",
         "TS-APP-E2E-TECHNICIAN-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-REGISTRY-TECHNICIANS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
         "TS-APP-TESTS-UNIT-RBAC-TEST-TS",
         "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
@@ -60287,7 +60929,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -60576,6 +61219,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -60666,7 +61310,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -60932,6 +61577,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -60996,7 +61642,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -61230,6 +61877,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -61342,7 +61990,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -61577,6 +62226,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -61675,7 +62325,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -61955,6 +62606,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -62065,7 +62717,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -62338,6 +62991,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -62394,7 +63048,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -62631,6 +63286,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -62688,7 +63344,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -63368,6 +64025,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -63426,7 +64084,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -63659,6 +64318,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -63715,7 +64375,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -63927,6 +64588,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -63985,7 +64647,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -64289,6 +64952,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -64348,7 +65012,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -64567,6 +65232,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -64623,7 +65289,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -64981,6 +65648,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -65038,7 +65706,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -65363,6 +66032,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -65425,7 +66095,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -65820,6 +66491,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -65886,7 +66558,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -66105,6 +66778,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -66189,7 +66863,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -66508,6 +67183,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -66592,7 +67268,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -66841,6 +67518,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -66877,6 +67555,7 @@
         "TS-APP-TESTS-COMPONENT-BILABEL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SIDEBAR-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
@@ -66926,7 +67605,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -67151,6 +67831,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -67226,7 +67907,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -67541,6 +68223,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -67621,7 +68304,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -67831,6 +68515,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -67902,7 +68587,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -68112,6 +68798,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -68170,7 +68857,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -68486,6 +69174,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -68542,7 +69231,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -68768,6 +69458,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -68831,7 +69522,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -69044,6 +69736,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -69104,7 +69797,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -69339,6 +70033,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -69395,7 +70090,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -69896,6 +70592,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -69962,7 +70659,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -70183,6 +70881,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -70240,7 +70939,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -70383,6 +71083,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -70439,7 +71140,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -70598,6 +71300,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -70654,7 +71357,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -70904,6 +71608,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -70964,7 +71669,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -71123,6 +71829,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -71182,7 +71889,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -71401,6 +72109,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -71461,7 +72170,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -71680,6 +72390,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -71736,7 +72447,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -71956,6 +72668,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -72012,7 +72725,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -72359,6 +73073,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -72422,7 +73137,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -72696,6 +73412,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -72758,7 +73475,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -72986,6 +73704,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -73061,7 +73780,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -73184,7 +73904,8 @@
           "default": null,
           "references": {
             "table": "users",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -73291,12 +74012,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "user_id",
           "referencesProperty": "users",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "users"
         }
       ],
@@ -73354,7 +74077,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -73477,7 +74201,8 @@
           "default": null,
           "references": {
             "table": "users",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -73532,12 +74257,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "user_id",
           "referencesProperty": "users",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "users"
         }
       ],
@@ -73595,7 +74322,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -73814,6 +74542,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -73871,7 +74600,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -74114,6 +74844,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -74421,7 +75152,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -74642,6 +75374,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -74699,7 +75432,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -74900,6 +75634,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -74957,7 +75692,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -75147,6 +75883,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -75204,7 +75941,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -75409,6 +76147,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -75465,7 +76204,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -75791,6 +76531,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -75858,7 +76599,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -76432,6 +77174,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -76529,7 +77272,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -76748,6 +77492,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -76806,7 +77551,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -77124,6 +77870,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -77183,7 +77930,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -77306,7 +78054,8 @@
           "default": null,
           "references": {
             "table": "insuranceIncidents",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -77480,12 +78229,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "incident_id",
           "referencesProperty": "insuranceIncidents",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "insurance_incidents"
         }
       ],
@@ -77547,7 +78298,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -77821,6 +78573,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -77880,7 +78633,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -78018,7 +78772,8 @@
           "default": null,
           "references": {
             "table": "insuranceClaims",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -78215,12 +78970,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "claim_id",
           "referencesProperty": "insuranceClaims",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "insurance_claims"
         }
       ],
@@ -78282,7 +79039,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -78420,7 +79178,8 @@
           "default": null,
           "references": {
             "table": "insuranceClaims",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -78587,12 +79346,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "claim_id",
           "referencesProperty": "insuranceClaims",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "insurance_claims"
         }
       ],
@@ -78652,7 +79413,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -79021,6 +79783,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -79077,7 +79840,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -79958,6 +80722,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -80027,7 +80792,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -80150,7 +80916,8 @@
           "default": null,
           "references": {
             "table": "repairCases",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -80264,12 +81031,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "case_id",
           "referencesProperty": "repairCases",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "repair_cases"
         }
       ],
@@ -80330,7 +81099,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -80453,7 +81223,8 @@
           "default": null,
           "references": {
             "table": "repairCases",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -80568,12 +81339,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "case_id",
           "referencesProperty": "repairCases",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "repair_cases"
         }
       ],
@@ -80631,7 +81404,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -80754,7 +81528,8 @@
           "default": null,
           "references": {
             "table": "repairCases",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -80869,12 +81644,14 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         },
         {
           "column": "case_id",
           "referencesProperty": "repairCases",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "repair_cases"
         }
       ],
@@ -80934,7 +81711,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -81124,6 +81902,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -81180,7 +81959,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -81392,6 +82172,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -81448,7 +82229,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -81931,6 +82713,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -81993,7 +82776,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -82297,6 +83081,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -82353,7 +83138,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -82716,6 +83502,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -82773,7 +83560,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -83107,6 +83895,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -83165,7 +83954,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -83484,6 +84274,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -83540,7 +84331,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -83813,6 +84605,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -83869,7 +84662,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -84104,6 +84898,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -84160,7 +84955,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -84445,6 +85241,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -84505,7 +85302,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -84769,6 +85567,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -84826,7 +85625,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -85036,6 +85836,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -85092,7 +85893,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -85392,6 +86194,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -85455,7 +86258,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -85755,6 +86559,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -85811,7 +86616,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -86105,6 +86911,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -86188,7 +86995,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -86422,6 +87230,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -86503,7 +87312,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -86737,6 +87547,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -86820,7 +87631,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -87009,6 +87821,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -87092,7 +87905,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -87296,6 +88110,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -87379,7 +88194,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -87604,6 +88420,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -87664,7 +88481,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -87859,6 +88677,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -87930,7 +88749,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -88223,6 +89043,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -88279,7 +89100,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -88485,6 +89307,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -88541,7 +89364,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -88716,6 +89540,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -88773,7 +89598,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -88978,6 +89804,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -89035,7 +89862,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -89329,6 +90157,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -89386,7 +90215,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -89680,6 +90510,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -89737,7 +90568,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -89957,6 +90789,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -90015,7 +90848,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -90242,6 +91076,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -90298,7 +91133,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -90540,6 +91376,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -90596,7 +91433,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -90830,6 +91668,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -90886,7 +91725,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -91205,6 +92045,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -91263,7 +92104,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -91535,6 +92377,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -91591,7 +92434,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -91780,6 +92624,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -91838,7 +92683,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -92068,6 +92914,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -92124,7 +92971,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -92413,6 +93261,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -92496,7 +93345,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -92954,6 +93804,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -93010,7 +93861,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -93229,6 +94081,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -93285,7 +94138,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -93566,6 +94420,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -93622,7 +94477,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -93894,6 +94750,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -93950,7 +94807,11 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
           "money": false,
           "presentational": false
         },
@@ -94567,7 +95428,15 @@
       "primaryKey": [
         "id"
       ],
-      "foreignKeys": [],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
       "compositeForeignKeys": [],
       "tenantScoped": true,
       "branchScoped": false,
@@ -94624,7 +95493,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -94791,6 +95661,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -94847,7 +95718,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -95119,6 +95991,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -95175,7 +96048,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -95491,6 +96365,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -95547,7 +96422,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -95812,6 +96688,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -96269,7 +97146,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": null
           },
           "money": false,
           "presentational": false
@@ -96434,6 +97312,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": null,
           "referencesTable": "organizations"
         }
       ],
@@ -96498,7 +97377,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -96927,6 +97807,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -97000,7 +97881,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -97273,6 +98155,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -97329,7 +98212,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -97526,6 +98410,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -97582,7 +98467,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -97792,6 +98678,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -98528,7 +99415,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -98792,6 +99680,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -98850,7 +99739,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -99069,6 +99959,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -99125,7 +100016,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -99344,6 +100236,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -99400,7 +100293,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -99634,6 +100528,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -99690,7 +100585,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -99954,6 +100850,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -100010,7 +100907,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -100238,6 +101136,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -100294,7 +101193,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -100576,6 +101476,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -100632,7 +101533,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -101010,6 +101912,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -101067,7 +101970,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -101280,6 +102184,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -101336,7 +102241,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -101613,6 +102519,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -101669,7 +102576,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -101812,6 +102720,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],
@@ -101868,7 +102777,8 @@
           "default": null,
           "references": {
             "table": "organizations",
-            "column": "id"
+            "column": "id",
+            "onDelete": "restrict"
           },
           "money": false,
           "presentational": false
@@ -102168,6 +103078,7 @@
           "column": "org_id",
           "referencesProperty": "organizations",
           "referencesColumn": "id",
+          "onDelete": "restrict",
           "referencesTable": "organizations"
         }
       ],

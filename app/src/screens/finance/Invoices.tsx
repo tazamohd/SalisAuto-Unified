@@ -520,10 +520,13 @@ export function Invoices() {
                 {t('Daily close')}
               </Button>
             ) : null}
-            <Button variant="secondary" size="md" onClick={() => { setShowExport(!showExport) }} aria-expanded={showExport}>
-              <Icon name="Download" size={16} />
-              {t('Export')}
-            </Button>
+            {/* Export needs the export letter on invoices (audit RA5, RD3). */}
+            {can('invoices', 'x') ? (
+              <Button variant="secondary" size="md" onClick={() => { setShowExport(!showExport) }} aria-expanded={showExport}>
+                <Icon name="Download" size={16} />
+                {t('Export')}
+              </Button>
+            ) : null}
           </>
         }
         primaryAction={

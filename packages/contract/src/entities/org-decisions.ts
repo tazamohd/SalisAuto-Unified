@@ -316,6 +316,53 @@ export const ORG_DECISIONS = {
   /* Workshop flow phase 6. Read by `POST /job-cards/:id/gate-pass` alone.
    * Unset means **on**, like the stage gates above; a garage that releases
    * cars on account (fleet, insurance) switches it off. */
+  /* Stuck-job escalation. How many minutes a job card may stay at one
+   * stage before managers are told. Unset, the contract's
+   * `STUCK_JOB_DEFAULT_MINUTES` applies; a stored 0 switches it off for that
+   * stage. Read by `GET /workshop/stuck-jobs` and the escalation worker
+   * (`server/src/jobs/stuck-jobs.ts`). */
+  'workshop.stuckCheckinMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-223',
+    description: 'How many minutes a job card may stay at check-in before managers are told it is stuck. Unset, 60; 0 switches it off.',
+  },
+  'workshop.stuckInspectionMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-224',
+    description: 'How many minutes a job card may stay at inspection before managers are told it is stuck. Unset, 240; 0 switches it off.',
+  },
+  'workshop.stuckEstimateMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-225',
+    description: 'How many minutes a job card may stay at estimate (waiting on the customer) before managers are told it is stuck. Unset, 480; 0 switches it off.',
+  },
+  'workshop.stuckRepairMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-226',
+    description: 'How many minutes a job card may stay at repair before managers are told it is stuck. Unset, 1440; 0 switches it off.',
+  },
+  'workshop.stuckQcMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-227',
+    description: 'How many minutes a job card may stay at quality check before managers are told it is stuck. Unset, 240; 0 switches it off.',
+  },
+  'workshop.stuckDeliveryMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-228',
+    description: 'How many minutes a job card may stay at delivery (ready, not collected) before managers are told it is stuck. Unset, 1440; 0 switches it off.',
+  },
+  'workshop.stuckInvoicedMinutes': {
+    schema: z.number().int().min(0).max(43_200),
+    module: 'settings',
+    decision: 'D-229',
+    description: 'How many minutes a job card may stay at invoiced (billed, not settled) before managers are told it is stuck. Unset, 2880; 0 switches it off.',
+  },
   'workshop.gatePassRequiresPayment': {
     schema: z.boolean(),
     module: 'settings',
