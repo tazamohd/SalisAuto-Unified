@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1187,
-    "cases": 11367,
+    "suites": 1188,
+    "cases": 11381,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8182,
+      "UNIT_OR_API": 8196,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -28527,6 +28527,54 @@
         "owner",
         "parts"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AUTH-REMEMBER-ME-TEST-TS",
+      "file": "server/tests/auth-remember-me.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /auth/login — remember me changes only the selected session lifetime",
+        "refresh — remembered sessions keep the longer lifetime",
+        "sign-out still ends a remembered session",
+        "cookie transport — the refresh cookie follows the session lifetime",
+        "configuration and the MFA ticket"
+      ],
+      "cases": [
+        "leaves the default session at 30 days when rememberMe is omitted",
+        "leaves the default session at 30 days when rememberMe is explicitly false",
+        "issues a 90-day remembered session when rememberMe is true, with the access token unchanged",
+        "refuses a non-boolean rememberMe instead of treating it as true",
+        "rotation preserves the 90-day lifetime and the signed claim",
+        "grace replay of a remembered token returns the same 90-day successor",
+        "rotation keeps an ordinary session at the 30-day default with no remembered claim",
+        "a remembered session still loses its whole family when a token is replayed outside the grace rule",
+        "revokes the 90-day session row and its refresh token",
+        "sets a 30-day cookie for an ordinary login and a 90-day cookie for a remembered one",
+        "rotates a remembered cookie with the 90-day Max-Age intact",
+        "defaults to a 90-day remembered lifetime, strictly longer than the 30-day default",
+        "refuses a remembered lifetime that is not longer than the default",
+        "carries rememberMe through the MFA ticket so /auth/2fa/verify needs no extra field"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": null,
+          "path": "/auth/logout",
+          "norm": "auth/logout"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-AUTH-STAFF-PASSWORD-TENANT-TEST-TS",
