@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1220,
-    "cases": 11590,
+    "cases": 11591,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8364,
+      "UNIT_OR_API": 8365,
       "CONTRACT": 704,
       "DATA_FIDELITY": 23
     }
@@ -42320,7 +42320,8 @@
         "FIX-009 · the query"
       ],
       "cases": [
-        "sums the live invoices net of credit, and leaves out cancelled, rejected and deleted ones",
+        "sums the live invoices net of credit, and leaves out cancelled and deleted ones",
+        "leaves out a ZATCA-rejected invoice, so the approved estimate shows",
         "takes the invoice over an approved estimate",
         "falls back to the most recently approved estimate, ignoring unapproved ones",
         "counts a fully credited invoice as zero, and it still hides the estimate behind it",
@@ -42332,7 +42333,7 @@
         "counts nothing for a deleted job card",
         "reads another tenant’s job card exactly like an unquoted one"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
