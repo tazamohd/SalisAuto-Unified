@@ -41352,6 +41352,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS"
       ]
     },

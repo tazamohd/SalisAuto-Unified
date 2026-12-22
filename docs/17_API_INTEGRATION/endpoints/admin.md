@@ -81,7 +81,7 @@
 | POST | `/api/v1/franchise/units/bulk-delete` | admin:? | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/franchise/units/bulk-update` | admin:? | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/franchise/units/export` | admin:? | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/organization` | admin:e | token | — | — | 1 | `server/src/routes/org-admin.ts` |
+| PATCH | `/api/v1/organization` | admin:e | token | — | — | 2 | `server/src/routes/org-admin.ts` |
 | GET | `/api/v1/registration` | admin:v | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/registration` | admin:e | token | — | — | 1 | `server/src/routes/registration.ts` |
 | GET | `/api/v1/registration/form` | admin:v | token | — | — | 1 | `server/src/routes/registration.ts` |

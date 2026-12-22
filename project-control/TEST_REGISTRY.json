@@ -1605,6 +1605,11 @@
           "norm": "organization"
         },
         {
+          "method": "PATCH",
+          "path": "/api/v1/organization",
+          "norm": "organization"
+        },
+        {
           "method": "POST",
           "path": "/api/v1/zatca/onboarding/csr",
           "norm": "zatca/onboarding/csr"

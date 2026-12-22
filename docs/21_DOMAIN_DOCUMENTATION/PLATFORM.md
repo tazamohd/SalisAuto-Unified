@@ -214,7 +214,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
 | PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
-| PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
+| PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/parts-network/members` | network:? | generated | — | 4 |
 | POST | `/api/v1/parts-network/members` | network:? | generated | — | 5 |
