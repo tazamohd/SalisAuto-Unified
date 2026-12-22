@@ -14,7 +14,7 @@ import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { procurementInsights, type ProcurementInsightsApi } from '@/data/repository'
 import { useOpenPayables, useStockValuation } from '@/data/stock-reports'
-import { useCollection, usePagedCollection, useWholeCollection } from '@/data/useCollection'
+import { useEntity, usePagedCollection, useWholeCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -635,19 +635,21 @@ export function Inventory({
  *
  *  The design puts the store's name here. It used to print the branch's raw
  *  id instead, on the belief that `branches` was a table with no collection
- *  and no endpoint — it is neither: `GET /branches` serves the directory,
- *  and `UserProfile` already reads the session branch's name out of it. So
- *  the name is read the same way here, and the id is not shown in its place.
+ *  and no endpoint — it is neither: the server serves the directory, so the
+ *  name is read from it and the id is not shown in its place.
+ *
+ *  **The branch is fetched by its id, not looked for in the list.** The list
+ *  read is one page of a paged API: an organization with more branches than
+ *  a page holds would find the session's branch only when it happened to be
+ *  among the first, and say the name needs the server for every other one.
+ *  `GET /branches/:id` answers for any branch the session may read.
  *
  *  **When the name cannot be read** — a build with no server, or a branch the
  *  directory does not list — the screen says the name needs the server
  *  rather than presenting an identifier as if it were a store. */
 function BranchScope({ branchId }: { branchId: string | null }) {
   const { t, language } = usePreferences()
-  const branches = useCollection('branches')
-  const branch = branchId
-    ? (branches.data ?? []).find((row) => row._id === branchId)
-    : undefined
+  const { data: branch } = useEntity('branches', branchId ?? undefined)
   /* The Arabic name when there is one, the Latin one otherwise — the same
    * fallback the branch directory itself uses. */
   const name = branch
