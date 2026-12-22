@@ -24,6 +24,8 @@ export type AuditAction =
   | 'reject'
   | 'decline'
   | 'post'
+  /** A payroll run's lines written from the roster: the run was drafted. */
+  | 'draft'
   | 'issue'
   | 'cancel'
   | 'pay'

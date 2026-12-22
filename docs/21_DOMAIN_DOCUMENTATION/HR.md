@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 133 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 134 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -117,6 +117,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 4 |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
+| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | **0** |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 7 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | generated | — | 3 |
@@ -378,6 +379,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **1 of 134 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
