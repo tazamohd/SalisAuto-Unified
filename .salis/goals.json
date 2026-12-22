@@ -425,7 +425,7 @@
       "title": "agency-frontend-developer",
       "desc": "Wire each newly-backed capability to its collection and retire its empty state, one screen at a time.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
