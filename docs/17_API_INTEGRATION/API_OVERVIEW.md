@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-22
 
-1575 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1576 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **757 of them are generated.** `server/src/registry.ts` describes each of the 138 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 138 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**818 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**819 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -98,7 +98,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
 | invoices | 37 | 6 | 31 | 37 |
-| jobcards | 207 | 120 | 87 | 202 |
+| jobcards | 208 | 120 | 88 | 203 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 23 | 6 | 17 | 23 |
 | performance | 12 | 8 | 4 | 10 |
@@ -113,4 +113,4 @@ Everything reachable without a token, in full. This list is short on purpose and
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 13 | 11 | 2 | 13 |
 | timeclock | 24 | 3 | 21 | 24 |
-| vehicles | 135 | 74 | 61 | 134 |
+| vehicles | 136 | 74 | 62 | 135 |

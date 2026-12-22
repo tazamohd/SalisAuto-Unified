@@ -3903,13 +3903,13 @@
       "route": "/departments",
       "surface": "app",
       "shell": "AppShell",
-      "module": "hr",
+      "module": "departments",
       "permissions": [
         "owner:vcedax",
-        "manager:vx",
-        "hr:vcedax",
-        "accountant:vx",
-        "superadmin:v",
+        "manager:v",
+        "hr:vc",
+        "accountant:v",
+        "superadmin:vcedax",
         "test:vcedax"
       ],
       "category": "PRODUCT",
@@ -16476,7 +16476,8 @@
       "dataSource": [
         "job-holds/:id/release",
         "jobs/:id/holds",
-        "workshop/blocked-work"
+        "workshop/blocked-work",
+        "workshop/stuck-jobs"
       ],
       "crud": {
         "create": false,
@@ -29293,11 +29294,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "organization"
+        "org-decisions",
+        "organization",
+        "paymentTerms"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1575,
-    "endpointsTotal": 1575
+    "endpointsMapped": 1576,
+    "endpointsTotal": 1576
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 283,
+      "endpointCount": 284,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -351,6 +351,7 @@
         "API-GET-WORKSHOP-QC-RESULTS",
         "API-GET-WORKSHOP-QC-SUMMARY",
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
+        "API-GET-WORKSHOP-STUCK-JOBS",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
       "screenCount": 50,
@@ -538,7 +539,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 135,
+      "endpointCount": 136,
       "endpoints": [
         "API-GET-AI-PREDICT-MAINTENANCE",
         "API-GET-DOCUMENT-EXPIRIES",
@@ -649,6 +650,7 @@
         "API-VEHICLEPARTIES-POSTBULK-DELETE",
         "API-VEHICLEPARTIES-POSTBULK-UPDATE",
         "API-VEHICLEPARTIES-GETEXPORT",
+        "API-GET-VEHICLE-PRESENCE",
         "API-POST-VEHICLE-STORAGE-ITEMS",
         "API-POST-VEHICLE-STORAGE-ITEMS-ID-RELEASE",
         "API-GET-VEHICLE-STORAGE-SUMMARY",

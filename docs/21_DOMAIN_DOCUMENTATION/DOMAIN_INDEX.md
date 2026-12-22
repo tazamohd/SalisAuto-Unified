@@ -18,7 +18,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens | Wiring of the rest |
 | --- | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 50 | 283 | 31 | 49 of 50 | 49 data-backed, 1 external dependency |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 50 | 284 | 31 | 49 of 50 | 49 data-backed, 1 external dependency |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 34 | 3 | 5 of 5 | 5 data-backed |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 136 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
