@@ -11,8 +11,13 @@
  *  board's technician picker reads it, so a booking can only be given to
  *  somebody who is here.
  *
+ *  An account past its expiry is not here either, and its status does not
+ *  say so: setting an expiry leaves the status at `active`, and nothing
+ *  rewrites the row when the date passes. So the expiry is read beside the
+ *  status - false once it has passed, true while it is still ahead.
+ *
  *  The rule is the server's, because only the server knows what an account's
- *  status means. */
+ *  status and expiry mean. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
@@ -28,6 +33,10 @@ let admin: DbHandle
 const ACTIVE = 'Roster Active'
 const LEFT = 'Roster Left'
 const NO_LOGIN = 'Roster No Login'
+const EXPIRED = 'Roster Expired'
+const EXPIRES_LATER = 'Roster Expires Later'
+
+const DAY_MS = 24 * 60 * 60 * 1000
 
 beforeAll(async () => {
   harness = await startHarness()
@@ -36,6 +45,10 @@ beforeAll(async () => {
 
   const activeUserId = ulid()
   const disabledUserId = ulid()
+  const expiredUserId = ulid()
+  const expiresLaterUserId = ulid()
+  /* Relative to the run, so the two cases never swap sides as time passes. */
+  const now = Date.now()
   await withAuthPlane(admin.db, async (tx) => {
     await tx.insert(users).values({
       id: activeUserId,
@@ -55,8 +68,45 @@ beforeAll(async () => {
       role: 'technician',
       status: 'disabled',
     })
+    /* Both expiry cases keep the status `active`, as `setUserExpiry` leaves
+     *  it: the expiry is the only thing that tells them apart. */
+    await tx.insert(users).values({
+      id: expiredUserId,
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      email: `roster-expired.${expiredUserId.toLowerCase()}@fixture.test`,
+      name: EXPIRED,
+      role: 'technician',
+      status: 'active',
+      expiresAt: new Date(now - DAY_MS),
+    })
+    await tx.insert(users).values({
+      id: expiresLaterUserId,
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      email: `roster-expires-later.${expiresLaterUserId.toLowerCase()}@fixture.test`,
+      name: EXPIRES_LATER,
+      role: 'technician',
+      status: 'active',
+      expiresAt: new Date(now + 30 * DAY_MS),
+    })
     /* One roster row per case: an account that is active, an account that was
-     *  disabled, and no account at all. */
+     *  disabled, no account at all, an account past its expiry, and one whose
+     *  expiry is still ahead. */
+    await tx.insert(technicians).values({
+      id: ulid(),
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      name: EXPIRED,
+      userId: expiredUserId,
+    })
+    await tx.insert(technicians).values({
+      id: ulid(),
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      name: EXPIRES_LATER,
+      userId: expiresLaterUserId,
+    })
     await tx.insert(technicians).values({
       id: ulid(),
       orgId: SEED.orgId,
@@ -103,6 +153,24 @@ describe('GET /technicians - who is still here', () => {
     expect(byName.get(LEFT)?.active).toBe(false)
     /* No account of their own, and on the roster: here as well. */
     expect(byName.get(NO_LOGIN)?.active).toBe(true)
+  })
+
+  it('reads the expiry beside the status, which stays active after it passes', async () => {
+    const token = await harness.token('owner')
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/technicians?pageSize=200',
+      headers: { authorization: `Bearer ${token}` },
+    })
+
+    expect(response.statusCode, response.body).toBe(200)
+    const rows = response.json().rows as { name: string; active?: boolean }[]
+    const byName = new Map(rows.map((row) => [row.name, row]))
+
+    /* Status `active`, expiry behind us: they can no longer sign in. */
+    expect(byName.get(EXPIRED)?.active).toBe(false)
+    /* Status `active`, expiry still ahead: here until it passes. */
+    expect(byName.get(EXPIRES_LATER)?.active).toBe(true)
   })
 
   it('never leaves the flag off, so a client can rely on it', async () => {

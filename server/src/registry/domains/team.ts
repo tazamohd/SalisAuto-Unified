@@ -3,6 +3,7 @@
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
 import { inArray } from 'drizzle-orm'
+import { accountExpired } from '@salis/contract'
 import * as s from '../../db/schema'
 import { count, meta } from '../../present'
 import { define, type CollectionDef } from '../types'
@@ -32,25 +33,39 @@ export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
      *  so it can only ever name an account of this organization. `active` is
      *  true when there is no account behind the row — a technician on the
      *  roster without a login of their own — or when that account is
-     *  `active`. An account that is still an unanswered invitation, or one
-     *  that has been disabled, is not active.
+     *  `active` and has not passed its expiry. An account that is still an
+     *  unanswered invitation, or one that has been disabled, is not active.
+     *
+     *  **Expiry is read as well as status.** Setting an expiry leaves the
+     *  status at `active` and revokes the sessions; nothing rewrites the row
+     *  when the date passes. So an expired account still says `active`, and
+     *  reading the status alone would keep offering somebody who can no
+     *  longer sign in. The comparison is the contract's `accountExpired`,
+     *  the one the login path and the per-request hook use, so "expired"
+     *  means the same thing here as it does at sign-in.
      *
      *  **Why the collection carries it.** A booking may only be given to
      *  somebody who is here: the appointment board's technician picker reads
      *  this, so a name typed once cannot outlive the person it named. The
      *  server owns the rule, because only the server knows what an account's
-     *  status means. */
+     *  status and expiry mean. */
     augment: async (tx, rows) => {
       const ids = rows.map((row) => String(row.userId ?? '')).filter((id) => id.length > 0)
       if (ids.length === 0) return rows.map((row) => ({ ...row, active: true }))
       const accounts = await tx
-        .select({ id: s.users.id, status: s.users.status })
+        .select({ id: s.users.id, status: s.users.status, expiresAt: s.users.expiresAt })
         .from(s.users)
         .where(inArray(s.users.id, ids))
-      const statusById = new Map(accounts.map((account) => [account.id, account.status]))
+      const now = new Date()
+      const hereById = new Map(
+        accounts.map((account) => [
+          account.id,
+          account.status === 'active' && !accountExpired(account.expiresAt, now),
+        ]),
+      )
       return rows.map((row) => {
-        const account = row.userId ? statusById.get(String(row.userId)) : undefined
-        return { ...row, active: account === undefined ? true : account === 'active' }
+        const here = row.userId ? hereById.get(String(row.userId)) : undefined
+        return { ...row, active: here ?? true }
       })
     },
     present: (row) => ({
