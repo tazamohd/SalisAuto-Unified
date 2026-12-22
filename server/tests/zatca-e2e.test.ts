@@ -36,6 +36,11 @@ beforeAll(async () => {
   })
   expect(integrationConfig.zatcaConfigured).toBe(true)
   harness = await startHarness({ integrationConfig })
+  /* Onboarding reads the seller CR number from the organization's record;
+   * the seed records none, so the test does, as an admin would in Settings. */
+  await withAuthPlane(harness.handle.db, (tx) =>
+    tx.execute(sql`update organizations set cr_number = '1010010000' where id = ${SEED.orgId}`),
+  )
 }, 120_000)
 
 afterAll(async () => {

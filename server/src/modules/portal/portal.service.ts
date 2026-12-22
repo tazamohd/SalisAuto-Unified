@@ -25,6 +25,8 @@
  *  (`routes/time-clock.ts`, `routes/technician-profile.ts`), not this file's. */
 import {
   REVIEWABLE_JOB_STATUSES,
+  formatPhone,
+  normalizePhone,
   type PortalCustomerSummaryCounts,
   type PortalMessageCreate,
   type PortalProfileUpdate,
@@ -163,7 +165,8 @@ export async function customerProfile(tx: Tx) {
            * issues cite this id. */
           customerNumber: customer.id,
           name: customer.name,
-          phone: customer.phone,
+          /* Stored in E.164 (drizzle/0185); shown as the design writes it. */
+          phone: formatPhone(customer.phone),
           email: customer.email,
           branchName,
         }
@@ -200,7 +203,7 @@ export async function updateCustomerProfile(tx: Tx, principal: Principal, body: 
       id: customer.id,
       customerNumber: customer.id,
       name: body.name ?? customer.name,
-      phone: body.phone ?? customer.phone,
+      phone: formatPhone(normalizePhone(body.phone ?? customer.phone) ?? body.phone ?? customer.phone),
       email: body.email !== undefined ? body.email : customer.email,
       branchName,
     },

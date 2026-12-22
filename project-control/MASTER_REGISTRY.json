@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-14",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -1455,7 +1455,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements",
+        "accounting/reports/trial-balance",
         "chartOfAccounts",
         "expenses",
         "invoices",
@@ -4372,7 +4372,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements",
+        "accounting/reports/trial-balance",
         "chartOfAccounts",
         "customers",
         "expenses",
@@ -4518,7 +4518,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements",
         "accounting/reports/trial-balance",
         "appointments",
         "chartOfAccounts",
@@ -4597,7 +4596,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements",
+        "accounting/reports/trial-balance",
         "chartOfAccounts",
         "expenses",
         "invoices",
@@ -7462,6 +7461,9 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "chartOfAccounts",
+        "expenses",
+        "invoices",
         "jobs",
         "technicians"
       ],
@@ -11864,7 +11866,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements",
         "accounting/reports/trial-balance",
         "chartOfAccounts",
         "expenses",
@@ -16484,7 +16485,8 @@
       "dataSource": [
         "job-holds/:id/release",
         "jobs/:id/holds",
-        "workshop/blocked-work"
+        "workshop/blocked-work",
+        "workshop/stuck-jobs"
       ],
       "crud": {
         "create": false,
@@ -27950,7 +27952,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements"
+        "accounting/reports/trial-balance"
       ],
       "crud": {
         "create": false,

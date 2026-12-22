@@ -1476,7 +1476,7 @@ export function createAuthService(deps: AuthDeps) {
                 tx
                   .select({ id: customers.id })
                   .from(customers)
-                  .where(and(eq(customers.phone, destination), isNull(customers.deletedAt)))
+                  .where(and(eq(customers.phone, destination), isNull(customers.deletedAt), isNull(customers.duplicateOfId)))
                   .limit(1),
               ),
             ),
@@ -1525,6 +1525,9 @@ export function createAuthService(deps: AuthDeps) {
           .where(
             and(
               eq(customers.phone, destination),
+              /* 0185: a record flagged as another's duplicate is never the one
+               * a code is for — the record of reference is. */
+              isNull(customers.duplicateOfId),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
             ),

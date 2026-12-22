@@ -43,6 +43,8 @@ erDiagram
     timestamptz last_visit_at
     varchar last_visit_label
     text notes
+    varchar phone_key
+    varchar duplicate_of_id FK
   }
   vehicles {
     varchar id PK

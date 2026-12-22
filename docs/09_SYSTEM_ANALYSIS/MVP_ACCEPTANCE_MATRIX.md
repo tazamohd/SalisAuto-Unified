@@ -45,8 +45,8 @@
 
 | FR-SYS | Requirement | Acceptance criterion | Endpoint/Module | Valid test IDs | Evidence date | Proof level | Disposition |
 |--------|------------|---------------------|-----------------|----------------|---------------|-------------|-------------|
-| FR-SYS-011 | Customer CRUD | name/phone required; phone unique per org; +966 format | `customers` module | `server/tests/customer-registration.test.ts`, `server/tests/seed-coherence.test.ts` | 2026-10-06 | requirement-level | met |
-| FR-SYS-012 | Vehicle CRUD + Saudi Plate | plate unique per org; VIN 17-char; plate/VIN LTR in RTL | `vehicles` module | `server/tests/vehicle-identity.test.ts`, `server/tests/seed-coherence.test.ts` | 2026-10-06 | requirement-level | met |
+| FR-SYS-011 | Customer CRUD | name/phone required; phone unique per org on its E.164 key and stored as +966 E.164 (drizzle/0179) | `customers` module | `server/tests/customer-registration.test.ts`, `server/tests/seed-coherence.test.ts`, `server/tests/identity-keys.test.ts` | 2026-12-13 | requirement-level | met |
+| FR-SYS-012 | Vehicle CRUD + Saudi Plate | plate unique per org, case- and spacing-insensitive (drizzle/0179); VIN 17-char; plate/VIN LTR in RTL | `vehicles` module | `server/tests/vehicle-identity.test.ts`, `server/tests/seed-coherence.test.ts`, `server/tests/identity-keys.test.ts` | 2026-12-13 | requirement-level | met |
 | FR-SYS-013 | Fleet Management | Fleet records with contract terms; corporate link | `vehicles` fleet | `server/tests/crm-fleet.test.ts`, `server/tests/customer-fleet-link-regression.test.ts` | 2026-10-06 | domain-level | met |
 | FR-SYS-014 | Service History | History composed from job cards by vehicle_id | `vehicles` history | `server/tests/history-read.test.ts`, `server/tests/vehicle-health.test.ts` | 2026-10-06 | domain-level | met |
 | FR-SYS-015 | Customer Feedback | Feedback linked to job cards; rating feeds performance | `crm` feedback | `server/tests/crm-feedback-summary.test.ts` | 2026-10-06 | domain-level | met |
