@@ -26,6 +26,8 @@ erDiagram
     boolean backorderable
     varchar zone_code
     boolean customer_visible
+    varchar sku_key
+    varchar duplicate_of_id FK
   }
   inventory_movements {
     varchar id PK

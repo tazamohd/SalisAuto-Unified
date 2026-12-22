@@ -93,9 +93,10 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crm | 26 | 26 |
 | customers | 5 | 5 |
 | dashboard | 12 | 12 |
+| departments | 1 | 1 |
 | estimates | 12 | 12 |
 | execreports | 11 | 11 |
-| hr | 13 | 13 |
+| hr | 12 | 12 |
 | insurance | 4 | 4 |
 | inventory | 13 | 13 |
 | invoices | 8 | 8 |

@@ -24,4 +24,6 @@ export const NOTIFICATION_EVENT_TITLES = [
   /* ── service reminders (N24): the kilometre bound arrived ── */
   'A vehicle service reminder is due',
   /* ── end service reminders ── */
+  /* ── stuck-job escalation ── */
+  'A job is stuck at its stage',
 ] as const
