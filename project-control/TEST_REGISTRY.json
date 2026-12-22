@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1190,
-    "cases": 11394,
+    "suites": 1191,
+    "cases": 11406,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 685,
+      "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
       "UNIT_OR_API": 8207,
       "CONTRACT": 681,
@@ -38355,6 +38355,7 @@
       ],
       "cases": [
         "returns totals equal to the sum of every invoice in the tenant, not the page",
+        "leaves draft and cancelled invoices out of the totals but keeps them in the split",
         "never lets another organization contribute to the total",
         "refuses a role without the invoices grant",
         "reports output VAT as the sum of charged VAT, at the contract rate",
@@ -38363,7 +38364,7 @@
         "is tenant-scoped: a tenant with no chart of accounts gets zeros, not ours",
         "refuses a role without the accounting grant"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",
@@ -38374,6 +38375,16 @@
           "method": "GET",
           "path": "/api/v1/invoices/summary",
           "norm": "invoices/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/invoices/${draft.id}",
+          "norm": "invoices/*"
         },
         {
           "method": "GET",
@@ -40735,6 +40746,69 @@
         "parts",
         "hr",
         "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+      "file": "server/tests/invoice-job-card-once.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "one live invoice per job card: the routes",
+        "one live invoice per job card: the index",
+        "migration 0184 on duplicates that predate the rule",
+        "customer spend follows paid, non-cancelled invoices"
+      ],
+      "cases": [
+        "refuses a second invoice for the same job, naming the first, and writes nothing",
+        "releases the job once the holding draft is cancelled",
+        "refuses an approved estimate for a job another invoice already bills",
+        "leaves invoices with no job card unaffected",
+        "refuses a second live invoice even when the routes are bypassed",
+        "lets cancelled and credited invoices sit beside the live one",
+        "cancels a duplicate draft, flags an issued duplicate, audits both and deletes nothing",
+        "adds payments, skips drafts and cancelled invoices, and follows deletes",
+        "counts a paid invoice credited in full once, not again beside its reissue",
+        "never writes spend to a customer of another org",
+        "moves spend with the invoice when its customer changes"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${firstCode}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/invoice",
+          "norm": "estimates/*/invoice"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner"
       ]
     },
     {
