@@ -506,6 +506,20 @@ const SURFACES: readonly PortalConfig[] = [
         label: 'Requisitions',
         screen: 'ProcurementPortal.Requisitions',
       },
+      /* Audit RPR2: the procurement officer landed here with only the two
+       * tabs above, and purchase orders, suppliers and stock opened only by
+       * typing their address. These are the operational screens the sidebar
+       * already uses, so each one opens in the main layout; the role filter
+       * still drops any the signed-in role may not open. */
+      {
+        to: '/purchase-orders',
+        icon: 'FileText',
+        label: 'Purchase orders',
+        screen: 'Purchase-Orders',
+      },
+      { to: '/suppliers', icon: 'Users', label: 'Suppliers', screen: 'Suppliers' },
+      { to: '/inventory', icon: 'Package', label: 'Inventory', screen: 'Inventory' },
+      { to: '/reports', icon: 'BarChart3', label: 'Reports', screen: 'Reports' },
     ],
   },
   /* The purchase agent's and the client portal's flat routes were claimed on

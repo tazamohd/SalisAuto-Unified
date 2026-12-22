@@ -20,11 +20,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
+import { sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import { ulid } from 'ulid'
 import { normalizePhone, phoneKey, plateKey, skuKey } from '@salis/contract'
 import { PHONE_CASES, PLATE_CASES, SKU_CASES } from '../../packages/contract/test/identity-key-cases'
+import { systemPrincipal, withTenant } from '../src/db/tenant'
+import { resolveJobVehicle } from '../src/vehicle-registry'
 import { SEED, startHarness, type Harness } from './harness'
 
 let h: Harness
@@ -327,6 +330,54 @@ describe('job cards link to the vehicle register', () => {
     expect(await jobVehicleId((job.json() as { _id: string })._id)).toBeNull()
     const [count] = await admin`select count(*)::int as n from vehicles where plate_key = public.salis_plate_key(${plate})`
     expect(count?.n).toBe(1)
+  })
+
+  it('links the visible winner when two requests register the same plate at once', async () => {
+    const plate = freshPlate()
+    const winnerId = ulid()
+    const principal = { ...systemPrincipal(SEED.orgId, SEED.systemUserId), branchId: SEED.mainBranchId }
+
+    let inserted!: () => void
+    const winnerInserted = new Promise<void>((resolve) => {
+      inserted = resolve
+    })
+    let release!: () => void
+    const commitGate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+
+    /* The winner inserts the plate and keeps its transaction open. */
+    const winner = withTenant(h.handle.db, systemPrincipal(SEED.orgId, SEED.systemUserId), async (tx) => {
+      await tx.execute(sql`
+        insert into vehicles (id, org_id, branch_id, plate, make_model, owner_name, created_by, updated_by)
+        values (${winnerId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${plate}, 'Concurrent Winner', '',
+                ${SEED.systemUserId}, ${SEED.systemUserId})
+      `)
+      inserted()
+      await commitGate
+    })
+
+    await winnerInserted
+    /* The loser cannot see the uncommitted row: it misses the plate, attempts
+     * the same insert, and blocks on the plate index until the winner commits. */
+    const loser = withTenant(h.handle.db, principal, (tx) =>
+      resolveJobVehicle(tx, principal, { vehiclePlate: plate, vehicleLabel: 'Concurrent Loser' }),
+    )
+
+    let blocked = 0
+    try {
+      for (let attempt = 0; attempt < 100 && blocked === 0; attempt += 1) {
+        const [waiting] = await admin`select count(*)::int as n from pg_stat_activity
+          where datname = current_database() and wait_event_type = 'Lock' and query ilike '%insert into "vehicles"%'`
+        blocked = waiting?.n ?? 0
+        if (blocked === 0) await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      expect(blocked, 'the losing insert waits on the plate index').toBeGreaterThan(0)
+    } finally {
+      release()
+    }
+    await winner
+    expect(await loser).toBe(winnerId)
   })
 })
 

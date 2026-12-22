@@ -28,13 +28,14 @@ describe('Unauthorized — the 403 a signed-in reader lands on', () => {
     expect(screen.getByText(`Your role: ${roleMeta('technician').label}`)).toBeInTheDocument()
   })
 
-  it('names Admin as the required role whatever the reader holds', () => {
-    /* Known gap, asserted as it stands: the required role is a fixed string
-     * (app/src/screens/auth/StatusScreens.tsx:113), not the role the refused
-     * screen actually asks for — a technician refused a screen an owner may
-     * open is told the same thing as one refused an admin-only screen. */
+  it('says what to do about it, and never claims Admin is the role required', () => {
+    /* Audit G6: the line used to read "Required: Admin Role" for every
+     * refused page, which was wrong for most of them. */
     renderScreen(Unauthorized, { role: 'technician' })
-    expect(screen.getByText('Required: Admin Role')).toBeInTheDocument()
+    expect(
+      screen.getByText('Ask an administrator to give your role access to this page.')
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Required: Admin Role')).not.toBeInTheDocument()
   })
 
   it('offers two ways out, and both are routes the design bundle knows', () => {
@@ -65,7 +66,9 @@ describe('Unauthorized — the 403 a signed-in reader lands on', () => {
     expect(
       screen.getByText(arabic("You don't have permission to access this page."))
     ).toBeInTheDocument()
-    expect(screen.getByText(arabic('Required: Admin Role'))).toBeInTheDocument()
+    expect(
+      screen.getByText(arabic('Ask an administrator to give your role access to this page.'))
+    ).toBeInTheDocument()
     expect(
       screen.getByText(`${arabic('Your role')}: ${roleMeta('technician').ar}`)
     ).toBeInTheDocument()

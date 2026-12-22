@@ -941,7 +941,7 @@ export function Departments() {
         subtitle={t('Administration')}
         search={{ value: query, onChange: setQuery }}
         actions={
-          can('hr', 'c') ? (
+          can('departments', 'c') ? (
             <Button size="md" onClick={() => setAddingDepartment(true)}>
               <Icon name="Plus" size={16} />
               {t('Add Department')}

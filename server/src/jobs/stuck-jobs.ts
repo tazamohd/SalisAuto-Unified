@@ -32,10 +32,11 @@
  *    (`jobs/lease.ts`). The mark is also conditional
  *    (`stage_escalated_at IS NULL` and the stage unchanged), so a race that
  *    got past the lease still notifies once.
- *  - **The notification follows the commit.** The card is marked and audited
- *    in one transaction; the notifier files the inbox row after it, and a
- *    failed mark sends nothing. If the inbox row is not filed, the mark is
- *    taken back, so the next tick retries it rather than losing it.
+ *  - **The inbox row is part of the mark.** The card is marked, audited and
+ *    its inbox notification written in one transaction: a crash after the
+ *    commit cannot lose the alert, and a failed inbox write rolls the mark
+ *    back so the next tick retries. Pushes go out after the commit; the inbox
+ *    row, not the nudge, is the record.
  */
 import { and, eq, inArray, isNull, lt, lte, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
@@ -52,7 +53,7 @@ import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { jobCards } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
-import { events, type Notifier } from '../notifications/events'
+import { events, type FiledEvent, type Notifier } from '../notifications/events'
 import { readOrgDecision } from '../services/org-decisions'
 import { withJobLease } from './lease'
 
@@ -193,17 +194,21 @@ export interface EscalationDeps {
 }
 
 /** Escalates every stuck, unescalated card of one organization. Returns the
- *  cards it escalated. Marking and auditing commit together; the notifications
- *  are filed after the commit. */
+ *  cards it escalated. Each card's mark, audit row and inbox notification are
+ *  filed in one transaction, so a crash can no longer lose the alert: either
+ *  all of them are on file or none are and the next tick retries. The pushes
+ *  go out after the commit; a failed push is logged and leaves the inbox row
+ *  as the record. */
 export async function escalateStuckJobsForOrg(
   deps: EscalationDeps,
   orgId: string,
   now: Date = new Date(),
 ): Promise<StuckJobItem[]> {
   const principal = systemPrincipal(orgId, STUCK_JOB_ACTOR_ID)
+  const deliverable: FiledEvent[] = []
   const escalated = await withTenant(deps.db, principal, async (tx) => {
     const due = await readStuckJobs(tx, orgId, now, { onlyUnescalated: true })
-    const marked: Array<StuckJobItem & { branchId: string | null }> = []
+    const marked: StuckJobItem[] = []
     for (const item of due) {
       const row = await markEscalated(tx, item, now)
       if (!row) continue
@@ -220,34 +225,29 @@ export async function escalateStuckJobsForOrg(
         },
         source: 'job',
       })
-      marked.push({ ...item, escalatedAt: iso(row.stageEscalatedAt), branchId: row.branchId ?? null })
+      if (deps.notifier) {
+        /* The inbox row is written in this transaction, beside the mark: the
+         * alert can no longer be lost between the commit and its delivery. */
+        deliverable.push(
+          await deps.notifier.fileInTx(
+            tx,
+            { orgId, branchId: row.branchId ?? null, actorUserId: null },
+            events.jobStuck(item.jobCode),
+          ),
+        )
+      }
+      marked.push({ ...item, escalatedAt: iso(row.stageEscalatedAt) })
     }
     return marked
   })
 
-  const told: StuckJobItem[] = []
-  for (const { branchId, ...item } of escalated) {
-    if (!deps.notifier) {
-      told.push(item)
-      continue
+  /* After the commit: the inbox row is the record, the push is the nudge. */
+  if (deps.notifier) {
+    for (const entry of deliverable) {
+      await deps.notifier.deliver(entry)
     }
-    const filed = await deps.notifier.emit({ orgId, branchId, actorUserId: null }, events.jobStuck(item.jobCode))
-    if (filed !== undefined) {
-      told.push(item)
-      continue
-    }
-    /* The notifier swallowed a fault and filed nothing. Take the mark back,
-     * so the next tick tries again and the list does not say managers were
-     * told when they were not. Same stay only: the stage is unchanged. */
-    deps.log?.warn({ orgId, jobCardId: item.jobCardId }, 'stuck-job notification not filed; escalation left for the next tick')
-    await withTenant(deps.db, principal, (tx) =>
-      tx
-        .update(jobCards)
-        .set({ stageEscalatedAt: null } as never)
-        .where(and(eq(jobCards.id, item.jobCardId), eq(jobCards.stage, item.stage), isNull(jobCards.deletedAt))),
-    )
   }
-  return told
+  return escalated
 }
 
 /** The organizations with at least one live card that has not been escalated
