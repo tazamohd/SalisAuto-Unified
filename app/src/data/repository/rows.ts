@@ -814,6 +814,10 @@ export type PartRow = WithMeta<(typeof T.PARTS)[number]> & {
   available?: number
   priceHalalas?: number
   costHalalas?: number | null
+  /** Whether that cost is an estimate taken from the last purchase price
+   *  rather than a cost the books carry (task 3.3.1, decision D2). Absent
+   *  when the role may not see the cost at all. */
+  costIsEstimated?: boolean
   backorderable?: boolean
   /** The `warehouseZones.code` this part is racked in, or null when it has not
    *  been put away yet (BLK-004). This is the field `InternalWarehouse.tsx`

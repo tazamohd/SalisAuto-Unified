@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-PostgreSQL, accessed through Drizzle ORM. 290 tables, 5335 columns, 187 migrations.
+PostgreSQL, accessed through Drizzle ORM. 290 tables, 5336 columns, 188 migrations.
 
 ## Migrations
 
@@ -203,6 +203,7 @@ PostgreSQL, accessed through Drizzle ORM. 290 tables, 5335 columns, 187 migratio
 | `server/drizzle/0184_invoice_one_live_per_job_card.sql` | — |
 | `server/drizzle/0185_identity_keys_vehicle_links.sql` | — |
 | `server/drizzle/0186_job_card_stage_clock.sql` | — |
+| `server/drizzle/0187_part_cost_estimated.sql` | — |
 
 ## Structural guarantees
 

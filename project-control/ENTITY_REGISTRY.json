@@ -15,7 +15,7 @@
     "audited": 268,
     "withMoneyColumns": 85,
     "rlsEnabled": 288,
-    "columns": 5335
+    "columns": 5336
   },
   "entities": [
     {
@@ -51796,6 +51796,21 @@
           "default": null,
           "references": null,
           "money": true,
+          "presentational": false
+        },
+        {
+          "property": "costIsEstimated",
+          "column": "cost_is_estimated",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
           "presentational": false
         },
         {

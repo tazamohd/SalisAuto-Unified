@@ -4,7 +4,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Money } from '@/components/ui/Money'
 import { EmptyState, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { type Part, priceHalalasOf, costHalalasOf } from './part-row'
+import { type Part, priceHalalasOf, costHalalasOf, costIsEstimatedOf } from './part-row'
+import { EstimatedChip } from '@/components/ui/EstimatedChip'
 import { Unknown } from './bits'
 
 /* ─────────────────────────────────────────────────────────────────── pricing */
@@ -56,7 +57,13 @@ export function PricingTab({
             header: 'Cost',
             cell: (part: Part) => {
               const cost = costHalalasOf(part)
-              return cost === null ? <Unknown /> : <Money sar={cost / 100} />
+              if (cost === null) return <Unknown />
+              return (
+                <span className="inline-flex items-center gap-2">
+                  <Money sar={cost / 100} />
+                  {costIsEstimatedOf(part) ? <EstimatedChip /> : null}
+                </span>
+              )
             },
           },
           {
@@ -137,7 +144,14 @@ export function PricingTab({
               </MobileCardRow>
               {hideCost || !knownCost ? null : (
                 <MobileCardRow label={t('Cost')}>
-                  {cost === null ? <Unknown /> : <Money sar={cost / 100} />}
+                  {cost === null ? (
+                    <Unknown />
+                  ) : (
+                    <span className="inline-flex items-center gap-2">
+                      <Money sar={cost / 100} />
+                      {costIsEstimatedOf(part) ? <EstimatedChip /> : null}
+                    </span>
+                  )}
                 </MobileCardRow>
               )}
               <MobileCardRow label={t('Stock Value')}>

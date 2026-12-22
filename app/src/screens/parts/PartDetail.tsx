@@ -31,7 +31,8 @@ import { MAX_PAGE_SIZE, useCollection, useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { type Part, partRef, reservedOf, costHalalasOf, priceHalalasOf } from '../feature/inventory/part-row'
+import { type Part, partRef, reservedOf, costHalalasOf, costIsEstimatedOf, priceHalalasOf } from '../feature/inventory/part-row'
+import { EstimatedChip } from '@/components/ui/EstimatedChip'
 import {
   type BranchStockApi,
   type MovementApi,
@@ -337,7 +338,21 @@ export function PartDetail({
           label={t('Last cost')}
           labelEn="Last cost"
           value={cost === null ? '—' : <Money halalas={cost} bare />}
-          context={cost === null ? t('Not shown for your role or not recorded') : t('SAR')}
+          context={
+            cost === null ? (
+              t('Not shown for your role or not recorded')
+            ) : costIsEstimatedOf(part) ? (
+              /* The cost is an estimate, not the books' figure: the chip says
+               * so next to it, because a last purchase price is not a
+               * current one. */
+              <span className="inline-flex items-center gap-2">
+                <EstimatedChip />
+                <span>{t('SAR')}</span>
+              </span>
+            ) : (
+              t('SAR')
+            )
+          }
         />
         <KpiCard
           label={t('Sell price')}

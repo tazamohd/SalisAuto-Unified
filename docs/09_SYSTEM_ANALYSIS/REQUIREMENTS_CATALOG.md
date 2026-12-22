@@ -251,7 +251,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-LOAN-REPAYMENTS | `loan_repayments` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-EQUIPMENT-WARRANTIES | `equipment_warranties` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CONTRACTS | `contracts` holds 26 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-PARTS | `parts` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-PARTS | `parts` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVENTORY-MOVEMENTS | `inventory_movements` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PART-BRANCH-STOCK | `part_branch_stock` holds 5 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-REORDER-RULES | `reorder_rules` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

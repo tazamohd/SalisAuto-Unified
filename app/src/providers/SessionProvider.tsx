@@ -219,7 +219,7 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. An
    *  enrolled second factor answers with the ticket instead of a session. */
-  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+  signInWithPassword: (email: string, password: string, rememberMe?: boolean) => Promise<PasswordSignInResult>
   /** Sign in with a passkey — `POST /auth/biometric/challenge`, the device's
    *  own fingerprint or face check, then `POST /auth/biometric/verify`. The
    *  session it answers is adopted exactly as the password one is, and the
@@ -566,8 +566,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   )
   const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<PasswordSignInResult> => {
-      const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
+    async (email: string, password: string, rememberMe = false): Promise<PasswordSignInResult> => {
+      /* "Remember me": the server issues the longer remembered-session refresh
+       * token when the flag is set (server/src/auth/routes.ts reads rememberMe on
+       * the login body). The flag has to reach the wire; a checkbox whose state
+       * never leaves the browser is a control that does nothing. The flag rides
+       * the MFA ticket too, so the second-factor leg needs no field of its own. */
+      const result = await exchangeForSession(
+        '/login',
+        { email, password, rememberMe },
+        'That email or password is not correct.',
+      )
       /* The password was right and the server owes a code: the ticket is this
        * step's outcome, and the password exchange is the only one that reports it. */
       return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result

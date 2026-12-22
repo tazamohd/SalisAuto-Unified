@@ -184,6 +184,10 @@ export const partRow = appRow({
   priceHalalas: z.number().int().min(0),
   /** Null when the role may not see cost or margin (`FIELD_RULES`). */
   costHalalas: z.number().int().min(0).nullable(),
+  /** Whether that cost is an estimate taken from the last purchase price
+   *  rather than a cost the books carry (task 3.3.1). Absent when the role
+   *  may not see the cost at all. */
+  costIsEstimated: z.boolean().optional(),
   reserved: z.number().int().min(0),
   available: z.number().int(),
   /** The `warehouseZones.code` this part is stored in, or null when it has

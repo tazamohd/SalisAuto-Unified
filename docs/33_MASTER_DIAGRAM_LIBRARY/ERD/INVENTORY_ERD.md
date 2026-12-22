@@ -8,7 +8,7 @@
 
 # INVENTORY ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 2 tables
 
 ### INVENTORY
 
@@ -20,6 +20,7 @@ erDiagram
     varchar sku
     bigint price_halalas
     bigint cost_halalas
+    boolean cost_is_estimated
     integer on_hand
     integer reserved
     integer reorder_level

@@ -31,6 +31,12 @@ export const parts = pgTable(
     priceHalalas: money('price_halalas').notNull().default(0),
     /** Redacted from roles that may not see margin (`FIELD_RULES`). */
     costHalalas: money('cost_halalas'),
+    /** Whether `costHalalas` is an estimate rather than a cost the books
+     *  carry. A part with no cost of its own takes the last price recorded
+     *  for it on a purchase order (task 3.3.1, decision D2), and a last price
+     *  is not a current price — so the flag travels with the figure and every
+     *  screen that shows a cost says whether it is one. */
+    costIsEstimated: boolean('cost_is_estimated').notNull().default(false),
     onHand: integer('on_hand').notNull().default(0),
     reserved: integer('reserved').notNull().default(0),
     reorderLevel: integer('reorder_level').notNull().default(0),

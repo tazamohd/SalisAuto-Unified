@@ -18,7 +18,8 @@ import { usePagedCollection, useWholeCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { type Part, costHalalasOf, priceHalalasOf } from './inventory/part-row'
+import { type Part, costHalalasOf, costIsEstimatedOf, priceHalalasOf } from './inventory/part-row'
+import { EstimatedChip } from '@/components/ui/EstimatedChip'
 import {
   type BranchStockApi,
   type MovementApi,
@@ -301,7 +302,13 @@ export function Inventory({
             align: 'end' as const,
             cell: (part: Part) => {
               const cost = costHalalasOf(part)
-              return cost === null ? <span className="text-muted">—</span> : <Money sar={cost / 100} />
+              if (cost === null) return <span className="text-muted">—</span>
+              return (
+                <span className="inline-flex items-center justify-end gap-2">
+                  <Money sar={cost / 100} />
+                  {costIsEstimatedOf(part) ? <EstimatedChip /> : null}
+                </span>
+              )
             },
           },
         ]

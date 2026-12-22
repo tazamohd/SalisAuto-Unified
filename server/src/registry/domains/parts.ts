@@ -29,6 +29,9 @@ export const PARTS_COLLECTIONS: readonly CollectionDef[] = [
       price: sarString(row.priceHalalas),
       priceHalalas: count(row.priceHalalas),
       costHalalas: row.costHalalas ?? null,
+      /* Whether that cost is an estimate (task 3.3.1, decision D2): a part
+       *  with no cost of its own takes the price it was last bought for. */
+      costIsEstimated: row.costIsEstimated,
       reserved: count(row.reserved),
       available: count(row.onHand) - count(row.reserved),
       /* Which bay this part is put away in (BLK-004). The zone code rather

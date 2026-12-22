@@ -10,7 +10,9 @@
  *  `GET /customers` got every customer's phone number. The redaction the
  *  designers specified existed only in CSS until this line. */
 export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; rowKeys: readonly string[] }[]>> = {
-  parts: [{ ruleField: 'Part cost / margin', rowKeys: ['costHalalas'] }],
+  /* The estimated flag qualifies the cost, so it goes with it: a role that
+   *  may not see the cost may not learn that a cost exists. */
+  parts: [{ ruleField: 'Part cost / margin', rowKeys: ['costHalalas', 'costIsEstimated'] }],
   /* P0-2: contact details (the original gap) and, now, spend — both the
    * formatted `spent` string and the raw halalas the presenter emits beside
    * it. A technician's customer list names the cars' owners and nothing

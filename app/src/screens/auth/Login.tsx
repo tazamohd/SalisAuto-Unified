@@ -189,7 +189,7 @@ export function Login() {
 
     const normalized = email.trim().toLowerCase()
     setBusy(true)
-    const result = await signInWithPassword(normalized, password)
+    const result = await signInWithPassword(normalized, password, remember)
     setBusy(false)
     if ('mfaRequired' in result) {
       /* The password was right and an authenticator is enrolled: the server

@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12
+**Status:** GENERATED · **Sources as of:** 2026-12-22
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -161,6 +161,7 @@ erDiagram
     varchar sku
     bigint price_halalas
     bigint cost_halalas
+    boolean cost_is_estimated
     integer on_hand
     integer reserved
     integer reorder_level

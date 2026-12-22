@@ -634,6 +634,9 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "What this credit note posted to the ledger, and the accounts it moved.":
     "ما رحّلته هذه الفاتورة الدائنة إلى الدفتر، والحسابات التي حرّكها.",
   // Inventory (design port, 2026-11-12)
+  /* The marker on a cost that is an estimate rather than a cost the books
+   * carry (task 3.3.1, decision D2). */
+  "Estimated": "تقديري",
   "Below reorder point": "تحت حد الطلب",
   "Show list": "عرض القائمة",
   "At cost": "بسعر التكلفة",
