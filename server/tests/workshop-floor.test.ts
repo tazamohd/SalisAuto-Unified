@@ -180,6 +180,24 @@ describe('blocked work', () => {
     const response = await call('POST', `/jobs/${job.id}/holds`, tokens.foreignOwner, { reason: 'parts' })
     expect(response.statusCode).toBe(404)
   })
+
+  it('keeps another tenant out of a placed hold: not listed, and a release is 404 that changes nothing (API-003)', async () => {
+    const job = await insertJob({ stage: 'repair' })
+    const held = await call('POST', `/jobs/${job.id}/holds`, tokens.manager, { reason: 'parts', note: 'not theirs' })
+    expect(held.statusCode, held.body).toBe(201)
+    const holdId = held.json().id as string
+
+    const theirs = await call('GET', '/workshop/blocked-work', tokens.foreignOwner)
+    expect(theirs.statusCode, theirs.body).toBe(200)
+    expect((theirs.json().rows as Array<{ holdId: string | null }>).some((r) => r.holdId === holdId)).toBe(false)
+
+    const released = await call('POST', `/job-holds/${holdId}/release`, tokens.foreignOwner, { note: 'probe' })
+    expect(released.statusCode).toBe(404)
+
+    // The probe changed nothing: the owning tenant still sees the hold open.
+    const ours = await call('GET', '/workshop/blocked-work', tokens.manager)
+    expect((ours.json().rows as Array<{ holdId: string | null }>).some((r) => r.holdId === holdId)).toBe(true)
+  })
 })
 
 /* ────────────────────────────────────────────────────────── reception queue */

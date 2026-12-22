@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-12-18 · 207 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 207 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -121,7 +121,7 @@
 | GET | `/api/v1/jobs/:id/expected-duration` | jobcards:v | token | — | — | 1 | `server/src/routes/expected-duration.ts` |
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | token | — | — | 4 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | token | — | — | 4 | `server/src/routes/history.ts` |
-| POST | `/api/v1/jobs/:id/holds` | jobcards:e | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
+| POST | `/api/v1/jobs/:id/holds` | jobcards:e | token | — | — | 3 | `server/src/routes/workshop-floor.ts` |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | token | — | — | 2 | `server/src/routes/qc-results.ts` |
 | POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 23 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | token | — | — | 3 | `server/src/routes/job-work-lines.ts` |
@@ -214,7 +214,7 @@
 | GET | `/api/v1/workshop-photos/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/workshop-photos/export` | jobcards:? | token | `workshopPhotos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop/bays/board` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-ops/service-bays.ts` |
-| GET | `/api/v1/workshop/blocked-work` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
+| GET | `/api/v1/workshop/blocked-work` | jobcards:v | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/workshop/check-in-policy` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/workshop/checklists/summary` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-checklists.ts` |
 | GET | `/api/v1/workshop/qc-checklist` | jobcards:v | token | — | — | 2 | `server/src/routes/qc-results.ts` |

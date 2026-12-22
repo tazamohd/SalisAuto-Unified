@@ -1055,6 +1055,8 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Reception arrival queue (API-002, `/reception-queue`, `server/src/routes/workshop-floor.ts`), checked, 2026-12-22**: none found, none added, none touched. Walk-in tickets, arrivals and the waiting-room display are the tenant's own records. A ticket's phone is a `tel:` link to the device's dialer, and no messaging provider, authority, port, adapter or `gov_integrations` row is involved.
 
+**Job hold tracking (API-003, `/blocked-work`, `JobSelect` in `workshop-ops/OpsKit.tsx`, `server/src/routes/workshop-floor.ts`), checked, 2026-12-22**: none found, none added, none touched. Holds are the tenant's own records beside its job cards, and "waiting on approval" is derived from its own estimates. No supplier, parts network, authority, port, adapter or `gov_integrations` row is involved.
+
 **Review follow-ups to FIX-004, FIX-008 and FIX-009 (the check-in panel gate, serialised inspection-finding saves, job-card totals freshness), checked, 2026-12-19**: none found, none added, none touched. These are client-side fixes; no government or regulated authority, port, adapter, credential or `gov_integrations` row is involved.
 
 **Estimate validity (FIX-010, `/workshop-estimate`, `/estimate-print`, `/quotes/new`), checked, 2026-12-19**: none found, none added, none touched. The date is the tenant's own `estimates.valid_until`; the change reads no ZATCA field, calls no authority or payment provider, and adds no port, adapter, credential, endpoint or `gov_integrations` row.

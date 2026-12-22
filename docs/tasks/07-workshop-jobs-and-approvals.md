@@ -707,6 +707,22 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success.
 
+**API-003 evidence (2026-12-22): built and connected; verified on the live server, with one fix.** The demo's "unavailable" is the no-API build telling the truth. One real gap turned up and is fixed.
+
+- **Data mode.** `/blocked-work` (`app/src/screens/workshop-ops/BlockedWork.tsx`) reads `workshopFloorApi`. With no API configured (the deployed demo), it shows only "Blocked work needs the live API", naming `workshop/blocked-work`, because a hold and its age live in the database. With an API configured, it is the live list.
+- **Contract and API.** `jobHoldCreate` and `jobHoldRelease` are in `packages/contract/src/entities/workshop-floor.ts`. The routes are in `server/src/routes/workshop-floor.ts`: `GET /workshop/blocked-work` (`jobcards` v) and `POST /jobs/:id/holds` and `POST /job-holds/:id/release` (`jobcards` e), all staff only. Rows marked "waiting on approval" come from the job's `sent` estimate, so the list cannot disagree with the estimate, and such a row offers no release.
+- **Fixed: the hold form could not reach older jobs on the floor.** Its job picker (`JobSelect` with `onFloorOnly`, in `OpsKit.tsx`) read only the first page of the job list. The server pages at 25 when given no page size, so in a workshop with more than 25 recent cards, a job still on the floor could not be put on hold. The picker now reads every page of each floor stage (check-in, inspection, estimate, repair and QC) from the server, so it never reads delivered history. In the demo build, whose fixture rows carry no stage, it filters the whole list as before. The Service Bay picker uses the same component and gets the same fix. `app/tests/component/workshop-floor.test.tsx` covers both modes with a floor job beyond the first page; both tests fail against the old picker.
+- **Permissions and tenant boundaries** (`server/tests/workshop-floor.test.ts`):
+  - a hold lists with its owner and age, a second hold on the same job is 409, release removes it, and a second release is 409;
+  - a job off the floor is refused;
+  - customers are refused, and a technician sees only their own jobs;
+  - another tenant's hold attempt is 404;
+  - new: another tenant does not see a placed hold, and their release is 404 and changes nothing.
+- **Persistence through the screen.** New live spec `app/e2e/live/api-003-blocked-work.spec.ts`: an advisor puts a fresh job card on hold through the form, sees the reason and note, and releases it. Each step is read back from `GET /workshop/blocked-work`. It passed locally on the live lane, before and after the fix.
+- **Loading and error states.** "Reading the blocked work…" while loading, and "Could not read the blocked work" with Retry on failure.
+- **Not changed.** The pickers on Digital Walkaround and Computer-Vision QC offer any job card, not only floor ones, so they still read the first page. Their lane and scope are separate; recorded here as a follow-up.
+- **Disposition:** awaiting the product owner. The evidence supports "connected for this release".
+
 - [ ] Evidence and closure disposition recorded.
 
 ### API-004

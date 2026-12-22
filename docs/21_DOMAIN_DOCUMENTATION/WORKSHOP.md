@@ -244,7 +244,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/expected-duration` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | explicit | — | 4 |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
-| POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 2 |
+| POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 23 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 3 |
@@ -345,7 +345,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/workshop-photos/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop-photos/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/workshop/bays/board` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/workshop/blocked-work` | jobcards:v | explicit | — | 1 |
+| GET | `/api/v1/workshop/blocked-work` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/check-in-policy` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/checklists/summary` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/qc-checklist` | jobcards:v | explicit | — | 2 |

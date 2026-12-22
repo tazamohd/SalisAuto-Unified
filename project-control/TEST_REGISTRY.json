@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1193,
-    "cases": 11365,
+    "suites": 1194,
+    "cases": 11368,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 966,
+      "E2E": 968,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8170,
+      "UNIT_OR_API": 8171,
       "CONTRACT": 690,
       "DATA_FIDELITY": 23
     }
@@ -1419,6 +1419,41 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-API-003-BLOCKED-WORK-SPEC-TS",
+      "file": "app/e2e/live/api-003-blocked-work.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "API-003 — job hold tracking runs on the live server"
+      ],
+      "cases": [
+        "API-003 — job hold tracking runs on the live server",
+        "a job is put on hold from the screen, listed with its reason and note, and released"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/blocked-work",
+          "norm": "blocked-work"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop/blocked-work",
+          "norm": "workshop/blocked-work"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${job._id}/holds",
+          "norm": "jobs/*/holds"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
@@ -56082,6 +56117,7 @@
         "refuses a hold on a job that has left the floor",
         "is a staff surface: a customer is refused, a technician sees only their own jobs",
         "answers 404 for another tenant’s job, never 403",
+        "keeps another tenant out of a placed hold: not listed, and a release is 404 that changes nothing (API-003)",
         "numbers walk-ins in arrival order and keeps the waiting order",
         "never hands two counters the same ticket",
         "takes an arrival from its appointment, once, and stops expecting it",
@@ -56098,7 +56134,7 @@
         "shows only its own branch",
         "runs under a principal that may read job cards and may write none"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": "POST",
