@@ -698,7 +698,7 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 **Job hold tracking**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Open
+- Status: Closed — connected for this release (product owner, 2026-12-22)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18
 - Source: LIVE unavailable-feature table and page inventory
@@ -721,9 +721,9 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 - **Persistence through the screen.** New live spec `app/e2e/live/api-003-blocked-work.spec.ts`: an advisor puts a fresh job card on hold through the form, sees the reason and note, and releases it. Each step is read back from `GET /workshop/blocked-work`. It passed locally on the live lane, before and after the fix.
 - **Loading and error states.** "Reading the blocked work…" while loading, and "Could not read the blocked work" with Retry on failure.
 - **Not changed.** The pickers on Digital Walkaround and Computer-Vision QC offer any job card, not only floor ones, so they still read the first page. Their lane and scope are separate; recorded here as a follow-up.
-- **Disposition:** awaiting the product owner. The evidence supports "connected for this release".
+- **Disposition:** connected for this release. The product owner decided this on 2026-12-22, based on the evidence above.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
 ### API-004
 
