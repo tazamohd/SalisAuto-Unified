@@ -857,6 +857,107 @@ describe('adding a part', () => {
     })
     spy.mockRestore()
   })
+
+  it('refuses a new part with no cost typed, before anything is sent', async () => {
+    const user = userEvent.setup()
+    const repository = (await import('@/data/repository')).repository
+    const spy = vi.spyOn(repository.parts, 'create').mockImplementation(async (input) => input as never)
+    renderWithProviders(<Inventory api={null} />, { role: 'parts' })
+    await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: /add part/i }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText(/part name/i), 'Cabin Filter')
+    await user.type(within(dialog).getByLabelText(/sku/i), 'CF-UN-002')
+    await user.type(within(dialog).getByLabelText(/sell price/i), '75')
+    await user.type(within(dialog).getByLabelText(/reorder at/i), '5')
+    await user.type(within(dialog).getByLabelText(/opening quantity/i), '12')
+    await user.click(within(dialog).getByRole('button', { name: /add part/i }))
+
+    expect(await within(dialog).findByText(/enter the cost price/i)).toBeInTheDocument()
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+})
+
+describe('the parts that carry no cost', () => {
+  /** A catalogue with one unpriced part and the rest priced, read from a
+   *  stand-in repository so the screen sees a mixed list. */
+  async function mixedCatalogue() {
+    const repository = (await import('@/data/repository')).repository
+    const rows = PARTS.map((row, index) => ({
+      ...row,
+      _id: row.sku,
+      costHalalas: index === 0 ? null : 5000,
+    }))
+    const list = vi.spyOn(repository.parts, 'list').mockImplementation(async () => ({
+      rows,
+      page: { page: 1, pageSize: rows.length, total: rows.length, totalPages: 1 },
+    }))
+    const update = vi.spyOn(repository.parts, 'update').mockImplementation(
+      async (id, patch) => ({ ...(rows.find((row) => row.sku === id) ?? rows[0]), ...patch }) as never,
+    )
+    return { rows, list, update }
+  }
+
+  it('shows how many parts are unpriced, narrows to them, and saves a typed cost', async () => {
+    const user = userEvent.setup()
+    const { rows, list, update } = await mixedCatalogue()
+    renderWithProviders(<Inventory api={null} />, { role: 'owner' })
+    await waitFor(() => expect(screen.getByText(rows[0]!.name)).toBeInTheDocument())
+
+    const notice = screen.getByRole('status')
+    expect(notice).toHaveTextContent(/unpriced parts/i)
+    expect(notice).toHaveTextContent('1')
+
+    await user.click(within(notice).getByRole('button', { name: /show unpriced parts/i }))
+
+    expect(screen.getByText(rows[0]!.name)).toBeInTheDocument()
+    for (const row of rows.slice(1)) {
+      expect(screen.queryByText(row.name)).not.toBeInTheDocument()
+    }
+
+    await user.click(screen.getByRole('button', { name: `Set cost ${rows[0]!.name}` }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/set part cost/i)).toBeInTheDocument()
+
+    // An empty cost is refused and nothing is saved.
+    await user.click(within(dialog).getByRole('button', { name: /save cost/i }))
+    expect(await within(dialog).findByText(/enter the cost price/i)).toBeInTheDocument()
+    expect(update).not.toHaveBeenCalled()
+
+    await user.type(within(dialog).getByLabelText(/cost price/i), '25.5')
+    await user.click(within(dialog).getByRole('button', { name: /save cost/i }))
+
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    expect(update.mock.calls[0]![0]).toBe(rows[0]!.sku)
+    expect(update.mock.calls[0]![1]).toMatchObject({ costHalalas: 2550 })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    list.mockRestore()
+    update.mockRestore()
+  })
+
+  it('offers the way to type a cost on the Pricing tab too', async () => {
+    const user = userEvent.setup()
+    const { rows, list, update } = await mixedCatalogue()
+    renderWithProviders(<Inventory api={null} />, { role: 'owner' })
+    await waitFor(() => expect(screen.getByText(rows[0]!.name)).toBeInTheDocument())
+
+    await openTab(user, /pricing/i)
+    const notice = screen.getByRole('status')
+    expect(notice).toHaveTextContent(/no cost on record/i)
+
+    await user.click(screen.getByRole('button', { name: `Set cost ${rows[0]!.name}` }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText(/cost price/i), '40')
+    await user.click(within(dialog).getByRole('button', { name: /save cost/i }))
+
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    expect(update.mock.calls[0]![1]).toMatchObject({ costHalalas: 4000 })
+    list.mockRestore()
+    update.mockRestore()
+  })
 })
 
 describe('permissions are explained, never merely hidden', () => {

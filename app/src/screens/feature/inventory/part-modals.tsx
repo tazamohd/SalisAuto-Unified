@@ -18,9 +18,10 @@ import { Modal } from '@/components/ui/Modal'
 import { parseSar } from '@/components/ui/Money'
 import { ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { useCreate } from '@/data/useCollection'
+import { useCreate, useUpdate } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { type Part, partRef, reservedOf, availableOf } from './part-row'
+import { asPatch } from '@/screens/registry/writes'
+import { type Part, partRef, reservedOf, availableOf, costHalalasOf } from './part-row'
 import { checkReservation, checkReservationRelease } from './ledger'
 import { type ReservationInput, type MovementApi } from './transport'
 import { MovementHistory } from './ledger-views'
@@ -435,6 +436,86 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
             {t('Cancel')}
           </Button>
           <SubmitButton label="Add Part" />
+        </FormActions>
+      </Form>
+    </Modal>
+  )
+}
+
+/* ──────────────────────────────────────────────────────────── pricing a part */
+
+const partCostSchema = z.object({
+  cost: z
+    .string()
+    .trim()
+    .min(1, 'Enter the cost price.')
+    .refine(
+      (value) => !Number.isNaN(parseSar(value)) && parseSar(value) >= 0,
+      'Enter a cost of zero or more.',
+    ),
+})
+
+/** Sets (or corrects) a part's cost.
+ *
+ *  Parts already in the catalogue may predate the rule that every part carries
+ *  a cost. Their stock cannot be valued until a person types the cost here, and
+ *  the migration that makes the column NOT NULL cannot run while any part is
+ *  still unpriced. A saved part always has a cost, so an empty field is
+ *  refused; zero is a fact a person may state. */
+export function SetPartCostModal({ part, onClose }: { part: Part; onClose: () => void }) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const update = useUpdate('parts')
+  const existing = costHalalasOf(part)
+
+  const form = useZodForm({
+    schema: partCostSchema,
+    initial: { cost: existing === null ? '' : String(existing / 100) },
+    async onSubmit(values) {
+      try {
+        await update.mutateAsync({
+          id: part._id ?? part.sku,
+          patch: asPatch<Part>({ costHalalas: Math.round(parseSar(values.cost) * 100) }),
+          options: part._version !== undefined ? { version: part._version } : undefined,
+        })
+      } catch (error) {
+        throw asFormError(error)
+      }
+      toast.show({ title: t('Cost saved'), description: `${part.name} · ${values.cost} SAR` })
+      onClose()
+    },
+  })
+
+  const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
+  const close = useCallback(() => {
+    void confirmDiscard().then((ok) => {
+      if (ok) onClose()
+    })
+  }, [confirmDiscard, onClose])
+
+  return (
+    <Modal
+      open
+      onClose={close}
+      variant="crud"
+      icon="Coins"
+      title={t('Set Part Cost')}
+      description={`${part.name} · ${part.sku}`}
+    >
+      <Form form={form}>
+        <FormErrorSummary />
+        <Field
+          name="cost"
+          label="Cost Price"
+          kind="currency"
+          required
+          hint="What the books value a unit at. A part cannot be saved without a cost: the stock it holds is valued at this amount and reaches the chart of accounts at this amount."
+        />
+        <FormActions note>
+          <Button variant="subtle" size="lg" onClick={close} disabled={form.pending}>
+            {t('Cancel')}
+          </Button>
+          <SubmitButton label="Save Cost" />
         </FormActions>
       </Form>
     </Modal>

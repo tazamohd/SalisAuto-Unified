@@ -2487,6 +2487,16 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Enter the cost price.": "أدخل سعر التكلفة.",
   "What one unit is worth. The movement is valued at this, and reaches the chart of accounts at this amount. Left empty, the part's recorded cost is used.": "قيمة الوحدة الواحدة. تُقيَّم الحركة بهذا المبلغ وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا، تُستخدم تكلفة القطعة المسجّلة.",
   "Enter a cost of zero or more.": "أدخل تكلفة لا تقل عن صفر.",
+  "Set Part Cost": "تحديد تكلفة القطعة",
+  "Set cost": "تحديد التكلفة",
+  "Save Cost": "حفظ التكلفة",
+  "Cost saved": "تم حفظ التكلفة",
+  "No cost": "بلا تكلفة",
+  "Show unpriced parts": "عرض القطع غير المسعّرة",
+  "Unpriced parts": "قطع غير مسعّرة",
+  "— set a cost so the stock can be valued.": "— حدّد تكلفة حتى يمكن تقييم المخزون.",
+  "Parts with no cost on record": "قطع ليس لها تكلفة مسجّلة",
+  "What the books value a unit at. A part cannot be saved without a cost: the stock it holds is valued at this amount and reaches the chart of accounts at this amount.": "القيمة التي تقيّد بها الدفاتر الوحدة. لا يمكن حفظ قطعة دون تكلفة: يُقيَّم مخزونها بهذا المبلغ ويصل إلى دليل الحسابات بهذا المبلغ.",
   /* ── end stock movements and the chart of accounts ── */
 
   // ── screens/finance/InvoiceActions.tsx ────────────────────────────────────────
