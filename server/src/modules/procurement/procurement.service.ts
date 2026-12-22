@@ -770,12 +770,12 @@ export async function receivePurchaseOrder(
      * basis alone rather than averaging free stock in. */
     const costHalalas =
       line.unitPriceHalalas > 0
-        ? nextMovingAverageCost({
+        ? (nextMovingAverageCost({
             onHand: part.onHand,
             costHalalas: part.costHalalas,
             incomingQty: receipt.qty,
             incomingUnitCostHalalas: line.unitPriceHalalas,
-          })
+          }) ?? part.costHalalas)
         : part.costHalalas
 
     const movedPart = await repo.setPartStock(tx, part.id, {
