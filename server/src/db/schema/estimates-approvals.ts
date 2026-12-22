@@ -15,6 +15,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { discountCodes } from './marketing'
 
 export const estimates = pgTable(
   'estimates',
@@ -58,6 +59,12 @@ export const estimates = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
     orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
+    /* ADR-009 Tier 1 (`drizzle/0187`): the code that set the discount in the approved total. A single-column key until `0187`. */
+    discountCode: foreignKey({
+      name: 'estimates_discount_code_fk',
+      columns: [t.orgId, t.discountCodeId],
+      foreignColumns: [discountCodes.orgId, discountCodes.id],
+    }).onDelete('restrict'),
   }),
 )
 

@@ -81,6 +81,8 @@ export const fleetContractVersions = pgTable(
   (t) => ({
     noPerFleet: uniqueIndex('fleet_contract_versions_fleet_no_idx').on(t.orgId, t.fleetId, t.versionNo),
     byFleet: index('fleet_contract_versions_fleet_idx').on(t.orgId, t.fleetId, t.versionNo),
+    /* ADR-009 (`drizzle/0187`): a legal target for the tiers that price this version. */
+    orgScopedId: uniqueIndex('fleet_contract_versions_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -107,6 +109,12 @@ export const fleetContractVersionTiers = pgTable(
   (t) => ({
     byVersion: index('fleet_contract_version_tiers_version_idx').on(t.orgId, t.versionId, t.position),
     codePerVersion: uniqueIndex('fleet_contract_version_tiers_version_code_idx').on(t.orgId, t.versionId, t.code),
+    /* ADR-009 Tier 1 (`drizzle/0187`): a contract version's pricing is the sum of its tiers. A single-column key until `0187`. */
+    version: foreignKey({
+      name: 'fleet_contract_version_tiers_version_fk',
+      columns: [t.orgId, t.versionId],
+      foreignColumns: [fleetContractVersions.orgId, fleetContractVersions.id],
+    }).onDelete('restrict'),
   }),
 )
 

@@ -103,6 +103,8 @@ export const insuranceClaims = pgTable(
     byPolicy: index('insurance_claims_policy_idx').on(t.orgId, t.policyId),
     byOrg: index('insurance_claims_org_idx').on(t.orgId, t.branchId, t.status),
     byIncident: index('insurance_claims_incident_idx').on(t.orgId, t.incidentId),
+    /* ADR-009 (`drizzle/0187`): a legal target for the supplements and repair authorizations that name a claim. */
+    orgScopedId: uniqueIndex('insurance_claims_org_id_key').on(t.orgId, t.id),
     /* ADR-009 Tier 1 (`drizzle/0137`): a claim with no contract behind it is
      *  money owed by nobody. */
     policy: foreignKey({
@@ -232,6 +234,12 @@ export const insuranceRepairAuthorizations = pgTable(
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_repair_auth_org_number_idx').on(t.orgId, t.authorizationNumber),
     byClaim: index('insurance_repair_auth_claim_idx').on(t.orgId, t.claimId),
+    /* ADR-009 Tier 1 (`drizzle/0187`): the authorized amount and the customer contribution belong to the claim. A single-column key until `0187`. */
+    claim: foreignKey({
+      name: 'insurance_repair_authorizations_claim_fk',
+      columns: [t.orgId, t.claimId],
+      foreignColumns: [insuranceClaims.orgId, insuranceClaims.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -259,6 +267,12 @@ export const insuranceClaimSupplements = pgTable(
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_claim_suppl_org_number_idx').on(t.orgId, t.supplementNumber),
     byClaim: index('insurance_claim_suppl_claim_idx').on(t.orgId, t.claimId),
+    /* ADR-009 Tier 1 (`drizzle/0187`): a supplement's amount belongs to its claim. A single-column key until `0187`. */
+    claim: foreignKey({
+      name: 'insurance_claim_supplements_claim_fk',
+      columns: [t.orgId, t.claimId],
+      foreignColumns: [insuranceClaims.orgId, insuranceClaims.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -376,6 +390,9 @@ export const repairCases = pgTable(
   },
   (t) => ({
     numberPerOrg: uniqueIndex('repair_cases_org_number_idx').on(t.orgId, t.caseNumber),
+    /* ADR-009 (`drizzle/0187`): a legal target for the decisions and lines
+     *  that name a case. */
+    orgScopedId: uniqueIndex('repair_cases_org_id_key').on(t.orgId, t.id),
     /** One *open* case per insurer claim reference: a second intake with the
      *  same reference from the same insurer is a duplicate, but two insurers
      *  may legitimately coin the same CLM number, and a closed file does not
@@ -413,7 +430,17 @@ export const repairCaseLines = pgTable(
      *  submitted revision's figures are the figures the insurer decided on. */
     amountHalalas: money('amount_halalas').notNull().default(0),
   },
-  (t) => ({ byCase: index('repair_case_lines_case_idx').on(t.orgId, t.caseId) }),
+  (t) => ({
+    byCase: index('repair_case_lines_case_idx').on(t.orgId, t.caseId),
+    /* ADR-009 Tier 1 (`drizzle/0187`): a case's total is the sum of its lines;
+     *  an orphan line is money in no document. A single-column key until
+     *  `0187`. */
+    case: foreignKey({
+      name: 'repair_case_lines_case_fk',
+      columns: [t.orgId, t.caseId],
+      foreignColumns: [repairCases.orgId, repairCases.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 export const repairCasePhotos = pgTable(
@@ -452,6 +479,15 @@ export const repairCaseDecisions = pgTable(
     /** Which estimate revision the decision answered. */
     rev: integer('rev').notNull().default(1),
   },
-  (t) => ({ byCase: index('repair_case_decisions_case_idx').on(t.orgId, t.caseId, t.createdAt) }),
+  (t) => ({
+    byCase: index('repair_case_decisions_case_idx').on(t.orgId, t.caseId, t.createdAt),
+    /* ADR-009 Tier 1 (`drizzle/0187`): the decided amount belongs to its case.
+     *  A single-column key until `0187`. */
+    case: foreignKey({
+      name: 'repair_case_decisions_case_fk',
+      columns: [t.orgId, t.caseId],
+      foreignColumns: [repairCases.orgId, repairCases.id],
+    }).onDelete('restrict'),
+  }),
 )
 /* ── end repair authorization workspace ── */

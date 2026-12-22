@@ -19,6 +19,7 @@ import {
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { users } from './tenancy'
+import { creditNotes, invoices } from './invoicing'
 
 export const technicians = pgTable(
   'technicians',
@@ -555,6 +556,10 @@ export const commissionRules = pgTable(
     byOrg: index('commission_rules_org_idx').on(t.orgId, t.active),
     byCannedJob: index('commission_rules_canned_job_idx').on(t.orgId, t.cannedJobId),
     byEmployee: index('commission_rules_employee_idx').on(t.orgId, t.employeeId),
+    /* ADR-009 (`drizzle/0187`): a legal target for `commission_lines`'
+     *  composite key. `id` is already the primary key, so this adds an index
+     *  and no new uniqueness. */
+    orgScopedId: uniqueIndex('commission_rules_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -587,6 +592,39 @@ export const commissionLines = pgTable(
     byInvoice: index('commission_lines_invoice_idx').on(t.orgId, t.invoiceId),
     byEmployeePeriod: index('commission_lines_employee_period_idx').on(t.orgId, t.employeeId, t.period),
     byRule: index('commission_lines_rule_idx').on(t.orgId, t.commissionRuleId),
+    /* ADR-009 Tier 1 (`drizzle/0187`): every reference on a commission line
+     *  carries money — the rule supplies the rate, the invoice the base, the
+     *  employee is who is owed. Each was a single-column key until `0187`,
+     *  which accepts another tenant's id (foreign-key checks run as the table
+     *  owner and ignore RLS); the composite shape is same-tenant by
+     *  construction. */
+    orgScopedId: uniqueIndex('commission_lines_org_id_key').on(t.orgId, t.id),
+    rule: foreignKey({
+      name: 'commission_lines_commission_rule_fk',
+      columns: [t.orgId, t.commissionRuleId],
+      foreignColumns: [commissionRules.orgId, commissionRules.id],
+    }).onDelete('restrict'),
+    invoice: foreignKey({
+      name: 'commission_lines_invoice_fk',
+      columns: [t.orgId, t.invoiceId],
+      foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
+    employee: foreignKey({
+      name: 'commission_lines_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
+    creditNote: foreignKey({
+      name: 'commission_lines_credit_note_fk',
+      columns: [t.orgId, t.creditNoteId],
+      foreignColumns: [creditNotes.orgId, creditNotes.id],
+    }).onDelete('restrict'),
+    /* Self-reference: the line this one reverses, whose amount it negates. */
+    reverses: foreignKey({
+      name: 'commission_lines_reverses_line_fk',
+      columns: [t.orgId, t.reversesLineId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
     onceAccrued: uniqueIndex('commission_lines_once_accrued_idx')
       .on(t.invoiceId, t.commissionRuleId, t.trigger)
       .where(sql`${t.status} = 'accrued' and ${t.deletedAt} is null`),

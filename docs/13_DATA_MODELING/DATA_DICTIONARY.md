@@ -697,6 +697,7 @@ One proposed revision of a fleet contract, and the history of them. Append-only 
 | --- | --- | --- |
 | `fleet_contract_versions_fleet_no_idx` | yes | orgId, fleetId, versionNo |
 | `fleet_contract_versions_fleet_idx` | no | orgId, fleetId, versionNo |
+| `fleet_contract_versions_org_id_key` | yes | orgId, id |
 
 ## `fleet_contract_version_tiers`
 
@@ -2834,6 +2835,7 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
+| `invoice_lines_org_id_key` | yes | orgId, id |
 | `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
 
@@ -2896,6 +2898,7 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `credit_notes_org_icv_idx` | yes | orgId, icv |
 | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `credit_notes_invoice_idx` | no | orgId, invoiceId |
+| `credit_notes_org_id_key` | yes | orgId, id |
 | `credit_notes_debit_note_idx` | no | orgId, debitNoteId |
 
 ## `credit_note_lines`
@@ -4457,6 +4460,7 @@ Customer part warranties (GL-07, `drizzle/0136`) — one row per part fitted to 
 | `customer_part_warranties_vehicle_idx` | no | orgId, vehicleId, warrantyEnd |
 | `customer_part_warranties_job_idx` | no | orgId, jobCardId |
 | `customer_part_warranties_org_idx` | no | orgId, branchId, status |
+| `customer_part_warranties_org_id_key` | yes | orgId, id |
 
 ## `part_warranty_claims`
 
@@ -4686,6 +4690,7 @@ A supplier's tax invoice, recorded as a payable (`drizzle/0038`). Draft, then po
 | --- | --- | --- |
 | `supplier_bills_org_code_idx` | yes | orgId, code |
 | `supplier_bills_org_idx` | no | orgId, branchId, status |
+| `supplier_bills_org_id_key` | yes | orgId, id |
 | `supplier_bills_open_due_idx` | no | orgId, dueDate |
 | `supplier_bills_po_idx` | no | orgId, purchaseOrderId |
 
@@ -5411,6 +5416,7 @@ A commission rule. `scope` says which invoices qualify (`role` = every issued in
 | `commission_rules_org_idx` | no | orgId, active |
 | `commission_rules_canned_job_idx` | no | orgId, cannedJobId |
 | `commission_rules_employee_idx` | no | orgId, employeeId |
+| `commission_rules_org_id_key` | yes | orgId, id |
 
 ## `commission_lines`
 
@@ -5449,6 +5455,7 @@ A derived commission line. Accruals are positive, reversals negative (`status: '
 | `commission_lines_invoice_idx` | no | orgId, invoiceId |
 | `commission_lines_employee_period_idx` | no | orgId, employeeId, period |
 | `commission_lines_rule_idx` | no | orgId, commissionRuleId |
+| `commission_lines_org_id_key` | yes | orgId, id |
 | `commission_lines_once_accrued_idx` | yes | invoiceId, commissionRuleId, trigger |
 
 ## `employee_cost_profiles`
@@ -5880,6 +5887,7 @@ The points ledger. **Append-only in the database** — UPDATE, DELETE and TRUNCA
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `loyalty_entries_customer_idx` | no | orgId, customerId, createdAt |
+| `loyalty_entries_org_id_key` | yes | orgId, id |
 
 ## `referral_codes`
 
@@ -6011,6 +6019,7 @@ One discount code an organization runs. Org-level, never per branch (`branch_id 
 | --- | --- | --- |
 | `discount_codes_org_code_idx` | yes | orgId, code |
 | `discount_codes_org_idx` | no | orgId, status |
+| `discount_codes_org_id_key` | yes | orgId, id |
 
 ## `discount_code_redemptions`
 
@@ -6381,6 +6390,7 @@ Insurance claims — a request against a policy, which may relate to a repair. R
 | `insurance_claims_policy_idx` | no | orgId, policyId |
 | `insurance_claims_org_idx` | no | orgId, branchId, status |
 | `insurance_claims_incident_idx` | no | orgId, incidentId |
+| `insurance_claims_org_id_key` | yes | orgId, id |
 
 ## `damage_assessments`
 
@@ -6657,6 +6667,7 @@ An advisory damage draft. Never an estimate; never money totals.
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `repair_cases_org_number_idx` | yes | orgId, caseNumber |
+| `repair_cases_org_id_key` | yes | orgId, id |
 | `repair_cases_org_claim_ref_open_idx` | yes | orgId, insurerName, claimRef |
 | `repair_cases_org_idx` | no | orgId, branchId, stage |
 | `repair_cases_insurer_invoice_idx` | yes | insurerInvoiceId |

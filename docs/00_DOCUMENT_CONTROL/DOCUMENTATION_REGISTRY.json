@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 501856,
-      "lines": 8598,
+      "bytes": 502427,
+      "lines": 8609,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 123088,
-      "lines": 1023,
+      "bytes": 123141,
+      "lines": 1021,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 58229,
-      "lines": 784,
+      "bytes": 59100,
+      "lines": 796,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1608,7 +1608,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11465,
+      "bytes": 11453,
       "lines": 236,
       "type": "GENERATED",
       "archived": false,
@@ -1806,7 +1806,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 36971,
+      "bytes": 36954,
       "lines": 638,
       "type": "GENERATED",
       "archived": false,
@@ -2697,8 +2697,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 13796,
-      "lines": 136,
+      "bytes": 17488,
+      "lines": 184,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2895,8 +2895,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/MASTER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 5870,
-      "lines": 234,
+      "bytes": 5787,
+      "lines": 232,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

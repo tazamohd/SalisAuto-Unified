@@ -47,13 +47,13 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
-| `invoices` | `org_id` | `estimates` | mandatory | FK |
+| `invoices` | `org_id` | `discount_codes` | mandatory | FK |
 | `invoices` | `branch_id` | `branches` | optional | **convention only** |
 | `invoices` | `customer_id` | `customers` | optional | **convention only** |
 | `invoices` | `job_card_id` | `job_cards` | optional | **convention only** |
 | `invoices` | `estimate_id` | `estimates` | optional | FK |
 | `invoices` | `vehicle_id` | `vehicles` | optional | **convention only** |
-| `invoices` | `discount_code_id` | `discount_codes` | optional | **convention only** |
+| `invoices` | `discount_code_id` | `discount_codes` | optional | FK |
 | `payments` | `org_id` | `invoices` | mandatory | FK |
 | `payments` | `branch_id` | `branches` | optional | **convention only** |
 | `payments` | `invoice_id` | `invoices` | optional | FK |
@@ -220,7 +220,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **6 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 13 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

@@ -1308,6 +1308,13 @@
       "when": 1795709021160,
       "tag": "0186_job_card_stage_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1795709022160,
+      "tag": "0187_tier1_composite_reference_integrity",
+      "breakpoints": true
     }
   ]
 }
