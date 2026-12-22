@@ -23,15 +23,15 @@
 | GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | token | — | yes | 3 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | token | — | — | 4 | `server/src/routes/debit-notes.ts` |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | 11 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | 12 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoice-lines` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 68 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 70 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 25 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 9 | `server/src/routes/invoices.ts` |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 11 | `server/src/routes/invoices.ts` |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/invoices.ts` |

@@ -177,7 +177,19 @@ export async function notify(
   let attempted = 0
   let mocked = 0
 
+  /* The inbox row is committed above and is the record. A fault from here on
+   * (a preference or device read, a token clean-up) is counted against that
+   * recipient's push and never thrown: throwing would tell the producer that
+   * nothing was filed, and a producer that retries would file it twice. */
   for (const recipient of recipients) {
+    try {
+      await pushToRecipient(recipient)
+    } catch {
+      summary.failed += 1
+    }
+  }
+
+  async function pushToRecipient(recipient: Recipient): Promise<void> {
     const self = recipientPrincipal(principal.orgId, recipient)
     const devices = await withTenant(deps.db, self, async (tx) => {
       const [pref] = await tx
@@ -193,11 +205,11 @@ export async function notify(
     })
     if (devices === null) {
       summary.optedOut += 1
-      continue
+      return
     }
     if (devices.length === 0) {
       summary.noDevice += 1
-      continue
+      return
     }
 
     const dead: string[] = []
