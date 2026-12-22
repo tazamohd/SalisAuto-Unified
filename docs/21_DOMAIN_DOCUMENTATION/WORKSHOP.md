@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-19
 
 ## Purpose and scope
 
@@ -88,8 +88,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
-| GET | `/api/v1/appointments` | appointments:? | generated | — | 16 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 19 |
+| GET | `/api/v1/appointments` | appointments:? | generated | — | 17 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 20 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 7 |
 | PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
