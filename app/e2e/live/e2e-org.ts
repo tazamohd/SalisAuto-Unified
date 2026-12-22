@@ -93,6 +93,108 @@ export function uniqueSlot(stamp: string, offset = 0): string {
   return `${h12}:${String(m).padStart(2, '0')} ${meridiem}`
 }
 
+/** One row of `GET /appointments`, as the collection presenter serves it. */
+export interface AppointmentListRow {
+  _id: string
+  status: string
+  scheduledDate: string
+  time: string
+  startMinute: number
+  mins: number
+  bay: string
+  plate: string | null
+  cust: string
+}
+
+/** Every appointment the organization holds, read page by page from the
+ *  collection the screens list. */
+export async function listAppointments(request: APIRequestContext, token: string): Promise<AppointmentListRow[]> {
+  const rows: AppointmentListRow[] = []
+  for (let page = 1; page <= 20; page += 1) {
+    const res = await request.get(`/api/v1/appointments?pageSize=200&page=${page}`, {
+      headers: { authorization: `Bearer ${token}` },
+    })
+    expect(res.status(), 'read appointments').toBe(200)
+    const body = (await res.json()) as { rows: AppointmentListRow[] }
+    rows.push(...body.rows)
+    if (body.rows.length < 200) break
+  }
+  return rows
+}
+
+/** The 28 half-hour starts the booking form's Time select offers (07:00–20:30),
+ *  labelled the way it labels them. */
+const SLOT_STARTS = Array.from({ length: 28 }, (_, index) => 7 * 60 + index * 30)
+const slotLabel = (minute: number): string => {
+  const h24 = Math.floor(minute / 60)
+  const m = minute % 60
+  const meridiem = h24 < 12 ? 'AM' : 'PM'
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12
+  return `${h12}:${String(m).padStart(2, '0')} ${meridiem}`
+}
+
+/** Picks appointment start labels on `date` that the bay-overlap rule will
+ *  accept and that the calendar can show unambiguously.
+ *
+ *  The live lane's database outlives a run: an earlier attempt (or an earlier
+ *  run of this spec) can still hold a slot. The server's bay rule then refuses
+ *  the booking or the reschedule, which is the product behaving correctly —
+ *  so the spec asks the collection what is already taken instead of deriving
+ *  a "unique" slot from the clock (28 possible slots collide often).
+ *
+ *  A candidate is skipped when another appointment on the day already starts
+ *  at that minute (whatever its bay or status — the calendar block is looked
+ *  up by customer · time, and two blocks at one time make that ambiguous),
+ *  when a live booking in `bay` overlaps it, or when it overlaps a slot this
+ *  call has already chosen. */
+export async function freeSlots(
+  request: APIRequestContext,
+  token: string,
+  options: { date: string; bay: string; count: number; durationMins?: number },
+): Promise<string[]> {
+  const duration = options.durationMins ?? 60
+  const day = (await listAppointments(request, token)).filter((row) => row.scheduledDate === options.date)
+  const takenStarts = new Set(day.map((row) => row.startMinute))
+  const blocking = day.filter((row) => row.bay === options.bay && row.status !== 'cancelled' && row.status !== 'no-show')
+  const chosen: number[] = []
+  for (const start of SLOT_STARTS) {
+    if (chosen.length === options.count) break
+    if (takenStarts.has(start)) continue
+    const end = start + duration
+    const overlaps = (otherStart: number, otherEnd: number) => start < otherEnd && otherStart < end
+    if (blocking.some((row) => overlaps(row.startMinute, row.startMinute + row.mins))) continue
+    if (chosen.some((picked) => overlaps(picked, picked + duration))) continue
+    chosen.push(start)
+  }
+  if (chosen.length < options.count) {
+    throw new Error(`only ${chosen.length} free ${options.bay} slot(s) on ${options.date}; needed ${options.count}`)
+  }
+  return chosen.map(slotLabel)
+}
+
+/** Steps the appointment calendar from the browser's today to `date`.
+ *
+ *  The board opens on the browser's own date and moves one day per click.
+ *  Hopping until a matching block appears is not the same thing: a booking
+ *  an earlier run left on an earlier day with the same customer and time
+ *  would stop the search before the day under test. */
+export async function stepCalendarTo(page: Page, date: string): Promise<void> {
+  const today = await page.evaluate(() => {
+    const d = new Date()
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  })
+  const dayNumber = (iso: string): number => {
+    const [year, month, dayOfMonth] = iso.split('-').map(Number) as [number, number, number]
+    return Date.UTC(year, month - 1, dayOfMonth) / 86_400_000
+  }
+  const hops = Math.round(dayNumber(date) - dayNumber(today))
+  if (hops < 0) throw new Error(`calendar cannot step back from browser today ${today} to ${date}`)
+  for (let i = 0; i < hops; i += 1) {
+    await page.getByRole('button', { name: 'Next day' }).click()
+  }
+}
+
 /* ---- Setup-only API helpers for the e2e org (assertions stay in the UI). */
 
 /** A bearer token for one of the e2e logins. */
