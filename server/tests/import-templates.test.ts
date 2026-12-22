@@ -81,12 +81,19 @@ function cell(value: string): string {
 
 function tagged(entity: GenericImportEntity): string {
   const doc = parseCsv(importTemplateCsv(entity, { examples: true }))
+  const costAt = entity === 'parts' ? doc.headers.indexOf('costHalalas') : -1
   const rows = doc.rows.map((cells) =>
     cells.map((value, i) => {
       const rewrite = UNIQUE[doc.headers[i]!]
       return value && rewrite ? rewrite(value) : value
     }),
   )
+  /* The example rows are written to be read, not imported; this suite imports
+   *  them anyway. Since 3.3.2 a part cannot be created without a cost, so an
+   *  unpriced example part gets one here instead of failing the whole file. */
+  if (costAt >= 0) {
+    for (const cells of rows) if (!cells[costAt]) cells[costAt] = '1500'
+  }
   return [doc.headers, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')
 }
 
@@ -173,7 +180,7 @@ describe('migration columns are judged row by row', () => {
   })
 
   it('reports a zoneCode no zone has on the dry run, before the real run', async () => {
-    const res = await upload('parts', `name,sku,priceHalalas,zoneCode\nBolt,NZ-${TAG},100,NOPE-${TAG}`)
+    const res = await upload('parts', `name,sku,priceHalalas,costHalalas,zoneCode\nBolt,NZ-${TAG},100,50,NOPE-${TAG}`)
     expect(res.statusCode, res.body).toBe(200)
     expect((res.json() as Result).errors).toEqual([
       { line: 2, column: 'zoneCode', message: `no warehouse zone code "NOPE-${TAG}"` },

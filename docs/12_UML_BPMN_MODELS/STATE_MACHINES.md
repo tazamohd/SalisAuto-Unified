@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-16
 
 ## What is and is not declared
 
@@ -2129,7 +2129,7 @@ States: `pending` · `confirmed` · `rejected` · `failed`
 
 Money or stock: no — an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it.
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `isInvoiceOverdue` (packages/contract/src/rules/overdue.ts), `isPastDue` (packages/contract/src/rules/overdue.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
 
 ### crm-loyalty — `automationRunStatus`
 
@@ -2177,7 +2177,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `unverified` · `verified` · `failed`
 
-Money or stock: no — the outcome of one document check (unverified/verified/failed) — a result the next check recalculates, not a lifecycle.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2187,7 +2187,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `Production` · `Beta` · `Pilot` · `Research`
 
-Money or stock: no — a maturity label (Production/Beta/Pilot/Research) on an org-level technology-adoption catalogue entry — no money or stock changes with it.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2197,7 +2197,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `In Progress` · `Planned` · `Research`
 
-Money or stock: no — a roadmap entry’s standing (In Progress/Planned/Research) — no money or stock changes with it.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2217,7 +2217,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `issued` · `used`
 
-Money or stock: no — a pass being issued or spent, one way and once: `gate-pass.service.ts` refuses a second use. The money control sits on *issuing* the pass — `checkGatePassRelease` holds the car until the job card’s invoice is issued and paid, or the partner is on account within its credit limit — not on this status.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2257,7 +2257,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `not_connected` · `needs_credentials` · `sandbox` · `live`
 
-Money or stock: no — computed by `integrationStatusFor` from the adapter, the stored credentials and the health probe — nothing transitions; it is recalculated on every read.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2267,7 +2267,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `auto` · `pending` · `approved` · `rejected`
 
-Money or stock: no — a pause’s approval standing, written in three places in `job-timer.service.ts`: `pauseTimer` opens it at `pending` or `auto` depending on whether the reason needs approval, and `approvePause`/`rejectPause` settle it, each refusing a pause that is no longer `pending` and each writing at the row’s version. Settling it recomputes the timer, because `sumCountedPauseMinutes` counts only `auto` and `approved` pauses, so a rejected pause’s minutes count as work. Those minutes reach `netMinutes`, which is read only by `technician-leaderboard` and `expected-duration` — a leaderboard and an ETA estimate. No invoice, payroll or stock path reads it, so the decision moves no money and no stock.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 Guarded by: `elapsedWholeMinutes` (packages/contract/src/rules/job-timer.ts), `JOB_TIMER_SETTINGS_DEFAULTS` (packages/contract/src/rules/job-timer.ts), `jobNetMinutes` (packages/contract/src/rules/job-timer.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts).
 
@@ -2287,7 +2287,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `completed` · `failed`
 
-Money or stock: no — a retention run’s own standing, and it moves fail-safe rather than once: `src/retention/service.ts` inserts the run as `failed` before any work begins, then updates it to `completed` with a `finishedAt` when the run finishes. A run that is still executing, and a run whose process died half way, both read `failed` — the second with no `finishedAt` — deliberately, so a crash never leaves a run claiming success with zero totals. The run anonymises and archives records under the retention policy; it moves no money and no stock.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2297,7 +2297,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `inside` · `outside`
 
-Money or stock: no — computed at punch time from the geofence (inside/outside) and recorded on that punch — nothing transitions afterwards.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 Guarded by: `addDays` (packages/contract/src/rules/time-clock.ts), `daysInclusive` (packages/contract/src/rules/time-clock.ts), `isLate` (packages/contract/src/rules/time-clock.ts), `MAX_CORRECTED_SHIFT_MINUTES` (packages/contract/src/rules/time-clock.ts), `needsCorrection` (packages/contract/src/rules/time-clock.ts), `overtimeMinutes` (packages/contract/src/rules/time-clock.ts), `TIME_CLOCK_POLICY_DEFAULTS` (packages/contract/src/rules/time-clock.ts), `weekStartOf` (packages/contract/src/rules/time-clock.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts).
 
@@ -2307,7 +2307,7 @@ Guarded by: `addDays` (packages/contract/src/rules/time-clock.ts), `daysInclusiv
 
 States: `none` · `pending` · `approved` · `rejected`
 
-Money or stock: no — a supervisor’s decision on an out-of-fence punch. `decideLocationApproval` refuses a decision on a punch that needs none, refuses a second decision, and refuses the puncher deciding their own; no code under `server/src/modules/payroll` reads the punch, so the decision changes no paid hours.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 Guarded by: `addDays` (packages/contract/src/rules/time-clock.ts), `daysInclusive` (packages/contract/src/rules/time-clock.ts), `isLate` (packages/contract/src/rules/time-clock.ts), `MAX_CORRECTED_SHIFT_MINUTES` (packages/contract/src/rules/time-clock.ts), `needsCorrection` (packages/contract/src/rules/time-clock.ts), `overtimeMinutes` (packages/contract/src/rules/time-clock.ts), `TIME_CLOCK_POLICY_DEFAULTS` (packages/contract/src/rules/time-clock.ts), `weekStartOf` (packages/contract/src/rules/time-clock.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts).
 
@@ -2339,7 +2339,7 @@ States: `valid` · `invalid` · `not_applicable`
 
 Money or stock: no — a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated.
 
-Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkReceipt` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkReceipt` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `WORKSHOP_TIME_ZONE` (packages/contract/src/rules/overdue.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
 
 ### workflow-definition — `workflowDefinitionStatus`
 
@@ -2347,7 +2347,7 @@ Guarded by: `bankDayGap` (packages/contract/src/rules/bank-reconciliation.ts), `
 
 States: `Draft` · `Active` · `Archived`
 
-Money or stock: no — a display label on a Workflow Builder canvas document — its collection definition records that nothing executes a row there, and the runner’s lifecycle is `workflowRunStatus`.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2357,7 +2357,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `running` · `approved` · `rejected`
 
-Money or stock: no — an approval chain’s own standing (running → approved/rejected), settled only by `src/workflow/runner.ts`, which refuses to settle a chain that is already settled. Clearing the chain authorises a money mover; the money moves on that action’s own route, under its own guards.
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -2417,6 +2417,6 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `available` · `maintenance` · `retired`
 
-Money or stock: no — the writable subset of a tool’s availability states (available/maintenance/retired) — no money or stock changes with it.
+Money or stock: no — the writable subset of the above — see above.
 
 Guarded by: `countToolLoans` (packages/contract/src/rules/tools.ts).

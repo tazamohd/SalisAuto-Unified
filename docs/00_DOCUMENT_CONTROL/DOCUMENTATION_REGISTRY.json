@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 26198,
-      "lines": 244,
+      "bytes": 26115,
+      "lines": 243,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -739,7 +739,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 66515,
+      "bytes": 66525,
       "lines": 414,
       "type": "GENERATED",
       "archived": false,
@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 104216,
+      "bytes": 102198,
       "lines": 2423,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 57528,
-      "lines": 214,
+      "bytes": 59243,
+      "lines": 219,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1300,7 +1300,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/platform.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 6504,
+      "bytes": 6526,
       "lines": 73,
       "type": "GENERATED",
       "archived": false,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57891,
-      "lines": 779,
+      "bytes": 57836,
+      "lines": 778,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1729,7 +1729,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32262,
+      "bytes": 32284,
       "lines": 544,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 101507,
-      "lines": 1228,
+      "bytes": 101642,
+      "lines": 1229,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4864,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 472098,
-      "lines": 1045,
+      "bytes": 471754,
+      "lines": 1043,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
