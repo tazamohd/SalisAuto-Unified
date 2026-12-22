@@ -17,7 +17,7 @@ import { ModuleSettingsSection } from '@/screens/admin/OrgDecisions'
 import { formatDate } from '@/lib/formatDate'
 import { apiMessage } from '@/lib/errorMessage'
 import { computeDueDate } from '@contract/payment-term'
-import { riyadhToday } from '@contract/rules/overdue'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 
 const ORG_TAX_PROFILE_KEY = ['organization'] as const
 
@@ -50,8 +50,8 @@ type PaymentTerm = RowOf<'paymentTerms'>
  *  of the organization's existing payment terms, and previews the due date it
  *  gives an invoice raised today — computed from the term's own lines with the
  *  contract's `computeDueDate`, in the session's language. The day is the
- *  workshop's own (`riyadhToday`, Asia/Riyadh), the same reading the invoice
- *  list uses. Nothing is shown when the live API is absent: a fixture build
+ *  workshop's own time zone, read through the shared `useWorkshopTimeZone`
+ *  helper (Asia/Riyadh only as the default). Nothing is shown when the live API is absent: a fixture build
  *  has no stored decision to read and must not invent one. */
 export function FinancialSettings() {
   const { t } = usePreferences()
@@ -157,13 +157,14 @@ function DefaultPaymentTerms() {
   const [choice, setChoice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  const timeZone = useWorkshopTimeZone()
 
   const editor = orgDecisionsEditor
   if (editor === null || !row) return null
 
   const chosenId = choice ?? (typeof row.value === 'string' ? row.value : '')
   const chosen = termRows.find((term) => rowId(term) === chosenId)
-  const today = riyadhToday()
+  const today = workshopToday(timeZone)
   const dueDate = chosen ? computeDueDate(today, chosen) : null
   const termName = (term: PaymentTerm) => (language === 'ar' && term.nameAr ? term.nameAr : term.name)
   /* A retired term is not offered for a new choice; the one already chosen is
