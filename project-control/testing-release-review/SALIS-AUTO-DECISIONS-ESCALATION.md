@@ -62,9 +62,9 @@ two silently corrupts margin reporting.
 
 ---
 
-## D3 - Task 6.3.1: Remember me  ANSWERED IN CODE, with one gap left
+## D3 - Task 6.3.1: Remember me  ANSWERED AND WIRED (closed on this branch)
 
-This one no longer needs a decision, it needs a two-line change.
+This one no longer needed a decision - it needed a two-line change, and it has been made.
 
 PR 562 (merged 2026-12-22 10:23) landed the server half of the answer, and it landed it
 properly:
@@ -74,23 +74,27 @@ properly:
 - server/src/auth/config.ts:170 adds REMEMBER_ME_TTL_DAYS;
 - server/tests/auth-remember-me.test.ts covers it.
 
-**The gap: the web client still never sends the flag, so the checkbox still does nothing
-in the browser.** PR 562 touched no app file. On current main:
-- app/src/screens/auth/Login.tsx:120 holds the remember state and it is read only to draw
+**The gap was on the web client: it never sent the flag, so the checkbox did nothing in
+the browser.** PR 562 touched no app file. On main:
+- app/src/screens/auth/Login.tsx:120 holds the remember state and it was read only to draw
   the checkbox (lines 646, 653, 660);
-- the sign-in call at Login.tsx:192 is signInWithPassword(normalized, password);
+- the sign-in call at Login.tsx:192 was signInWithPassword(normalized, password);
 - app/src/providers/SessionProvider.tsx:222 still declares
   signInWithPassword: (email: string, password: string).
 
-**The decision that remains:** wire it (recommended) or remove it.
-- Wire it: pass the flag from the checkbox through the provider into the login request
-  body. The server already honours it, so this is the smaller change, and it keeps the
-  sign-in screen that WS6 audits unchanged.
-- Remove it: delete the checkbox and its bilingual string (ar-overrides-4.ts:101 carries
-  Remember me / tatakerni). The security trade-off goes away, but the screen changes.
-Note the trade-off in the other direction too: on a shared workshop terminal, remembering
-the session is how one person's access outlives their shift. If the launch includes shared
-front-desk machines, removing it is the safer default.
+**Your decision: wire it. It is done on this branch:**
+- app/src/providers/SessionProvider.tsx - signInWithPassword takes rememberMe and sends it in
+  the login body, where the server already honours it;
+- app/src/screens/auth/Login.tsx - the sign-in passes the checkbox state;
+- app/tests/session-remember-me.test.tsx - new coverage: ticked sends true, unticked sends
+  false, the box starts ticked.
+
+**One consequence to note:** the box starts ticked, so sign-ins now get the remembered
+session (REMEMBER_ME_TTL_DAYS, default 90 days) by default where they previously got the
+ordinary one (REFRESH_TOKEN_TTL_DAYS, default 30 days) - the flag never used to reach the
+server. On a shared workshop terminal, remembering the session is how one person's access
+outlives their shift, so if the launch includes shared front-desk machines, ticking-by-
+default is the wrong default. That is a one-line change if you want it.
 
 ---
 

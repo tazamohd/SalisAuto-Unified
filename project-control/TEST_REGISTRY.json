@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1204,
-    "cases": 11490,
+    "suites": 1205,
+    "cases": 11493,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8277,
+      "UNIT_OR_API": 8280,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -22081,6 +22081,34 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-SESSION-REMEMBER-ME-TEST-TSX",
+      "file": "app/tests/session-remember-me.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — Remember me reaches the server"
+      ],
+      "cases": [
+        "sends rememberMe true when the box is ticked",
+        "sends rememberMe false when the box is unticked",
+        "the box starts ticked, and the server sees the tick"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-SESSION-TWOFACTOR-TEST-TSX",

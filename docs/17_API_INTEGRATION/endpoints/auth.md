@@ -33,7 +33,7 @@
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 2 | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/auth/invite/:token` | — | public | — | — | 8 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/login` | — | public | — | — | 27 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/login` | — | public | — | — | 28 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | — | token | — | — | 20 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | — | token | — | — | 11 | `server/src/auth/routes.ts` |

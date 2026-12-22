@@ -68,7 +68,7 @@ check-migrations OK - 187 migrations, journal and files in step,
 | 5.1.3 HR headcount matches staff accounts | BLOCKED on staging | |
 | 5.3.1 Sample teams card is hidden | DONE | PR 500 now gates the Add Staff and Create Team buttons on admin:c and admin:e, so a role without admin create rights no longer sees them |
 | 5.4.1 Re-run all WS5 audit rows on staging | BLOCKED on staging | |
-| 6.3.1 Wire Remember me to session length, or remove it | PARTIAL, and a real gap | The SERVER half landed in 562. The WEB CLIENT still never sends the flag, so the checkbox still does nothing in the browser. New task T-NEW-09 |
+| 6.3.1 Wire Remember me to session length, or remove it | DONE on this branch | The SERVER half landed in 562. The WEB CLIENT half is closed by this branch (section 5): the flag reaches the login body and the sign-in screen is unchanged |
 | 6.4.1 Re-run all WS6 audit rows on staging | BLOCKED on staging | |
 | 7.1.1 Seller details and the Fatoora portal sign-in | DECISION plus owner material | Needs the VAT number, CR, address and a Fatoora account |
 | 7.1.4 Production CSID and key storage on the server | BLOCKED | Owner action; no production secret exists yet |
@@ -177,11 +177,11 @@ This local run is INCONCLUSIVE, not a pass and not a product failure.
 | T-NEW-06 | Review PR 496 | MOOT - merged, and the takeover programme reviewed the set |
 | T-NEW-07 | Appointment reschedule shows no 'Appointment updated' confirmation (FD3) | CLOSED by PR 561 |
 | T-NEW-08 | Appointment status is not 'completed' after check-in (WF2) | CLOSED by PR 561 |
-| T-NEW-09 | Wire the Remember me checkbox on the WEB CLIENT | OPEN - see section 5 |
+| T-NEW-09 | Wire the Remember me checkbox on the WEB CLIENT | CLOSED on this branch - see section 5 |
 
 ---
 
-## 5. The two findings that are still live
+## 5. Findings, and what this branch closes
 
 ### T-NEW-09: Remember me is honoured by the server and ignored by the browser
 PR 562 (merged) landed the server side properly:
@@ -191,17 +191,28 @@ PR 562 (merged) landed the server side properly:
 - server/src/auth/config.ts:170 adds REMEMBER_ME_TTL_DAYS;
 - server/tests/auth-remember-me.test.ts covers it.
 
-But the web client was not part of that change, and on current main it still cannot reach
-the new behaviour:
-- app/src/screens/auth/Login.tsx:120 holds the remember state, and it is read only to draw
+The web client was not part of that change, so on main the checkbox did nothing:
+- app/src/screens/auth/Login.tsx:120 holds the remember state, and it was read only to draw
   the checkbox (lines 646, 653, 660);
-- the sign-in call at Login.tsx:192 is signInWithPassword(normalized, password);
-- app/src/providers/SessionProvider.tsx:222 still declares
-  signInWithPassword: (email: string, password: string),
+- the sign-in call at Login.tsx:192 was signInWithPassword(normalized, password);
+- app/src/providers/SessionProvider.tsx:222 still declared
+  signInWithPassword: (email: string, password: string).
 
-So in the browser the checkbox still does nothing. The fix is small and belongs to the
-same feature: pass the flag through Login.tsx into the provider and include it in the
-login request body.
+**The owner chose to wire it (decision D3), and this branch closes that gap:**
+- app/src/providers/SessionProvider.tsx - signInWithPassword takes rememberMe and puts it in
+  the login body, so the flag reaches the server that already honours it;
+- app/src/screens/auth/Login.tsx - the call passes the checkbox state;
+- app/tests/session-remember-me.test.tsx - new: ticked sends rememberMe true, unticked
+  sends false, and the box starts ticked;
+- app/tests/login-live.test.tsx - the two expectations of the exact login body now carry
+  the field.
+
+**One consequence to note before review:** the box starts ticked, so an ordinary sign-in now
+asks for the remembered session (REMEMBER_ME_TTL_DAYS, default 90 days) where it used to
+ask for the ordinary one (REFRESH_TOKEN_TTL_DAYS, default 30 days). That was the box's
+stated default all along; it simply never reached the server. On a shared front-desk
+terminal, remembering the session is how one person's access outlives their shift, so
+ticking-by-default is the wrong default there - and it is a one-line change to fix.
 
 ### 2.2.1: storekeepers still see Declined work
 On current main, app/src/data/generated/rbac.ts still grants the storekeeper role (parts)
@@ -224,7 +235,8 @@ the options are in SALIS-AUTO-DECISIONS-ESCALATION.md.
 - No external service called: no Fatoora, no SMS provider, no payment provider. Only the
   repository's own local ZATCA mock was started.
 - No production data read or written.
-- No application code changed. The findings are written up for review.
+- No application code changed by the review itself. The only application change on this
+  branch is the Remember me wiring for task 6.3.1, which the owner asked for (section 5).
 
 ---
 
