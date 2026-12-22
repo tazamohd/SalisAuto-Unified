@@ -111,9 +111,9 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | `project-control/RELATIONSHIP_REGISTRY.json` | 868 relationships, declared versus inferred | `server/src/db/schema/` |
 | `project-control/API_REGISTRY.json` | 1571 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 585 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
-| `project-control/BUSINESS_RULES.json` | 153 rules, each naming its function | `packages/contract/src/rules/*.ts` |
+| `project-control/BUSINESS_RULES.json` | 158 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 106 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 1181 suites, 11292 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 1187 suites, 11333 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 471 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |
