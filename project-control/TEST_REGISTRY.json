@@ -11,12 +11,12 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1187,
-    "cases": 11367,
+    "suites": 1188,
+    "cases": 11369,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 965,
+      "E2E": 967,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
       "UNIT_OR_API": 8182,
@@ -1568,14 +1568,76 @@
           "norm": "appointments"
         },
         {
-          "method": "GET",
-          "path": "/api/v1/appointments",
-          "norm": "appointments"
-        },
-        {
           "method": null,
           "path": "/appointment-calendar",
           "norm": "appointment-calendar"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
+      "file": "app/e2e/live/fi8-zatca-qr.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FI8 — ZATCA Phase 2 mock, cleared invoice QR"
+      ],
+      "cases": [
+        "FI8 — ZATCA Phase 2 mock, cleared invoice QR",
+        "onboard, clear a standard invoice, and show its QR on the invoice screen"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/revoke",
+          "norm": "zatca/onboarding/revoke"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/organization",
+          "norm": "organization"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/compliance-csid",
+          "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/compliance-checks",
+          "norm": "zatca/onboarding/compliance-checks"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/production-csid",
+          "norm": "zatca/onboarding/production-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${draftWire._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
         }
       ],
       "touchesRoles": []

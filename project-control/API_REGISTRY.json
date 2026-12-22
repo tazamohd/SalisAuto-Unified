@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -35586,6 +35586,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-APP-E2E-INVOICES-SPEC-TS",
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
         "TS-APP-E2E-NAV-JOURNEY-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
@@ -36138,6 +36139,7 @@
       ],
       "capability": "CAP-BILLING",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -41290,6 +41292,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
@@ -66736,6 +66739,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]
@@ -66768,6 +66772,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]
@@ -66800,6 +66805,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]
@@ -66832,6 +66838,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]
@@ -66864,6 +66871,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -66895,6 +66903,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
       ]

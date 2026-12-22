@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1187 spec files containing 11367 test cases.
+1188 spec files containing 11369 test cases.
 
 ## What this document claims, and what it does not
 
@@ -23,7 +23,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
 | UNIT_OR_API | 865 | 8182 | Handler behaviour, repository seam, presentation |
-| E2E | 140 | 965 | Whole journeys through the browser, including content assertions |
+| E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 35 | 462 | Stock movement, reservation, procurement receipt arithmetic |
@@ -37,7 +37,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- |
 | server | 395 | 5060 |
 | app | 596 | 4881 |
-| browser | 159 | 1097 |
+| browser | 160 | 1099 |
 
 ## Suites
 
@@ -78,6 +78,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/diagnostic-report.spec.ts` | E2E | 1 | technician |
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fd3-appointment-reschedule.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/fi8-zatca-qr.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/journey.full.spec.ts` | E2E | 2 | qc |
