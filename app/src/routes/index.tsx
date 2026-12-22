@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import type { ComponentType } from 'react'
 import { useRouteTables } from './routeTables'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
@@ -13,6 +13,7 @@ import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 import { lazyBarrel, lazyNamed } from './lazyScreens'
 import { partnerRouteElements, partnerScreenEntries } from './partnerPortals'
+import { useRetiredJobDetailUrl } from './retiredRoutes'
 import { jobTimerRouteElements } from './jobTimerRoutes'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
@@ -773,28 +774,12 @@ export function AppRoutes() {
 function AppRouteTable() {
   const { SCREENS, SPEC_SCREENS } = useRouteTables()
   const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
-  /* The job card detail that replaced the old job screen, read from the same
-   * table the screen itself is routed from. */
-  const JOB_CARD_DETAIL_ROUTE = SCREENS.find((screen) => screen.name === 'JobCardDetail')?.route ?? '/job-card-detail'
-  /* The URL the old job screen answered on. Its own location is read here so
-   * the id the link carries (`?id=`) travels with the redirect — a redirect
-   * that drops the id lands on the job card list instead of the card the
-   * caller asked for. */
-  const location = useLocation()
   return (
       <Routes>
         <Route path="/" element={<Navigate to="/public-portal/landing" replace />} />
 
-        {/* The old job screen's URL, retired (4.1.1). It answers with the job
-            card detail that replaced it rather than a 404: the URL is in old
-            bookmarks, in printed job cards and in messages already sent, and a
-            card the reader can open is more use than a dead end. It is routed
-            before the screen table so it wins over the old screen while that
-            screen is still in the tree (4.1.3 removes it). */}
-        <Route
-          path="/job-detail"
-          element={<Navigate to={`${JOB_CARD_DETAIL_ROUTE}${location.search}`} replace />}
-        />
+        {/* The old job screen's URL, retired (4.1.1): it answers with the job card detail that replaced it. */}
+        <Route path="/job-detail" element={<Navigate to={useRetiredJobDetailUrl(SCREENS)} replace />} />
 
         {SCREENS.map((screen) => {
           const entry = SCREEN_ENTRIES[screen.name]
