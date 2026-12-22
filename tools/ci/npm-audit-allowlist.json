@@ -21,11 +21,25 @@
     "expires": "2027-01-25"
   },
   {
-        "advisory": "GHSA-fc5q-39xc-vjpf",
+    "advisory": "GHSA-fc5q-39xc-vjpf",
     "package": "picomatch",
-    "workspaces": ["app", "server", "packages/contract"],
+    "workspaces": [
+      "app",
+      "server",
+      "packages/contract"
+    ],
     "reason": "picomatch vulnerable to ReDoS through single-branch repeated extglobs. There is no patched release to take: the advisory covers <=4.0.7 and 4.0.7 is the latest version picomatch has published (registry checked 2026-11-17), which is why npm reports fixAvailable: false in all three workspaces. The ReDoS is driven by the glob *pattern*, not by the paths matched against it, and every pattern here comes from our own committed config — vite config, vitest include/exclude — never from a request, a form or a file a user chose. It is reached only through devDependencies: `npm ls picomatch` shows vite and vitest in app, and vitest alone in server and packages/contract, so it runs at build and test time on a developer machine or the CI runner, is not bundled into the browser output, and is absent from the server runtime. fdir, tinyglobby, vitest and @vitest/coverage-v8 carry no high advisory of their own and clear with it. The short expiry is deliberate: re-read it then and bump instead if picomatch has shipped a fix.",
     "added": "2026-11-17",
     "expires": "2026-12-31"
+  },
+  {
+    "advisory": "GHSA-rwwr-mcmf-whxp",
+    "package": "plist",
+    "workspaces": [
+      "app"
+    ],
+    "reason": "plist has uncontrolled recursion in its binary property-list parser (fixed in 5.0.1). The installed plist@3.1.1 has no binary parser to reach: its lib/ holds only parse.js, an XML parser over @xmldom/xmldom, and build.js, an XML builder, so the vulnerable code is not in the tree. It is reached only through @capacitor/cli (npm ls: @capacitor/cli -> plist, native-run -> plist, xcode -> simple-plist -> plist), the native build CLI that reads our own committed Info.plist on a developer machine or CI runner; it is never bundled into the browser output and is absent from the server. No compatible fix exists to take: @capacitor/cli 9.2.0 (latest, registry checked 2026-12-22) and native-run 2.1.0 still declare plist ^3.1.0, and plist >=5 is ESM-only, which their require(\"plist\") calls do not load as written. Short expiry on purpose: re-read it then and bump if Capacitor has moved to plist 5.",
+    "added": "2026-12-22",
+    "expires": "2027-02-22"
   }
 ]
