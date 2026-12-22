@@ -31,6 +31,9 @@ const STORED_BAY = '__stored_bay__'
 const PICKER_HINT = 'Each bay is shown with its Arabic and English names.'
 const FALLBACK_HINT = 'No bays set up yet — type the bay name.'
 
+// Registry rows expose a display code as `id` and the database key as `_id`.
+const bayIdentity = (bay: ServiceBayRow) => bay._id ?? bay.id
+
 export function BayPicker({
   name = 'bay',
   bayIdField = 'bayId',
@@ -63,7 +66,7 @@ export function BayPicker({
   // write a link the text contradicts.
   useEffect(() => {
     if (!currentBayId) return
-    const linked = rows.find((bay) => bay.id === currentBayId)
+    const linked = rows.find((bay) => bayIdentity(bay) === currentBayId)
     if (!linked || linked.name !== currentBay) form.setValue(bayIdField, '')
   }, [rows, currentBayId, currentBay, form, bayIdField])
 
@@ -90,26 +93,26 @@ export function BayPicker({
     const primary = language === 'ar' ? arabic || english : english
     const secondary = language === 'ar' ? english : arabic
     const bilingual = secondary && secondary !== primary ? `${primary} · ${secondary}` : primary
-    return { id: bay.id, text: `${bay.code} · ${bilingual}` }
+    return { id: bayIdentity(bay), text: `${bay.code} · ${bilingual}` }
   })
 
   const error = form.errors[name]
   const errorText = error ? errorTextFor(error, t, language) : ''
   const showError = Boolean(error) && (form.touched[name] || form.submitted)
-  const value = selected ? selected.id : currentBay.trim() ? STORED_BAY : ''
+  const value = selected ? bayIdentity(selected) : currentBay.trim() ? STORED_BAY : ''
   const onBlur = () => form.markTouched(name)
 
   const choose = (next: string) => {
     form.markTouched(name)
     if (next === STORED_BAY) return
-    const bay = activeBays.find((row) => row.id === next)
+    const bay = activeBays.find((row) => bayIdentity(row) === next)
     if (!bay) {
       form.setValue(name, '')
       form.setValue(bayIdField, '')
       return
     }
     form.setValue(name, bay.name)
-    form.setValue(bayIdField, bay.id)
+    form.setValue(bayIdField, bayIdentity(bay))
   }
 
   return (

@@ -13,18 +13,16 @@ import { arabic, renderWithProviders } from '../helpers/render'
  *  id into the appointment form. */
 
 function seed(key: CollectionKey, row: Record<string, unknown>) {
-  seedFixtureRows(
+  return seedFixtureRows(
     (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>)[key],
     [row],
-  )
+  )[0]!
 }
 
-const LIFT_ID = '01JBAY0000000000000000LFT'
-const OIL_ID = '01JBAY0000000000000000OIL'
-
 function seedBays() {
-  seed('serviceBays', {
-    id: LIFT_ID,
+  const lift = seed('serviceBays', {
+    // Match the live collection: id is the display code, _id is the FK.
+    id: 'BAY-01',
     code: 'BAY-01',
     name: 'Lift Bay',
     nameAr: 'خليّة الرفع',
@@ -35,7 +33,7 @@ function seedBays() {
     notes: null,
   })
   seed('serviceBays', {
-    id: OIL_ID,
+    id: 'BAY-02',
     code: 'BAY-02',
     name: 'Oil Bay',
     nameAr: 'خليّة الزيت',
@@ -46,7 +44,7 @@ function seedBays() {
     notes: null,
   })
   seed('serviceBays', {
-    id: '01JBAY0000000000000000BLK',
+    id: 'BAY-03',
     code: 'BAY-03',
     name: 'Blocked Bay',
     nameAr: 'خليّة متوقفة',
@@ -56,6 +54,7 @@ function seedBays() {
     blockedSince: null,
     notes: null,
   })
+  return lift
 }
 
 const schema = z.object({
@@ -83,7 +82,9 @@ function Harness() {
 
 describe('BayPicker', () => {
   it('lists active bays with Arabic and English labels, hides blocked ones, and submits name + id', async () => {
-    seedBays()
+    const lift = seedBays()
+    expect(lift._id).toBeTruthy()
+    expect(lift._id).not.toBe(lift.id)
     submitted = null
     renderWithProviders(<Harness />, { role: 'advisor' })
 
@@ -95,9 +96,9 @@ describe('BayPicker', () => {
     expect(options.some((text) => text.includes('Blocked Bay'))).toBe(false)
     expect(screen.getByText('Each bay is shown with its Arabic and English names.')).toBeInTheDocument()
 
-    fireEvent.change(select, { target: { value: LIFT_ID } })
+    fireEvent.change(select, { target: { value: lift._id } })
     fireEvent.click(screen.getByRole('button', { name: /Save/i }))
-    await waitFor(() => expect(submitted).toEqual({ bay: 'Lift Bay', bayId: LIFT_ID }))
+    await waitFor(() => expect(submitted).toEqual({ bay: 'Lift Bay', bayId: lift._id }))
   })
 
   it('puts the Arabic name first when the session language is Arabic', async () => {
