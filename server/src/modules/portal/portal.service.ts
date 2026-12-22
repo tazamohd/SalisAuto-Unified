@@ -165,7 +165,7 @@ export async function customerProfile(tx: Tx) {
            * issues cite this id. */
           customerNumber: customer.id,
           name: customer.name,
-          /* Stored in E.164 (drizzle/0184); shown as the design writes it. */
+          /* Stored in E.164 (drizzle/0185); shown as the design writes it. */
           phone: formatPhone(customer.phone),
           email: customer.email,
           branchName,

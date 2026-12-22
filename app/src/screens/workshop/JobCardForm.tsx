@@ -81,7 +81,7 @@ const jobCardSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
     vehicleId: z.string().optional(),
     /** The plate, for a car not picked from the register. The server finds the
      *  registered car on its plate key, or registers it, and links the card
-     *  (drizzle/0184) — so a card is never left tied to a label alone. */
+     *  (drizzle/0185) — so a card is never left tied to a label alone. */
     vehiclePlate: z.string().trim().max(16).optional(),
     /** Asked for only after the server refused a reading lower than the
      *  vehicle's highest; sent as the supervisor override. */

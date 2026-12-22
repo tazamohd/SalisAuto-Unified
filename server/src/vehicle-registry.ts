@@ -1,4 +1,4 @@
-/** The vehicle register as the job card sees it (`drizzle/0184`).
+/** The vehicle register as the job card sees it (`drizzle/0185`).
  *
  *  A job card names its car twice: `vehicle_label`, the words on the board, and
  *  `vehicle_id`, the link to the register that the odometer history, the
@@ -13,7 +13,7 @@
  *    would refuse another tenant's id, but not a soft-deleted car.
  *  - **By plate.** A `vehiclePlate` is matched on the plate key (`RUH 4821` is
  *    `ruh-4821`), computed by the same database function the unique index uses,
- *    so the lookup and the uniqueness cannot disagree. A row 0184 flagged as a
+ *    so the lookup and the uniqueness cannot disagree. A row 0185 flagged as a
  *    duplicate is never chosen: the record of reference is.
  *  - **Registered when new.** A plate the register does not hold is added to it
  *    — when the caller may add vehicles (`vehicles:c`). A caller who may not

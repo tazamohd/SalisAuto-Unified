@@ -48,7 +48,7 @@ export const parts = pgTable(
     /** Shown in the customer app's marketplace (BLK-013, `drizzle/0045`).
      *  Defaults to hidden; `r_self` lets a customer read only visible rows. */
     customerVisible: boolean('customer_visible').notNull().default(false),
-    /** What the SKU is unique on (`drizzle/0184`): upper case, ASCII digits,
+    /** What the SKU is unique on (`drizzle/0185`): upper case, ASCII digits,
      *  no spaces. Computed by the database, never written. */
     skuKey: varchar('sku_key', { length: 64 }).generatedAlwaysAs(sql`public.salis_sku_key("sku")`),
     /** See `customers.duplicateOfId`. */
