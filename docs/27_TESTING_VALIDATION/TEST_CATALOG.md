@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Sources as of:** 2026-12-20
 
-1178 spec files containing 11269 test cases.
+1179 spec files containing 11279 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 857 | 8085 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 858 | 8095 | Handler behaviour, repository seam, presentation |
 | E2E | 139 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 395 | 5060 |
-| app | 588 | 4784 |
+| app | 589 | 4794 |
 | browser | 158 | 1096 |
 
 ## Suites
@@ -489,6 +489,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/task-management.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/tasks-list.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/tax-management-input-vat.test.tsx` | UNIT_OR_API | 1 | accountant |
+| `app/tests/component/tech-assign-dod.test.tsx` | UNIT_OR_API | 10 | manager |
 | `app/tests/component/technician-app-home.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/technician-attendance.test.tsx` | UNIT_OR_API | 5 | technician |
 | `app/tests/component/technician-job-timer.test.tsx` | UNIT_OR_API | 14 | technician, owner |
