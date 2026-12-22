@@ -23,6 +23,7 @@
  *  `zatca.repository.ts`; this file is the HTTP layer. It still opens every
  *  transaction itself, so a call to Fatoora never runs inside one. */
 import type { FastifyInstance } from 'fastify'
+import { zatcaCsrRequest, zatcaOtpRequest } from '@salis/contract'
 import { z } from 'zod'
 import { withTenant, type Principal } from '../db/tenant'
 import { ApiError, badRequest, forbidden } from '../http/errors'
@@ -37,31 +38,10 @@ export interface ZatcaRouteDeps extends RouteDeps {
   zatca: ZatcaService
 }
 
-const address = z.object({
-  street: z.string().trim().min(1).max(200),
-  buildingNumber: z.string().regex(/^\d{4}$/, 'a building number is four digits'),
-  district: z.string().trim().min(1).max(120),
-  city: z.string().trim().min(1).max(120),
-  postalCode: z.string().regex(/^\d{5}$/, 'a postal code is five digits'),
-  additionalNumber: z.string().regex(/^\d{4}$/).nullable().optional(),
-})
-
-const csrBody = z.object({
-  commonName: z.string().trim().min(1).max(200),
-  organizationalUnit: z.string().trim().min(1).max(200),
-  egsSerialNumber: z.string().regex(/^1-[^|]+\|2-[^|]+\|3-[^|]+$/, 'expected "1-<solution>|2-<model>|3-<serial>"').max(200),
-  location: z.string().trim().min(1).max(200),
-  industry: z.string().trim().min(1).max(200).default('Automotive'),
-  invoiceType: z.string().regex(/^[01]{4}$/).default('1100'),
-  seller: z.object({
-    name: z.string().trim().min(1).max(200),
-    vatNumber: z.string().regex(/^3\d{13}3$/, 'a VAT number is 15 digits beginning and ending with 3'),
-    crNumber: z.string().trim().min(1).max(20),
-    address,
-  }),
-})
-
-const otpBody = z.object({ otp: z.string().regex(/^\d{6}$/, 'the Fatoora OTP is six digits') })
+/* The request bodies are the contract's: the settings screen sends the same
+ * shapes (`packages/contract/src/entities/zatca-admin.ts`). */
+const csrBody = zatcaCsrRequest
+const otpBody = zatcaOtpRequest
 const reasonBody = z.object({ reason: z.string().trim().min(1).max(1000) })
 
 function parse<S extends z.ZodTypeAny>(schema: S, body: unknown): z.output<S> {
@@ -109,7 +89,7 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
   app.get('/zatca/status', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'v')
-    return withTenant(deps.db, principal, (tx) => service.status(tx, zatca))
+    return withTenant(deps.db, principal, (tx) => service.status(tx, zatca, principal.orgId))
   })
 
   /* ---------------------------------------------------- 1. key and CSR */

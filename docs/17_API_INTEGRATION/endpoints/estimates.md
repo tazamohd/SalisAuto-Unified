@@ -40,12 +40,12 @@
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/estimates` | estimates:c | token | — | — | 30 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates` | estimates:c | token | — | — | 31 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:? | token | `estimates` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 17 | `server/src/routes/estimates.ts` |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 18 | `server/src/routes/estimates.ts` |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 17 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 18 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 3 | `server/src/routes/history.ts` |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 8 | `server/src/routes/approval-links.ts` |
