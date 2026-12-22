@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1182,
-    "cases": 11305,
+    "suites": 1188,
+    "cases": 11377,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8120,
+      "UNIT_OR_API": 8192,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -9263,6 +9263,41 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
+      "file": "app/tests/component/appointments-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments — load states on desktop",
+        "Appointments — phone board",
+        "Appointments — Arabic, right to left"
+      ],
+      "cases": [
+        "says the read failed, in an alert whose Retry reads again, and draws no table",
+        "shows the empty state, and zero counts, when there are no bookings",
+        "marks the table busy while the read is in flight, without an empty state or rows",
+        "draws the bookings as cards, with no table, and keeps the calendar link off the phone",
+        "gives a technician the cards but no create action",
+        "shows the same empty state on the phone",
+        "shows the same failure, with Retry, on the phone",
+        "turns the document right to left and translates the filters",
+        "writes the empty state in Arabic",
+        "titles the phone board in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PORT-TEST-TSX",
       "file": "app/tests/component/appointments-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9307,6 +9342,53 @@
       "touchesRoles": [
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-DOD-TEST-TSX",
+      "file": "app/tests/component/approval-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Approval inbox — the estimates read",
+        "Approval inbox — on a phone",
+        "Approval inbox — Arabic",
+        "Customer approval link — the line items read (live)"
+      ],
+      "cases": [
+        "a failed read is an alert with Retry, never \"Everything is handled\"",
+        "while the read is in flight it says so, with no queue and no empty state",
+        "with nothing waiting it says everything is handled, with a count of 0",
+        "a waiting estimate is listed and the empty state is not",
+        "shows the failed read with Retry",
+        "shows the loading state",
+        "shows the empty queue",
+        "lays out right to left with the Arabic title",
+        "translates the loading, empty and error states",
+        "a failed read is an alert with Retry, not \"connect a live server\"",
+        "while the lines load it says so",
+        "an estimate with no lines says so, with no alert",
+        "on a phone a failed read is the same alert with Retry",
+        "on a phone an empty estimate says so",
+        "in Arabic the failed read is translated and right to left",
+        "in Arabic the empty and loading states are translated"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer"
       ]
     },
     {
@@ -11575,6 +11657,52 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-DOD-TEST-TSX",
+      "file": "app/tests/component/diagnostics-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Diagnostics & OBD Hub — load states",
+        "Diagnostics & OBD Hub — phone",
+        "Diagnostics & OBD Hub — Arabic (RTL)",
+        "Diagnostic Report — load states",
+        "Diagnostic Report — phone",
+        "Diagnostic Report — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows the device list error in an alert whose Retry reads again",
+        "shows a loading state for each list while its read is in flight",
+        "shows both empty states, and no alert, when nothing is registered or recorded",
+        "shows the devices as cards, not a table, under the phone header",
+        "shows the error and empty states on a phone too",
+        "renders right-to-left with the title and sections in Arabic",
+        "shows the empty states and the error in Arabic",
+        "shows one error, with a Retry that reads all five again, when any read fails",
+        "shows a loading state, and no report, while a read is in flight",
+        "shows every section empty for a job card with nothing recorded",
+        "renders the phone board with the empty sections",
+        "shows the error on a phone too",
+        "renders right-to-left, with the job card number kept left-to-right",
+        "shows the loading and error states in Arabic"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostics-obd-hub",
+          "norm": "diagnostics-obd-hub"
+        },
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-OBD-HUB-TEST-TSX",
       "file": "app/tests/component/diagnostics-obd-hub.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12333,6 +12461,42 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
+      "file": "app/tests/component/job-detail-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job Detail — load states",
+        "Job Detail — desktop and phone",
+        "Job Detail — Arabic, right to left"
+      ],
+      "cases": [
+        "says it is loading the job card, and draws none of it yet",
+        "says the read failed, in an alert whose Retry reads again",
+        "says a stale link names no job card, and leads back to the list",
+        "shows the breadcrumb trail back to the list on desktop",
+        "drops the breadcrumb on a phone and keeps Print in reach",
+        "shows the same not-found state on a phone",
+        "turns the document right to left and keeps the card number left to right",
+        "writes the not-found state and its way back in Arabic",
+        "writes the failure in Arabic"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
       "file": "app/tests/component/journal-entry-search.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12609,6 +12773,44 @@
       ],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OBD-DTC-DOD-TEST-TSX",
+      "file": "app/tests/component/obd-dtc-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OBD/DTC — scan tools read",
+        "OBD/DTC — fault-code catalog read",
+        "OBD/DTC — phone",
+        "OBD/DTC — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows the failure in an alert whose Retry reads again, and no screen behind it",
+        "shows a loading state while the scan tools load",
+        "says no scan tools are paired when there are none, and draws no codes for a tool it lacks",
+        "says the codes failed to load — never \"no codes stored\" — with a Retry, keeping the tools",
+        "shows a loading line while the codes load",
+        "says no codes are stored when the catalog is empty, without an alert",
+        "shows the codes failure on a phone too, never \"no codes stored\"",
+        "shows the empty tools on a phone",
+        "shows the empty codes on a phone",
+        "shows the scan tools loading state on a phone",
+        "renders right-to-left with the title and sections in Arabic",
+        "shows both empty states in Arabic",
+        "shows the loading states and the codes failure in Arabic"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/obddiagnostics",
+          "norm": "obddiagnostics"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
       ]
     },
     {
@@ -15038,6 +15240,40 @@
       "touches": [],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
+      "file": "app/tests/component/tech-assign-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tech Assign — desktop states",
+        "Tech Assign — phone",
+        "Tech Assign — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows a loading line, and no form, while the duration advice is on its way",
+        "says the technicians could not be loaded, in place of the picker, and cannot assign",
+        "says no technicians match when the list is empty, and offers only the placeholder",
+        "reads \"Reassign\" and names the current technician when the card already has one",
+        "renders the control in the phone layout and lists the technicians",
+        "shows the list error on a phone too",
+        "shows the empty list on a phone too",
+        "renders right-to-left with Arabic labels, and keeps the minutes field left-to-right",
+        "shows the loading line in Arabic",
+        "shows the list error and the empty list in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
       ]
     },
     {
