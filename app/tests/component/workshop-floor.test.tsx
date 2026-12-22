@@ -165,7 +165,11 @@ describe('BlockedWork', () => {
 
   it('lists both kinds of block with age and owner, and offers release only on a recorded hold', async () => {
     const releaseHold = vi.fn().mockResolvedValue({ id: ROWS[0]!.holdId, releasedAt: '2026-10-23T09:00:00.000Z' })
-    live.floor = { blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: ROWS }), releaseHold }
+    live.floor = {
+      blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: ROWS }),
+      stuckJobs: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+      releaseHold,
+    }
     const { BlockedWork } = await import('@/screens/workshop-ops/BlockedWork')
     renderWithProviders(<BlockedWork />, { role: 'manager' })
 
@@ -178,6 +182,47 @@ describe('BlockedWork', () => {
     expect(release).toHaveLength(1)
     fireEvent.click(release[0]!)
     await waitFor(() => expect(releaseHold).toHaveBeenCalledWith(ROWS[0]!.holdId))
+  })
+
+  it('lists the jobs stuck at a stage with the time allowed and whether managers were told', async () => {
+    live.floor = {
+      blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+      stuckJobs: vi.fn().mockResolvedValue({
+        generatedAt: '2026-10-23T09:00:00.000Z',
+        rows: [
+          {
+            jobCardId: '01JJOB00000000000000000003',
+            jobCode: 'F1E2D3C4',
+            stage: 'qc',
+            stageEnteredAt: '2026-10-23T03:00:00.000Z',
+            ageMinutes: 360,
+            thresholdMinutes: 240,
+            overdueMinutes: 120,
+            escalatedAt: '2026-10-23T07:00:00.000Z',
+            assignedTechId: null,
+            customerName: 'Sara Al-Otaibi',
+            vehicleLabel: 'Hyundai Sonata 2021',
+          },
+        ],
+      }),
+    }
+    const { BlockedWork } = await import('@/screens/workshop-ops/BlockedWork')
+    renderWithProviders(<BlockedWork />, { role: 'manager' })
+
+    expect(await screen.findByText('F1E2D3C4')).toBeTruthy()
+    expect(screen.getByText('6 hr')).toBeTruthy()
+    expect(screen.getByText(/Time allowed: 4 hr/)).toBeTruthy()
+    expect(screen.getByText(/Managers told/)).toBeTruthy()
+  })
+
+  it('says no job is stuck when every job is within its time', async () => {
+    live.floor = {
+      blockedWork: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+      stuckJobs: vi.fn().mockResolvedValue({ generatedAt: '2026-10-23T09:00:00.000Z', rows: [] }),
+    }
+    const { BlockedWork } = await import('@/screens/workshop-ops/BlockedWork')
+    renderWithProviders(<BlockedWork />, { role: 'manager' })
+    expect(await screen.findByText('No job is stuck')).toBeTruthy()
   })
 
   it('says the live API is needed rather than inventing holds', async () => {
