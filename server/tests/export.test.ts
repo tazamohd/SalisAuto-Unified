@@ -102,7 +102,7 @@ describe('a role holding the export grant gets a spreadsheet-safe CSV', () => {
     // start-of-cell boundary.
     expect(res.body).not.toMatch(/(^|[",])=cmd/m)
     // The phone's leading `+` is neutralised too.
-    expect(res.body).toContain(`'+966551112222`)
+    expect(res.body).toContain(`'+966 55 111 2222`)
   })
 })
 

@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1191,
-    "cases": 11418,
+    "suites": 1200,
+    "cases": 11481,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8221,
-      "CONTRACT": 681,
+      "UNIT_OR_API": 8270,
+      "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
   },
@@ -16858,12 +16858,14 @@
         "asks for a link when the URL carries none",
         "renders in Arabic",
         "lists both kinds of block with age and owner, and offers release only on a recorded hold",
+        "lists the jobs stuck at a stage with the time allowed and whether managers were told",
+        "says no job is stuck when every job is within its time",
         "says the live API is needed rather than inventing holds",
         "calls a ticket and takes a booked arrival from its appointment",
         "revokes a display link with the reason the counter typed",
         "shows a new display link once, carrying its token"
       ],
-      "caseCount": 10,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -23846,6 +23848,25 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-JOB-DELETE-TEST-TS",
+      "file": "app/tests/unit/job-delete.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "jobDeletable"
+      ],
+      "cases": [
+        "offers Delete while the job is in the workshop",
+        "hides Delete from delivery onwards",
+        "hides Delete on a delivered board status even without a stage"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-JOB-STATUS-TEST-TS",
       "file": "app/tests/unit/job-status.test.ts",
       "kind": "UNIT_OR_API",
@@ -25182,6 +25203,32 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ZATCA-ONBOARDING-PANEL-TEST-TSX",
+      "file": "app/tests/zatca-onboarding-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ZatcaOnboardingPanel"
+      ],
+      "cases": [
+        "renders nothing while the deployment has ZATCA off",
+        "will not start with a demo VAT number against a real environment, and links to settings",
+        "asks for the branch and address, never the VAT or CR number",
+        "sends the portal OTP once, as typed digits only",
+        "shows the authority’s messages after a failed compliance run",
+        "offers the production certificate after the checks pass, and nothing once active"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-ACCOUNT-TEST-TS",
       "file": "packages/contract/test/account.test.ts",
       "kind": "CONTRACT",
@@ -25533,6 +25580,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-IDENTITY-KEYS-TEST-TS",
+      "file": "packages/contract/test/identity-keys.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "identity keys (drizzle/0185)"
+      ],
+      "cases": [
+        "keeps the login normaliser identical to the stored one",
+        "formats a stored Saudi mobile the way the design writes it, and leaves the rest"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-IMPORT-TEMPLATES-TEST-TS",
       "file": "packages/contract/test/import-templates.test.ts",
       "kind": "CONTRACT",
@@ -25635,6 +25698,29 @@
         "rides only on the transition body, where the server reads it for the check-in edge alone"
       ],
       "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOB-DELETE-AND-STUCK-TEST-TS",
+      "file": "packages/contract/test/job-delete-and-stuck.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "checkJobDeletable",
+        "stuck-job thresholds"
+      ],
+      "cases": [
+        "allows a delete while the job is still in the workshop",
+        "refuses from delivery onwards",
+        "refuses a completed or delivered board status even if the stage disagrees",
+        "covers every stage but closed, each with a positive default and its own decision key",
+        "uses the default when unset, the garage figure when set, and switches off at 0",
+        "judges a stay stuck at the threshold, not before"
+      ],
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -26106,6 +26192,27 @@
         "refuses a status outside the table constraint"
       ],
       "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ZATCA-SELLER-TEST-TS",
+      "file": "packages/contract/test/zatca-seller.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "zatcaSellerProblems — the seller identity a CSR certifies",
+        "zatcaCsrRequest"
+      ],
+      "cases": [
+        "accepts a well-formed VAT and CR that are not published samples",
+        "names what is missing",
+        "names what is malformed",
+        "flags every published sample and demo VAT number",
+        "needs no VAT, CR or name: those come from the organization",
+        "still checks the EGS serial and the national address"
+      ],
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },
@@ -38505,6 +38612,24 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-FK-NO-CASCADE-TEST-TS",
+      "file": "server/tests/fk-no-cascade.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RB-11: no foreign key cascades a delete"
+      ],
+      "cases": [
+        "has no ON DELETE CASCADE key in the public schema",
+        "refuses to hard-delete a user who still owns a sign-in device"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",
       "file": "server/tests/fk-tenant-references.test.ts",
       "kind": "UNIT_OR_API",
@@ -39575,6 +39700,78 @@
       "caseCount": 17,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+      "file": "server/tests/identity-keys.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the SQL key functions match the contract",
+        "unique per tenant on the key",
+        "job cards link to the vehicle register",
+        "drizzle/0185 over data that already collides"
+      ],
+      "cases": [
+        "stores a customer phone in E.164 and refuses the same number typed another way",
+        "refuses a plate typed in another case or spacing, and frees a deleted car’s plate",
+        "refuses a SKU typed in another case",
+        "catches a CSV row that matches a record on file only by key",
+        "finds the registered car by plate, however it is typed, and gives it its owner",
+        "registers a plate the register does not hold, owned by the card’s customer",
+        "leaves an owned car’s owner alone",
+        "does not let a technician editing a card make a customer the car’s owner",
+        "links a card opened from a booking to the car by the booking’s plate",
+        "does not let a booking make its customer the owner of a registered car",
+        "refuses a vehicle id this tenant does not hold",
+        "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
+        "flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/data-import/customers",
+          "norm": "data-import/customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "advisor",
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-IDENTITY-VERIFIER-PORT-TEST-TS",
@@ -41276,6 +41473,71 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
+      "file": "server/tests/job-card-protection-escalation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "deleting a job card past QC",
+        "the stage clock",
+        "GET /workshop/stuck-jobs",
+        "escalating a stuck card"
+      ],
+      "cases": [
+        "refuses DELETE on a card at ${stage}, in both languages, and leaves it in place",
+        "refuses bulk-delete when any card in the set is past QC, and deletes none of them",
+        "still deletes a card that is in the workshop",
+        "restarts when the stage moves and clears the escalation",
+        "starts when a card opens",
+        "lists a card past its stage default and not one within it",
+        "follows the garage's own threshold, and 0 switches a stage off",
+        "does not show another organization's cards",
+        "is a staff surface: a customer is refused",
+        "tells managers once per stay, audits it, and does it again after the next move",
+        "takes the mark back when the notification is not filed, and retries on the next pass",
+        "does not mark a fresh stay at the same stage on the old stay's age",
+        "lists a superadmin's own organization only, under its own thresholds",
+        "reaches every organization from the tick, each under its own context"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "DELETE",
+          "path": "/jobs/${job.id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/bulk-delete",
+          "norm": "jobs/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/stuck-jobs",
+          "norm": "workshop/stuck-jobs"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/workshop.stuckDeliveryMinutes",
+          "norm": "org-decisions/workshop.stuckDeliveryMinutes"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "customer",
+        "qc",
+        "advisor",
+        "test",
+        "superadmin"
       ]
     },
     {
@@ -51272,6 +51534,7 @@
         "without an explicit list, reaches the org’s staff and never a customer",
         "removes a token the provider reports dead",
         "unconfigured: the inbox row is written and every push is reported skipped, never delivered",
+        "a push-phase fault after the inbox row commits still returns the row, so a producer does not file it twice",
         "unregistering on sign-out stops the pushes",
         "is claimed by the new user, and the previous user’s pushes stop reaching it",
         "holding the token lets a user claim the row only for themselves, never hand it to someone else",
@@ -51280,7 +51543,7 @@
         "FCM v1: mints an OAuth token from the service account and posts to messages:send",
         "APNs: signs an ES256 provider token and posts over HTTP/2 with the bundle as topic"
       ],
-      "caseCount": 29,
+      "caseCount": 30,
       "touches": [
         {
           "method": "POST",
@@ -57516,6 +57779,42 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-SELLER-IDENTITY-TEST-TS",
+      "file": "server/tests/zatca-seller-identity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "against the simulation environment",
+        "against the local mock"
+      ],
+      "cases": [
+        "reports the seeded demo VAT number as a stand-in, and the missing CR, on the status",
+        "refuses to certify the demo VAT number",
+        "refuses while no VAT or CR number is recorded, naming both",
+        "refuses a body that names a different CR number",
+        "puts the recorded VAT and CR numbers on the unit when the body names none",
+        "takes a registered legal name in place of the display name",
+        "accepts the demo VAT number, whose certificate certifies nothing",
+        "still refuses a missing CR number"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

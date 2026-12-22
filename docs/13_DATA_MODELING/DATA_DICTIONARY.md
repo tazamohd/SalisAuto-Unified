@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-22
 
-Every column of every table, 5327 in total.
+Every column of every table, 5335 in total.
 
 ## `organizations`
 
@@ -359,7 +359,7 @@ One impersonation: platform support acting as a named tenant user (`drizzle/0112
 
 ## `user_login_devices`
 
-The devices an account has signed in from, one row per device per user. What a "device" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so "have I seen this device before" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key cascades, which is the one departure from the RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a digest and a browser-family label mean nothing once the account they belong to is gone, the event is already in the append-only audit log, and RESTRICT would make every hard delete of a `users` row fail the moment that user had ever signed in.
+The devices an account has signed in from, one row per device per user. What a "device" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so "have I seen this device before" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled (`drizzle/0183`, release gate RB-11; 0111 created it as cascade). Users are soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly before anonymising the account, so a hard delete of a `users` row must remove the user's devices first.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -985,11 +985,13 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `last_visit_at` | timestamptz | nullable | — | — | — |
 | `last_visit_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `notes` | text | nullable | — | — | — |
+| `phone_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `customers_org_idx` | no | orgId, branchId |
-| `customers_org_phone_idx` | yes | orgId, phone |
+| `customers_org_phone_idx` | yes | orgId, phoneKey |
 | `customers_org_id_key` | yes | orgId, id |
 
 ## `vehicles`
@@ -1020,11 +1022,13 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `last_service_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `vehicle_type` | varchar(16) | nullable | — | — | — |
+| `plate_key` | varchar(32) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `vehicles_org_idx` | no | orgId, branchId |
-| `vehicles_org_plate_idx` | yes | orgId, plate |
+| `vehicles_org_plate_idx` | yes | orgId, plateKey |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles_org_id_key` | yes | orgId, id |
 
@@ -1409,6 +1413,8 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `redoes_job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `eta_at` | timestamptz | nullable | — | — | — |
 | `eta_paused` | boolean | NOT NULL | — | false | — |
+| `stage_entered_at` | timestamptz | NOT NULL | — | now() | — |
+| `stage_escalated_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1417,6 +1423,7 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 
 ## `declined_jobs`
@@ -4235,10 +4242,12 @@ Contracts — Contract Management's register, for every agreement that is not al
 | `backorderable` | boolean | NOT NULL | — | false | — |
 | `zone_code` | varchar(16) | nullable | — | — | — |
 | `customer_visible` | boolean | NOT NULL | — | false | — |
+| `sku_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `parts_org_sku_idx` | yes | orgId, sku |
+| `parts_org_sku_idx` | yes | orgId, skuKey |
 | `parts_org_idx` | no | orgId, branchId |
 | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts_org_id_key` | yes | orgId, id |

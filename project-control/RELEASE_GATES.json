@@ -8,8 +8,8 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 12,
-    "FAIL": 2,
+    "PASS": 13,
+    "FAIL": 1,
     "UNCHECKABLE": 0
   },
   "certifiable": false,
@@ -73,8 +73,8 @@
     {
       "id": "RB-09",
       "title": "No critical security vulnerability",
-      "status": "FAIL",
-      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 6 high, 1 moderate, 0 low; server: 0 critical, 0 high, 5 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. 1 blocking advisory/advisories: app/plist (high, production) — plist has uncontrolled recursion in its binary property-list parser. 4 advisory/advisories do not block, read the same way CI's tools/ci/npm-audit.mjs reads tools/ci/npm-audit-allowlist.json: app/@capacitor/cli (high, production) — native-run [no advisory of its own; inherited through native-run]; app/native-run (high, production) — plist [no advisory of its own; inherited through plist]; app/simple-plist (high, production) — plist [no advisory of its own; inherited through plist]; app/xcode (high, production) — simple-plist [no advisory of its own; inherited through simple-plist]. Each entry carries a written reachability argument and an expiry; an expired entry suppresses nothing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Note CI audits app/ only (`npm audit --audit-level=high` in the security job), so the server advisories are not currently gated there. Scope: this decides dependency advisories. Application-code vulnerabilities are covered only insofar as tests/security.test.ts and the authorization suites assert them; no SAST or penetration test has been run against this tree.",
+      "status": "PASS",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 0 high, 0 moderate, 0 low; server: 0 critical, 0 high, 0 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
       "checkedBy": "npm-audit"
     },
     {

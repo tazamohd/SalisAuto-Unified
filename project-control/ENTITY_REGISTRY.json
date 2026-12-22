@@ -15,7 +15,7 @@
     "audited": 268,
     "withMoneyColumns": 85,
     "rlsEnabled": 288,
-    "columns": 5327
+    "columns": 5335
   },
   "entities": [
     {
@@ -404,7 +404,6 @@
         "REL-LOAN-CONTRACTS-ORG-ID",
         "REL-EQUIPMENT-WARRANTIES-ORG-ID",
         "REL-CONTRACTS-ORG-ID",
-        "REL-PARTS-ORG-ID",
         "REL-PART-BRANCH-STOCK-ORG-ID",
         "REL-REORDER-RULES-ORG-ID",
         "REL-WAREHOUSE-ZONES-ORG-ID",
@@ -4575,7 +4574,7 @@
       "id": "ENT-USER-LOGIN-DEVICES",
       "property": "userLoginDevices",
       "table": "user_login_devices",
-      "description": "The devices an account has signed in from, one row per device per user. What a \"device\" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so \"have I seen this device before\" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key cascades, which is the one departure from the RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a digest and a browser-family label mean nothing once the account they belong to is gone, the event is already in the append-only audit log, and RESTRICT would make every hard delete of a `users` row fail the moment that user had ever signed in.",
+      "description": "The devices an account has signed in from, one row per device per user. What a \"device\" is here: the SHA-256 of a long-lived id this server set in the `salis_did` cookie, together with the browser and platform family read off the user agent (`auth/devices.ts`). Neither half is stored — the fingerprint is a digest, and the label is the family (`Chrome on Android`), not the agent string. A sign-in whose fingerprint is not already here is a new device: the account holder is emailed and an audit row is written (OC-05/T22). It never refuses a sign-in; it only says one happened. Deliberately not `user_sessions`: a session is one sign-in and is revoked, rotated and expired, so \"have I seen this device before\" cannot be asked of it — a revoked session would make a familiar laptop look new. And deliberately not `device_tokens`, which is a push address a phone registers and a phone that never enables notifications has none. The cookie is a correlator, not a credential: holding it proves nothing and authorizes nothing. Clearing it makes the next sign-in look new, which is the safe direction for this feature to fail in — an alert too many, never one too few. The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled (`drizzle/0183`, release gate RB-11; 0111 created it as cascade). Users are soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly before anonymising the account, so a hard delete of a `users` row must remove the user's devices first.",
       "columns": [
         {
           "property": "id",
@@ -11475,6 +11474,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "phoneKey",
+          "column": "phone_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -11491,7 +11520,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "phone"
+            "phoneKey"
           ]
         },
         {
@@ -11537,6 +11566,30 @@
             "fleet_id"
           ],
           "referencesTable": "fleets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "customers_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -12009,6 +12062,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "plateKey",
+          "column": "plate_key",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -12025,7 +12108,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "plate"
+            "plateKey"
           ]
         },
         {
@@ -12079,6 +12162,30 @@
             "customer_id"
           ],
           "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "vehicles_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -16552,6 +16659,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "stageEnteredAt",
+          "column": "stage_entered_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stageEscalatedAt",
+          "column": "stage_escalated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -16594,6 +16731,14 @@
           "columns": [
             "orgId",
             "appointmentId"
+          ]
+        },
+        {
+          "name": "job_cards_stage_clock_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "stageEnteredAt"
           ]
         },
         {
@@ -51416,6 +51561,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "skuKey",
+          "column": "sku_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -51424,7 +51599,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "sku"
+            "skuKey"
           ]
         },
         {
@@ -51463,7 +51638,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "parts_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -51487,7 +51687,6 @@
       ],
       "collection": "parts",
       "relationshipsOut": [
-        "REL-PARTS-ORG-ID",
         "REL-PARTS-BRANCH-ID"
       ],
       "relationshipsIn": [

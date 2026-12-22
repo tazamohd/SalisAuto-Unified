@@ -80,6 +80,96 @@ export const blockedWorkItem = z.object({
 })
 export type BlockedWorkItem = z.infer<typeof blockedWorkItem>
 
+/* ─────────────────────────────────────────────────────────── stuck jobs */
+
+/** The stages a job can be stuck at. `closed` is the end, so nothing waits
+ *  there. `delivery` and `invoiced` are in: a car QC has passed that nobody
+ *  collects or bills, and a bill nobody settles, are both work that stopped. */
+export const STUCK_JOB_STAGES = ['checkin', 'inspection', 'estimate', 'repair', 'qc', 'delivery', 'invoiced'] as const
+export type StuckJobStage = (typeof STUCK_JOB_STAGES)[number]
+
+/** How long a job may sit at each stage before it is escalated, in minutes,
+ *  when the garage has not set its own figure (`workshop.stuck*Minutes`).
+ *  Clock minutes, not working minutes: a car that came in on Wednesday night
+ *  and is still at check-in on Thursday morning is escalated, and the
+ *  supervisor decides whether that is a problem.
+ *
+ *   - check-in 60: the counter should finish the walkaround within the hour.
+ *   - inspection 240: half a working day to diagnose.
+ *   - estimate 480: a working day for the customer to answer.
+ *   - repair 1440: a day of work. A job waiting on parts is on hold, and
+ *     still counts here, because a hold that runs a day is worth a look.
+ *   - qc 240: half a working day for the inspector to get to it.
+ *   - delivery 1440: a day for the customer to collect a finished car.
+ *   - invoiced 2880: two days for a bill to be settled before it is chased. */
+export const STUCK_JOB_DEFAULT_MINUTES: Readonly<Record<StuckJobStage, number>> = {
+  checkin: 60,
+  inspection: 240,
+  estimate: 480,
+  repair: 1440,
+  qc: 240,
+  delivery: 1440,
+  invoiced: 2880,
+}
+
+/** The organization-decision key that overrides each stage's default. A
+ *  stored `0` switches escalation off for that stage. */
+export const STUCK_JOB_DECISIONS = {
+  checkin: 'workshop.stuckCheckinMinutes',
+  inspection: 'workshop.stuckInspectionMinutes',
+  estimate: 'workshop.stuckEstimateMinutes',
+  repair: 'workshop.stuckRepairMinutes',
+  qc: 'workshop.stuckQcMinutes',
+  delivery: 'workshop.stuckDeliveryMinutes',
+  invoiced: 'workshop.stuckInvoicedMinutes',
+} as const satisfies Record<StuckJobStage, string>
+
+export function isStuckJobStage(stage: string): stage is StuckJobStage {
+  return (STUCK_JOB_STAGES as readonly string[]).includes(stage)
+}
+
+/** The threshold that applies to a stage: the garage's figure when it set
+ *  one, the default otherwise. `null` means escalation is off for the stage
+ *  (a stored `0`, or a stage nothing waits at). */
+export function stuckThresholdMinutes(stage: string, configured: number | null | undefined): number | null {
+  if (!isStuckJobStage(stage)) return null
+  const minutes = configured ?? STUCK_JOB_DEFAULT_MINUTES[stage]
+  return minutes > 0 ? minutes : null
+}
+
+/** Whether a job that entered its stage at `enteredAt` is stuck at `now`, and
+ *  by how much. Pure, so the list, the worker and the tests agree. */
+export function judgeStuck(args: {
+  stage: string
+  enteredAt: Date | string
+  now: Date
+  thresholdMinutes: number | null
+}): { ageMinutes: number; overdueMinutes: number; stuck: boolean } {
+  const ageMinutes = Math.max(0, Math.floor((args.now.getTime() - new Date(args.enteredAt).getTime()) / 60_000))
+  if (args.thresholdMinutes === null) return { ageMinutes, overdueMinutes: 0, stuck: false }
+  const overdueMinutes = Math.max(0, ageMinutes - args.thresholdMinutes)
+  return { ageMinutes, overdueMinutes, stuck: ageMinutes >= args.thresholdMinutes }
+}
+
+/** One row of `GET /workshop/stuck-jobs`. Staff-only, like blocked work. */
+export const stuckJobItem = z.object({
+  jobCardId: ulid,
+  jobCode: z.string(),
+  stage: jobStage,
+  /** When the job entered the stage it is at. */
+  stageEnteredAt: z.string(),
+  ageMinutes: z.number().int().nonnegative(),
+  thresholdMinutes: z.number().int().positive(),
+  overdueMinutes: z.number().int().nonnegative(),
+  /** When the escalation for this stay at this stage was raised, or null if
+   *  the worker has not reached it yet. */
+  escalatedAt: z.string().nullable(),
+  assignedTechId: z.string().nullable(),
+  customerName: z.string(),
+  vehicleLabel: z.string(),
+})
+export type StuckJobItem = z.infer<typeof stuckJobItem>
+
 /* ────────────────────────────────────────────────────────── reception queue */
 
 /** `waiting` — in the lobby. `called` — asked to the counter. `served` — an
