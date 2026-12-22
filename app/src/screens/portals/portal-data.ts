@@ -25,6 +25,24 @@ export function isInProgress(job: JobRow): boolean {
   return !isDone(job) && job.st === 'in_progress'
 }
 
+/** A job card the technician may still work on: not finished, and not
+ *  cancelled.
+ *
+ *  One rule, in one place. The screens that list the technician's own cards
+ *  each used to decide in the browser which of them counted, and the two
+ *  rules were not the same: the job timer tested a status word the API never
+ *  uses ('done', where the API says 'completed'), so a finished card was
+ *  still offered for a timer, while the parts request took only 'pending'
+ *  and 'in_progress'.
+ *
+ *  The server's own rule (4.3.1) is "assigned = not cancelled" - a cancelled
+ *  card is the one status left out, and the finished ones still count as
+ *  assignments. This is that rule with the finished cards taken out: the
+ *  cards a technician may start work on. */
+export function isOpen(job: JobRow): boolean {
+  return !isDone(job) && job.st !== 'cancelled'
+}
+
 /** Local calendar date as the API's `scheduledDate` stores it (YYYY-MM-DD). */
 export function todayIso(now = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, '0')

@@ -18,6 +18,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useWholeCollection } from '@/data/useCollection'
 import { portalApi, type PartRequest, type TechnicianParts } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
+import { isOpen } from '../portal-data'
+import type { JobRow } from '@/screens/workshop/stages'
 import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from './part-request-status'
 
 /* Technician Portal — Parts (BLK-013 wave 2, pack AE; GL-05).
@@ -67,9 +69,15 @@ export function TechnicianPortalParts() {
    * reads the whole set, so the job it links here may sit past row 25, and
    * the row-level scope keeps this to the technician's own jobs. */
   const jobs = useWholeCollection('jobs')
+  /* The technician's own cards that are still open, by the one shared rule
+   * (isOpen: not finished, not cancelled) - the same rule the job timer uses,
+   * and the server's assigned rule (4.3.1) with the finished cards left out.
+   * The two screens used to decide in the browser, each its own way. */
   const openJobs = useMemo(() => {
-    const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; veh: string; st: string }>
-    return rows.filter((row) => row.st === 'pending' || row.st === 'in_progress')
+    const rows = (jobs.data ?? []) as unknown as JobRow[]
+    return rows
+      .filter(isOpen)
+      .map((job) => ({ _id: job._id ?? job.id, id: job.id, veh: job.veh }))
   }, [jobs.data])
   /* The picker carries the row id; the link carries the job code. Both name
    * the same job, so either answers. A code that is not one of this

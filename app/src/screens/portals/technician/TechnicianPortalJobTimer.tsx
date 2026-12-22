@@ -9,13 +9,16 @@ import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
 import {
   jobTimerApi,
   type JobPauseReasonRow,
   type JobTimerEntryRow,
 } from '@/data/repository'
 import { errorText, formatHm, useServerClock } from './time-clock-parts'
+import type { JobRow } from '@/screens/workshop/stages'
+import { isOpen } from '../portal-data'
+import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 
 /** Technician Portal · Job Timer (CC-01, checklist W12).
  *
@@ -23,7 +26,14 @@ import { errorText, formatHm, useServerClock } from './time-clock-parts'
  *  (a note where the reason requires one), resumes and stops it. Net time is the
  *  server's clocked time minus approved pauses; a pending pause waits on the
  *  supervisor queue. With no live API the screen says so and offers no buttons —
- *  it never invents a running timer. */
+ *  it never invents a running timer.
+ *
+ *  The jobs on offer are the technician's own cards, taken from the whole set
+ *  the server holds and kept by one shared rule (isOpen: not finished, not
+ *  cancelled), and the count above them is the server's assigned count (4.3.1)
+ *  — the same number every other technician board shows. This screen used to
+ *  work both out in the browser, with a rule the API's own status vocabulary
+ *  did not match, so a finished card was still offered for a timer. */
 export function TechnicianPortalJobTimer() {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -41,7 +51,11 @@ export function TechnicianPortalJobTimer() {
     queryFn: () => jobTimerApi!.reasons(),
     enabled: live,
   })
-  const jobs = useCollection('jobs')
+  /* Every job card this technician holds, not the first page: the
+   * server's row-level scope keeps the collection to their own cards, and a
+   * card past row 25 was on the server and missing from the picker - a job
+   * they could not start a timer on. */
+  const jobs = useWholeCollection('jobs')
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['job-timer'] })
@@ -68,10 +82,19 @@ export function TechnicianPortalJobTimer() {
   const elapsed = entry ? Math.max(0, Math.floor((nowMs - Date.parse(entry.startedAt)) / 60_000)) : 0
   const net = entry ? Math.max(0, elapsed - entry.pausedMinutes) : 0
 
+  /* The cards a timer may be started on: the technician's own, not
+   * finished and not cancelled - the one shared rule (isOpen), which is the
+   * server's assigned rule (4.3.1) with the finished cards left out. The
+   * count beside it is the server's own, so the number on this screen and the
+   * number on every other technician board are the same number. */
   const assignedJobs = useMemo(() => {
-    const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; cust: string; veh: string; st: string }>
-    return rows.filter((row) => row.st !== 'done' && row.st !== 'delivered' && row.st !== 'cancelled')
+    const rows = (jobs.data ?? []) as unknown as JobRow[]
+    return rows
+      .filter(isOpen)
+      .map((job) => ({ _id: job._id ?? job.id, id: job.id, cust: job.cust, veh: job.veh }))
   }, [jobs.data])
+
+  const summary = useTechnicianJobSummary()
 
   if (live && current.isError) {
     return <ErrorState onRetry={() => void current.refetch()} />
@@ -92,6 +115,15 @@ export function TechnicianPortalJobTimer() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Clock" title={t('Job Timer')} subtitle={t('Track time on an assigned job')} />
+
+      {/* The queue size, from the server's one answer: the job cards assigned
+          to this technician that are not cancelled. */}
+      <p className="m-0 text-[13px] text-muted">
+        {t('Assigned Jobs')}:{' '}
+        <span dir="ltr" className="font-mono font-semibold text-heading">
+          {assignedFigure(summary)}
+        </span>
+      </p>
 
       {!live ? <ReadOnlyNotice message={t('The job timer needs a live server')} /> : null}
 

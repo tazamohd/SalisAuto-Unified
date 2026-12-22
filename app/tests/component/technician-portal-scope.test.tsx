@@ -64,6 +64,20 @@ vi.mock('@/data/repository', async (importOriginal) => {
   return {
     ...actual,
     isLive: true,
+    /* The technician's own count, from the server (4.3.1): every card they
+       are named on that is not cancelled - the twenty-seven open ones and
+       the three finished ones, thirty in all. */
+    get portalApi() {
+      return {
+        technicianJobSummary: async () => ({
+          technicianId: 'tech-1',
+          assigned: 30,
+          total: 30,
+          byStatus: { pending: 26, in_progress: 1, completed: 3, delivered: 0, cancelled: 0 },
+          excludedStatuses: ['cancelled'],
+        }),
+      }
+    },
     repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
   }
 })
@@ -119,12 +133,14 @@ describe('the technician portal counts the whole queue', () => {
 
     const hero = await screen.findByRole('region', { name: 'Technician Portal' })
     // The tiles show a skeleton until the numbers land.
-    await within(hero).findByText('27')
+    await within(hero).findByText('30')
     const values = within(hero).getAllByRole('definition').map((node) => node.textContent)
 
-    // Twenty-seven open jobs, one in progress, three finished, two slots
-    // booked for today. A page-one read would report twenty-five.
-    expect(values).toContain('27')
+    /* "Assigned" is the server's count (4.3.1): the cards assigned to this
+       technician that are not cancelled - all thirty here, the finished ones
+       included. The three beside it are this board's own: the card in
+       progress, the three it has finished, and today's two slots. */
+    expect(values).toContain('30')
     expect(values).toContain('1')
     expect(values).toContain('3')
     expect(values).toContain('2')
@@ -134,7 +150,9 @@ describe('the technician portal counts the whole queue', () => {
     renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
 
     await screen.findByRole('region', { name: 'Technician Portal' })
-    expect(screen.queryByText(/Waiting customer 26/)).not.toBeInTheDocument()
+    /* The queue is the whole set, not the first page of twenty-five: the
+       twenty-sixth job is on the board too. */
+    expect(await screen.findByText(/Waiting customer 26/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Other technician/ })).not.toBeInTheDocument()
   })
 })
