@@ -68,7 +68,7 @@ const paged = (rows: unknown[]) => ({
 })
 
 const decision = (over: Record<string, unknown> = {}) => ({
-  key: 'finance.defaultPaymentTermsDays',
+  key: 'finance.defaultPaymentTermId',
   module: 'settings',
   decision: 'D-002',
   description: 'The organization’s payment term that sets the due date of the invoices it raises.',
@@ -114,7 +114,7 @@ describe('Financial Settings — the default payment term', () => {
     expect(screen.getByTestId('default-terms-preview').textContent).toContain(formatDate(dueSixty, 'en'))
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(live.editor!.set).toHaveBeenCalledWith('finance.defaultPaymentTermsDays', 'term-60'))
+    await waitFor(() => expect(live.editor!.set).toHaveBeenCalledWith('finance.defaultPaymentTermId', 'term-60'))
   })
 
   it('draws the sentence, the term name and the due date in Arabic', async () => {

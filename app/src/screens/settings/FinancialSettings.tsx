@@ -22,7 +22,7 @@ import { riyadhToday } from '@contract/rules/overdue'
 const ORG_TAX_PROFILE_KEY = ['organization'] as const
 
 /** The catalog key that names the organization's default payment term (D-002). */
-const DEFAULT_TERMS_KEY = 'finance.defaultPaymentTermsDays'
+const DEFAULT_TERMS_KEY = 'finance.defaultPaymentTermId'
 
 /** One of the organization's payment terms, as the picker and preview read it. */
 type PaymentTerm = RowOf<'paymentTerms'>

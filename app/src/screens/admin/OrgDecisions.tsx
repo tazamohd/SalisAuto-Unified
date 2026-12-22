@@ -64,7 +64,7 @@ function useSettingCopy(): Record<string, SettingCopy> {
   const gateOn = t('Not set: this check is on.')
   return {
     'finance.fiscalYearStartMonth': { title: t('Financial year start month'), description: t('The calendar month the financial year starts in. Fiscal periods on the finance and BI screens are computed from it.') },
-    'finance.defaultPaymentTermsDays': { title: t('Default payment terms'), description: t('The payment term that sets the due date of the invoices raised. Unset, each invoice carries the due date it was raised with.') },
+    'finance.defaultPaymentTermId': { title: t('Default payment terms'), description: t('The payment term that sets the due date of the invoices raised. Unset, each invoice carries the due date it was raised with.') },
     'kpi.monthlyRevenueTargetHalalas': { title: t('Monthly revenue target'), description: t('Revenue the ledger should recognise in a month.') },
     'kpi.monthlyJobsOpenedTarget': { title: t('Monthly job cards target'), description: t('Job cards the workshop aims to open in a month.') },
     'kpi.averageInvoiceTargetHalalas': { title: t('Average invoice target'), description: t('Target average value of an invoice raised in a month.') },

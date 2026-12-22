@@ -56,7 +56,7 @@ describe('the default payment term in the organization decisions editor', () => 
       list: vi.fn().mockResolvedValue({
         rows: [
           {
-            key: 'finance.defaultPaymentTermsDays',
+            key: 'finance.defaultPaymentTermId',
             module: 'settings',
             decision: 'D-002',
             description: 'The organization’s payment term that sets the due date of the invoices it raises.',
@@ -84,7 +84,7 @@ describe('the default payment term in the organization decisions editor', () => 
     await user.selectOptions(within(card).getByLabelText('Default payment terms'), 'term-60')
     await user.click(within(card).getByRole('button', { name: 'Save' }))
     await waitFor(() =>
-      expect(live.editor!.set).toHaveBeenCalledWith('finance.defaultPaymentTermsDays', 'term-60'),
+      expect(live.editor!.set).toHaveBeenCalledWith('finance.defaultPaymentTermId', 'term-60'),
     )
   })
 })
