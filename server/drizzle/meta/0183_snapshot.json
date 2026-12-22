@@ -25298,7 +25298,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -26300,19 +26300,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "stage_entered_at": {
-          "name": "stage_entered_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "stage_escalated_at": {
-          "name": "stage_escalated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -26423,28 +26410,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "job_cards_stage_clock_idx": {
-          "name": "job_cards_stage_clock_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "stage_entered_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"job_cards\".\"deleted_at\" is null and \"job_cards\".\"stage\" <> 'closed' and \"job_cards\".\"stage_escalated_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -56289,6 +56254,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "72110298-3200-4a67-a0c1-8e72aaff7333",
+  "id": "fda7e923-628f-44fa-a6a2-8a8c1d80daaf",
   "prevId": "636027c7-66dd-42c1-9824-e950137a2f5c"
 }
