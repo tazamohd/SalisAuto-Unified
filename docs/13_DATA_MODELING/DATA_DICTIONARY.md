@@ -34,7 +34,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `status_reason` | text | nullable | — | — | — |
 | `status_changed_at` | timestamptz | nullable | — | — | — |
 | `status_changed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `saas_plan_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `saas_plan_id` | varchar(ULID_LENGTH) | nullable | FK → saasPlans | — | — |
 
 ## `saas_plans`
 
@@ -7859,7 +7859,7 @@ The organization's business registration — its legal identity (V5-01, 0103). 0
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
-| `org_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `org_id` | varchar(ULID_LENGTH) | nullable | FK → organizations | — | — |
 | `kind` | varchar(16) | NOT NULL | — | 'garage' | — |
 | `legal_name` | varchar(200) | NOT NULL | — | — | — |
 | `legal_name_ar` | varchar(200) | nullable | — | — | — |
