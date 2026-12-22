@@ -45,14 +45,20 @@ function useVehicleCount(status?: VehicleStatus) {
 /** The register's total and each status's share of it. Fixed hook order: one
  *  count per status, always.
  *
- *  The "in service" share is not here: a vehicle is in the workshop while one
- *  of its job cards is open, and that is the server's own count
- *  (`GET /vehicle-presence`), not a tally of the register's status flag. */
+ *  This is the register's own tally: the share of vehicles whose stored
+ *  `status` says "service". It is what the In Service chip filters, so it
+ *  has to match the rows it filters.
+ *
+ *  The figure above the register — the vehicles in the workshop now — is a
+ *  different number and comes from the server's open job cards
+ *  (`GET /vehicle-presence`): a vehicle is in the workshop while a card is
+ *  open, not while somebody typed a word in a field. */
 export function useVehicleCounts() {
   const all = useVehicleCount()
   const active = useVehicleCount('active')
+  const service = useVehicleCount('service')
   const inactive = useVehicleCount('inactive')
-  return { all, active, inactive }
+  return { all, active, service, inactive }
 }
 
 type VehicleCounts = ReturnType<typeof useVehicleCounts>
