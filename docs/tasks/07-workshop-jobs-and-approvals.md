@@ -730,7 +730,7 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 **Staff-side customer approval context**
 
 - Priority / suggested owner: P1 / Unassigned
-- Status: Open
+- Status: Closed — connected for this release (product owner, 2026-12-22)
 - Workstream / phase: Capability disposition / API/product scope
 - Dependencies: REM-T00; REM-T05; REM-T18
 - Source: LIVE unavailable-feature table and page inventory
@@ -759,9 +759,9 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
 - **Persistence through the screen.** `app/e2e/live/journey.full.spec.ts`, run by CI's live job, has the advisor open `/customer-approval` with the estimate attached. It sends the code, reads it from the API log (`OTP_TRANSPORT=log`, no SMS provider), verifies it, signs with a typed name and sees "Signed and authorised". The manager's estimate screen then shows the signature. Rerun locally on 2026-12-22 with `estimate-approval.spec.ts`: both passed.
 - **Not covered.** No live browser test signs in as a customer and signs from the portal's approvals list. That hand-off is covered by `tests/client-portal-approvals.test.tsx`, and the endpoints by the server tests above. Recorded as a follow-up.
 - **External dependency.** Real SMS delivery needs a configured provider (row G-26 in `docs/gov-access/REGISTER.md`). Without one, `request-approval-otp` refuses with 503 and the page says so rather than claiming a code was sent.
-- **Disposition:** awaiting the product owner. The evidence supports "connected for this release".
+- **Disposition:** connected for this release. The product owner decided this on 2026-12-22, based on the evidence above.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
 ### API-043
 
