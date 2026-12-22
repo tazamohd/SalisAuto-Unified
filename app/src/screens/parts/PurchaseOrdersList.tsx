@@ -14,7 +14,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { formatDate, todayIso, workshopDay } from '@/lib/formatDate'
+import { formatDate, todayIso } from '@/lib/formatDate'
+import { storedDay, useWorkshopTimeZone } from '@/lib/workshopTimeZone'
 
 /** All purchase orders raised against the workshop's own suppliers (BLK-004):
  *  read through the repository seam from `purchaseOrders` — the same
@@ -61,11 +62,11 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
  *  open order (the contract's one list) can be late: a draft is not an order
  *  yet, so nobody is waiting on its goods; an order whose goods have arrived
  *  is done, and a closed one has been received on its way there. */
-function isOverdue(po: PurchaseOrder): boolean {
+function isOverdue(po: PurchaseOrder, timeZone: string): boolean {
   if (!OPEN_PURCHASE_ORDER_STATUSES.includes(po.status)) return false
-  const expected = workshopDay(po.expectedAt)
+  const expected = storedDay(po.expectedAt)
   if (!expected) return false
-  return expected < todayIso()
+  return expected < todayIso(new Date(), timeZone)
 }
 
 
@@ -74,6 +75,7 @@ export function PurchaseOrdersList() {
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { can } = useSession()
+  const timeZone = useWorkshopTimeZone()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
 
   /* Raising an order is the procurement module's create. Only a role that
@@ -107,7 +109,7 @@ export function PurchaseOrdersList() {
       cell: (po) => (
         <span className="flex items-center gap-2">
           <span className="text-muted">{formatDate(po.expectedAt, language)}</span>
-          {isOverdue(po) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+          {isOverdue(po, timeZone) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
         </span>
       ),
     },
@@ -142,7 +144,7 @@ export function PurchaseOrdersList() {
           <MobileCardRow label={t('Expected')}>
             <span className="flex items-center gap-2">
               <span>{formatDate(po.expectedAt, language)}</span>
-              {isOverdue(po) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
+              {isOverdue(po, timeZone) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
             </span>
           </MobileCardRow>
         </>

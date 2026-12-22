@@ -41,6 +41,7 @@ import { BelowReorder, BoardSection, CeilingNote, LineRows, LinesTable, SummaryR
 import { partsFlowHrefs } from './parts-flow'
 import { checkPurchaseOrderExpectedDate } from '@contract/rules/procurement'
 import { todayIso } from '@/lib/formatDate'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
 
 /* The order arithmetic, the line/supplier/receiving modals and the orders
  * panel live in `./purchase-order/`; this path keeps exporting all of them. */
@@ -50,23 +51,24 @@ export { ReceiveLineModal } from './purchase-order/modals'
 
 /* ═══════════════════════════════════════════════════════════════ the screen */
 
-const orderSchema = z
-  .object({
-    supplierId: z.string().trim().min(1, 'Choose a supplier from the directory.'),
-    expectedDate: z.string().trim().min(1, 'Set the expected delivery date.'),
-  })
-  .superRefine((values, ctx) => {
-    /* The order is raised today, so it cannot be expected to arrive before
-     * today. The rule is the contract's: the server enforces it too, and the
-     * two cannot disagree about what an expected date may be. */
-    const failure = checkPurchaseOrderExpectedDate({
-      expectedDate: values.expectedDate,
-      orderedOn: todayIso(),
+const orderSchema = (orderedOn: string) =>
+  z
+    .object({
+      supplierId: z.string().trim().min(1, 'Choose a supplier from the directory.'),
+      expectedDate: z.string().trim().min(1, 'Set the expected delivery date.'),
     })
-    if (failure) {
-      ctx.addIssue({ code: 'custom', path: ['expectedDate'], message: failure.message })
-    }
-  })
+    .superRefine((values, ctx) => {
+      /* The order is raised today, so it cannot be expected to arrive before
+       * today. The rule is the contract's: the server enforces it too, and the
+       * two cannot disagree about what an expected date may be. */
+      const failure = checkPurchaseOrderExpectedDate({
+        expectedDate: values.expectedDate,
+        orderedOn,
+      })
+      if (failure) {
+        ctx.addIssue({ code: 'custom', path: ['expectedDate'], message: failure.message })
+      }
+    })
 
 const STAGE = 'Purchase order'
 const BACK_TO = '/inventory'
@@ -149,10 +151,12 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
 
   /* The order date this screen shows and the date the expected-date rule
    * compares against are the same day: the workshop's own. */
-  const today = todayIso()
+  const timeZone = useWorkshopTimeZone()
+  const today = todayIso(new Date(), timeZone)
+  const schema = useMemo(() => orderSchema(today), [today])
 
   const form = useZodForm({
-    schema: orderSchema,
+    schema,
     initial: { supplierId: linkedId, expectedDate: '' },
     async onSubmit(values) {
       if (!api) return
