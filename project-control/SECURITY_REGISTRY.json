@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -35,7 +35,6 @@
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
-      "bank_accounts",
       "bank_statements",
       "bi_dashboard_widgets",
       "bi_insights",
@@ -358,7 +357,6 @@
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
-      "bank_accounts",
       "bank_statements",
       "bi_dashboard_widgets",
       "bi_insights",
@@ -10086,42 +10084,6 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0182_employee_cost_breakdown.sql"
-      },
-      {
-        "name": "p_tenant",
-        "appliesTo": "bank_accounts",
-        "type": "PERMISSIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
-        "purpose": null,
-        "file": "server/drizzle/0184_bank_account_opening_balance.sql"
-      },
-      {
-        "name": "r_branch",
-        "appliesTo": "bank_accounts",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
-        "purpose": null,
-        "file": "server/drizzle/0184_bank_account_opening_balance.sql"
-      },
-      {
-        "name": "r_self",
-        "appliesTo": "bank_accounts",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) <> 'self'",
-        "purpose": null,
-        "file": "server/drizzle/0184_bank_account_opening_balance.sql"
-      },
-      {
-        "name": "r_external",
-        "appliesTo": "bank_accounts",
-        "type": "RESTRICTIVE",
-        "command": "ALL",
-        "predicate": "(SELECT app_scope()) <> 'external'",
-        "purpose": null,
-        "file": "server/drizzle/0184_bank_account_opening_balance.sql"
       }
     ],
     "triggers": [
@@ -12147,12 +12109,6 @@
         "table": "employee_cost_lines",
         "function": "bump_version",
         "file": "server/drizzle/0182_employee_cost_breakdown.sql"
-      },
-      {
-        "name": "bank_accounts_bump_version",
-        "table": "bank_accounts",
-        "function": "bump_version",
-        "file": "server/drizzle/0184_bank_account_opening_balance.sql"
       }
     ],
     "contextFunctions": [
@@ -12162,9 +12118,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 280,
-      "rlsEnabled": 321,
-      "forced": 321,
+      "tenantScopedTables": 279,
+      "rlsEnabled": 320,
+      "forced": 320,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12352,8 +12308,7 @@
       "server/drizzle/0180_registration_cr_claim_policy.sql",
       "server/drizzle/0181_payroll_period_month.sql",
       "server/drizzle/0182_employee_cost_breakdown.sql",
-      "server/drizzle/0183_expense_document_sequence.sql",
-      "server/drizzle/0184_bank_account_opening_balance.sql"
+      "server/drizzle/0183_no_cascading_deletes.sql"
     ]
   },
   "authenticationSurface": [

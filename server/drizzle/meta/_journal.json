@@ -1285,14 +1285,21 @@
       "idx": 183,
       "version": "7",
       "when": 1795709018160,
-      "tag": "0183_expense_document_sequence",
+      "tag": "0183_no_cascading_deletes",
       "breakpoints": true
     },
     {
       "idx": 184,
       "version": "7",
-      "when": 1795709019160,
-      "tag": "0184_bank_account_opening_balance",
+      "when": 1795709019161,
+      "tag": "0184_expense_document_sequence",
+      "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1795709020161,
+      "tag": "0185_bank_account_opening_balance",
       "breakpoints": true
     }
   ]

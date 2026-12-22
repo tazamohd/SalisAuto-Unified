@@ -131,7 +131,7 @@ export const invoiceSummaryRollup = pgTable(
   {
     orgId: varchar('org_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => organizations.id, { onDelete: 'cascade' }),
+      .references(() => organizations.id, { onDelete: 'restrict' }),
     branchId: varchar('branch_id', { length: ULID_LENGTH }),
     status: varchar('status', { length: 20 }).notNull(),
     invoiceCount: bigint('invoice_count', { mode: 'number' }).notNull().default(0),

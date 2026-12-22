@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout'
 import { Money } from '@/components/ui/Money'
-import { Loading, EmptyState } from '@/components/ui/States'
+import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railLabelFor, type JobRow } from './stages'
@@ -31,12 +31,53 @@ export function JobCardPrint() {
   const jobs = useRecord('jobs', jobId)
   const job = jobs.data as JobRow | undefined
 
-  const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
+  /* Asked only once the id they filter by is known: an empty `filter[…]=`
+   * is a wasted round trip, not "no rows". */
+  const invoices = useCollection(
+    'invoices',
+    { filter: { jobCardId: job?._id ?? '' } },
+    { enabled: Boolean(job?._id) },
+  )
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+  const lines = useCollection(
+    'invoiceLines',
+    { filter: { invoiceId: invoice?._id ?? '' } },
+    { enabled: Boolean(invoice?._id) },
+  )
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   if (jobs.isLoading) return <Loading label={t('Loading job card...')} />
+  /* A failed read is not a missing card: "not found" would send the advisor
+   * looking for a card that exists. */
+  if (jobs.isError) {
+    return (
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={jobs.error?.message}
+        onRetry={() => void jobs.refetch()}
+      />
+    )
+  }
+  /* The parts and labour are printed on paper the customer signs, so a card
+   * whose lines failed to load is not printed as though it had none. A role
+   * that may read the card but not the bill (`forbidden`) still prints it:
+   * the billed sections are left off, as for a card with no invoice yet. */
+  const billFailure = [invoices.error, lines.error].find(
+    (error) => error != null && error.code !== 'forbidden',
+  )
+  if (billFailure) {
+    return (
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={billFailure.message}
+        onRetry={() => {
+          void invoices.refetch()
+          void lines.refetch()
+        }}
+      />
+    )
+  }
+  if (invoices.isLoading || lines.isLoading) return <Loading label={t('Loading job card...')} />
   if (!job) {
     return (
       <EmptyState
@@ -96,7 +137,7 @@ export function JobCardPrint() {
           </div>
 
           {/* Signature lines */}
-          <div className="flex items-end justify-between gap-8 pt-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 pt-4">
             <div className="space-y-6">
               <SignatureLine label={t('Technician Signature')} />
               {technicianName && (
@@ -163,32 +204,35 @@ export function JobCardPrint() {
           <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-salis-blue">
             {t('Work Performed')}
           </h4>
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-surface">
-                <Th align="start">#</Th>
-                <Th align="start">{t('Description')}</Th>
-                <Th align="end">{t('Qty')}</Th>
-                <Th align="end">{t('Rate')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {labour.map((line, index) => (
-                <tr key={line._id ?? `l-${index}`} className="border-b border-border">
-                  <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
-                  <td className="px-3 py-2 text-heading">
-                    {rtl && line.ar ? line.ar : line.desc}
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <span dir="ltr" className="font-mono">{line.qty}</span>
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <Money sar={line.unit} className="text-body" />
-                  </td>
+          {/* Only the table scrolls on a narrow screen, not the document. */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-surface">
+                  <Th align="start">#</Th>
+                  <Th align="start">{t('Description')}</Th>
+                  <Th align="end">{t('Qty')}</Th>
+                  <Th align="end">{t('Rate')}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {labour.map((line, index) => (
+                  <tr key={line._id ?? `l-${index}`} className="border-b border-border">
+                    <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
+                    <td className="px-3 py-2 text-heading">
+                      {rtl && line.ar ? line.ar : line.desc}
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <span dir="ltr" className="font-mono">{line.qty}</span>
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <Money sar={line.unit} className="text-body" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -198,38 +242,41 @@ export function JobCardPrint() {
           <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-salis-blue">
             {t('Parts Used')}
           </h4>
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-surface">
-                <Th align="start">#</Th>
-                <Th align="start">{t('Part')}</Th>
-                <Th align="start">{t('Code')}</Th>
-                <Th align="end">{t('Qty')}</Th>
-                <Th align="end">{t('Unit Price')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {parts.map((part, index) => (
-                <tr key={part._id ?? `p-${index}`} className="border-b border-border">
-                  <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
-                  <td className="px-3 py-2 text-heading">
-                    {rtl && part.ar ? part.ar : part.desc}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className="font-mono text-xs text-muted" dir="ltr">
-                      {part.part || '-'}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <span dir="ltr" className="font-mono">{part.qty}</span>
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    <Money sar={part.unit} className="text-body" />
-                  </td>
+          {/* Only the table scrolls on a narrow screen, not the document. */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-surface">
+                  <Th align="start">#</Th>
+                  <Th align="start">{t('Part')}</Th>
+                  <Th align="start">{t('Code')}</Th>
+                  <Th align="end">{t('Qty')}</Th>
+                  <Th align="end">{t('Unit Price')}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {parts.map((part, index) => (
+                  <tr key={part._id ?? `p-${index}`} className="border-b border-border">
+                    <td className="px-3 py-2 text-xs text-muted">{index + 1}</td>
+                    <td className="px-3 py-2 text-heading">
+                      {rtl && part.ar ? part.ar : part.desc}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className="font-mono text-xs text-muted" dir="ltr">
+                        {part.part || '-'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <span dir="ltr" className="font-mono">{part.qty}</span>
+                    </td>
+                    <td className="px-3 py-2 text-end">
+                      <Money sar={part.unit} className="text-body" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
