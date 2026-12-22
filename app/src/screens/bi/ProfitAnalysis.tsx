@@ -192,7 +192,7 @@ export function ProfitAnalysis() {
   const picker = biReports ? (
     <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
   ) : null
-  const actions = <ExportPrintActions onExport={exportRows} exportDisabled={!data || data.accounts.length === 0} />
+  const actions = <ExportPrintActions onExport={exportRows} exportDisabled={!data || data.accounts.length === 0} module="execreports" />
 
   const branchColumns: Column<BiBranch>[] = [
     { header: 'Branch', cell: (b) => <span className="font-medium text-heading">{b.branchName ?? t('No branch')}</span> },

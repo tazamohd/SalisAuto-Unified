@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1581,9 +1581,8 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 22,
+      "screenCount": 21,
       "screens": [
-        "D-Departments",
         "D-HRPayroll",
         "D-TechnicianKB",
         "D-Technicians",
@@ -1606,7 +1605,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 19,
       "entities": [
         "employees",
         "leaveRequests",
@@ -2494,12 +2493,13 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 56,
+      "screenCount": 57,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
         "D-Branches",
         "D-Dashboard",
+        "D-Departments",
         "D-ForcePasswordChange",
         "D-GlobalSearch",
         "D-Integrations",
@@ -2553,7 +2553,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 51,
+      "dataBackedScreens": 52,
       "entities": [
         "departments",
         "branches",

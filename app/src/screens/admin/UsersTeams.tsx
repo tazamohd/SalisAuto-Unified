@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
 import { isRoleId, roleMeta } from '@/data/rbac'
@@ -104,6 +105,12 @@ const TEAM_ICON_BG: Record<string, [string, string]> = {
 
 export function UsersTeams() {
   const { t, language } = usePreferences()
+  const { can } = useSession()
+  /* Audit RM4: the manager holds admin `v` only, so the page is read-only for
+   * them. The server already refuses (admin:c to add, admin:e to change the
+   * end date); the buttons now say the same. */
+  const mayAddStaff = can('admin', 'c')
+  const mayEditExpiry = can('admin', 'e')
   const isMobile = useIsMobile()
   const [q, setQ] = useState('')
 
@@ -202,7 +209,15 @@ export function UsersTeams() {
          clearing it. Orange when there is a date, because an account about to
          stop working is a thing to act on. */
       header: 'Ends',
-      cell: (u) => (
+      cell: (u) => !mayEditExpiry ? (
+        u.expiresAt ? (
+          <span className="whitespace-nowrap font-action text-[12px] text-salis-orange-ink">
+            {formatDate(u.expiresAt, language, DATE)}
+          </span>
+        ) : (
+          <span className="font-action text-[12px] text-muted">{t('No end date')}</span>
+        )
+      ) : (
         <button
           type="button"
           onClick={() => setExpiryFor(u)}
@@ -274,20 +289,20 @@ export function UsersTeams() {
             <p className="mt-1 text-sm text-muted">{t('Administration')}</p>
           </div>
         </div>
-        <div className="flex gap-2.5">
-          <Button
-            variant="outline"
-            disabled={!isLive}
-            onClick={() => setAddStaffOpen(true)}
-          >
-            <Icon name="UserPlus" size={15} />
-            {t('Add Staff')}
-          </Button>
-          <Button disabled={!isLive}>
-            <Icon name="Plus" size={16} />
-            {t('Create Team')}
-          </Button>
-        </div>
+        {/* "Create Team" is gone: it had no handler and no teams API behind
+            it (audit RM4, T4). */}
+        {mayAddStaff ? (
+          <div className="flex gap-2.5">
+            <Button
+              variant="outline"
+              disabled={!isLive}
+              onClick={() => setAddStaffOpen(true)}
+            >
+              <Icon name="UserPlus" size={15} />
+              {t('Add Staff')}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       {isLive ? (
@@ -453,6 +468,9 @@ export function UsersTeams() {
         onSaved={reloadStaff}
       />
 
+      {/* The team cards are design fixtures with no teams API behind them, so a
+          live tenant saw made-up teams (audit T4). Show them only in the demo. */}
+      {!isLive ? (
       <Card className="p-4 sm:p-6">
         <h2 className="mb-4 text-base font-bold text-heading">{t('Teams')}</h2>
         <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-3 gap-4'}>
@@ -482,6 +500,7 @@ export function UsersTeams() {
           })}
         </div>
       </Card>
+      ) : null}
     </div>
   )
 }

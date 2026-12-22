@@ -22,7 +22,9 @@
  *    already registered where they cannot see it (another branch, for a
  *    branch-scoped role): the plate index is organization-wide, so the insert
  *    skips on the conflict instead of failing the card, and nothing about the
- *    hidden car is read or changed.
+ *    hidden car is read or changed. A concurrent request that registers the
+ *    same plate first is a different case: the insert skips, the plate is
+ *    read back under the caller's RLS, and the visible winner is linked.
  *  - **The owner, when the car has none.** A card opened for a named customer
  *    on a registered car with no owner of record makes that customer the owner
  *    — when the caller may edit vehicles (`vehicles:e`). Owning a car is what
@@ -176,10 +178,16 @@ async function registerVehicle(tx: Tx, principal: Principal, input: JobVehicleIn
     createdBy: principal.userId,
     updatedBy: principal.userId,
   }
-  /* No conflict target: the plate index is partial, and a conflict means the
-   * plate is registered where this caller cannot see it. */
+  /* No conflict target: the plate index is partial. A conflict means either a
+   * concurrent request just registered the same plate, or it is registered
+   * where this caller cannot see it. Re-read by plate under the caller's RLS
+   * so a visible winner is linked instead of leaving the card unlinked; an
+   * invisible plate still reads as absent and returns null. */
   const [inserted] = await tx.insert(vehicles).values(values).onConflictDoNothing().returning({ id: vehicles.id })
-  if (!inserted) return null
+  if (!inserted) {
+    const winner = await findVehicleByPlate(tx, input.vehiclePlate as string)
+    return winner?.id ?? null
+  }
   await writeAudit(tx, {
     actor: principal,
     action: 'create',

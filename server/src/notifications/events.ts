@@ -23,9 +23,15 @@
  */
 import type { NotificationSeverity } from '@salis/contract'
 import type { Database } from '../db/client'
-import { systemPrincipal } from '../db/tenant'
+import { systemPrincipal, type Principal, type Tx } from '../db/tenant'
 import type { RequestMeta } from '../http/context'
-import { notify, type NotificationEvent } from './notify'
+import {
+  fileNotificationInTx,
+  notify,
+  pushFiledNotification,
+  type FiledNotification,
+  type NotificationEvent,
+} from './notify'
 import type { PushTransport } from './push'
 
 /** The actor notification rows and their audit entries are written as. Not a
@@ -66,11 +72,27 @@ export interface EventTarget {
   actorUserId?: string | null
 }
 
+/** An event filed by `Notifier.fileInTx` inside the producer's transaction —
+ *  the inbox row is on file; `deliver` pushes it after the commit. */
+export interface FiledEvent {
+  target: EventTarget
+  event: NotificationEvent
+  filed: FiledNotification
+}
+
 export interface Notifier {
   /** Files the event and returns the inbox row's id, so a producer can point
    *  at the row it created. `undefined` when the event could not be filed —
    *  the fault is swallowed and logged, exactly as it always was. */
   emit(target: EventTarget, event: NotificationEvent, meta?: Partial<RequestMeta>): Promise<string | undefined>
+  /** Files the event's inbox row inside the producer's own transaction, so the
+   *  record commits atomically with what caused it. Pair with `deliver` after
+   *  the commit. Throws when the row cannot be written, so the caller's
+   *  transaction rolls back and the next pass retries. */
+  fileInTx(tx: Tx, target: EventTarget, event: NotificationEvent, meta?: Partial<RequestMeta>): Promise<FiledEvent>
+  /** Pushes an event filed by `fileInTx` to its recipients. Runs after the
+   *  commit and never throws. */
+  deliver(filed: FiledEvent): Promise<void>
 }
 
 interface Log {
@@ -78,16 +100,34 @@ interface Log {
 }
 
 export function createNotifier(deps: { db: Database; push: PushTransport }, log?: Log): Notifier {
+  const principalFor = (target: EventTarget): Principal => ({
+    ...systemPrincipal(target.orgId, NOTIFIER_USER_ID),
+    branchId: target.branchId,
+  })
+  const addressed = (target: EventTarget, event: NotificationEvent): NotificationEvent => ({
+    ...event,
+    excludeUserIds: [...(event.excludeUserIds ?? []), ...(target.actorUserId ? [target.actorUserId] : [])],
+  })
   return {
     async emit(target, event, meta = {}) {
-      const principal = { ...systemPrincipal(target.orgId, NOTIFIER_USER_ID), branchId: target.branchId }
-      const excludeUserIds = [...(event.excludeUserIds ?? []), ...(target.actorUserId ? [target.actorUserId] : [])]
       try {
-        const { notification } = await notify(deps, principal, { ...event, excludeUserIds }, meta)
+        const { notification } = await notify(deps, principalFor(target), addressed(target, event), meta)
         return notification.id
       } catch (error) {
         log?.warn({ err: error, category: event.category, title: event.title }, 'a notification event was not filed')
         return undefined
+      }
+    },
+    async fileInTx(tx, target, event, meta = {}) {
+      const effective = addressed(target, event)
+      const filed = await fileNotificationInTx(tx, principalFor(target), effective, meta)
+      return { target, event: effective, filed }
+    },
+    async deliver(entry) {
+      try {
+        await pushFiledNotification(deps, principalFor(entry.target), entry.event, entry.filed)
+      } catch (error) {
+        log?.warn({ err: error, category: entry.event.category, title: entry.event.title }, 'a filed notification could not be pushed')
       }
     },
   }

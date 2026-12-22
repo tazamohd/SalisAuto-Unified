@@ -186,7 +186,7 @@ export function SalesReports() {
         icon="TrendingUp"
         title={t('Revenue analysis')}
         subtitle={t('Revenue, VAT and receivable by invoice')}
-        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
+        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} module="execreports" />}
       />
 
       {isLive ? (
