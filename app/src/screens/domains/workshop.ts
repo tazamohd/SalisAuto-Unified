@@ -10,6 +10,7 @@
  *  otherwise — `shell: null` for a screen with no chrome, or a shell component
  *  this domain owns and imports here. */
 import type { DomainScreens } from '../registry'
+import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { JobCardDetail } from '../workshop/JobCardDetail'
 import { ApprovalInbox } from '../workshop/ApprovalInbox'
 import { DeclinedJobs } from '../workshop/DeclinedJobs'
@@ -64,8 +65,13 @@ export const SCREENS: DomainScreens = {
   CannedJobs,
   EstimateDetail,
   AppointmentCalendar,
-  TechnicianSchedule,
-  TechnicianKB,
+  /* The technician's own two screens wear the technician's chrome (4.3.3 ·
+   * RT5): the schedule and the knowledge base are workshop screens that the
+   * technician opens from their own workspace, and they used to break out of
+   * the portal shell into the operational one. The shell is role-aware, so the
+   * service advisor who plans the week still gets the operational chrome. */
+  TechnicianSchedule: { component: TechnicianSchedule, shell: TechnicianShell },
+  TechnicianKB: { component: TechnicianKB, shell: TechnicianShell },
   OBDDiagnostics,
   DiagnosticReport,
   WorkshopReports,
