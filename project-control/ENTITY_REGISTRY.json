@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-18",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -30127,6 +30127,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
+        "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
@@ -60625,6 +60626,7 @@
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
         "TS-APP-TESTS-HR-ROSTER-WEEK-TEST-TS",
         "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
+        "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]

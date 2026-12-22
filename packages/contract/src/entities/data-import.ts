@@ -98,7 +98,7 @@ export interface ImportSpec {
    *  helpers are shared; the route is not. */
   entity: ImportEntity | string
   /** The RBAC module whose `c` grant creating one such record already needs. */
-  module: 'customers' | 'vehicles' | 'inventory' | 'accounting' | 'procurement' | 'hr' | 'departments' | 'crm' | 'jobcards'
+  module: 'customers' | 'vehicles' | 'inventory' | 'accounting' | 'procurement' | 'hr' | 'departments' | 'crm' | 'jobcards' | 'estimates'
   columns: readonly ImportColumn[]
   /** The contract schema a row must pass — the same one `POST /{collection}`
    *  validates against, so an import can never accept what a single create would
@@ -286,7 +286,7 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
    * name are one package (`groupCannedJobImportRows`). */
   [CANNED_JOB_IMPORT_ENTITY]: {
     entity: CANNED_JOB_IMPORT_ENTITY,
-    module: 'jobcards',
+    module: 'estimates',
     columns: [
       { name: 'name', kind: 'text' },
       { name: 'nameAr', kind: 'text' },

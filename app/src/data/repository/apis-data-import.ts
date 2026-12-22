@@ -9,7 +9,9 @@
  *  refuses. */
 import type { GenericImportEntity, OdooImportEntity, OdooImportResult } from '@contract'
 
-export type ImportEntityKey = GenericImportEntity
+/* Service packages (canned-jobs): one row is one line of a package, not a
+ * record, so it is not a generic import entity but the route accepts it. */
+export type ImportEntityKey = GenericImportEntity | 'canned-jobs'
 export type OdooImportEntityKey = OdooImportEntity
 export type { OdooImportResult }
 
@@ -26,6 +28,20 @@ export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>
   fleets: ['name', 'contractStatus', 'contractType', 'contractValueHalalas', 'contractStartDate', 'contractEndDate', 'renewalDate', 'contactName', 'contactPhone', 'contactEmail'],
   leads: ['name', 'company', 'valueHalalas', 'source', 'stage', 'leadDate', 'score'],
   towProviders: ['name', 'phone', 'status', 'notes'],
+  'canned-jobs': [
+    'name',
+    'nameAr',
+    'category',
+    'description',
+    'service',
+    'standardMinutes',
+    'lineDescription',
+    'lineDescriptionAr',
+    'lineKind',
+    'qty',
+    'unitPriceHalalas',
+    'partSku',
+  ],
 }
 
 /** `IMPORT_MAX_ROWS` in the contract. */
@@ -59,4 +75,5 @@ export const IMPORT_EXPORT_PATHS: Readonly<Record<ImportEntityKey, string>> = {
   fleets: 'fleets',
   leads: 'crm/leads',
   towProviders: 'towing/providers',
+  'canned-jobs': 'canned-jobs',
 }

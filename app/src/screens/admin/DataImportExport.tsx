@@ -48,7 +48,10 @@ import { IMPORT_TEMPLATES, importTemplateCsv, importTemplatesInOrder } from '@co
 
 /** In migration order (`import-templates.ts` in the contract): zones before
  *  the parts put away in them, customers before the vehicles that name them. */
-const ENTITIES: readonly ImportEntityKey[] = importTemplatesInOrder().map((template) => template.entity)
+const GENERIC_ENTITIES: readonly ImportEntityKey[] = importTemplatesInOrder().map((template) => template.entity)
+/* Service packages are not in the template pack (one row is one line of a
+ * package, not a record), so the screen lists them after the generic ones. */
+const ENTITIES: readonly ImportEntityKey[] = [...GENERIC_ENTITIES, 'canned-jobs']
 const ENTITY_LABEL: Record<ImportEntityKey, string> = {
   warehouseZones: 'Warehouse zones',
   parts: 'Parts',
@@ -60,6 +63,7 @@ const ENTITY_LABEL: Record<ImportEntityKey, string> = {
   employees: 'Employees',
   leads: 'Sales leads',
   towProviders: 'Tow providers',
+  'canned-jobs': 'Services and labour fees',
 }
 
 /** The module each entity's rows live under — `GET /{collection}/export` is
@@ -75,6 +79,7 @@ const ENTITY_MODULE: Record<ImportEntityKey, string> = {
   employees: 'hr',
   leads: 'crm',
   towProviders: 'jobcards',
+  'canned-jobs': 'estimates',
 }
 
 /** What each column takes, in the session's language, from the contract's
@@ -82,7 +87,8 @@ const ENTITY_MODULE: Record<ImportEntityKey, string> = {
  *  from, so the guide on screen and the file agree. */
 function ColumnGuide({ entity }: { entity: ImportEntityKey }) {
   const { t, rtl } = usePreferences()
-  const template = IMPORT_TEMPLATES[entity]
+  const template = entity === 'canned-jobs' ? undefined : IMPORT_TEMPLATES[entity]
+  if (!template) return null
   return (
     <details className="rounded-lg border border-border">
       <summary className="cursor-pointer px-3 py-2 text-[12.5px] font-semibold text-heading">{t('What each column takes')}</summary>
@@ -224,7 +230,8 @@ export function DataImportExport() {
     void file.text().then(setCsv)
   }
 
-  const exportable = ENTITIES.filter((key) => can(ENTITY_MODULE[key], 'x'))
+  /* Service packages have no export route: they are imported, never exported. */
+  const exportable = ENTITIES.filter((key) => key !== 'canned-jobs' && can(ENTITY_MODULE[key], 'x'))
 
   const importCard = !mayImport ? null : (
     <Card className="flex flex-col gap-3 p-4">
@@ -246,24 +253,43 @@ export function DataImportExport() {
             </option>
           ))}
         </Select>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => downloadCsv(`${entity}-template.csv`, importTemplateCsv(entity).replace(/^\uFEFF/, ''))}
-        >
-          <Icon name="Download" size={14} />
-          {t('Download template')}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => downloadCsv(`${entity}-example.csv`, importTemplateCsv(entity, { examples: true }).replace(/^\uFEFF/, ''))}
-        >
-          <Icon name="FileText" size={14} />
-          {t('Download example')}
-        </Button>
+        {entity === 'canned-jobs' ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => downloadCsv(`${entity}-template.csv`, `${IMPORT_COLUMNS[entity].join(',')}
+`)}
+          >
+            <Icon name="Download" size={14} />
+            {t('Download template')}
+          </Button>
+        ) : (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => downloadCsv(`${entity}-template.csv`, importTemplateCsv(entity).replace(/^\uFEFF/, ''))}
+            >
+              <Icon name="Download" size={14} />
+              {t('Download template')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => downloadCsv(`${entity}-example.csv`, importTemplateCsv(entity, { examples: true }).replace(/^\uFEFF/, ''))}
+            >
+              <Icon name="FileText" size={14} />
+              {t('Download example')}
+            </Button>
+          </>
+        )}
       </div>
       <ColumnGuide entity={entity} />
+      {entity === 'canned-jobs' ? (
+        <p className="m-0 text-[12px] text-muted">
+          {t('One row per labour fee or part. Rows with the same name form one service; its price is the sum of its rows (qty × unitPriceHalalas). For a labour fee, qty is hours and unitPriceHalalas is the hourly rate.')}
+        </p>
+      ) : null}
       <p className="m-0 text-[12px] text-muted">
         {t('Accepted columns:')}{' '}
         <span dir="ltr" translate="no" className="font-mono text-body">
