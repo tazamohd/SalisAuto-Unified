@@ -98,6 +98,34 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
 2. **Convert the 0024 single-column keys** (`parts_network_members.supplier_id`, `parts_network_quotations.request_id`) to composite `(org_id, …)` keys. — **Done (2026-10-25, MVP-09):** both are dropped and re-added composite in 0137. The member→supplier key's `ON DELETE SET NULL` could not survive the conversion — a composite SET NULL would null `org_id` too — so it is `RESTRICT` like every key here; with soft delete it fires only on a purge.
 3. **Fix the relationship extractor** (`tools/docs/lib/`) to read foreign keys declared in the SQL migrations as well as in `schema.ts`. Today a key added only in SQL is reported as `INFERRED` or missed entirely — `parts (org_id, zone_code)`, `parts_network_quotations.request_id` and both `training_enrolments` keys are real constraints the registry does not show as declared — so the registry under-states enforcement. — **Partly done (2026-10-25, MVP-09):** the extractor now reads composite `foreignKey({ name, columns, foreignColumns })` declarations from `schema.ts`, so every key this ADR mandated (and the credit-note keys from 0051) reports as `DECLARED` with its shape. Keys that live only in a hand-written SQL migration (0025/0026) are still under-stated; reading `pg_constraint` or the migration SQL remains open.
 
+4. **Stop the weak shape returning.** The Tier 1/Tier 2 list above is enforced exactly, but
+   it is a list, and nothing stopped the schema growing new single-column keys beside it.
+   Re-reading `pg_constraint` on 2026-12-22, against a database migrated through
+   [`0186`](../../server/drizzle/0186_job_card_stage_clock.sql), the schema holds **110**
+   single-column keys against a tenant-scoped target with no composite key covering the
+   column — 27 of them on money or stock, 43 on ownership. None is in the inventory above;
+   they are references this ADR's enumerated list never reached. Drizzle's
+   `.references(() => t.id)` emits that shape by default, which is how
+   [`0143_job_line_progress.sql`](../../server/drizzle/0143_job_line_progress.sql) added two
+   more *after* `0141`/`0142` had just converted the enumerated list, and how
+   [`0137`](../../server/drizzle/0137_part_branch_stock.sql) added `part_branch_stock.part_id`
+   in the same migration that converted the `0024` keys. — **Guarded (2026-12-22):**
+   `SINGLE_COLUMN_TENANT_KEYS` in `server/tests/fk-tenant-references.test.ts` records all 110
+   and fails on any name that is not on the list, so a new one is a build failure rather than
+   a discovery years later. It is a ratchet in the sense `AGENTS.md` means: it may fall, never
+   rise — a converted key must be deleted from the list, which the same test enforces, so the
+   record cannot flatter the schema. Converting the 110 is **not** done: each needs
+   `UNIQUE (org_id, id)` on its target and the `NOT VALID` / orphan-report / `VALIDATE` pass
+   above, which on money tables is the owner's decision.
+
+   The same re-reading sharpens the Consequences section's claim. With the single-column key a
+   cross-tenant write is not merely *detectable* — it is **accepted**: a `commission_lines` row
+   in one organization takes another organization's `invoice_id` outright, while the composite
+   `invoice_lines_invoice_fk` refuses the identical write, in the same database under the same
+   policies and the same tenant context. RLS then hides the target from every reader in the
+   writing tenant, so the money link dangles instead of being refused. The existence oracle is
+   the narrower half of the problem.
+
 ## Evidence
 
 - [`RELATIONSHIP_REGISTRY.json`](../../project-control/RELATIONSHIP_REGISTRY.json) — the per-reference enforcement column; `docs:check` warning `relationships-without-fk`.
