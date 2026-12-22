@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -117,7 +117,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/safety/incidents/bulk-update` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/incidents/export` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/summary` | safety:v | explicit | — | 1 |
-| GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 1 |
+| GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 2 |
 
 ## Business rules
 

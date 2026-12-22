@@ -301,12 +301,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 3 |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 3 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 4 |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 4 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 4 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 5 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 4 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 2 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 4 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 5 |
 | GET | `/health` | — | explicit | — | 5 |
 | GET | `/ready` | — | explicit | — | 3 |
 
