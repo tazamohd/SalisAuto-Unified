@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1180,
-    "cases": 11280,
+    "suites": 1181,
+    "cases": 11290,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8095,
+      "UNIT_OR_API": 8105,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -12296,6 +12296,40 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-DOD-TEST-TSX",
+      "file": "app/tests/component/job-cards-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job Cards — load states on desktop",
+        "Job Cards — phone",
+        "Job Cards — Arabic, right to left"
+      ],
+      "cases": [
+        "says the read failed, in an alert whose Retry reads again, and draws no table",
+        "tells a garage with no cards how the first one is opened",
+        "says a search matched nothing, and Clear filters brings the cards back",
+        "marks the table busy while the read is in flight, without an empty state or rows",
+        "draws each card with its number, customer and vehicle, and no table",
+        "shows the same empty state on the phone",
+        "shows the same failure, with Retry, on the phone",
+        "turns the document right to left and titles the register in Arabic",
+        "writes both empty states in Arabic",
+        "writes the no-match state and its way out in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
