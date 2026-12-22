@@ -25538,7 +25538,7 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "identity keys (drizzle/0184)"
+        "identity keys (drizzle/0185)"
       ],
       "cases": [
         "keeps the login normaliser identical to the stored one",
