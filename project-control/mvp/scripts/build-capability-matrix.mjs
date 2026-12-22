@@ -134,7 +134,7 @@ function classify(e) {
 const CUSTOMERAPP_JOURNEY = new Set(['Home', 'Garage', 'Appointments', 'ServiceTracking', 'Orders', 'Notifications', 'Profile'].map((n) => 'D-CustomerApp.' + n));
 const WEBSITE_ENTRY = new Set(['D-PublicPortal.FindGarage', 'D-PublicPortal.RequestDemo', 'D-PublicPortal.BookDemo', 'D-PublicPortal.Contact']);
 const HR_PAYROLL = new Set(['D-HRPayroll', 'F-140', 'F-141']);
-const HR_ADMIN = new Set(['D-Departments', 'F-135', 'F-136', 'F-142', 'F-143']);
+const HR_ADMIN = new Set(['F-135', 'F-136', 'F-142', 'F-143']);
 
 const journeyOfScreen = new Map();
 for (const journey of JOURNEYS) {

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 134 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 133 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -70,11 +70,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/employees` | hr:? | generated | — | 23 |
-| POST | `/api/v1/employees` | hr:? | generated | — | 6 |
+| GET | `/api/v1/employees` | hr:? | generated | — | 22 |
+| POST | `/api/v1/employees` | hr:? | generated | — | 5 |
 | DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
 | GET | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
-| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 5 |
+| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 4 |
 | GET | `/api/v1/employees/:id/cost-breakdown` | hr:v | explicit | — | 1 |
 | PUT | `/api/v1/employees/:id/cost-breakdown` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | 1 |
@@ -103,7 +103,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:? | generated | — | 2 |
 | POST | `/api/v1/leave-requests/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/leave-requests/export` | hr:? | generated | — | 3 |
-| GET | `/api/v1/payroll/lines` | hr:? | generated | — | 4 |
+| GET | `/api/v1/payroll/lines` | hr:? | generated | — | 3 |
 | POST | `/api/v1/payroll/lines` | hr:? | generated | — | 7 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 2 |
@@ -113,16 +113,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/lines/export` | hr:? | generated | — | 2 |
 | GET | `/api/v1/payroll/runs` | hr:? | generated | — | 3 |
-| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 19 |
+| POST | `/api/v1/payroll/runs` | hr:? | generated | — | 18 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 3 |
-| GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
+| GET | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 4 |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:? | generated | — | 5 |
-| POST | `/api/v1/payroll/runs/:id/draft` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 8 |
+| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 7 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:? | generated | — | 3 |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:? | generated | — | 2 |
-| GET | `/api/v1/payroll/runs/export` | hr:? | generated | — | 5 |
+| GET | `/api/v1/payroll/runs/export` | hr:? | generated | — | 4 |
 | GET | `/api/v1/performance-reviews` | performance:? | generated | — | 2 |
 | POST | `/api/v1/performance-reviews` | performance:? | generated | — | 2 |
 | DELETE | `/api/v1/performance-reviews/:id` | performance:? | generated | — | 1 |
@@ -354,7 +353,6 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Departments | `/departments` | app | data-backed | yes | yes | yes | verified | yes |
 | D-HRPayroll | `/hrpayroll` | app | data-backed | yes | yes | yes | verified | yes |
 | D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | verified | yes |
@@ -381,7 +379,7 @@ stateDiagram-v2
 
 - **3 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 21 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

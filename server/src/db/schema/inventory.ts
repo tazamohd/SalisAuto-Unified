@@ -48,14 +48,26 @@ export const parts = pgTable(
     /** Shown in the customer app's marketplace (BLK-013, `drizzle/0045`).
      *  Defaults to hidden; `r_self` lets a customer read only visible rows. */
     customerVisible: boolean('customer_visible').notNull().default(false),
+    /** What the SKU is unique on (`drizzle/0185`): upper case, ASCII digits,
+     *  no spaces. Computed by the database, never written. */
+    skuKey: varchar('sku_key', { length: 64 }).generatedAlwaysAs(sql`public.salis_sku_key("sku")`),
+    /** See `customers.duplicateOfId`. */
+    duplicateOfId: varchar('duplicate_of_id', { length: ULID_LENGTH }),
   },
   (t) => ({
-    skuPerOrg: uniqueIndex('parts_org_sku_idx').on(t.orgId, t.sku),
+    skuPerOrg: uniqueIndex('parts_org_sku_idx')
+      .on(t.orgId, t.skuKey)
+      .where(sql`${t.deletedAt} is null and ${t.duplicateOfId} is null`),
     byOrg: index('parts_org_idx').on(t.orgId, t.branchId),
     byZone: index('parts_org_zone_idx').on(t.orgId, t.zoneCode),
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `inventory_movements.part_id`. */
     orgScopedId: uniqueIndex('parts_org_id_key').on(t.orgId, t.id),
+    duplicateOf: foreignKey({
+      name: 'parts_duplicate_of_fk',
+      columns: [t.orgId, t.duplicateOfId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
   }),
 )
 

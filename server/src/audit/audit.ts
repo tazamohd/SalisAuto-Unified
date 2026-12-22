@@ -48,6 +48,9 @@ export type AuditAction =
    *  one boundary the rest of the system exists to keep, so each organization
    *  whose rows it returned gets a record of it. See `platform-reads.ts`. */
   | 'read'
+  /** A job card that stayed at one stage past the garage's threshold was
+   *  flagged to managers (`jobs/stuck-jobs.ts`). Once per stay. */
+  | 'escalate'
   | 'seed'
   /** One bulk import (BLK-013 wave 2, pack AH): the batch as one row, beside
    *  the per-record `create` rows it made (each with `source: 'import'`). */

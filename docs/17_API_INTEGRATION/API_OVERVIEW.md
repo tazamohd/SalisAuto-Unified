@@ -10,7 +10,7 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-17
 
 1572 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
@@ -94,11 +94,11 @@ Everything reachable without a token, in full. This list is short on purpose and
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 47 | 17 | 30 | 47 |
 | execreports | 5 | 0 | 5 | 5 |
-| hr | 85 | 64 | 21 | 85 |
+| hr | 84 | 64 | 20 | 84 |
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
 | invoices | 37 | 6 | 31 | 37 |
-| jobcards | 206 | 120 | 86 | 201 |
+| jobcards | 207 | 120 | 87 | 202 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 23 | 6 | 17 | 23 |
 | performance | 12 | 8 | 4 | 10 |

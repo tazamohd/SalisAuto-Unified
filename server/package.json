@@ -20,6 +20,7 @@
     "db:backfill-staff-employees": "tsx scripts/backfill-staff-employees.ts",
     "db:encrypt-backfill": "tsx scripts/encrypt-backfill.ts",
     "db:reencrypt": "tsx scripts/reencrypt-fields.ts",
+    "db:identity-collisions": "tsx scripts/identity-collisions.ts",
     "db:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts",
     "db:migrate:deploy": "tsx scripts/deploy-migrate.ts",
     "ops:restore-drill": "tsx scripts/backup-restore-drill.ts",
@@ -66,5 +67,10 @@
     "typescript": "^5.7.2",
     "vitest": "^4.1.11",
     "xml-crypto": "6.3.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
   }
 }
