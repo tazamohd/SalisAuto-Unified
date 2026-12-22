@@ -108,6 +108,22 @@ test.describe('FI8 — ZATCA Phase 2 mock, cleared invoice QR', () => {
     const vatNumber = org.vatNumber ?? ''
     expect(vatNumber, 'the e2e organization has a registered VAT number').toMatch(OWNER_VAT)
 
+    /* The seed records the e2e organization's VAT number but not its CR
+     * number, and onboarding reads both from the organization row (Settings →
+     * Organization) instead of trusting the request body. Record a valid CR
+     * through the real profile route when none is recorded yet, and put the
+     * original value back at the end of the test. */
+    const crNumber = org.crNumber !== null && /^\d{10}$/.test(org.crNumber) ? org.crNumber : '1010010000'
+    const recordedCr = org.crNumber === crNumber
+    if (!recordedCr) {
+      const patch = await request.patch('/api/v1/organization', {
+        headers: jsonHeaders,
+        data: { crNumber },
+      })
+      expect(patch.status(), `PATCH /organization crNumber: ${await patch.text()}`).toBe(200)
+      expect(((await patch.json()) as { crNumber: string | null }).crNumber).toBe(crNumber)
+    }
+
     /* ── 1. key and CSR. */
     const csr = await request.post('/api/v1/zatca/onboarding/csr', {
       headers: jsonHeaders,
@@ -120,7 +136,7 @@ test.describe('FI8 — ZATCA Phase 2 mock, cleared invoice QR', () => {
         seller: {
           name: org.name,
           vatNumber,
-          crNumber: org.crNumber ?? '1010010000',
+          crNumber,
           address: { street: 'King Fahd Road', buildingNumber: '1234', district: 'Olaya', city: 'Riyadh', postalCode: '12345' },
         },
       },
@@ -211,5 +227,12 @@ test.describe('FI8 — ZATCA Phase 2 mock, cleared invoice QR', () => {
     })
     expect(cleanup.status(), `revoke after FI8: ${await cleanup.text()}`).toBe(200)
     expect((await readStatus(request, auth)).unit).toBeNull()
+    if (!recordedCr) {
+      const restore = await request.patch('/api/v1/organization', {
+        headers: jsonHeaders,
+        data: { crNumber: org.crNumber },
+      })
+      expect(restore.status(), `restore organization crNumber: ${await restore.text()}`).toBe(200)
+    }
   })
 })
