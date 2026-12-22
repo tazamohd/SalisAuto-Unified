@@ -135,33 +135,44 @@ export function generateArchitecture(model) {
   // ── State machines ──────────────────────────────────────────────────────
   const declared = model.stateMachines.filter((m) => m.transitionsDeclared)
   const setOnly = model.stateMachines.filter((m) => !m.transitionsDeclared)
+  /* Each key is a lifecycle that declares states but no transition table, and
+   * each value is the reviewed finding for it. A key here is a claim that the
+   * status itself moves no money and no stock — release gate L-03 rests on
+   * every state-set-only lifecycle having one, so an entry is added only after
+   * reading where the status is written, and the reason says what was read.
+   * A lifecycle with no entry prints as UNASSESSED below, which is the honest
+   * answer until someone looks; it is never the way to make the gate quiet. */
   const NO_MONEY_OR_STOCK = {
     'ai.pendingActionStatus': 'an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it',
-    'crm-loyalty.referralStatus': 'a referral’s progress (pending/rewarded/cancelled) — the reward is recorded, paying it out is outside the system',
     'crm-loyalty.automationRunStatus': 'an automation run’s outcome, including mock/audience states — no money or stock changes with it',
     'crm-loyalty.reminderStatus': 'a reminder’s delivery state — no money or stock changes with it',
     'crm-loyalty.chatThreadStatus': 'a support thread being open or closed — no money or stock changes with it',
     'document-template.templateStatus': 'a template catalogue state (draft/active/archived) — no money or stock changes with it',
+    'document-verification.documentVerificationStatus': 'the outcome of one document check (unverified/verified/failed) — a result the next check recalculates, not a lifecycle',
+    'emerging.emergingTechStatus': 'a maturity label (Production/Beta/Pilot/Research) on an org-level technology-adoption catalogue entry — no money or stock changes with it',
+    'emerging.nextGenStatus': 'a roadmap entry’s standing (In Progress/Planned/Research) — no money or stock changes with it',
     'franchise.franchiseStatus': 'a franchise directory state — no money or stock changes with it',
+    'gatePass.gatePassStatus': 'a pass being issued or spent, one way and once: `gate-pass.service.ts` refuses a second use. The money control sits on *issuing* the pass — `checkGatePassRelease` holds the car until the job card’s invoice is issued and paid, or the partner is on account within its credit limit — not on this status',
     'insurance.insuranceFaultStatus': 'a fault assessment on a claim, not the claim lifecycle — no money moves with the assessment itself',
     'insurance.insuranceLiabilityStatus': 'a liability assessment on a claim — no money moves with the assessment itself',
     'insurance.insuranceCoverageStatus': 'a coverage assessment on a claim — no money moves with the assessment itself',
-    'insurance.insuranceRepairAuthStatus': 'a repair authorisation’s standing — an incorporates-once flag, not a money mover',
-    'insurance.insuranceSupplementStatus': 'a supplement’s review state — no money moves with the assessment itself',
+    'integration-center.integrationStatus': 'computed by `integrationStatusFor` from the adapter, the stored credentials and the health probe — nothing transitions; it is recalculated on every read',
+    'job-timer.jobPauseStatus': 'a pause’s approval standing. The contract declares the field and nothing under `server/src` or `app/src` writes it, so no move happens at all yet — the billable-time path to watch when it is wired is the timer’s own `jobTimerStatus`, which declares its table',
     'oem-subscription.oemSubscriptionStatus': 'a diagnostic subscription’s standing — no money or stock changes with it',
-    'payment-token.paymentTokenStatus': 'a token’s validity (active/removed) — a credential flag; payments move the money, under their own routes',
+    'retention.retentionRunStatus': 'a retention run’s outcome (completed/failed), written once by `src/retention/service.ts` when the run ends — the run erases records under the retention policy; it moves no money and no stock',
+    'time-clock.timeClockLocationStatus': 'computed at punch time from the geofence (inside/outside) and recorded on that punch — nothing transitions afterwards',
+    'time-clock.timeClockApprovalStatus': 'a supervisor’s decision on an out-of-fence punch. `decideLocationApproval` refuses a decision on a punch that needs none, refuses a second decision, and refuses the puncher deciding their own; no code under `server/src/modules/payroll` reads the punch, so the decision changes no paid hours',
     'towing.towProviderStatus': 'a provider directory flag (active/inactive) — the tow-request lifecycle is declared separately',
     'towing.towTruckStatus': 'a truck availability flag — no money or stock changes with it',
     'vin.vinCheckDigitStatus': 'a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated',
+    'workflow.workflowRunStatus': 'an approval chain’s own standing (running → approved/rejected), settled only by `src/workflow/runner.ts`, which refuses to settle a chain that is already settled. Clearing the chain authorises a money mover; the money moves on that action’s own route, under its own guards',
+    'workflow-definition.workflowDefinitionStatus': 'a display label on a Workflow Builder canvas document — its collection definition records that nothing executes a row there, and the runner’s lifecycle is `workflowRunStatus`',
     'workshop-ops.serviceBayStatus': 'a bay availability flag (active/blocked) — capacity, not stock',
     'workshop-ops.vehicleChecklistStatus': 'a checklist’s task state (in_progress/completed) — no money or stock changes with it',
     'workshop-ops.tyreSetStatus': 'a tyre set’s location state (fitted/stored/disposed) — a flag, not a quantity movement',
     'workshop-ops.storageSlotStatus': 'a storage slot’s state (active/closed) — capacity, not stock',
-    'workshop-ops.storedItemStatus': 'a stored item’s custody flag (stored/released) — custody, not a stock quantity movement',
     'workshop-ops.loanerStatus': 'a loaner car’s fleet state — a car is an asset, not stock',
-    'workshop-ops.loanerAgreementStatus': 'a loan-out agreement’s custody state (out/returned/cancelled) — custody of one car, not a stock movement',
-    'workshop-tool.toolStatus': 'a tool availability flag — no money or stock changes with it',
-    'workshop-tool.toolWritableStatus': 'the writable subset of the above — see above',
+    'workshop-tool.toolWritableStatus': 'the writable subset of a tool’s availability states (available/maintenance/retired) — no money or stock changes with it',
   }
 
   const smDoc = [
