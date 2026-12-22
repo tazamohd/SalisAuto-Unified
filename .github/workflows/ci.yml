@@ -634,6 +634,14 @@ jobs:
       # work, on both viewports. playwright.config.ts owns the webServer.
       - name: File input and typed-entry fallbacks
         run: npx playwright test e2e/native-capture.spec.ts
+      # The print routes are not in the registry, so neither smoke, the RTL
+      # sweep nor the tablet sweep opens them. This holds the job card and
+      # invoice print screens to a 390px phone in English and Arabic: nothing
+      # spills past the screen and the Print button stays reachable. It lives
+      # here because this job already owns a fixture-lane browser run on every
+      # push; playwright.config.ts owns the webServer.
+      - name: Print screens fit a phone width
+        run: npx playwright test e2e/print-phone-width.spec.ts
 
   a11y-inventory:
     # The same axe rules as the job above, over every registered capability at
