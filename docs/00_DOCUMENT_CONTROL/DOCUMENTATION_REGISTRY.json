@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 102020,
+      "bytes": 104216,
       "lines": 2423,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 101419,
-      "lines": 1227,
+      "bytes": 101512,
+      "lines": 1228,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
