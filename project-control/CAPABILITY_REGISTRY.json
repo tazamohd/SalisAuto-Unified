@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1571,
-    "endpointsTotal": 1571
+    "endpointsMapped": 1573,
+    "endpointsTotal": 1573
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 282,
+      "endpointCount": 283,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -243,6 +243,7 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
+        "API-GET-JOBS-ID-ISSUED-PARTS",
         "API-POST-JOBS-ID-QC-RESULT",
         "API-POST-JOBS-ID-TRANSITION",
         "API-GET-JOBS-ID-WORK-LINES",
@@ -2035,7 +2036,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 17,
+      "endpointCount": 18,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2050,6 +2051,7 @@
         "API-GET-PORTAL-LOYALTY",
         "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-GET-PORTAL-TECHNICIAN-DOCUMENTATION",
+        "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",

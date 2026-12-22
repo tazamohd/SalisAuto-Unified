@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -72,7 +72,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/low-stock` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/valuation` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/part-requests/:id/issue` | inventory:e | explicit | — | 1 |
+| POST | `/api/v1/part-requests/:id/issue` | inventory:e | explicit | — | 2 |
 | GET | `/api/v1/parts-catalog/lookups` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/search` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/status` | inventory:v | explicit | — | 1 |

@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-19
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 282 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 283 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -244,6 +244,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | explicit | — | 4 |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
 | POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 2 |
+| GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 23 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 3 |
@@ -261,8 +262,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/kb/procedures/export` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/part-requests` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/part-requests/:id/approve` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/part-requests/:id/decline` | jobcards:v | explicit | — | 1 |
+| POST | `/api/v1/part-requests/:id/approve` | jobcards:v | explicit | — | 2 |
+| POST | `/api/v1/part-requests/:id/decline` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/part-warranties` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/part-warranties/:id` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/part-warranties/:id/close` | jobcards:e | explicit | — | 2 |
@@ -270,7 +271,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/part-warranties/:id/photos` | — | explicit | — | 1 |
 | GET | `/api/v1/part-warranties/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/part-warranty-settings` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/portal/technician/part-requests` | jobcards:e | explicit | — | 1 |
+| POST | `/api/v1/portal/technician/part-requests` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/quality-control` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/quality-control/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | explicit | — | 1 |
