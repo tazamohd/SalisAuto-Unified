@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1187,
-    "cases": 11367,
+    "suites": 1189,
+    "cases": 11392,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8182,
+      "UNIT_OR_API": 8207,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -43291,6 +43291,38 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MESSAGING-SMSGATE-TEST-TS",
+      "file": "server/tests/messaging-smsgate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "SMSGate configuration",
+        "smsgateClient",
+        "one-time codes through SMSGate (OTP_TRANSPORT=live)",
+        "campaigns, reminders and status on SMSGate"
+      ],
+      "cases": [
+        "is accepted by the schema, as .env.example and PROVIDERS.md document it",
+        "is configured by its three keys alone, and never claims WhatsApp",
+        "names the missing SMSGATE_* keys, not the Unifonic ones",
+        "sends exactly the request SMSGate's third-party API expects",
+        "turns a gateway refusal into a 503-class error with the reason kept for the log",
+        "records nothing as sent when the gateway answers without a message id",
+        "refuses a WhatsApp template send rather than pretending to deliver one",
+        "texts the code through the gateway and attributes the ledger row to smsgate",
+        "reports SMS and only SMS to the channel picker",
+        "refuses a WhatsApp pick with a reason that names the test gateway, and sends nothing",
+        "marks the ledger row failed and refuses with TransportUnavailable when the gateway refuses",
+        "tells a half-configured SMSGate deployment exactly what to set",
+        "sends an approval-link reminder through the gateway too",
+        "dispatches a direct message through the gateway and calls it a test gateway",
+        "refuses dispatch and reminders on a half-configured deployment, telling the owner to set smsgate keys"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
       "file": "server/tests/messaging-twilio.test.ts",
       "kind": "UNIT_OR_API",
@@ -50952,6 +50984,31 @@
           "norm": "diagnostics/findings/export"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROVIDER-HTTP-RETRY-TEST-TS",
+      "file": "server/tests/provider-http-retry.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "callProvider retry",
+        "SMS adapters retry a momentary provider 503"
+      ],
+      "cases": [
+        "makes exactly one call when no retry is asked for, as before",
+        "retries a 503 once and returns the second answer",
+        "honours a 429's Retry-After within the cap",
+        "reads an HTTP-date Retry-After and refuses to wait past the cap",
+        "does not wait out a Retry-After longer than the cap, and throws the provider failure",
+        "gives up after the last attempt with the last ProviderFailure",
+        "retries a connection that never opened",
+        "never retries a timeout, because the request may have reached the provider",
+        "Unifonic",
+        "Twilio"
+      ],
+      "caseCount": 10,
+      "touches": [],
       "touchesRoles": []
     },
     {

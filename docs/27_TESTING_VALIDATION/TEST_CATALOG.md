@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1187 spec files containing 11367 test cases.
+1189 spec files containing 11392 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 865 | 8182 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 867 | 8207 | Handler behaviour, repository seam, presentation |
 | E2E | 140 | 965 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 395 | 5060 |
+| server | 397 | 5085 |
 | app | 596 | 4881 |
 | browser | 159 | 1097 |
 
@@ -1059,6 +1059,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/marketing-automation.test.ts` | UNIT_OR_API | 10 | manager, owner, technician, frontdesk, advisor |
 | `server/tests/media-safe-path.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/messaging-email.test.ts` | UNIT_OR_API | 20 | manager, owner, parts, accountant |
+| `server/tests/messaging-smsgate.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/messaging-twilio.test.ts` | UNIT_OR_API | 24 | — |
 | `server/tests/metrics.test.ts` | UNIT_OR_API | 6 | owner |
 | `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 10 | owner, technician, manager |
@@ -1132,6 +1133,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/proof-collections-08.test.ts` | UNIT_OR_API | 33 | — |
 | `server/tests/proof-collections-09.test.ts` | UNIT_OR_API | 33 | — |
 | `server/tests/proof-collections-10.test.ts` | UNIT_OR_API | 21 | — |
+| `server/tests/provider-http-retry.test.ts` | UNIT_OR_API | 10 | — |
 | `server/tests/public-leads-promotion.test.ts` | UNIT_OR_API | 9 | callcenter, technician, advisor, owner, superadmin |
 | `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |
 | `server/tests/public-principal.test.ts` | UNIT_OR_API | 6 | — |
