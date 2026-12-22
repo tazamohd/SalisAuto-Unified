@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1432,7 +1432,7 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57887,
+      "bytes": 57891,
       "lines": 779,
       "type": "GENERATED",
       "archived": false,
@@ -4864,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 471046,
-      "lines": 1041,
+      "bytes": 471754,
+      "lines": 1043,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

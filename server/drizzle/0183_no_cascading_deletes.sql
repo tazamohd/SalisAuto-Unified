@@ -1,36 +1,35 @@
--- Release gate RB-11 (no data-loss path): the last six ON DELETE CASCADE
--- foreign keys in the schema become ON DELETE RESTRICT, the rule 0077 settled
--- for every other key. After this migration no foreign key removes a child row
--- because its parent went; a hard delete of a parent that still owns rows is a
--- foreign-key violation, and the code that really means to remove the children
--- does so explicitly, first.
+-- Release gate RB-11: no foreign key cascades a parent's removal into its
+-- children.
 --
--- 1. user_login_devices.user_id -> users (0111). 0111 chose cascade so that a
---    hard delete of a user who had ever signed in would not fail. Users are
---    soft-deleted (status 'deleted', deleted_at), and POST /auth/delete-account
---    already deletes the user's login devices explicitly before it anonymises
---    the row, so no application path relied on the cascade. A hard delete
---    (an operator or a test fixture) now removes the devices first, the same
---    lifecycle device_tokens, notification_preferences and user_sessions use.
+-- Six foreign keys still carried ON DELETE cascade, so deleting one parent
+-- row silently deleted every child row with it. Each is re-declared here as
+-- ON DELETE RESTRICT, matching 0137/0142: a parent that still has children
+-- cannot be removed until its children are removed on purpose.
 --
--- 2-5. organization_activities, organization_licences,
---    organization_representatives and organization_verification_states
---    .application_id -> garage_applications (0114). These rows are the
---    registration record a government verification was decided on; losing
---    them because an application row was removed is exactly the silent loss
---    RB-11 forbids. Nothing in server/src deletes a garage application. The
---    test fixture that clears registrations already deletes the children
---    before the applications.
+--   user_login_devices → users (0111). The comment in 0111 chose cascade
+--     because RESTRICT would refuse a hard delete of any user who has ever
+--     signed in. That refusal is now the intended behaviour. The one real
+--     hard-delete path, `POST /auth/delete-account`, already deletes these
+--     rows itself before the user (auth/service.ts), so it is unaffected;
+--     test fixtures that delete users remove the devices first, as they
+--     already do for user_sessions (0142).
 --
--- 6. invoice_summary_rollup.org_id -> organizations (0129). 0129 chose cascade
---    because the rollup is derived data. Organizations are never hard-deleted
---    by the application; an operator removing one must clear its rollup rows
---    on purpose, exactly as it must clear every other tenant table, all of
---    which already RESTRICT on org_id.
+--   organization_activities, organization_licences,
+--   organization_representatives, organization_verification_states
+--     → garage_applications (0114). A registration's licences and
+--     representatives are records of what was submitted and verified; they
+--     must not vanish with the application row. No code path hard-deletes an
+--     application.
 --
--- Idempotent: each key is dropped if it exists and added back with RESTRICT.
--- Every key is re-validated against existing rows by the ADD, which cannot
--- fail here: the column values are unchanged, only the delete action is.
+--   invoice_summary_rollup → organizations (0129). The rollup is rebuilt from
+--     invoices, so the cascade lost nothing that could not be recomputed, but
+--     an organization is never hard-deleted either; RESTRICT costs nothing
+--     and keeps the rule without exceptions.
+--
+-- Constraints are dropped and re-added by name, so release-gates.mjs replays
+-- the chain and reads the new action. Re-adding validates existing rows; each
+-- reference was already enforced, so none can be orphaned.
+
 ALTER TABLE "user_login_devices" DROP CONSTRAINT IF EXISTS "user_login_devices_user_id_users_id_fk";
 --> statement-breakpoint
 ALTER TABLE "user_login_devices" ADD CONSTRAINT "user_login_devices_user_id_users_id_fk"

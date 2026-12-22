@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12308,7 +12308,7 @@
       "server/drizzle/0180_registration_cr_claim_policy.sql",
       "server/drizzle/0181_payroll_period_month.sql",
       "server/drizzle/0182_employee_cost_breakdown.sql",
-      "server/drizzle/0183_rb11_fk_restrict.sql"
+      "server/drizzle/0183_no_cascading_deletes.sql"
     ]
   },
   "authenticationSurface": [

@@ -281,14 +281,14 @@ describe('login orgSlug is the organization slug (S0-T12)', () => {
 
   afterAll(async () => {
     /* The sessions these logins opened point at the neighbour user, and 0138
-     * refuses to delete a user one still references; so do the sign-in
-     * devices they recorded, since 0183 (RB-11). They go first: the block
+     * refuses to delete a user one still references. They go first: the block
      * below signs in as this same address and must not meet the ambiguity
      * this one creates on purpose. */
     await withAuthPlane(handle.db, async (tx) => {
       await tx.delete(userSessions).where(eq(userSessions.orgId, SEED.otherOrgId))
-      /* `r_user` (0111) shows a sign-in history to its own account only,
-       * platform scope included, so each user's devices go as that user. */
+      /* Likewise the devices they signed in from (0183: ON DELETE RESTRICT).
+       * `r_user` (0111) shows a sign-in history only to its owner, platform
+       * included, so each user's rows are deleted as that user. */
       const neighbours = (await tx
         .select({ id: users.id })
         .from(users)

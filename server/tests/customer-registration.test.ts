@@ -109,17 +109,17 @@ beforeEach(async () => {
      * and `user_sessions_user_fk` (0142) is ON DELETE RESTRICT — deliberately:
      * its migration calls a session for no user "a refresh token with no
      * subject". The account goes, so its sessions go with it; the key is left
-     * strict. The same goes for its sign-in devices: `user_login_devices`
-     * was the last cascade onto `users` and 0183 made it RESTRICT too
-     * (release gate RB-11). */
+     * strict. */
     const accounts = (await tx
       .select({ id: users.id })
       .from(users)
       .where(eq(users.email, EMAIL))) as { id: string }[]
     for (const account of accounts) {
       await tx.delete(userSessions).where(eq(userSessions.userId, account.id))
-      /* `r_user` (0111) shows a sign-in history to its own account only,
-       * platform scope included, so the delete runs as that account. */
+      /* And the devices it signed in from: `user_login_devices` → users is
+       * ON DELETE RESTRICT since 0183 (release gate RB-11). Its `r_user`
+       * policy (0111) hides a sign-in history from every principal but its
+       * owner, platform included, so the delete runs as that user. */
       await tx.execute(sql`select set_config('app.user_id', ${account.id}, true)`)
       await tx.delete(userLoginDevices).where(eq(userLoginDevices.userId, account.id))
     }
