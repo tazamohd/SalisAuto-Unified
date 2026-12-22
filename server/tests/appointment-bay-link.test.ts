@@ -1,13 +1,13 @@
 /** Audit task 6.1.3 — appointments link to the organization's service bays.
  *
- *  0190 adds `appointments.bay_id` and moves the existing bay text into it by
+ *  0184 adds `appointments.bay_id` and moves the existing bay text into it by
  *  matching a live `service_bays` row of the same organization by name (the
  *  English name or the Arabic one, trimmed and case-insensitively). Rows that
  *  do not match keep their bay text, stay unlinked, and are counted in the
  *  migration's notice output.
  *
  *  The test inserts fixtures into the migrated database with `bay_id` still
- *  null and then executes the real 0190 SQL file against it, capturing the
+ *  null and then executes the real 0184 SQL file against it, capturing the
  *  RAISE NOTICE lines:
  *
  *   - matching rows are linked (English name, Arabic name, trimmed/case folding);
@@ -17,9 +17,12 @@
  *   - the composite foreign key refuses a bay from another organization;
  *   - running the migration SQL a second time links nothing more.
  *
- *  The last case books through `POST /appointments` with a `bayId`: the
- *  booking is stored with the link and the bay overlap rule still refuses a
- *  second booking in the same bay and time (422 `rule_violated`).
+ *  The last two describes go through the API. A booking saved with a `bayId`
+ *  stores the link, and the bay overlap rule still refuses a second booking in
+ *  the same bay and time (422 `rule_violated`). A `bayId` is only accepted
+ *  when it is one of this organization's own bays, that bay is active, and
+ *  the bay's name is the bay text the booking stores; anything else is a 400
+ *  carrying the reason in Arabic and English, and nothing is written.
  */
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -33,7 +36,7 @@ import { SEED, startHarness, type Harness } from './harness'
 let h: Harness
 let admin: ReturnType<typeof postgres>
 
-const MIGRATION_SQL = readFileSync(new URL('../drizzle/0190_appointment_bay_link.sql', import.meta.url), 'utf8')
+const MIGRATION_SQL = readFileSync(new URL('../drizzle/0184_appointment_bay_link.sql', import.meta.url), 'utf8')
 
 const bayAlpha = ulid()
 const bayBeta = ulid()
@@ -45,6 +48,15 @@ interface LinkedRow {
   plate: string
   bay: string
   bay_id: string | null
+}
+
+interface Refusal {
+  error: {
+    code: string
+    message: string
+    field?: string
+    messages?: { en: string; ar: string }
+  }
 }
 
 /** Executes the migration's statements one by one on a connection that records
@@ -89,7 +101,27 @@ async function bayIdOf(plate: string): Promise<string | null> {
   return rows[0]?.bay_id ?? null
 }
 
-function call(method: 'GET' | 'POST', url: string, bearer: string, body?: unknown) {
+async function appointmentRow(plate: string): Promise<{ id: string; bay: string; bay_id: string | null } | null> {
+  const rows = await platform(async (tx) =>
+    (await tx.execute(sql`select id, bay, bay_id from appointments where plate = ${plate}`)) as unknown as {
+      id: string
+      bay: string
+      bay_id: string | null
+    }[],
+  )
+  return rows[0] ?? null
+}
+
+async function countWithPlatePrefix(prefix: string): Promise<number> {
+  const rows = await platform(async (tx) =>
+    (await tx.execute(sql`select count(*)::int as n from appointments where plate like ${prefix + '%'}`)) as unknown as {
+      n: number
+    }[],
+  )
+  return rows[0]!.n
+}
+
+function call(method: 'GET' | 'POST' | 'PATCH', url: string, bearer: string, body?: unknown) {
   return h.app.inject({
     method,
     url: `/api/v1${url}`,
@@ -151,10 +183,10 @@ afterAll(async () => {
   await h?.close()
 })
 
-describe('0190 · appointments link to the organization\'s service bays', () => {
+describe('0184 · appointments link to the organization\'s service bays', () => {
   it('moves the bay text into bay_id by bay name within the organization and reports counts', async () => {
     const notices = await runMigrationSql()
-    const migrationNotice = notices.filter((line) => line.startsWith('0190 appointment bay link'))
+    const migrationNotice = notices.filter((line) => line.startsWith('0184 appointment bay link'))
     expect(migrationNotice, JSON.stringify(notices)).toHaveLength(1)
 
     const rows = await linkedRows()
@@ -181,7 +213,7 @@ describe('0190 · appointments link to the organization\'s service bays', () => 
           from appointments
       `)) as unknown as { linked: number; unmatched: number }[],
     ))[0]!
-    const match = /0190 appointment bay link: (\d+) appointment\(s\) linked to a service bay, (\d+) unmatched row\(s\)/.exec(
+    const match = /0184 appointment bay link: (\d+) appointment\(s\) linked to a service bay, (\d+) unmatched row\(s\)/.exec(
       migrationNotice[0]!,
     )
     expect(match, migrationNotice[0]).not.toBeNull()
@@ -209,9 +241,9 @@ describe('0190 · appointments link to the organization\'s service bays', () => 
       }[],
     )
     const notices = await runMigrationSql()
-    const line = notices.find((text) => text.startsWith('0190 appointment bay link'))
+    const line = notices.find((text) => text.startsWith('0184 appointment bay link'))
     expect(line).toBeDefined()
-    expect(line).toMatch(/0190 appointment bay link: 0 appointment\(s\) linked/)
+    expect(line).toMatch(/0184 appointment bay link: 0 appointment\(s\) linked/)
     const after = await platform(async (tx) =>
       (await tx.execute(sql`select count(*)::int as linked from appointments where bay_id is not null`)) as unknown as {
         linked: number
@@ -276,5 +308,102 @@ describe('6.1.3 · the bay overlap check still works with linked bookings', () =
 
     const second = await book('LNK 2004', 660, liveBay)
     expect(second.statusCode, second.body).toBe(201)
+  })
+})
+
+describe('6.1.3 · a bay id is checked against the organization, the bay\'s status and the stored bay name', () => {
+  const activeBay = ulid()
+  const blockedBay = ulid()
+  const deletedBay = ulid()
+  const day = '2032-07-14'
+  const activeName = 'Checked Link Bay'
+  const activeNameAr = 'مسار خدمة الربط المفحوص'
+  const tokens: { advisor?: string } = {}
+
+  function book(plate: string, startMinute: number, bay: string, bayId?: string | null) {
+    return call('POST', '/appointments', tokens.advisor!, {
+      scheduledDate: day,
+      timeLabel: '9:00 AM',
+      startMinute,
+      durationMins: 60,
+      customerName: 'Checked Bay Customer',
+      vehicleLabel: 'Hyundai Elantra 2023',
+      plate,
+      serviceLabel: 'Oil change',
+      bay,
+      ...(bayId === undefined ? {} : { bayId }),
+    })
+  }
+
+  beforeAll(async () => {
+    await platform(async (tx) => {
+      await tx.execute(sql`
+        insert into service_bays (id, org_id, branch_id, code, name, name_ar, kind, status) values
+          (${activeBay}, ${SEED.orgId}, ${SEED.mainBranchId}, 'BAY-CHK-A', ${activeName}, ${activeNameAr}, 'general', 'active'),
+          (${blockedBay}, ${SEED.orgId}, ${SEED.mainBranchId}, 'BAY-CHK-B', 'Blocked Link Bay', null, 'lift', 'blocked')
+      `)
+      await tx.execute(sql`
+        insert into service_bays (id, org_id, branch_id, code, name, kind, status, deleted_at)
+        values (${deletedBay}, ${SEED.orgId}, ${SEED.mainBranchId}, 'BAY-CHK-D', 'Deleted Link Bay', 'general', 'active', now())
+      `)
+    })
+    tokens.advisor = await h.token('advisor')
+  })
+
+  it('accepts the organization\'s own active bay named in English or Arabic, trimmed and case-insensitively', async () => {
+    const english = await book('CHK 0001', 540, activeName, activeBay)
+    expect(english.statusCode, english.body).toBe(201)
+    const arabic = await book('CHK 0002', 660, ` ${activeNameAr} `, activeBay)
+    expect(arabic.statusCode, arabic.body).toBe(201)
+    const folded = await book('CHK 0003', 780, '  checked link bay  ', activeBay)
+    expect(folded.statusCode, folded.body).toBe(201)
+
+    expect(await appointmentRow('CHK 0001')).toMatchObject({ bay: activeName, bay_id: activeBay })
+    expect(await appointmentRow('CHK 0002')).toMatchObject({ bay: activeNameAr, bay_id: activeBay })
+    expect(await appointmentRow('CHK 0003')).toMatchObject({ bay: 'checked link bay', bay_id: activeBay })
+  })
+
+  it('refuses another organization\'s bay, an unknown id, a deleted bay, a blocked bay and a name that does not match', async () => {
+    const cases = [
+      /* Another organization's bay — its name matches the text, its owner does not. */
+      { plate: 'CHK 1001', bay: 'Bay Gamma 0190', bayId: bayGamma, en: /not one of this organization/ },
+      { plate: 'CHK 1002', bay: 'No Such Bay', bayId: ulid(), en: /not one of this organization/ },
+      { plate: 'CHK 1003', bay: 'Deleted Link Bay', bayId: deletedBay, en: /not one of this organization/ },
+      /* The garage's own bay, but not in service. */
+      { plate: 'CHK 1004', bay: 'Blocked Link Bay', bayId: blockedBay, en: /not active/ },
+      /* The garage's own active bay, but the booking stores a different name. */
+      { plate: 'CHK 1005', bay: 'Some Other Bay', bayId: activeBay, en: /does not match/ },
+    ]
+    for (const { plate, bay, bayId, en } of cases) {
+      const response = await book(plate, 900, bay, bayId)
+      expect(response.statusCode, `${plate} ${response.body}`).toBe(400)
+      const { error } = response.json() as Refusal
+      expect(error.code).toBe('bad_request')
+      expect(error.field).toBe('bayId')
+      /* The reason, in both languages. */
+      expect(error.messages, plate).toBeDefined()
+      expect(error.messages!.en, plate).toMatch(en)
+      expect(error.messages!.ar, plate).toMatch(/[\u0600-\u06FF]/)
+      expect(error.message, plate).toBe(error.messages!.en)
+    }
+    /* A refused booking writes nothing. */
+    expect(await countWithPlatePrefix('CHK 1')).toBe(0)
+  })
+
+  it('refuses an edit whose bay name no longer matches the link, and allows clearing the link', async () => {
+    const created = await book('CHK 2001', 1020, activeName, activeBay)
+    expect(created.statusCode, created.body).toBe(201)
+    const row = await appointmentRow('CHK 2001')
+    expect(row).toMatchObject({ bay: activeName, bay_id: activeBay })
+
+    const renamed = await call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, { bay: 'Typed Over Bay' })
+    expect(renamed.statusCode, renamed.body).toBe(400)
+    expect((renamed.json() as Refusal).error.messages!.en).toMatch(/does not match/)
+    /* The refused edit left the row as it was. */
+    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: activeBay })
+
+    const cleared = await call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, { bayId: null })
+    expect(cleared.statusCode, cleared.body).toBe(200)
+    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: null })
   })
 })
