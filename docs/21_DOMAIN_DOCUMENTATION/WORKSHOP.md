@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-19
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -43,7 +43,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `services` | 11 | yes | yes | yes | yes | — |
-| `appointments` | 29 | yes | yes | yes | yes | — |
+| `appointments` | 30 | yes | yes | yes | yes | — |
 | `estimates` | 29 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
 
 ### Relationships
@@ -89,10 +89,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
 | GET | `/api/v1/appointments` | appointments:? | generated | — | 17 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 20 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 21 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 7 |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 5 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 11 |

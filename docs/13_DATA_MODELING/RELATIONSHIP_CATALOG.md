@@ -8,7 +8,7 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-22
 
 ## The one thing to read first
 
@@ -927,6 +927,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `stored_items` | `slot_id` |
 | `loaner_agreements` | `loaner_id` |
 | `job_pauses` | `reason_id` |
+| `appointments` | `bay_id` |
 | `appointments` | `series_id` |
 | `appointment_series` | `first_appointment_id` |
 | `estimates` | `customer_signature_challenge_id` |

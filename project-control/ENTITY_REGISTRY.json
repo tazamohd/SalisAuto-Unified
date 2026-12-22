@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 268,
     "withMoneyColumns": 85,
     "rlsEnabled": 288,
-    "columns": 5326
+    "columns": 5327
   },
   "entities": [
     {
@@ -532,7 +532,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS"
+        "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS",
+        "TS-SERVER-TESTS-BACKFILL-ORG-DEFAULTS-TEST-TS"
       ]
     },
     {
@@ -28270,6 +28271,21 @@
           "presentational": false
         },
         {
+          "property": "bayId",
+          "column": "bay_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "technicianId",
           "column": "technician_id",
           "type": "varchar",
@@ -28350,6 +28366,14 @@
           ]
         },
         {
+          "name": "appointments_bay_id_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "bayId"
+          ]
+        },
+        {
           "name": "appointments_series_idx",
           "unique": false,
           "columns": [
@@ -28414,6 +28438,7 @@
         "TS-APP-E2E-QUADRANTS-APPOINTMENTSCALENDAR-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-BAY-PICKER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",

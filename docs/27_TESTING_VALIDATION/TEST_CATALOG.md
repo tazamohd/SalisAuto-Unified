@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1181 spec files containing 11290 test cases.
+1186 spec files containing 11308 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 859 | 8105 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 864 | 8123 | Handler behaviour, repository seam, presentation |
 | E2E | 140 | 965 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 63 | 685 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 54 | 681 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 395 | 5060 |
-| app | 590 | 4804 |
+| server | 398 | 5074 |
+| app | 592 | 4808 |
 | browser | 159 | 1097 |
 
 ## Suites
@@ -293,6 +293,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Badge.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/bank-account-management.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 4 | owner |
+| `app/tests/component/bay-picker-empty.test.tsx` | UNIT_OR_API | 1 | advisor |
+| `app/tests/component/bay-picker.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/BiLabel.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/billing/SalesManagement.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/board-approvals-roles-gaps.test.tsx` | UNIT_OR_API | 12 | owner |
@@ -852,6 +854,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/alert-drill-paths.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/api.test.ts` | UNIT_OR_API | 45 | frontdesk, technician, owner, manager, accountant, advisor, parts, customer |
 | `server/tests/appointment-bay-clash.test.ts` | UNIT_OR_API | 5 | advisor |
+| `server/tests/appointment-bay-link.test.ts` | UNIT_OR_API | 7 | advisor |
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/appointment-series.test.ts` | UNIT_OR_API | 16 | advisor, technician, customer, owner |
 | `server/tests/approval-link-review.test.ts` | UNIT_OR_API | 11 | test, advisor, owner |
@@ -869,6 +872,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/authz-matrix.test.ts` | SECURITY | 20 | owner, accountant, manager, superadmin, qc, technician |
 | `server/tests/authz-sod.test.ts` | SECURITY | 10 | manager, qc, parts |
 | `server/tests/backfill-finance-setup.test.ts` | FINANCIAL_INTEGRITY | 2 | — |
+| `server/tests/backfill-org-defaults.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/backup-archive-regression.test.ts` | UNIT_OR_API | 3 | — |
 | `server/tests/backup-crypto-archive.test.ts` | UNIT_OR_API | 13 | — |
 | `server/tests/backup-drills.test.ts` | UNIT_OR_API | 9 | owner, superadmin, test, manager, accountant, advisor, hr, technician, frontdesk, customer |
@@ -1075,6 +1079,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/odoo-import.test.ts` | UNIT_OR_API | 31 | owner, customer, accountant, manager, advisor, technician |
 | `server/tests/oem-subscriptions.test.ts` | UNIT_OR_API | 7 | owner, manager, advisor |
 | `server/tests/org-decisions.test.ts` | UNIT_OR_API | 7 | accountant, owner, technician, customer |
+| `server/tests/org-defaults.test.ts` | UNIT_OR_API | 3 | — |
 | `server/tests/org-settings.test.ts` | UNIT_OR_API | 26 | customer, supplier, owner, advisor, technician, accountant, manager |
 | `server/tests/organization-read.test.ts` | UNIT_OR_API | 7 | owner, technician, accountant |
 | `server/tests/otp-delivery-channels.test.ts` | UNIT_OR_API | 9 | — |

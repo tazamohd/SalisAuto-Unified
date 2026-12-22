@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 398 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 398 requirements
 
 ## What these requirements are, and what they are not
 
@@ -193,7 +193,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-JOB-PAUSES | `job_pauses` holds 27 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOB-PAUSE-REASONS | `job_pause_reasons` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOB-TIMER-SETTINGS | `job_timer_settings` holds 10 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-APPOINTMENTS | `appointments` holds 29 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-APPOINTMENTS | `appointments` holds 30 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-APPOINTMENT-SERIES | `appointment_series` holds 31 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-APPOINTMENT-REMINDERS | `appointment_reminders` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
