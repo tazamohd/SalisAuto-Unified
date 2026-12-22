@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-19
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -230,7 +230,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 32 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 24 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |

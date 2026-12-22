@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12183,6 +12183,7 @@
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-COST-REPORT-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HEALTH-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
@@ -51270,7 +51271,7 @@
           "type": "bigint",
           "via": "money",
           "length": null,
-          "notNull": false,
+          "notNull": true,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -51507,6 +51508,7 @@
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+        "TS-SERVER-TESTS-PART-COST-BACKFILL-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
@@ -60240,6 +60242,7 @@
         "TS-APP-E2E-QUADRANTS-TECHBOARD-SPEC-TS",
         "TS-APP-E2E-TECHNICIAN-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-REGISTRY-TECHNICIANS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",

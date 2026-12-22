@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1183,
-    "cases": 11300,
+    "suites": 1189,
+    "cases": 11342,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 964,
+      "E2E": 965,
       "FINANCIAL_INTEGRITY": 693,
       "SECURITY": 347,
-      "UNIT_OR_API": 8096,
+      "UNIT_OR_API": 8137,
       "CONTRACT": 693,
       "DATA_FIDELITY": 23
     }
@@ -3003,6 +3003,37 @@
           "method": null,
           "path": "/purchase-order",
           "norm": "purchase-order"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-PRINT-PHONE-WIDTH-SPEC-TS",
+      "file": "app/e2e/print-phone-width.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "${route} fits a 390px phone (${lang})"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        },
+        {
+          "method": null,
+          "path": "/job-card-print",
+          "norm": "job-card-print"
+        },
+        {
+          "method": null,
+          "path": "/invoice-print",
+          "norm": "invoice-print"
         }
       ],
       "touchesRoles": [
@@ -9232,6 +9263,41 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
+      "file": "app/tests/component/appointments-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments — load states on desktop",
+        "Appointments — phone board",
+        "Appointments — Arabic, right to left"
+      ],
+      "cases": [
+        "says the read failed, in an alert whose Retry reads again, and draws no table",
+        "shows the empty state, and zero counts, when there are no bookings",
+        "marks the table busy while the read is in flight, without an empty state or rows",
+        "draws the bookings as cards, with no table, and keeps the calendar link off the phone",
+        "gives a technician the cards but no create action",
+        "shows the same empty state on the phone",
+        "shows the same failure, with Retry, on the phone",
+        "turns the document right to left and translates the filters",
+        "writes the empty state in Arabic",
+        "titles the phone board in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PORT-TEST-TSX",
       "file": "app/tests/component/appointments-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12287,6 +12353,40 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-DOD-TEST-TSX",
+      "file": "app/tests/component/job-cards-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job Cards — load states on desktop",
+        "Job Cards — phone",
+        "Job Cards — Arabic, right to left"
+      ],
+      "cases": [
+        "says the read failed, in an alert whose Retry reads again, and draws no table",
+        "tells a garage with no cards how the first one is opened",
+        "says a search matched nothing, and Clear filters brings the cards back",
+        "marks the table busy while the read is in flight, without an empty state or rows",
+        "draws each card with its number, customer and vehicle, and no table",
+        "shows the same empty state on the phone",
+        "shows the same failure, with Retry, on the phone",
+        "turns the document right to left and titles the register in Arabic",
+        "writes both empty states in Arabic",
+        "writes the no-match state and its way out in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
       "file": "app/tests/component/journal-entry-search.test.tsx",
       "kind": "UNIT_OR_API",
@@ -14992,6 +15092,40 @@
       "touches": [],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
+      "file": "app/tests/component/tech-assign-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tech Assign — desktop states",
+        "Tech Assign — phone",
+        "Tech Assign — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows a loading line, and no form, while the duration advice is on its way",
+        "says the technicians could not be loaded, in place of the picker, and cannot assign",
+        "says no technicians match when the list is empty, and offers only the placeholder",
+        "reads \"Reassign\" and names the current technician when the card already has one",
+        "renders the control in the phone layout and lists the technicians",
+        "shows the list error on a phone too",
+        "shows the empty list on a phone too",
+        "renders right-to-left with Arabic labels, and keeps the minutes field left-to-right",
+        "shows the loading line in Arabic",
+        "shows the list error and the empty list in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
       ]
     },
     {
@@ -26976,7 +27110,7 @@
         "assigns an unassigned job card to the recommended technician",
         "drafts a requisition on low stock — a draft, never a purchase",
         "files the notification in the branch of the job, not the trigger’s",
-        "skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0",
+        "values the low-stock draft at the part\\'s own cost, never at a number of its own making",
         "stops running a rule whose author no longer holds aiadmin",
         "stops the moment the kill switch is thrown again",
         "dry-runs a rule without acting, and records the dry run",
@@ -44533,6 +44667,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-PART-COST-BACKFILL-TEST-TS",
+      "file": "server/tests/part-cost-backfill.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the part-cost backfill (3.3.3)"
+      ],
+      "cases": [
+        "prices a part from the organization\\'s own purchase history, and writes nothing on a dry run",
+        "writes the price when it is told to, and only that price",
+        "reports a part it cannot price and leaves it without one",
+        "does not touch another organization\\'s parts"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
       "file": "server/tests/part-cost-required.test.ts",
       "kind": "UNIT_OR_API",
@@ -55156,6 +55310,48 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
+      "file": "server/tests/vehicle-presence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the vehicles in the workshop (3.8.1)"
+      ],
+      "cases": [
+        "counts a vehicle that has an open job card",
+        "takes the vehicle out again when its card is closed",
+        "counts a vehicle once, however many open cards it has",
+        "does not count a vehicle with no job card at all",
+        "does not count another organization's vehicles",
+        "refuses a role that may not read the vehicles",
+        "gives the customer only what the customer's own scope shows"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-presence",
+          "norm": "vehicle-presence"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "customer",
+        "parts"
       ]
     },
     {

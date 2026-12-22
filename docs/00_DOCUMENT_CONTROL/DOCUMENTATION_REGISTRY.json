@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 102198,
+      "bytes": 104394,
       "lines": 2423,
       "type": "GENERATED",
       "archived": false,
@@ -1421,8 +1421,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/vehicles.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21987,
-      "lines": 172,
+      "bytes": 22099,
+      "lines": 173,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57836,
-      "lines": 778,
+      "bytes": 57945,
+      "lines": 780,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1784,8 +1784,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18371,
-      "lines": 339,
+      "bytes": 18440,
+      "lines": 340,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 101642,
-      "lines": 1229,
+      "bytes": 102117,
+      "lines": 1235,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4864,8 +4864,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 471754,
-      "lines": 1043,
+      "bytes": 472098,
+      "lines": 1045,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

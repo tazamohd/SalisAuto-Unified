@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1571,
+    "endpoints": 1572,
     "generated": 757,
-    "explicit": 814,
+    "explicit": 815,
     "unauthenticated": 35,
-    "withPermissionGuard": 1471,
+    "withPermissionGuard": 1472,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1571
+    "withTests": 1572
   },
   "collections": [
     {
@@ -11606,6 +11606,7 @@
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -11672,6 +11673,7 @@
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -37160,6 +37162,7 @@
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
@@ -62397,6 +62400,39 @@
       ]
     },
     {
+      "id": "API-GET-VEHICLE-PRESENCE",
+      "method": "GET",
+      "path": "/api/v1/vehicle-presence",
+      "source": "server/src/routes/vehicle-presence.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "jobCard.jobStatus"
+      ],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-VEHICLE-STORAGE-ITEMS",
       "method": "POST",
       "path": "/api/v1/vehicle-storage/items",
@@ -62878,6 +62914,7 @@
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]

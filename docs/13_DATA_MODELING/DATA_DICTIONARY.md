@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-22
 
 Every column of every table, 5326 in total.
 
@@ -4226,7 +4226,7 @@ Contracts — Contract Management's register, for every agreement that is not al
 | `name` | varchar(200) | NOT NULL | — | — | — |
 | `sku` | varchar(64) | NOT NULL | — | — | — |
 | `price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
-| `cost_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `cost_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `on_hand` | integer | NOT NULL | — | 0 | — |
 | `reserved` | integer | NOT NULL | — | 0 | — |
 | `reorder_level` | integer | NOT NULL | — | 0 | — |

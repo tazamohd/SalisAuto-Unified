@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -20,7 +20,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | --- | --- | --- | --- | --- | --- | --- |
 | Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 282 | 31 | 50 of 51 | 50 data-backed, 1 external dependency |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 34 | 3 | 5 of 5 | 5 data-backed |
-| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
+| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 136 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 60 | 4 | 12 of 13 | 12 data-backed, 1 external dependency |
