@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1571,
+    "endpoints": 1573,
     "generated": 757,
-    "explicit": 814,
+    "explicit": 816,
     "unauthenticated": 35,
-    "withPermissionGuard": 1471,
+    "withPermissionGuard": 1473,
     "withOtherNamedGuard": 23,
-    "idempotent": 20,
-    "withTests": 1571
+    "idempotent": 21,
+    "withTests": 1573
   },
   "collections": [
     {
@@ -4728,6 +4728,41 @@
       ]
     },
     {
+      "id": "API-PUT-ACCOUNTING-BANK-ACCOUNTS-OPENING-BALANCE",
+      "method": "PUT",
+      "path": "/api/v1/accounting/bank-accounts/opening-balance",
+      "source": "server/src/routes/bank.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "bank-reconciliation.BankAccountOpeningBalance",
+        "bank-reconciliation.bankAccountOpeningBalance",
+        "bank-reconciliation.bankAccountSummaryRow"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ACCOUNTING-BANK-ACCOUNTS-SUMMARY",
       "method": "GET",
       "path": "/api/v1/accounting/bank-accounts/summary",
@@ -4757,6 +4792,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS",
         "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS"
       ]
     },
@@ -5226,6 +5262,43 @@
       ]
     },
     {
+      "id": "API-POST-ACCOUNTING-EXPENSES",
+      "method": "POST",
+      "path": "/api/v1/accounting/expenses",
+      "source": "server/src/routes/expenses.ts",
+      "kind": "EXPLICIT",
+      "domain": "expenses",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "expenses",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "expenses",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "expense.ExpenseCreate",
+        "expense.expenseCreate"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-EXPENSES-GETID",
       "method": "GET",
       "path": "/api/v1/accounting/expenses/:id",
@@ -5265,6 +5338,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
@@ -5275,15 +5350,15 @@
       "path": "/api/v1/accounting/expenses/:id/approve",
       "source": "server/src/routes/expenses.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "a",
       "guards": [
         {
           "kind": "permission",
-          "module": "accounting",
+          "module": "expenses",
           "action": "a"
         },
         {
@@ -5305,6 +5380,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
@@ -5346,15 +5423,15 @@
       "path": "/api/v1/accounting/expenses/:id/pay",
       "source": "server/src/routes/expenses.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "e",
       "guards": [
         {
           "kind": "permission",
-          "module": "accounting",
+          "module": "expenses",
           "action": "e"
         }
       ],
@@ -5368,6 +5445,8 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
@@ -5422,15 +5501,15 @@
       "path": "/api/v1/accounting/expenses/summary",
       "source": "server/src/routes/expenses.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "v",
       "guards": [
         {
           "kind": "permission",
-          "module": "accounting",
+          "module": "expenses",
           "action": "v"
         }
       ],
@@ -5447,6 +5526,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
@@ -5538,6 +5619,7 @@
         "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
@@ -6984,6 +7066,7 @@
       "tests": [
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
@@ -7731,6 +7814,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-AGING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
