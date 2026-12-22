@@ -252,3 +252,61 @@ describe('Login — an enrolled second factor', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Login — Remember me', () => {
+  /* 6.3.1 (PR #562): the flag rides the login request and the server decides
+   *  the session's life from it. An unticked box sends nothing, so the
+   *  sign-in gets the deployment's ordinary session; a ticked one sends
+   *  `rememberMe: true` and gets the longer-lived one. The client never
+   *  decides the length itself. */
+  const tokens = {
+    accessToken: 'access-token',
+    refreshToken: 'refresh-token',
+    expiresIn: 900,
+    user: {
+      id: 'user-1',
+      email: 'owner@example.sa',
+      name: 'Workshop Owner',
+      role: 'owner',
+      orgId: 'org-1',
+      branchId: null,
+    },
+  }
+
+  async function signIn(tick: boolean) {
+    fetchMock.mockImplementation(async (url: string) =>
+      String(url).endsWith('/auth/login')
+        ? new Response(JSON.stringify(tokens), { status: 200 })
+        : new Response('{}', { status: 200 }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<h1>Dashboard landed</h1>} />
+      </Routes>,
+      { route: '/login' },
+    )
+    await user.type(screen.getByLabelText('Email'), 'owner@example.sa')
+    await user.type(document.querySelector('#pw') as HTMLInputElement, 'the-password')
+    if (tick) await user.click(screen.getByRole('checkbox', { name: 'Remember me' }))
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    const call = fetchMock.mock.calls.find((entry) => String(entry[0]).endsWith('/auth/login'))
+    const request = call?.[1] as RequestInit
+    return JSON.parse(request.body as string) as Record<string, unknown>
+  }
+
+  it('leaves the session length to the server when the box is unticked', async () => {
+    const body = await signIn(false)
+    expect(body.rememberMe).toBeUndefined()
+    expect(body).toEqual({ email: 'owner@example.sa', password: 'the-password' })
+  })
+
+  it('asks the server for the longer-lived session when the box is ticked', async () => {
+    const body = await signIn(true)
+    expect(body.rememberMe).toBe(true)
+    expect(body.email).toBe('owner@example.sa')
+  })
+})
+

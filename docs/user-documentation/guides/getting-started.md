@@ -9,7 +9,7 @@ Welcome to SALIS AUTO, the automotive workshop management platform built for Sau
 1. Open the SALIS AUTO application in your browser.
 2. You will land on the **Login** screen inside the AuthCard.
 3. Enter your **Email** and **Password** in the respective fields.
-4. Optionally tick **Remember me** to stay signed in across sessions.
+4. Optionally tick **Remember me** before signing in to ask for a longer-lived session on this device. Left unticked, the sign-in gets the server's standard session.
 5. Click **Sign In**.
 
 After successful authentication you are redirected to the default landing page for your role:

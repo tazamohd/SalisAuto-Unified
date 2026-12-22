@@ -101,6 +101,18 @@ describe('Login', () => {
     expect(create).toHaveAttribute('href', '/register')
   })
 
+  it('starts Remember me unticked, and ticks only when the reader asks for it', async () => {
+    const user = userEvent.setup()
+    mount()
+    const remember = screen.getByRole('checkbox', { name: 'Remember me' })
+    /* How long a session lives is the server's decision (6.3.1, PR #562): a
+     *  box ticked by default would ask for the longer-lived session on every
+     *  sign-in, without the reader ever choosing it. */
+    expect(remember).toHaveAttribute('aria-checked', 'false')
+    await user.click(remember)
+    expect(remember).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('pairs the same labels with their English in an Arabic session', () => {
     renderWithProviders(
       <Routes>

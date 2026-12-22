@@ -117,7 +117,11 @@ export function Login() {
   const [returnTo] = useState(() => returnPathFromState(location.state))
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [remember, setRemember] = useState(true)
+  /* "Remember me" starts unticked. The session length is the server's to
+   *  decide (6.3.1, PR #562), and a box that is ticked by default would ask
+   *  for the longer-lived session on every sign-in without the reader ever
+   *  choosing it. Unticked, the sign-in asks for the ordinary session. */
+  const [remember, setRemember] = useState(false)
   const [busy, setBusy] = useState(false)
   const [touched, setTouched] = useState({ email: false, password: false })
   const [submitted, setSubmitted] = useState(false)
@@ -189,7 +193,7 @@ export function Login() {
 
     const normalized = email.trim().toLowerCase()
     setBusy(true)
-    const result = await signInWithPassword(normalized, password)
+    const result = await signInWithPassword(normalized, password, remember)
     setBusy(false)
     if ('mfaRequired' in result) {
       /* The password was right and an authenticator is enrolled: the server

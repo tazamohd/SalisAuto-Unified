@@ -218,8 +218,13 @@ interface SessionValue {
   register: (input: RegisterInput) => Promise<RegisterResult>
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. An
-   *  enrolled second factor answers with the ticket instead of a session. */
-  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+   *  enrolled second factor answers with the ticket instead of a session.
+   *
+   *  `remember` is the sign-in screen's "Remember me" choice (6.3.1, decided
+   *  in PR #562). It says what the reader asked for; the server answers with
+   *  the session it is willing to issue, and how long that session lives. The
+   *  client never lengthens a session on its own. */
+  signInWithPassword: (email: string, password: string, remember?: boolean) => Promise<PasswordSignInResult>
   /** Sign in with a passkey — `POST /auth/biometric/challenge`, the device's
    *  own fingerprint or face check, then `POST /auth/biometric/verify`. The
    *  session it answers is adopted exactly as the password one is, and the
@@ -566,8 +571,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   )
   const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<PasswordSignInResult> => {
-      const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
+    async (email: string, password: string, remember?: boolean): Promise<PasswordSignInResult> => {
+      /* "Remember me" is the server's decision to make and the server's to
+       *  answer (6.3.1, PR #562): the client says whether the reader asked to
+       *  be remembered, and the server issues the session it is willing to
+       *  give. An unticked box sends no flag at all, so the sign-in gets the
+       *  deployment's ordinary session; a ticked one sends `rememberMe: true`
+       *  and gets the longer-lived one. The flag must be a JSON boolean — the
+       *  server refuses a string with 400 — so it is only ever sent as the
+       *  boolean `true`, never as `"true"` and never as a number. */
+      const body: Record<string, unknown> = { email, password }
+      if (remember) body.rememberMe = true
+      const result = await exchangeForSession('/login', body, 'That email or password is not correct.')
       /* The password was right and the server owes a code: the ticket is this
        * step's outcome, and the password exchange is the only one that reports it. */
       return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result
