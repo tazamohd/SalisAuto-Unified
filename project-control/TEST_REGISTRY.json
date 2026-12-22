@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1178,
-    "cases": 11269,
+    "suites": 1179,
+    "cases": 11282,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8085,
+      "UNIT_OR_API": 8098,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -12544,6 +12544,44 @@
       ],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OBD-DTC-DOD-TEST-TSX",
+      "file": "app/tests/component/obd-dtc-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OBD/DTC — scan tools read",
+        "OBD/DTC — fault-code catalog read",
+        "OBD/DTC — phone",
+        "OBD/DTC — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows the failure in an alert whose Retry reads again, and no screen behind it",
+        "shows a loading state while the scan tools load",
+        "says no scan tools are paired when there are none, and draws no codes for a tool it lacks",
+        "says the codes failed to load — never \"no codes stored\" — with a Retry, keeping the tools",
+        "shows a loading line while the codes load",
+        "says no codes are stored when the catalog is empty, without an alert",
+        "shows the codes failure on a phone too, never \"no codes stored\"",
+        "shows the empty tools on a phone",
+        "shows the empty codes on a phone",
+        "shows the scan tools loading state on a phone",
+        "renders right-to-left with the title and sections in Arabic",
+        "shows both empty states in Arabic",
+        "shows the loading states and the codes failure in Arabic"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/obddiagnostics",
+          "norm": "obddiagnostics"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
       ]
     },
     {
