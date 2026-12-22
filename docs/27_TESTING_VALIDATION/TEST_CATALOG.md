@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1208 spec files containing 11458 test cases.
+1209 spec files containing 11453 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 878 | 8229 | Handler behaviour, repository seam, presentation |
-| E2E | 140 | 965 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 879 | 8225 | Handler behaviour, repository seam, presentation |
+| E2E | 140 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 70 | 717 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 55 | 693 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 35 | 462 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 409 | 5146 |
-| app | 602 | 4875 |
-| browser | 159 | 1097 |
+| app | 603 | 4871 |
+| browser | 159 | 1096 |
 
 ## Suites
 
@@ -201,7 +201,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/visual.spec.ts` | E2E | 2 | owner |
 | `app/e2e/workshop-flow.spec.ts` | E2E | 8 | owner, technician |
 | `app/e2e/workshop-full-flow.spec.ts` | E2E | 3 | qc, manager |
-| `app/e2e/workshop.spec.ts` | E2E | 14 | owner, technician |
+| `app/e2e/workshop.spec.ts` | E2E | 13 | owner, technician |
 | `app/src/components/ui/Charts.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/src/components/ui/icon-registry.test.ts` | UNIT_OR_API | 2 | — |
 | `app/src/data/ar-coverage.test.ts` | UNIT_OR_API | 4 | — |
@@ -390,7 +390,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 53 | — |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 10 | owner |
-| `app/tests/component/job-detail-dod.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/journal-entry-search.test.tsx` | UNIT_OR_API | 5 | accountant |
 | `app/tests/component/live-service-tracking.test.tsx` | UNIT_OR_API | 3 | qc, advisor |
 | `app/tests/component/loaner-vehicles.test.tsx` | UNIT_OR_API | 4 | frontdesk |
@@ -566,7 +565,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-job-card-issued-parts.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 8 | owner, technician |
-| `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |
 | `app/tests/component/workshop-list-paging.test.tsx` | UNIT_OR_API | 3 | technician, advisor, manager |
 | `app/tests/component/workshop-live-wiring.test.tsx` | UNIT_OR_API | 25 | owner, manager, technician, customer |
 | `app/tests/component/workshop-obd-bridge.test.tsx` | UNIT_OR_API | 4 | technician |
@@ -640,6 +638,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/invite-acceptance.test.tsx` | UNIT_OR_API | 11 | advisor, technician |
 | `app/tests/invoice-boards.test.tsx` | FINANCIAL_INTEGRITY | 13 | owner |
 | `app/tests/invoice-line-tax.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant, advisor |
+| `app/tests/job-detail-links.test.ts` | UNIT_OR_API | 2 | — |
+| `app/tests/job-detail-redirect.test.tsx` | UNIT_OR_API | 2 | owner |
+| `app/tests/job-detail-retired.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/kiosk-identify.test.tsx` | UNIT_OR_API | 10 | frontdesk |
 | `app/tests/ledger-balance.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/ledger-tabs.test.tsx` | UNIT_OR_API | 15 | accountant, advisor |

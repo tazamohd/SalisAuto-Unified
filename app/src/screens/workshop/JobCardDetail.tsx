@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import type { JobPartRequestRow } from '@contract'
@@ -30,11 +30,13 @@ import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stag
 import { useJobStage } from './useJobStage'
 import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { jobDeletable } from './job-delete'
+import { JobCardForm } from './JobCardForm'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 import { fetchWorkLines, type JobWorkLines } from './api'
 import { IssuedPartRows, useIssuedParts } from './issued-parts'
 import {
   ActivityCard,
+  EvidencePanel,
   ExpectedDone,
   Figure,
   TechnicianNotesPanel,
@@ -71,6 +73,10 @@ export function JobCardDetail() {
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const stageController = useJobStage()
+  /* Editing the card's own fields — the grant the retired job screen offered
+   * (`jobcards:e`). The form is the same one the board opens for a new
+   * card, so a card is written the same way wherever it is written from. */
+  const [editing, setEditing] = useState(false)
 
   /* Fetched by the id the link carries — the server resolves the job's code
    * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
@@ -208,10 +214,12 @@ export function JobCardDetail() {
       /* Never on a card past QC: the shared rule the server's delete guard
        * applies, so the menu does not offer what would be refused. */
       mayDelete={can('jobcards', 'd') && jobDeletable(job)}
+      mayEdit={can('jobcards', 'e')}
       busy={stageController.status === 'saving'}
       onAdvance={() => {
         if (next) void stageController.advance(next)
       }}
+      onEdit={() => setEditing(true)}
     />
   )
 
@@ -229,7 +237,9 @@ export function JobCardDetail() {
     actions,
   }
 
-  if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
+  const cardForm = <JobCardForm open={editing} onClose={() => setEditing(false)} job={job} />
+
+  if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} cardForm={cardForm} />
 
   return (
     <div className="flex flex-col gap-6">
@@ -306,8 +316,10 @@ export function JobCardDetail() {
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
           <CostSummary invoice={invoice} job={job} heading />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
+          <EvidencePanel jobCardId={job._id ?? job.id} />
         </aside>
       </div>
+      {cardForm}
     </div>
   )
 }
@@ -392,7 +404,8 @@ function MobileLayout({
   stageLabel,
   status,
   actions,
-}: SharedProps & { stageLabel: string }) {
+  cardForm,
+}: SharedProps & { stageLabel: string; cardForm: ReactNode }) {
   const { t, rtl } = usePreferences()
   /* The technician's name comes off the card itself, so a role that may read
    * the card but not the technician roster still sees who is working on it. */
@@ -469,6 +482,8 @@ function MobileLayout({
         <PartsPanel parts={issuedParts} loading={issuedLoading} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
         <CostSummary invoice={invoice} job={job} />
+        <EvidencePanel jobCardId={job._id ?? job.id} />
+        {cardForm}
 
         {hideContact || !customer ? null : (
           <Card dense className="flex flex-col gap-1">

@@ -3,8 +3,9 @@
 import type { ScreenMeta } from '../types'
 
 /** Every designed screen with its canonical route. Parsed from
- *  handoff/SCREEN_MAP.md — 211 screens (three AI chatbot screens retired
- *  into `AIAssistant` in batch 8).
+ *  handoff/SCREEN_MAP.md — 235 screens (three AI chatbot screens retired
+ *  into `AIAssistant` in batch 8, and the job detail screen retired into
+ *  `JobCardDetail` in 4.1.3).
  *
  *  Two entries are hand-added rather than ported, for the same reason: no
  *  design source exists for either capability, so there was nothing for
@@ -520,19 +521,13 @@ export const SCREENS: readonly ScreenMeta[] = [
     "name": "JobCardDetail",
     "route": "/job-card-detail",
     "hasMobile": true,
-    "purpose": "Alias for JobDetail"
+    "purpose": "Deep-dive on a single job card"
   },
   {
     "name": "JobCards",
     "route": "/job-cards",
     "hasMobile": true,
     "purpose": "List of active job cards"
-  },
-  {
-    "name": "JobDetail",
-    "route": "/job-detail",
-    "hasMobile": true,
-    "purpose": "Deep-dive on a single job"
   },
   {
     "name": "JournalEntries",

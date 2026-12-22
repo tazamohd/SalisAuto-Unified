@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 283 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 50 screens, 283 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -578,7 +578,6 @@ stateDiagram-v2
 | D-Estimates | `/estimates` | app | data-backed | yes | yes | yes | verified | yes |
 | D-JobCardDetail | `/job-card-detail` | app | data-backed | yes | yes | yes | verified | yes |
 | D-JobCards | `/job-cards` | app | data-backed | yes | yes | yes | verified | yes |
-| D-JobDetail | `/job-detail` | app | data-backed | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | data-backed | yes | yes | yes | verified | yes |
 | D-WorkshopCheckIn | `/workshop-check-in` | app | data-backed | yes | yes | yes | verified | yes |
@@ -624,7 +623,7 @@ stateDiagram-v2
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 of 51 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **1 of 50 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

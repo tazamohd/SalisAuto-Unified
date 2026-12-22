@@ -292,7 +292,7 @@ export function stageScreenFor(job: { id: string; stage?: string }): { href: str
  *  not listed shows as the server names it.
  *
  *  Here rather than in one screen because two screens render the same trail —
- *  `JobDetail`'s activity list and `JobCardDetail`'s activity timeline — and
+ *  `JobCardDetail`'s activity timeline — and
  *  the same audit row must not read as two different events depending on which
  *  one you opened. */
 export const AUDIT_ACTION: Readonly<Record<string, string>> = {

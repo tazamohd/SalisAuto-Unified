@@ -12,9 +12,10 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Badge, PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { type RowOf } from '@/data/useCollection'
-import { history, type EntityHistory } from '@/data/repository'
+import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
+import { history, type EntityHistory, type InspectionMediaRow } from '@/data/repository'
 import { type JobWorkLine } from './api'
 import { IssuedPartRows } from './issued-parts'
 import { CloseJobCardButton } from './CloseJobCard'
@@ -509,7 +510,7 @@ export function TotalsCard({ invoice }: { invoice?: InvoiceRow }) {
  *
  *  `history.job()` is a server computation over the audit log and carries what
  *  the board draws: the action, who did it, their role, when, and the reason
- *  they gave. `JobDetail` renders the same trail as a comment list; the verbs
+ *  they gave. The verbs
  *  come from the shared `AUDIT_ACTION` so one audit row cannot read as two
  *  different events depending on which screen you opened.
  *
@@ -671,6 +672,48 @@ export function formatKm(value: number): string {
  * through `t()`, which re-renders them the same way, so one record still reads
  * one way whichever endpoint served it. */
 const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
+
+/** The card's own inspection evidence: the photos and videos recorded at
+ *  check-in and inspection, read from the card's media rows.
+ *
+ *  This panel lived on the retired `JobDetail` screen and moved here when
+ *  that screen was deleted (4.1.3). The screen is gone; the evidence is not —
+ *  a photo taken at inspection is the card's record of what was found, and
+ *  the W7 live spec asserts on it here, on `/job-card-detail`.
+ *
+ *  The rows are the card's own, filtered server-side by the job card id. An
+ *  empty list is a fact about the card, not a hole in the screen, so it says
+ *  so rather than pretending a file is missing.
+ */
+export function EvidencePanel({ jobCardId }: { jobCardId?: string }) {
+  const { t } = usePreferences()
+  const media = useCollection(
+    'inspectionMedia',
+    { filter: { jobCardId: jobCardId ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(jobCardId) },
+  )
+
+  const files: AttachmentFile[] = ((media.data ?? []) as readonly InspectionMediaRow[]).map((row, index) => ({
+    id: row._id ?? `${row.url}-${index}`,
+    name: `${t(row.kind === 'video' ? 'Video' : 'Photo')} · ${t(row.stage === 'after' ? 'After' : 'Before')}`,
+    size: `${Math.max(1, Math.round(row.sizeBytes / 1024))} KB`,
+    type: row.kind === 'video' ? 'Document' : 'Image',
+  }))
+
+  if (files.length === 0) {
+    return (
+      <Card padded>
+        <EmptyState
+          icon="Image"
+          title={t('Inspection evidence')}
+          description={t('No photos or videos were recorded at check-in or inspection.')}
+        />
+      </Card>
+    )
+  }
+
+  return <Attachments files={files} title={t('Inspection evidence')} />
+}
 
 /* ------------------------------------------------------------------- types */
 

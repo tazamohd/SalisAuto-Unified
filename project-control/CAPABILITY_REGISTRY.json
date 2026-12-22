@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 471,
-    "screensTotal": 471,
+    "screensMapped": 470,
+    "screensTotal": 470,
     "endpointsMapped": 1575,
     "endpointsTotal": 1575
   },
@@ -353,7 +353,7 @@
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
-      "screenCount": 51,
+      "screenCount": 50,
       "screens": [
         "D-AppointmentCalendar",
         "D-Appointments",
@@ -366,7 +366,6 @@
         "D-Estimates",
         "D-JobCardDetail",
         "D-JobCards",
-        "D-JobDetail",
         "D-OBDDiagnostics",
         "D-Smart-Damage-Assessment",
         "D-WorkshopCheckIn",
@@ -407,7 +406,7 @@
         "F-091",
         "F-207"
       ],
-      "dataBackedScreens": 50,
+      "dataBackedScreens": 49,
       "entities": [
         "appointmentSeries",
         "appointments",

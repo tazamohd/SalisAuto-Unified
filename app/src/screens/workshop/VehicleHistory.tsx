@@ -36,7 +36,7 @@ interface ServiceRecord {
  *  one), so it is honestly a fleet-wide service timeline rather than a
  *  per-vehicle one: the real `jobs` collection's completed/delivered rows,
  *  each joined to its own invoice (`invoices.jobCardId === job._id`, the same
- *  join `JobDetail.tsx` uses) for its real cost, and to `technicians` for the
+ *  join the job card detail uses) for its real cost, and to `technicians` for the
  *  assignee's real name. `_id`/`_createdAt`/`assignedTechId` are absent on a
  *  fixture build (`stages.ts`'s `JobRow` comment) — those columns read "—"
  *  there rather than joining on nothing. `partial` mirrors

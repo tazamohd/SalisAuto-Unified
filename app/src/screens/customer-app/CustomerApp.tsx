@@ -594,7 +594,7 @@ function BookingDetails({ booking, onClose }: { booking: RowOf<'appointments'>; 
  *  workshop recorded at check-in (`C05-CheckIn`).
  *
  *  The rail is filled to the job card's real `stage` — the same helper
- *  `JobDetail.tsx` uses. Left out, because no field holds them: per-stage
+ *  the job card detail uses. Left out, because no field holds them: per-stage
  *  times (the audit log has them and no endpoint shows them to a customer),
  *  the technician card with chat (a job card carries an id at most, and there
  *  is no customer chat channel, G-18), and the intake photos, fuel level and

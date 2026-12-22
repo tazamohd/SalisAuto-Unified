@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-22",
   "domains": [
     {
       "id": "workshop",
@@ -91,15 +91,6 @@
         {
           "name": "JobCards",
           "route": "/job-cards",
-          "status": "built",
-          "mobile": "designed",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "JobDetail",
-          "route": "/job-detail",
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
@@ -4354,8 +4345,8 @@
     }
   ],
   "totals": {
-    "total": 471,
-    "built": 471,
-    "designedMobile": 114
+    "total": 470,
+    "built": 470,
+    "designedMobile": 113
   }
 }

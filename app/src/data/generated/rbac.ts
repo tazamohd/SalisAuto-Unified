@@ -1289,7 +1289,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "FinancialStatements": "accounting",
   "Dashboard": "dashboard",
   "JobCards": "jobcards",
-  "JobDetail": "jobcards",
   "JobCardDetail": "jobcards",
   "WorkshopCheckIn": "jobcards",
   "WorkshopInspection": "jobcards",

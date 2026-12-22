@@ -62,7 +62,16 @@ describe('links to the retired job screen', () => {
            * (a RegExp literal), so the prefix is matched by name rather than by
            * the exact string. */
           const before = text.slice(Math.max(0, index - 40), index)
-          if (!before.includes('technician-portal')) {
+          /* A retired URL named in a comment is documentation — the note that
+           * says where it went — and not a link. */
+          const lineStart = text.lastIndexOf('\n', index) + 1
+          const linePrefix = text.slice(lineStart, index)
+          const inComment =
+            linePrefix.trimStart().startsWith('//') ||
+            linePrefix.trimStart().startsWith('*') ||
+            linePrefix.includes('//') ||
+            (linePrefix.includes('/*') && linePrefix.lastIndexOf('*/') < linePrefix.lastIndexOf('/*'))
+          if (!before.includes('technician-portal') && !inComment) {
             const line = text.slice(0, index).split('\n').length
             offenders.push(`${path.relative(appRoot, file)}:${line}`)
           }

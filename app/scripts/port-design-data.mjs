@@ -371,6 +371,8 @@ const RETIRED_SCREENS = new Set([
   // Folded into Technician-Portal-My-Jobs; /technician-mobile and
   // /technician-app-jobs redirect there.
   'Technician-Mobile', 'Technician-App-Jobs',
+  // Folded into JobCardDetail (4.1.3); /job-detail redirects there.
+  'JobDetail',
 ])
 
 // The design's hrefs are `.dc.html` filenames. Rewrite them to router paths via

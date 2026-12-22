@@ -548,7 +548,7 @@ export const SCREEN_MODULE={
  "SupplierPortal":"portalsupplier","SupplierPortal.Orders":"portalsupplier",
  "ProcurementPortal":"portalprocure","ProcurementPortal.Requisitions":"portalprocure",
  "SuperAdmin":"superadmin","FinancialStatements":"accounting",
- "Dashboard":"dashboard","JobCards":"jobcards","JobDetail":"jobcards","JobCardDetail":"jobcards",
+ "Dashboard":"dashboard","JobCards":"jobcards","JobCardDetail":"jobcards",
  "WorkshopCheckIn":"jobcards","WorkshopInspection":"jobcards","WorkshopEstimate":"estimates","WorkshopQC":"jobcards","WorkshopSignature":"jobcards","WorkshopDelivery":"jobcards",
  "Appointments":"appointments","AppointmentCalendar":"appointments","Estimates":"estimates","EstimateDetail":"estimates",
  "Customers":"customers","CustomerDetail":"customers","CustomerFeedback":"customers","Vehicles":"vehicles","VehicleDetail":"vehicles","FleetManagement":"vehicles","FleetContract":"vehicles",

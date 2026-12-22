@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1208,
-    "cases": 11458,
+    "suites": 1209,
+    "cases": 11453,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 965,
+      "E2E": 964,
       "FINANCIAL_INTEGRITY": 717,
       "SECURITY": 347,
-      "UNIT_OR_API": 8229,
+      "UNIT_OR_API": 8225,
       "CONTRACT": 693,
       "DATA_FIDELITY": 23
     }
@@ -2090,8 +2090,8 @@
       "touches": [
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": "GET",
@@ -6683,7 +6683,6 @@
         "Workshop flow",
         "job cards list loads",
         "job card detail loads with timeline",
-        "job detail loads with timeline",
         "workshop check-in renders",
         "workshop inspection renders",
         "workshop QC renders",
@@ -6695,7 +6694,7 @@
         "Workshop full lifecycle",
         "check-in → inspection → estimate → QC → signature → delivery"
       ],
-      "caseCount": 14,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -6706,11 +6705,6 @@
           "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
         },
         {
           "method": null,
@@ -10320,18 +10314,13 @@
         },
         {
           "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         },
         {
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-card-detail",
-          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": [
@@ -12497,42 +12486,6 @@
       "touchesRoles": [
         "owner"
       ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
-      "file": "app/tests/component/job-detail-dod.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Job Detail — load states",
-        "Job Detail — desktop and phone",
-        "Job Detail — Arabic, right to left"
-      ],
-      "cases": [
-        "says it is loading the job card, and draws none of it yet",
-        "says the read failed, in an alert whose Retry reads again",
-        "says a stale link names no job card, and leads back to the list",
-        "shows the breadcrumb trail back to the list on desktop",
-        "drops the breadcrumb on a phone and keeps Print in reach",
-        "shows the same not-found state on a phone",
-        "turns the document right to left and keeps the card number left to right",
-        "writes the not-found state and its way back in Arabic",
-        "writes the failure in Arabic"
-      ],
-      "caseCount": 9,
-      "touches": [
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-cards",
-          "norm": "job-cards"
-        }
-      ],
-      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
@@ -17056,46 +17009,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-DETAIL-TEST-TSX",
-      "file": "app/tests/component/workshop-job-detail.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "JobDetail"
-      ],
-      "cases": [
-        "never invents a technician, a part or a total the record does not have",
-        "draws the timeline from the record’s stage rather than fixed timestamps",
-        "opens the print view from the print button",
-        "asks before deleting, and only offers it to a role holding the grant",
-        "offers each control to exactly the grant that carries it",
-        "links across to the full job card"
-      ],
-      "caseCount": 6,
-      "touches": [
-        {
-          "method": null,
-          "path": "/job-detail",
-          "norm": "job-detail"
-        },
-        {
-          "method": null,
-          "path": "/job-card-print",
-          "norm": "job-card-print"
-        },
-        {
-          "method": null,
-          "path": "/job-card-detail",
-          "norm": "job-card-detail"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "technician",
-        "parts"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-LIST-PAGING-TEST-TSX",
       "file": "app/tests/component/workshop-list-paging.test.tsx",
       "kind": "UNIT_OR_API",
@@ -19418,6 +19331,94 @@
         "accountant",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-JOB-DETAIL-LINKS-TEST-TS",
+      "file": "app/tests/job-detail-links.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "links to the retired job screen"
+      ],
+      "cases": [
+        "are gone from the app source, the end-to-end specs and the scripts",
+        "the technician portal keeps its own job route"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-JOB-DETAIL-REDIRECT-TEST-TSX",
+      "file": "app/tests/job-detail-redirect.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the retired job screen URL"
+      ],
+      "cases": [
+        "lands on the job card detail",
+        "carries the id it was given, so the card opens and not the list"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-JOB-DETAIL-RETIRED-TEST-TS",
+      "file": "app/tests/job-detail-retired.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the retired job screen"
+      ],
+      "cases": [
+        "has no screen file left",
+        "has no test file left",
+        "is imported by nothing",
+        "is not named in the route table as a screen",
+        "is not in the design inventory any more",
+        "is not in the master registry",
+        "leaves the technician portal screen alone"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",

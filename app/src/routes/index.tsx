@@ -120,7 +120,6 @@ const APP_SCREENS: Record<string, ComponentType> = {
   ControlTracker: lazyNamed(() => import('@/screens/workshop/ControlTracker'), 'ControlTracker'),
   Dashboard: lazyNamed(() => import('@/screens/Dashboard'), 'Dashboard'),
   JobCards: lazyNamed(() => import('@/screens/workshop/JobCards'), 'JobCards'),
-  JobDetail: lazyNamed(() => import('@/screens/workshop/JobDetail'), 'JobDetail'),
   WorkshopCheckIn: lazyNamed(() => import('@/screens/workshop/WorkshopCheckIn'), 'WorkshopCheckIn'),
   WorkshopInspection: lazyNamed(() => import('@/screens/workshop/WorkshopInspection'), 'WorkshopInspection'),
   WorkshopEstimate: lazyNamed(() => import('@/screens/workshop/WorkshopEstimate'), 'WorkshopEstimate'),
@@ -878,7 +877,7 @@ function AppRouteTable() {
         <Route
           path="/job-card-print"
           element={
-            <RequireAccess screen="JobDetail">
+            <RequireAccess screen="JobCardDetail">
               <JobCardPrint />
             </RequireAccess>
           }

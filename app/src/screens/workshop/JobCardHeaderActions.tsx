@@ -17,8 +17,10 @@ export function JobCardHeaderActions({
   canAdvance,
   mayAdvance,
   mayDelete,
+  mayEdit,
   busy,
   onAdvance,
+  onEdit,
 }: {
   job: JobRow
   next: JobStage | undefined
@@ -27,8 +29,12 @@ export function JobCardHeaderActions({
   /** RBAC plus persistence controls whether an offered action can run. */
   mayAdvance: boolean
   mayDelete: boolean
+  /** Editing the card's own fields is `jobcards:e`, the same grant the
+   *  retired job screen offered. */
+  mayEdit: boolean
   busy: boolean
   onAdvance: () => void
+  onEdit: () => void
 }) {
   const { t } = usePreferences()
   const [open, setOpen] = useState(false)
@@ -79,6 +85,11 @@ export function JobCardHeaderActions({
           onClick={onAdvance}
         >
           {t('Advance')}: {t(railLabelFor(next))}
+        </Button>
+      ) : null}
+      {mayEdit ? (
+        <Button variant="secondary" size="md" icon="Pencil" onClick={onEdit}>
+          {t('Edit')}
         </Button>
       ) : null}
       <div className="relative">
