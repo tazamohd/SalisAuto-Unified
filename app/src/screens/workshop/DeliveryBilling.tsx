@@ -494,8 +494,13 @@ const KIND_LABEL: Record<string, string> = { labour: 'Labour', part: 'Parts', fe
 /** The board's «الفاتورة · Invoice preview» card body: the invoice's lines
  *  with their type, and the server's totals. The line amount is a display
  *  `qty × unit`; the subtotal, discount, VAT and total are the invoice's own
- *  columns, never a sum made here. */
-export function InvoicePreview({
+ *  columns, never a sum made here.
+ *
+ *  Named for the desk rather than `InvoicePreview`: the registry reads a
+ *  screen's loading, empty and error states off the file that exports its
+ *  name, and a local card that borrowed the invoice screen's name took those
+ *  states away from the invoice screen itself. */
+export function BillingInvoicePreview({
   invoice,
   lines,
 }: {

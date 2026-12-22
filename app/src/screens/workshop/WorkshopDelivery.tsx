@@ -26,7 +26,7 @@ import { StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
 import { GatePassQr } from './GatePassQr'
-import { DeliveryBilling, InvoicePreview, billingState, collectionChip } from './DeliveryBilling'
+import { BillingInvoicePreview, DeliveryBilling, billingState, collectionChip } from './DeliveryBilling'
 
 /** The board's rail: the six workshop stages with delivery renamed for what
  *  the desk does there, then the two finance stages the card goes on to. Keys
@@ -374,7 +374,7 @@ function DeliveryForJob() {
                 description={t('No invoice is linked to this job card yet.')}
               />
             ) : (
-              <InvoicePreview invoice={invoice} lines={lineRows} />
+              <BillingInvoicePreview invoice={invoice} lines={lineRows} />
             )}
           </StagePanel>
 
