@@ -11,6 +11,7 @@
  *  this runs.
  */
 import { ulid } from 'ulid'
+import { zatcaSellerProblems, type ZatcaSellerProblem } from '@salis/contract'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
@@ -49,9 +50,12 @@ export interface CsrInput {
   industry: string
   invoiceType: string
   seller: {
-    name: string
-    vatNumber: string
-    crNumber: string
+    /** Optional: the organization's own name is used when it is not sent. */
+    name?: string
+    /** Optional, and refused unless it matches the organization's record: the
+     *  VAT and CR numbers a CSR certifies come from Settings, never a body. */
+    vatNumber?: string
+    crNumber?: string
     address: {
       street: string
       buildingNumber: string
@@ -107,7 +111,27 @@ function requireUnitStatus(unit: EgsUnitRow | null, expected: EgsUnitRow['status
 
 /* ─────────────────────────────────────────────────────────────── status */
 
-export async function status(tx: Tx, zatca: ZatcaService) {
+/** What each seller problem asks the administrator to do, in one sentence. */
+const SELLER_PROBLEM_MESSAGE: Record<ZatcaSellerProblem, string> = {
+  vat_missing: 'Record the organization’s VAT registration number in Settings → Organization before onboarding.',
+  vat_invalid: 'The organization’s VAT registration number is not 15 digits beginning and ending with 3. Correct it in Settings → Organization.',
+  vat_test_number:
+    'The organization’s VAT registration number is a published sample or demo number, not a real registration. Record the real one in Settings → Organization.',
+  cr_missing: 'Record the organization’s commercial registration (CR) number in Settings → Organization before onboarding.',
+  cr_invalid: 'The organization’s commercial registration number is not 10 digits. Correct it in Settings → Organization.',
+}
+
+/** The organization's own seller identity, read from its row: the VAT and CR
+ *  numbers a CSR certifies come from Settings, never from a typed body. */
+async function orgSellerIdentity(tx: Tx, orgId: string) {
+  const org = await repo.findOrgSeller(tx, orgId)
+  const name = org?.name ?? ''
+  const vatNumber = org?.vatNumber ?? null
+  const crNumber = org?.crNumber ?? null
+  return { name, vatNumber, crNumber, problems: zatcaSellerProblems({ vatNumber, crNumber }) }
+}
+
+export async function status(tx: Tx, zatca: ZatcaService, orgId: string) {
   const unit = await liveUnit(tx)
   const queue = await repo.countSubmissionsByStatus(tx)
   return {
@@ -115,6 +139,7 @@ export async function status(tx: Tx, zatca: ZatcaService) {
     configured: zatca.configured,
     missing: zatca.config.zatcaMissing,
     unit: unit ? presentUnit(unit) : null,
+    seller: await orgSellerIdentity(tx, orgId),
     queue: Object.fromEntries(queue.map((q) => [q.status, q.count])),
   }
 }
@@ -134,17 +159,35 @@ export async function generateKeyAndCsr(
     throw conflict('This organization already has an active EGS unit. Revoke it before onboarding a new one.')
   }
   /* The CSID certifies a VAT registration; it must be the one this
-   * organization issues invoices under. */
-  const org = await repo.findOrgVatNumber(tx, principal.orgId)
-  if (org?.vatNumber && org.vatNumber !== input.seller.vatNumber) {
+   * organization issues invoices under, so the VAT and CR numbers are
+   * read from the organization's record (Settings → Organization) and a
+   * body that names others is refused. A published sample or demo VAT
+   * number is accepted only against the mock and the developer sandbox,
+   * whose certificates certify nothing. */
+  const org = await orgSellerIdentity(tx, principal.orgId)
+  const testOnly = environment === 'mock' || environment === 'sandbox'
+  const blocking = org.problems.filter((p) => !(testOnly && p === 'vat_test_number'))
+  if (blocking.length > 0) {
+    throw ruleViolated(blocking.map((p) => SELLER_PROBLEM_MESSAGE[p]).join(' '), blocking[0]!.startsWith('vat') ? 'seller.vatNumber' : 'seller.crNumber')
+  }
+  if (input.seller.vatNumber !== undefined && input.seller.vatNumber !== org.vatNumber) {
     throw ruleViolated('The seller VAT number must be the organization’s registered VAT number.', 'seller.vatNumber')
+  }
+  if (input.seller.crNumber !== undefined && input.seller.crNumber !== org.crNumber) {
+    throw ruleViolated('The seller CR number must be the organization’s recorded commercial registration.', 'seller.crNumber')
+  }
+  const seller = {
+    name: input.seller.name ?? org.name,
+    vatNumber: org.vatNumber as string,
+    crNumber: org.crNumber as string,
+    address: input.seller.address,
   }
   const subject: CsrSubject = {
     commonName: input.commonName,
-    organization: input.seller.name,
+    organization: seller.name,
     organizationalUnit: input.organizationalUnit,
     egsSerialNumber: input.egsSerialNumber,
-    vatNumber: input.seller.vatNumber,
+    vatNumber: seller.vatNumber,
     invoiceType: input.invoiceType,
     location: input.location,
     industry: input.industry,
@@ -172,15 +215,15 @@ export async function generateKeyAndCsr(
     commonName: input.commonName,
     egsSerial: input.egsSerialNumber,
     invoiceType: input.invoiceType,
-    sellerName: input.seller.name,
-    vatNumber: input.seller.vatNumber,
-    crNumber: input.seller.crNumber,
-    street: input.seller.address.street,
-    buildingNumber: input.seller.address.buildingNumber,
-    district: input.seller.address.district,
-    city: input.seller.address.city,
-    postalCode: input.seller.address.postalCode,
-    additionalNumber: input.seller.address.additionalNumber ?? null,
+    sellerName: seller.name,
+    vatNumber: seller.vatNumber,
+    crNumber: seller.crNumber,
+    street: seller.address.street,
+    buildingNumber: seller.address.buildingNumber,
+    district: seller.address.district,
+    city: seller.address.city,
+    postalCode: seller.address.postalCode,
+    additionalNumber: seller.address.additionalNumber ?? null,
     privateKeySealed: seal(kek, principal.orgId, 'egs-private-key', privateKeyPem.reveal()),
     csr: csr.fatoora,
     createdBy: principal.userId,

@@ -328,7 +328,7 @@ describe('ZATCASettings', () => {
   it('drops the fabricated status, phase and sync, and offers no write control', async () => {
     flags.live = true
     org.profile = profile()
-    zatca.status = { mode: 'off', configured: false, missing: [], unit: null, queue: {} }
+    zatca.status = { mode: 'off', configured: false, missing: [], unit: null, seller: { name: 'SALIS AUTO Riyadh', vatNumber: RECORDED_VAT, crNumber: '1010999888', problems: [] }, queue: {} }
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })
     await screen.findByText(RECORDED_VAT)
@@ -371,6 +371,7 @@ describe('ZATCASettings', () => {
         updatedAt: '2026-10-01T00:00:00.000Z',
         version: 3,
       },
+      seller: { name: 'SALIS AUTO Riyadh', vatNumber: RECORDED_VAT, crNumber: '1010999888', problems: [] },
       queue: { done: 2, pending: 1 },
     }
     zatca.submissions = {
@@ -392,7 +393,7 @@ describe('ZATCASettings', () => {
   it('live: a branch-scoped refusal of the queue is named, not retried', async () => {
     flags.live = true
     org.profile = profile()
-    zatca.status = { mode: 'sandbox', configured: true, missing: [], unit: null, queue: {} }
+    zatca.status = { mode: 'sandbox', configured: true, missing: [], unit: null, seller: { name: 'SALIS AUTO Riyadh', vatNumber: RECORDED_VAT, crNumber: '1010999888', problems: [] }, queue: {} }
     zatca.forbidSubmissions = true
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })

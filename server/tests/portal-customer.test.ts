@@ -200,8 +200,9 @@ describe('profile', () => {
 
     const [a] = await asPlatform((tx) => tx.select({ phone: customers.phone }).from(customers).where(eq(customers.id, ahmed.customerId)))
     const [f] = await asPlatform((tx) => tx.select({ phone: customers.phone }).from(customers).where(eq(customers.id, fatima.customerId)))
-    expect(a!.phone).toBe('+966 50 111 2233')
-    expect(f!.phone).not.toBe('+966 50 111 2233')
+    /* Stored in E.164 (drizzle/0185), whatever spacing it was typed with. */
+    expect(a!.phone).toBe('+966501112233')
+    expect(f!.phone).not.toBe('+966501112233')
 
     /* Fatima's own profile carries no trace of Ahmed's preferences. */
     const hers = (await call('GET', '/portal/customer/profile', await asFatima())).json() as { prefs: { recorded: boolean } }

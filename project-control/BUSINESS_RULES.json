@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 155,
-    "guards": 30,
+    "rules": 156,
+    "guards": 31,
     "calculations": 4,
     "constants": 31
   },
@@ -1719,6 +1719,19 @@
       "section": "§Workshop",
       "messages": [
         "A job must reach delivery before it can be invoiced."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-checkJobDeletable",
+      "name": "checkJobDeletable",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether a job card can still be deleted. One rule for the screen, which hides the Delete action, and for the server, which refuses the delete itself, so neither can let through what the other blocks. Board statuses `completed` and `delivered` are checked as well as the stage, so a row whose two columns disagree is still protected.",
+      "section": "§Workshop",
+      "messages": [
+        "A job card that has passed quality check cannot be deleted."
       ],
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"

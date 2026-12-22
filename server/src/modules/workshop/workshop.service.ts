@@ -38,6 +38,7 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../h
 import { hasPermission, requirePermission } from '../../security/permissions'
 import { requireSodClear } from '../../security/sod'
 import { recordOdometerReading } from '../../odometer'
+import { resolveJobVehicle } from '../../vehicle-registry'
 import { readOrgDecision } from '../../services/org-decisions'
 import { assertTransition, jobCode } from '../../writers/writers'
 import * as repo from './workshop.repository'
@@ -453,6 +454,26 @@ export async function openJobCardFromAppointment(
     throw conflict(`This appointment already opened job card ${existing.code}.`)
   }
 
+  /* A booking taken without picking a registered car still carries its
+   * plate: the card links to the register by it, or registers it
+   * (`vehicle-registry.ts`), instead of opening against the label alone.
+   * It never makes the booking's customer the owner of a car already in the
+   * register: the plate is the booker's word, and a customer books in the
+   * portal for themselves. */
+  const vehicleId =
+    appointment.vehicleId ??
+    (await resolveJobVehicle(tx, principal, {
+      vehiclePlate: appointment.plate,
+      customerId: appointment.customerId,
+      customerName: appointment.customerName,
+      vehicleLabel: appointment.vehicleLabel,
+      vehicleBrand: appointment.vehicleBrand,
+      vehicleSeries: appointment.vehicleSeries,
+      vehicleModel: appointment.vehicleModel,
+      vehicleYear: appointment.vehicleYear,
+      branchId: appointment.branchId ?? principal.branchId,
+    }, { adoptOwner: false }))
+
   const jobId = ulid()
   const code = jobCode()
   const timeZone = await orgTimeZone(tx, principal.orgId)
@@ -466,7 +487,7 @@ export async function openJobCardFromAppointment(
       appointmentId: appointment.id,
       customerId: appointment.customerId,
       customerName: appointment.customerName,
-      vehicleId: appointment.vehicleId,
+      vehicleId,
       vehicleLabel: appointment.vehicleLabel,
       /* The label's parts (0052) ride along; the odometer does not — it is
        * read off the dash at check-in, not promised at booking. */
