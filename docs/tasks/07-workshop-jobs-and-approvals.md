@@ -739,6 +739,28 @@ Observed unavailable/partial in the deployed demo, not proof of missing reposito
 
 Acceptance: Reproduce on the identified build and role; record data mode and expected scope. If authorized for the target release, identify and connect the real contract/API/provider, then verify the named capability with permissions, tenant boundaries, loading/error behavior and persistence or source-backed output as applicable. If intentionally unavailable, record a named product disposition and truthful not-configured UI; do not enable fabricated success. Keep /customer-approval staff-side and /estimate-approval customer-side identities distinct; check linked-estimate access, OTP and signature requirements.
 
+**API-004 evidence (2026-12-22): built and connected, and verified on the live server. No code change was needed; one test gap is now closed.** The demo's "unavailable" is the no-API build telling the truth.
+
+- **Two pages, two identities.**
+  - `/customer-approval` (`app/src/screens/workshop/CustomerApproval.tsx`) is the staff-side page. It sits inside the app shell behind `RequireAccess` on the `estimates` module (`SCREEN_MODULE` in `app/src/data/generated/rbac.ts`). It opens on `?estimate=<id or code>`, from the advisor's "Preview Customer Approval" or the customer portal's approvals list.
+  - `/estimate-approval` (`app/src/screens/public/EstimateApproval.tsx`) is the customer's own link. It needs no login: the token is the only credential.
+  - The two share no route or credential.
+- **Data mode.** With no API configured (the deployed demo), the page shows the estimate summary from fixtures. "Send one-time code" is disabled with the no-API note, and no approval-link control is shown. Lines read "Line items load from the API". `customer-approval-demo.test.tsx` pins this. With an API, it reads `GET /estimates/:id` and `GET /estimates/:id/lines`, and the code and signature run through `POST /estimates/:id/request-approval-otp`, `/verify-approval-otp` and `/customer-sign`.
+- **Code and signature requirements** (`server/tests/estimate-otp.test.ts`, existing):
+  - a code is bound to its estimate and purpose (DEF-004);
+  - a wrong code keeps the challenge, and an expired or used-up one asks for a new code;
+  - a verified code signs nothing until the signature is sent;
+  - an approval code never logs in, and a login code never signs;
+  - the customer's signature is not the shop's approval: `status` stays put, and `/approve` stays closed to the customer;
+  - roles without `estimates:e` get 403.
+- **Tenant and customer boundaries.**
+  - Existing: another workshop's manager or customer gets 404 on request, verify and sign. A customer gets 404 on any estimate but their own.
+  - New, in `server/tests/customer-self-scope.test.ts`: a customer gets 404 on a neighbour's `GET /estimates/:id` and `GET /estimates/:id/lines`, the two reads this page makes. Staff read the same estimate, so the 404 comes from the customer's scope, not a missing row. Row-level security enforces this (`r_self` on `estimates` and `estimate_lines`).
+- **Persistence through the screen.** `app/e2e/live/journey.full.spec.ts`, run by CI's live job, has the advisor open `/customer-approval` with the estimate attached. It sends the code, reads it from the API log (`OTP_TRANSPORT=log`, no SMS provider), verifies it, signs with a typed name and sees "Signed and authorised". The manager's estimate screen then shows the signature. Rerun locally on 2026-12-22 with `estimate-approval.spec.ts`: both passed.
+- **Not covered.** No live browser test signs in as a customer and signs from the portal's approvals list. That hand-off is covered by `tests/client-portal-approvals.test.tsx`, and the endpoints by the server tests above. Recorded as a follow-up.
+- **External dependency.** Real SMS delivery needs a configured provider (row G-26 in `docs/gov-access/REGISTER.md`). Without one, `request-approval-otp` refuses with 503 and the page says so rather than claiming a code was sent.
+- **Disposition:** awaiting the product owner. The evidence supports "connected for this release".
+
 - [ ] Evidence and closure disposition recorded.
 
 ### API-043

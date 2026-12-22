@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1195,
-    "cases": 11369,
+    "cases": 11370,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 969,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8171,
+      "UNIT_OR_API": 8172,
       "CONTRACT": 690,
       "DATA_FIDELITY": 23
     }
@@ -35761,6 +35761,7 @@
         "gets nothing from the rest of the jobcards module it was granted",
         "does not list the neighbour’s rows",
         "is answered 404, not 403, when it asks by id",
+        "is answered 404 on the neighbour’s estimate and its lines — what /customer-approval reads (API-004)",
         "sees nothing at all when the account carries no customer link",
         "lands against the booking customer, and they can read it back",
         "cannot be filed against somebody else by asking",
@@ -35769,8 +35770,13 @@
         "covers every table row-level security is enabled on",
         "leaves the technician’s own-scope policy alone"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        },
         {
           "method": null,
           "path": "/vehicles",
@@ -35837,6 +35843,21 @@
           "norm": "invoices/*"
         },
         {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${fatima.estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${fatima.estimateId}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
           "method": "POST",
           "path": "/api/v1/appointments",
           "norm": "appointments"
@@ -35853,6 +35874,7 @@
         }
       ],
       "touchesRoles": [
+        "advisor",
         "customer",
         "manager",
         "technician"
