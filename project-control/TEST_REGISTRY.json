@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1189,
-    "cases": 11392,
+    "suites": 1195,
+    "cases": 11460,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
-      "FINANCIAL_INTEGRITY": 685,
+      "FINANCIAL_INTEGRITY": 706,
       "SECURITY": 347,
-      "UNIT_OR_API": 8207,
+      "UNIT_OR_API": 8254,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -10487,6 +10487,26 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CSV-FIGURE-EXPORTS-TEST-TSX",
+      "file": "app/tests/component/csv-figure-exports.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the profit-and-loss export — a negative figure stays a figure",
+        "the receipts export — a negative figure stays a figure"
+      ],
+      "cases": [
+        "writes the amount as a number, so a spreadsheet will sum the column",
+        "writes the amount as a number, so a spreadsheet will sum the column"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
       "file": "app/tests/component/customer-app-booking-entry.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15243,6 +15263,62 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TAX-MANAGEMENT-OUTPUT-VAT-LIST-TEST-TSX",
+      "file": "app/tests/component/tax-management-output-vat-list.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "output-vat.ts — the rule, without a screen",
+        "TaxManagement — the output-VAT list"
+      ],
+      "cases": [
+        "carries output VAT for an issued invoice and for nothing else",
+        "reads the issue day in Riyadh, the way the tax return does",
+        "answers null, and never another date, for a row with no issue date",
+        "puts an undated invoice outside any dated range, and inside no range at all",
+        "lists every issued sale invoice and nothing else",
+        "carries a status column, with the word on every row",
+        "names each status in Arabic",
+        "prints the day an invoice was issued, in Riyadh — never the due date",
+        "shows an em dash, not the due date, for an issued invoice with no issue date",
+        "reads a chosen range by issue day, inclusive, and leaves an undated invoice out of it",
+        "exports the status and the issue day, and leaves an undated issue date empty"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TAX-MANAGEMENT-VAT-RETURN-EXPORT-TEST-TSX",
+      "file": "app/tests/component/tax-management-vat-return-export.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "vatReturnCsv — the document, without a screen",
+        "TaxManagement — the export"
+      ],
+      "cases": [
+        "carries output VAT, input VAT and the net exactly as the server computed them",
+        "copies the figures and never adds the rows up",
+        "keeps a negative net, which is a repayment position and not an error",
+        "leaves input VAT and the net empty, not zero, where the server has not recorded them",
+        "writes every figure to the halala, with no float drift",
+        "has no return section when the server figures are not in hand",
+        "downloads the return with the figures the server computed, not a sum of the rows",
+        "ignores the search box: the export carries every issued invoice of the period",
+        "ignores paging: an invoice beyond the first page the API serves is exported too",
+        "waits for the return to answer before it exports, and says nothing when it failed",
+        "exports a period that holds no issued invoice, because it still has a return"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
       "file": "app/tests/component/tech-assign-dod.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18217,11 +18293,12 @@
       "describes": [
         "SalesReports — invoicesSummary",
         "TaxManagement — taxReturn",
-        "ReportsAnalytics — trialBalance",
-        "FinancialReports — trialBalance, F-008 banner stays visible",
+        "ReportsAnalytics — the statements and the trial balance, each from its own route",
+        "FinancialReports — the statements route, with the profit counted",
+        "FinancialStatements — the statements route",
         "GeneralLedger — one account’s journal items",
         "TrialBalance — by period",
-        "BalanceSheet — trialBalance accounts",
+        "BalanceSheet — the statements route, with the profit counted",
         "BalanceSheet — nothing posted",
         "IncomeStatement — nothing posted",
         "IncomeStatement — trialBalance accounts",
@@ -18235,19 +18312,33 @@
         "fixture: discloses the VAT-return gap",
         "live: shows output VAT at the rate and honours inputVatModelled:false (no net payable)",
         "fixture: discloses the ledger gap",
-        "live: renders F-008’s imbalance honestly and drops the gap",
-        "live: shows the server trial balance and keeps the imbalance banner",
+        "live: renders the balance sheet the statements route computed, with its difference, and drops the gap",
+        "live: a workshop that traded and has not closed its year is not called unbalanced",
+        "live: the trial balance keeps to debits against credits, on its own route",
+        "live: reports the balance sheet the server computed, and its difference",
+        "live: a workshop that traded and has not closed its year is not called unbalanced",
         "live: reads the server-computed P&L, not a paginated client sum",
         "live: gaps the per-category expense chart instead of a paginated sum",
+        "live: carries the unclosed earnings as a fourth claim on the assets",
+        "fixture: keeps the seeded chart’s own identity — no unclosed earnings, no period to pick",
+        "live: takes the period from the picker, states what the server resolved, and claims no \"period to date\"",
+        "fixture: the chart’s own figures, no period to pick and no unclosed earnings",
+        "live: states the server’s figures for the period, the unclosed earnings among them",
+        "live: reports a difference with the amount the server computed",
         "fixture: names the gap, invents no lines",
         "live: lists the items with the server running balance, ending on the closing balance",
         "fixture: names the gap, invents no account rows",
         "live: renders initial, period and end balances from the server",
         "live: says so when the period does not balance",
         "fixture: names the gap, invents no line items",
+        "live: reads the statements route, and no other",
+        "live: a workshop that traded and has not closed its year is Balanced once the profit is counted",
         "live: sections are real accounts, and the identity is the server’s own balanceSheet block",
+        "live: the totals are the server’s block, never a sum of the rows on screen",
+        "live: takes the period from the picker, and says what date the balance is as at",
         "live: says no balances are posted instead of three sections of zeros",
         "live: an account with a balance is never hidden behind the empty state",
+        "live: neither is a profit on its own, which sits beside equity rather than in an account section",
         "live: says no revenue or expenses are posted instead of a statement of zeros",
         "fixture: names the gap, invents no line items",
         "live: Revenue and Expense sections are real accounts, totals are the server’s P&L",
@@ -18258,7 +18349,7 @@
         "fixture: honest that saved definitions need a server collection",
         "live: offers the saved-reports panel and drops the gap note"
       ],
-      "caseCount": 27,
+      "caseCount": 41,
       "touches": [
         {
           "method": null,
@@ -23287,6 +23378,40 @@
         "turns an unreachable server into a failure that names itself"
       ],
       "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CSV-TEST-TS",
+      "file": "app/tests/unit/csv.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "toCsv — a formula in a cell is made inert",
+        "toCsv — a figure stays a figure",
+        "toCsv — a plain JavaScript number is a figure"
+      ],
+      "cases": [
+        "prefixes a cell that starts with = so the spreadsheet reads text",
+        "prefixes a cell that starts with +",
+        "prefixes a cell that starts with -",
+        "prefixes a cell that starts with @",
+        "prefixes a cell that starts with a tab",
+        "prefixes a cell that starts with a carriage return",
+        "quotes the cell when the escaped text holds a comma, and doubles a quote in it",
+        "leaves a cell that does not start with one of those characters alone",
+        "escapes every cell of a row, not just the first",
+        "escapes a header cell too",
+        "keeps a negative amount negative, so a spreadsheet reads it as a number",
+        "keeps a figure that starts with + or = as a figure",
+        "treats a name that happens to look like a figure as a name",
+        "quotes a figure that holds a comma, so the columns do not shift",
+        "keeps a negative number negative, so a spreadsheet reads it as a number",
+        "keeps a positive number as it is",
+        "still makes a text cell that looks like a figure inert",
+        "escapes every cell of a row, not just the first"
+      ],
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": []
     },
@@ -38327,6 +38452,52 @@
       "touchesRoles": [
         "owner",
         "technician",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
+      "file": "server/tests/finance-statements-accounting-equation.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /accounting/reports/statements · assets = liabilities + equity + current-year profit",
+        "the same ledger after 2024 is closed"
+      ],
+      "cases": [
+        "opens on a chart where nothing is carried, so every balance is a posting",
+        "balances at the end of the opening year: the profit is the year’s own",
+        "balances at a mid-year date, where the period is a from/to range",
+        "balances at the end of the current year, with both years’ profits still unclosed",
+        "carries unclosed earnings forward as last year’s plus this year’s profit",
+        "is computed, not forced: a balance no posting explains is reported",
+        "moves the closed year’s profit into equity, leaving only the current year’s beside it"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/reports/statements${query}",
+          "norm": "accounting/reports/*"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${period}/lock",
+          "norm": "accounting/periods/*/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/year-end-close",
+          "norm": "accounting/year-end-close"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
         "accountant"
       ]
     },
@@ -54911,6 +55082,69 @@
         "owner",
         "manager",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
+      "file": "server/tests/vat-return-totals.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /accounting/tax/return · the return of one filing period"
+      ],
+      "cases": [
+        "reports output VAT, input VAT and the net for the period, each to the halala",
+        "reports a repayment position as a negative net, and does not clamp it",
+        "reports three zeros, not nulls, for a period with nothing in it",
+        "adds up across the quarter exactly as its months do",
+        "shows a neighbouring organization none of it"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/tax/return${query}",
+          "norm": "accounting/tax/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${cancelled._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax/return",
+          "norm": "accounting/tax/return"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner"
       ]
     },
     {
