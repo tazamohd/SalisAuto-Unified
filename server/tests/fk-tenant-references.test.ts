@@ -473,3 +473,221 @@ describe('a forbidden operation leaves no partial write behind', () => {
     expect(rows[0]?.paid).toBe(1)
   })
 })
+
+/* ──────────── the ratchet: no NEW single-column tenant-scoped key ───────── */
+
+/** ADR-009's Tier 1/Tier 2 list above is enforced exactly. This block guards
+ *  everything the list never reached.
+ *
+ *  A single-column `x_id REFERENCES t(id)` against a tenant-scoped target is
+ *  the shape ADR-009 calls "worse than none". Read from `pg_constraint` on
+ *  2026-12-22 against a database migrated through `0186`, the schema holds 110
+ *  of them. That is not a number this test can assert away: converting one
+ *  needs `UNIQUE (org_id, id)` on the target and the NOT VALID / orphan-report
+ *  / VALIDATE pass the ADR sets out, and on money tables that is the owner's
+ *  decision, not a test's.
+ *
+ *  What the test can do is stop the set growing. The weak shape is what
+ *  Drizzle's `.references(() => t.id)` emits by default, so a new table written
+ *  the ordinary way reintroduces it: `0143_job_line_progress.sql` added two
+ *  after `0141`/`0142` had just converted the enumerated list. Without a guard,
+ *  anything converted today drifts back tomorrow.
+ *
+ *  So this is a ratchet, in the sense AGENTS.md means: it may fall, never rise.
+ *  A name that is not on the list fails — add the composite key instead. A name
+ *  on the list that no longer matches also fails, so that converting one forces
+ *  its line out of this record and the record never flatters the schema.
+ *
+ *  Scope keys (`org_id`, `branch_id`) are excluded: ADR-009 exempts them, the
+ *  first by being the tenant column itself, the second as "a scope attribute,
+ *  already enforced by the restrictive branch policy". A key whose target has
+ *  no `org_id` is excluded too — `organizations.saas_plan_id -> saas_plans` is
+ *  sound, because a platform-level target has no tenant boundary to cross.
+ *  A column already covered by a composite key is excluded: both constraints
+ *  are checked, so the composite one refuses a foreign tenant's id first.
+ *
+ *  Verified, not assumed: with the single-column key, a `commission_lines` row
+ *  in one org accepts another org's `invoice_id` outright, while the composite
+ *  `invoice_lines_invoice_fk` refuses it — same database, same policies, same
+ *  tenant context. The cross-tenant row is *written*, which is a step past the
+ *  existence oracle ADR-009's Consequences section describes. */
+const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [
+  'appointment_reminders.appointment_id -> appointments',
+  'appointment_reminders.customer_id -> customers',
+  'appointment_series_exceptions.series_id -> appointment_series',
+  'appointments.series_id -> appointment_series',
+  'chat_messages.thread_id -> chat_threads',
+  'chat_threads.customer_id -> customers',
+  'commission_lines.commission_rule_id -> commission_rules',
+  'commission_lines.credit_note_id -> credit_notes',
+  'commission_lines.employee_id -> employees',
+  'commission_lines.invoice_id -> invoices',
+  'commission_lines.reverses_line_id -> commission_lines',
+  'commission_rules.canned_job_id -> canned_jobs',
+  'commission_rules.employee_id -> employees',
+  'contracts.customer_id -> customers',
+  'contracts.supplier_id -> suppliers',
+  'credit_note_lines.credit_note_id -> credit_notes',
+  'credit_note_lines.invoice_line_id -> invoice_lines',
+  'credit_note_refunds.credit_note_id -> credit_notes',
+  'credit_notes.invoice_id -> invoices',
+  'customer_notification_preferences.customer_id -> customers',
+  'customer_part_warranties.invoice_line_id -> invoice_lines',
+  'customer_part_warranties.job_card_id -> job_cards',
+  'debit_note_lines.debit_note_id -> debit_notes',
+  'debit_note_payments.debit_note_id -> debit_notes',
+  'debit_notes.invoice_id -> invoices',
+  'device_tokens.user_id -> users',
+  'discount_code_redemptions.discount_code_id -> discount_codes',
+  'estimates.discount_code_id -> discount_codes',
+  'fleet_contract_version_decisions.fleet_id -> fleets',
+  'fleet_contract_version_decisions.version_id -> fleet_contract_versions',
+  'fleet_contract_version_tiers.version_id -> fleet_contract_versions',
+  'fleet_contract_versions.fleet_id -> fleets',
+  'fleet_sla_targets.version_id -> fleet_contract_versions',
+  'fuel_logs.vehicle_id -> vehicles',
+  'insurance_claim_supplements.claim_id -> insurance_claims',
+  'insurance_incident_parties.incident_id -> insurance_incidents',
+  'insurance_repair_authorizations.claim_id -> insurance_claims',
+  'inventory_movements.stock_branch_id -> branches',
+  'invoices.discount_code_id -> discount_codes',
+  'job_cards.bay_id -> service_bays',
+  'job_cards.redoes_job_card_id -> job_cards',
+  'job_holds.job_card_id -> job_cards',
+  'job_line_progress.estimate_line_id -> estimate_lines',
+  'job_line_progress.job_card_id -> job_cards',
+  'job_part_requests.job_card_id -> job_cards',
+  'job_pauses.job_time_entry_id -> job_time_entries',
+  'loaner_agreements.customer_id -> customers',
+  'loaner_agreements.job_card_id -> job_cards',
+  'loaner_agreements.loaner_id -> loaner_vehicles',
+  'loyalty_entries.customer_id -> customers',
+  'loyalty_entries.invoice_id -> invoices',
+  'loyalty_entries.reverses_entry_id -> loyalty_entries',
+  'marketing_automation_runs.rule_id -> marketing_automation_rules',
+  'marketing_consent_records.customer_id -> customers',
+  'notification_preferences.user_id -> users',
+  'organization_activities.application_id -> garage_applications',
+  'organization_licences.application_id -> garage_applications',
+  'organization_representatives.application_id -> garage_applications',
+  'organization_verification_states.application_id -> garage_applications',
+  'part_branch_stock.part_id -> parts',
+  'part_warranty_claims.part_warranty_id -> customer_part_warranties',
+  'part_warranty_claims.supplier_id -> suppliers',
+  'portal_contact_prefs.user_id -> users',
+  'portal_messages.customer_id -> customers',
+  'portal_messages.feedback_id -> customer_feedback',
+  'portal_messages.job_card_id -> job_cards',
+  'quality_nonconformities.job_card_id -> job_cards',
+  'reception_queue_entries.appointment_id -> appointments',
+  'reception_queue_entries.job_card_id -> job_cards',
+  'referral_codes.customer_id -> customers',
+  'referrals.referral_code_id -> referral_codes',
+  'referrals.referred_customer_id -> customers',
+  'referrals.referrer_customer_id -> customers',
+  'referrals.reward_entry_id -> loyalty_entries',
+  'reorder_rules.last_requisition_id -> requisitions',
+  'reorder_rules.part_id -> parts',
+  'reorder_rules.preferred_supplier_id -> suppliers',
+  'repair_case_decisions.case_id -> repair_cases',
+  'repair_case_lines.case_id -> repair_cases',
+  'repair_case_photos.case_id -> repair_cases',
+  'service_reminders.vehicle_id -> vehicles',
+  'stored_items.customer_id -> customers',
+  'stored_items.slot_id -> storage_slots',
+  'stored_items.tyre_set_id -> tyre_sets',
+  'stored_items.vehicle_id -> vehicles',
+  'supplier_bill_payments.supplier_bill_id -> supplier_bills',
+  'supplier_bills.purchase_order_id -> purchase_orders',
+  'supplier_bills.supplier_id -> suppliers',
+  'tyre_measurements.job_card_id -> job_cards',
+  'tyre_measurements.tyre_id -> tyres',
+  'tyre_measurements.tyre_set_id -> tyre_sets',
+  'tyre_sets.vehicle_id -> vehicles',
+  'tyres.tyre_set_id -> tyre_sets',
+  'tyres.vehicle_id -> vehicles',
+  'user_login_devices.user_id -> users',
+  'vehicle_checklists.job_card_id -> job_cards',
+  'vehicle_checklists.template_id -> checklist_templates',
+  'vehicle_checklists.vehicle_id -> vehicles',
+  'vehicle_history_shares.vehicle_id -> vehicles',
+  'vehicle_maintenance_schedules.template_id -> maintenance_templates',
+  'vehicle_maintenance_schedules.vehicle_id -> vehicles',
+  'vehicle_parties.vehicle_id -> vehicles',
+  'vehicle_walkarounds.job_card_id -> job_cards',
+  'vehicle_walkarounds.vehicle_id -> vehicles',
+  'workflow_run_steps.run_id -> workflow_runs',
+  'workflow_runs.workflow_id -> workflow_builder',
+  'workshop_photos.job_card_id -> job_cards',
+  'workshop_photos.part_warranty_id -> customer_part_warranties',
+  'workshop_photos.walkaround_id -> vehicle_walkarounds',
+  'zatca_submissions.egs_unit_id -> zatca_egs_units',
+]
+
+describe('ADR-009 drift: single-column keys on tenant-scoped targets', () => {
+  it('gains no new single-column key, and keeps this record true', async () => {
+    /* `conkey[1]` with `array_length(conkey, 1) = 1` is the referencing column
+     * of a single-column key. The `not exists` clause drops a column that a
+     * composite key already covers. */
+    const found = await rowsInOrg<{ reference: string }>(sql`
+      select cl.relname || '.' || a.attname || ' -> ' || tcl.relname as reference
+        from pg_constraint c
+        join pg_attribute a
+          on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+        join pg_class cl on cl.oid = c.conrelid
+        join pg_class tcl on tcl.oid = c.confrelid
+       where c.contype = 'f'
+         and c.connamespace = 'public'::regnamespace
+         and array_length(c.conkey, 1) = 1
+         and a.attname not in ('org_id', 'branch_id')
+         and c.confrelid in (
+           select attrelid from pg_attribute
+            where attname = 'org_id' and attnum > 0 and not attisdropped)
+         and not exists (
+           select 1
+             from pg_constraint cc
+            where cc.conrelid = c.conrelid
+              and cc.confrelid = c.confrelid
+              and cc.contype = 'f'
+              and array_length(cc.conkey, 1) > 1
+              /* the composite covers this very column ... */
+              and exists (
+                select 1
+                  from pg_attribute ca
+                 where ca.attrelid = cc.conrelid
+                   and ca.attnum = any(cc.conkey)
+                   and ca.attname = a.attname)
+              /* ... and pairs org_id with the target's org_id in the same
+               * position, which is what makes it same-tenant by construction.
+               * Covering the column is not enough: a composite such as
+               * (invoice_id, currency) REFERENCES invoices (id, currency)
+               * constrains the pair without constraining the tenant, and would
+               * otherwise exempt a key that still takes another org's id. */
+              and exists (
+                select 1
+                  from unnest(cc.conkey, cc.confkey) as pair(src, tgt)
+                  join pg_attribute sa
+                    on sa.attrelid = cc.conrelid and sa.attnum = pair.src
+                  join pg_attribute ta
+                    on ta.attrelid = cc.confrelid and ta.attnum = pair.tgt
+                 where sa.attname = 'org_id' and ta.attname = 'org_id'))
+       order by reference`)
+
+    const live = new Set(found.map((row) => row.reference))
+    const recorded = new Set(SINGLE_COLUMN_TENANT_KEYS)
+
+    /* A key the record does not know about. Give it the composite,
+     * tenant-scoped shape instead of adding a line here. */
+    const added = [...live].filter((reference) => !recorded.has(reference))
+    /* Converted, or renamed, or the table is gone: the record has to follow,
+     * or it goes on claiming a weakness the schema no longer has. */
+    const gone = [...recorded].filter((reference) => !live.has(reference))
+
+    expect(
+      `new: ${added.join(', ') || 'none'}; no longer present: ${gone.join(', ') || 'none'}`,
+      added.length
+        ? `${added.length} reference(s) gained a single-column key against a tenant-scoped target. ADR-009 requires FOREIGN KEY (org_id, x_id) REFERENCES t (org_id, id) ON DELETE RESTRICT — see docs/31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md.`
+        : `${gone.length} reference(s) on the list are no longer single-column — convert complete, so delete each from SINGLE_COLUMN_TENANT_KEYS.`,
+    ).toBe('new: none; no longer present: none')
+  })
+})
