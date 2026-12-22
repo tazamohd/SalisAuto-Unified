@@ -6,6 +6,7 @@
  *  - POST /auth/register creates the organization and its rows: every default
  *    bay (code, English and Arabic name, kind, active, on the main branch) and
  *    every default message template (SMS, WhatsApp, email × Arabic, English);
+ *  - the Arabic bay names use the app's own word for a bay, مسار الخدمة;
  *  - every seeded body (and email subject) passes the contract's placeholder
  *    allowlist for its kind;
  *  - calling seedOrganizationDefaults again on the same organization inserts
@@ -100,6 +101,15 @@ afterAll(async () => {
 })
 
 describe('sign-up seeds the default service bays and message templates', () => {
+  it('names the default bays with the word the app already uses for a bay', () => {
+    /* The app translates "Bay" as مسار الخدمة everywhere; the seeded Arabic
+     * names have to read the same way on the bay board and in the picker. */
+    for (const bay of DEFAULT_SERVICE_BAYS) {
+      expect(bay.nameAr, bay.code).toContain('مسار الخدمة')
+      expect(bay.nameAr, bay.code).not.toContain('خليّة')
+    }
+  })
+
   it('creates every default bay and message template, in Arabic and English, for a new organization', async () => {
     const { orgId, branchId } = await registerOrg()
 

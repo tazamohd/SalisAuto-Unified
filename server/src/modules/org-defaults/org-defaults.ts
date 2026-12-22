@@ -2,7 +2,9 @@
  *  with (audit tasks 6.2.1 and 6.2.2).
  *
  *  Data only, so the sign-up seed, the backfill script and their tests read
- *  the same lists. Service bays cover the five kinds the workshop-ops contract
+ *  the same lists. The Arabic names use the app's own word for a bay,
+ *  مسار الخدمة, the one every screen and dictionary entry already translates
+ *  "Bay" with. Service bays cover the five kinds the workshop-ops contract
  *  and the `service_bays_kind_check` constraint allow; message templates cover
  *  SMS, WhatsApp and email in both Arabic and English, using only the
  *  placeholders each kind allows in `TEMPLATE_PLACEHOLDERS` (checked by
@@ -18,11 +20,11 @@ export interface DefaultServiceBay {
 }
 
 export const DEFAULT_SERVICE_BAYS: readonly DefaultServiceBay[] = [
-  { code: 'BAY-01', name: 'General Bay 1', nameAr: 'خليّة عامة ١', kind: 'general' },
-  { code: 'BAY-02', name: 'Lift Bay 1', nameAr: 'خليّة رفع ١', kind: 'lift' },
-  { code: 'BAY-03', name: 'Alignment Bay', nameAr: 'خليّة ضبط الزوايا', kind: 'alignment' },
-  { code: 'BAY-04', name: 'Diagnostic Bay', nameAr: 'خليّة الفحص', kind: 'diagnostic' },
-  { code: 'BAY-05', name: 'Wash Bay', nameAr: 'خليّة الغسيل', kind: 'wash' },
+  { code: 'BAY-01', name: 'General Bay 1', nameAr: 'مسار الخدمة العام ١', kind: 'general' },
+  { code: 'BAY-02', name: 'Lift Bay 1', nameAr: 'مسار الخدمة للرفع ١', kind: 'lift' },
+  { code: 'BAY-03', name: 'Alignment Bay', nameAr: 'مسار الخدمة لضبط الزوايا', kind: 'alignment' },
+  { code: 'BAY-04', name: 'Diagnostic Bay', nameAr: 'مسار الخدمة للفحص', kind: 'diagnostic' },
+  { code: 'BAY-05', name: 'Wash Bay', nameAr: 'مسار الخدمة للغسيل', kind: 'wash' },
 ]
 
 export type DefaultMessageKind = 'sms' | 'whatsapp' | 'email'
