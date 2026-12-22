@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9709,7 +9709,8 @@
         "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
-        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
