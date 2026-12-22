@@ -126,13 +126,18 @@ function TechnicianPicker({
          *  again changes nothing — there is no roster row to write. */
         if (event.target.value === TYPED_NAME) return
         const chosen = options.find((tech) => tech.id === event.target.value)
-        if (!chosen) return
+        /* "Unassigned" takes the technician off the booking. It has no
+         *  roster row to find, so it is not a value to ignore: the contract
+         *  reads `null` as "no technician any more", and both fields are
+         *  cleared together - the body the booking form sends. */
+        const cleared = event.target.value === ''
+        if (!chosen && !cleared) return
         /* The write body names the technician; the row presents that name as
          *  `tech`, so the body is one field wider than the row type says -
          *  the same widening the booking form does. */
         const patch = {
-          technicianId: chosen.id,
-          technicianName: chosen.name,
+          technicianId: chosen ? chosen.id : null,
+          technicianName: chosen ? chosen.name : null,
         } as unknown as Partial<RowOf<'appointments'>>
         void update
           .mutateAsync({ id, patch })

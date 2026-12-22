@@ -113,6 +113,21 @@ describe('The appointment list - the technician picker', () => {
     )
   })
 
+  it('takes the technician off the booking when Unassigned is chosen', async () => {
+    /* The booking has a technician. "Unassigned" names no roster row, and
+     * used to be dropped for that reason - so an assignment, once made,
+     * could never be cleared from the board. Both fields go as null: the
+     * contract reads null as "no technician any more". */
+    renderWithProviders(<Appointments />, { role: 'owner' })
+
+    const picker = await screen.findByLabelText('Technician')
+    await waitFor(() => expect((picker as HTMLSelectElement).value).toBe(APPOINTMENT.technicianId))
+    await userEvent.selectOptions(picker, '')
+
+    await waitFor(() => expect(h.update).toHaveBeenCalledTimes(1))
+    expect(h.update).toHaveBeenCalledWith(APPOINTMENT._id, { technicianId: null, technicianName: null }, {})
+  })
+
   it('shows the typed name for a booking that carries no roster id', async () => {
     /* A booking raised before the roster was linked names its technician in
      * free text and carries no id. The picker's value is that id, so
