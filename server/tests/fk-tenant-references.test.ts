@@ -646,13 +646,31 @@ describe('ADR-009 drift: single-column keys on tenant-scoped targets', () => {
          and not exists (
            select 1
              from pg_constraint cc
-             join pg_attribute ca
-               on ca.attrelid = cc.conrelid
-              and ca.attnum = any(cc.conkey)
-              and ca.attname = a.attname
             where cc.conrelid = c.conrelid
+              and cc.confrelid = c.confrelid
               and cc.contype = 'f'
-              and array_length(cc.conkey, 1) > 1)
+              and array_length(cc.conkey, 1) > 1
+              /* the composite covers this very column ... */
+              and exists (
+                select 1
+                  from pg_attribute ca
+                 where ca.attrelid = cc.conrelid
+                   and ca.attnum = any(cc.conkey)
+                   and ca.attname = a.attname)
+              /* ... and pairs org_id with the target's org_id in the same
+               * position, which is what makes it same-tenant by construction.
+               * Covering the column is not enough: a composite such as
+               * (invoice_id, currency) REFERENCES invoices (id, currency)
+               * constrains the pair without constraining the tenant, and would
+               * otherwise exempt a key that still takes another org's id. */
+              and exists (
+                select 1
+                  from unnest(cc.conkey, cc.confkey) as pair(src, tgt)
+                  join pg_attribute sa
+                    on sa.attrelid = cc.conrelid and sa.attnum = pair.src
+                  join pg_attribute ta
+                    on ta.attrelid = cc.confrelid and ta.attnum = pair.tgt
+                 where sa.attname = 'org_id' and ta.attname = 'org_id'))
        order by reference`)
 
     const live = new Set(found.map((row) => row.reference))
