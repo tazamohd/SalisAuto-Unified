@@ -9,6 +9,7 @@ import { useCollection, usePagedCollection } from '@/data/useCollection'
 import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
+import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { MainDashboard } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
@@ -511,11 +512,20 @@ function AccountantDashboard() {
   const invoices = useCollection('invoices', { pageSize: LIST_PAGE })
   const revenue = useRevenueMetric()
 
-  /* The server's own counts of the open and the overdue invoices. */
-  const unpaid = useServerCount('invoices', { filter: { status: 'unpaid' } })
-  const overdueCount = useServerCount('invoices', { filter: { status: 'overdue' } })
-  const outstandingCount =
-    unpaid !== undefined && overdueCount !== undefined ? unpaid + overdueCount : undefined
+  /* The server's own counts of what is still owed and how much of it is late.
+   *
+   *  Both come from `GET /invoices/summary`, which computes them with the one
+   *  shared overdue rule: the due date has passed and the invoice can still be
+   *  paid. Counting the stored `overdue` status instead said an invoice that
+   *  went past its due date last night was not late today — that status is
+   *  written by an ageing job that does not exist, so nothing ever set it.
+   *
+   *  The outstanding figure is the server's payable count, not the sum of two
+   *  status counts: an invoice that is unpaid *and* past its due date is in
+   *  both, and adding the two counted it twice. */
+  const summary = useInvoicesSummary({})
+  const outstandingCount = summary.data?.payableCount
+  const overdueCount = summary.data?.overdueCount
 
   if (invoices.isLoading) return <Loading label="Loading dashboard..." />
   if (invoices.isError) {
