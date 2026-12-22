@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1140,
-    "cases": 10950,
+    "suites": 1208,
+    "cases": 11517,
     "byKind": {
-      "INVENTORY_INTEGRITY": 448,
+      "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 964,
-      "FINANCIAL_INTEGRITY": 654,
+      "E2E": 967,
+      "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8095,
-      "CONTRACT": 397,
+      "UNIT_OR_API": 8304,
+      "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
   },
@@ -1568,14 +1568,81 @@
           "norm": "appointments"
         },
         {
-          "method": "GET",
-          "path": "/api/v1/appointments",
-          "norm": "appointments"
-        },
-        {
           "method": null,
           "path": "/appointment-calendar",
           "norm": "appointment-calendar"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FI8-ZATCA-QR-SPEC-TS",
+      "file": "app/e2e/live/fi8-zatca-qr.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "FI8 — ZATCA Phase 2 mock, cleared invoice QR"
+      ],
+      "cases": [
+        "FI8 — ZATCA Phase 2 mock, cleared invoice QR",
+        "onboard, clear a standard invoice, and show its QR on the invoice screen"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/revoke",
+          "norm": "zatca/onboarding/revoke"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/organization",
+          "norm": "organization"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/organization",
+          "norm": "organization"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/compliance-csid",
+          "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/compliance-checks",
+          "norm": "zatca/onboarding/compliance-checks"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/zatca/onboarding/production-csid",
+          "norm": "zatca/onboarding/production-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/${draftWire._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
         }
       ],
       "touchesRoles": []
@@ -3003,6 +3070,37 @@
           "method": null,
           "path": "/purchase-order",
           "norm": "purchase-order"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-PRINT-PHONE-WIDTH-SPEC-TS",
+      "file": "app/e2e/print-phone-width.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "${route} fits a 390px phone (${lang})"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        },
+        {
+          "method": null,
+          "path": "/job-card-print",
+          "norm": "job-card-print"
+        },
+        {
+          "method": null,
+          "path": "/invoice-print",
+          "norm": "invoice-print"
         }
       ],
       "touchesRoles": [
@@ -7962,7 +8060,7 @@
       "cases": [
         "says what happened",
         "names the role the reader actually holds",
-        "names Admin as the required role whatever the reader holds",
+        "says what to do about it, and never claims Admin is the role required",
         "offers two ways out, and both are routes the design bundle knows",
         "carries no protected record",
         "says the same in Arabic"
@@ -9232,6 +9330,41 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
+      "file": "app/tests/component/appointments-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments — load states on desktop",
+        "Appointments — phone board",
+        "Appointments — Arabic, right to left"
+      ],
+      "cases": [
+        "says the read failed, in an alert whose Retry reads again, and draws no table",
+        "shows the empty state, and zero counts, when there are no bookings",
+        "marks the table busy while the read is in flight, without an empty state or rows",
+        "draws the bookings as cards, with no table, and keeps the calendar link off the phone",
+        "gives a technician the cards but no create action",
+        "shows the same empty state on the phone",
+        "shows the same failure, with Retry, on the phone",
+        "turns the document right to left and translates the filters",
+        "writes the empty state in Arabic",
+        "titles the phone board in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PORT-TEST-TSX",
       "file": "app/tests/component/appointments-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9276,6 +9409,53 @@
       "touchesRoles": [
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-APPROVAL-DOD-TEST-TSX",
+      "file": "app/tests/component/approval-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Approval inbox — the estimates read",
+        "Approval inbox — on a phone",
+        "Approval inbox — Arabic",
+        "Customer approval link — the line items read (live)"
+      ],
+      "cases": [
+        "a failed read is an alert with Retry, never \"Everything is handled\"",
+        "while the read is in flight it says so, with no queue and no empty state",
+        "with nothing waiting it says everything is handled, with a count of 0",
+        "a waiting estimate is listed and the empty state is not",
+        "shows the failed read with Retry",
+        "shows the loading state",
+        "shows the empty queue",
+        "lays out right to left with the Arabic title",
+        "translates the loading, empty and error states",
+        "a failed read is an alert with Retry, not \"connect a live server\"",
+        "while the lines load it says so",
+        "an estimate with no lines says so, with no alert",
+        "on a phone a failed read is the same alert with Retry",
+        "on a phone an empty estimate says so",
+        "in Arabic the failed read is translated and right to left",
+        "in Arabic the empty and loading states are translated"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/approval-inbox",
+          "norm": "approval-inbox"
+        },
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer"
       ]
     },
     {
@@ -11470,6 +11650,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-ADD-GATE-TEST-TSX",
+      "file": "app/tests/component/departments-add-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Departments add button"
+      ],
+      "cases": [
+        "${role} ${shown ? 'sees' : 'does not see'} Add Department"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "superadmin",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",
       "file": "app/tests/component/departments-calendar-export-callcenter.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11543,6 +11742,52 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-DOD-TEST-TSX",
+      "file": "app/tests/component/diagnostics-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Diagnostics & OBD Hub — load states",
+        "Diagnostics & OBD Hub — phone",
+        "Diagnostics & OBD Hub — Arabic (RTL)",
+        "Diagnostic Report — load states",
+        "Diagnostic Report — phone",
+        "Diagnostic Report — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows the device list error in an alert whose Retry reads again",
+        "shows a loading state for each list while its read is in flight",
+        "shows both empty states, and no alert, when nothing is registered or recorded",
+        "shows the devices as cards, not a table, under the phone header",
+        "shows the error and empty states on a phone too",
+        "renders right-to-left with the title and sections in Arabic",
+        "shows the empty states and the error in Arabic",
+        "shows one error, with a Retry that reads all five again, when any read fails",
+        "shows a loading state, and no report, while a read is in flight",
+        "shows every section empty for a job card with nothing recorded",
+        "renders the phone board with the empty sections",
+        "shows the error on a phone too",
+        "renders right-to-left, with the job card number kept left-to-right",
+        "shows the loading and error states in Arabic"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostics-obd-hub",
+          "norm": "diagnostics-obd-hub"
+        },
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-OBD-HUB-TEST-TSX",
@@ -12269,6 +12514,76 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-DOD-TEST-TSX",
+      "file": "app/tests/component/job-cards-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job Cards — load states on desktop",
+        "Job Cards — phone",
+        "Job Cards — Arabic, right to left"
+      ],
+      "cases": [
+        "says the read failed, in an alert whose Retry reads again, and draws no table",
+        "tells a garage with no cards how the first one is opened",
+        "says a search matched nothing, and Clear filters brings the cards back",
+        "marks the table busy while the read is in flight, without an empty state or rows",
+        "draws each card with its number, customer and vehicle, and no table",
+        "shows the same empty state on the phone",
+        "shows the same failure, with Retry, on the phone",
+        "turns the document right to left and titles the register in Arabic",
+        "writes both empty states in Arabic",
+        "writes the no-match state and its way out in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
+      "file": "app/tests/component/job-detail-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job Detail — load states",
+        "Job Detail — desktop and phone",
+        "Job Detail — Arabic, right to left"
+      ],
+      "cases": [
+        "says it is loading the job card, and draws none of it yet",
+        "says the read failed, in an alert whose Retry reads again",
+        "says a stale link names no job card, and leads back to the list",
+        "shows the breadcrumb trail back to the list on desktop",
+        "drops the breadcrumb on a phone and keeps Print in reach",
+        "shows the same not-found state on a phone",
+        "turns the document right to left and keeps the card number left to right",
+        "writes the not-found state and its way back in Arabic",
+        "writes the failure in Arabic"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-detail",
+          "norm": "job-detail"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
       "file": "app/tests/component/journal-entry-search.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12545,6 +12860,44 @@
       ],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OBD-DTC-DOD-TEST-TSX",
+      "file": "app/tests/component/obd-dtc-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OBD/DTC — scan tools read",
+        "OBD/DTC — fault-code catalog read",
+        "OBD/DTC — phone",
+        "OBD/DTC — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows the failure in an alert whose Retry reads again, and no screen behind it",
+        "shows a loading state while the scan tools load",
+        "says no scan tools are paired when there are none, and draws no codes for a tool it lacks",
+        "says the codes failed to load — never \"no codes stored\" — with a Retry, keeping the tools",
+        "shows a loading line while the codes load",
+        "says no codes are stored when the catalog is empty, without an alert",
+        "shows the codes failure on a phone too, never \"no codes stored\"",
+        "shows the empty tools on a phone",
+        "shows the empty codes on a phone",
+        "shows the scan tools loading state on a phone",
+        "renders right-to-left with the title and sections in Arabic",
+        "shows both empty states in Arabic",
+        "shows the loading states and the codes failure in Arabic"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/obddiagnostics",
+          "norm": "obddiagnostics"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
       ]
     },
     {
@@ -14977,6 +15330,40 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
+      "file": "app/tests/component/tech-assign-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tech Assign — desktop states",
+        "Tech Assign — phone",
+        "Tech Assign — Arabic (RTL)"
+      ],
+      "cases": [
+        "shows a loading line, and no form, while the duration advice is on its way",
+        "says the technicians could not be loaded, in place of the picker, and cannot assign",
+        "says no technicians match when the list is empty, and offers only the placeholder",
+        "reads \"Reassign\" and names the current technician when the card already has one",
+        "renders the control in the phone layout and lists the technicians",
+        "shows the list error on a phone too",
+        "shows the empty list on a phone too",
+        "renders right-to-left with Arabic labels, and keeps the minutes field left-to-right",
+        "shows the loading line in Arabic",
+        "shows the list error and the empty list in Arabic"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-APP-HOME-TEST-TSX",
       "file": "app/tests/component/technician-app-home.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15315,6 +15702,55 @@
       "touches": [],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-SHELL-TEST-TSX",
+      "file": "app/tests/component/technician-shell.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician's chrome",
+        "the technician surface"
+      ],
+      "cases": [
+        "is the portal chrome on the workshop screens the technician opens",
+        "leaves another role the operational shell",
+        "claims the two workshop screens the technician opens",
+        "is the technician's own chrome on any other screen they may open",
+        "leaves every other role the surface the route belongs to"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/health-check-report",
+          "norm": "customer-portal/health-check-report"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/client-portal-invoices",
+          "norm": "client-portal-invoices"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {
@@ -16558,12 +16994,14 @@
         "asks for a link when the URL carries none",
         "renders in Arabic",
         "lists both kinds of block with age and owner, and offers release only on a recorded hold",
+        "lists the jobs stuck at a stage with the time allowed and whether managers were told",
+        "says no job is stuck when every job is within its time",
         "says the live API is needed rather than inventing holds",
         "calls a ticket and takes a booked arrival from its appointment",
         "revokes a display link with the reason the counter typed",
         "shows a new display link once, carrying its token"
       ],
-      "caseCount": 10,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -16612,6 +17050,31 @@
       "touches": [],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-CARD-ACCESS-TEST-TSX",
+      "file": "app/tests/component/workshop-job-card-access.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Job card — a panel the role may not read"
+      ],
+      "cases": [
+        "says so on the invoice-backed panels instead of claiming the card is empty",
+        "leaves a role that may read the invoice the real empty state"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
       ]
     },
     {
@@ -16876,6 +17339,105 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-PRINT-LOAD-FAILURE-TEST-TSX",
+      "file": "app/tests/component/workshop-print-load-failure.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "print screens on a failed read"
+      ],
+      "cases": [
+        "shows a retryable error, not \"not found\", when the job card read fails",
+        "shows a retryable error when the estimate read fails",
+        "shows a retryable error when the invoice read fails",
+        "still says \"not found\" for an invoice the server says is not there"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/print/job-card",
+          "norm": "print/job-card"
+        },
+        {
+          "method": null,
+          "path": "/print/estimate",
+          "norm": "print/estimate"
+        },
+        {
+          "method": null,
+          "path": "/print/invoice",
+          "norm": "print/invoice"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-QC-SAVED-RESULT-TEST-TSX",
+      "file": "app/tests/component/workshop-qc-saved-result.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the QC screen and the result already recorded"
+      ],
+      "cases": [
+        "shows the attempt on file, read-only",
+        "shows no record for a card that has none"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
+      "file": "app/tests/component/workshop-reports-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Workshop Reports — figures from the records",
+        "Workshop Reports — the page-level read",
+        "Workshop Reports — the analytics panel (live)",
+        "Workshop Reports — phone",
+        "Workshop Reports — Arabic"
+      ],
+      "cases": [
+        "counts job cards, active jobs (not completed or delivered), technicians and the average rating",
+        "breaks the jobs down by service, the largest first",
+        "lists each technician in the performance table",
+        "a failed jobs read is an error with a retry, not empty figures",
+        "a read in flight shows the loading state and no figures",
+        "no job cards: zero counts and the empty service breakdown",
+        "no technicians: the empty roster and no average rating",
+        "in flight: its own loading line while the rest of the page is shown",
+        "failed: an error inside the panel with a retry, the counts still shown",
+        "no QC decisions yet: \"Not yet measured\", not 0%",
+        "shows technicians as cards, not a table",
+        "error, loading and empty hold on a phone",
+        "lays out right to left with the Arabic title and figures",
+        "error, loading and empty are in Arabic",
+        "the analytics panel states are in Arabic"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-reports",
+          "norm": "workshop-reports"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
       "file": "app/tests/component/workshop-schedule.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17061,6 +17623,22 @@
         "technician",
         "qc"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-STEPPER-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-stepper.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the stage rail"
+      ],
+      "cases": [
+        "marks the stage the card is really at, not the screen it is on",
+        "falls back to the screen stage when the card records none"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-TECHNICIAN-KB-TEST-TSX",
@@ -17530,6 +18108,22 @@
           "norm": "dashboard"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-EXPORT-PRINT-ACTIONS-GATE-TEST-TSX",
+      "file": "app/tests/export-print-actions-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExportPrintActions"
+      ],
+      "cases": [
+        "${name} is gated by ${module}",
+        "${name}: ${role} ${has ? 'sees' : 'does not see'} Export CSV"
+      ],
+      "caseCount": 2,
+      "touches": [],
       "touchesRoles": []
     },
     {
@@ -18660,7 +19254,7 @@
         "Reserved ≤ Available, and consumption never eats a reservation",
         "no double consumption, no double receiving, no duplicate transfer",
         "the movement types the API records",
-        "receiving against a purchase order"
+        "receiving against a purchase order — checkReceipt"
       ],
       "cases": [
         "applies the same sign to every movement type",
@@ -20193,8 +20787,9 @@
       "cases": [
         "matches the flat hyphenated sub-routes as well as nested ones",
         "never lets a prefix swallow a longer sibling route",
-        "gives the technician five real tabs on the phone bar, on the flat routes too",
+        "gives the technician seven real tabs on the phone bar, on the flat routes too",
         "gives the purchase agent a surface whose brand link lands on a real route",
+        "gives the technician their own chrome on a route no surface claims",
         "gives the client portal its five tabs, home first",
         "shows skeleton numerals while loading, then the current job with Open Job as its action",
         "does not read the schedule a QC login has no grant for, and shows no schedule",
@@ -20202,7 +20797,7 @@
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -20271,6 +20866,16 @@
         },
         {
           "method": null,
+          "path": "/technician-schedule",
+          "norm": "technician-schedule"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": null,
           "path": "/technician-portal-profile",
           "norm": "technician-portal-profile"
         },
@@ -20286,13 +20891,13 @@
         },
         {
           "method": null,
-          "path": "/another-unclaimed-portal",
-          "norm": "another-unclaimed-portal"
+          "path": "/logout-confirmation",
+          "norm": "logout-confirmation"
         },
         {
           "method": null,
-          "path": "/logout-confirmation",
-          "norm": "logout-confirmation"
+          "path": "/another-unclaimed-portal",
+          "norm": "another-unclaimed-portal"
         },
         {
           "method": null,
@@ -23006,6 +23611,22 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-ROLE-MATRIX-TEST-TS",
+      "file": "app/tests/unit/design-nav-role-matrix.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "sidebar against the role matrix"
+      ],
+      "cases": [
+        "maps Departments to the departments module, not hr",
+        "${role}: shows exactly the screens the matrix allows"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-DESIGN-NAV-TEST-TS",
       "file": "app/tests/unit/design-nav.test.ts",
       "kind": "UNIT_OR_API",
@@ -23469,6 +24090,25 @@
       "caseCount": 13,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-JOB-DELETE-TEST-TS",
+      "file": "app/tests/unit/job-delete.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "jobDeletable"
+      ],
+      "cases": [
+        "offers Delete while the job is in the workshop",
+        "hides Delete from delivery onwards",
+        "hides Delete on a delivered board status even without a stage"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-TESTS-UNIT-JOB-STATUS-TEST-TS",
@@ -24699,13 +25339,14 @@
       "cases": [
         "checks the garage’s own list and records the pass before moving the card",
         "needs a reason to send the car back, and records it with what failed",
+        "re-reads the attempt after a result is recorded, so a returned card stops reading as a pass",
         "flips each row’s bilingual status chip with that row’s own answer",
         "moves nothing when the server refuses the record",
         "keeps one choice per item, and moves it when another is picked",
         "will not pass a card with an item on Monitor, and records nothing",
         "sends Monitor and Needs repair back as not passed, with the reason"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -24805,6 +25446,1020 @@
       "touchesRoles": [
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-ZATCA-ONBOARDING-PANEL-TEST-TSX",
+      "file": "app/tests/zatca-onboarding-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ZatcaOnboardingPanel"
+      ],
+      "cases": [
+        "renders nothing while the deployment has ZATCA off",
+        "will not start with a demo VAT number against a real environment, and links to settings",
+        "asks for the branch and address, never the VAT or CR number",
+        "sends the portal OTP once, as typed digits only",
+        "shows the authority’s messages after a failed compliance run",
+        "offers the production certificate after the checks pass, and nothing once active"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ACCOUNT-TEST-TS",
+      "file": "packages/contract/test/account.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "account types (finance F1-01)"
+      ],
+      "cases": [
+        "lists Odoo’s 18 technical types, each with an English and an Arabic label",
+        "derives the five classes the ledger reads",
+        "refuses an unknown type and a malformed currency",
+        "refuses a group range that ends before it starts, and places codes by prefix",
+        "places a code in the narrowest covering group"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ACCOUNTING-INTEGRATION-BOUNDARY-TEST-TS",
+      "file": "packages/contract/test/accounting-integration-boundary.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "unconfigured accounting integration boundary"
+      ],
+      "cases": [
+        "has no selected ERP adapter or speculative credential fields",
+        "cannot report a connection from stale evidence when no adapter exists"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-AUTH-OTP-TEST-TS",
+      "file": "packages/contract/test/auth-otp.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "mobile OTP sign-in contract"
+      ],
+      "cases": [
+        "normalizes Saudi local and international mobile numbers",
+        "refuses malformed or non-international numbers",
+        "requires an explicit login purpose for a session exchange"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-BANK-ACCOUNT-SUMMARY-TEST-TS",
+      "file": "packages/contract/test/bank-account-summary.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "bankAccountSummary"
+      ],
+      "cases": [
+        "defines explicit integer halalas, signed movement, nullable imported labels and server totals"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-BANK-RECONCILIATION-TEST-TS",
+      "file": "packages/contract/test/bank-reconciliation.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "scoreBankMatch",
+        "normaliseBankReference",
+        "bankDayGap",
+        "compareBankMatches",
+        "the import row",
+        "the match body"
+      ],
+      "cases": [
+        "scores a full agreement at 100 and still does not decide",
+        "ranks the amount above the date above the reference",
+        "makes an exact amount suggestable on its own, and a near amount not",
+        "suggests a near amount once the date agrees",
+        "scores nothing for an amount outside the tolerance or a date outside the window",
+        "bands the date: same day, three days, seven days, then nothing",
+        "does not throw on an unparseable date — it scores no date points",
+        "reads a partially matching reference, but not two short numbers coinciding",
+        "scores no reference points when either side has none",
+        "reads the three spellings one bank uses for one reference as one",
+        "is empty for nothing",
+        "counts whole days, in either order, and spans a month end",
+        "is null for a date that is not one",
+        "orders by score, then amount, then date, then id — and is stable",
+        "accepts a line and rejects one that is not a movement",
+        "refuses a negative amount — the direction carries the sign",
+        "refuses a direction that is neither",
+        "publishes a template header that is exactly the accepted columns",
+        "takes one book-side reference, or none",
+        "refuses two, because a line is one movement",
+        "refuses anything else, so a match cannot smuggle an amount"
+      ],
+      "caseCount": 21,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-BRANCH-STOCK-TEST-TS",
+      "file": "packages/contract/test/branch-stock.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "shelfDraw",
+        "movementCreate branch fields",
+        "branchStockQuery"
+      ],
+      "cases": [
+        "takes from the branch shelf first, then from unallocated stock",
+        "refuses to reach another branch’s shelf",
+        "lets a backorderable part run past zero into the unallocated remainder",
+        "uses only unallocated stock when no branch is named",
+        "accepts a transfer from an explicit source or from unallocated stock",
+        "keeps the source on transfers and the shelf on everything else",
+        "reads the low flag and pagination from query strings"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-DAILY-CLOSE-TEST-TS",
+      "file": "packages/contract/test/daily-close.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "dailyCloseBucketOf",
+        "dailyCloseBody"
+      ],
+      "cases": [
+        "puts every contract tender in exactly one drawer",
+        "never guesses an unknown stored tender into the cash drawer",
+        "requires a count to close the day",
+        "opens a day without a count, and refuses a fractional or negative count",
+        "refuses a date that is not YYYY-MM-DD"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-DIAGNOSTICS-TEST-TS",
+      "file": "packages/contract/test/diagnostics.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the diagnostic record bodies"
+      ],
+      "cases": [
+        "trim the required text and refuse a blank one",
+        "default what the report can show without",
+        "accept a finding made by eye — no scan code and no Arabic yet",
+        "keep money whole and non-negative, and time and quantity positive",
+        "refuse a value off the ladders the report tints",
+        "hold the column widths: a finding longer than the column is refused, not cut"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-EMPLOYEE-COST-TEST-TS",
+      "file": "packages/contract/test/employee-cost.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the standard template reproduces the Cost Breakdown sheet — computeCostBreakdown",
+        "Labour Law provisions",
+        "GOSI as a percentage",
+        "billing",
+        "arithmetic helpers",
+        "the save body refuses bad shapes"
+      ],
+      "cases": [
+        "works every line out to the sheet figure, to the halala",
+        "totals the rounded lines plus the basic salary: 4,052.16 SAR",
+        "bills the cost unchanged when there is no overhead or markup, as on the sheet",
+        "uses 21 leave days and the basic salary as the wage",
+        "validates as a save body",
+        "moves to 30 leave days and a full month of end of service after five years",
+        "lets a profile set its own leave days",
+        "counts monthly lines marked as wage toward the provisions",
+        "takes the rate of the wage",
+        "caps the GOSI wage at 45,000 SAR",
+        "adds overhead and a markup on the cost",
+        "leaves inactive lines out of every total",
+        "rounds half up",
+        "multiplies in exact integers before rounding",
+        "counts completed years",
+        "needs months on an amortised line",
+        "needs a rate on a percentage line, and no amount",
+        "refuses a negative or fractional amount",
+        "refuses a standard code twice but allows several custom lines",
+        "only lets a monthly line count toward the wage"
+      ],
+      "caseCount": 20,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ENVELOPE-TEST-TS",
+      "file": "packages/contract/test/envelope.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "listQuery",
+        "paged",
+        "errorEnvelope"
+      ],
+      "cases": [
+        "coerces the flat query-string form and applies the defaults",
+        "trims the free-text search",
+        "accepts field and field:asc|desc sort forms",
+        "refuses a page size over the 200 cap",
+        "refuses a malformed sort expression",
+        "validates the { rows, page } shape every list endpoint returns",
+        "refuses page meta that no client renderer can draw",
+        "parses the failure body shape every non-2xx shares",
+        "accepts the optional both-languages refusal",
+        "refuses a code outside the documented taxonomy",
+        "enum and HTTP status map name exactly the same set of codes"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-EQUIPMENT-WARRANTY-TEST-TS",
+      "file": "packages/contract/test/equipment-warranty.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "equipment warranty write boundary"
+      ],
+      "cases": [
+        "enforces the YYYY-MM-DD shape and lets the server own the calendar check",
+        "lets a backdated entry carry its own status, but never a claimedAt",
+        "keeps expired terminal and allows a claim to be withdrawn",
+        "presents the row with the server-owned warranty number and claimedAt"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ESTIMATE-CUSTOMER-SIGN-TEST-TS",
+      "file": "packages/contract/test/estimate-customer-sign.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "estimate customer sign contract"
+      ],
+      "cases": [
+        "accepts either signature surface beside the verified challenge",
+        "refuses a verified challenge that has no signature behind it",
+        "names the signature as the missing field, so a screen can point at it",
+        "refuses a challenge id that is not a ULID, and fields that are not this route's to take",
+        "bounds the drawn path and the typed name",
+        "describes the result: signed, when, under which challenge, and a status it did not move"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ESTIMATE-ELIGIBILITY-TEST-TS",
+      "file": "packages/contract/test/estimate-eligibility.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "estimate eligibility"
+      ],
+      "cases": [
+        "approves a sent estimate only",
+        "declines a sent or expired estimate, and nothing else",
+        "fails closed on a status the table does not name",
+        "is derived from the lifecycle table, not declared beside it",
+        "leaves the draft no way to reach a decision",
+        "keeps both decisions final"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-EXPENSE-TEST-TS",
+      "file": "packages/contract/test/expense.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "expense summary"
+      ],
+      "cases": [
+        "accepts whole-scope counts and refuses fractional or unsafe counts"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-FINANCE-GLOSSARY-TEST-TS",
+      "file": "packages/contract/test/finance-glossary.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "finance glossary (F1-09, H2)"
+      ],
+      "cases": [
+        "gives every term an English and an Arabic reading, the Arabic in Arabic script",
+        "reads a term in either language",
+        "agrees with the contract label tables where both name the same thing",
+        "reads an enum value from its table, and the raw value for one the table does not name",
+        "labels every journal type"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-GATE-PASS-RELEASE-TEST-TS",
+      "file": "packages/contract/test/gate-pass-release.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "checkGatePassRelease",
+        "customerGatePassResponse"
+      ],
+      "cases": [
+        "refuses a pass while the card has no issued invoice",
+        "refuses a pass while an issued invoice is not paid in full, and names how many",
+        "allows the pass once every issued invoice is paid",
+        "never refuses when the garage releases on account",
+        "is a boolean decision in the catalog, recorded as D-221",
+        "accepts no pass yet, and a pass with its expiry flag"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-IDENTITY-KEYS-TEST-TS",
+      "file": "packages/contract/test/identity-keys.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "identity keys (drizzle/0185)"
+      ],
+      "cases": [
+        "keeps the login normaliser identical to the stored one",
+        "formats a stored Saudi mobile the way the design writes it, and leaves the rest"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-IMPORT-TEMPLATES-TEST-TS",
+      "file": "packages/contract/test/import-templates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the pack as a whole"
+      ],
+      "cases": [
+        "documents exactly the importer\\'s columns, in order",
+        "explains every column in English and Arabic",
+        "has example rows that the importer accepts, read back from its own CSV",
+        "names only real columns in its examples",
+        "marks required exactly the columns a row cannot do without",
+        "lists allowed values the schema accepts, and only those",
+        "writes a header-only template that opens in Excel and parses back",
+        "numbers the migration order 1..N with no gaps",
+        "only depends on templates imported earlier",
+        "keeps a lookup column out of the schema input",
+        "refuses money written as SAR rather than halalas, with the reason"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-INVENTORY-COST-TEST-TS",
+      "file": "packages/contract/test/inventory-cost.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "nextMovingAverageCost"
+      ],
+      "cases": [
+        "adopts the receipt cost when an empty part has no valuation basis",
+        "averages known existing stock and a stated inbound cost",
+        "rounds a fractional halala to the nearest whole halala",
+        "does not invent a cost for existing stock whose value is unknown",
+        "leaves the existing basis unchanged across a negative-stock receipt"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-INVITE-MEMBERSHIP-TEST-TS",
+      "file": "packages/contract/test/invite-membership.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "invitation membership contract"
+      ],
+      "cases": [
+        "carries the organization name and the assigned role, in both languages",
+        "refuses any further fact about the organization",
+        "shapes the preview and the acceptance around the same membership"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-INVOICE-ELIGIBILITY-TEST-TS",
+      "file": "packages/contract/test/invoice-eligibility.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "invoice eligibility",
+        "checkPayment refuses what the screen hides (SAL-07)"
+      ],
+      "cases": [
+        "issues a draft and nothing else",
+        "cancels a draft and nothing else",
+        "pays an open invoice and nothing else",
+        "exposes neither a payment nor a cancellation on a final invoice",
+        "fails closed on a status the table does not name",
+        "agrees with the lifecycle table it is derived from",
+        "refuses every state that is not payable, and says why",
+        "accepts a payment on an open invoice",
+        "refuses a paid invoice even when the amount would fit a stale balance"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOB-CHECK-IN-INTAKE-TEST-TS",
+      "file": "packages/contract/test/job-check-in-intake.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "check-in intake contract"
+      ],
+      "cases": [
+        "carries every field the counter records, and tolerates a partial intake",
+        "tells a blank odometer (null) from a zero reading, and refuses what can never be a reading",
+        "offers the five fuel levels and the five belongings, and nothing outside them",
+        "names no vehicle: the card decides whose mileage moves, not the caller",
+        "rides only on the transition body, where the server reads it for the check-in edge alone"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOB-DELETE-AND-STUCK-TEST-TS",
+      "file": "packages/contract/test/job-delete-and-stuck.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "checkJobDeletable",
+        "stuck-job thresholds"
+      ],
+      "cases": [
+        "allows a delete while the job is still in the workshop",
+        "refuses from delivery onwards",
+        "refuses a completed or delivered board status even if the stage disagrees",
+        "covers every stage but closed, each with a positive default and its own decision key",
+        "uses the default when unset, the garage figure when set, and switches off at 0",
+        "judges a stay stuck at the threshold, not before"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOURNAL-SEARCH-TEST-TS",
+      "file": "packages/contract/test/journal-search.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "journalSearchFacet"
+      ],
+      "cases": [
+        "names the entry, the document behind it and the accounts it posted to",
+        "accepts every facet it names",
+        "is a closed set: a place no column backs is refused"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOURNAL-TEST-TS",
+      "file": "packages/contract/test/journal.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "journalSequenceCode",
+        "accountJournalCreate",
+        "ACCOUNT_ROLES"
+      ],
+      "cases": [
+        "prints Odoo’s JOURNAL/YEAR/NNNNN, five digits",
+        "widens past 99999 rather than wrapping",
+        "refuses a number that is not a positive integer",
+        "takes a branch only for a cash journal",
+        "takes an upper-case code of at most eight letters and digits",
+        "labels every role in English and Arabic",
+        "accepts every role key, null to unmap, and nothing else"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-LEDGER-REPORT-TEST-TS",
+      "file": "packages/contract/test/ledger-report.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "signedBalanceOf",
+        "withRunningBalance",
+        "group levels",
+        "report queries",
+        "finance roles"
+      ],
+      "cases": [
+        "keeps debit-natured classes and flips credit-natured ones",
+        "starts on the opening balance and ends on opening + debits − credits",
+        "returns nothing for no lines",
+        "measures depth from the top",
+        "picks the ancestor at the level, or the deepest one above a shallow chain",
+        "refuses a range that ends before it starts",
+        "coerces the group level and bounds it",
+        "labels every group in both languages",
+        "derives the groups from the matrix",
+        "gives no billing role any view of the ledger",
+        "reads every role’s capabilities from its matrix cells",
+        "puts every role in the group its ledger access defines",
+        "gives no auditor a write letter on the ledger"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "test",
+        "frontdesk",
+        "advisor",
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-MATCHING-TEST-TS",
+      "file": "packages/contract/test/matching.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "planMatching",
+        "paymentStateFromResiduals",
+        "checkGatePassRelease on account (decision D7)",
+        "payment helpers"
+      ],
+      "cases": [
+        "pays the oldest due date first, then by position",
+        "stops part-way through a line when the amount runs out",
+        "leaves the excess on account and skips lines with nothing open",
+        "plans nothing for a zero amount or no lines, and refuses a fraction",
+        "puts a line with no due date after every dated line",
+        "reads not_paid, partial and paid from the residual",
+        "is in_payment when fully matched but some money still waits on an outstanding account",
+        "reads a zero-total document as paid",
+        "releases an unpaid corporate invoice on account",
+        "refuses on account when the credit limit is exceeded, naming the limit and the open amount in both languages",
+        "keeps D-221 for a customer who is not on account",
+        "still needs an issued invoice, on account or not",
+        "numbers matched groups A00001 onwards",
+        "maps a counter tender to a method code",
+        "validates the Register Payment body"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-MOVE-TEST-TS",
+      "file": "packages/contract/test/move.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "move words",
+        "computeResidual",
+        "paymentStateOf"
+      ],
+      "cases": [
+        "names every move type, payment state and state in both languages",
+        "derives state from status as the trigger does",
+        "treats every type but a plain entry as an invoice type",
+        "is the receivable of an invoice, ignoring revenue and VAT lines",
+        "is a positive amount for a bill’s payable credit",
+        "nets two lines on the same reconcilable account and accepts a plain record",
+        "is zero when no line is on a reconcilable or known account",
+        "reads not_paid, partial and paid from the residual"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ODOO-IMPORT-TEST-TS",
+      "file": "packages/contract/test/odoo-import.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "mapOdooAccountType (finance F1-08)",
+        "classOfCodeDigit",
+        "classifyOdooAccountRow",
+        "Odoo headers and rows",
+        "contact cell readers",
+        "odooTieOut"
+      ],
+      "cases": [
+        "maps every display label, English and Arabic, and every technical value to the same type",
+        "ignores case and the spacing around and inside a label",
+        "turns the legacy View type into a group, never an account type",
+        "refuses a word that is none of Odoo’s types",
+        "reads the class off the first digit and has no opinion otherwise",
+        "says nothing about an ordinary account",
+        "offers a zzzz account for archiving",
+        "flags a liability sitting under an assets code, imported as the file says",
+        "does not second-guess an off-balance account",
+        "flags a code no group covers, and one outside the group the account already sits in",
+        "flags a posting account whose code is also a group prefix",
+        "skips a repeated code and says nothing else about it",
+        "keeps the code and the class of an account that has entries",
+        "does not check a group row against the code classes",
+        "matches headers regardless of case and spacing, and refuses the rest",
+        "reads a bool cell in English, digits and Arabic",
+        "tells an empty cell or an absent column from a stated value, so a thinner file changes nothing",
+        "refuses a contact cell longer than its column, and does not cut an Odoo id",
+        "parses an account row and reports what is wrong with a bad one",
+        "parses a contact row, refusing only a missing name or an unreadable bool or rank",
+        "splits a street that starts with a four-digit building number",
+        "reads Odoo language cells",
+        "accepts a Saudi IBAN with a valid checksum and nothing else",
+        "balances when every row is in exactly one bucket"
+      ],
+      "caseCount": 24,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-OPENING-BALANCE-TEST-TS",
+      "file": "packages/contract/test/opening-balance.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "openingBalanceRequest"
+      ],
+      "cases": [
+        "accepts a balanced entry and keeps the line signs as separate integers",
+        "refuses an entry whose debits and credits differ",
+        "refuses a single-line entry — double entry needs two sides",
+        "refuses a line that carries both a debit and a credit, or neither",
+        "refuses the same account twice, so the entry reads as one balance per account",
+        "refuses money that is not an integer count of halalas",
+        "refuses a negative amount rather than guessing the side",
+        "refuses an account code that is not a chart code",
+        "refuses a date that is not a calendar date",
+        "refuses a zero-value entry",
+        "refuses unknown keys rather than silently ignoring them"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PARTNER-PAYMENT-TERM-TEST-TS",
+      "file": "packages/contract/test/partner-payment-term.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "computeDueDate",
+        "paymentTermSchedule",
+        "payment term contract",
+        "identifiers",
+        "partner contract"
+      ],
+      "cases": [
+        "is the invoice date for no term (immediate payment)",
+        "adds the days of a net term, across a month and a year end",
+        "moves an end-of-month line to the last day of the month it lands in",
+        "takes the latest line of a percent + balance term",
+        "refuses a malformed invoice date",
+        "splits a total into integer instalments that sum exactly, remainder on the balance line",
+        "caps a fixed line at the total and keeps every amount an integer",
+        "is one instalment on the invoice date without a term, and keeps the sign of a refund",
+        "accepts a term with exactly one balance line",
+        "refuses no lines, no balance line, two balance lines, and percents over 100",
+        "refuses a line whose value does not match its type",
+        "vatNumber: 15 digits starting and ending with 3",
+        "crNumber: 10 digits",
+        "saudiIban: SA + 22 characters passing mod-97, spaces tolerated",
+        "labels every kind in English and Arabic",
+        "accepts a partner with identification and a National Address",
+        "refuses a bad VAT number, postal code or IBAN, and strips server-owned keys"
+      ],
+      "caseCount": 17,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PARTS-CATALOG-TEST-TS",
+      "file": "packages/contract/test/parts-catalog.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "parts catalogue contract"
+      ],
+      "cases": [
+        "normalises a part number the way references are compared",
+        "shares one set of credential field names with the Integration Center entry",
+        "bounds a search and defaults its type and page",
+        "a result always says where it came from",
+        "a status carries the Center status and never a credential value",
+        "a reference needs a brand and an article number, and infers nothing else"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/system-integrations",
+          "norm": "system-integrations"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PARTS-NETWORK-TEST-TS",
+      "file": "packages/contract/test/parts-network.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "partsNetworkRequestCreate",
+        "partsNetworkRequestUpdate",
+        "partsNetworkRequestSummary",
+        "partsNetworkQuotationCreate",
+        "partsNetworkQuotationUpdate",
+        "partsNetworkQuotationCoverage — the quotation-total rule",
+        "acceptQuotationBody"
+      ],
+      "cases": [
+        "takes several part lines",
+        "still takes the single-part fields, as one line",
+        "defaults the single-part quantity to one",
+        "refuses a request that names no part",
+        "refuses an empty line list and one over the ceiling",
+        "refuses lines and the single-part fields together",
+        "refuses a line with no name or a quantity below one",
+        "takes an edit that names no part",
+        "takes a replacement line list, but not with the single-part fields",
+        "cannot relabel the direction",
+        "is line 1's part and the quantity summed",
+        "is null-filled for a line with no SKU or number",
+        "refuses no lines at all",
+        "prices the lines it can supply",
+        "still takes a single price",
+        "refuses a quotation that prices nothing",
+        "refuses the same line priced twice",
+        "refuses lines with a single price, a negative or fractional price, and a negative availability",
+        "takes no total and no status",
+        "can reject, withdraw or reprice, never accept",
+        "totals min(requested, available) × price over the priced lines",
+        "reports a line priced at zero available as short, ordering none",
+        "keeps the request line order and ignores a priced line naming no request line",
+        "takes no money",
+        "takes one quantity or quantities per line, not both, and each line once"
+      ],
+      "caseCount": 25,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PROCUREMENT-TEST-TS",
+      "file": "packages/contract/test/procurement.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "purchaseOrderSendBody",
+        "checkPurchaseOrderSendable",
+        "PURCHASE_ORDER_STATUS_TRANSITIONS"
+      ],
+      "cases": [
+        "takes an empty body — sending is an ordinary step, not an exception",
+        "keeps a reason when one is given",
+        "refuses a reason that is not a string",
+        "lets an approved order be sent",
+        "refuses an unapproved order — the approval is the control",
+        "names an order that has already been sent",
+        "refuses an order that is already receiving or received",
+        "sends an approved order, and never a draft one",
+        "names every state the enum knows"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-STAGE-GATES-TEST-TS",
+      "file": "packages/contract/test/stage-gates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "checkStageGates",
+        "repair → estimate",
+        "closing a job card by hand"
+      ],
+      "cases": [
+        "holds inspection while a finding waits on a supervisor check",
+        "starts repair only on an estimate the shop approved and the customer signed",
+        "holds repair while a supplementary estimate is still open",
+        "sends work to quality check only once every approved line is done",
+        "sends work to quality check only with no live timer and no open hold",
+        "lets a card leave quality check only on a recorded result that matches the move",
+        "marks a card invoiced only once an invoice is issued",
+        "closes a card only when paid in full and signed off",
+        "never fails a gate the garage switched off",
+        "names a catalogued org decision for every gate",
+        "is a legal edge, for work found mid-repair",
+        "is for advisors, managers and the owner — not the QC inspector or the technician"
+      ],
+      "caseCount": 12,
+      "touches": [],
+      "touchesRoles": [
+        "qc",
+        "owner",
+        "manager",
+        "advisor",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-STOCK-POSTING-TEST-TS",
+      "file": "packages/contract/test/stock-posting.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "stockMovementPosting",
+        "movementCreate and the unit cost it may state"
+      ],
+      "cases": [
+        "debits inventory and credits payables for a receipt",
+        "debits cost of sales and credits inventory for a consumption",
+        "puts returned stock back and reverses the cost of sales with it",
+        "writes damage off as an expense",
+        "puts a count difference on the variance side, in both directions",
+        "posts nothing for a transfer: the stock did not leave the organization",
+        "posts nothing when the cost is not known — an unknown cost is not a zero cost",
+        "balances every entry it writes",
+        "accepts a stated cost on a receipt, a return and an upward count",
+        "refuses a stated cost on a movement that releases stock",
+        "refuses a stated cost on a transfer, which posts nothing anyway",
+        "refuses a negative or fractional cost"
+      ],
+      "caseCount": 12,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-TAX-TEST-TS",
+      "file": "packages/contract/test/tax.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "taxAmountHalalas",
+        "tax schemas",
+        "allocateLineAmounts",
+        "allocateProportionally"
+      ],
+      "cases": [
+        "rounds a percent tax half-up on basis points",
+        "mirrors a negative base",
+        "a fixed tax is its amount whatever the base",
+        "a zero rate is zero",
+        "agrees with the invoice header arithmetic",
+        "refuses a fractional base or a negative rate",
+        "accepts a template-shaped tax and fills the defaults",
+        "refuses an unknown use, treatment, a negative rate and a percent over 100 %",
+        "update is partial and strips unknown keys",
+        "carries English and Arabic labels for every value",
+        "sums to the header subtotal to the halala",
+        "is exact for whole-halala lines",
+        "adds up to the total",
+        "puts all on the first part when the weights are zero",
+        "never goes negative when a small total is spread over many weights"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-YEAR-END-CLOSE-TEST-TS",
+      "file": "packages/contract/test/year-end-close.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "the year-end close source",
+        "yearEndCloseCreate"
+      ],
+      "cases": [
+        "is the exact string the gateway exemption and the report exclusions match on",
+        "carries the result to a retained-earnings account that is not the owner equity account",
+        "accepts a year and an optional note",
+        "accepts no amount of any kind — the figures are the server’s",
+        "refuses a year that is not a plain four-digit year in range"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ZATCA-ADMIN-TEST-TS",
+      "file": "packages/contract/test/zatca-admin.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "zatcaStepDone",
+        "zatcaStatusView",
+        "zatcaSubmissionsView"
+      ],
+      "cases": [
+        "follows the order the server enforces",
+        "completes nothing without a unit, or for a revoked one",
+        "reads an unconfigured deployment with no unit",
+        "refuses a mode the server cannot send",
+        "refuses a status outside the table constraint"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ZATCA-SELLER-TEST-TS",
+      "file": "packages/contract/test/zatca-seller.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "zatcaSellerProblems — the seller identity a CSR certifies",
+        "zatcaCsrRequest"
+      ],
+      "cases": [
+        "accepts a well-formed VAT and CR that are not published samples",
+        "names what is missing",
+        "names what is malformed",
+        "flags every published sample and demo VAT number",
+        "needs no VAT, CR or name: those come from the organization",
+        "still checks the EGS serial and the national address"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-ACCESS-CACHE-STALENESS-TEST-TS",
@@ -25884,7 +27539,7 @@
       ],
       "cases": [
         "commits the event before the response that acknowledges the write",
-        "refuses to acknowledge a write whose outbox row could not be written",
+        "rolls the write back when its outbox row cannot be written — no write, no event",
         "records an event for a requester whose own scope the table refuses",
         "recovers a pending event a crash left behind, and the rule is dispositioned once",
         "delivers a duplicate without acting twice — one run row per (event, rule)",
@@ -27224,6 +28879,54 @@
         "owner",
         "parts"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AUTH-REMEMBER-ME-TEST-TS",
+      "file": "server/tests/auth-remember-me.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /auth/login — remember me changes only the selected session lifetime",
+        "refresh — remembered sessions keep the longer lifetime",
+        "sign-out still ends a remembered session",
+        "cookie transport — the refresh cookie follows the session lifetime",
+        "configuration and the MFA ticket"
+      ],
+      "cases": [
+        "leaves the default session at 30 days when rememberMe is omitted",
+        "leaves the default session at 30 days when rememberMe is explicitly false",
+        "issues a 90-day remembered session when rememberMe is true, with the access token unchanged",
+        "refuses a non-boolean rememberMe instead of treating it as true",
+        "rotation preserves the 90-day lifetime and the signed claim",
+        "grace replay of a remembered token returns the same 90-day successor",
+        "rotation keeps an ordinary session at the 30-day default with no remembered claim",
+        "a remembered session still loses its whole family when a token is replayed outside the grace rule",
+        "revokes the 90-day session row and its refresh token",
+        "sets a 30-day cookie for an ordinary login and a 90-day cookie for a remembered one",
+        "rotates a remembered cookie with the 90-day Max-Age intact",
+        "defaults to a 90-day remembered lifetime, strictly longer than the 30-day default",
+        "refuses a remembered lifetime that is not longer than the default",
+        "carries rememberMe through the MFA ticket so /auth/2fa/verify needs no extra field"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": null,
+          "path": "/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": null,
+          "path": "/auth/logout",
+          "norm": "auth/logout"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-AUTH-STAFF-PASSWORD-TENANT-TEST-TS",
@@ -29044,7 +30747,7 @@
       "kind": "CONTRACT",
       "surface": "server",
       "describes": [
-        "a garage with no policy set",
+        "a garage with no policy set — checkCheckInPolicy",
         "workshop.checkInRequirePhoto",
         "workshop.checkInConditionLog",
         "workshop.checkInLateArrivalApproval",
@@ -37007,6 +38710,7 @@
       ],
       "cases": [
         "returns totals equal to the sum of every invoice in the tenant, not the page",
+        "leaves draft and cancelled invoices out of the totals but keeps them in the split",
         "never lets another organization contribute to the total",
         "refuses a role without the invoices grant",
         "reports output VAT as the sum of charged VAT, at the contract rate",
@@ -37015,7 +38719,7 @@
         "is tenant-scoped: a tenant with no chart of accounts gets zeros, not ours",
         "refuses a role without the accounting grant"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",
@@ -37026,6 +38730,16 @@
           "method": "GET",
           "path": "/api/v1/invoices/summary",
           "norm": "invoices/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/invoices/${draft.id}",
+          "norm": "invoices/*"
         },
         {
           "method": "GET",
@@ -37160,6 +38874,24 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-FK-NO-CASCADE-TEST-TS",
+      "file": "server/tests/fk-no-cascade.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RB-11: no foreign key cascades a delete"
+      ],
+      "cases": [
+        "has no ON DELETE CASCADE key in the public schema",
+        "refuses to hard-delete a user who still owns a sign-in device"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",
       "file": "server/tests/fk-tenant-references.test.ts",
       "kind": "UNIT_OR_API",
@@ -37200,7 +38932,7 @@
       "surface": "server",
       "describes": [
         "Business rules — SALIS §12",
-        "Rule 2 — a fleet service contract must be eligible when a transaction is raised"
+        "Rule 2 — a fleet service contract must be eligible when a transaction is raised (checkContractUsable)"
       ],
       "cases": [
         "refuses an invoice against an expired fleet contract and accepts one against an active, in-term contract",
@@ -38230,6 +39962,79 @@
       "caseCount": 17,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+      "file": "server/tests/identity-keys.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the SQL key functions match the contract",
+        "unique per tenant on the key",
+        "job cards link to the vehicle register",
+        "drizzle/0185 over data that already collides"
+      ],
+      "cases": [
+        "stores a customer phone in E.164 and refuses the same number typed another way",
+        "refuses a plate typed in another case or spacing, and frees a deleted car’s plate",
+        "refuses a SKU typed in another case",
+        "catches a CSV row that matches a record on file only by key",
+        "finds the registered car by plate, however it is typed, and gives it its owner",
+        "registers a plate the register does not hold, owned by the card’s customer",
+        "leaves an owned car’s owner alone",
+        "does not let a technician editing a card make a customer the car’s owner",
+        "links a card opened from a booking to the car by the booking’s plate",
+        "does not let a booking make its customer the owner of a registered car",
+        "refuses a vehicle id this tenant does not hold",
+        "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
+        "links the visible winner when two requests register the same plate at once",
+        "flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/data-import/customers",
+          "norm": "data-import/customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "advisor",
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-IDENTITY-VERIFIER-PORT-TEST-TS",
@@ -39390,6 +41195,69 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+      "file": "server/tests/invoice-job-card-once.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "one live invoice per job card: the routes",
+        "one live invoice per job card: the index",
+        "migration 0184 on duplicates that predate the rule",
+        "customer spend follows paid, non-cancelled invoices"
+      ],
+      "cases": [
+        "refuses a second invoice for the same job, naming the first, and writes nothing",
+        "releases the job once the holding draft is cancelled",
+        "refuses an approved estimate for a job another invoice already bills",
+        "leaves invoices with no job card unaffected",
+        "refuses a second live invoice even when the routes are bypassed",
+        "lets cancelled and credited invoices sit beside the live one",
+        "cancels a duplicate draft, flags an issued duplicate, audits both and deletes nothing",
+        "adds payments, skips drafts and cancelled invoices, and follows deletes",
+        "counts a paid invoice credited in full once, not again beside its reissue",
+        "never writes spend to a customer of another org",
+        "moves spend with the invoice when its customer changes"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${firstCode}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/invoice",
+          "norm": "estimates/*/invoice"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
       "file": "server/tests/invoice-moves.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -39868,6 +41736,72 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
+      "file": "server/tests/job-card-protection-escalation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "deleting a job card past QC",
+        "the stage clock",
+        "GET /workshop/stuck-jobs",
+        "escalating a stuck card"
+      ],
+      "cases": [
+        "refuses DELETE on a card at ${stage}, in both languages, and leaves it in place",
+        "refuses bulk-delete when any card in the set is past QC, and deletes none of them",
+        "still deletes a card that is in the workshop",
+        "restarts when the stage moves and clears the escalation",
+        "starts when a card opens",
+        "lists a card past its stage default and not one within it",
+        "follows the garage's own threshold, and 0 switches a stage off",
+        "does not show another organization's cards",
+        "is a staff surface: a customer is refused",
+        "tells managers once per stay, audits it, and does it again after the next move",
+        "rolls the mark back when the inbox row cannot be filed, and retries on the next pass",
+        "keeps the mark and its inbox row when the process stops before the push is delivered",
+        "does not mark a fresh stay at the same stage on the old stay's age",
+        "lists a superadmin's own organization only, under its own thresholds",
+        "reaches every organization from the tick, each under its own context"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "DELETE",
+          "path": "/jobs/${job.id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/bulk-delete",
+          "norm": "jobs/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/stuck-jobs",
+          "norm": "workshop/stuck-jobs"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/workshop.stuckDeliveryMinutes",
+          "norm": "org-decisions/workshop.stuckDeliveryMinutes"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "customer",
+        "qc",
+        "advisor",
+        "test",
+        "superadmin"
       ]
     },
     {
@@ -42003,6 +43937,38 @@
         "parts",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MESSAGING-SMSGATE-TEST-TS",
+      "file": "server/tests/messaging-smsgate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "SMSGate configuration",
+        "smsgateClient",
+        "one-time codes through SMSGate (OTP_TRANSPORT=live)",
+        "campaigns, reminders and status on SMSGate"
+      ],
+      "cases": [
+        "is accepted by the schema, as .env.example and PROVIDERS.md document it",
+        "is configured by its three keys alone, and never claims WhatsApp",
+        "names the missing SMSGATE_* keys, not the Unifonic ones",
+        "sends exactly the request SMSGate's third-party API expects",
+        "turns a gateway refusal into a 503-class error with the reason kept for the log",
+        "records nothing as sent when the gateway answers without a message id",
+        "refuses a WhatsApp template send rather than pretending to deliver one",
+        "texts the code through the gateway and attributes the ledger row to smsgate",
+        "reports SMS and only SMS to the channel picker",
+        "refuses a WhatsApp pick with a reason that names the test gateway, and sends nothing",
+        "marks the ledger row failed and refuses with TransportUnavailable when the gateway refuses",
+        "tells a half-configured SMSGate deployment exactly what to set",
+        "sends an approval-link reminder through the gateway too",
+        "dispatches a direct message through the gateway and calls it a test gateway",
+        "refuses dispatch and reminders on a half-configured deployment, telling the owner to set smsgate keys"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
@@ -46556,7 +48522,7 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "what a code is worth",
+        "what a code is worth — checkDiscountCode and the quote around it",
         "the catalogue",
         "applying a code to an estimate",
         "the cap under concurrency",
@@ -49669,6 +51635,31 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-PROVIDER-HTTP-RETRY-TEST-TS",
+      "file": "server/tests/provider-http-retry.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "callProvider retry",
+        "SMS adapters retry a momentary provider 503"
+      ],
+      "cases": [
+        "makes exactly one call when no retry is asked for, as before",
+        "retries a 503 once and returns the second answer",
+        "honours a 429's Retry-After within the cap",
+        "reads an HTTP-date Retry-After and refuses to wait past the cap",
+        "does not wait out a Retry-After longer than the cap, and throws the provider failure",
+        "gives up after the last attempt with the last ProviderFailure",
+        "retries a connection that never opened",
+        "never retries a timeout, because the request may have reached the provider",
+        "Unifonic",
+        "Twilio"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
       "file": "server/tests/public-leads-promotion.test.ts",
       "kind": "UNIT_OR_API",
@@ -49807,6 +51798,7 @@
         "without an explicit list, reaches the org’s staff and never a customer",
         "removes a token the provider reports dead",
         "unconfigured: the inbox row is written and every push is reported skipped, never delivered",
+        "a push-phase fault after the inbox row commits still returns the row, so a producer does not file it twice",
         "unregistering on sign-out stops the pushes",
         "is claimed by the new user, and the previous user’s pushes stop reaching it",
         "holding the token lets a user claim the row only for themselves, never hand it to someone else",
@@ -49815,7 +51807,7 @@
         "FCM v1: mints an OAuth token from the service account and posts to messages:send",
         "APNs: signs an ES256 provider token and posts over HTTP/2 with the bundle as topic"
       ],
-      "caseCount": 29,
+      "caseCount": 30,
       "touches": [
         {
           "method": "POST",
@@ -51302,7 +53294,7 @@
       "describes": [
         "money",
         "payments",
-        "approval ceilings",
+        "approval ceilings — checkApprovalCeiling",
         "segregation of duties",
         "workshop",
         "inventory"
@@ -51970,7 +53962,7 @@
         "the seeded roster",
         "creating, editing and deleting a shift",
         "branch scoping",
-        "overlap",
+        "overlap — checkShiftFree",
         "validation",
         "publishing",
         "who may read and write",
@@ -56051,6 +58043,42 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-SELLER-IDENTITY-TEST-TS",
+      "file": "server/tests/zatca-seller-identity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "against the simulation environment",
+        "against the local mock"
+      ],
+      "cases": [
+        "reports the seeded demo VAT number as a stand-in, and the missing CR, on the status",
+        "refuses to certify the demo VAT number",
+        "refuses while no VAT or CR number is recorded, naming both",
+        "refuses a body that names a different CR number",
+        "puts the recorded VAT and CR numbers on the unit when the body names none",
+        "takes a registered legal name in place of the display name",
+        "accepts the demo VAT number, whose certificate certifies nothing",
+        "still refuses a missing CR number"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

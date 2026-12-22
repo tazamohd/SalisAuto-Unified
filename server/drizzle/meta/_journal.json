@@ -1280,6 +1280,34 @@
       "when": 1795709017160,
       "tag": "0182_employee_cost_breakdown",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1795709018160,
+      "tag": "0183_no_cascading_deletes",
+      "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1795709019160,
+      "tag": "0184_invoice_one_live_per_job_card",
+      "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1795709020160,
+      "tag": "0185_identity_keys_vehicle_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1795709021160,
+      "tag": "0186_job_card_stage_clock",
+      "breakpoints": true
     }
   ]
 }

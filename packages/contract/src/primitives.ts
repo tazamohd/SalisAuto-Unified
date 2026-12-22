@@ -118,6 +118,77 @@ export const phone = z
   .max(24)
   .regex(/^[+0-9][0-9\s()-]{5,23}$/, 'not a phone number')
 
+/* ── Identity keys (drizzle/0185) ────────────────────────────────────────────
+ *
+ * The three values a workshop looks a record up by — a phone number, a plate
+ * and a SKU — are typed by people, in more than one way, for the same thing:
+ * `055 123 4567` and `+966551234567` are one customer, `RUH 4821` and
+ * `ruh4821` one car, `abc-100` and `ABC-100` one part. Each is unique per
+ * tenant on its *key*, not on the text as typed.
+ *
+ * The database computes the keys itself (`salis_phone_e164`, `salis_plate_key`
+ * and `salis_sku_key`, stored generated columns), so a write path that forgets
+ * to normalise cannot slip a duplicate past the unique index. These functions
+ * are the same rules in TypeScript, for a screen or a route that has to compare
+ * two values before anything is written. `tests/identity-keys.test.ts` in the
+ * server pins the two implementations to one table of cases. */
+
+/** Arabic-Indic (U+0660..) and Extended Arabic-Indic (U+06F0..) digits as
+ *  ASCII: a number typed on an Arabic keyboard is the same number. */
+export function asciiDigits(value: string): string {
+  return value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String((d.charCodeAt(0) & 0xf) % 10))
+}
+
+/** Canonical E.164 for a phone number, or `null` when it is not one.
+ *
+ *  Saudi local mobiles (`05xxxxxxxx`, `5xxxxxxxx`) become `+9665xxxxxxxx`;
+ *  the `00` international prefix becomes `+`; the trunk zero people keep after
+ *  the country code (`+966 05…`) is dropped. Any other country must carry its
+ *  own code. */
+export function normalizePhone(value: string): string | null {
+  let candidate = asciiDigits(value).trim().replace(/[\s()-]/g, '')
+  if (candidate.startsWith('00')) candidate = `+${candidate.slice(2)}`
+  if (/^05\d{8}$/.test(candidate)) candidate = `+966${candidate.slice(1)}`
+  if (/^5\d{8}$/.test(candidate)) candidate = `+966${candidate}`
+  if (/^\+96605\d{8}$/.test(candidate)) candidate = `+966${candidate.slice(5)}`
+  return /^\+[1-9]\d{7,14}$/.test(candidate) ? candidate : null
+}
+
+/** A stored E.164 Saudi mobile as the design writes it: `+966552104471` →
+ *  `+966 55 210 4471`. Anything else is returned as it is. Display only — the
+ *  column holds E.164, and a value sent back from a form is normalised again
+ *  on the way in. */
+export function formatPhone(value: string): string {
+  const mobile = /^\+9665(\d)(\d{3})(\d{4})$/.exec(value)
+  return mobile ? `+966 5${mobile[1]} ${mobile[2]} ${mobile[3]}` : value
+}
+
+/** The key a customer's phone is unique on: its E.164 form, or — for a value
+ *  that is not a phone number at all, such as an erased `anon:` marker — the
+ *  text with spacing and punctuation removed, lower-cased. */
+export function phoneKey(value: string): string | null {
+  const e164 = normalizePhone(value)
+  if (e164) return e164
+  const loose = asciiDigits(value).trim().toLowerCase().replace(/[\s()-]/g, '')
+  return loose === '' ? null : loose
+}
+
+/** The key a plate is unique on: upper case, ASCII digits, and no spaces,
+ *  hyphens, dots, underscores or middle dots — `RUH 4821`, `ruh-4821` and
+ *  `RUH4821` are the same car. Arabic letters are kept as typed: matching an
+ *  Arabic plate to its Latin transliteration is a separate rule, not done here. */
+export function plateKey(value: string): string | null {
+  const key = asciiDigits(value).replace(/[\s\-_.·]/g, '').toUpperCase()
+  return key === '' ? null : key
+}
+
+/** The key a part number is unique on: upper case, ASCII digits, no spaces.
+ *  Hyphens and dots stay — in a part number they are often significant. */
+export function skuKey(value: string): string | null {
+  const key = asciiDigits(value).replace(/\s+/g, '').toUpperCase()
+  return key === '' ? null : key
+}
+
 export const email = z.string().email().max(254)
 
 /** Saudi plate as rendered in the design: `RUH 4821`. Latin transliteration is

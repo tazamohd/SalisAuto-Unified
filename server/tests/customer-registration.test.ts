@@ -15,14 +15,22 @@
  *  usable account before the code comes back, or let the body ask for a role.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { normalizeLoginPhone } from '@salis/contract'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, TransportUnavailable, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, organizations, otpChallenges, partners, userSessions, users } from '../src/db/schema'
+import {
+  customers,
+  organizations,
+  otpChallenges,
+  partners,
+  userLoginDevices,
+  userSessions,
+  users,
+} from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 
@@ -108,6 +116,12 @@ beforeEach(async () => {
       .where(eq(users.email, EMAIL))) as { id: string }[]
     for (const account of accounts) {
       await tx.delete(userSessions).where(eq(userSessions.userId, account.id))
+      /* And the devices it signed in from: `user_login_devices` → users is
+       * ON DELETE RESTRICT since 0183 (release gate RB-11). Its `r_user`
+       * policy (0111) hides a sign-in history from every principal but its
+       * owner, platform included, so the delete runs as that user. */
+      await tx.execute(sql`select set_config('app.user_id', ${account.id}, true)`)
+      await tx.delete(userLoginDevices).where(eq(userLoginDevices.userId, account.id))
     }
     await tx.delete(users).where(eq(users.email, EMAIL))
     /* Each customer's partner first (finance F1-05): `partners_customer_fk`

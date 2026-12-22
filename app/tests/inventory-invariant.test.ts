@@ -552,7 +552,7 @@ describe('the movement types the API records', () => {
   })
 })
 
-describe('receiving against a purchase order', () => {
+describe('receiving against a purchase order — checkReceipt', () => {
   it('refuses an over-receipt that nobody approved', () => {
     expect(
       checkReceipt({ receivingQty: 5, orderedQty: 10, alreadyReceivedQty: 6, approved: false }),

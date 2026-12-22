@@ -153,6 +153,7 @@ import { registerJobTimerRoutes } from './routes/job-timer'
 /* ── end CC-01 ── */
 import { registerAiRoutes } from './routes/ai'
 import { AutomationEngine } from './ai/automation'
+import { triggerFor } from './ai/triggers'
 import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
@@ -191,6 +192,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  smsgateClient,
   twilioClient,
   unifonicClient,
   type MessagingTransport,
@@ -220,6 +222,7 @@ import {
 } from './jobs/approval-link-reminders'
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
+import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -403,22 +406,6 @@ export interface AppDeps {
   aiConfig?: AiConfig
 }
 
-/** Successful writes that are automation events (AI3), and where the event's
- *  subject id is found: the created row's `id`, or the route's `:id`. */
-const AUTOMATION_TRIGGERS: readonly {
-  method: string
-  url: string
-  event: AutomationEvent
-  subject: 'body' | 'param'
-}[] = [
-  { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
-  { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
-  { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
-]
-
 /** How soon after boot the outbox recovery runs once, and how often after
  *  that. Short enough that a restart recovers promptly; long enough that the
  *  tick is not the database's busiest client. */
@@ -434,6 +421,14 @@ declare module 'fastify' {
     /** The automation engine, so a test or a graceful shutdown can `drain()`
      *  the evaluations queued after responses. */
     automation: AutomationEngine
+  }
+  interface FastifyRequest {
+    /** Set by a triggering handler that wrote its own outbox row inside its
+     *  own transaction (AI3 atomicity), so `onSend` queues that event's
+     *  evaluation instead of inserting a second row in a later transaction.
+     *  Absent means the handler has not been threaded through, and `onSend`
+     *  falls back to `emit`. */
+    automationEvent?: { eventId: string; event: AutomationEvent; subjectId: string }
   }
 }
 
@@ -529,12 +524,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
   /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
-   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
+   * Twilio (SMS only) or the SMSGate test gateway (SMS only). All are live-only and refuse with 503 when their
    * credentials are missing, never a simulated send. */
   const unifonic = integrationConfig.messagingConfigured
     ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
       ? twilioClient(integrationConfig)
-      : unifonicClient(integrationConfig)
+      : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
+        ? smsgateClient(integrationConfig)
+        : unifonicClient(integrationConfig)
     : null
   const messagingTransport =
     deps.messagingTransport ??
@@ -807,7 +804,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
   /* Evaluations queued after a response must finish before the pool closes,
-   * or they die on a closed connection. Since 0176 the event itself is
+   * or they die on a closed connection. Since 0178 the event itself is
    * already durable — the outbox row is committed before the response — so
    * this drain is about latency, not loss: whatever it cannot finish, the
    * recovery tick picks up once its lease expires. Recovery is deliberately
@@ -818,33 +815,57 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
-    /* AI3: a successful write that is an automation event is queued for
-     * evaluation after this response. The outbox row itself is awaited here,
-     * before the response leaves: a client told "created" implies a durable
-     * record of what automation was due, so a crash after the response can
-     * only postpone the evaluation, never lose the event. The evaluation
-     * stays fire-and-forget — a slow rule must not hold the response — and
-     * only the insert can fail the response, which is the honest outcome
-     * where the old behaviour was a silent loss. */
+    /* AI3: a successful write that is an automation event has its evaluation
+     * queued after this response.
+     *
+     * The outbox row itself is written by the handler, inside the same
+     * transaction as the write it describes, and arrives here on
+     * `request.automationEvent`. That is what makes the two atomic: a
+     * database failure between them rolls back both, so the client is never
+     * told 500 for a write that in fact landed. All this hook does for such
+     * a request is queue the evaluation, which stays fire-and-forget — a slow
+     * rule must not hold the response.
+     *
+     * A trigger that matched the route without leaving an event behind is a
+     * handler that has not been threaded through. Rather than lose the event,
+     * it falls back to `emit`, which records in a transaction of its own:
+     * durable, but not atomic with the write, and logged so the gap is
+     * visible rather than silent. */
     if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
-      const trigger = AUTOMATION_TRIGGERS.find(
-        (t) => t.method === request.method && t.url === request.routeOptions.url,
-      )
-      if (trigger) {
-        let subjectId: string | undefined
-        if (trigger.subject === 'param') {
-          subjectId = (request.params as { id?: string } | undefined)?.id
-        } else if (typeof payload === 'string') {
-          try {
-            /* Presented rows carry the ULID as `_id`; `id` is often the
-             * human code (`EST-0001`). */
-            const body = JSON.parse(payload) as { _id?: string; id?: string }
-            subjectId = body._id ?? body.id
-          } catch {
-            subjectId = undefined
+      const recorded = request.automationEvent
+      if (recorded) {
+        automation.queue(request.principal, recorded.event, recorded.subjectId, recorded.eventId)
+      } else {
+        const trigger = triggerFor(request.method, request.routeOptions.url)
+        if (trigger) {
+          let subjectId: string | undefined
+          if (trigger.subject === 'param') {
+            subjectId = (request.params as { id?: string } | undefined)?.id
+          } else if (typeof payload === 'string') {
+            try {
+              /* Presented rows carry the ULID as `_id`; `id` is often the
+               * human code (`EST-0001`). */
+              const body = JSON.parse(payload) as { _id?: string; id?: string }
+              subjectId = body._id ?? body.id
+            } catch {
+              subjectId = undefined
+            }
+          }
+          if (subjectId) {
+            /* A portal caller (`self`, `external`) always arrives here: the
+             * outbox's restrictive policies refuse its context, so its row
+             * cannot join its own transaction and this is the designed path,
+             * not a gap. Only a staff write reaching here means a handler has
+             * not been threaded through, and that is what is worth a warning. */
+            if (request.principal.scope !== 'self' && request.principal.scope !== 'external') {
+              request.log.warn(
+                { event: trigger.event, url: trigger.url },
+                'automation outbox: handler did not record in its own transaction; falling back to a separate one',
+              )
+            }
+            await automation.emit(request.principal, trigger.event, subjectId)
           }
         }
-        if (subjectId) await automation.emit(request.principal, trigger.event, subjectId)
       }
     }
     return payload
@@ -1294,7 +1315,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     expiry.stop()
   })
 
-  /* The automation outbox recovery tick (AI3 durability, 0176). Started
+  /* Stuck-job escalation (MVP fix list item 8). Started unconditionally like
+   * the expiry sweep: it only reads and writes this database and files inbox
+   * rows. Every five minutes, under its lease, it marks each job card that has
+   * stayed at one stage past the garage's threshold and tells managers once
+   * per stay (`jobs/stuck-jobs.ts`). */
+  const stuckJobs: StuckJobScheduler = startStuckJobScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    stuckJobs.stop()
+  })
+
+  /* The automation outbox recovery tick (AI3 durability, 0178). Started
    * unconditionally like the retention and expiry workers: it only reads and
    * writes this database. No job lease (`jobs/lease.ts`) because the claim
    * itself is `FOR UPDATE SKIP LOCKED` with a committed `claimed_until` — two

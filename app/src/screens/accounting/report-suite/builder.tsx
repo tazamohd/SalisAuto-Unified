@@ -228,7 +228,7 @@ export function CustomReports() {
         title={t('Custom Reports')}
         subtitle={t('Build a report over any ledger source')}
         actions={
-          <ExportPrintActions onExport={exportRows} exportDisabled={filtered.length === 0 || activeFields.length === 0} />
+          <ExportPrintActions onExport={exportRows} exportDisabled={filtered.length === 0 || activeFields.length === 0} module="reports" />
         }
       />
 
