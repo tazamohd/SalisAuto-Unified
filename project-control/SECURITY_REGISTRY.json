@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12114,7 +12114,7 @@
         "name": "customers_phone_e164",
         "table": "customers",
         "function": "public",
-        "file": "server/drizzle/0183_identity_keys_vehicle_links.sql"
+        "file": "server/drizzle/0184_identity_keys_vehicle_links.sql"
       }
     ],
     "contextFunctions": [
@@ -12314,7 +12314,8 @@
       "server/drizzle/0180_registration_cr_claim_policy.sql",
       "server/drizzle/0181_payroll_period_month.sql",
       "server/drizzle/0182_employee_cost_breakdown.sql",
-      "server/drizzle/0183_identity_keys_vehicle_links.sql"
+      "server/drizzle/0183_no_cascading_deletes.sql",
+      "server/drizzle/0184_identity_keys_vehicle_links.sql"
     ]
   },
   "authenticationSurface": [

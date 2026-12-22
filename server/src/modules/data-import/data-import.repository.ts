@@ -22,7 +22,7 @@ export interface UniqueKey {
 
 /** The columns a record must be unique on, per entity, and where to look.
  *
- *  Phone, plate and SKU are unique on their *key* (drizzle/0183): `key` turns
+ *  Phone, plate and SKU are unique on their *key* (drizzle/0184): `key` turns
  *  a cell into it, with the same rules the database's generated column uses,
  *  and `column` is that generated column — so `0551234567` in the file is
  *  caught against `+966 55 123 4567` on file, and `ruh 4821` against
@@ -107,7 +107,7 @@ export async function findLiveValues(tx: Tx, ref: ReferenceKey, values: string[]
 /** The live customers, visible under RLS, whose phone key matches one of
  *  `phones`. Each row carries the phone as the file gave it, so the caller can
  *  match it back: `0551234567` in the file finds `+966 55 123 4567` on file,
- *  the same way the unique check above does (drizzle/0183). */
+ *  the same way the unique check above does (drizzle/0184). */
 export async function findCustomersByPhone(tx: Tx, phones: string[]): Promise<{ id: string; phone: string; name: string }[]> {
   const byKey = new Map<string, string[]>()
   for (const phone of phones) {

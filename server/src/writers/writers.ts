@@ -489,7 +489,7 @@ const RAW_WRITERS: Record<string, Writer> = {
         await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
       fillVehicleLabel(value, 'vehicleLabel')
-      /* The register link (`vehicle-registry.ts`, drizzle/0183): a picked
+      /* The register link (`vehicle-registry.ts`, drizzle/0184): a picked
        * vehicle must be a live one of this tenant, and a typed plate is found
        * on its plate key — or registered — so a card no longer opens against
        * a free-text label alone. `vehiclePlate` is never a column. On an edit

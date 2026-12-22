@@ -1,4 +1,4 @@
--- 0183 — one customer per phone, one car per plate, one part per SKU, however
+-- 0184 — one customer per phone, one car per plate, one part per SKU, however
 -- they were typed; and the links between job cards, vehicles and owners.
 --
 -- ## The keys
@@ -322,13 +322,13 @@ BEGIN
    WHERE "deleted_at" IS NULL AND "phone" ~ '^\+96605[0-9]{8}$';
   SELECT count(*) INTO unowned FROM "vehicles" WHERE "deleted_at" IS NULL AND "customer_id" IS NULL;
   SELECT count(*) INTO unlinked FROM "job_cards" WHERE "deleted_at" IS NULL AND "vehicle_id" IS NULL;
-  RAISE NOTICE '0183 identity keys: % customer(s) share a phone with an older record, % vehicle(s) a plate, % part(s) a SKU — flagged in duplicate_of_id, nothing removed. Details: npm run db:identity-collisions',
+  RAISE NOTICE '0184 identity keys: % customer(s) share a phone with an older record, % vehicle(s) a plate, % part(s) a SKU — flagged in duplicate_of_id, nothing removed. Details: npm run db:identity-collisions',
     dup_customers, dup_vehicles, dup_parts;
-  RAISE NOTICE '0183 identity keys: % live customer phone(s) are not a phone number E.164 can express and were left as typed',
+  RAISE NOTICE '0184 identity keys: % live customer phone(s) are not a phone number E.164 can express and were left as typed',
     unparsed_phones;
-  RAISE NOTICE '0183 staff sign-in phones: % live account(s) still hold a +96605 number because another account in the same organization already has it in the +9665 form; settle each by hand',
+  RAISE NOTICE '0184 staff sign-in phones: % live account(s) still hold a +96605 number because another account in the same organization already has it in the +9665 form; settle each by hand',
     staff_phones_left;
-  RAISE NOTICE '0183 vehicle links: % live vehicle(s) still have no owner, % live job card(s) still have no registered vehicle (no certain match)',
+  RAISE NOTICE '0184 vehicle links: % live vehicle(s) still have no owner, % live job card(s) still have no registered vehicle (no certain match)',
     unowned, unlinked;
 END $$;
 --> statement-breakpoint

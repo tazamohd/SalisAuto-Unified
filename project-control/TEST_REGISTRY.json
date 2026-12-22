@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -25196,7 +25196,7 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "identity keys (drizzle/0183)"
+        "identity keys (drizzle/0184)"
       ],
       "cases": [
         "keeps the login normaliser identical to the stored one",
@@ -39200,7 +39200,7 @@
         "the SQL key functions match the contract",
         "unique per tenant on the key",
         "job cards link to the vehicle register",
-        "drizzle/0183 over data that already collides"
+        "drizzle/0184 over data that already collides"
       ],
       "cases": [
         "stores a customer phone in E.164 and refuses the same number typed another way",

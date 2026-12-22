@@ -118,7 +118,7 @@ export const phone = z
   .max(24)
   .regex(/^[+0-9][0-9\s()-]{5,23}$/, 'not a phone number')
 
-/* ── Identity keys (drizzle/0183) ────────────────────────────────────────────
+/* ── Identity keys (drizzle/0184) ────────────────────────────────────────────
  *
  * The three values a workshop looks a record up by — a phone number, a plate
  * and a SKU — are typed by people, in more than one way, for the same thing:

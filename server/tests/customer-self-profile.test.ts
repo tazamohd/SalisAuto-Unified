@@ -132,7 +132,7 @@ describe('editing the account (PATCH /portal/customer/profile)', () => {
       tx.select({ name: customers.name, phone: customers.phone, email: customers.email }).from(customers)
         .where(eq(customers.id, ahmed.customerId)),
     )
-    /* Stored in E.164 since drizzle/0183. */
+    /* Stored in E.164 since drizzle/0184. */
     expect(row).toMatchObject({ name: 'Ahmed A. Al-Rashid', phone: '+966552104471', email: 'ahmed.rashid@example.sa' })
   })
 
