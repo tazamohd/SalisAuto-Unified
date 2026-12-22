@@ -113,6 +113,8 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+/* ── Task 3.8.1: the vehicles that have an open job card ── */
+import { registerVehiclePresenceRoutes } from './routes/vehicle-presence'
 /* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
  *  raised from them, and the tenant's lead times ── */
 import { registerDocumentExpiryRoutes } from './routes/document-expiry'
@@ -1170,6 +1172,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVinRoutes(api, { db: deps.db, vinService })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── Task 3.8.1: how many vehicles are in the workshop now ── */
+      registerVehiclePresenceRoutes(api, { db: deps.db })
       /* ── MM-03: maintenance schedules and service-due reminders ── */
       registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
       /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
