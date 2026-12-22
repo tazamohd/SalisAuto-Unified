@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1179,
-    "cases": 11270,
+    "suites": 1180,
+    "cases": 11285,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 685,
       "SECURITY": 347,
-      "UNIT_OR_API": 8085,
+      "UNIT_OR_API": 8100,
       "CONTRACT": 681,
       "DATA_FIDELITY": 23
     }
@@ -16938,6 +16938,47 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
+      "file": "app/tests/component/workshop-reports-dod.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Workshop Reports — figures from the records",
+        "Workshop Reports — the page-level read",
+        "Workshop Reports — the analytics panel (live)",
+        "Workshop Reports — phone",
+        "Workshop Reports — Arabic"
+      ],
+      "cases": [
+        "counts job cards, active jobs (not completed or delivered), technicians and the average rating",
+        "breaks the jobs down by service, the largest first",
+        "lists each technician in the performance table",
+        "a failed jobs read is an error with a retry, not empty figures",
+        "a read in flight shows the loading state and no figures",
+        "no job cards: zero counts and the empty service breakdown",
+        "no technicians: the empty roster and no average rating",
+        "in flight: its own loading line while the rest of the page is shown",
+        "failed: an error inside the panel with a retry, the counts still shown",
+        "no QC decisions yet: \"Not yet measured\", not 0%",
+        "shows technicians as cards, not a table",
+        "error, loading and empty hold on a phone",
+        "lays out right to left with the Arabic title and figures",
+        "error, loading and empty are in Arabic",
+        "the analytics panel states are in Arabic"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-reports",
+          "norm": "workshop-reports"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
