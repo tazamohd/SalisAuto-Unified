@@ -1,6 +1,6 @@
 # MVP progress — multi-agent programme (started 20 Dec 2026)
 
-**Last reviewed:** 2026-12-20
+**Last reviewed:** 2026-12-22
 
 Lead's tracking file for the "finish the SALIS AUTO MVP" programme: 60 of 164 audit scenarios
 passing at the start, target all 164 passing on staging, each with a test. The owner alone
@@ -11,25 +11,25 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-20 at about 07:45 UTC. "Green" means every repository check on
+Status as checked on 2026-12-22. No lane 1 pull request has merged yet. "Green" means every repository check on
 that head passed (optional sweeps skipped). Main is at `56544051e` (#535).
 
 | Lane | Work | PR | Head | Status | Migration now → at merge |
 |---|---|---|---|---|---|
 | 1 | SMS retry | #491 | `defd8a409` | green, mergeable | none |
-| 1 | One live invoice per job card | #496 | `59f1dc604` | green, mergeable, draft | 0183 → 0183 |
+| 1 | One live invoice per job card | #496 | `59f1dc604` | green, mergeable, ready for review since 22 Dec | 0183 → 0183 |
 | 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | `0941dad65` | green, main merged in; GitHub shows "blocked" (review or branch rule) | 0183 → 0184 |
 | 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | `821781246` | green, main merged in; GitHub shows "blocked" (review or branch rule) | 0183 → 0185 |
-| 1 | Release gates RB-09 and RB-11 | #493 | `ee7b183ab` | green, mergeable, draft | 0183 → 0186 |
+| 1 | Release gates RB-09 and RB-11 | #493 | `ee7b183ab` | green, mergeable, ready for review since 22 Dec | 0183 → 0186 |
 | 1 | ZATCA seller identity | #495 | `39fe72ce0` | green, mergeable, main merged in | none |
 | 2 | Menus and permissions | #500 | `b5e04dd42` | green, mergeable, draft; RM1 not done (ID undefined) | none |
-| 3 | Parts and purchasing | #510 | `3469ff695` | review fixes pushed and green on `bac936d60`; owner then merged main in, CI running on the new head | none |
+| 3 | Parts and purchasing | #510 | `3469ff695` | green, mergeable, draft (owner merged main in) | none |
 | 4 | VAT and statements | #509 | | waiting for #496 to merge | none |
 | 4 | Terms and overdue | #516 | | waiting for #496 to merge | none |
 | 4 | Bills, expenses, bank | #517 | | waiting for #496 to merge | 0183, 0184 → 0187, 0188 |
 | 5a | Job card screens | new | | waiting for lanes 1 to 3 to merge | none expected |
 | 5b | Payroll and HR | new | | waiting for lanes 1 to 3 (and #511) to merge | to be assigned |
-| 6 | Small screens | #511 | `94d7f024c` | green on `47f29dac0`; owner then merged main in, CI running on the new head | none |
+| 6 | Small screens | #511 | `94d7f024c` | green, mergeable, draft (owner merged main in) | none |
 | 6 | Appointments, bays, seeding, sign-in follow-up | new | | scoped (FD2 and G7 already in #511; RD6, S2, G4 remain); starts after #511 | 0190 (renumber at merge) |
 | 7 | Outside services checklists, FI8 spec | new | | waiting for #495 and #491 to merge | none |
 | 8 | Live specs on staging | — | | waiting for the first staging deploy | none |
