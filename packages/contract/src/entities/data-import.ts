@@ -2,8 +2,9 @@
  *  imported, the columns each accepts, and how a CSV string becomes the input
  *  the entity's own create schema validates.
  *
- *  **Which entities, and why only these three.** Customers, vehicles and parts
- *  are flat records whose create path is the generic router's — one schema, one
+ *  **Which entities, and why only these.** Customers, vehicles and parts —
+ *  and, for migrations, suppliers, warehouse zones, departments, employees,
+ *  fleets, leads and tow providers — are flat records whose create path is the generic router's — one schema, one
  *  writer, no derived money, no line items, no lifecycle. Everything else was
  *  left out on purpose: an invoice or an estimate carries VAT and totals the
  *  server computes, a payment moves a balance, a journal entry must balance, and
@@ -25,14 +26,32 @@
  */
 import { z } from 'zod'
 import { customerCreate } from './customer'
+import { leadCreate } from './crm'
+import { departmentCreate } from './department'
+import { fleetCreate } from './fleet'
+import { employeeCreate } from './hr'
 import { ODOO_ACCOUNT_COLUMNS, ODOO_PARTNER_COLUMNS, odooAccountRow, odooPartnerRowSchema } from './odoo-import'
 import { partCreate } from './part'
+import { supplierCreate } from './procurement'
+import { towProviderCreate } from './towing'
 import { vehicleCreate } from './vehicle'
+import { warehouseZoneCreate } from './warehouse'
 
 /** The entities the generic importer writes through the generic router's own
  *  writer, and the two Odoo imports (finance F1-08), which read Odoo's own
  *  export headers and have a bespoke judge (`server/src/odoo-import/`). */
-export const GENERIC_IMPORT_ENTITIES = ['customers', 'vehicles', 'parts'] as const
+export const GENERIC_IMPORT_ENTITIES = [
+  'customers',
+  'vehicles',
+  'parts',
+  'suppliers',
+  'warehouseZones',
+  'departments',
+  'employees',
+  'fleets',
+  'leads',
+  'towProviders',
+] as const
 export type GenericImportEntity = (typeof GENERIC_IMPORT_ENTITIES)[number]
 export const importEntity = z.enum([...GENERIC_IMPORT_ENTITIES, 'odoo-accounts', 'odoo-partners'])
 export type ImportEntity = z.infer<typeof importEntity>
@@ -46,12 +65,19 @@ export type ImportColumnKind = 'text' | 'int' | 'decimal' | 'bool'
 export interface ImportColumn {
   name: string
   kind: ImportColumnKind
+  /** A column the create schema does not have: a human key the **server**
+   *  resolves to the id the schema does have, under the caller's RLS — a
+   *  vehicle's `customerPhone` becomes its `customerId`. A file migrated from
+   *  another system knows a customer's phone, never our ULID. The value is
+   *  passed back beside the parsed input (`lookups`), never into the schema,
+   *  so a `.strict()` schema still refuses every column it does not know. */
+  lookup?: true
 }
 
 export interface ImportSpec {
   /** The entity key this spec describes.
    *
-   *  `IMPORT_SPECS` below holds the three entities the **generic** importer
+   *  `IMPORT_SPECS` below holds the entities the **generic** importer
    *  writes through the generic router's own writer. The interface is wider than
    *  that on purpose: a bespoke importer reuses these same helpers —
    *  `parseCsv`, `checkImportHeaders`, `validateImportRow` — for an entity the
@@ -62,7 +88,7 @@ export interface ImportSpec {
    *  helpers are shared; the route is not. */
   entity: ImportEntity | string
   /** The RBAC module whose `c` grant creating one such record already needs. */
-  module: 'customers' | 'vehicles' | 'inventory' | 'accounting'
+  module: 'customers' | 'vehicles' | 'inventory' | 'accounting' | 'procurement' | 'hr' | 'departments' | 'crm' | 'jobcards'
   columns: readonly ImportColumn[]
   /** The contract schema a row must pass — the same one `POST /{collection}`
    *  validates against, so an import can never accept what a single create would
@@ -89,6 +115,10 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
     columns: [
       { name: 'plate', kind: 'text' },
       { name: 'makeModel', kind: 'text' },
+      { name: 'vehicleBrand', kind: 'text' },
+      { name: 'vehicleModel', kind: 'text' },
+      { name: 'vehicleYear', kind: 'int' },
+      { name: 'customerPhone', kind: 'text', lookup: true },
       { name: 'customerId', kind: 'text' },
       { name: 'ownerName', kind: 'text' },
       { name: 'vin', kind: 'text' },
@@ -109,8 +139,111 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
       { name: 'reorderLevel', kind: 'int' },
       { name: 'backorderable', kind: 'bool' },
       { name: 'openingStock', kind: 'int' },
+      { name: 'zoneCode', kind: 'text' },
     ],
     schema: partCreate.strict(),
+  },
+  /* Master data added for migrations from another system (the onboarding
+   * template pack, `import-templates.ts`). Each is flat, written by its own
+   * generic writer with no child rows, and carries no derived money. Columns
+   * that hold one of our ULIDs (an employee's `departmentId` and `userId`, a
+   * customer's `fleetId`) are left out: a migrated file cannot know them. */
+  suppliers: {
+    entity: 'suppliers',
+    module: 'procurement',
+    columns: [
+      { name: 'code', kind: 'text' },
+      { name: 'name', kind: 'text' },
+      { name: 'nameAr', kind: 'text' },
+      { name: 'contactName', kind: 'text' },
+      { name: 'contactPhone', kind: 'text' },
+      { name: 'contactEmail', kind: 'text' },
+      { name: 'status', kind: 'text' },
+      { name: 'notes', kind: 'text' },
+    ],
+    schema: supplierCreate.strict(),
+  },
+  warehouseZones: {
+    entity: 'warehouseZones',
+    module: 'inventory',
+    columns: [
+      { name: 'code', kind: 'text' },
+      { name: 'name', kind: 'text' },
+      { name: 'nameAr', kind: 'text' },
+      { name: 'kind', kind: 'text' },
+      { name: 'capacityUnits', kind: 'int' },
+      { name: 'status', kind: 'text' },
+      { name: 'notes', kind: 'text' },
+    ],
+    schema: warehouseZoneCreate.strict(),
+  },
+  departments: {
+    entity: 'departments',
+    module: 'departments',
+    columns: [
+      { name: 'name', kind: 'text' },
+      { name: 'head', kind: 'text' },
+      { name: 'headcount', kind: 'int' },
+      { name: 'costCenter', kind: 'text' },
+      { name: 'branchLabel', kind: 'text' },
+    ],
+    schema: departmentCreate.strict(),
+  },
+  employees: {
+    entity: 'employees',
+    module: 'hr',
+    columns: [
+      { name: 'employeeNumber', kind: 'text' },
+      { name: 'name', kind: 'text' },
+      { name: 'nameAr', kind: 'text' },
+      { name: 'title', kind: 'text' },
+      { name: 'hireDate', kind: 'text' },
+      { name: 'status', kind: 'text' },
+      { name: 'salaryHalalas', kind: 'int' },
+    ],
+    schema: employeeCreate.strict(),
+  },
+  fleets: {
+    entity: 'fleets',
+    module: 'customers',
+    columns: [
+      { name: 'name', kind: 'text' },
+      { name: 'contractStatus', kind: 'text' },
+      { name: 'contractType', kind: 'text' },
+      { name: 'contractValueHalalas', kind: 'int' },
+      { name: 'contractStartDate', kind: 'text' },
+      { name: 'contractEndDate', kind: 'text' },
+      { name: 'renewalDate', kind: 'text' },
+      { name: 'contactName', kind: 'text' },
+      { name: 'contactPhone', kind: 'text' },
+      { name: 'contactEmail', kind: 'text' },
+    ],
+    schema: fleetCreate.strict(),
+  },
+  leads: {
+    entity: 'leads',
+    module: 'crm',
+    columns: [
+      { name: 'name', kind: 'text' },
+      { name: 'company', kind: 'text' },
+      { name: 'valueHalalas', kind: 'int' },
+      { name: 'source', kind: 'text' },
+      { name: 'stage', kind: 'text' },
+      { name: 'leadDate', kind: 'text' },
+      { name: 'score', kind: 'int' },
+    ],
+    schema: leadCreate.strict(),
+  },
+  towProviders: {
+    entity: 'towProviders',
+    module: 'jobcards',
+    columns: [
+      { name: 'name', kind: 'text' },
+      { name: 'phone', kind: 'text' },
+      { name: 'status', kind: 'text' },
+      { name: 'notes', kind: 'text' },
+    ],
+    schema: towProviderCreate.strict(),
   },
   /* Finance F1-08. The columns are Odoo's own export headers, matched case-
    * and whitespace-insensitively (`checkOdooHeaders`); the schema is the typed
@@ -218,9 +351,12 @@ export function validateImportRow(
   headers: readonly string[],
   cells: readonly string[],
   line: number,
-): { input: Record<string, unknown>; errors: [] } | { input: null; errors: ImportRowError[] } {
+):
+  | { input: Record<string, unknown>; lookups: Record<string, string>; errors: [] }
+  | { input: null; lookups?: undefined; errors: ImportRowError[] } {
   const errors: ImportRowError[] = []
   const candidate: Record<string, unknown> = {}
+  const lookups: Record<string, string> = {}
   headers.forEach((header, index) => {
     const column = spec.columns.find((c) => c.name === header)
     if (!column) return
@@ -228,7 +364,8 @@ export function validateImportRow(
     if ('error' in result) {
       errors.push({ line, column: header, message: result.error })
     } else if (result.value !== undefined) {
-      candidate[header] = result.value
+      if (column.lookup) lookups[header] = String(result.value)
+      else candidate[header] = result.value
     }
   })
   if (errors.length > 0) return { input: null, errors }
@@ -244,5 +381,5 @@ export function validateImportRow(
       })),
     }
   }
-  return { input: parsed.data as Record<string, unknown>, errors: [] }
+  return { input: parsed.data as Record<string, unknown>, lookups, errors: [] }
 }

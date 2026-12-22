@@ -108,7 +108,14 @@ export * from './repository/collections'
  * them back to this barrel puts the tables back on first paint and fails
  * `check-bundle`. */
 export { deferredFixtureRepository } from './repository/deferred-fixtures'
-export { apiUrl, createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
+export {
+  apiUrl,
+  createHttpRepository,
+  getAccessToken,
+  request,
+  setAccessTokenProvider,
+  type RequestOptions,
+} from './repository/http'
 export {
   createApprovalLinksApi,
   createApprovalsApi,
@@ -174,6 +181,7 @@ export * from './repository/accessors'
 export * from './repository/apis-finance-portal'
 export * from './repository/apis-fleet-portal'
 export * from './repository/apis-customer'
+export * from './repository/apis-data-import'
 export * from './repository/apis-customer-work'
 export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'

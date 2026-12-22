@@ -2,6 +2,7 @@ import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
 import { expectShellAppBar, say } from '../shell-app-bar'
 import { expectNoEndpointText } from '../not-available'
+import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/inspection-points'
 
 /** Inspection, in all four theme × direction quadrants.
  *
@@ -93,13 +94,19 @@ test.describe('Inspection — desktop', () => {
       // Six categories over twenty-one points, one radiogroup per point. The
       // escalation rungs behind the third reading are a second radiogroup and
       // appear only on a point already marked for repair, of which a build
-      // with no findings has none — so twenty-one exactly.
+      // with no findings has none — so the point count exactly.
+      //
+      // The count is read from the page rather than written down: «Coolant»
+      // was on the checklist twice and is now asked once, so a literal
+      // twenty-two here was a claim the screen did not make.
       const groups = main.getByRole('radiogroup')
-      await expect(groups).toHaveCount(21)
+      const points = INSPECTION_POINT_COUNT
+      await expect(groups).toHaveCount(points)
       // Three readings each: the stored ladder has five rungs, and the two
       // above the first repair rung live behind the third button rather than
       // as a fourth and fifth one.
-      await expect(main.getByRole('radio')).toHaveCount(63)
+      // Three readings per point.
+      await expect(main.getByRole('radio')).toHaveCount(points * 3)
 
       // Nothing is recorded in this build, so all three counters read zero and
       // no point claims a reading it was never given.

@@ -26,8 +26,8 @@ import { loadDotEnvFile, loadEnv } from '../src/env'
 import { sweepExpiry } from '../src/expiry/engine'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { todayIso } from '../src/jobs/document-expiry'
-import { createNotifier } from '../src/notify/events'
-import { pushTransportFor } from '../src/notify/push'
+import { createNotifier } from '../src/notifications/events'
+import { pushTransportFor } from '../src/notifications/push'
 
 loadDotEnvFile()
 const env = loadEnv()

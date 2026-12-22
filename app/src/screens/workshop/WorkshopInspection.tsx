@@ -19,43 +19,12 @@ import { useJobStage } from './useJobStage'
 import { transitionFailureMessage } from './api'
 import { createInspectionFinding, type InspectionSeverity } from './inspection-api'
 import { InspectionEvidence } from './InspectionEvidence'
+import { INSPECTION_CATEGORIES } from './inspection-points'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 type Verdict = 'pass' | 'fail' | 'na'
 type Finding = RowOf<'inspectionFindings'>
 type MediaRow = RowOf<'inspectionMedia'>
-
-/** Multi-point inspection checklist across six vehicle systems.
- *
- *  Findings feed the estimate, so this is where a repair's scope is decided. */
-const CATEGORIES = [
-  {
-    icon: 'Cog',
-    label: 'Engine & Transmission',
-    items: ['Oil Level', 'Coolant', 'Transmission Fluid', 'Engine Noise'],
-  },
-  {
-    icon: 'Disc',
-    label: 'Brakes & Suspension',
-    items: ['Brake Pads', 'Brake Discs', 'Brake Fluid', 'Shock Absorbers'],
-  },
-  { icon: 'CircleDot', label: 'Tires & Wheels', items: ['Tire Tread', 'Tire Pressure', 'Wheel Alignment'] },
-  {
-    icon: 'Zap',
-    label: 'Electrical & Lighting',
-    items: ['Battery', 'Headlights', 'Tail Lights', 'Indicators'],
-  },
-  /* «Coolant» was on the checklist twice — item 2 under Engine & Transmission
-   *  and again here as item 16 — so the same point was asked and answered
-   *  twice and the board counted it twice. It is checked once, under the
-   *  system it belongs to. */
-  { icon: 'Droplets', label: 'Fluids & Filters', items: ['Power Steering', 'Air Filter'] },
-  {
-    icon: 'Car',
-    label: 'Body & Interior',
-    items: ['Windshield', 'Paint Condition', 'Interior Trim', 'Seats'],
-  },
-] as const
 
 const FAIL_SEVERITIES: readonly { value: InspectionSeverity; label: string }[] = [
   { value: 'monitor', label: 'Monitor' },
@@ -153,7 +122,7 @@ export function WorkshopInspection() {
   }, [media])
 
   const { checked, total } = useMemo(() => {
-    const all = CATEGORIES.flatMap((category) => category.items.map((item) => keyOf(category.label, item)))
+    const all = INSPECTION_CATEGORIES.flatMap((category) => category.items.map((item) => keyOf(category.label, item)))
     const done = all.filter((key) => findingByKey.has(key) || naKeys.has(key)).length
     return { checked: done, total: all.length }
   }, [findingByKey, naKeys])
@@ -330,7 +299,7 @@ export function WorkshopInspection() {
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {CATEGORIES.map((category) => {
+        {INSPECTION_CATEGORIES.map((category) => {
           const done = category.items.filter((item) => {
             const key = keyOf(category.label, item)
             return findingByKey.has(key) || naKeys.has(key)

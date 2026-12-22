@@ -31,7 +31,7 @@ import { findOne } from '../query'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import type { DocumentStore } from '../storage/documents'
-import { resolveLinkedEntity } from '../writers-admin'
+import { resolveLinkedEntity } from '../writers/admin-writers'
 import { presentRow, type RouteDeps } from './collections'
 
 export interface DocumentRouteDeps extends RouteDeps {

@@ -67,7 +67,6 @@ export {
 export type { MovementType, MovementCheckArgs, MovementRow, LedgerTotals } from './inventory/ledger'
 export {
   movementUnavailableReason,
-  setInventoryAccessTokenProvider,
   httpMovementApi,
 } from './inventory/transport'
 export type { MovementInput, ReservationInput, MovementApi } from './inventory/transport'

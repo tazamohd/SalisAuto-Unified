@@ -9,7 +9,8 @@
  *  because nothing consulted the contract at creation time.
  *
  *  The gate (`@salis/contract` `canUseContract` / `checkContractUsable`,
- *  enforced by `server/src/fleet-contract.ts` on the invoice, estimate and
+ *  enforced by `assertFleetContractUsable` in
+ *  `server/src/modules/fleets/fleets.service.ts` on the invoice, estimate and
  *  job-card create routes) closes that: a transaction for a fleet customer —
  *  linked through `customers.fleet_id` — is refused `422 rule_violated` unless
  *  the fleet's contract is `active` and today sits inside
@@ -131,7 +132,7 @@ const transactions = {
 type TxKind = keyof typeof transactions
 
 describe('Business rules — SALIS §12', () => {
-  describe('Rule 2 — a fleet service contract must be eligible when a transaction is raised', () => {
+  describe('Rule 2 — a fleet service contract must be eligible when a transaction is raised (checkContractUsable)', () => {
     /* V5-26-FOLLOWUP · FLEET-CONTRACT-ELIGIBILITY */
     it('refuses an invoice against an expired fleet contract and accepts one against an active, in-term contract', async () => {
       const expired = await fleetCustomer(EXPIRED)

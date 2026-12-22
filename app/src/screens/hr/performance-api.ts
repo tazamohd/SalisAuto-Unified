@@ -14,26 +14,15 @@
  *     that have been submitted, with the criterion labels (the employee holds
  *     no `hr:v` to read the catalogue). Never a draft.
  *
- *  None is a registered collection, so — as `hr/api.ts` documents — this module
- *  makes the call itself with the bearer token from `getAccessToken`, and
- *  refuses outright in a build with no API rather than pretending.
+ *  None is a registered collection, so — as `hr/api.ts` documents — each is
+ *  sent with `apiCall`, through the same `request()` and bearer token the
+ *  collections use, and refused outright in a build with no API rather than
+ *  pretending.
  */
 import { useQuery } from '@tanstack/react-query'
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import type { PerformanceReviewRow } from '@/data/repository'
-
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Test seam, as `setHrAccessTokenProvider` is for `hr/api.ts`. */
-export function setPerformanceAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
 
 async function call<TResult>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<TResult> {
   if (!isLive) {
@@ -42,32 +31,7 @@ async function call<TResult>(method: 'GET' | 'POST', path: string, body?: unknow
       'The fixture build cannot perform this action. Set VITE_API_URL to run against the API.',
     )
   }
-  const headers = new Headers({ accept: 'application/json' })
-  if (body !== undefined) headers.set('content-type', 'application/json')
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method,
-      headers,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) {
-    const envelope = (parsed ?? {}) as ErrorBody
-    throw new RepositoryError(
-      (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-      envelope.error?.message ?? `Request failed with status ${response.status}.`,
-      { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
-    )
-  }
-  return parsed as TResult
+  return apiCall<TResult>(method, path, { body })
 }
 
 /** A criterion as `/mine` names it — including retired ones, which an older

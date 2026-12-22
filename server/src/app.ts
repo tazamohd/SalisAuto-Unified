@@ -14,6 +14,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { and, eq, isNull } from 'drizzle-orm'
 import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
 import { ApiError, accountExpired as accountExpiredError, unauthenticated } from './http/errors'
+import { translateDbError } from './platform/http/db-errors'
 import { impersonationSessions, users } from './db/schema'
 import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
@@ -71,6 +72,8 @@ import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+/* ── HR: employee cost breakdown (`drizzle/0182`) ── */
+import { registerEmployeeCostRoutes } from './routes/employee-cost'
 import { registerCommissionRoutes } from './routes/commissions'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
@@ -150,6 +153,7 @@ import { registerJobTimerRoutes } from './routes/job-timer'
 /* ── end CC-01 ── */
 import { registerAiRoutes } from './routes/ai'
 import { AutomationEngine } from './ai/automation'
+import { triggerFor } from './ai/triggers'
 import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
@@ -201,9 +205,9 @@ import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from '
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
-import { pushTransportFor, type PushTransport } from './notify/push'
+import { pushTransportFor, type PushTransport } from './notifications/push'
 import { registerPushRoutes } from './routes/push'
-import { createNotifier } from './notify/events'
+import { createNotifier } from './notifications/events'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 // ── MVP-12 · Quality Control (F-045) ──
@@ -322,55 +326,6 @@ function isZodError(error: unknown): error is ZodLike {
   )
 }
 
-/** The driver's own error, dug out from under whatever wrapped it.
- *
- *  drizzle-orm 0.44 began wrapping every driver failure in a
- *  `DrizzleQueryError` whose message is the generated SQL and whose `code` is
- *  undefined; the `PostgresError` carrying the SQLSTATE moved to `.cause`.
- *  Reading `error.code` directly therefore stopped seeing 23505 and 23503, and
- *  a duplicate phone answered 500 instead of 409 — the failure was silent
- *  because both shapes are plain objects and neither TypeScript nor the
- *  driver complains about a property that is simply absent.
- *
- *  The chain is walked rather than the wrapper class imported, so this keeps
- *  working whether or not a given drizzle version wraps, and if a future one
- *  adds another layer. `code` is only trusted in SQLSTATE shape — five
- *  alphanumerics — so an unrelated error carrying, say, `code: 'ENOENT'` is
- *  not mistaken for a constraint violation. The depth bound is there because
- *  a cause chain is attacker-adjacent data and need not be acyclic. */
-interface DriverError {
-  code?: string
-  constraint_name?: string
-  constraint?: string
-}
-
-function driverErrorOf(error: unknown): DriverError | undefined {
-  let current: unknown = error
-  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
-    const code = (current as DriverError).code
-    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return current as DriverError
-    current = (current as { cause?: unknown }).cause
-  }
-  return undefined
-}
-
-/** The colliding column out of a 23505's constraint name (F-018).
- *
- *  Every unique index in the schema is named `<table>_org_<column>_idx`, so
- *  the middle segment is the field the form control is bound to: a duplicate
- *  phone/plate/VIN/SKU can land on its own field instead of at form level.
- *  The postgres driver reports it as `constraint_name`; `constraint` is read
- *  too in case a wrapper renames it. An unrecognised name yields undefined
- *  and the envelope stays field-less rather than guessing. */
-function uniqueViolationField(driver: DriverError): string | undefined {
-  const constraint = driver.constraint_name ?? driver.constraint
-  if (typeof constraint !== 'string') return undefined
-  const match = /^[a-z0-9_]+_org_([a-z0-9_]+)_idx$/.exec(constraint)
-  if (!match?.[1]) return undefined
-  /* Column names are snake_case; row fields are camelCase. */
-  return match[1].replace(/_([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
-}
-
 /** The shared taxonomy's code for a framework-raised 4xx (F-018). */
 function errorCodeForStatus(status: number): string {
   switch (status) {
@@ -449,22 +404,6 @@ export interface AppDeps {
   aiConfig?: AiConfig
 }
 
-/** Successful writes that are automation events (AI3), and where the event's
- *  subject id is found: the created row's `id`, or the route's `:id`. */
-const AUTOMATION_TRIGGERS: readonly {
-  method: string
-  url: string
-  event: AutomationEvent
-  subject: 'body' | 'param'
-}[] = [
-  { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
-  { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
-  { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
-]
-
 /** How soon after boot the outbox recovery runs once, and how often after
  *  that. Short enough that a restart recovers promptly; long enough that the
  *  tick is not the database's busiest client. */
@@ -480,6 +419,14 @@ declare module 'fastify' {
     /** The automation engine, so a test or a graceful shutdown can `drain()`
      *  the evaluations queued after responses. */
     automation: AutomationEngine
+  }
+  interface FastifyRequest {
+    /** Set by a triggering handler that wrote its own outbox row inside its
+     *  own transaction (AI3 atomicity), so `onSend` queues that event's
+     *  evaluation instead of inserting a second row in a later transaction.
+     *  Absent means the handler has not been threaded through, and `onSend`
+     *  falls back to `emit`. */
+    automationEvent?: { eventId: string; event: AutomationEvent; subjectId: string }
   }
 }
 
@@ -853,7 +800,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
   /* Evaluations queued after a response must finish before the pool closes,
-   * or they die on a closed connection. Since 0176 the event itself is
+   * or they die on a closed connection. Since 0178 the event itself is
    * already durable — the outbox row is committed before the response — so
    * this drain is about latency, not loss: whatever it cannot finish, the
    * recovery tick picks up once its lease expires. Recovery is deliberately
@@ -864,33 +811,57 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
-    /* AI3: a successful write that is an automation event is queued for
-     * evaluation after this response. The outbox row itself is awaited here,
-     * before the response leaves: a client told "created" implies a durable
-     * record of what automation was due, so a crash after the response can
-     * only postpone the evaluation, never lose the event. The evaluation
-     * stays fire-and-forget — a slow rule must not hold the response — and
-     * only the insert can fail the response, which is the honest outcome
-     * where the old behaviour was a silent loss. */
+    /* AI3: a successful write that is an automation event has its evaluation
+     * queued after this response.
+     *
+     * The outbox row itself is written by the handler, inside the same
+     * transaction as the write it describes, and arrives here on
+     * `request.automationEvent`. That is what makes the two atomic: a
+     * database failure between them rolls back both, so the client is never
+     * told 500 for a write that in fact landed. All this hook does for such
+     * a request is queue the evaluation, which stays fire-and-forget — a slow
+     * rule must not hold the response.
+     *
+     * A trigger that matched the route without leaving an event behind is a
+     * handler that has not been threaded through. Rather than lose the event,
+     * it falls back to `emit`, which records in a transaction of its own:
+     * durable, but not atomic with the write, and logged so the gap is
+     * visible rather than silent. */
     if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
-      const trigger = AUTOMATION_TRIGGERS.find(
-        (t) => t.method === request.method && t.url === request.routeOptions.url,
-      )
-      if (trigger) {
-        let subjectId: string | undefined
-        if (trigger.subject === 'param') {
-          subjectId = (request.params as { id?: string } | undefined)?.id
-        } else if (typeof payload === 'string') {
-          try {
-            /* Presented rows carry the ULID as `_id`; `id` is often the
-             * human code (`EST-0001`). */
-            const body = JSON.parse(payload) as { _id?: string; id?: string }
-            subjectId = body._id ?? body.id
-          } catch {
-            subjectId = undefined
+      const recorded = request.automationEvent
+      if (recorded) {
+        automation.queue(request.principal, recorded.event, recorded.subjectId, recorded.eventId)
+      } else {
+        const trigger = triggerFor(request.method, request.routeOptions.url)
+        if (trigger) {
+          let subjectId: string | undefined
+          if (trigger.subject === 'param') {
+            subjectId = (request.params as { id?: string } | undefined)?.id
+          } else if (typeof payload === 'string') {
+            try {
+              /* Presented rows carry the ULID as `_id`; `id` is often the
+               * human code (`EST-0001`). */
+              const body = JSON.parse(payload) as { _id?: string; id?: string }
+              subjectId = body._id ?? body.id
+            } catch {
+              subjectId = undefined
+            }
+          }
+          if (subjectId) {
+            /* A portal caller (`self`, `external`) always arrives here: the
+             * outbox's restrictive policies refuse its context, so its row
+             * cannot join its own transaction and this is the designed path,
+             * not a gap. Only a staff write reaching here means a handler has
+             * not been threaded through, and that is what is worth a warning. */
+            if (request.principal.scope !== 'self' && request.principal.scope !== 'external') {
+              request.log.warn(
+                { event: trigger.event, url: trigger.url },
+                'automation outbox: handler did not record in its own transaction; falling back to a separate one',
+              )
+            }
+            await automation.emit(request.principal, trigger.event, subjectId)
           }
         }
-        if (subjectId) await automation.emit(request.principal, trigger.event, subjectId)
       }
     }
     return payload
@@ -937,108 +908,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
     }
 
-    const driver = driverErrorOf(error)
-    const driverCode = driver?.code
-    if (driver && driverCode === '23505') {
-      /* F-018: the constraint name carries which column collided —
-       * `customers_org_phone_idx` means the phone. Without the field, a
-       * duplicate phone/plate/VIN lands at form level instead of on the
-       * control that caused it. */
-      const field = uniqueViolationField(driver)
-      reply.code(409)
-      return reply.send({
-        error: {
-          code: 'conflict',
-          message: field ? `That ${field} is already in use.` : 'That value is already in use.',
-          ...(field ? { field } : {}),
-          requestId: request.id,
-        },
-      })
+    /* Postgres constraint and privilege errors: 409, 422 or 403 (see
+     * platform/http/db-errors.ts). Anything else falls through. */
+    const dbReply = translateDbError(error)
+    if (dbReply) {
+      reply.code(dbReply.status)
+      return reply.send({ error: { ...dbReply.error, requestId: request.id } })
     }
-    if (driverCode === '23503') {
-      reply.code(422)
-      return reply.send({
-        error: {
-          code: 'rule_violated',
-          message: 'That reference does not exist.',
-          requestId: request.id,
-        },
-      })
-    }
-    /* 42501 insufficient_privilege — what PostgreSQL raises when a row-level
-     * security policy refuses the row. Every tenant table here is under RLS, so
-     * this is the database answering "not yours" to a write the caller was never
-     * entitled to make: a `self`-scoped login writing to a staff table, for
-     * instance. It is a refusal of the request, not a fault in the server, and it
-     * used to fall through to the 500 branch — which told the client the server
-     * had broken and logged a stack trace for a request that was correctly
-     * denied. The policy name is not forwarded: it names a table and a policy,
-     * which is the schema's business rather than the caller's. */
-    if (driverCode === '42501') {
-      reply.code(403)
-      return reply.send({
-        error: {
-          code: 'forbidden',
-          message: 'That record is outside what your access may reach.',
-          requestId: request.id,
-        },
-      })
-    }
-    /* ── BLK-013 pack U: staff scheduling & reviews ── */
-    /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
-     * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
-     * one employee's shifts never overlap, across branches the writer's own
-     * check cannot see. It is a clash with an existing row, so 409 like a
-     * unique violation, not a 500. */
-    if (driverCode === '23P01') {
-      const name = driver?.constraint_name ?? driver?.constraint ?? ''
-      reply.code(409)
-      return reply.send({
-        error: {
-          code: 'conflict',
-          message:
-            name === 'staff_schedules_no_overlap'
-              ? 'That shift overlaps another shift for the same employee.'
-              : 'That conflicts with an existing record.',
-          ...(name === 'staff_schedules_no_overlap' ? { field: 'startMinute' } : {}),
-          requestId: request.id,
-        },
-      })
-    }
-    /* 23514 check_violation, for two named constraints only. Linking an employee to a
-     * login re-copies it onto their open reviews (the
-     * `employees_user_link_to_reviews` trigger, drizzle/0040); when that login
-     * is the reviewer of one of them, `performance_reviews_no_self_review`
-     * refuses the copy and with it the link. That is a rule the caller can act
-     * on, so 422 — every other CHECK falls through to the 500 it was before. */
-    if (driverCode === '23514') {
-      const name = driver?.constraint_name ?? driver?.constraint ?? ''
-      if (name === 'performance_reviews_no_self_review') {
-        reply.code(422)
-        return reply.send({
-          error: {
-            code: 'rule_violated',
-            message: 'That login is the reviewer of an open review of this employee, and nobody reviews themselves.',
-            field: 'userId',
-            requestId: request.id,
-          },
-        })
-      }
-      /* `employees_no_self_link` (drizzle/0040): the caller's own login is the
-       * old or the new value of the link. Someone else moves it. */
-      if (name === 'employees_no_self_link') {
-        reply.code(422)
-        return reply.send({
-          error: {
-            code: 'rule_violated',
-            message: 'You cannot link or unlink the employee record tied to your own login; another HR officer or the owner does that.',
-            field: 'userId',
-            requestId: request.id,
-          },
-        })
-      }
-    }
-    /* ── end pack U ── */
     /* F-018: Fastify itself raises 4xx errors — an empty or malformed JSON
      * body, an oversized payload, an unsupported media type, the rate
      * limiter's 429. Only 429 used to be honoured; everything else fell
@@ -1085,12 +961,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerHealthRoutes(app, { db: deps.db })
   /* Before the prefixed API registration below: the metrics `onResponse` hook
    * lives on the root instance, and the child context only inherits root hooks
-   * that exist when it is registered. METRICS_TOKEN is read from process.env
-   * (loadEnv has already folded server/.env into it); it belongs in env.ts's
-   * schema eventually. The same boolean feeds the observability posture read
+   * that exist when it is registered. METRICS_TOKEN comes from the validated
+   * environment like every other setting. The same boolean feeds the observability posture read
    * (MVP-26): `enabled` must say what the plugin actually did with the token,
    * not what a second reading of the environment guesses. */
-  const metricsToken = process.env.METRICS_TOKEN
+  const metricsToken = deps.env.METRICS_TOKEN
   registerMetrics(app, { token: metricsToken, production: deps.env.NODE_ENV === 'production' })
   /* MVP-26: the honest posture read. `pagingRequires` mirrors emailStatus's
    * rule — the specific missing keys when EMAIL_TRANSPORT=smtp, the full set
@@ -1231,6 +1106,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
       /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerEmployeeCostRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
       registerEquipmentWarrantyRoutes(api, { db: deps.db })
@@ -1377,7 +1253,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       /* ── V5-01: business registration and verification states ── */
-      registerRegistrationRoutes(api, { db: deps.db })
+      registerRegistrationRoutes(api, { db: deps.db, crClaimPolicy: deps.env.CR_CLAIM_POLICY })
       /* ── end V5-01 ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })
@@ -1435,7 +1311,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     expiry.stop()
   })
 
-  /* The automation outbox recovery tick (AI3 durability, 0176). Started
+  /* The automation outbox recovery tick (AI3 durability, 0178). Started
    * unconditionally like the retention and expiry workers: it only reads and
    * writes this database. No job lease (`jobs/lease.ts`) because the claim
    * itself is `FOR UPDATE SKIP LOCKED` with a committed `claimed_until` — two

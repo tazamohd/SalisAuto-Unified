@@ -54,18 +54,16 @@
  *  `GET /branches` presents it, so the screen and the list cannot disagree
  *  about a row's shape.
  */
-import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { SERVER_OWNED_KEYS, branchCreate } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { branches, organizations } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
+import { insertBranch } from '../services/branches-service'
 import { presentRow } from './collections'
 
 const MODULE = 'admin'
@@ -108,13 +106,6 @@ function parseCreate(body: unknown) {
   return parsed.data
 }
 
-/** An empty string is "not given", not "a blank value": the edit form sends
- *  null for a cleared field, and a create must not read differently. */
-const orNull = (value: string | undefined): string | null => {
-  const trimmed = value?.trim()
-  return trimmed ? trimmed : null
-}
-
 export function registerBranchRoutes(app: FastifyInstance, deps: BranchRoutesDeps): void {
   app.post('/branches', async (request, reply) => {
     const principal = principalOf(request)
@@ -126,46 +117,7 @@ export function registerBranchRoutes(app: FastifyInstance, deps: BranchRoutesDep
     const input = parseCreate(request.body)
 
     const created = await withTenant(deps.db, principal, async (tx) => {
-      /* Lock the organization row for the read below. Two administrators
-       * creating a branch at the same moment must not both conclude they are
-       * creating the organization's first — and therefore main — branch. */
-      await tx
-        .select({ id: organizations.id })
-        .from(organizations)
-        .where(eq(organizations.id, principal.orgId))
-        .for('update')
-
-      const existing = await tx
-        .select({ id: branches.id, isMain: branches.isMain })
-        .from(branches)
-        .where(and(eq(branches.orgId, principal.orgId), isNull(branches.deletedAt)))
-
-      const id = ulid()
-      /* The organization's first branch belongs to the organization (null);
-       * every other branch belongs to itself. */
-      const branchId = existing.length === 0 ? null : id
-      /* The main branch is the one the organization has while it has none, so
-       * an organization never ends up with two of them. */
-      const isMain = !existing.some((row) => row.isMain)
-
-      const [row] = await tx
-        .insert(branches)
-        .values({
-          id,
-          orgId: principal.orgId,
-          branchId,
-          name: input.name,
-          nameAr: orNull(input.nameAr),
-          city: orNull(input.city),
-          address: orNull(input.address),
-          phone: orNull(input.phone),
-          latMicro: input.latMicro ?? null,
-          lngMicro: input.lngMicro ?? null,
-          isMain,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
+      const row = await insertBranch(tx, principal, input)
       if (!row) throw badRequest('The branch could not be created.')
 
       await writeAudit(tx, {

@@ -12,7 +12,7 @@
  *  the route takes an id, and a 400 where the route validates a body.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { addDays, todayIso } from '../src/compliance-derive'
+import { addDays, todayIso } from '../src/modules/compliance-reports/compliance-reports.derive'
 import { SEED, startHarness, type Harness } from './harness'
 import { auditFor, client, expectStatus } from './route-client'
 

@@ -13,8 +13,10 @@ export const P = {
   root: ROOT,
   docs: join(ROOT, 'docs'),
   control: join(ROOT, 'project-control'),
-  schema: join(ROOT, 'server', 'src', 'db', 'schema.ts'),
-  collections: join(ROOT, 'server', 'src', 'registry.ts'),
+  registryDir: join(ROOT, 'server', 'src', 'registry'),
+  /** One file per domain; `index.ts` re-exports them. Read through
+   *  `lib/schema-source.mjs`, which concatenates them. */
+  schemaDir: join(ROOT, 'server', 'src', 'db', 'schema'),
   routesDir: join(ROOT, 'server', 'src', 'routes'),
   authRoutes: join(ROOT, 'server', 'src', 'auth', 'routes.ts'),
   serverApp: join(ROOT, 'server', 'src', 'app.ts'),
@@ -23,6 +25,7 @@ export const P = {
   contractRbac: join(ROOT, 'packages', 'contract', 'src', 'rbac.ts'),
   contractRules: join(ROOT, 'packages', 'contract', 'src', 'rules'),
   contractEntities: join(ROOT, 'packages', 'contract', 'src', 'entities'),
+  contractTests: join(ROOT, 'packages', 'contract', 'test'),
   appMasterRegistry: join(ROOT, 'project-control', 'MASTER_REGISTRY.json'),
   appStatus: join(ROOT, 'project-control', 'STATUS.json'),
   goldenPaths: join(ROOT, 'project-control', 'GOLDEN_PATHS.json'),

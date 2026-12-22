@@ -4,7 +4,7 @@ import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
 import { StatBand } from './sections/StatBand'
 import { CornerBrackets } from './sections/CornerBrackets'
-import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/lib/platform-figures'
+import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/data/generated/platform-figures'
 
 /** PublicPortal.About — `project/PublicPortal.About.dc.html`.
  *
@@ -21,7 +21,7 @@ import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/lib/platform-figures'
  *  market-scale numbers (customer counts, city counts) we have no source for.
  *  See LEGAL_REVIEW_REQUIRED.md for the rule this follows. */
 /** The role and permission-module counts are read from the matrix
- *  (`lib/platform-figures.ts`), not typed in: the published figure had drifted
+ *  (`data/generated/platform-figures.ts`), not typed in: the published figure had drifted
  *  28 → 34 → 37 → 38 behind the registry before `check-verified-claims` caught
  *  it. The domain count has no registry to read, so it stays a literal. */
 const STATS = [

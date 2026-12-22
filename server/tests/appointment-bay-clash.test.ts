@@ -4,7 +4,7 @@
  *  boundary case, the message. `coverage-appointments.test.ts` proves the *bulk
  *  edit* still runs it. What nothing exercised at the HTTP boundary is the
  *  ordinary booking the advisor makes: the generic collection writer
- *  (`server/src/writers.ts`, the `appointments` slot check) is what decides
+ *  (`server/src/writers/writers.ts`, the `appointments` slot check) is what decides
  *  whether a walk-in can take a bay another booking already holds, and a rule
  *  that is wired to nothing reads exactly like a rule that works.
  *

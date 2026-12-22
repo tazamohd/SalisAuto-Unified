@@ -51,7 +51,7 @@ import {
   users,
 } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
-import { insertRequisitionLines, nextCode } from '../routes/procurement'
+import { insertRequisitionLines, nextCode } from '../services/procurement'
 import { granted } from '../security/actions'
 import { recommendAssignment } from './recommend'
 import { automationEnabled } from './settings'
@@ -408,22 +408,68 @@ export class AutomationEngine {
     private readonly log?: FastifyBaseLogger,
   ) {}
 
-  /** Records the event durably, then queues its evaluation.
+  /** Records the event in a transaction of its own, then queues its
+   *  evaluation.
    *
-   *  The insert is awaited by the caller (`app.ts`'s `onSend` runs it before
-   *  the response leaves), so a client that was told "created" implies an
-   *  outbox row that says what automation was due — a crash after the
-   *  response can no longer lose the event, only postpone it. The evaluation
-   *  itself stays fire-and-forget: a slow rule must not hold the response.
-   *  Unlike the old in-memory emit, the insert CAN throw, and that is the
-   *  point — refusing to acknowledge is honest where a silent loss is not.
+   *  This is the fallback path. A triggering handler should call `recordIn`
+   *  inside its own transaction and then `queue`, so the outbox row and the
+   *  write it describes commit or roll back together. `emit` remains for a
+   *  trigger whose handler has not been threaded through, and for a narrow
+   *  scope the table's restrictive policies would refuse in the handler's own
+   *  tenant context — losing atomicity there is better than failing the write.
    *
-   *  One limit, stated rather than hidden: the row is committed in its own
-   *  transaction, after the write's. A database that fails in between leaves
-   *  the write committed and the client told 500; making the two atomic means
-   *  writing the row inside each triggering handler's own transaction. */
+   *  The insert is awaited by the caller, so a client that was told "created"
+   *  implies an outbox row that says what automation was due — a crash after
+   *  the response can no longer lose the event, only postpone it. The
+   *  evaluation itself stays fire-and-forget: a slow rule must not hold the
+   *  response. The insert CAN throw, and that is the point — refusing to
+   *  acknowledge is honest where a silent loss is not.
+   *
+   *  The limit that only this path still carries: the row is committed after
+   *  the write's transaction, so a database that fails in between leaves the
+   *  write committed and the client told 500. */
   async emit(trigger: Principal, event: AutomationEvent, subjectId: string): Promise<void> {
     const eventId = await this.record(trigger, event, subjectId)
+    this.queue(trigger, event, subjectId, eventId)
+  }
+
+  /** Inserts the outbox row on a transaction the caller already owns, so the
+   *  row and the triggering write are one atomic unit: a failure on either
+   *  side rolls back both, and the client is never told 500 for a write that
+   *  in fact landed. Returns the event id for `queue`, which the caller runs
+   *  only after its transaction has committed.
+   *
+   *  Unlike `record`, this cannot widen the scope — it is the handler's
+   *  transaction, and the tenant context is already applied. That is sound
+   *  for every staff scope (`all`, `branch`, `own`, `assigned`): the row takes
+   *  its branch from the principal, so `r_branch` matches it, as it does on
+   *  every other org-level table. A portal scope (`self`, `external`) the
+   *  table refuses outright, so callers keep `emit` for that case rather than
+   *  turning a refused insert into a failed write.
+   *
+   *  The row is born already leased, exactly as in `record`, so a recovery
+   *  tick that fires while this process is still evaluating it leaves it
+   *  alone; a crash simply lets the lease expire. */
+  async recordIn(tx: Tx, trigger: Principal, event: AutomationEvent, subjectId: string): Promise<string> {
+    const id = ulid()
+    await tx.insert(automationEvents).values({
+      id,
+      orgId: trigger.orgId,
+      branchId: trigger.branchId,
+      event,
+      subjectId: subjectId.slice(0, 64),
+      claimedUntil: sql`now() + make_interval(secs => ${CLAIM_SECONDS})`,
+      createdBy: trigger.userId,
+      updatedBy: trigger.userId,
+    } as never)
+    return id
+  }
+
+  /** Queues the evaluation of an event whose row is already committed, by
+   *  `recordIn` or `record`. Fire-and-forget by design: a slow rule must not
+   *  hold the response, and whatever this cannot finish the recovery tick
+   *  picks up once the lease expires. */
+  queue(trigger: Principal, event: AutomationEvent, subjectId: string, eventId: string): void {
     const run = new Promise<void>((resolve) => setImmediate(resolve))
       .then(() => this.evaluate(trigger, event, subjectId, eventId))
       .then(() => this.close(trigger.orgId, eventId, 'done'))
@@ -442,20 +488,9 @@ export class AutomationEngine {
    *  a recovery tick that fires while this process is still evaluating it
    *  leaves it alone; a crash simply lets the lease expire. */
   private async record(trigger: Principal, event: AutomationEvent, subjectId: string): Promise<string> {
-    const id = ulid()
-    await withTenant(this.db, { ...trigger, scope: 'all' }, (tx) =>
-      tx.insert(automationEvents).values({
-        id,
-        orgId: trigger.orgId,
-        branchId: trigger.branchId,
-        event,
-        subjectId: subjectId.slice(0, 64),
-        claimedUntil: sql`now() + make_interval(secs => ${CLAIM_SECONDS})`,
-        createdBy: trigger.userId,
-        updatedBy: trigger.userId,
-      } as never),
+    return withTenant(this.db, { ...trigger, scope: 'all' }, (tx) =>
+      this.recordIn(tx, trigger, event, subjectId),
     )
-    return id
   }
 
   /** Ends an outbox row under its organization's own principal: `done` once

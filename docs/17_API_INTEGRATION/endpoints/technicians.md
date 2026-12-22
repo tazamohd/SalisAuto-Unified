@@ -10,7 +10,7 @@
 
 # API — technicians
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 13 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-17 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,11 +19,11 @@
 | DELETE | `/api/v1/staff-schedules/:id` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/:id` | technicians:? | token | `staffSchedules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/staff-schedules/:id` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | token | `staffSchedules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/technicians` | technicians:? | token | `technicians` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technicians` | technicians:? | token | `technicians` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technicians/:id` | technicians:? | token | `technicians` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/technicians/export` | technicians:? | token | `technicians` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -84,6 +84,15 @@ export const INVENTORY = Object.freeze([
   { name: 'STAGING_SSH_KNOWN_HOSTS', kind: 'secret', scope: 'staging-deploy', required: 'optional', purpose: 'Pinned VPS host key; without it the deploy trusts the key it sees on first contact.' },
   { name: 'API_DOMAIN', kind: 'variable', scope: 'staging-deploy', required: 'conditional', purpose: 'Public API hostname Caddy serves; must equal API_DOMAIN in the VPS .env.' },
   { name: 'STAGING_AUTO_DEPLOY', kind: 'variable', scope: 'staging-deploy', required: 'optional', purpose: 'true deploys automatically after green CI on main.' },
+  // API deploy per GitHub Environment (stage, delivery, production); set on each Environment.
+  // Stage falls back to the STAGING_* secrets and API_DOMAIN above when these are absent.
+  { name: 'DEPLOY_SSH_HOST', kind: 'secret', scope: 'environment-deploy', required: 'conditional', purpose: 'Host the API deploy workflow connects to for this Environment.' },
+  { name: 'DEPLOY_SSH_USER', kind: 'secret', scope: 'environment-deploy', required: 'conditional', purpose: 'Deploy user on that host, in the docker group.' },
+  { name: 'DEPLOY_SSH_KEY', kind: 'secret', scope: 'environment-deploy', required: 'conditional', purpose: 'Private key of the deploy user for this Environment.' },
+  { name: 'DEPLOY_SSH_PORT', kind: 'secret', scope: 'environment-deploy', required: 'optional', purpose: 'SSH port for this Environment; defaults to 22.' },
+  { name: 'DEPLOY_SSH_KNOWN_HOSTS', kind: 'secret', scope: 'environment-deploy', required: 'conditional', purpose: 'Pinned host key; production refuses to deploy without it, other Environments trust on first use.' },
+  { name: 'DEPLOY_API_DOMAIN', kind: 'variable', scope: 'environment-deploy', required: 'conditional', purpose: 'Public API hostname for this Environment; must equal API_DOMAIN in that host .env.' },
+  { name: 'PRODUCTION_REVIEW_REQUIRED', kind: 'variable', scope: 'environment-deploy', required: 'conditional', purpose: 'Set to true on the production Environment once a required reviewer is configured; production deploys refuse to run without it.' },
   // Hostinger (site deployment, not staging).
   { name: 'HOSTINGER_FTP_SERVER', kind: 'secret', scope: 'hostinger', required: 'conditional', purpose: 'FTPS/SFTP server for the site deploy.' },
   { name: 'HOSTINGER_FTP_USERNAME', kind: 'secret', scope: 'hostinger', required: 'conditional', purpose: 'FTPS/SFTP user name for the marketing-site upload.' },
@@ -185,7 +194,7 @@ export function inspectConnectionUrl(name, value) {
 
   const localHost = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)
   if (facts.host && !localHost && !(parsed.searchParams.has('sslmode') || parsed.searchParams.has('ssl'))) {
-    notes.push('no sslmode parameter — a managed Postgres usually needs ?sslmode=require (deploy/staging/README.md §2)')
+    notes.push('no sslmode parameter — a managed Postgres usually needs ?sslmode=require (deploy/stack/README.md §2)')
   }
 
   return { name, status: issues.length === 0 ? 'PASS' : 'FAIL', facts, issues, notes }
@@ -361,7 +370,7 @@ function printCheck(report, mode) {
   if (failed > 0) {
     console.log('')
     console.log('Fix the failed value where it is stored (Settings > Secrets and variables > Actions, or the VPS .env), then run this again.')
-    console.log('See deploy/staging/CONFIGURATION_CHECKLIST.md for the full sequence.')
+    console.log('See deploy/stack/CONFIGURATION_CHECKLIST.md for the full sequence.')
   }
 }
 
