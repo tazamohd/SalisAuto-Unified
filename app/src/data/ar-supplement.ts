@@ -764,6 +764,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Total quantity in stock": "إجمالي الكمية في المخزون",
   "Fee": "الرسوم",
   "Optional. Required only for VAT-registered customers.": "اختياري. مطلوب فقط للعملاء المسجلين في ضريبة القيمة المضافة.",
+  "Leave empty to use the organization's payment term.": "اتركه فارغًا ليستخدم المنشأة شروط دفعها الافتراضية.",
   "VAT registration": "التسجيل في ضريبة القيمة المضافة",
   "Cancel invoice": "إلغاء الفاتورة",
   "ZATCA e-invoice": "فاتورة إلكترونية ZATCA",
@@ -2524,7 +2525,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "These movements reached the chart of accounts.": "وصلت هذه الحركات إلى دليل الحسابات.",
   "No movement of this part has reached the chart of accounts yet. A transfer moves stock between branches of the same organization, and a part with no recorded cost cannot be valued.": "لم تصل أي حركة لهذه القطعة إلى دليل الحسابات بعد. النقل يحرّك المخزون بين فروع المؤسسة نفسها، والقطعة التي لا تُسجَّل لها تكلفة لا يمكن تقييمها.",
   "Cost Price": "سعر التكلفة",
-  "What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. Leave it empty and the movements cannot be valued.": "القيمة التي تقيّد بها الدفاتر الوحدة. تُقيَّم حركات المخزون بهذه التكلفة وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا لا يمكن تقييم الحركات.",
+  "What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. A part cannot be added without one: an unpriced part's stock never reaches the accounts.": "القيمة التي تقيّد بها الدفاتر الوحدة. تُقيَّم حركات المخزون بهذه التكلفة وتصل إلى دليل الحسابات بهذا المبلغ. لا يمكن إضافة قطعة دون تكلفة: مخزون القطعة غير المسعّرة لا يصل إلى الحسابات.",
+  "Enter the cost price.": "أدخل سعر التكلفة.",
   "What one unit is worth. The movement is valued at this, and reaches the chart of accounts at this amount. Left empty, the part's recorded cost is used.": "قيمة الوحدة الواحدة. تُقيَّم الحركة بهذا المبلغ وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا، تُستخدم تكلفة القطعة المسجّلة.",
   "Enter a cost of zero or more.": "أدخل تكلفة لا تقل عن صفر.",
   /* ── end stock movements and the chart of accounts ── */

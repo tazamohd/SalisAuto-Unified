@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-16",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 154,
-    "guards": 29,
+    "rules": 158,
+    "guards": 28,
     "calculations": 4,
-    "constants": 31
+    "constants": 32
   },
   "rules": [
     {
@@ -934,6 +934,61 @@
       "evidence": "packages/contract/src/rules/money.ts"
     },
     {
+      "id": "BR-OVERDUE-isInvoiceOverdue",
+      "name": "isInvoiceOverdue",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Whether an invoice is late. Late means two things together: the due date has passed, and the invoice can still be paid. A draft is not money yet, a cancelled or credited invoice is finished, and a paid one is not owed — so none of them is late. An invoice the ageing job has already marked `overdue` is late whatever the dates say: the job looked, and the board does not argue with it. A row with no due date is not late — there is nothing for it to be late against, and a figure invented from a missing date is a lie.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-isPastDue",
+      "name": "isPastDue",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Whether a date has passed. Both dates are plain `YYYY-MM-DD` calendar days, so the comparison is the comparison: no clock, no instant, and no day that is out of step with the reader's own zone. A day that has not passed is not late, and a day that passes today is not late either — it is due today.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-riyadhToday",
+      "name": "riyadhToday",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Today in the workshop's calendar, as `YYYY-MM-DD`. The same call the server's ageing route makes, so the two halves of \"how late is it?\" are asked about the same day.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-WORKSHOP_TIME_ZONE",
+      "name": "WORKSHOP_TIME_ZONE",
+      "domain": "overdue",
+      "kind": "CONSTANT",
+      "statement": "The workshop's own time zone. Riyadh observes no daylight saving, so a day there is the same length every day of the year and never moves by an hour.",
+      "section": null,
+      "value": "'Asia/Riyadh'",
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-workshopDay",
+      "name": "workshopDay",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "The calendar day an instant falls on, in the workshop's own calendar. A date column is stored at UTC midnight, and a workshop east of Greenwich reads that as the same day it was written for — which is Riyadh's day, whatever the reader's own clock says.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
       "id": "BR-PAYABLES-apAgingBucket",
       "name": "apAgingBucket",
       "domain": "payables",
@@ -1693,19 +1748,6 @@
       "section": "§Workshop",
       "messages": [
         "A job must reach delivery before it can be invoiced."
-      ],
-      "enforcedIn": "packages/contract/src/rules/workshop.ts",
-      "evidence": "packages/contract/src/rules/workshop.ts"
-    },
-    {
-      "id": "BR-WORKSHOP-checkJobDeletable",
-      "name": "checkJobDeletable",
-      "domain": "workshop",
-      "kind": "GUARD",
-      "statement": "Whether a job card can still be deleted. One rule for the screen, which hides the Delete action, and for the server, which refuses the delete itself, so neither can let through what the other blocks. Board statuses `completed` and `delivered` are checked as well as the stage, so a row whose two columns disagree is still protected.",
-      "section": "§Workshop",
-      "messages": [
-        "A job card that has passed quality check cannot be deleted."
       ],
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"

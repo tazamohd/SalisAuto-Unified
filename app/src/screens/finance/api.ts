@@ -62,8 +62,9 @@ export interface InvoiceCreateInput {
   customerName: string
   jobCardId?: string
   vehicleId?: string
-  /** `YYYY-MM-DD`. */
-  dueDate: string
+  /** `YYYY-MM-DD`. Optional: a request that sends none gets the due date the
+   *  organization answers with — its own default payment term. */
+  dueDate?: string
   lines: readonly InvoiceLineInput[]
   discountHalalas?: number
   buyerVatNumber?: string

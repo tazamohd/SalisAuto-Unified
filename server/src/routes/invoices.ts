@@ -168,10 +168,13 @@ function parse<T>(schema: z.ZodType<T>, body: unknown, what: string): T {
 
 /** What raising an invoice from an estimate still needs from the caller. Every
  *  figure comes from the estimate; these are the facts the estimate does not
- *  carry. `dueDate` is required rather than defaulted — payment terms are a
- *  commercial decision this codebase does not model. */
+ *  carry.
+ *
+ *  `dueDate` is optional: a caller that sends none leaves the date to the
+ *  organization, and the server answers it from the organization's own
+ *  default payment term (D-002). A caller that sends a date keeps it. */
 const estimateInvoiceBody = z.object({
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected an ISO date (YYYY-MM-DD)'),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected an ISO date (YYYY-MM-DD)').optional(),
   buyerVatNumber: z.string().max(20).optional(),
   buyerAddress: buyerAddressSchema.optional(),
   notes: z.string().max(2000).optional(),

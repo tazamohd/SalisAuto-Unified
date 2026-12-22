@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-20",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 75,
-    "crudRead": 237,
+    "crudRead": 238,
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
@@ -3902,13 +3902,13 @@
       "route": "/departments",
       "surface": "app",
       "shell": "AppShell",
-      "module": "departments",
+      "module": "hr",
       "permissions": [
         "owner:vcedax",
-        "manager:v",
-        "hr:vc",
-        "accountant:v",
-        "superadmin:vcedax",
+        "manager:vx",
+        "hr:vcedax",
+        "accountant:vx",
+        "superadmin:v",
         "test:vcedax"
       ],
       "category": "PRODUCT",
@@ -16485,8 +16485,7 @@
       "dataSource": [
         "job-holds/:id/release",
         "jobs/:id/holds",
-        "workshop/blocked-work",
-        "workshop/stuck-jobs"
+        "workshop/blocked-work"
       ],
       "crud": {
         "create": false,
@@ -29303,11 +29302,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "organization"
+        "org-decisions",
+        "organization",
+        "paymentTerms"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
