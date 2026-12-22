@@ -188,6 +188,7 @@ export async function moveJobStage(
     stage: to,
     status: STATUS_FOR_STAGE[to] ?? before.status,
     qcPassedBy: to === 'delivery' ? principal.userId : before.qcPassedBy,
+    ...repo.freshStageClock(),
     updatedBy: actorId,
     ...(options.intake ?? {}),
   })

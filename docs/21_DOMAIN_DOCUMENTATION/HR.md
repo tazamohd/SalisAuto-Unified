@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 133 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 133 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -353,7 +353,6 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Departments | `/departments` | app | data-backed | yes | yes | yes | verified | yes |
 | D-HRPayroll | `/hrpayroll` | app | data-backed | yes | yes | yes | verified | yes |
 | D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | verified | yes |
@@ -380,7 +379,7 @@ stateDiagram-v2
 
 - **3 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 21 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

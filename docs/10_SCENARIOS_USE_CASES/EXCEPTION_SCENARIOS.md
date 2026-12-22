@@ -7,11 +7,11 @@
 
 # Exception scenarios
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-12
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-28 guards, each returning a named failure with a message intended for the user.
+29 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
@@ -41,6 +41,7 @@ Every refusal the system can produce from a business rule, derived from the guar
 | SCN-WORKSHOP-checkEstimateFresh | An expired estimate cannot be approved. | "This estimate has expired and cannot be approved." | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkGatePassRelease | Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one. | "the limit and what is open, in halalas. */" | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkInvoiceable | A completed job card is required before invoicing. | "A job must reach delivery before it can be invoiced." | `packages/contract/src/rules/workshop.ts` |
+| SCN-WORKSHOP-checkJobDeletable | Whether a job card can still be deleted. One rule for the screen, which hides the Delete action, and for the server, which refuses the delete itself, so neither can let through what the other blocks. Board statuses `completed` and `delivered` are checked as well as the stage, so a row whose two columns disagree is still protected. | "A job card that has passed quality check cannot be deleted." | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkStageGates | The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing. | "string): RuleFailure => ({" | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkStageTransition | A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append " closed is final." to the closed case. | "The job is already at ${to}." / "A job at ${from} cannot move to ${to}." | `packages/contract/src/rules/workshop.ts` |
 

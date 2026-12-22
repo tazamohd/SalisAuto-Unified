@@ -17,7 +17,7 @@ describe('zatcaStepDone', () => {
 
 describe('zatcaStatusView', () => {
   it('reads an unconfigured deployment with no unit', () => {
-    const parsed = zatcaStatusView.parse({ mode: 'off', configured: false, missing: [], unit: null, queue: {} })
+    const parsed = zatcaStatusView.parse({ mode: 'off', configured: false, missing: [], unit: null, seller: { name: 'Garage', vatNumber: null, crNumber: null, problems: ['vat_missing', 'cr_missing'] }, queue: {} })
     expect(parsed.unit).toBeNull()
   })
 
