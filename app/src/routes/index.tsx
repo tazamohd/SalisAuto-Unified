@@ -7,6 +7,7 @@ import { RequireAccess } from './RequireAccess'
 import { composeScreens, type DomainScreens, type Shell } from '@/screens/registry'
 import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
+import { TechnicianShell } from '@/components/shell/TechnicianShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
 import { controlRoomRoutes } from '@/screens/control-room/nav'
@@ -253,8 +254,6 @@ export const SCREEN_ENTRIES = composeScreens({
     'CannedJobs',
     'EstimateDetail',
     'AppointmentCalendar',
-    'TechnicianSchedule',
-    'TechnicianKB',
     'OBDDiagnostics',
     'DiagnosticReport',
     'WorkshopReports',
@@ -484,6 +483,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'Training-LMS',
     'Productivity-Tracker',
   ]),
+  /* The technician's two workshop screens: a role-aware shell (4.3.3 · RT5). */
+  'workshop-technician': lazyBarrel(
+    () => import('@/screens/domains/workshop'), ['TechnicianSchedule', 'TechnicianKB'], { shell: TechnicianShell }
+  ),
   portals: lazyBarrel(
     () => import('@/screens/domains/portals'),
     [

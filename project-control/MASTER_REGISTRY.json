@@ -13080,7 +13080,7 @@
       "title": "TechnicianKB",
       "route": "/technician-kb",
       "surface": "app",
-      "shell": "AppShell",
+      "shell": "TechnicianShell",
       "module": "technicians",
       "permissions": [
         "owner:vcedax",
@@ -13377,7 +13377,7 @@
       "title": "TechnicianSchedule",
       "route": "/technician-schedule",
       "surface": "app",
-      "shell": "AppShell",
+      "shell": "TechnicianShell",
       "module": "technicians",
       "permissions": [
         "owner:vcedax",
@@ -16190,6 +16190,7 @@
         "invoiceLines",
         "invoices",
         "jobs/:id/history",
+        "qualityControl",
         "technicians"
       ],
       "crud": {

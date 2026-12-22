@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 103260,
-      "lines": 1250,
+      "bytes": 103613,
+      "lines": 1254,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2697,8 +2697,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 11549,
-      "lines": 108,
+      "bytes": 13796,
+      "lines": 136,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
