@@ -18,6 +18,7 @@ import type {
   ReceptionQueueEntry,
   ReceptionQueueStatus,
   ReceptionWalkInCreate,
+  StuckJobItem,
   WaitingRoomBoard,
   WaitingRoomDisplay,
 } from '@contract'
@@ -31,6 +32,7 @@ export type {
   ReceptionQueueEntry,
   ReceptionQueueStatus,
   ReceptionWalkInCreate,
+  StuckJobItem,
   WaitingRoomBoard,
   WaitingRoomDisplay,
 }
@@ -44,6 +46,8 @@ export interface ReceptionQueueRead {
 
 export interface WorkshopFloorApi {
   blockedWork(): Promise<{ generatedAt: string; rows: BlockedWorkItem[] }>
+  /** Live job cards past their stage's threshold, longest overdue first. */
+  stuckJobs(): Promise<{ generatedAt: string; rows: StuckJobItem[] }>
   holdJob(jobCardId: string, input: { reason: JobHoldReason; note?: string }): Promise<{ id: string }>
   releaseHold(holdId: string, note?: string): Promise<{ id: string; releasedAt: string }>
   queue(): Promise<ReceptionQueueRead>
@@ -64,6 +68,7 @@ export function createWorkshopFloorApi(baseUrl: string): WorkshopFloorApi {
   const id = encodeURIComponent
   return {
     blockedWork: () => request(`${root}/workshop/blocked-work`),
+    stuckJobs: () => request(`${root}/workshop/stuck-jobs`),
     holdJob: (jobCardId, input) => request(`${root}/jobs/${id(jobCardId)}/holds`, post(input)),
     releaseHold: (holdId, note) => request(`${root}/job-holds/${id(holdId)}/release`, post(note ? { note } : {})),
     queue: () => request(`${root}/reception/queue`),

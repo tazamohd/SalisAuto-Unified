@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1573,
-    "endpointsTotal": 1573
+    "endpointsMapped": 1572,
+    "endpointsTotal": 1572
   },
   "capabilities": [
     {
@@ -243,7 +243,6 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
-        "API-GET-JOBS-ID-ISSUED-PARTS",
         "API-POST-JOBS-ID-QC-RESULT",
         "API-POST-JOBS-ID-TRANSITION",
         "API-GET-JOBS-ID-WORK-LINES",
@@ -351,6 +350,7 @@
         "API-GET-WORKSHOP-QC-RESULTS",
         "API-GET-WORKSHOP-QC-SUMMARY",
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
+        "API-GET-WORKSHOP-STUCK-JOBS",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
       "screenCount": 51,
@@ -1581,9 +1581,8 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 22,
+      "screenCount": 21,
       "screens": [
-        "D-Departments",
         "D-HRPayroll",
         "D-TechnicianKB",
         "D-Technicians",
@@ -1606,7 +1605,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 19,
       "entities": [
         "employees",
         "leaveRequests",
@@ -2036,7 +2035,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 18,
+      "endpointCount": 17,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2051,7 +2050,6 @@
         "API-GET-PORTAL-LOYALTY",
         "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-GET-PORTAL-TECHNICIAN-DOCUMENTATION",
-        "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",
@@ -2495,12 +2493,13 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 56,
+      "screenCount": 57,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
         "D-Branches",
         "D-Dashboard",
+        "D-Departments",
         "D-ForcePasswordChange",
         "D-GlobalSearch",
         "D-Integrations",
@@ -2554,7 +2553,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 51,
+      "dataBackedScreens": 52,
       "entities": [
         "departments",
         "branches",

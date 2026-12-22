@@ -273,8 +273,11 @@ export function stageCrumbs(title: string, job: JobRow | undefined): Crumb[] {
  *  shell's app bar is the header. */
 export function StageTrail({ stage, title, job }: { stage: WorkshopStage; title: string; job: JobRow | undefined }) {
   const isMobile = useIsMobile()
+  /* 4.4.2 (RQ4) — the phone's six segments mark the CARD's stage, exactly as
+   * the desktop stepper does, so the two agree on the same screen. */
+  const current = (job?.stage ? railLabelFor(job.stage) : stage) as WorkshopStage
   if (isMobile) {
-    return <StageProgressBar current={WORKSHOP_STAGES.indexOf(stage) + 1} total={WORKSHOP_STAGES.length} className="px-0 py-0" />
+    return <StageProgressBar current={WORKSHOP_STAGES.indexOf(current) + 1} total={WORKSHOP_STAGES.length} className="px-0 py-0" />
   }
   return <Breadcrumbs separator="slash" items={stageCrumbs(title, job)} />
 }
@@ -288,9 +291,13 @@ export function StageTrail({ stage, title, job }: { stage: WorkshopStage; title:
  *  - phone: the navy app bar takes the title and «n من 6», and the six-segment
  *    `StageProgressBar` stands in for the stepper.
  *
- *  `stage` is the screen's own stage, not the card's: the rail tells the user
- *  where in the flow this screen sits, and `JobIdentity` reports the card's
- *  actual stage beside it when the two differ. */
+ *  `stage` is the screen's own stage, and it is what the rail falls back to
+ *  when the card records none. The rail itself marks **the card's** stage
+ *  (4.4.2 · RQ4): a rail that marks the screen's stage tells the reader the
+ *  card is at quality check when the record says it is at repair, and the
+ *  whole workshop reads the card's position off that rail. `JobIdentity` says
+ *  beside it where the card really stands, so the two facts never read as
+ *  one. */
 export function StageHeader({
   stage,
   title,
@@ -329,7 +336,11 @@ export function StageHeader({
 }) {
   const { t, rtl, ar } = usePreferences()
   const isMobile = useIsMobile()
-  const n = WORKSHOP_STAGES.indexOf(stage) + 1
+  /* 4.4.2 (RQ4) — the rail marks the CARD's stage, not the screen's: the
+   * stepper is read as the card's place in the flow. A card that records no
+   * stage falls back to the screen's own stage, which is the honest guess. */
+  const current = (job?.stage ? railLabelFor(job.stage) : stage) as WorkshopStage
+  const n = WORKSHOP_STAGES.indexOf(current) + 1
   const total = WORKSHOP_STAGES.length
   const caption = rtl ? `${n} ${t('of')} ${total} · ${n} of ${total}` : `${n} of ${total}`
   useMobileAppBar({ title: t(title), caption })
@@ -346,7 +357,7 @@ export function StageHeader({
         {meta}
       </PageHeader>
       {job ? <JobIdentity job={job} screenStage={stage} showPlate={showPlate} /> : null}
-      {isMobile ? null : (rail ?? <WorkflowStepper current={stage} />)}
+      {isMobile ? null : (rail ?? <WorkflowStepper current={current} />)}
     </div>
   )
 }

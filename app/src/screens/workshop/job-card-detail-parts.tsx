@@ -11,6 +11,7 @@ import { Money, SummaryRow } from '@/components/ui/Money'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge, PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
+import { PanelNoAccess } from './job-card-access'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { type RowOf } from '@/data/useCollection'
@@ -250,7 +251,16 @@ export function StageAction({
  *  board's three, because `done` is a boolean and those are the two the data
  *  distinguishes. Read-only here: the technician's repair panel owns the
  *  toggle, and it is the screen the stage action leads to. */
-export function WorkItemsPanel({ rows, loading }: { rows: readonly JobWorkLine[]; loading: boolean }) {
+export function WorkItemsPanel({
+  rows,
+  loading,
+  denied = false,
+}: {
+  rows: readonly JobWorkLine[]
+  loading: boolean
+  /** The role may not read this card's work lines. */
+  denied?: boolean
+}) {
   const { t } = usePreferences()
   const done = rows.filter((row) => row.done).length
 
@@ -266,7 +276,9 @@ export function WorkItemsPanel({ rows, loading }: { rows: readonly JobWorkLine[]
         ) : null}
       </div>
 
-      {loading ? (
+      {denied ? (
+        <PanelNoAccess />
+      ) : loading ? (
         <Loading inline label="Loading job card..." />
       ) : rows.length === 0 ? (
         /* Title only. The description this wants ("work items appear once an
@@ -371,9 +383,12 @@ export function SuggestionCallout({ finding, job }: { finding: FindingRow; job: 
 export function TechnicianNotesPanel({
   rows,
   loading,
+  denied = false,
 }: {
   rows: readonly JobWorkLine[]
   loading: boolean
+  /** The role may not read this card's work lines. */
+  denied?: boolean
 }) {
   const { t, language } = usePreferences()
   const noted = rows.filter((row) => row.note)
@@ -381,7 +396,9 @@ export function TechnicianNotesPanel({
   return (
     <Card className="flex flex-col gap-3 p-6">
       <h2 className="m-0 font-display text-title-md text-heading">{t('Technician notes')}</h2>
-      {loading ? (
+      {denied ? (
+        <PanelNoAccess />
+      ) : loading ? (
         <Loading inline label="Loading job card..." />
       ) : noted.length === 0 ? (
         <EmptyState icon="MessageSquare" title={t('No notes yet')} />

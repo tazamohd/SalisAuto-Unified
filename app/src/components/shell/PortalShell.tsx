@@ -7,6 +7,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import type { RoleId } from '@/data/types'
 import { DemoBadge } from './DemoBadge'
 
 /** The chrome for a single-audience portal — technician, customer, and later
@@ -127,6 +128,12 @@ const SURFACES: readonly PortalConfig[] = [
       '/technician-portal-software',
       '/technician-portal-documentation',
       '/technician-portal-profile',
+      /* The technician's two workshop screens (4.3.3 · RT5): claimed here so
+       * the technician's chrome — this surface's title, tabs and rail — is the
+       * chrome they get on them too, rather than the operational shell they
+       * used to break out into. */
+      '/technician-schedule',
+      '/technician-kb',
     ],
     nav: [
       {
@@ -193,6 +200,31 @@ const SURFACES: readonly PortalConfig[] = [
         icon: 'BookOpen',
         label: 'Repair Guides',
         screen: 'Technician-Portal-Guides',
+      },
+      /* The two screens the technician opens from the operational sidebar.
+       * They are in the portal chrome now, so the portal nav has to be able
+       * to reach them — otherwise the technician would have no way back to
+       * the schedule from their own workspace.
+       *
+       * Both are flagged primary, which is what puts them on the phone bar.
+       * The operational shell these two used to wear has a drawer on a
+       * phone; the portal chrome has none, so without the flag they would
+       * have been reachable on a desktop and lost on a phone — the same
+       * screen reachable and unreachable depending on the width. The bar
+       * carries seven destinations here, as the procurement portal's does. */
+      {
+        to: '/technician-schedule',
+        icon: 'CalendarClock',
+        label: 'Workshop schedule',
+        screen: 'TechnicianSchedule',
+        primary: true,
+      },
+      {
+        to: '/technician-kb',
+        icon: 'BookOpen',
+        label: 'Knowledge base',
+        screen: 'TechnicianKB',
+        primary: true,
       },
       {
         to: '/technician-portal-software',
@@ -506,6 +538,20 @@ const SURFACES: readonly PortalConfig[] = [
         label: 'Requisitions',
         screen: 'ProcurementPortal.Requisitions',
       },
+      /* Audit RPR2: the procurement officer landed here with only the two
+       * tabs above, and purchase orders, suppliers and stock opened only by
+       * typing their address. These are the operational screens the sidebar
+       * already uses, so each one opens in the main layout; the role filter
+       * still drops any the signed-in role may not open. */
+      {
+        to: '/purchase-orders',
+        icon: 'FileText',
+        label: 'Purchase orders',
+        screen: 'Purchase-Orders',
+      },
+      { to: '/suppliers', icon: 'Users', label: 'Suppliers', screen: 'Suppliers' },
+      { to: '/inventory', icon: 'Package', label: 'Inventory', screen: 'Inventory' },
+      { to: '/reports', icon: 'BarChart3', label: 'Reports', screen: 'Reports' },
     ],
   },
   /* The purchase agent's and the client portal's flat routes were claimed on
@@ -539,20 +585,48 @@ function claims(pathname: string, prefix: string): boolean {
 /** The surface a route belongs to: the first whose base or claimed routes
  *  own the path, else the unregistered fallback. Exported so the routing table
  *  can be checked without mounting the shell. */
-export function surfaceFor(pathname: string): PortalConfig {
-  return (
-    SURFACES.find(
-      (surface) =>
-        claims(pathname, surface.base) ||
-        (surface.routes?.some((route) => claims(pathname, route)) ?? false)
-    ) ?? UNREGISTERED
+function surfaceByRoute(pathname: string): PortalConfig | undefined {
+  return SURFACES.find(
+    (surface) =>
+      claims(pathname, surface.base) ||
+      (surface.routes?.some((route) => claims(pathname, route)) ?? false)
   )
+}
+
+/** The technician's own surface, and the phone one beside it. */
+const TECHNICIAN_BASES: ReadonlySet<string> = new Set(['/technician-portal', '/technician-app-home'])
+
+const TECHNICIAN_SURFACE: PortalConfig =
+  SURFACES.find((surface) => surface.base === '/technician-portal') ?? UNREGISTERED
+
+/** The surface a route belongs to.
+ *
+ *  For everyone but the technician, that is the first surface whose base or
+ *  claimed routes own the path, else the unregistered fallback.
+ *
+ *  For the technician it is their own surface on every screen they can open
+ *  (4.3.3 · RT5). Two of their screens sit in the workshop and used to draw
+ *  the operational shell, so their chrome changed shape every time they
+ *  opened one; and a technician who opened the health-check report — mapped
+ *  to `jobcards`, so theirs to open — landed in the customer portal's chrome
+ *  with no nav at all, because every destination in that surface was filtered
+ *  away for them. Their two own families (the desk workspace and the phone
+ *  one) keep the chrome they were designed with; every other screen they can
+ *  open wears theirs. */
+export function surfaceFor(pathname: string, role?: RoleId): PortalConfig {
+  if (role === 'technician') {
+    const own = surfaceByRoute(pathname)
+    if (own && TECHNICIAN_BASES.has(own.base)) return own
+    return TECHNICIAN_SURFACE
+  }
+  return surfaceByRoute(pathname) ?? UNREGISTERED
 }
 
 /** The `Shell` the domain barrels declare: resolves the portal from the route. */
 export function PortalShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
-  return <PortalFrame config={surfaceFor(pathname)}>{children}</PortalFrame>
+  const { role } = useSession()
+  return <PortalFrame config={surfaceFor(pathname, role)}>{children}</PortalFrame>
 }
 
 /** Binds a config for a portal this file does not know about, so a future

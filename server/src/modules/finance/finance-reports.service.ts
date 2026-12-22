@@ -9,6 +9,7 @@
  *  Money stays integer halalas throughout: nothing here divides by 100, and
  *  nothing is smoothed — an imbalance is reported, not forced to tie.
  */
+import { INVOICE_NON_SALE_STATUSES } from '@salis/contract'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
 import type { Principal, Tx } from '../../db/tenant'
 import { num } from './finance-statements.service'
@@ -39,8 +40,17 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
     range.from === null && range.to === null && principal.scope !== 'self'
       ? await repo.summaryFromRollup(tx, status)
       : await repo.summaryFromInvoices(tx, range, status)
+  /* The headline is what was billed. Without a status filter it leaves out
+   * the statuses that are not a sale (INVOICE_NON_SALE_STATUSES: draft,
+   * pending clearance, rejected, cancelled) — a cancelled draft used to be
+   * counted as invoiced revenue, and a draft as money owed. The split below
+   * still lists every status, so nothing disappears from the report; it
+   * just stops being added into the totals. A caller that asks for one
+   * status explicitly gets that status's totals, whatever it is. */
+  const excluded: readonly string[] = status ? [] : INVOICE_NON_SALE_STATUSES
+  const billed = byStatus.filter((row) => !excluded.includes(row.status))
   const total = (field: keyof (typeof byStatus)[number]) =>
-    byStatus.reduce((sum, row) => sum + num(row[field] as number), 0)
+    billed.reduce((sum, row) => sum + num(row[field] as number), 0)
   const totals = {
     count: total('count'),
     invoiced: total('invoiced'),
@@ -62,6 +72,8 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
     paidHalalas: num(totals?.paid),
     creditedHalalas: num(totals?.credited),
     outstandingHalalas: num(totals?.outstanding),
+    /** The statuses listed in `byStatus` but left out of the totals above. */
+    excludedStatuses: [...excluded],
     byStatus: byStatus.map((row) => ({
       status: row.status,
       count: num(row.count),

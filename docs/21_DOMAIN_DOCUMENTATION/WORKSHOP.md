@@ -89,7 +89,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
 | GET | `/api/v1/appointments` | appointments:? | generated | — | 17 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 20 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 21 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 7 |
 | PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
@@ -177,12 +177,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 13 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 29 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 30 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 8 |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 17 |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 18 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 17 |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 18 |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | explicit | — | 3 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 8 |
@@ -230,10 +230,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
-| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 33 |
+| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 8 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 24 |
-| PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 9 |
+| PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 10 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e | explicit | — | 1 |
@@ -250,7 +250,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
-| POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 7 |
+| POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 8 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 7 |
 | GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 24 |
 | GET | `/api/v1/kb/dtc` | jobcards:? | generated | — | 3 |
@@ -352,6 +352,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/workshop/qc/results` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/qc/summary` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/service-templates/summary` | estimates:v | explicit | — | 1 |
+| GET | `/api/v1/workshop/stuck-jobs` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/walkarounds/summary` | jobcards:v | explicit | — | 1 |
 
 ## Business rules

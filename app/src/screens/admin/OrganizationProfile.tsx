@@ -65,6 +65,8 @@ function ProfileCard({ profile, canEdit }: { profile: OrgTaxProfile; canEdit: bo
         crNumber: cr.trim() || null,
       })
       await client.invalidateQueries({ queryKey: ['organization'] })
+      /* The e-invoicing onboarding reads these numbers through GET /zatca/status. */
+      await client.invalidateQueries({ queryKey: ['zatca', 'status'] })
       toast.show({ title: t('Organization profile saved') })
     } catch (cause) {
       setProblem(errorMessage(cause))

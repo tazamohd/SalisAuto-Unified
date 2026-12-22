@@ -3462,4 +3462,13 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Sent to (Arabic)": "أُرسلت إلى (بالعربية)",
   "Supervisor": "المشرف",
   "Reading": "القراءة",
+  // 4.2.1 — a job-card panel this role may not read.
+  "Your role cannot read this part of the job card.": "دورك لا يمكنه قراءة هذا الجزء من بطاقة العمل.",
+  // 4.3.3 — the technician surface nav item for the workshop schedule.
+  // The Arabic is the product's own wording for it (data/design-nav.ts).
+  "Workshop schedule": "جدول الورشة",
+  // 4.4.1 — the recorded quality check, read-only.
+  "Recorded result": "النتيجة المسجلة",
+  "Not passed": "لم يجتز",
+  "This result has already been recorded and cannot be changed here.": "تم تسجيل هذه النتيجة بالفعل ولا يمكن تغييرها هنا.",
 }

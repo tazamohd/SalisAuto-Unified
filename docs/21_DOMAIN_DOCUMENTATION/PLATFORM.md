@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 57 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -126,7 +126,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | 1 |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | 4 |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:? | generated | — | 3 |
-| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 1 |
+| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 2 |
 | DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
@@ -213,8 +213,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
 | PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
-| GET | `/api/v1/organization` | — | explicit | — | 5 |
-| PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/organization` | — | explicit | — | 6 |
+| PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/parts-network/members` | network:? | generated | — | 4 |
 | POST | `/api/v1/parts-network/members` | network:? | generated | — | 5 |
@@ -301,12 +301,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 2 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 4 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 2 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 4 |
 | GET | `/health` | — | explicit | — | 5 |
 | GET | `/ready` | — | explicit | — | 3 |
 
@@ -472,6 +472,7 @@ stateDiagram-v2
 | D-Backup | `/backup` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Branches | `/branches` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Dashboard | `/dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Departments | `/departments` | app | data-backed | yes | yes | yes | verified | yes |
 | D-ForcePasswordChange | `/force-password-change` | app | data-backed | yes | yes | yes | verified | yes |
 | D-GlobalSearch | `/global-search` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Integrations | `/integrations` | app | data-backed | yes | yes | yes | verified | yes |
@@ -530,7 +531,7 @@ stateDiagram-v2
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 of 56 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **5 of 57 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

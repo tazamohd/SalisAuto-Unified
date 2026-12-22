@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-22",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -8,12 +8,12 @@
     "screensOnJourneys": 51,
     "screenCalls": 105,
     "screensInScopeLedger": 471,
-    "endpointsInRegistry": 1568,
-    "excludedScreens": 78,
-    "supportingMvpScreens": 252,
+    "endpointsInRegistry": 1572,
+    "excludedScreens": 77,
+    "supportingMvpScreens": 253,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 252,
-      "full": 140,
+      "mvpScreensNotOnAJourney": 253,
+      "full": 139,
       "reference": 28
     }
   },
@@ -25,6 +25,7 @@
         "D-Backup",
         "D-Branches",
         "D-Dashboard",
+        "D-Departments",
         "D-ForcePasswordChange",
         "D-GlobalSearch",
         "D-Integrations",
@@ -1793,18 +1794,17 @@
     },
     {
       "id": "EX-HR-ADMIN",
-      "what": "HR administration: departments, leave, training, commissions, performance reviews",
+      "what": "HR administration: leave, training, commissions, performance reviews",
       "reason": "neither minimum mechanics nor payroll; held out pending an owner decision",
       "disposition": "NOT_FROZEN",
       "capability": null,
       "screens": [
-        "D-Departments",
         "F-135",
         "F-136",
         "F-142",
         "F-143"
       ],
-      "screenCount": 5
+      "screenCount": 4
     },
     {
       "id": "EX-WEBSITE-MARKETING",

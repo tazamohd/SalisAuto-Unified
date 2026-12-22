@@ -21,6 +21,11 @@ const schema = z.object({
    *  refresh token carries the session. */
   ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(120).default(15),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  /** Days a "Remember me" session lasts from its latest rotation. Must be
+   *  strictly longer than `REFRESH_TOKEN_TTL_DAYS`; `loadAuthConfig` refuses
+   *  a deployment where it is not, so ticking the box can only lengthen a
+   *  session and never shorten or match it. */
+  REMEMBER_ME_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(90),
 
   /** Seconds between OTP sends to one destination (`handoff/README.md` §6b). */
   OTP_RESEND_SECONDS: z.coerce.number().int().min(30).max(600).default(60),
@@ -115,6 +120,9 @@ const schema = z.object({
 export interface AuthConfig extends z.infer<typeof schema> {
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number
+  /** Lifetime of a session opened with "Remember me" — always longer than
+   *  `refreshTokenTtlSeconds`. */
+  rememberMeTokenTtlSeconds: number
   /** The deployment IdP (env keys + `SSO_ORG_SLUG`) is complete. */
   ssoEnvConfigured: boolean
   /** Any SSO path is available: the deployment IdP, or per-org IdPs. */
@@ -145,6 +153,11 @@ export function loadAuthConfig(source: NodeJS.ProcessEnv = process.env): AuthCon
      * someone meant to turn second factors on. */
     throw new Error('Invalid authentication environment: AUTH_ENCRYPTION_KEY must be 32 bytes (64 hex or base64 characters)')
   }
+  if (value.REMEMBER_ME_TTL_DAYS <= value.REFRESH_TOKEN_TTL_DAYS) {
+    throw new Error(
+      'Invalid authentication environment: REMEMBER_ME_TTL_DAYS must be greater than REFRESH_TOKEN_TTL_DAYS',
+    )
+  }
   const encryptionConfigured = validKey(value.AUTH_ENCRYPTION_KEY)
   const ssoEnvConfigured = Boolean(
     value.SSO_ISSUER_URL && value.SSO_CLIENT_ID && value.SSO_CLIENT_SECRET && value.SSO_ORG_SLUG,
@@ -154,6 +167,7 @@ export function loadAuthConfig(source: NodeJS.ProcessEnv = process.env): AuthCon
     ...value,
     accessTokenTtlSeconds: value.ACCESS_TOKEN_TTL_MINUTES * 60,
     refreshTokenTtlSeconds: value.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60,
+    rememberMeTokenTtlSeconds: value.REMEMBER_ME_TTL_DAYS * 24 * 60 * 60,
     ssoEnvConfigured,
     ssoConfigured: (ssoEnvConfigured || encryptionConfigured) && ssoRedirectUris.length > 0,
     webauthnConfigured: Boolean(value.WEBAUTHN_RP_ID && value.WEBAUTHN_ORIGIN),
