@@ -15,8 +15,8 @@
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 347,
-    "hasErrorState": 341,
+    "hasLoadingState": 348,
+    "hasErrorState": 342,
     "hasEmptyState": 351,
     "hasSuccessState": 94,
     "axeSwept": 471,
@@ -35,28 +35,28 @@
     "crudDelete": 46,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 372
+    "productionReady": 374
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 36,
-      "DATA_BACKED": 1,
+      "DATA_BACKED": 0,
       "TESTED": 0,
-      "VISUAL_VERIFIED": 1,
-      "PRODUCTION_READY": 372,
+      "VISUAL_VERIFIED": 0,
+      "PRODUCTION_READY": 374,
       "BLOCKED": 33,
       "REFERENCE_ONLY": 28
     },
     "topRung": {
-      "capabilitiesOneRungBelow": 1,
+      "capabilitiesOneRungBelow": 0,
       "waitingOn": {
         "rtl": 0,
         "arabic": 0,
         "emptyState": 0,
-        "errorState": 1,
-        "loadingState": 1,
+        "errorState": 0,
+        "loadingState": 0,
         "accessibility": 0,
         "successState": 0
       }

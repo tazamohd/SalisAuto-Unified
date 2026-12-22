@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1211 spec files containing 11470 test cases.
+1211 spec files containing 11473 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 881 | 8237 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 881 | 8240 | Handler behaviour, repository seam, presentation |
 | E2E | 140 | 964 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 70 | 722 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 55 | 693 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 409 | 5146 |
-| app | 605 | 4888 |
+| app | 605 | 4891 |
 | browser | 159 | 1096 |
 
 ## Suites
@@ -231,7 +231,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/auth-404-maintenance.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 12 | — |
-| `app/tests/auth-login.test.tsx` | UNIT_OR_API | 9 | — |
+| `app/tests/auth-login.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/auth-logout-confirmation.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/auth-onboarding.test.tsx` | UNIT_OR_API | 24 | frontdesk, technician |
 | `app/tests/auth-organization-selection.test.tsx` | UNIT_OR_API | 10 | owner, technician |
@@ -646,7 +646,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/kiosk-identify.test.tsx` | UNIT_OR_API | 10 | frontdesk |
 | `app/tests/ledger-balance.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/ledger-tabs.test.tsx` | UNIT_OR_API | 15 | accountant, advisor |
-| `app/tests/login-live.test.tsx` | UNIT_OR_API | 11 | owner |
+| `app/tests/login-live.test.tsx` | UNIT_OR_API | 13 | owner |
 | `app/tests/login-phone.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/money-f007.test.ts` | FINANCIAL_INTEGRITY | 8 | — |
 | `app/tests/mvp-scope-reconciliation.test.ts` | UNIT_OR_API | 13 | — |

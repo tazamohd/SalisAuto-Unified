@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1211,
-    "cases": 11470,
+    "cases": 11473,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 964,
       "FINANCIAL_INTEGRITY": 722,
       "SECURITY": 347,
-      "UNIT_OR_API": 8237,
+      "UNIT_OR_API": 8240,
       "CONTRACT": 693,
       "DATA_FIDELITY": 23
     }
@@ -7483,10 +7483,11 @@
         "summarises what the first three steps chose, with a way back",
         "prefills the email a session-expired screen passed along",
         "pairs Remember me, Sign in and Create account with their Arabic in an English session",
+        "starts Remember me unticked, and ticks only when the reader asks for it",
         "pairs the same labels with their English in an Arabic session",
         "says sign-in needs the live server, never developer wording, when no server is connected"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -19602,7 +19603,8 @@
         "Login — a refused sign-in is said in the reader’s language",
         "Login — server lockout navigation",
         "Login — a successful sign-in",
-        "Login — an enrolled second factor"
+        "Login — an enrolled second factor",
+        "Login — Remember me"
       ],
       "cases": [
         "renders no demo password, role cards or demo badge (${language})",
@@ -19615,9 +19617,11 @@
         "returns the reader to the page they were on when the session ended",
         "refuses a return destination that is not a route inside the application",
         "refuses a return destination that names a scheme",
-        "hands the ticket to the code screen and opens no session itself"
+        "hands the ticket to the code screen and opens no session itself",
+        "leaves the session length to the server when the box is unticked",
+        "asks the server for the longer-lived session when the box is ticked"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,

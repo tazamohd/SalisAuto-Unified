@@ -25,8 +25,8 @@
 | No backend collection yet | 0 | 471 |
 | End-to-end covered | 471 | 471 |
 | Content-asserted (not just routed) | 471 | 471 |
-| Has a loading state | 347 | 471 |
-| Has an error state | 341 | 471 |
+| Has a loading state | 348 | 471 |
+| Has an error state | 342 | 471 |
 | Has an empty state | 351 | 471 |
 | Arabic verified | 471 | 471 |
 | RTL hazards | 0 | — |
@@ -60,7 +60,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-VEHICLES | 19 | 14 | 14 | 14 | 15 | 19 |
 | CAP-INVENTORY | 13 | 13 | 13 | 13 | 13 | 13 |
 | CAP-PROCUREMENT | 17 | 17 | 17 | 17 | 17 | 17 |
-| CAP-BILLING | 13 | 12 | 11 | 11 | 12 | 13 |
+| CAP-BILLING | 13 | 12 | 12 | 12 | 12 | 13 |
 | CAP-ACCOUNTING | 43 | 42 | 42 | 42 | 42 | 43 |
 | CAP-HR | 22 | 20 | 20 | 20 | 20 | 22 |
 | CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |
