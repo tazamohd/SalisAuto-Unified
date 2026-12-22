@@ -951,6 +951,7 @@
         "suppliers"
       ],
       "rules": [
+        "BR-PROCUREMENT-checkPurchaseOrderAmendment",
         "BR-PROCUREMENT-checkPurchaseOrderApprovable",
         "BR-PROCUREMENT-checkPurchaseOrderExpectedDate",
         "BR-PROCUREMENT-checkPurchaseOrderSendable",

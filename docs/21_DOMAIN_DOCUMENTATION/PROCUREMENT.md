@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-20
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -101,6 +101,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | ID | Rule | Kind | Enforced in |
 | --- | --- | --- | --- |
+| BR-PROCUREMENT-checkPurchaseOrderAmendment | What an edit may change, by the order's status. A draft changes freely. An approved order not yet sent may move its expected delivery date and nothing else: the send step refuses a date that has passed, so without this the order could never be sent, while the supplier, the lines and the money stay what was approved. Every later status changes nothing. `fields` names what the edit carries. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderExpectedDate | The expected delivery date cannot fall before the order date. An order cannot be expected to arrive before it was placed. The order date is the server's own — it stamps `orderedAt` — so the check is the server's; the form reuses this rule for its inline message rather than deciding a second time. Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates order as strings — so this compares days, not instants. An order with no date yet is not checked: there is no order date to be before. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderSendable | A purchase order may only be sent to the supplier once it is approved. Sending publishes the order to the supplier's portal, so an unapproved order must never reach a supplier: the ceiling and the segregation of duties around the approval are the controls that keep a commitment honest, and the supplier only sees the order after they have passed. | GUARD | `packages/contract/src/rules/procurement.ts` |

@@ -16,7 +16,7 @@ import { errorText } from '@/lib/errorMessage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { type ProcurementApi } from '../Procurement'
-import { ReceiveLineModal } from './modals'
+import { ExpectedDateModal, ReceiveLineModal } from './modals'
 
 /* ═══════════════════════════════════════════ orders awaiting approval/receipt */
 
@@ -63,6 +63,7 @@ function OrderCard({
   const toast = useToast()
   const client = useQueryClient()
   const [receivingLineId, setReceivingLineId] = useState<string | null>(null)
+  const [movingDate, setMovingDate] = useState(false)
 
   const receivable = RECEIVABLE.includes(order.status)
 
@@ -182,6 +183,12 @@ function OrderCard({
           </Button>
         ) : null}
         {order.status === 'approved' && maySend ? (
+          <Button variant="outline" size="sm" onClick={() => setMovingDate(true)}>
+            <Icon name="Calendar" size={14} />
+            {t('Change expected date')}
+          </Button>
+        ) : null}
+        {order.status === 'approved' && maySend ? (
           <Button variant="secondary" size="sm" onClick={() => void send()}>
             <Icon name="Send" size={14} />
             {t('Send to supplier')}
@@ -232,6 +239,18 @@ function OrderCard({
             ))}
           </ul>
         )
+      ) : null}
+
+      {movingDate ? (
+        <ExpectedDateModal
+          order={order}
+          api={api}
+          onClose={() => setMovingDate(false)}
+          onSaved={() => {
+            setMovingDate(false)
+            refreshOrders()
+          }}
+        />
       ) : null}
 
       {receivingLine ? (

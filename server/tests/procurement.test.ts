@@ -636,6 +636,119 @@ describe('the send step — publishing an order to the supplier', () => {
     expect(after.json()).toMatchObject({ status: 'approved', orderedAt: null })
   })
 
+  /** Writes an order's stored state directly: no route moves a date into the
+   *  past, and `closed` has no route of its own here. */
+  async function writeOrder(code: string, set: { expectedDay?: string; status?: string }): Promise<void> {
+    const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+    try {
+      await admin.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        if (set.expectedDay) {
+          await tx.execute(
+            sql`update purchase_orders set expected_at = ${`${set.expectedDay}T00:00:00Z`}::timestamptz where code = ${code}`,
+          )
+        }
+        if (set.status) {
+          await tx.execute(sql`update purchase_orders set status = ${set.status} where code = ${code}`)
+        }
+      })
+    } finally {
+      await admin.close()
+    }
+  }
+
+  const amend = (token: string, code: string, body: unknown) =>
+    harness.app.inject({ method: 'PATCH', url: `${API}/procurement/purchase-orders/${code}`, ...json(token, body) })
+
+  const read = async (code: string) => {
+    const response = await harness.app.inject({
+      method: 'GET',
+      url: `${API}/procurement/purchase-orders/${code}`,
+      ...json(await harness.token('procurement')),
+    })
+    expect(response.statusCode, response.body).toBe(200)
+    return response.json() as { status: string; expectedAt: string | null; totalHalalas: number; supplierName: string }
+  }
+
+  it('lets the passed date of an approved order be moved, after which it can be sent', async () => {
+    const procurement = await harness.token('procurement')
+    const code = await approvedPoWithSupplier()
+    await writeOrder(code, { expectedDay: riyadhDay(-1) })
+    const before = await read(code)
+    const send = () =>
+      harness.app.inject({
+        method: 'POST',
+        url: `${API}/procurement/purchase-orders/${code}/send`,
+        ...json(procurement, {}),
+      })
+    expect((await send()).statusCode).toBe(422)
+
+    const amended = await amend(procurement, code, { expectedDate: riyadhDay(0) })
+    expect(amended.statusCode, amended.body).toBe(200)
+    expect(await read(code)).toMatchObject({
+      status: 'approved',
+      expectedAt: `${riyadhDay(0)}T00:00:00.000Z`,
+      totalHalalas: before.totalHalalas,
+    })
+    const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+    try {
+      const audited = await admin.db.execute(
+        sql`select after::text as after from audit_log
+            where entity = 'purchase_order' and action = 'update'
+              and entity_id = (select id from purchase_orders where code = ${code})`,
+      )
+      expect(audited).toHaveLength(1)
+      expect(JSON.stringify(audited[0])).toContain(riyadhDay(0))
+    } finally {
+      await admin.close()
+    }
+
+    const sent = await send()
+    expect(sent.statusCode, sent.body).toBe(200)
+    expect(sent.json()).toMatchObject({ status: 'sent' })
+  })
+
+  it('refuses an amended date that has already passed', async () => {
+    const code = await approvedPoWithSupplier()
+    const refused = await amend(await harness.token('procurement'), code, { expectedDate: riyadhDay(-1) })
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect(refused.json()).toMatchObject({ error: { code: 'rule_violated', field: 'expectedDate' } })
+    expect((await read(code)).expectedAt).toBeNull()
+  })
+
+  it.each([
+    ['the supplier', { supplierName: 'Someone Else' }],
+    ['the lines', { lines: [{ description: 'Brake discs', qty: 40, unitPriceHalalas: 9000 }] }],
+    ['the notes', { notes: 'changed after approval' }],
+    ['the supplier along with the date', { expectedDate: riyadhDay(5), supplierName: 'Someone Else' }],
+    ['nothing at all', {}],
+  ])('refuses to change %s on an approved order', async (_what, body) => {
+    const code = await approvedPoWithSupplier()
+    const before = await read(code)
+    const refused = await amend(await harness.token('procurement'), code, body)
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect(await read(code)).toEqual(before)
+  })
+
+  it.each(['sent', 'receiving', 'received', 'closed'])('refuses a new expected date on a %s order', async (status) => {
+    const code = await approvedPoWithSupplier()
+    await writeOrder(code, { status })
+    const refused = await amend(await harness.token('procurement'), code, { expectedDate: riyadhDay(5) })
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect((await read(code)).expectedAt).toBeNull()
+  })
+
+  it('answers 404 to another organization amending the date', async () => {
+    const code = await approvedPoWithSupplier()
+    const other = await harness.token('owner', {
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+      sub: '01JUSEROTHERXXXXXXXXXXXXXXX',
+    })
+    const response = await amend(other, code, { expectedDate: riyadhDay(5) })
+    expect(response.statusCode, response.body).toBe(404)
+  })
+
   it('refuses a send from a role that may not edit procurement orders', async () => {
     const code = await approvedPoWithSupplier()
 

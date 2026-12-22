@@ -175,7 +175,7 @@ flowchart LR
 | Endpoints | 40 |
 | Entities | `partWarrantyClaims`, `purchaseOrders`, `requisitions`, `suppliers` |
 | Roles with any grant | owner, superadmin, manager, parts, accountant, procurement, supplier, test |
-| Rule guards | BR-PROCUREMENT-checkPurchaseOrderApprovable, BR-PROCUREMENT-checkPurchaseOrderExpectedDate, BR-PROCUREMENT-checkPurchaseOrderSendable, BR-PROCUREMENT-checkPurchaseOrderSendDate, BR-PROCUREMENT-checkReceive, BR-PROCUREMENT-purchaseOrderTotals, BR-PROCUREMENT-requisitionEstimatedTotalHalalas |
+| Rule guards | BR-PROCUREMENT-checkPurchaseOrderAmendment, BR-PROCUREMENT-checkPurchaseOrderApprovable, BR-PROCUREMENT-checkPurchaseOrderExpectedDate, BR-PROCUREMENT-checkPurchaseOrderSendable, BR-PROCUREMENT-checkPurchaseOrderSendDate, BR-PROCUREMENT-checkReceive, BR-PROCUREMENT-purchaseOrderTotals, BR-PROCUREMENT-requisitionEstimatedTotalHalalas |
 
 ### CAP-BILLING — Invoicing and payments
 

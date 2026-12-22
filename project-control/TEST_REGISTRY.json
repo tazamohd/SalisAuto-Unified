@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1213,
-    "cases": 11552,
+    "cases": 11560,
     "byKind": {
-      "INVENTORY_INTEGRITY": 487,
+      "INVENTORY_INTEGRITY": 494,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8314,
+      "UNIT_OR_API": 8315,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -21142,16 +21142,19 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "app",
       "describes": [
-        "the purchase-order board — sending an order to the supplier"
+        "the purchase-order board — sending an order to the supplier",
+        "the purchase-order board — moving the expected date of an approved order"
       ],
       "cases": [
         "offers the send on an approved order and calls the server when it is confirmed",
         "does not send when the confirmation is dismissed",
         "offers no send on a draft order — it is not approved yet",
         "offers no send to a role that may not edit procurement orders",
-        "says the server's refusal of a passed delivery date in the reader's language"
+        "says the server's refusal of a passed delivery date in the reader's language",
+        "saves the new date and nothing else",
+        "refuses a date that has passed without asking the server"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "procurement",
@@ -21623,11 +21626,12 @@
       ],
       "cases": [
         "writes the dates with the app\\'s date formatter, not as API instants",
+        "writes the expected date as the day it names, for a reader west of Greenwich",
         "offers a role that may raise an order the button to raise one",
         "offers no button to a role that may not raise an order",
         "flags an order that is late, and only an order that is late"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -26417,6 +26421,7 @@
         "checkPurchaseOrderSendable",
         "checkPurchaseOrderExpectedDate",
         "checkPurchaseOrderSendDate",
+        "checkPurchaseOrderAmendment",
         "PURCHASE_ORDER_STATUS_TRANSITIONS",
         "OPEN_PURCHASE_ORDER_STATUSES"
       ],
@@ -26434,6 +26439,8 @@
         "says the same thing every time, so the screen can translate it",
         "lets an expected date on or after the day the order is placed through",
         "refuses an expected date that has passed, with the send step\\'s own sentence",
+        "lets a draft change anything",
+        "lets an approved order change its expected date and nothing else",
         "sends an approved order, and never a draft one",
         "names every state the enum knows",
         "is exactly the orders whose goods have not all arrived",
@@ -26442,7 +26449,7 @@
         "names only statuses the purchase-order enum knows",
         "leaves every status it does not name outside the open set"
       ],
-      "caseCount": 20,
+      "caseCount": 22,
       "touches": [],
       "touchesRoles": []
     },
@@ -48581,11 +48588,14 @@
         "refuses to send an order that names no supplier in the directory",
         "refuses to send the same order twice",
         "refuses to send an order whose expected delivery date has passed, in words the sender can act on",
+        "lets the passed date of an approved order be moved, after which it can be sent",
+        "refuses an amended date that has already passed",
+        "answers 404 to another organization amending the date",
         "refuses a send from a role that may not edit procurement orders",
         "hides another organization’s requisition, PO and suppliers",
         "refuses a role without procurement access and serves one with it"
       ],
-      "caseCount": 21,
+      "caseCount": 24,
       "touches": [
         {
           "method": null,

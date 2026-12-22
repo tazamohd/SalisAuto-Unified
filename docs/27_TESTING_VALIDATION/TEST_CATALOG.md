@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1213 spec files containing 11552 test cases.
+1213 spec files containing 11560 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 885 | 8314 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 885 | 8315 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 57 | 695 | The shared rule functions both sides depend on |
-| INVENTORY_INTEGRITY | 36 | 487 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 36 | 494 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 403 | 5161 |
-| app | 610 | 4938 |
+| server | 403 | 5164 |
+| app | 610 | 4941 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -679,7 +679,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/procurement-rules.test.ts` | INVENTORY_INTEGRITY | 17 | procurement, manager, owner, parts, superadmin |
 | `app/tests/procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 30 | procurement, manager |
-| `app/tests/procurement-send.test.tsx` | INVENTORY_INTEGRITY | 5 | procurement, parts |
+| `app/tests/procurement-send.test.tsx` | INVENTORY_INTEGRITY | 7 | procurement, parts |
 | `app/tests/production-delivery.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/public-book-demo-live.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/public-contact-form.test.tsx` | UNIT_OR_API | 11 | — |
@@ -694,7 +694,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/public-shell.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/purchase-agent-payments.test.tsx` | FINANCIAL_INTEGRITY | 13 | procurement |
 | `app/tests/purchase-order-port.test.tsx` | UNIT_OR_API | 11 | procurement, accountant |
-| `app/tests/purchase-orders-list.test.tsx` | UNIT_OR_API | 4 | procurement, accountant |
+| `app/tests/purchase-orders-list.test.tsx` | UNIT_OR_API | 5 | procurement, accountant |
 | `app/tests/push-registration.test.tsx` | UNIT_OR_API | 14 | advisor |
 | `app/tests/rbac-matrix.test.ts` | SECURITY | 65 | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer, test |
 | `app/tests/read-empty-states.test.tsx` | UNIT_OR_API | 21 | owner, manager, hr |
@@ -846,7 +846,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/partner-payment-term.test.ts` | FINANCIAL_INTEGRITY | 17 | customer |
 | `packages/contract/test/parts-catalog.test.ts` | CONTRACT | 6 | — |
 | `packages/contract/test/parts-network.test.ts` | CONTRACT | 25 | — |
-| `packages/contract/test/procurement.test.ts` | INVENTORY_INTEGRITY | 20 | — |
+| `packages/contract/test/procurement.test.ts` | INVENTORY_INTEGRITY | 22 | — |
 | `packages/contract/test/stage-gates.test.ts` | CONTRACT | 12 | qc, owner, manager, advisor, technician |
 | `packages/contract/test/stock-posting.test.ts` | CONTRACT | 12 | — |
 | `packages/contract/test/tax.test.ts` | CONTRACT | 15 | — |
@@ -1141,7 +1141,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/procurement-receipt-cost.test.ts` | INVENTORY_INTEGRITY | 3 | owner, procurement |
 | `server/tests/procurement-receive-regression.test.ts` | INVENTORY_INTEGRITY | 1 | owner, procurement |
 | `server/tests/procurement-writes.test.ts` | INVENTORY_INTEGRITY | 20 | procurement, owner, manager, parts |
-| `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 21 | owner, procurement, manager, technician |
+| `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 24 | owner, procurement, manager, technician |
 | `server/tests/promotions.test.ts` | UNIT_OR_API | 29 | owner, advisor, accountant, technician, customer |
 | `server/tests/proof-actions-1.test.ts` | UNIT_OR_API | 16 | qc |
 | `server/tests/proof-actions-2.test.ts` | UNIT_OR_API | 22 | — |

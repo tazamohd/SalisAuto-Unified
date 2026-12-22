@@ -5,7 +5,12 @@ import {
   purchaseOrderSendBody,
   purchaseOrderStatus,
 } from '../src'
-import { checkPurchaseOrderExpectedDate, checkPurchaseOrderSendDate, checkPurchaseOrderSendable } from '../src/rules'
+import {
+  checkPurchaseOrderAmendment,
+  checkPurchaseOrderExpectedDate,
+  checkPurchaseOrderSendDate,
+  checkPurchaseOrderSendable,
+} from '../src/rules'
 
 /** The send step of the purchase-order lifecycle (F-022).
  *
@@ -102,6 +107,27 @@ describe('checkPurchaseOrderSendDate', () => {
       field: 'expectedDate',
       message: 'The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order.',
     })
+  })
+})
+
+describe('checkPurchaseOrderAmendment', () => {
+  it('lets a draft change anything', () => {
+    expect(checkPurchaseOrderAmendment('draft', ['supplierName', 'lines', 'expectedDate'])).toBeNull()
+  })
+
+  it('lets an approved order change its expected date and nothing else', () => {
+    expect(checkPurchaseOrderAmendment('approved', ['expectedDate'])).toBeNull()
+    for (const fields of [['lines'], ['expectedDate', 'supplierId'], []]) {
+      expect(checkPurchaseOrderAmendment('approved', fields)?.message).toBe(
+        'Only the expected date of an approved purchase order can be changed.',
+      )
+    }
+  })
+
+  it.each(['sent', 'receiving', 'received', 'closed'])('lets a %s order change nothing', (status) => {
+    expect(checkPurchaseOrderAmendment(status, ['expectedDate'])?.message).toBe(
+      'Only a draft purchase order can be edited.',
+    )
   })
 })
 

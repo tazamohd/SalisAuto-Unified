@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 156,
-    "guards": 31,
+    "rules": 157,
+    "guards": 32,
     "calculations": 4,
     "constants": 31
   },
@@ -1004,6 +1004,20 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/predictive.ts",
       "evidence": "packages/contract/src/rules/predictive.ts"
+    },
+    {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderAmendment",
+      "name": "checkPurchaseOrderAmendment",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "What an edit may change, by the order's status. A draft changes freely. An approved order not yet sent may move its expected delivery date and nothing else: the send step refuses a date that has passed, so without this the order could never be sent, while the supplier, the lines and the money stay what was approved. Every later status changes nothing. `fields` names what the edit carries.",
+      "section": null,
+      "messages": [
+        "Only a draft purchase order can be edited.",
+        "Only the expected date of an approved purchase order can be changed."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
     },
     {
       "id": "BR-PROCUREMENT-checkPurchaseOrderApprovable",

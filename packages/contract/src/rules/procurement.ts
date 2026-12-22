@@ -132,6 +132,22 @@ export function checkPurchaseOrderSendDate(args: {
   }
 }
 
+/** What an edit may change, by the order's status.
+ *
+ *  A draft changes freely. An approved order not yet sent may move its
+ *  expected delivery date and nothing else: the send step refuses a date that
+ *  has passed, so without this the order could never be sent, while the
+ *  supplier, the lines and the money stay what was approved. Every later
+ *  status changes nothing. `fields` names what the edit carries. */
+export function checkPurchaseOrderAmendment(status: string, fields: readonly string[]): RuleFailure | null {
+  if (status === 'draft') return null
+  if (status !== 'approved') {
+    return { code: 'rule_violated', message: 'Only a draft purchase order can be edited.' }
+  }
+  if (fields.length === 1 && fields[0] === 'expectedDate') return null
+  return { code: 'rule_violated', message: 'Only the expected date of an approved purchase order can be changed.' }
+}
+
 /** A purchase order may only be approved while it is a draft. */
 export function checkPurchaseOrderApprovable(status: string): RuleFailure | null {
   if (status === 'draft') return null

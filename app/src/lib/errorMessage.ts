@@ -86,6 +86,10 @@ const CONTRACT_MESSAGES: Record<string, Copy> = {
     en: 'The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order.',
     ar: 'انقضى تاريخ التسليم المتوقع، لذا لا يمكن إرسال هذا الطلب إلى المورد. اختر تاريخ اليوم أو تاريخًا لاحقًا، ثم أرسل الطلب.',
   },
+  'Only a draft purchase order can be edited.': {
+    en: 'Only a draft purchase order can be edited.',
+    ar: 'يمكن تعديل أمر الشراء وهو مسودة فقط.',
+  },
   'That SKU is not a part this organization carries.': {
     en: 'That SKU is not a part this organization carries.',
     ar: 'رمز الصنف هذا ليس قطعة تحملها هذه المنشأة.',

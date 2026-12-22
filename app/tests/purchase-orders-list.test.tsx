@@ -111,11 +111,30 @@ describe('the purchase-order list', () => {
     /* The dates, drawn by the app's own formatter — the same call the screen
      * makes, so the expectation follows the fixture rather than a calendar
      * date written into the test. */
-    expect(within(table).getAllByText(formatDate(PAST, 'en')).length).toBeGreaterThan(0)
-    expect(within(table).getAllByText(formatDate(AHEAD, 'en')).length).toBeGreaterThan(0)
+    expect(within(table).getAllByText(formatDate(PAST.slice(0, 19), 'en')).length).toBeGreaterThan(0)
+    expect(within(table).getAllByText(formatDate(AHEAD.slice(0, 19), 'en')).length).toBeGreaterThan(0)
     /* The raw instants are not what the reader is shown. */
     expect(screen.queryByText(PAST)).toBeNull()
     expect(screen.queryByText(AHEAD)).toBeNull()
+  })
+
+  it('writes the expected date as the day it names, for a reader west of Greenwich', async () => {
+    vi.stubEnv('TZ', 'America/Los_Angeles')
+    try {
+      renderWithProviders(<PurchaseOrdersList />, { route: '/purchase-orders', role: 'procurement' })
+
+      const table = await screen.findByRole('table')
+      const named = new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(AHEAD))
+      const row = within(table).getByText('PO-AHEAD').closest('tr')!
+      expect(within(row).getByText(named)).toBeInTheDocument()
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 
   it('offers a role that may raise an order the button to raise one', async () => {

@@ -240,6 +240,8 @@ export const purchaseOrderCreate = z
   })
 export type PurchaseOrderCreate = z.infer<typeof purchaseOrderCreate>
 
+/** A draft takes any of these; an approved order takes `expectedDate` alone
+ *  (`checkPurchaseOrderAmendment`). */
 export const purchaseOrderUpdate = z.object({
   supplierId: ulid.optional(),
   supplierName: z.string().max(200).optional(),

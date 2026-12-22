@@ -70,6 +70,14 @@ function isOverdue(po: PurchaseOrder, timeZone: string): boolean {
 }
 
 
+/** The expected date as the day it names. It is stored at UTC midnight, so it
+ *  is handed to the formatter as that day: formatting the instant would show
+ *  the day before to a reader west of Greenwich. */
+function expectedDay(po: PurchaseOrder): string | null {
+  const day = storedDay(po.expectedAt)
+  return day ? `${day}T00:00:00` : null
+}
+
 export function PurchaseOrdersList() {
   const { t, language } = usePreferences()
   const navigate = useNavigate()
@@ -108,7 +116,7 @@ export function PurchaseOrdersList() {
       header: 'Expected',
       cell: (po) => (
         <span className="flex items-center gap-2">
-          <span className="text-muted">{formatDate(po.expectedAt, language)}</span>
+          <span className="text-muted">{formatDate(expectedDay(po), language)}</span>
           {isOverdue(po, timeZone) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
         </span>
       ),
@@ -143,7 +151,7 @@ export function PurchaseOrdersList() {
           </MobileCardRow>
           <MobileCardRow label={t('Expected')}>
             <span className="flex items-center gap-2">
-              <span>{formatDate(po.expectedAt, language)}</span>
+              <span>{formatDate(expectedDay(po), language)}</span>
               {isOverdue(po, timeZone) ? <StatusChip tone="attention">{t('Overdue')}</StatusChip> : null}
             </span>
           </MobileCardRow>

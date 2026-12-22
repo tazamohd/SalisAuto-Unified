@@ -44,6 +44,7 @@
   type RequisitionUpdate,
 } from '@salis/contract'
 import {
+  checkPurchaseOrderAmendment,
   checkPurchaseOrderApprovable,
   checkPurchaseOrderExpectedDate,
   checkPurchaseOrderSendDate,
@@ -569,7 +570,9 @@ export async function createPurchaseOrder(
   return row
 }
 
-/** Edits a draft purchase order; new lines replace the old and re-sum it. */
+/** Edits a draft purchase order; new lines replace the old and re-sum it.
+ *  An approved order not yet sent may move its expected date alone
+ *  (`checkPurchaseOrderAmendment`). */
 export async function updatePurchaseOrder(
   tx: Tx,
   principal: Principal,
@@ -578,9 +581,9 @@ export async function updatePurchaseOrder(
   meta: AuditMeta,
 ): Promise<PurchaseOrderRow> {
   const before = await loadPurchaseOrder(tx, id)
-  if (before.status !== 'draft') {
-    throw conflict('Only a draft purchase order can be edited.')
-  }
+  const fields = Object.entries(input).flatMap(([field, value]) => (value === undefined ? [] : [field]))
+  const notEditable = checkPurchaseOrderAmendment(before.status, fields)
+  if (notEditable) throw conflict(notEditable.message)
 
   const patch: Record<string, unknown> = { updatedBy: principal.userId }
   if (input.supplierId) {
@@ -591,11 +594,14 @@ export async function updatePurchaseOrder(
     patch.supplierName = input.supplierName
   }
   if (input.expectedDate !== undefined) {
-    /* The order date is the day the order was raised, or the day it was
-     * placed with the supplier when it already was. */
+    /* A draft's order date is the day it was raised, or the day it was
+     * placed with the supplier when it already was. An approved order's date
+     * is moved so it can still be sent, so it may not already have passed. */
+    const approved = before.status === 'approved'
     await refuseExpectedDateBeforeOrder(tx, before.orgId, {
       expectedDate: input.expectedDate,
-      orderedOn: before.orderedAt ?? before.createdAt,
+      orderedOn: approved ? new Date() : (before.orderedAt ?? before.createdAt),
+      rule: approved ? checkPurchaseOrderSendDate : checkPurchaseOrderExpectedDate,
     })
     patch.expectedAt = input.expectedDate ? new Date(`${input.expectedDate}T00:00:00Z`) : null
   }
@@ -615,8 +621,16 @@ export async function updatePurchaseOrder(
     action: 'update',
     entity: 'purchase_order',
     entityId: after.id,
-    before,
-    after,
+    /* An approved order's one change is its date, recorded as the day itself:
+     * the audit writer does not keep a row's timestamps. */
+    before:
+      before.status === 'approved'
+        ? { status: before.status, expectedDate: storedExpectedDate(before.expectedAt) }
+        : before,
+    after:
+      after.status === 'approved'
+        ? { status: after.status, expectedDate: storedExpectedDate(after.expectedAt) }
+        : after,
     ...meta,
   })
   return after
