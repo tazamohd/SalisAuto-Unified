@@ -33,7 +33,9 @@ import {
   type FetchLike,
   type Http2Post,
   type MockPushTransport,
+  type PushTransport,
 } from '../src/notifications/push'
+import { notify } from '../src/notifications/notify'
 import { buildPushPayload, PUSH_TEMPLATES } from '../src/notifications/templates'
 import { resetDatabase, SEED } from './harness'
 
@@ -468,6 +470,26 @@ describe('POST /notifications/events', () => {
     expect(push).toMatchObject({ transport: 'unconfigured', mock: false, delivered: 0, skippedUnconfigured: 2 })
     expect(push.requires).toEqual(expect.arrayContaining(['FCM_PROJECT_ID', 'APNS_KEY_ID']))
     const inbox = await req('GET', `/notifications/${res.json().notification._id}`, await tokenFor('advisor', ADVISOR_A))
+    expect(inbox.statusCode).toBe(200)
+  })
+
+  it('a push-phase fault after the inbox row commits still returns the row, so a producer does not file it twice', async () => {
+    const broken: PushTransport = {
+      name: 'live',
+      forPlatform() {
+        throw new Error('push provider lookup failed')
+      },
+    }
+    const result = await notify({ db: handle.db, push: broken }, systemPrincipal(SEED.orgId, SYSTEM), {
+      category: 'invoice',
+      severity: 'warning',
+      title: 'Push-phase fault',
+      message: 'PUSH-FAULT-1',
+      recipientUserIds: [ADVISOR_A],
+    })
+    expect(result.notification.id).toBeTruthy()
+    expect(result.push).toMatchObject({ recipients: 1, delivered: 0, failed: 1 })
+    const inbox = await req('GET', `/notifications/${result.notification.id}`, await tokenFor('advisor', ADVISOR_A))
     expect(inbox.statusCode).toBe(200)
   })
 

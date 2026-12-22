@@ -10094,7 +10094,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0185_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
       },
       {
         "name": "r_branch",
@@ -10103,7 +10103,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0185_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
       },
       {
         "name": "r_self",
@@ -10112,7 +10112,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0185_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
       },
       {
         "name": "r_external",
@@ -10121,7 +10121,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0185_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
       }
     ],
     "triggers": [
@@ -12149,10 +12149,34 @@
         "file": "server/drizzle/0182_employee_cost_breakdown.sql"
       },
       {
+        "name": "invoices_customer_spend_insert",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "invoices_customer_spend_update",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "invoices_customer_spend_delete",
+        "table": "invoices",
+        "function": "customer_spend_apply",
+        "file": "server/drizzle/0184_invoice_one_live_per_job_card.sql"
+      },
+      {
+        "name": "customers_phone_e164",
+        "table": "customers",
+        "function": "public",
+        "file": "server/drizzle/0185_identity_keys_vehicle_links.sql"
+      },
+      {
         "name": "bank_accounts_bump_version",
         "table": "bank_accounts",
         "function": "bump_version",
-        "file": "server/drizzle/0185_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
       }
     ],
     "contextFunctions": [
@@ -12353,8 +12377,11 @@
       "server/drizzle/0181_payroll_period_month.sql",
       "server/drizzle/0182_employee_cost_breakdown.sql",
       "server/drizzle/0183_no_cascading_deletes.sql",
-      "server/drizzle/0184_expense_document_sequence.sql",
-      "server/drizzle/0185_bank_account_opening_balance.sql"
+      "server/drizzle/0184_invoice_one_live_per_job_card.sql",
+      "server/drizzle/0185_identity_keys_vehicle_links.sql",
+      "server/drizzle/0186_job_card_stage_clock.sql",
+      "server/drizzle/0187_expense_document_sequence.sql",
+      "server/drizzle/0188_bank_account_opening_balance.sql"
     ]
   },
   "authenticationSurface": [

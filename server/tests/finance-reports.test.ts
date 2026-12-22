@@ -10,6 +10,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { SEED, startHarness, type Harness } from './harness'
+import { INVOICE_NON_SALE_STATUSES } from '@salis/contract'
 
 let harness: Harness
 
@@ -65,20 +66,80 @@ describe('GET /invoices/summary', () => {
 
     /* The §A10 guarantee, asserted directly: the server's total equals the sum
      * of the rows — computed over all of them, which the paginated client can
-     * never do for itself. */
-    expect(summary.count).toBe(rows.length)
-    expect(summary.invoicedHalalas).toBe(sumBy(rows, 'totalHalalas'))
-    expect(summary.vatHalalas).toBe(sumBy(rows, 'taxHalalas'))
-    expect(summary.paidHalalas).toBe(sumBy(rows, 'paidHalalas'))
+     * never do for itself. The headline is what was billed, so the statuses
+     * that are not a sale (INVOICE_NON_SALE_STATUSES) are left out of it. */
+    const billed = rows.filter((row) => !(INVOICE_NON_SALE_STATUSES as readonly string[]).includes(String(row.status)))
+    expect(summary.count).toBe(billed.length)
+    expect(summary.invoicedHalalas).toBe(sumBy(billed, 'totalHalalas'))
+    expect(summary.vatHalalas).toBe(sumBy(billed, 'taxHalalas'))
+    expect(summary.paidHalalas).toBe(sumBy(billed, 'paidHalalas'))
     expect(summary.outstandingHalalas).toBe(
-      sumBy(rows, 'totalHalalas') - sumBy(rows, 'paidHalalas'),
+      sumBy(billed, 'totalHalalas') - sumBy(billed, 'paidHalalas'),
     )
     /* Money stays a whole number of halalas — never a float. */
     expect(Number.isInteger(summary.invoicedHalalas)).toBe(true)
 
-    /* The status split sums back to the headline. */
-    const grouped = summary.byStatus.reduce((t, s) => t + s.invoicedHalalas, 0)
+    /* The status split, less the excluded statuses, sums back to the headline. */
+    const grouped = summary.byStatus
+      .filter((s) => !(INVOICE_NON_SALE_STATUSES as readonly string[]).includes(s.status))
+      .reduce((t, s) => t + s.invoicedHalalas, 0)
     expect(grouped).toBe(summary.invoicedHalalas)
+  })
+
+  it('leaves draft and cancelled invoices out of the totals but keeps them in the split', async () => {
+    const owner = await harness.token('owner')
+    const read = async () => {
+      const res = await harness.app.inject({ method: 'GET', url: '/api/v1/invoices/summary', ...auth(owner) })
+      expect(res.statusCode, res.body).toBe(200)
+      return res.json() as {
+        count: number
+        invoicedHalalas: number
+        outstandingHalalas: number
+        excludedStatuses: string[]
+        byStatus: { status: string; count: number; invoicedHalalas: number }[]
+      }
+    }
+    const before = await read()
+    expect(before.excludedStatuses).toEqual([...INVOICE_NON_SALE_STATUSES])
+
+    const create = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/invoices',
+      ...auth(owner),
+      payload: {
+        customerName: 'Summary exclusion check',
+        dueDate: '2026-12-31',
+        lines: [{ description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 10_000 }],
+      },
+    })
+    expect(create.statusCode, create.body).toBe(201)
+    const draft = create.json() as { id: string; totalHalalas: number }
+    const afterDraft = await read()
+    expect(afterDraft.count).toBe(before.count)
+    expect(afterDraft.invoicedHalalas).toBe(before.invoicedHalalas)
+    expect(afterDraft.outstandingHalalas).toBe(before.outstandingHalalas)
+    const draftRow = (s: typeof before) => s.byStatus.find((r) => r.status === 'draft') ?? { count: 0, invoicedHalalas: 0 }
+    expect(draftRow(afterDraft).count).toBe(draftRow(before).count + 1)
+
+    const cancel = await harness.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/invoices/${draft.id}`,
+      ...auth(owner),
+      payload: { status: 'cancelled' },
+    })
+    expect(cancel.statusCode, cancel.body).toBe(200)
+    const afterCancel = await read()
+    expect(afterCancel.count).toBe(before.count)
+    expect(afterCancel.invoicedHalalas).toBe(before.invoicedHalalas)
+    const cancelledRow = afterCancel.byStatus.find((r) => r.status === 'cancelled')
+    expect(cancelledRow?.invoicedHalalas ?? 0).toBeGreaterThanOrEqual(draft.totalHalalas)
+
+    /* Asked for one status explicitly, the totals are that status's. */
+    const only = await harness.app.inject({ method: 'GET', url: '/api/v1/invoices/summary?filter%5Bstatus%5D=cancelled', ...auth(owner) })
+    expect(only.statusCode, only.body).toBe(200)
+    const onlyBody = only.json() as { invoicedHalalas: number; excludedStatuses: string[] }
+    expect(onlyBody.excludedStatuses).toEqual([])
+    expect(onlyBody.invoicedHalalas).toBe(cancelledRow?.invoicedHalalas)
   })
 
   it('never lets another organization contribute to the total', async () => {

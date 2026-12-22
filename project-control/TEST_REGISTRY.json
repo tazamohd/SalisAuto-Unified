@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1196,
-    "cases": 11485,
+    "suites": 1203,
+    "cases": 11540,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
-      "FINANCIAL_INTEGRITY": 686,
+      "FINANCIAL_INTEGRITY": 698,
       "SECURITY": 347,
-      "UNIT_OR_API": 8296,
-      "CONTRACT": 684,
+      "UNIT_OR_API": 8331,
+      "CONTRACT": 692,
       "DATA_FIDELITY": 23
     }
   },
@@ -16967,12 +16967,14 @@
         "asks for a link when the URL carries none",
         "renders in Arabic",
         "lists both kinds of block with age and owner, and offers release only on a recorded hold",
+        "lists the jobs stuck at a stage with the time allowed and whether managers were told",
+        "says no job is stuck when every job is within its time",
         "says the live API is needed rather than inventing holds",
         "calls a ticket and takes a booked arrival from its appointment",
         "revokes a display link with the reason the counter typed",
         "shows a new display link once, carrying its token"
       ],
-      "caseCount": 10,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -23955,6 +23957,25 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-JOB-DELETE-TEST-TS",
+      "file": "app/tests/unit/job-delete.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "jobDeletable"
+      ],
+      "cases": [
+        "offers Delete while the job is in the workshop",
+        "hides Delete from delivery onwards",
+        "hides Delete on a delivered board status even without a stage"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-JOB-STATUS-TEST-TS",
       "file": "app/tests/unit/job-status.test.ts",
       "kind": "UNIT_OR_API",
@@ -25680,6 +25701,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-IDENTITY-KEYS-TEST-TS",
+      "file": "packages/contract/test/identity-keys.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "identity keys (drizzle/0185)"
+      ],
+      "cases": [
+        "keeps the login normaliser identical to the stored one",
+        "formats a stored Saudi mobile the way the design writes it, and leaves the rest"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-IMPORT-TEMPLATES-TEST-TS",
       "file": "packages/contract/test/import-templates.test.ts",
       "kind": "CONTRACT",
@@ -25782,6 +25819,29 @@
         "rides only on the transition body, where the server reads it for the check-in edge alone"
       ],
       "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-JOB-DELETE-AND-STUCK-TEST-TS",
+      "file": "packages/contract/test/job-delete-and-stuck.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "checkJobDeletable",
+        "stuck-job thresholds"
+      ],
+      "cases": [
+        "allows a delete while the job is still in the workshop",
+        "refuses from delivery onwards",
+        "refuses a completed or delivered board status even if the stage disagrees",
+        "covers every stage but closed, each with a positive default and its own decision key",
+        "uses the default when unset, the garage figure when set, and switches off at 0",
+        "judges a stay stuck at the threshold, not before"
+      ],
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -38616,6 +38676,7 @@
       ],
       "cases": [
         "returns totals equal to the sum of every invoice in the tenant, not the page",
+        "leaves draft and cancelled invoices out of the totals but keeps them in the split",
         "never lets another organization contribute to the total",
         "refuses a role without the invoices grant",
         "reports output VAT as the sum of charged VAT, at the contract rate",
@@ -38624,7 +38685,7 @@
         "is tenant-scoped: a tenant with no chart of accounts gets zeros, not ours",
         "refuses a role without the accounting grant"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",
@@ -38635,6 +38696,16 @@
           "method": "GET",
           "path": "/api/v1/invoices/summary",
           "norm": "invoices/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/invoices/${draft.id}",
+          "norm": "invoices/*"
         },
         {
           "method": "GET",
@@ -38767,6 +38838,24 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-FK-NO-CASCADE-TEST-TS",
+      "file": "server/tests/fk-no-cascade.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RB-11: no foreign key cascades a delete"
+      ],
+      "cases": [
+        "has no ON DELETE CASCADE key in the public schema",
+        "refuses to hard-delete a user who still owns a sign-in device"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",
@@ -39839,6 +39928,78 @@
       "caseCount": 17,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+      "file": "server/tests/identity-keys.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the SQL key functions match the contract",
+        "unique per tenant on the key",
+        "job cards link to the vehicle register",
+        "drizzle/0185 over data that already collides"
+      ],
+      "cases": [
+        "stores a customer phone in E.164 and refuses the same number typed another way",
+        "refuses a plate typed in another case or spacing, and frees a deleted car’s plate",
+        "refuses a SKU typed in another case",
+        "catches a CSV row that matches a record on file only by key",
+        "finds the registered car by plate, however it is typed, and gives it its owner",
+        "registers a plate the register does not hold, owned by the card’s customer",
+        "leaves an owned car’s owner alone",
+        "does not let a technician editing a card make a customer the car’s owner",
+        "links a card opened from a booking to the car by the booking’s plate",
+        "does not let a booking make its customer the owner of a registered car",
+        "refuses a vehicle id this tenant does not hold",
+        "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
+        "flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/data-import/customers",
+          "norm": "data-import/customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "advisor",
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-IDENTITY-VERIFIER-PORT-TEST-TS",
@@ -40999,6 +41160,69 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
+      "file": "server/tests/invoice-job-card-once.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "one live invoice per job card: the routes",
+        "one live invoice per job card: the index",
+        "migration 0184 on duplicates that predate the rule",
+        "customer spend follows paid, non-cancelled invoices"
+      ],
+      "cases": [
+        "refuses a second invoice for the same job, naming the first, and writes nothing",
+        "releases the job once the holding draft is cancelled",
+        "refuses an approved estimate for a job another invoice already bills",
+        "leaves invoices with no job card unaffected",
+        "refuses a second live invoice even when the routes are bypassed",
+        "lets cancelled and credited invoices sit beside the live one",
+        "cancels a duplicate draft, flags an issued duplicate, audits both and deletes nothing",
+        "adds payments, skips drafts and cancelled invoices, and follows deletes",
+        "counts a paid invoice credited in full once, not again beside its reissue",
+        "never writes spend to a customer of another org",
+        "moves spend with the invoice when its customer changes"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${firstCode}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/invoice",
+          "norm": "estimates/*/invoice"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
       "file": "server/tests/invoice-moves.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -41477,6 +41701,71 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
+      "file": "server/tests/job-card-protection-escalation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "deleting a job card past QC",
+        "the stage clock",
+        "GET /workshop/stuck-jobs",
+        "escalating a stuck card"
+      ],
+      "cases": [
+        "refuses DELETE on a card at ${stage}, in both languages, and leaves it in place",
+        "refuses bulk-delete when any card in the set is past QC, and deletes none of them",
+        "still deletes a card that is in the workshop",
+        "restarts when the stage moves and clears the escalation",
+        "starts when a card opens",
+        "lists a card past its stage default and not one within it",
+        "follows the garage's own threshold, and 0 switches a stage off",
+        "does not show another organization's cards",
+        "is a staff surface: a customer is refused",
+        "tells managers once per stay, audits it, and does it again after the next move",
+        "takes the mark back when the notification is not filed, and retries on the next pass",
+        "does not mark a fresh stay at the same stage on the old stay's age",
+        "lists a superadmin's own organization only, under its own thresholds",
+        "reaches every organization from the tick, each under its own context"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "DELETE",
+          "path": "/jobs/${job.id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/bulk-delete",
+          "norm": "jobs/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/stuck-jobs",
+          "norm": "workshop/stuck-jobs"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/workshop.stuckDeliveryMinutes",
+          "norm": "org-decisions/workshop.stuckDeliveryMinutes"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "customer",
+        "qc",
+        "advisor",
+        "test",
+        "superadmin"
       ]
     },
     {
@@ -51473,6 +51762,7 @@
         "without an explicit list, reaches the org’s staff and never a customer",
         "removes a token the provider reports dead",
         "unconfigured: the inbox row is written and every push is reported skipped, never delivered",
+        "a push-phase fault after the inbox row commits still returns the row, so a producer does not file it twice",
         "unregistering on sign-out stops the pushes",
         "is claimed by the new user, and the previous user’s pushes stop reaching it",
         "holding the token lets a user claim the row only for themselves, never hand it to someone else",
@@ -51481,7 +51771,7 @@
         "FCM v1: mints an OAuth token from the service account and posts to messages:send",
         "APNs: signs an ES256 provider token and posts over HTTP/2 with the bundle as topic"
       ],
-      "caseCount": 29,
+      "caseCount": 30,
       "touches": [
         {
           "method": "POST",

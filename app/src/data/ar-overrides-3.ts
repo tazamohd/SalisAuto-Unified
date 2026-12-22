@@ -2443,6 +2443,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Not in the vehicle register": "غير مدرجة في سجل المركبات",
   "Pick the vehicle on file so its odometer history is kept.":
     "اختر المركبة المسجّلة ليُحفظ سجل قراءات عدّادها.",
+  "A plate already on file is linked to its vehicle; a new one is added to the register.":
+    "تُربط اللوحة المسجّلة بمركبتها، وتُضاف اللوحة الجديدة إلى سجل المركبات.",
   "Odometer rollback tolerance": "هامش السماح بانخفاض قراءة العداد",
   "Allowed drop below the highest earlier reading (km)":
     "الانخفاض المسموح به عن أعلى قراءة سابقة (كم)",

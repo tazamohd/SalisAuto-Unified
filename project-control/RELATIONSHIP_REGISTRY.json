@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 870,
-    "declared": 422,
+    "relationships": 869,
+    "declared": 421,
     "inferred": 448,
     "orphanReferenceColumns": 126
   },
@@ -4777,7 +4777,7 @@
       "onDelete": "application-enforced; no database cascade",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -7553,21 +7553,6 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
-      "evidence": "server/src/db/schema/"
-    },
-    {
-      "id": "REL-PARTS-ORG-ID",
-      "from": "parts",
-      "fromColumn": "org_id",
-      "to": "organizations",
-      "toColumn": "id",
-      "cardinality": "many-to-one",
-      "optionality": "mandatory",
-      "enforcement": "DECLARED",
-      "onDelete": "database default (no action)",
-      "tenantScope": "org_id",
-      "branchScope": "branch_id",
-      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {

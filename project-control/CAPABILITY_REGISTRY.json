@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1573,
-    "endpointsTotal": 1573
+    "endpointsMapped": 1574,
+    "endpointsTotal": 1574
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 282,
+      "endpointCount": 283,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -350,6 +350,7 @@
         "API-GET-WORKSHOP-QC-RESULTS",
         "API-GET-WORKSHOP-QC-SUMMARY",
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
+        "API-GET-WORKSHOP-STUCK-JOBS",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
       "screenCount": 51,

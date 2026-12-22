@@ -39,13 +39,12 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `parts` | 19 | yes | yes | yes | yes | `price_halalas`, `cost_halalas` |
+| `parts` | 21 | yes | yes | yes | yes | `price_halalas`, `cost_halalas` |
 
 ### Relationships
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
-| `parts` | `org_id` | `organizations` | mandatory | FK |
 | `parts` | `branch_id` | `branches` | optional | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
@@ -56,7 +55,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
 | GET | `/api/v1/inventory` | inventory:? | generated | — | 24 |
-| POST | `/api/v1/inventory` | inventory:? | generated | — | 29 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 30 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 3 |
@@ -222,7 +221,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 lifecycle (`toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **1 of 1 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence
 

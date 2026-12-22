@@ -1429,7 +1429,11 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `automation_events_bump_version` | `automation_events` | `bump_version` | `server/drizzle/0178_automation_outbox.sql` |
 | `employee_cost_profiles_bump_version` | `employee_cost_profiles` | `bump_version` | `server/drizzle/0182_employee_cost_breakdown.sql` |
 | `employee_cost_lines_bump_version` | `employee_cost_lines` | `bump_version` | `server/drizzle/0182_employee_cost_breakdown.sql` |
-| `bank_accounts_bump_version` | `bank_accounts` | `bump_version` | `server/drizzle/0185_bank_account_opening_balance.sql` |
+| `invoices_customer_spend_insert` | `invoices` | `customer_spend_apply` | `server/drizzle/0184_invoice_one_live_per_job_card.sql` |
+| `invoices_customer_spend_update` | `invoices` | `customer_spend_apply` | `server/drizzle/0184_invoice_one_live_per_job_card.sql` |
+| `invoices_customer_spend_delete` | `invoices` | `customer_spend_apply` | `server/drizzle/0184_invoice_one_live_per_job_card.sql` |
+| `customers_phone_e164` | `customers` | `public` | `server/drizzle/0185_identity_keys_vehicle_links.sql` |
+| `bank_accounts_bump_version` | `bank_accounts` | `bump_version` | `server/drizzle/0188_bank_account_opening_balance.sql` |
 
 ## Sequence: a request that reads tenant data
 

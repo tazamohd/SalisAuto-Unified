@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-22",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -16485,7 +16485,8 @@
       "dataSource": [
         "job-holds/:id/release",
         "jobs/:id/holds",
-        "workshop/blocked-work"
+        "workshop/blocked-work",
+        "workshop/stuck-jobs"
       ],
       "crud": {
         "create": false,

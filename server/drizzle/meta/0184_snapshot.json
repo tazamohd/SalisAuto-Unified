@@ -4875,130 +4875,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.bank_accounts": {
-      "name": "bank_accounts",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "account": {
-          "name": "account",
-          "type": "varchar(120)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "opening_balance_halalas": {
-          "name": "opening_balance_halalas",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "opening_as_of": {
-          "name": "opening_as_of",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "bank_accounts_org_account_idx": {
-          "name": "bank_accounts_org_account_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "account",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "bank_accounts_org_id_organizations_id_fk": {
-          "name": "bank_accounts_org_id_organizations_id_fk",
-          "tableFrom": "bank_accounts",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.bank_statements": {
       "name": "bank_statements",
       "schema": "",
@@ -25533,6 +25409,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "job_card_duplicate_of": {
+          "name": "job_card_duplicate_of",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "vehicle_id": {
           "name": "vehicle_id",
           "type": "varchar(26)",
@@ -25824,6 +25706,28 @@
           "method": "btree",
           "with": {}
         },
+        "invoices_org_job_card_id_idx": {
+          "name": "invoices_org_job_card_id_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "job_card_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "job_card_id IS NOT NULL AND deleted_at IS NULL AND job_card_duplicate_of IS NULL AND status NOT IN ('cancelled', 'credited')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "invoices_customer_idx": {
           "name": "invoices_customer_idx",
           "columns": [
@@ -25889,6 +25793,21 @@
           "columnsFrom": [
             "org_id",
             "estimate_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "invoices_job_card_duplicate_of_fk": {
+          "name": "invoices_job_card_duplicate_of_fk",
+          "tableFrom": "invoices",
+          "tableTo": "invoices",
+          "columnsFrom": [
+            "org_id",
+            "job_card_duplicate_of"
           ],
           "columnsTo": [
             "org_id",
@@ -56378,6 +56297,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "7dcbbbad-6c43-4a42-9e6d-45ce2bcc0c1d",
+  "id": "54d1024d-895b-43a2-be46-6cab815f31ba",
   "prevId": "fda7e923-628f-44fa-a6a2-8a8c1d80daaf"
 }
