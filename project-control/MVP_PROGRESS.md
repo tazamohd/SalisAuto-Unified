@@ -11,7 +11,7 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-22 20:50 UTC. Main is at `4ba3a8a55` (#567, merged 20:41 UTC) and holds
+Status of #510, #511, #539 and main as checked on 2026-12-22 23:53 UTC; the other rows as of 20:50 UTC. Main is at `4ba3a8a55` (#567, merged 20:41 UTC) and holds
 migrations up to 0186. "Green" means every repository check on that head passed (optional sweeps skipped).
 
 **Lane 1 and lane 2 are merged.** The owner merged #491, #496, #494, #512, #493 and #495 between
@@ -19,9 +19,10 @@ migrations up to 0186. "Green" means every repository check on that head passed 
 
 #510, #511 and #539 were marked ready for review on 22 Dec. Codex reviewed them: no findings on #539
 or on this file's pull request (#565), two on #510 and three on #511. All five are fixed and their
-threads resolved. All three pull requests were green on their heads below, then #567 merged and
-GitHub now reports each in conflict with main: each needs main merged in and its registries
-regenerated again before it can merge. CodeRabbit has not reviewed any of them (it waits for a
+threads resolved. All three were
+caught up with main after #567 merged; on the heads below every repository check passed (four optional
+ones skipped) and none conflicts with main. All three change the same generated registries, so merging
+one will probably put the other two back in conflict until they are caught up again. CodeRabbit has not reviewed any of them (it waits for a
 manual trigger on this repository).
 
 Other sessions have opened draft pull requests that cover most of the remaining lanes (#555 to
@@ -38,19 +39,19 @@ duplicating them; the owner decides which session owns each (question 16).
 | 1 | Release gates RB-09 and RB-11 | #493 | | merged 22 Dec | none (RB-11 migration came from #538 as 0183) |
 | 1 | ZATCA seller identity | #495 | | merged 22 Dec | none |
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
-| 3 | Parts and purchasing | #510 | `982c7504d` | ready for review; all 19 checks passed on this head; Codex's two findings fixed and resolved (an approved order's expected date can now be changed so it can still be sent; the list shows the stored day); conflicts with main since #567; another session opened #559 for the same lane | none |
+| 3 | Parts and purchasing | #510 | `99b1dd3d8` | ready to merge; CI green, no conflict; Codex's two findings fixed and resolved (an approved order's expected date can now be changed so it can still be sent; the list shows the stored day); another session opened #559 for the same lane | none |
 | 4 | VAT and statements | #509 | `ed306bb7d` | draft, kept current by another session | none |
 | 4 | Terms and overdue | #516 | `1698455d6` | draft, now updated by another session; not checked | none |
 | 4 | Bills, expenses, bank | #517 | `ab7780834` | draft, kept current by another session | two migrations, next free numbers are 0187 and 0188 |
 | 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft | not checked |
 | 5a | Job card screens (other session) | #566, #560 | `674165d3a` | #566 merged 22 Dec by the owner; #560 draft | not checked |
 | 5b | Payroll and HR (other session) | #556, #555 | `12e2decd3`, `7445a2381` | drafts | not checked |
-| 6 | Small screens | #511 | `479869a56` | ready for review; all 19 checks passed on this head; Codex's three findings fixed and resolved (expired technician no longer offered; inventory branch named past the first page; Unassigned clears the technician); conflicts with main since #567; the audit tool flags its sign-in area files (`rbac.ts`, `auth/routes.ts`, `auth/service.ts`) for the owner's look | none |
+| 6 | Small screens | #511 | `40b0fd7a8` | ready to merge; CI green, no conflict; Codex's three findings fixed and resolved (expired technician no longer offered; inventory branch named past the first page; Unassigned clears the technician); the audit tool flags its sign-in area files (`rbac.ts`, `auth/routes.ts`, `auth/service.ts`); the lead read them: they add a duplicate-name warning when a staff account is created and change no sign-in, session or permission rule | none |
 | 6 | Appointments, bays, seeding, sign-in follow-up | | | RD6 and S2 not started here; G4 (remember me) merged by another session in #562 | to be assigned |
 | 7 | Outside services and release (other session) | #558 | `de3a3ae45` | draft | not checked |
 | 8 | Live specs on staging | — | | waiting for the staging deploy of lane 1 (audit rows G2, G3) | none |
 | 9 | Final audit of all 164 scenarios | — | | last | none |
-| — | Re-label six hand-kept data files as authored | #539 | `5b4675f00` | ready for review; all checks passed on this head and Codex found nothing; conflicts with main since #567; the six data files and `packages/contract/src/rbac.ts` differ from main in header comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
+| — | Re-label six hand-kept data files as authored | #539 | `f3b78ef62` | ready to merge; CI green, no conflict; Codex found nothing; the audit tool flags its two `rbac.ts` files, where only header comments changed; the six data files and `packages/contract/src/rbac.ts` differ from main in header comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
 
 Known on main: the live end-to-end check failed once on `5ea348d4e` (customer portal "Reviews & Chat":
