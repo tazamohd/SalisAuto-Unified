@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1190,
-    "cases": 11404,
+    "suites": 1192,
+    "cases": 11419,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 965,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8207,
-      "CONTRACT": 681,
+      "UNIT_OR_API": 8220,
+      "CONTRACT": 683,
       "DATA_FIDELITY": 23
     }
   },
@@ -25533,6 +25533,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-IDENTITY-KEYS-TEST-TS",
+      "file": "packages/contract/test/identity-keys.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "identity keys (drizzle/0185)"
+      ],
+      "cases": [
+        "keeps the login normaliser identical to the stored one",
+        "formats a stored Saudi mobile the way the design writes it, and leaves the rest"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-IMPORT-TEMPLATES-TEST-TS",
       "file": "packages/contract/test/import-templates.test.ts",
       "kind": "CONTRACT",
@@ -39527,6 +39543,78 @@
       "caseCount": 17,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+      "file": "server/tests/identity-keys.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the SQL key functions match the contract",
+        "unique per tenant on the key",
+        "job cards link to the vehicle register",
+        "drizzle/0185 over data that already collides"
+      ],
+      "cases": [
+        "stores a customer phone in E.164 and refuses the same number typed another way",
+        "refuses a plate typed in another case or spacing, and frees a deleted car’s plate",
+        "refuses a SKU typed in another case",
+        "catches a CSV row that matches a record on file only by key",
+        "finds the registered car by plate, however it is typed, and gives it its owner",
+        "registers a plate the register does not hold, owned by the card’s customer",
+        "leaves an owned car’s owner alone",
+        "does not let a technician editing a card make a customer the car’s owner",
+        "links a card opened from a booking to the car by the booking’s plate",
+        "does not let a booking make its customer the owner of a registered car",
+        "refuses a vehicle id this tenant does not hold",
+        "opens a booking’s card unlinked when its plate is registered in a branch the caller cannot see",
+        "flags the later of each colliding pair, rewrites customer and staff sign-in phones, links what is certain and drops nothing"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/data-import/customers",
+          "norm": "data-import/customers"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "advisor",
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-IDENTITY-VERIFIER-PORT-TEST-TS",

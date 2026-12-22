@@ -15,7 +15,7 @@
     "audited": 268,
     "withMoneyColumns": 85,
     "rlsEnabled": 288,
-    "columns": 5327
+    "columns": 5333
   },
   "entities": [
     {
@@ -404,7 +404,6 @@
         "REL-LOAN-CONTRACTS-ORG-ID",
         "REL-EQUIPMENT-WARRANTIES-ORG-ID",
         "REL-CONTRACTS-ORG-ID",
-        "REL-PARTS-ORG-ID",
         "REL-PART-BRANCH-STOCK-ORG-ID",
         "REL-REORDER-RULES-ORG-ID",
         "REL-WAREHOUSE-ZONES-ORG-ID",
@@ -11475,6 +11474,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "phoneKey",
+          "column": "phone_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -11491,7 +11520,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "phone"
+            "phoneKey"
           ]
         },
         {
@@ -11537,6 +11566,30 @@
             "fleet_id"
           ],
           "referencesTable": "fleets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "customers_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -12009,6 +12062,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "plateKey",
+          "column": "plate_key",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -12025,7 +12108,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "plate"
+            "plateKey"
           ]
         },
         {
@@ -12079,6 +12162,30 @@
             "customer_id"
           ],
           "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "vehicles_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
           "referencesColumn": "id"
         }
       ],
@@ -51416,6 +51523,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "skuKey",
+          "column": "sku_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "duplicateOfId",
+          "column": "duplicate_of_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -51424,7 +51561,7 @@
           "unique": true,
           "columns": [
             "orgId",
-            "sku"
+            "skuKey"
           ]
         },
         {
@@ -51463,7 +51600,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "parts_duplicate_of_fk",
+          "columns": [
+            "orgId",
+            "duplicateOfId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "duplicate_of_id"
+          ],
+          "referencesTable": "t",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -51487,7 +51649,6 @@
       ],
       "collection": "parts",
       "relationshipsOut": [
-        "REL-PARTS-ORG-ID",
         "REL-PARTS-BRANCH-ID"
       ],
       "relationshipsIn": [

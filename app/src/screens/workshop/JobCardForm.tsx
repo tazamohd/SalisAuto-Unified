@@ -79,6 +79,10 @@ const jobCardSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
     /** The registered vehicle this card is for, when there is one. It is what
      *  ties the check-in odometer reading to the vehicle's history (CC-04). */
     vehicleId: z.string().optional(),
+    /** The plate, for a car not picked from the register. The server finds the
+     *  registered car on its plate key, or registers it, and links the card
+     *  (drizzle/0185) — so a card is never left tied to a label alone. */
+    vehiclePlate: z.string().trim().max(16).optional(),
     /** Asked for only after the server refused a reading lower than the
      *  vehicle's highest; sent as the supervisor override. */
     odometerOverrideReason: z.string().trim().max(500).optional(),
@@ -165,14 +169,16 @@ export function JobCardForm({
       complaint: job ? '' : (prefill?.complaint ?? ''),
       authorization: '',
       vehicleId: job ? '' : (prefill?.vehicleId ?? ''),
+      vehiclePlate: '',
       odometerOverrideReason: '',
     } satisfies JobCardFormValues,
     async onSubmit(values) {
-      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vehicleId, odometerOverrideReason, ...rest } =
+      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vehicleId, vehiclePlate, odometerOverrideReason, ...rest } =
         values
       const input = {
         ...rest,
         ...(vehicleId && !job ? { vehicleId } : {}),
+        ...(!vehicleId && vehiclePlate && !job ? { vehiclePlate } : {}),
         ...(odometerOverrideReason ? { odometerOverride: { reason: odometerOverrideReason } } : {}),
         ...vehicleSave(
           { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
@@ -350,6 +356,14 @@ export function JobCardForm({
             onSearch={setVehicleTerm}
             searching={registered.searching}
             hint="Pick the vehicle on file so its odometer history is kept."
+          />
+        )}
+        {editing || chosenVehicle ? null : (
+          <Field
+            name="vehiclePlate"
+            label="Plate"
+            placeholder={t('RUH 4821')}
+            hint="A plate already on file is linked to its vehicle; a new one is added to the register."
           />
         )}
         <Field name="service" label="Service" kind="select" options={SERVICE_OPTIONS} required />

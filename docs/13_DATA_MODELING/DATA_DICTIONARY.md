@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-22
 
-Every column of every table, 5327 in total.
+Every column of every table, 5333 in total.
 
 ## `organizations`
 
@@ -985,11 +985,13 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `last_visit_at` | timestamptz | nullable | — | — | — |
 | `last_visit_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `notes` | text | nullable | — | — | — |
+| `phone_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `customers_org_idx` | no | orgId, branchId |
-| `customers_org_phone_idx` | yes | orgId, phone |
+| `customers_org_phone_idx` | yes | orgId, phoneKey |
 | `customers_org_id_key` | yes | orgId, id |
 
 ## `vehicles`
@@ -1020,11 +1022,13 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 | `last_service_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `vehicle_type` | varchar(16) | nullable | — | — | — |
+| `plate_key` | varchar(32) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `vehicles_org_idx` | no | orgId, branchId |
-| `vehicles_org_plate_idx` | yes | orgId, plate |
+| `vehicles_org_plate_idx` | yes | orgId, plateKey |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles_org_id_key` | yes | orgId, id |
 
@@ -4235,10 +4239,12 @@ Contracts — Contract Management's register, for every agreement that is not al
 | `backorderable` | boolean | NOT NULL | — | false | — |
 | `zone_code` | varchar(16) | nullable | — | — | — |
 | `customer_visible` | boolean | NOT NULL | — | false | — |
+| `sku_key` | varchar(64) | nullable | — | — | — |
+| `duplicate_of_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `parts_org_sku_idx` | yes | orgId, sku |
+| `parts_org_sku_idx` | yes | orgId, skuKey |
 | `parts_org_idx` | no | orgId, branchId |
 | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts_org_id_key` | yes | orgId, id |
