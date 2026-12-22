@@ -133,11 +133,27 @@ export interface NextGenTechnologyRow extends EntityMeta {
   integrationStatus?: string
 }
 
+/** One check, as a recorded QC attempt holds it: the key, the label the
+ *  inspector saw, and whether the item passed. The server writes the
+ *  checklist it was given, one entry per item on the garage's list. */
+export interface QcChecklistEntry {
+  key: string
+  label: string
+  labelAr?: string
+  passed: boolean
+  note?: string
+}
+
 export interface QualityControlRow extends EntityMeta {
   id: string
   jobCardId: string
   status: string
   passed: boolean
+  /** The decision itself: `pass` or `return`. `status` is the server's word
+   *  for the same thing (`passed` / `returned`). */
+  result?: string
+  /** What was checked, as the inspector saw it. */
+  checklist?: QcChecklistEntry[]
   inspectedBy?: string
   inspectedAt?: string
   notes?: string
