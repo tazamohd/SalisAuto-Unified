@@ -29,6 +29,7 @@ import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stag
 import { useJobStage } from './useJobStage'
 import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { jobDeletable } from './job-delete'
+import { PanelNoAccess, isAccessRefusal } from './job-card-access'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 import { fetchWorkLines, type JobWorkLines } from './api'
 import {
@@ -82,9 +83,35 @@ export function JobCardDetail() {
    * invoice. Both are server-side filters rather than a list fetched and sieved
    * in the browser. An empty id matches nothing, which is the right answer
    * while there is no job to ask about. */
-  const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
+  /* ── 4.2.1 — the reads behind the panels this role may not make ──
+   *
+   *  A job card is assembled from several collections, and a role that may
+   *  open the card does not hold every grant behind it: the technician opens
+   *  the card to work on it and holds no `invoices` grant at all. A panel
+   *  whose read was refused used to show one of two lies — a spinner that
+   *  never resolved, or an empty list that read as "this job has no parts".
+   *
+   *  These checks shape what the screen shows. The server remains the
+   *  boundary, and a refusal it sends is honoured the same way
+   *  (`isAccessRefusal`). */
+  const mayReadInvoices = can('invoices', 'v')
+  const mayReadEstimates = can('estimates', 'v')
+  const mayReadCustomers = can('customers', 'v')
+  const mayReadVehicles = can('vehicles', 'v')
+  const mayReadRoster = can('technicians', 'v')
+  const mayReadWorkLines = can('jobcards', 'v')
+
+  const invoices = useCollection(
+    'invoices',
+    { filter: { jobCardId: job?._id ?? '' } },
+    { enabled: mayReadInvoices }
+  )
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+  const lines = useCollection(
+    'invoiceLines',
+    { filter: { invoiceId: invoice?._id ?? '' } },
+    { enabled: mayReadInvoices }
+  )
 
   /* The customer and vehicle are named on the job, not linked by id, so they
    * are searched on the server by the customer's name (customers search
@@ -94,11 +121,15 @@ export function JobCardDetail() {
   /* A card opened against a customer and vehicle record carries their ids
    * (`customerId`, `vehicleId`); those are fetched by id. The name search
    * below is only the fallback for a card opened with a name alone. */
-  const linkedCustomer = useEntity('customers', job?.customerId ?? undefined)
-  const linkedVehicle = useEntity('vehicles', job?.vehicleId ?? undefined)
-  const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) && !job?.customerId })
-  const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) && !job?.vehicleId })
-  const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
+  const linkedCustomer = useEntity('customers', mayReadCustomers ? (job?.customerId ?? undefined) : undefined)
+  const linkedVehicle = useEntity('vehicles', mayReadVehicles ? (job?.vehicleId ?? undefined) : undefined)
+  const customers = useCollection('customers', byCustomer, {
+    enabled: Boolean(job?.cust) && !job?.customerId && mayReadCustomers,
+  })
+  const vehicles = useCollection('vehicles', byCustomer, {
+    enabled: Boolean(job?.cust) && !job?.vehicleId && mayReadVehicles,
+  })
+  const technicians = useEntity('technicians', mayReadRoster ? (job?.assignedTechId ?? undefined) : undefined)
   const jobRef = job?._id ?? job?.id ?? ''
 
   /* The board's work items: `GET /jobs/:id/work-lines`, the live state of the
@@ -108,14 +139,24 @@ export function JobCardDetail() {
   const workLines = useQuery<JobWorkLines>({
     queryKey: ['job-work-lines', jobRef],
     queryFn: () => fetchWorkLines(jobRef),
-    enabled: Boolean(jobRef) && !isMobile && can('jobcards', 'v'),
+    enabled: Boolean(jobRef) && !isMobile && mayReadWorkLines,
     retry: false,
   })
   const workRows = workLines.data?.rows ?? []
   /* The approval the activity trail falls back to: only an `approved`
    * estimate on this card is one. */
-  const estimates = useCollection('estimates', { filter: { jobCardId: job?._id ?? '' } }, { enabled: Boolean(job?._id) })
+  const estimates = useCollection(
+    'estimates',
+    { filter: { jobCardId: job?._id ?? '' } },
+    { enabled: Boolean(job?._id) && mayReadEstimates }
+  )
   const approvedEstimate = ((estimates.data ?? []) as readonly EstimateRow[]).find((row) => row.status === 'approved')
+
+  /* The panels' own verdicts: the client's grant, or the server's refusal if
+   * it sent one. Either is enough to stop a panel claiming what it never
+   * read. */
+  const workLinesDenied = !mayReadWorkLines || isAccessRefusal(workLines.error)
+  const invoicesDenied = !mayReadInvoices || isAccessRefusal(invoices.error) || isAccessRefusal(lines.error)
 
   /* The navy app bar names the card and its place on the rail, «2 من 6». */
   useMobileAppBar({
@@ -186,6 +227,9 @@ export function JobCardDetail() {
    * nothing about it when the row records none. */
   const stageLabel = railLabelFor(job.stage)
   const status = jobStatusFor(job)
+  /* The parts panel's heading, for the case where the role may not read what
+   * backs it (4.2.1): the section keeps its title and says no access. */
+  const partsTitle = useBiLabel('Parts')
   const next = nextStageOf(job.stage)
   const actions = (
     <JobCardHeaderActions
@@ -221,7 +265,9 @@ export function JobCardDetail() {
     actions,
   }
 
-  if (isMobile) return <MobileLayout {...shared} stageLabel={stageLabel} />
+  if (isMobile) {
+    return <MobileLayout {...shared} stageLabel={stageLabel} denied={{ invoices: invoicesDenied }} />
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -287,16 +333,27 @@ export function JobCardDetail() {
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           <NextStep job={job} invoice={invoice} />
-          <WorkItemsPanel rows={workRows} loading={workLines.isLoading} />
-          <TechnicianNotesPanel rows={workRows} loading={workLines.isLoading} />
-          <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
+          <WorkItemsPanel rows={workRows} loading={workLines.isLoading} denied={workLinesDenied} />
+          <TechnicianNotesPanel rows={workRows} loading={workLines.isLoading} denied={workLinesDenied} />
+          {/* The parts panel is drawn by the caller when the role may not read
+            * what backs it: the section keeps its title and says no access.
+            * The gate sits here because the caller is what knows which
+            * collection backs the panel — a panel that later reads another
+            * collection moves its gate, not its shape. */}
+          {invoicesDenied ? (
+            <Panel icon="Package" title={partsTitle.both}>
+              <PanelNoAccess />
+            </Panel>
+          ) : (
+            <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
+          )}
           {/* The replaced parts' warranties belong to the Parts section above:
             * a sub-heading, so the page keeps the board's six sections. */}
           <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} headingLevel={3} />
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <CostSummary invoice={invoice} job={job} heading />
+          <CostSummary invoice={invoice} job={job} heading denied={invoicesDenied} />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
@@ -383,8 +440,10 @@ function MobileLayout({
   stageLabel,
   status,
   actions,
-}: SharedProps & { stageLabel: string }) {
+  denied,
+}: SharedProps & { stageLabel: string; denied: { invoices: boolean } }) {
   const { t, rtl } = usePreferences()
+  const partsTitle = useBiLabel('Parts')
   /* The technician's name comes off the card itself, so a role that may read
    * the card but not the technician roster still sees who is working on it. */
   const technicianName = job.assignedTechName ?? technician?.name
@@ -457,9 +516,15 @@ function MobileLayout({
         <AssignTechnicianControl job={job} currentName={technicianName} />
 
         <ServicesPanel job={job} />
-        <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
+        {denied.invoices ? (
+          <Panel icon="Package" title={partsTitle.both}>
+            <PanelNoAccess />
+          </Panel>
+        ) : (
+          <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
+        )}
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
-        <CostSummary invoice={invoice} job={job} />
+        <CostSummary invoice={invoice} job={job} denied={denied.invoices} />
 
         {hideContact || !customer ? null : (
           <Card dense className="flex flex-col gap-1">
@@ -712,6 +777,7 @@ function CostSummary({
   job,
   className,
   heading,
+  denied = false,
 }: {
   invoice?: InvoiceRow
   /** The card the totals belong to, so an uninvoiced one can offer the draft
@@ -722,6 +788,8 @@ function CostSummary({
    *  heading stays when there is no invoice, so the region says what it is
    *  and that it is empty rather than vanishing. */
   heading?: boolean
+  /** The role may not read the invoice these totals come from. */
+  denied?: boolean
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -729,6 +797,17 @@ function CostSummary({
   const title = heading ? (
     <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
   ) : null
+
+  /* The role may not read the invoice these totals come from. Saying "not
+   * invoiced yet" would be a claim about the card that was never made. */
+  if (denied) {
+    return (
+      <Card className={cn('flex flex-col gap-2 p-5', className)}>
+        {title}
+        <PanelNoAccess />
+      </Card>
+    )
+  }
 
   if (!invoice) {
     return (
