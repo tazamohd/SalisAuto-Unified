@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "totals": {
     "capabilities": 471,
     "product": 410,
@@ -18,7 +18,7 @@
     "hasLoadingState": 348,
     "hasErrorState": 342,
     "hasEmptyState": 351,
-    "hasSuccessState": 95,
+    "hasSuccessState": 94,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -29,10 +29,10 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 75,
+    "crudCreate": 74,
     "crudRead": 237,
-    "crudUpdate": 75,
-    "crudDelete": 47,
+    "crudUpdate": 74,
+    "crudDelete": 46,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 374
@@ -316,12 +316,12 @@
       "dataBacked": 13
     },
     "accounting": {
-      "total": 39,
-      "rendered": 39,
+      "total": 36,
+      "rendered": 36,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 38
+      "e2e": 36,
+      "dataBacked": 35
     },
     "jobcards": {
       "total": 32,
@@ -418,6 +418,14 @@
       "mobileOwed": 0,
       "e2e": 1,
       "dataBacked": 1
+    },
+    "expenses": {
+      "total": 3,
+      "rendered": 3,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 3,
+      "dataBacked": 3
     },
     "vehicles": {
       "total": 19,

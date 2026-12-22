@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1203,
-    "cases": 11476,
+    "suites": 1210,
+    "cases": 11569,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 697,
+      "FINANCIAL_INTEGRITY": 698,
       "SECURITY": 347,
-      "UNIT_OR_API": 8263,
-      "CONTRACT": 695,
+      "UNIT_OR_API": 8352,
+      "CONTRACT": 698,
       "DATA_FIDELITY": 23
     }
   },
@@ -8634,6 +8634,46 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-BANKOPENINGBALANCE-TEST-TSX",
+      "file": "app/tests/component/accounting/BankOpeningBalance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The balance as typed, and the day it is meant for",
+        "BankAccountManagement — the balance column",
+        "BankAccountManagement — Set opening balance"
+      ],
+      "cases": [
+        "opens on the day before the account’s first statement line, so every line counts",
+        "opens on today in Riyadh for an account with no line yet",
+        "shows the balance, and the two parts it is made of, for an account with an opening balance",
+        "labels a negative balance overdrawn, with its icon and its text",
+        "says \"no opening balance\", and draws no figure, for an account without one",
+        "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
+        "offers the form only to a role that holds accounting:e",
+        "renders the labels in Arabic",
+        "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
+        "sends a negative balance for an account that opens overdrawn",
+        "opens on today for an account with no line yet",
+        "refuses a form with no day",
+        "puts a refusal the server attributes to a field on that field, and keeps the form open",
+        "names the account the balance is for, exactly as its lines carry it"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/bank-accounts",
+          "norm": "bank-accounts"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-CHARTOFACCOUNTS-TEST-TSX",
       "file": "app/tests/component/accounting/ChartOfAccounts.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8674,6 +8714,49 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSEFORM-TEST-TSX",
+      "file": "app/tests/component/accounting/ExpenseForm.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The amount, to the halala",
+        "Expenses — Add expense",
+        "Expenses Management — Add expense"
+      ],
+      "cases": [
+        "offers no New Expense to a role without accounting:c",
+        "opens on the workshop’s today (Riyadh, not UTC), with the fields an expense holds and none it does not",
+        "sends the contract, field for field: the day, the category, the amount in whole halalas, the vendor",
+        "leaves the vendor out entirely when the expense has none",
+        "refuses a form with no category, and one with no day",
+        "shows the new expense on the list once the server holds it",
+        "carries an Idempotency-Key: the same one for the same expense, a new one when the expense changes",
+        "puts a refusal the server attributes to the amount on the amount field, and records nothing",
+        "shows a refusal that names no field at the form, and records nothing",
+        "says so, and sends nothing, on a build with no server behind it",
+        "renders in Arabic, with the amount’s digits kept left-to-right",
+        "offers Add Expense to a role that holds accounting:c, records through the same route, and reads its counts again",
+        "offers no Add Expense to a role without accounting:c"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/expenses",
+          "norm": "expenses"
+        },
+        {
+          "method": null,
+          "path": "/expenses-management",
+          "norm": "expenses-management"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSES-TEST-TSX",
@@ -9658,7 +9741,7 @@
       "cases": [
         "names the server read and shows no account or figure without the API",
         "lists each account the server grouped, by its real account label",
-        "shows the server totals in the KPIs and claims movement, not a balance",
+        "shows the server totals in the KPIs, and no balance where no opening balance is recorded",
         "takes the movement from the server\\'s whole-scope total, not from the rows it was given",
         "never names the movement a balance the screen does not hold",
         "shows the read failure with a retry"
@@ -11935,6 +12018,7 @@
         "takes its board counts from the server summary, not the page of rows",
         "offers approve on a pending claim and pay on an approved one, calling the named routes",
         "shows no lifecycle action for a role that holds no grant",
+        "offers the owner Add Expense and Approve, but not Pay",
         "reports a refused transition through the error toast, not a silent drop",
         "approves a pending claim, then pays the approved one — once",
         "reports a refused step in the server\\'s words and leaves the claim where it was",
@@ -11954,11 +12038,12 @@
         "offers no claim where the server would refuse it",
         "names a summary that cannot be read, and retries it"
       ],
-      "caseCount": 21,
+      "caseCount": 22,
       "touches": [],
       "touchesRoles": [
         "accountant",
         "frontdesk",
+        "owner",
         "manager"
       ]
     },
@@ -15135,6 +15220,30 @@
         "owner",
         "test",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-VAT-DEFAULT-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-vat-default.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Record a supplier bill — the input VAT it is offered (RAC9)"
+      ],
+      "cases": [
+        "a net with no VAT number yet offers nothing, and says that nothing will be claimed",
+        "the supplier’s VAT number fills in the standard 15% of the net, exactly",
+        "a bill for the whole purchase order carries the order’s own VAT, not the standard rate",
+        "a bill for part of that order is offered the standard rate, never a share of the order’s VAT",
+        "whatever the user types wins, and keeps winning when the net changes",
+        "a VAT typed as zero is the user’s call, warned about and still recordable",
+        "records the figure the form shows: the default is what the server receives",
+        "records the standard rate the same way, when no order is linked"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
@@ -21488,7 +21597,7 @@
       ],
       "cases": [
         "defines exactly 15 roles",
-        "defines exactly 39 modules",
+        "defines exactly 40 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -24332,7 +24441,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 15 roles × 39 modules × 6 actions",
+        "is the documented 15 roles × 40 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -24699,6 +24808,40 @@
         "no two keys share the same localStorage name"
       ],
       "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-SUPPLIER-BILL-VAT-TEST-TS",
+      "file": "app/tests/unit/supplier-bill-vat.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "standardVatHalalas — 15% of the net, to the halala",
+        "isVatNumber",
+        "defaultInputVat — carried from the order, else the standard rate, else nothing",
+        "zeroVatWarning — what to warn about when the VAT is zero",
+        "halalasToInput — what the form shows is what it records"
+      ],
+      "cases": [
+        "is the contract’s exact VAT on every net up to SAR 5,000.00",
+        "and on nets past where a float would drift",
+        "offers nothing for what is not a bill amount",
+        "a bill for the whole order carries the order’s own VAT, exactly — not the standard rate",
+        "and does so without a VAT number typed: the order’s VAT is the order’s",
+        "a bill for part of the order is offered the standard rate, never a share of the order’s VAT",
+        "an order that carries no VAT offers none, whole or in part",
+        "the standard rate when the supplier has a VAT number and no order is linked",
+        "nothing without a VAT number: input tax is claimable only on a valid tax invoice",
+        "nothing for what is not a bill amount, whatever else is known",
+        "every offered figure is whole halalas the bill can carry",
+        "nothing before there is a net to tax",
+        "nothing once the bill carries VAT",
+        "the likelier cause first: no VAT number on the bill",
+        "a plain zero when the number is there",
+        "an empty field, never a zero, when there is no figure to offer"
+      ],
+      "caseCount": 16,
       "touches": [],
       "touchesRoles": []
     },
@@ -25404,12 +25547,16 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "bankAccountSummary"
+        "bankAccountSummary",
+        "bankAccountOpeningBalance"
       ],
       "cases": [
-        "defines explicit integer halalas, signed movement, nullable imported labels and server totals"
+        "defines explicit integer halalas, signed movement, nullable imported labels and server totals",
+        "reports an account’s balance only whole: the opening balance, its day, the movement since and the balance, or none of them",
+        "accepts the label as the lines carry it, a signed whole number of halalas, and a real day",
+        "refuses anything else, each a field the route can name"
       ],
-      "caseCount": 1,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": []
     },
@@ -29478,6 +29625,54 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS",
+      "file": "server/tests/bank-account-opening-balance.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "PUT /accounting/bank-accounts/opening-balance · the contract",
+        "PUT /accounting/bank-accounts/opening-balance · who may",
+        "the balance, to the halala",
+        "recording again",
+        "tenant isolation"
+      ],
+      "cases": [
+        "refuses, naming the field, and records nothing",
+        "trims the label, as the import does before it stores one",
+        "is accounting:e: the accountant records; the owner, the manager and the front desk do not; no token is no one",
+        "is the opening balance plus the lines dated after the as-of day, that day itself excluded",
+        "counts a line dated on the as-of day once, not twice",
+        "is negative for an overdrawn account, whether it opened overdrawn or was driven there",
+        "lists a new account given its balance before its first statement, with nothing but the balance",
+        "joins on the label exactly: two labels that differ in case are two accounts",
+        "leaves the lines imported without an account label as they were, and with no balance",
+        "holds for an account with more movement than a 32-bit integer of halalas",
+        "replaces the balance, keeps one row, and leaves both figures in the audit trail",
+        "posts nothing to the ledger",
+        "a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one",
+        "keeps the table to its organization by policy, forced on every role"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/accounting/bank-accounts/opening-balance",
+          "norm": "accounting/bank-accounts/opening-balance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/bank-accounts/summary",
+          "norm": "accounting/bank-accounts/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "frontdesk"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS",
@@ -37933,6 +38128,134 @@
         "manager",
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+      "file": "server/tests/expenses-create.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /accounting/expenses · the contract",
+        "POST /accounting/expenses · the row",
+        "POST /accounting/expenses · the ledger",
+        "POST /accounting/expenses · a retry is not a second expense",
+        "POST /accounting/expenses · a tenant numbered before the counter existed",
+        "POST /accounting/expenses · tenant isolation"
+      ],
+      "cases": [
+        "refuses, naming the field: a status, an unknown field, and money that is not a positive whole number of halalas",
+        "refuses a role without accounting:c, before touching anything",
+        "records a pending expense under the organization’s next EXP number",
+        "stores what was sent, exactly, and presents it in the collection’s own shape",
+        "a vendor is optional: an expense with none is recorded with no vendor",
+        "writes the audit entry a lifecycle action gets",
+        "is numbered within its own organization: the neighbour starts its own series",
+        "posts nothing at the create; approval by someone else posts Dr 6000 / Cr 2000 once; payment posts Dr 2000 / Cr 1000 once",
+        "counts the new expense as pending on the board’s summary",
+        "with an Idempotency-Key, a retry returns the first response and records one expense",
+        "the same key with a different body is a 409, not a second expense",
+        "a malformed key is refused before anything is recorded",
+        "without a key, a double submission records two visible pending rows",
+        "the resync teaches the counter the codes already there, so the next is past them",
+        "a neighbouring organization cannot approve the expense, and is told it does not exist"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
+      "file": "server/tests/expenses-permission-module.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the expenses module · the owner records an expense",
+        "the expenses module · the owner still holds no ledger authority",
+        "the expenses module · approving and paying keep their rights"
+      ],
+      "cases": [
+        "accepts the owner\\'s record, and records it",
+        "still refuses the roles that never held the right, before touching anything",
+        "lets the owner read the board",
+        "cannot post a journal entry",
+        "cannot create a supplier bill",
+        "cannot register a payment",
+        "the accountant, who does hold accounting:c, still may",
+        "the owner approves an expense someone else recorded; the accountant pays it",
+        "the owner may not record and approve the same expense"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${expense._id}/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${expense._id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "technician",
+        "advisor",
+        "frontdesk"
       ]
     },
     {
