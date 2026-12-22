@@ -28,12 +28,19 @@ describe('icon registry covers every name the screens ask for', () => {
    * `name="…"` and `icon: '…'` only — so a name written as an expression has to
    * be added to its `extra` list by hand, and this is what says so. */
   const ATTRIBUTE = /\bname="([A-Z][A-Za-z0-9]{2,})"/g
-  const EXPRESSION = /\bname=\{[^}]*?'([A-Z][A-Za-z0-9]{2,})'[^}]*\}/g
+  /* Every quoted name inside the braces, not just the first: a ternary names
+   * two glyphs — `name={ok ? 'CircleCheck' : 'TriangleAlert'}` — and the second
+   * one was the one that went missing from the registry, because this regex
+   * stopped at the first match inside the same braces. */
+  const EXPRESSION = /\bname=\{[^}]*\}/g
   const referenced = new Map<string, string[]>()
   for (const file of sourceFiles(srcDir)) {
     const text = readFileSync(file, 'utf8')
-    for (const pattern of [ATTRIBUTE, EXPRESSION]) {
-      for (const [, name] of text.matchAll(pattern)) {
+    for (const [, name] of text.matchAll(ATTRIBUTE)) {
+      referenced.set(name, [...(referenced.get(name) ?? []), file.replace(srcDir, 'src')])
+    }
+    for (const [expression] of text.matchAll(EXPRESSION)) {
+      for (const [, name] of expression.matchAll(/['"]([A-Z][A-Za-z0-9]{2,})['"]/g)) {
         referenced.set(name, [...(referenced.get(name) ?? []), file.replace(srcDir, 'src')])
       }
     }

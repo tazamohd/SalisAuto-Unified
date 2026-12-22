@@ -163,6 +163,7 @@ import {
   Import,
   Inbox,
   Info,
+  Kanban,
   Key,
   KeyRound,
   Landmark,
@@ -170,6 +171,7 @@ import {
   Layers,
   LayoutDashboard,
   LayoutGrid,
+  LayoutList,
   Leaf,
   Library,
   LifeBuoy,
@@ -210,6 +212,7 @@ import {
   MousePointerClick,
   Navigation,
   Network,
+  OctagonAlert,
   Package,
   PackageCheck,
   PackagePlus,
@@ -330,13 +333,14 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-/** The 333 icon names referenced by the design bundle and the app,
- *  mapped to the 326 lucide exports behind them, so data-driven
+/** The 336 icon names referenced by the design bundle and the app,
+ *  mapped to the 329 lucide exports behind them, so data-driven
  *  lookups work without importing all ~1500. Names lucide has since renamed
  *  appear under the name the data uses. */
 export const ICONS: Record<string, LucideIcon> = {
   Activity,
   AlertCircle: CircleAlert,
+  AlertOctagon: OctagonAlert,
   AlertTriangle: TriangleAlert,
   Apple,
   Archive,
@@ -486,6 +490,7 @@ export const ICONS: Record<string, LucideIcon> = {
   HardHat,
   Hash,
   Headphones,
+  HeadphonesIcon: Headphones,
   Headset,
   Heart,
   HeartPulse,
@@ -499,6 +504,7 @@ export const ICONS: Record<string, LucideIcon> = {
   Import,
   Inbox,
   Info,
+  Kanban,
   Key,
   KeyRound,
   Landmark,
@@ -506,6 +512,7 @@ export const ICONS: Record<string, LucideIcon> = {
   Layers,
   LayoutDashboard,
   LayoutGrid,
+  LayoutList,
   Leaf,
   Library,
   LifeBuoy,
@@ -635,7 +642,6 @@ export const ICONS: Record<string, LucideIcon> = {
   Trash2,
   TrendingDown,
   TrendingUp,
-  TriangleAlert,
   Trophy,
   Truck,
   Twitter,

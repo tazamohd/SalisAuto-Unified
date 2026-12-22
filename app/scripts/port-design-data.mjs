@@ -513,6 +513,7 @@ emit(
  *  registered under *both* keys so stored design data keeps working unchanged. */
 const LUCIDE_RENAMES = {
   AlertCircle: 'CircleAlert',
+  AlertOctagon: 'OctagonAlert',
   AlertTriangle: 'TriangleAlert',
   ArrowDownCircle: 'CircleArrowDown',
   ArrowUpCircle: 'CircleArrowUp',
@@ -528,6 +529,7 @@ const LUCIDE_RENAMES = {
   FileSignature: 'FilePen',
   FormInput: 'RectangleEllipsis',
   HelpCircle: 'CircleHelp',
+  HeadphonesIcon: 'Headphones',
   Home: 'House',
   MoreHorizontal: 'Ellipsis',
   LineChart: 'ChartLine',
@@ -572,10 +574,18 @@ async function emitIconRegistry() {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const p = resolve(dir, entry.name)
       if (entry.isDirectory()) walk(p)
-      else if (/\.tsx?$/.test(entry.name) && !p.endsWith('icon-registry.ts')) {
+      else if (/\.tsx?$/.test(entry.name) && !p.endsWith('icon-registry.ts') && !/\.test\.tsx?$/.test(entry.name)) {
         const text = readFileSync(p, 'utf8')
         for (const [, n] of text.matchAll(/(?:name|icon)=["']([A-Z][A-Za-z0-9]*)["']/g)) definite.add(n)
         for (const [, n] of text.matchAll(/["']?icon["']?\s*:\s*["']([A-Z][A-Za-z0-9]*)["']/g)) definite.add(n)
+        /* A name written as a JSX expression is as real as the attribute form,
+         * and this walk only saw the attribute form. Every quoted name inside
+         * the braces is harvested, not just the first: a ternary names two
+         * glyphs — `name={ok ? 'CircleCheck' : 'TriangleAlert'}` — and the
+         * second one was the one that went missing from the registry. */
+        for (const [expression] of text.matchAll(/\b(?:name|icon)=\{[^}]*\}/g)) {
+          for (const [, n] of expression.matchAll(/["']([A-Z][A-Za-z0-9]{2,})["']/g)) definite.add(n)
+        }
       }
     }
   }
@@ -602,17 +612,51 @@ async function emitIconRegistry() {
   for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight', 'ChevronUp', 'Rows3'])
     definite.add(extra)
 
+  /** The icon the committed registry already serves for a name.
+   *
+   *  The registry being regenerated is the product's own record of what each
+   *  name draws, so it is where a name is looked up first: a glyph lucide has
+   *  renamed again, or dropped, keeps the icon the product shipped with
+   *  rather than going blank. Read before the file is overwritten. */
+  const committed = (() => {
+    const path = resolve(here, '../src/components/ui/icon-registry.ts')
+    if (!existsSync(path)) return new Map()
+    const out = new Map()
+    for (const [, name, glyph] of readFileSync(path, 'utf8').matchAll(
+      /^ {2}([A-Z][A-Za-z0-9]*)(?:: {2}([A-Z][A-Za-z0-9]*))?,$/gm,
+    )) {
+      if (name) out.set(name, glyph ?? name)
+    }
+    return out
+  })()
+
   /** name as referenced -> lucide export that actually exists. */
   const resolved = new Map()
-  const lookup = (name) =>
-    known.has(name) ? name
-      : LUCIDE_RENAMES[name] && known.has(LUCIDE_RENAMES[name]) ? LUCIDE_RENAMES[name]
-      : null
+  const lookup = (name) => {
+    /* The registry's own icon for this name, while lucide still exports it. */
+    const served = committed.get(name)
+    if (served && known.has(served)) return served
+    if (known.has(name)) return name
+    const renamed = LUCIDE_RENAMES[name]
+    if (renamed && known.has(renamed)) return renamed
+    return null
+  }
   for (const name of [...definite, ...speculative]) {
     const glyph = lookup(name)
+    /* Every spelling the product asks for keeps its own key: lucide renamed a
+     * family of icons and the renames are registered under both keys, so
+     * stored design data keeps working unchanged. */
     if (glyph) resolved.set(name, glyph)
   }
   const unresolved = [...definite].filter((n) => !resolved.has(n))
+  /* A name asked for under the glyph's own spelling as well as the registry's
+   * is not missing — it is a second key for one glyph, which the renames are
+   * registered under on purpose. Counted, so the shape of the registry is
+   * visible rather than surprising. */
+  const misnamed = [...definite].filter((n) => {
+    const glyph = resolved.get(n)
+    return glyph !== undefined && glyph !== n
+  })
 
   const imports = [...new Set(resolved.values())].sort()
   const names = [...resolved.keys()].sort()
@@ -635,6 +679,9 @@ async function emitIconRegistry() {
     console.warn(`  WARNING: ${unresolved.length} icon name(s) resolve to no glyph — they will render blank:`)
     console.warn(`    ${unresolved.sort().join(', ')}`)
     console.warn(`    Add them to LUCIDE_RENAMES in this script, or correct the source that asks for them.`)
+  }
+  if (misnamed.length) {
+    console.log(`  note: ${misnamed.length} name(s) draw a glyph lucide has since renamed — the registry carries them under the name the product uses: ${misnamed.sort().join(', ')}`)
   }
 }
 

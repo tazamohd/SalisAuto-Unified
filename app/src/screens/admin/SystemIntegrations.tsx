@@ -394,7 +394,7 @@ export function SystemIntegrations() {
       {!row.hasAdapter ? null : row.health ? (
         <span className="flex items-start gap-1.5">
           <Icon
-            name={row.health.ok ? 'CircleCheck' : 'TriangleAlert'}
+            name={row.health.ok ? 'CircleCheck' : 'AlertTriangle'}
             size={12}
             className={row.health.ok ? 'mt-0.5 flex-shrink-0 text-salis-blue' : 'mt-0.5 flex-shrink-0 text-salis-orange-ink'}
             aria-hidden
