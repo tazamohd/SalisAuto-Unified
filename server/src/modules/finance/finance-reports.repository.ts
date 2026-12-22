@@ -9,6 +9,8 @@
  *  the service's job (`finance-reports.service.ts`).
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
+import { INVOICE_PAYABLE_STATUSES } from '@salis/contract'
+import { riyadhToday } from '@salis/contract/rules'
 import {
   chartOfAccounts,
   creditNotes,
@@ -162,6 +164,67 @@ export async function summaryFromInvoices(
     group by ${invoices.status}
     order by ${invoices.status}
   `)
+}
+
+/* --------------------------------------------------- payable and overdue */
+
+/** The invoices that can still be paid, and the ones among them that are late.
+ *
+ *  Two sets, one rule.
+ *
+ *  **Payable** is the contract's `INVOICE_PAYABLE_STATUSES` — `unpaid`,
+ *  `partial` and `overdue`: the invoices that still carry money owed. A
+ *  draft has not been billed, a cancelled invoice was voided, and a paid or
+ *  credited one is finished, so none of them is money still owed.
+ *
+ *  **Overdue** is the part of that set the shared rule calls late: the due
+ *  date has passed, or the ageing job has already said so. The rule itself
+ *  lives in the contract (`isInvoiceOverdue`), and this is the same question
+ *  asked in SQL — over the same day (`riyadhToday`, the workshop's own
+ *  calendar, never the browser's) and the same statuses — so the server's
+ *  answer and the screen's badge cannot drift apart. */
+export interface PayableOverdueRow {
+  payable_count: number
+  payable_outstanding: number
+  overdue_count: number
+  overdue_outstanding: number
+}
+
+/** The payable and overdue figures over the range.
+ *
+ *  A status filter narrows the payable set as well, so asking for one status
+ *  answers the same question over that status only. */
+export async function payableAndOverdue(
+  tx: Tx,
+  range: DateRange,
+  status: string | null,
+): Promise<PayableOverdueRow> {
+  const today = riyadhToday()
+  const parts: SQL[] = [
+    sql`${invoices.deletedAt} is null`,
+    sql`${invoices.status} in (${sql.join(
+      INVOICE_PAYABLE_STATUSES.map((value) => sql`${value}`),
+      sql`, `,
+    )})`,
+    ...rangeOn(invoices.createdAt, range),
+  ]
+  if (status) parts.push(sql`${invoices.status} = ${status}`)
+  /* What the customer still owes this invoice: its total, less what was paid,
+   * less the credit that reduced the receivable. */
+  const balance = sql`${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}`
+  /* The shared rule, in SQL: the ageing job's word is taken, and otherwise the
+   * due date has passed. A row with no due date is never late. */
+  const late = sql`(${invoices.status} = 'overdue' or (${invoices.dueDate} is not null and ${invoices.dueDate} < ${today}::date))`
+  const [row] = await rows<PayableOverdueRow>(tx, sql`
+    select
+      count(*)::int                                                    as payable_count,
+      coalesce(sum(${balance}), 0)::bigint                            as payable_outstanding,
+      (count(*) filter (where ${late}))::int                          as overdue_count,
+      coalesce(sum(${balance}) filter (where ${late}), 0)::bigint      as overdue_outstanding
+    from ${invoices}
+    where ${whereFrom(parts)}
+  `)
+  return row ?? { payable_count: 0, payable_outstanding: 0, overdue_count: 0, overdue_outstanding: 0 }
 }
 
 /* ------------------------------------------------------------- VAT return */
