@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1249,
-    "cases": 11877,
+    "cases": 11873,
     "byKind": {
       "INVENTORY_INTEGRITY": 467,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8643,
+      "UNIT_OR_API": 8639,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -21364,21 +21364,17 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-PORT-DESIGN-GUARDS-TEST-TS",
-      "file": "app/tests/port-design-guards.test.ts",
+      "id": "TS-APP-TESTS-PORT-DESIGN-AUTHORED-TEST-TS",
+      "file": "app/tests/port-design-authored.test.ts",
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "the generator refuses to drop curated navigation"
+        "port-design owns only the files that derive from the design bundle"
       ],
       "cases": [
-        "reports the nav entry it would lose instead of writing the file",
-        "reports the spec screens it would lose",
-        "reports the spec details it would lose",
-        "leaves the guarded files exactly as they were",
-        "names the missing design source, so the fix is actionable"
+        "the generator has no overwrite escape hatch or skip bookkeeping left"
       ],
-      "caseCount": 5,
+      "caseCount": 1,
       "touches": [],
       "touchesRoles": []
     },

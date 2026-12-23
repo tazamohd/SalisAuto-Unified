@@ -178,7 +178,7 @@ The following areas are specific to SALIS AUTO and should be actively monitored 
 
 | Aspect                  | Questions to Ask                                                  |
 |-------------------------|-------------------------------------------------------------------|
-| Pipeline reliability    | Does `gms-data.js` -> `port-design-data.mjs` -> `data/generated/` run cleanly? |
+| Pipeline reliability    | Does `gms-data.js` -> `port-design-data.mjs` -> the generated files in `data/generated/` run cleanly (and leave `git status` clean)? |
 | Output correctness      | Are `screens.ts`, `nav.ts`, `rbac.ts`, `tables.ts`, `ar.ts`, `badges.ts` accurate? |
 | Regeneration triggers   | When should the pipeline re-run? Manual or CI-triggered?          |
 | Downstream impact       | Do downstream components handle regenerated changes gracefully?   |
@@ -236,7 +236,7 @@ The following areas are specific to SALIS AUTO and should be actively monitored 
 | ID       | Category | Description                                              | Anticipated Root Cause                  |
 |----------|----------|----------------------------------------------------------|-----------------------------------------|
 | LL-T01   | T        | PGlite `LIKE` behavior differs from PostgreSQL `ILIKE`   | PGlite collation settings differ        |
-| LL-T02   | T        | Generated `rbac.ts` out of sync after manual edit        | Pipeline not run after `gms-data.js` update |
+| LL-T02   | T        | `rbac.ts` out of sync with `packages/contract` after edit | Authored file; `rbac-parity.test.ts` catches it |
 | LL-P01   | P        | Sprint overcommitment in ZATCA sprints (6-7)             | ZATCA spec complexity underestimated    |
 | LL-C01   | C        | Arabic translation keys missing for new screens          | No checklist requiring AR keys in DoD   |
 | LL-Q01   | Q        | RTL layout broken on 3 screens after Tailwind upgrade    | No automated RTL visual regression      |

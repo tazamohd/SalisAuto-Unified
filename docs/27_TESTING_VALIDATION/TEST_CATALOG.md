@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-23
 
-1249 spec files containing 11877 test cases.
+1249 spec files containing 11873 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 917 | 8643 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 917 | 8639 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 59 | 706 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 413 | 5276 |
-| app | 632 | 5143 |
+| app | 632 | 5139 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -689,7 +689,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/partner-supplier-screens.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/parts-catalogue.test.tsx` | UNIT_OR_API | 4 | parts, manager, technician |
 | `app/tests/parts-flow-screens.test.tsx` | UNIT_OR_API | 33 | manager, procurement, accountant |
-| `app/tests/port-design-guards.test.ts` | UNIT_OR_API | 5 | — |
+| `app/tests/port-design-authored.test.ts` | UNIT_OR_API | 1 | — |
 | `app/tests/portal-booking-live.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/portal-customer.test.tsx` | UNIT_OR_API | 8 | customer |
 | `app/tests/portal-invoices-outstanding.test.tsx` | FINANCIAL_INTEGRITY | 2 | customer |

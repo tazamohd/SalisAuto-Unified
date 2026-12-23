@@ -1,10 +1,10 @@
 /** Authorization data, in the one place both sides read it from.
  *
- *  The frontend copy in `app/src/data/generated/rbac.ts` is generated from the
- *  design bundle; this copy is what the **server** enforces with. They are
- *  asserted identical by `server/tests/rbac-parity.test.ts` — if the design
- *  bundle changes the matrix and this file is not regenerated, that test fails
- *  rather than the API quietly granting more than the sidebar shows.
+ *  The frontend copy in `app/src/data/generated/rbac.ts` is an authored file;
+ *  this copy is what the **server** enforces with. They are asserted identical
+ *  by `server/tests/rbac-parity.test.ts` — if one is edited and the other is
+ *  not, that test fails rather than the API quietly granting more than the
+ *  sidebar shows.
  *
  *  Frontend RBAC is not a security boundary. It hides and disables; every
  *  request is re-checked here. */
