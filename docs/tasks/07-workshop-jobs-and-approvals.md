@@ -441,7 +441,22 @@ Candidate: `JobCards` `/job-cards`. Identity: counterpart reported. Historical r
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-23, A015; ready to close, live-data browser run not done):
+- **Identity.** The board `JobCards` is the routed screen `JobCards` at `/job-cards`. Variants: desktop, desktop dark, phone, phone dark. The board has no tablet composition; the screen uses the phone composition there.
+- **Defects found and fixed.** Tests in `app/tests/component/job-cards-board.test.tsx` unless named otherwise.
+  - A row and its number opened `/job-detail` again. A merge had undone the owner's decision (WAVE-0); both now open `/job-card-detail`.
+  - The list opened with the oldest card first, so today's cards were on the last page. It opens newest first, as the board does.
+  - A column header sorted only the 25 rows on screen. It sorts every card the filters leave. Priority sorts by urgency, not by the alphabet.
+  - The export wrote a customer name that opens with `=` as a spreadsheet formula. `app/src/lib/csv.ts` now writes it as text for every export that uses it. The export carries the plate and leaves the phone out, and says so when it fails.
+  - A change in the Priority or Service filter left the reader on a page that might no longer exist.
+  - The stage tiles spilled past the page edge at 1280.
+  - Body paint, AC service and oil change had no Arabic on this screen, and the filter showed stored codes such as `tire_service`.
+  - On a phone four filter controls filled the first screen. They open under one Filters button that counts what is chosen.
+- **Plate and phone, owed since WAVE-0, are built.** The plate is on the job row (`plate`), read from the linked live vehicle inside the caller's transaction, and can be searched with or without its space, in Latin or Arabic digits. The phone is not on the job row, because it is contact data: the list reads it from `/customers` with `filter[id]` for the page on screen, only for a role that holds `customers:v` and is not under "Customer contact details". Tests: `server/tests/job-card-plate.test.ts`, which covers a missing and a deleted vehicle, a technician, a role without the register, and another organization's customer.
+- **Deviations kept.** Service as a badge and the Priority column (owner, WAVE-0); no selection or bulk bar (FIX-007); one stage strip instead of the pill tabs (FIX-006); the canonical status on the chip, with the stage under it when work is in progress (SAL-08); New Job Card opens the form. Total cannot be sorted: it is read for the page on screen, so a sort would be a sort of one page.
+- **Design sweep.** `app/e2e/quadrants/JobCards.spec.ts` still expected the tabs and columns from before FIX-006 and failed three of its nine tests. It now checks the recorded decisions, with a new test for the row's destination, and passes 40 of 40 across light and dark, English and Arabic.
 
 ### BOARD-007
 

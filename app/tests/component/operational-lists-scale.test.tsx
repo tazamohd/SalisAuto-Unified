@@ -114,7 +114,7 @@ describe('the job-card register past 200 job cards', () => {
 
     /* Card 215 is past the API's 200-row ceiling — only a second page read
      * reaches it. */
-    await userEvent.click(screen.getByPlaceholderText(/search/i))
+    await userEvent.click(screen.getByRole('searchbox', { name: 'Search job cards' }))
     await userEvent.keyboard('JC-215')
     await waitFor(() => expect(screen.getByText('JC-215')).toBeInTheDocument())
     expect(screen.queryByText('JC-001')).toBeNull()

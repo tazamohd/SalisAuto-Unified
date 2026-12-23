@@ -638,6 +638,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -21858,6 +21859,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -21902,6 +21904,7 @@
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -21942,6 +21945,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -21988,6 +21992,7 @@
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
@@ -22033,6 +22038,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -22085,6 +22091,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -22143,6 +22150,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -22261,6 +22269,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -22306,6 +22315,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -22351,6 +22361,7 @@
         "createdAt"
       ],
       "filterable": [
+        "id",
         "type",
         "fleetId"
       ],
@@ -37741,6 +37752,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBS-BY-APPOINTMENT-TEST-TS",
@@ -37819,6 +37831,7 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -37892,6 +37905,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -37962,6 +37976,7 @@
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -38032,6 +38047,7 @@
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -38681,6 +38697,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -38742,6 +38759,7 @@
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -38811,6 +38829,7 @@
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
+        "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",

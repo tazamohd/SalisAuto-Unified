@@ -453,6 +453,11 @@ export const jobCardRow = appRow({
    *  false statement about the workshop's own work. The card names who is on
    *  it; that is a fact about the card, and it travels with the card. */
   assignedTechName: z.string().nullable(),
+  /** The linked vehicle's plate as the register holds it now, or null when the
+   *  card has no linked vehicle or the caller may not read that vehicle. Read
+   *  only: the plate belongs to the vehicle. The customer's phone is not here on
+   *  purpose; it is contact data and stays behind the customer register. */
+  plate: z.string().nullable(),
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),

@@ -10,12 +10,12 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | token | `customers` | — | 42 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 49 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers` | customers:? | token | `customers` | — | 43 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customers` | customers:? | token | `customers` | — | 50 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -53,7 +53,7 @@
 
 | Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
 | --- | --- | --- | --- | --- | --- | --- |
-| customers | `/customers` | `name`, `phone`, `email` | `name`, `phone`, `totalSpentHalalas`, `vehicleCount`, `createdAt` | `type`, `fleetId` | createdAt asc | yes |
+| customers | `/customers` | `name`, `phone`, `email` | `name`, `phone`, `totalSpentHalalas`, `vehicleCount`, `createdAt` | `id`, `type`, `fleetId` | createdAt asc | yes |
 | fleets | `/fleets` | `name`, `contactName` | `name`, `vehicleCount`, `contractValueHalalas`, `renewalDate`, `createdAt` | `contractStatus`, `contractType` | createdAt asc | yes |
 | partners | `/partners` | `name`, `nameAr`, `ref`, `vatNumber`, `crNumber`, `phone`, `email` | `name`, `ref`, `kind`, `createdAt` | `kind`, `active`, `customerKind`, `customerId`, `supplierId`, `isCompany` | name asc | yes |
 

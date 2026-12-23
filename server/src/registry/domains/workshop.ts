@@ -4,7 +4,7 @@
  *  place, so the order below is the order of the final list. */
 import * as s from '../../db/schema'
 import { count, meta, sarString } from '../../present'
-import { assignedTechNameOfRow, withAssignedTechNames } from '../derive'
+import { assignedTechNameOfRow, vehiclePlateOfRow, withAssignedTechNames, withVehiclePlates } from '../derive'
 import { define, type CollectionDef } from '../types'
 
 export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
@@ -21,7 +21,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     writable: true,
-    augment: withAssignedTechNames,
+    augment: async (tx, rows) => withVehiclePlates(tx, await withAssignedTechNames(tx, rows)),
     present: (row) => ({
       ...meta(row),
       id: row.code,
@@ -61,6 +61,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
        * `withAssignedTechNames`). It travels with the card so a role that may
        * read the card but not the roster still sees who is working on it. */
       assignedTechName: assignedTechNameOfRow(row),
+      plate: vehiclePlateOfRow(row),
       /* The appointment this job card was opened from (DF-007), or null for a
        * car that arrived at the counter. */
       appointmentId: row.appointmentId ?? null,

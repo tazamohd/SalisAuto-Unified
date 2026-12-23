@@ -5972,6 +5972,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customers",
         "jobs",
         "technicians"
       ],

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1239,
-    "cases": 11813,
+    "suites": 1241,
+    "cases": 11831,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
-      "E2E": 971,
+      "E2E": 972,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8585,
+      "UNIT_OR_API": 8602,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -4375,11 +4375,12 @@
         "JobCards — desktop",
         "opens the New Job Card form with no developer wording",
         "renders the board\\'s blocks, and the shell\\'s rather than the phone\\'s chrome",
-        "ships the six columns the data can fill, and invents nothing",
-        "the status rail narrows the table, and the pager agrees with it",
+        "ships the columns the demo data can fill, and invents nothing",
+        "the stage strip narrows the table, and the pager agrees with it",
+        "a row opens the board\\'s Job Card screen",
         "fits 1280 with the table, not the page, taking the overflow"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -12700,6 +12701,46 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARDS-BOARD-TEST-TSX",
+      "file": "app/tests/component/job-cards-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the job card list against its board"
+      ],
+      "cases": [
+        "opens newest first",
+        "sorts every card by a column, not only the page on screen",
+        "shows the plate and the phone of the linked records, for the page on screen",
+        "does not match every plate on a lone dash",
+        "opens the Job Card screen from the number and from the row",
+        "shows a customer by the name on record on a phone, never a translation of it",
+        "says where the work is under an in-progress status",
+        "exports every filtered card with its plate, and a formula in a name as text",
+        "says so when the export could not be saved",
+        "names a service filter in words, not by its stored code",
+        "clears every filter from the toolbar while rows still match"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "parts"
       ]
     },
     {
@@ -42918,6 +42959,48 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
+      "file": "server/tests/job-card-plate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the plate on a job card",
+        "customers read by id"
+      ],
+      "cases": [
+        "is on the detail and the list, for a role with no vehicle register too",
+        "is null with no vehicle and with a deleted one",
+        "leaves the customer’s phone off the card",
+        "serves the phone to a role that may read contacts, and only the rows asked for",
+        "sends a technician no phone, and refuses a role without the register",
+        "returns nothing for another organization’s customer"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jobs/PLT-1",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "owner",
+        "advisor",
+        "technician"
       ]
     },
     {

@@ -53,7 +53,7 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
       'etaAt', 'etaPaused',
       'expectedMinutes', 'expectedSetBy', 'expectedSource',
       /* `promisedAt` is what the customer was told, null until somebody is. */
-      'fuelEighths', 'id', 'odometerKm', 'pr', 'promisedAt', 'redoesJobCardId',
+      'fuelEighths', 'id', 'odometerKm', 'plate', 'pr', 'promisedAt', 'redoesJobCardId',
       'reportedIssues', 'st', 'stage', 'svc', 'veh',
       /* The vehicle label's parts and the check-in odometer (0052): null on a
        * seeded card, which was opened with a label only. */

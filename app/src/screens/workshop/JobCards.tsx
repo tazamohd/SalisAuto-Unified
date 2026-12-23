@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { useCommand, type Command } from '@/components/shell/commands'
-import { DataTable, type Column } from '@/components/ui/DataTable'
+import { compareValues, DataTable, type Column, type SortState, type SortValue } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { AdvancedFilters, type ActiveFilter, type FilterGroup } from '@/components/ui/AdvancedFilters'
@@ -17,15 +17,18 @@ import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { Money } from '@/components/ui/Money'
+import { PlateTag } from '@/components/ui/PlateTag'
+import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ErrorState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection, useWholeCollection } from '@/data/useCollection'
 import { jobTotalsApi, type JobTotal } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
-import { BOARD_STATUSES, jobStatusFor, RAIL_STAGES, railIndexForJob, type JobRow } from './stages'
+import { BOARD_STATUSES, isJobStage, jobStatusFor, RAIL_STAGES, railIndexForJob, railLabelFor, type JobRow } from './stages'
 
 /** The list's row. `JobRow` is `RowOf<'jobs'>` plus the fields the live
  *  server serves and the generated fixture row does not — `assignedTechId`
@@ -40,6 +43,22 @@ const PAGE_SIZE = 25
 
 type Period = 'any' | 'week'
 
+/** The board opens a row on the ported Job Card screen. */
+const jobCardRoute = (id: string) => `/job-card-detail?id=${encodeURIComponent(id)}`
+
+/** What each sortable column orders by. The table is handed one page, so the
+ *  screen sorts the whole list before cutting the page out of it. */
+const SORT_VALUES: Readonly<Record<string, (job: Job) => SortValue>> = {
+  id: (job) => job.id,
+  cust: (job) => job.cust,
+  svc: (job) => job.svc,
+  pr: (job) => PRIORITY_ORDER.indexOf(job.pr),
+  st: (job) => BOARD_STATUSES.findIndex((entry) => entry.id === jobStatusFor(job).key),
+}
+
+/** Low to urgent, so sorting by priority follows urgency and not the alphabet. */
+const PRIORITY_ORDER: readonly string[] = ['low', 'medium', 'high', 'urgent']
+
 /** Job card registry — the workshop's work queue (JobCards.dc.html).
  *
  *  "New Job Card" is gated on `jobcards:c`: a technician or QC inspector can
@@ -47,10 +66,13 @@ type Period = 'any' | 'week'
  *  shown-and-rejected. The server re-checks the same grant on `POST /jobs`;
  *  hiding the button is what the user sees, not what stops them (§36).
  *
- *  The design's list also draws a plate per row; the `jobs` list row does not
- *  carry it (the plate lives on the vehicle), so it is not drawn rather than
- *  filled with a dash on every row. Opened date and technician are drawn
- *  from the row's own `_createdAt` and `assignedTechId`.
+ *  BOARD-006 · the plate comes with the card (`plate`, from its linked
+ *  vehicle) and can be searched. The phone does not: it is contact data, so
+ *  it is read from the customer register for the page on screen, by a role
+ *  that may read it there. A card with no linked record shows neither.
+ *
+ *  The list opens newest first, and a column header sorts every card the
+ *  filters leave, not the page on screen.
  *
  *  FIX-009 · the Total column. A job's money lives on its documents, so the
  *  total is the server's answer to `GET /job-totals` for the page on screen:
@@ -98,6 +120,8 @@ export function JobCards() {
   const [techFilter, setTechFilter] = useState('')
   const [period, setPeriod] = useState<Period>('any')
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<SortState | null>(null)
+  const toast = useToast()
 
   useMobileAppBar({ title: t('Job Cards') })
 
@@ -143,7 +167,7 @@ export function JobCards() {
     const unique = (fn: (job: Job) => string) => [...new Set(rows.map(fn))].filter(Boolean)
     return [
       { id: 'priority', label: 'Priority', icon: 'Flag', options: unique((j) => j.pr) },
-      { id: 'service', label: 'Service Type', icon: 'Wrench', options: unique((j) => j.svc) },
+      { id: 'service', label: 'Service Type', icon: 'Wrench', options: unique((j) => j.svc), optionLabel: (value) => value.replace(/_/g, ' ') },
     ]
   }, [rows])
 
@@ -154,8 +178,11 @@ export function JobCards() {
     if (status !== 'all') result = result.filter((job) => jobStatusFor(job).key === status)
     const needle = query.trim().toLowerCase()
     if (needle) {
+      const plateNeedle = plateKey(needle)
       result = result.filter((job) =>
-        [job.id, job.cust, job.veh].some((field) => (field ?? '').toLowerCase().includes(needle))
+        [job.id, job.cust, job.veh, job.plate].some((field) => (field ?? '').toLowerCase().includes(needle)) ||
+        /* A plate is typed with or without its space, in either digits. */
+        (job.plate && plateNeedle ? plateKey(job.plate).includes(plateNeedle) : false)
       )
     }
     if (activeFilters.length > 0) {
@@ -182,10 +209,14 @@ export function JobCards() {
   }, [rows, query, activeFilters, techFilter, period, status])
 
   const stageIndex = stageFilter ? RAIL_STAGES.findIndex((stage) => stage.id === stageFilter) : -1
-  const filtered = useMemo(
-    () => (stageIndex < 0 ? narrowed : narrowed.filter((job) => railIndexForJob(job) === stageIndex)),
-    [narrowed, stageIndex]
-  )
+  const filtered = useMemo(() => {
+    const kept = stageIndex < 0 ? [...narrowed] : narrowed.filter((job) => railIndexForJob(job) === stageIndex)
+    const value = sort ? SORT_VALUES[sort.key] : undefined
+    const newestFirst = (a: Job, b: Job) => (b._createdAt ?? '').localeCompare(a._createdAt ?? '')
+    if (!sort || !value) return kept.sort(newestFirst)
+    const factor = sort.direction === 'ascending' ? 1 : -1
+    return kept.sort((a, b) => factor * compareValues(value(a), value(b), language) || newestFirst(a, b))
+  }, [narrowed, stageIndex, sort, language])
   /* One count per stage, over the same narrowed list the rows come from. */
   const pipelineStages = RAIL_STAGES.map((stage, index) => ({
     ...stage,
@@ -228,6 +259,23 @@ export function JobCards() {
     for (const entry of jobTotals.data?.totals ?? []) byJob.set(entry.jobCardId, entry)
     return byJob
   }, [jobTotals.data])
+
+  /* The phones of the customers on the page, from the register that guards
+   * them: the read is refused without `customers:v`, and the server drops the
+   * phone for a role the contact rule hides it from. */
+  const mayReadPhones = can('customers', 'v') && !fieldHidden('Customer contact details')
+  const customerIds = [...new Set(pageRows.map((job) => job.customerId).filter((id): id is string => Boolean(id)))].sort()
+  const customers = useCollection(
+    'customers',
+    { filter: { id: customerIds.join(',') }, pageSize: PAGE_SIZE },
+    { enabled: mayReadPhones && customerIds.length > 0 },
+  )
+  const phoneOf = new Map<string, string>()
+  if (mayReadPhones) {
+    for (const customer of (customers.data ?? []) as readonly { _id?: string; phone?: string | null }[]) {
+      if (customer._id && customer.phone) phoneOf.set(customer._id, customer.phone)
+    }
+  }
   const openCount = rows.filter((job) => OPEN_STATUSES.has(jobStatusFor(job).key)).length
   const filtering = Boolean(query.trim() || activeFilters.length || techFilter || period !== 'any' || status !== 'all' || stageFilter)
 
@@ -252,22 +300,23 @@ export function JobCards() {
   }
 
   function exportRows(list: readonly Job[]) {
-    const header = ['Job Card', 'Opened on', 'Customer', 'Vehicle', 'Service', 'Priority', 'Status', 'Technician']
-    const lines = list.map((job) =>
-      [
-        job.id,
-        job._createdAt ?? '',
-        job.cust,
-        job.veh,
-        job.svc,
-        job.pr,
-        jobStatusFor(job).key,
-        techName(job.assignedTechId) ?? '',
-      ]
-        .map(csvCell)
-        .join(',')
+    const header = ['Job Card', 'Opened on', 'Customer', 'Vehicle', 'Plate', 'Service', 'Priority', 'Status', 'Technician']
+    const lines = list.map((job) => [
+      job.id,
+      job._createdAt ?? '',
+      job.cust,
+      job.veh,
+      job.plate ?? '',
+      t((job.svc ?? '').replace(/_/g, ' ')),
+      t(job.pr),
+      t(jobStatusFor(job).label),
+      techName(job.assignedTechId) ?? '',
+    ])
+    const saved = downloadCsv(
+      `job-cards-${new Date().toISOString().slice(0, 10)}.csv`,
+      toCsv(header.map((label) => t(label)), lines),
     )
-    downloadCsv(`job-cards-${new Date().toISOString().slice(0, 10)}.csv`, [header.join(','), ...lines])
+    if (!saved) toast.show({ title: t('Export failed'), error: true })
   }
 
   const opened = (job: Job) => (job._createdAt ? formatDate(job._createdAt, language) : '—')
@@ -281,24 +330,42 @@ export function JobCards() {
       header: 'Job Card',
       cell: (job) => (
         <span className="flex flex-col items-start">
-          <MonoId id={job.id} to={`/job-detail?id=${job.id}`} />
+          <MonoId id={job.id} to={jobCardRoute(job.id)} />
           <span className="whitespace-nowrap text-xs text-muted">{opened(job)}</span>
         </span>
       ),
       sortKey: 'id',
-      sortValue: (job) => job.id,
     },
     {
       header: 'Customer',
-      cell: (job) => <span className="font-semibold text-heading">{job.cust}</span>,
+      cell: (job) => {
+        const phone = job.customerId ? phoneOf.get(job.customerId) : undefined
+        return (
+          <span className="flex flex-col items-start">
+            <span className="font-semibold text-heading">{job.cust}</span>
+            {phone ? (
+              <span dir="ltr" className="whitespace-nowrap text-xs text-muted">
+                {phone}
+              </span>
+            ) : null}
+          </span>
+        )
+      },
       sortKey: 'cust',
-      sortValue: (job) => job.cust,
     },
-    { header: 'Vehicle', cell: (job) => job.veh },
+    {
+      header: 'Vehicle',
+      cell: (job) => (
+        <span className="flex flex-col items-start gap-1">
+          <span>{job.veh}</span>
+          {job.plate ? <PlateTag plate={job.plate} /> : null}
+        </span>
+      ),
+    },
     {
       header: 'Service',
       cell: (job) => <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />,
-      sortValue: (job) => job.svc,
+      sortKey: 'svc',
     },
     {
       /* Priority stands in its own column, as the board's header row draws
@@ -306,13 +373,17 @@ export function JobCards() {
        *  urgency is exactly what a counter wants to order by. */
       header: 'Priority',
       cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} />,
-      sortValue: (job) => job.pr,
+      sortKey: 'pr',
     },
     {
       header: 'Status',
-      cell: (job) => <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>,
+      cell: (job) => (
+        <span className="flex flex-col items-start gap-1">
+          <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>
+          {stageNote(job)}
+        </span>
+      ),
       sortKey: 'st',
-      sortValue: (job) => jobStatusFor(job).label,
     },
     {
       header: 'Technician',
@@ -328,6 +399,13 @@ export function JobCards() {
         ]
       : []),
   ]
+
+  /** Where the work is, under the chip: "In Progress" covers four stages, and
+   *  the other statuses already name theirs. */
+  function stageNote(job: Job) {
+    if (jobStatusFor(job).key !== 'in_progress' || !isJobStage(job.stage)) return null
+    return <span className="whitespace-nowrap text-xs text-muted">{t(railLabelFor(job.stage))}</span>
+  }
 
   /** One job's total, or why there is none. */
   function totalCell(job: Job) {
@@ -351,69 +429,94 @@ export function JobCards() {
     )
   }
 
+  /* On a phone the search and one Filters button stay in reach and the rest
+   * open under them, so the first card is on the first screen. The button
+   * counts what is chosen, so a closed filter is never a hidden one. */
+  const chosen =
+    activeFilters.length +
+    (isMobile ? [techFilter !== '', status !== 'all', period !== 'any'].filter(Boolean).length : 0)
+  const filtersButton = (
+    <Button
+      variant="secondary"
+      onClick={() => setShowFilters(!showFilters)}
+      aria-expanded={showFilters}
+      aria-label={isMobile ? (chosen > 0 ? `${t('Filters')} (${chosen})` : t('Filters')) : undefined}
+    >
+      <Icon name="SlidersHorizontal" size={16} />
+      {isMobile ? null : t('Filters')}
+      {chosen > 0 ? ` (${chosen})` : null}
+    </Button>
+  )
+
   const toolbar = (
     <ListToolbar className={isMobile ? 'px-4 py-3' : undefined}>
-      <Search
-        value={query}
-        onChange={(next) => {
-          setQuery(next)
-          setPage(1)
-        }}
-        label="Search job cards"
-        placeholder={t('Search job cards...')}
-        className="min-w-[220px] flex-1"
-      />
-      <Select
-        aria-label={t('Technician')}
-        value={techFilter}
-        onChange={(event) => {
-          setTechFilter(event.target.value)
-          setPage(1)
-        }}
-        className="w-auto min-w-[160px]"
-      >
-        <option value="">{t('All technicians')}</option>
-        {techOptions.map((tech) => (
-          <option key={tech.id} value={tech.id}>
-            {tech.name}
-          </option>
-        ))}
-      </Select>
-      <Select
-        aria-label={t('Status')}
-        value={status}
-        onChange={(event) => pickStatus(event.target.value)}
-        className="w-auto min-w-[140px]"
-      >
-        <option value="all">{t('All statuses')}</option>
-        {BOARD_STATUSES.map((entry) => (
-          <option key={entry.id} value={entry.id}>
-            {t(entry.label)}
-          </option>
-        ))}
-      </Select>
-      <Select
-        aria-label={t('Opened on')}
-        value={period}
-        onChange={(event) => {
-          setPeriod(event.target.value as Period)
-          setPage(1)
-        }}
-        className="w-auto min-w-[140px]"
-      >
-        <option value="any">{t('Any time')}</option>
-        <option value="week">{t('This week')}</option>
-      </Select>
-      <Button
-        variant="secondary"
-        onClick={() => setShowFilters(!showFilters)}
-        aria-expanded={showFilters}
-        aria-label={isMobile ? t('Filters') : undefined}
-      >
-        <Icon name="SlidersHorizontal" size={16} />
-        {isMobile ? null : t('Filters')}
-        {activeFilters.length > 0 ? ` (${activeFilters.length})` : null}
-      </Button>
+      {/* On a phone the search keeps its own line, so opening the filters
+       *  cannot squeeze it. */}
+      <div className={isMobile ? 'flex w-full items-center gap-3' : 'contents'}>
+        <Search
+          value={query}
+          onChange={(next) => {
+            setQuery(next)
+            setPage(1)
+          }}
+          label="Search job cards"
+          placeholder={t('Job number, plate or customer')}
+          className={isMobile ? 'min-w-0 flex-1' : 'min-w-[220px] flex-1'}
+        />
+        {isMobile ? filtersButton : null}
+      </div>
+      {!isMobile || showFilters ? (
+        <>
+          <Select
+            aria-label={t('Technician')}
+            value={techFilter}
+            onChange={(event) => {
+              setTechFilter(event.target.value)
+              setPage(1)
+            }}
+            className="w-auto min-w-[160px]"
+          >
+            <option value="">{t('All technicians')}</option>
+            {techOptions.map((tech) => (
+              <option key={tech.id} value={tech.id}>
+                {tech.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t('Status')}
+            value={status}
+            onChange={(event) => pickStatus(event.target.value)}
+            className="w-auto min-w-[140px]"
+          >
+            <option value="all">{t('All statuses')}</option>
+            {BOARD_STATUSES.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {t(entry.label)}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t('Opened on')}
+            value={period}
+            onChange={(event) => {
+              setPeriod(event.target.value as Period)
+              setPage(1)
+            }}
+            className="w-auto min-w-[140px]"
+          >
+            <option value="any">{t('Any time')}</option>
+            <option value="week">{t('This week')}</option>
+          </Select>
+        </>
+      ) : null}
+      {isMobile ? null : filtersButton}
+      {/* With no rows left, the empty state carries this button instead. */}
+      {filtering && filtered.length > 0 ? (
+        <Button variant="ghost" onClick={clearFilters}>
+          {t('Clear filters')}
+        </Button>
+      ) : null}
     </ListToolbar>
   )
 
@@ -451,11 +554,18 @@ export function JobCards() {
               <AdvancedFilters
                 groups={filterGroups}
                 active={activeFilters}
-                onSelect={(groupId, value) => setActiveFilters((prev) => [...prev, { groupId, value }])}
-                onRemove={(groupId, value) =>
+                onSelect={(groupId, value) => {
+                  setActiveFilters((prev) => [...prev, { groupId, value }])
+                  setPage(1)
+                }}
+                onRemove={(groupId, value) => {
                   setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))
-                }
-                onClear={() => setActiveFilters([])}
+                  setPage(1)
+                }}
+                onClear={() => {
+                  setActiveFilters([])
+                  setPage(1)
+                }}
               />
             ) : null}
           </div>
@@ -474,7 +584,12 @@ export function JobCards() {
             loading={isLoading}
             toolbar={toolbar}
             minWidth={960}
-            onRowClick={(job) => navigate(`/job-detail?id=${job.id}`)}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next)
+              setPage(1)
+            }}
+            onRowClick={(job) => navigate(jobCardRoute(job.id))}
             /* The pager is always drawn, as the board's footer is, so its
              * "of n" is the list's own count even on one page. */
             pagination={{ page: current, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setPage }}
@@ -485,7 +600,10 @@ export function JobCards() {
                   code
                   trailing={<StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>}
                 />
-                <MobileCardRow>{job.cust}</MobileCardRow>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 font-semibold text-heading">{job.cust}</span>
+                  {job.plate ? <PlateTag plate={job.plate} className="flex-shrink-0" /> : null}
+                </div>
                 <MobileCardRow>{job.veh}</MobileCardRow>
                 <div className="flex flex-wrap items-center gap-2">
                   <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />
@@ -521,27 +639,19 @@ export function JobCards() {
   )
 }
 
+/** How plates are compared, as the server keys them: no spaces or separators,
+ *  one case, Arabic digits read as Latin ones. */
+function plateKey(value: string): string {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\s\-_.·]/g, '')
+    .toUpperCase()
+}
+
 /** Sunday 00:00 local — the first day of the Saudi working week. */
 function startOfWeek(now: Date): Date {
   const start = new Date(now)
   start.setHours(0, 0, 0, 0)
   start.setDate(start.getDate() - start.getDay())
   return start
-}
-
-/** One CSV field, quoted when it holds a comma, quote or line break. */
-function csvCell(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
-}
-
-/** Save the lines as a UTF-8 CSV with a BOM, so Excel opens Arabic names
- *  in the right encoding. */
-function downloadCsv(filename: string, lines: readonly string[]) {
-  const blob = new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
 }

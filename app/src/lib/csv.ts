@@ -6,7 +6,11 @@
  *  newline, and double any embedded quote. Everything is coerced to string
  *  first so a number or a boolean cannot slip through unquoted-but-unsafe. */
 function csvCell(value: unknown): string {
-  const text = value == null ? '' : String(value)
+  const raw = value == null ? '' : String(value)
+  /* A spreadsheet runs a cell that opens with one of these as a formula, and a
+   * customer's name is text somebody typed. An apostrophe makes it text; a
+   * number or a phone keeps its sign. */
+  const text = /^[=+\-@\t\r]/.test(raw) && !/^[+-]?\d[\d ,.]*%?$/.test(raw) ? `'${raw}` : raw
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 

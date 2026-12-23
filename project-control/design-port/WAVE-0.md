@@ -419,8 +419,9 @@ invented. Five items are owed, and the fifth was found on the way:
 2. ~~**total column** — needs an estimate or invoice join.~~ **Built, FIX-009 (2026-12-19)**:
    `GET /job-totals` serves each job's live invoices net of credit, else its latest approved
    estimate, to roles that may read those documents; the list draws it as a Total column.
-3. **phone sub-line** — needs a customer join.
-4. **plate sub-line** — needs a vehicle join.
+3. ~~**phone sub-line** — needs a customer join.~~ **Built, BOARD-006 (2026-12-23)**: read from the
+   customer register for the page on screen, behind that register's own permission.
+4. ~~**plate sub-line** — needs a vehicle join.~~ **Built, BOARD-006 (2026-12-23)**: `plate` on the job row.
 5. **the Export button** — the board draws it and `GET /jobs/export` **already exists** on the
    server (`routes/collections.ts`, generic per collection, gated on `jobcards:x`, audited). What
    is missing is on the app side: `Collection` in `app/src/data/repository/types.ts` has no

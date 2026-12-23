@@ -1,6 +1,6 @@
 /** Derivations the collection presenters and `augment` hooks share: partner
  *  resolution (finance F1-05) and the time & attendance value normalisers. */
-import { inArray, or } from 'drizzle-orm'
+import { and, inArray, isNull, or } from 'drizzle-orm'
 import * as s from '../db/schema'
 import type { Tx } from '../db/tenant'
 import type { DbRow } from './types'
@@ -93,6 +93,23 @@ export async function withAssignedTechNames(tx: Tx, rows: DbRow[]): Promise<DbRo
 
 export const assignedTechNameOfRow = (row: object): string | null =>
   (row as { assignedTechName?: string | null }).assignedTechName ?? null
+
+/** Each card's plate, read from its linked vehicle once for the whole page and
+ *  inside the caller's transaction, so a vehicle RLS hides stays hidden. */
+export async function withVehiclePlates(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {
+  const vehicleIdOf = (row: DbRow) => (row as { vehicleId?: string | null }).vehicleId ?? null
+  const ids = [...new Set(rows.map(vehicleIdOf).filter((id): id is string => Boolean(id)))]
+  if (ids.length === 0) return rows
+  const found = await tx
+    .select({ id: s.vehicles.id, plate: s.vehicles.plate })
+    .from(s.vehicles)
+    .where(and(inArray(s.vehicles.id, ids), isNull(s.vehicles.deletedAt)))
+  const byId = new Map(found.map((vehicle) => [vehicle.id, vehicle.plate]))
+  return rows.map((row) => ({ ...row, vehiclePlate: byId.get(vehicleIdOf(row) ?? '') ?? null }))
+}
+
+export const vehiclePlateOfRow = (row: object): string | null =>
+  (row as { vehiclePlate?: string | null }).vehiclePlate ?? null
 
 /* ── BLK-013 pack T: time & attendance ── */
 /** A `timestamptz` as ISO-8601. The driver hands back a `Date` from a drizzle
