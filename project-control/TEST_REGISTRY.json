@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,13 +12,13 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1216,
-    "cases": 11609,
+    "cases": 11613,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
-      "SECURITY": 347,
+      "SECURITY": 351,
       "UNIT_OR_API": 8396,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
@@ -52401,6 +52401,7 @@
         "static PERMS remains the canonical fallback",
         "DB cells override static PERMS in both directions",
         "cache invalidation and soft-delete",
+        "cross-branch consistency within one org",
         "cross-tenant isolation",
         "the matrix editor stays on static PERMS",
         "matrix writes are validated and audited",
@@ -52419,6 +52420,10 @@
         "applies an update on the next request",
         "does not authorize a soft-deleted cell",
         "ignores soft-deleted rows at the provider, not just in the UI",
+        "writes org-level cells with no branch stamp",
+        "applies a deny written in branch 1 to a principal in branch 2",
+        "reads the same matrix whichever branch loads it first",
+        "does not let one branch's cached matrix answer for another",
         "does not apply another org\\'s matrix cells",
         "keeps a grant written for org B out of org A",
         "lets a read-only manager view the matrix but not write it",
@@ -52443,7 +52448,7 @@
         "refuses a self-scoped update and leaves the cell as it was",
         "applies a cell written for the customer role when the customer principal loads the matrix"
       ],
-      "caseCount": 33,
+      "caseCount": 37,
       "touches": [
         {
           "method": "GET",

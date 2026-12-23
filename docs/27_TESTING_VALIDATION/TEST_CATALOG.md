@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-20
+**Status:** GENERATED · **Sources as of:** 2026-12-23
 
-1216 spec files containing 11609 test cases.
+1216 spec files containing 11613 test cases.
 
 ## What this document claims, and what it does not
 
@@ -27,7 +27,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 57 | 695 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 35 | 462 | Stock movement, reservation, procurement receipt arithmetic |
-| SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 21 | 351 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
 
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 405 | 5204 |
+| server | 405 | 5208 |
 | app | 611 | 4963 |
 | browser | 160 | 1099 |
 
@@ -1166,7 +1166,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/push-notifications.test.ts` | UNIT_OR_API | 30 | advisor, owner, customer, test |
 | `server/tests/qc-summary.test.ts` | UNIT_OR_API | 5 | qc, manager, technician, owner, hr, customer |
 | `server/tests/rbac-lab.test.ts` | SECURITY | 4 | — |
-| `server/tests/rbac-matrix-enforcement.test.ts` | SECURITY | 33 | owner, accountant, supplier, manager, technician, customer |
+| `server/tests/rbac-matrix-enforcement.test.ts` | SECURITY | 37 | owner, accountant, supplier, manager, technician, customer |
 | `server/tests/rbac-parity.test.ts` | SECURITY | 4 | — |
 | `server/tests/reconcile.test.ts` | UNIT_OR_API | 4 | owner, accountant |
 | `server/tests/referrals.test.ts` | UNIT_OR_API | 8 | owner, advisor, technician |
