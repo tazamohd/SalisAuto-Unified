@@ -7,9 +7,17 @@
  *  the caller's own RLS context, so nothing here can reach another
  *  organization's rows by id.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
-import { ARRIVAL_WALKAROUND, type ExpectedSource } from '@salis/contract'
-import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../../db/schema'
+import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { ARRIVAL_WALKAROUND, type ArrivalCondition, type ExpectedSource } from '@salis/contract'
+import {
+  appointments,
+  arrivalSignoffs,
+  inspectionFindings,
+  inspectionMedia,
+  jobCards,
+  technicians,
+  vehicleWalkarounds,
+} from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type JobRow = typeof jobCards.$inferSelect
@@ -123,11 +131,12 @@ export async function findTechnicianUserId(tx: Tx, id: string): Promise<{ userId
 export async function countWalkaround(
   tx: Tx,
   jobCardId: string,
-): Promise<{ findings: string; photos: string } | undefined> {
+): Promise<{ findings: string; photos: string; marks: string } | undefined> {
   const [row] = await tx
     .select({
       findings: sql<string>`count(distinct ${inspectionFindings.id})`,
       photos: sql<string>`count(${inspectionMedia.id})`,
+      marks: sql<string>`coalesce(sum(jsonb_array_length(${inspectionMedia.annotations})), 0)`,
     })
     .from(inspectionFindings)
     .leftJoin(
@@ -146,6 +155,35 @@ export async function countWalkaround(
       ),
     )
   return row
+}
+
+/** Every damage mark on the card's check-in walkarounds, oldest first. */
+export async function checkInDamage(tx: Tx, jobCardId: string): Promise<ArrivalCondition['damage']> {
+  const found = await tx
+    .select({ damage: vehicleWalkarounds.damage })
+    .from(vehicleWalkarounds)
+    .where(
+      and(
+        eq(vehicleWalkarounds.jobCardId, jobCardId),
+        eq(vehicleWalkarounds.kind, 'checkin'),
+        isNull(vehicleWalkarounds.deletedAt),
+      ),
+    )
+    .orderBy(asc(vehicleWalkarounds.createdAt))
+  return found.flatMap((row) => row.damage as ArrivalCondition['damage'])
+}
+
+/* ────────────────────────────────────────────────────── arrival sign-off */
+
+export async function insertArrivalSignoff(
+  tx: Tx,
+  values: typeof arrivalSignoffs.$inferInsert,
+): Promise<{ id: string; agreedAt: Date }> {
+  const [row] = await tx
+    .insert(arrivalSignoffs)
+    .values(values)
+    .returning({ id: arrivalSignoffs.id, agreedAt: arrivalSignoffs.agreedAt })
+  return row!
 }
 
 /* ────────────────────────────────────────────────────────── appointments */

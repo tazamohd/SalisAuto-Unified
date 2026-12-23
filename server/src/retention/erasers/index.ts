@@ -38,6 +38,7 @@ import {
   gatePasses,
   insuranceIncidentParties,
   insuranceIncidents,
+  arrivalSignoffs,
   jobCards,
   leads,
   loanerAgreements,
@@ -593,8 +594,9 @@ interface OperationalEraserSpec {
   /** Anything else `apply` must do in the same transaction. Only the portal
    *  login uses it, to end the sessions the erased account still holds. */
   alsoApply?: (tx: Tx, ids: string[], orgId: string) => Promise<unknown>
-  /** Overrides the subject predicate where the link is indirect — only
-   *  `gate_passes`, which reaches a customer through its job card. */
+  /** Overrides the subject predicate where the link is indirect:
+   *  `gate_passes` and `arrival_signoffs`, which reach a customer through
+   *  their job card. */
   subjectPredicate?: (subjectIds: readonly string[]) => SQL
   /** Narrows the class to a subset of its table's rows, on BOTH selectors.
    *
@@ -918,6 +920,40 @@ export const jobCardContactEraser: DataClassEraser = operationalEraser({
   clear: () => ({ customerName: 'Erased customer' }),
 })
 
+/* ── arrival_signature ─────────────────────────────────────────────────────── */
+
+/** The signature given for the car's condition when it was left (0191).
+ *
+ *  **Cleared:** `signed_by_name` and the drawing.
+ *
+ *  **Kept:** the condition that was signed for, and when — the workshop's own
+ *  record of the car, as on the card itself.
+ *
+ *  **Why it is not part of `job_card_contact`.** The archive action snapshots
+ *  the class's own table, and a signature is the record a dispute turns on. A
+ *  card is also erased once, while its signature may be taken after that, and
+ *  a card may be deleted while its signature stays readable; so the link to
+ *  the customer runs through the card whether or not the card is live.
+ *
+ *  **Counted from** `agreed_at`. */
+export const arrivalSignatureEraser: DataClassEraser = operationalEraser({
+  dataClass: 'arrival_signature',
+  sourceTable: 'arrival_signoffs',
+  table: arrivalSignoffs,
+  id: arrivalSignoffs.id,
+  orgId: arrivalSignoffs.orgId,
+  deletedAt: arrivalSignoffs.deletedAt,
+  subjectColumn: 'job_card_id',
+  subject: arrivalSignoffs.jobCardId,
+  clock: sql`${arrivalSignoffs.agreedAt}`,
+  clear: () => ({ signedByName: 'Erased customer', signatureSvgPath: null }),
+  subjectPredicate: (subjectIds) => sql`${arrivalSignoffs.jobCardId} in (
+    select j.id from ${jobCards} j
+     where j.org_id = ${arrivalSignoffs.orgId}
+       and j.customer_id in ${subjectIds}
+  )`,
+})
+
 /* ── appointment_contact ───────────────────────────────────────────────────── */
 
 /** The customer's name on a booking.
@@ -1076,7 +1112,7 @@ export const loanerContactEraser: DataClassEraser = operationalEraser({
 
 /** The customer's name on a gate pass.
  *
- *  **The one class whose link to a subject is indirect.** `gate_passes` carries
+ *  **Its link to a subject is indirect.** `gate_passes` carries
  *  `customer_name` but no `customer_id`; the pass is raised against a job card,
  *  and that is where its copy of the name came from. So the subject predicate
  *  is a subquery through `job_cards` rather than a column comparison, and
@@ -1174,6 +1210,7 @@ export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   insurancePartyEraser,
   insuranceIncidentDetailEraser,
   jobCardContactEraser,
+  arrivalSignatureEraser,
   appointmentContactEraser,
   appointmentSeriesContactEraser,
   estimateContactEraser,

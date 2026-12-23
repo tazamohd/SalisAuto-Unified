@@ -76,6 +76,7 @@ export const dataClassId = z.enum([
   'insurance_party',
   'insurance_incident_detail',
   'job_card_contact',
+  'arrival_signature',
   'appointment_contact',
   'appointment_series_contact',
   'estimate_contact',
@@ -264,6 +265,19 @@ export const DATA_CLASSES: readonly DataClass[] = [
     exempt: false,
     exemptReason: null,
     suggestedAction: 'anonymise',
+  },
+  {
+    id: 'arrival_signature',
+    label: { en: 'Signature on arrival', ar: 'التوقيع عند الاستلام' },
+    description: {
+      en: 'The name and drawn signature given for the condition of the car when it was left. The condition itself is the workshop’s own record and is kept. The signature is reached through its job card.',
+      ar: 'الاسم والتوقيع المأخوذان على حالة السيارة عند تركها في الورشة. أما الحالة نفسها فهي سجل الورشة وتُحفظ. يُوصل إلى التوقيع عبر أمر العمل.',
+    },
+    tables: ['arrival_signoffs'],
+    countedFrom: { en: 'the signature being given', ar: 'تاريخ التوقيع' },
+    exempt: false,
+    exemptReason: null,
+    suggestedAction: 'archive',
   },
   {
     id: 'appointment_contact',

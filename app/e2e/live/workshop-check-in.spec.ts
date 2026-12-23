@@ -71,6 +71,19 @@ test.describe('Live API — workshop check-in intake', () => {
     await page.getByRole('radio', { name: 'Empty' }).click()
     await page.getByRole('checkbox', { name: 'Documents' }).click()
     await page.getByLabel('Reported Issues').fill('Grinding from the front left when braking')
+
+    /* ---- What was agreed: a time, and the customer's signature drawn on the
+     * pad after the condition was filled in. */
+    await page.locator('#promised-time').fill(`${new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10)}T14:30`)
+    const pad = page.getByRole('application', { name: 'Signature pad' })
+    await pad.scrollIntoViewIfNeeded()
+    const box = (await pad.boundingBox())!
+    await page.mouse.move(box.x + 40, box.y + 60)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 90, box.y + 90, { steps: 5 })
+    await page.mouse.move(box.x + 140, box.y + 50, { steps: 5 })
+    await page.mouse.up()
+
     const transitioned = page.waitForResponse((response) => response.request().method() === 'POST' && response.url().includes('/transition'))
     await page.getByRole('button', { name: 'Complete Check-In' }).click()
     expect((await transitioned).status()).toBe(200)
@@ -86,6 +99,14 @@ test.describe('Live API — workshop check-in intake', () => {
       belongings: ['documents'],
       reportedIssues: 'Grinding from the front left when braking',
     })
+    expect(Date.parse(card.promisedAt)).toBeGreaterThan(Date.now())
+    const signoffs = await get(page.request, token, `/arrival-signoffs?filter[jobCardId]=${job._id}`)
+    expect(signoffs.rows).toHaveLength(1)
+    expect(signoffs.rows[0]).toMatchObject({
+      signedByName: customerName,
+      condition: { odometerKm: 41_250, fuelEighths: 0, belongings: ['documents'], damage: [], photoCount: 0, photoMarks: 0 },
+    })
+    expect(signoffs.rows[0].svgPath).toMatch(/^M [\d.]+ [\d.]+ L /)
 
     const linkedAfter = await get(page.request, token, `/vehicles/${linked._id}`)
     const twinAfter = await get(page.request, token, `/vehicles/${twin._id}`)

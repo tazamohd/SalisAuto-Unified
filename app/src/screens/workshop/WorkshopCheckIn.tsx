@@ -30,17 +30,21 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { RepositoryError, checkInPolicyApi, isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
+import { ArrivalSignature, SIGNATURE_NAME_ID, SIGNATURE_PAD_ID } from './ArrivalSignature'
 import { AssignTechnicianControl } from './AssignTechnician'
 import { CheckInBayControl } from './CheckInBay'
 import { CheckInDamage, DAMAGE_ENTRY_ID, type DamageDraft, type DamageEntry } from './CheckInDamage'
 import { CheckInPicker } from './CheckInPicker'
 import { BELONGING_KEYS, BELONGING_LABEL, FUEL_LABEL } from './check-in-options'
+import { PromisedTimeField } from './PromisedTime'
+import { readPromisedTime } from './promised-time'
 import { RecordedIntake } from './RecordedIntake'
 import { StageNotice, stageBusy } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobCustomer, useJobVehicle } from './jobLinks'
 import { isOdometerRollback } from './odometer-rollback'
 import { isJobStage, stageScreenFor } from './stages'
+import { useArrivalSignature } from './useArrivalSignature'
 import { useDamageRecord } from './useDamageRecord'
 import { useJobStage } from './useJobStage'
 import { useStageDraft } from './useStageDraft'
@@ -60,6 +64,8 @@ const EMPTY_CHECK_IN = {
   /* The marks last sent with no answer back, so the next press can look on the
    * card for them before sending again. */
   damageSent: null as readonly DamageDraft[] | null,
+  /* As the date-time field holds it, on this device's clock. */
+  promisedAt: '',
 }
 
 /** The odometer as typed: empty (not read), or a whole number of kilometres.
@@ -146,7 +152,7 @@ function CheckInForm() {
   )
   const walkaroundMedia = useCollection(
     'inspectionMedia',
-    { filter: { jobCardId: jobRef } },
+    { filter: { jobCardId: jobRef }, pageSize: MAX_PAGE_SIZE },
     { enabled: Boolean(jobRef) },
   )
   const policy = useQuery({
@@ -179,12 +185,20 @@ function CheckInForm() {
   const fuel: FuelLevel | null = fuelLevel.safeParse(draft.fuel).success ? draft.fuel : null
   const { odometer, issues, addOns, damage, damageEntry } = draft
   const belongings = draft.belongings.filter((key): key is CheckInBelonging => BELONGING_KEYS.has(key))
-  const setOdometer = (value: string) => setDraft((current) => ({ ...current, odometer: value }))
-  const setFuel = (value: FuelLevel | null) => setDraft((current) => ({ ...current, fuel: value }))
-  const setIssues = (value: string) => setDraft((current) => ({ ...current, issues: value }))
-  const setBelongings = (update: (current: readonly CheckInBelonging[]) => readonly CheckInBelonging[]) =>
-    setDraft((current) => ({ ...current, belongings: update(current.belongings) }))
-  const setDamage = (value: readonly DamageDraft[]) => setDraft((current) => ({ ...current, damage: value }))
+  /* The customer signs for the condition as it stands, so a hand that changes
+   * it afterwards (every setter down to the damage marks) takes the signature
+   * with it. Storing the marks on the card does not: that changes nothing the
+   * customer saw. */
+  const signature = useArrivalSignature(walkaroundMedia.data)
+  const setCondition = (change: Partial<typeof EMPTY_CHECK_IN>) => {
+    signature.withdraw()
+    setDraft((current) => ({ ...current, ...change }))
+  }
+  const setOdometer = (value: string) => setCondition({ odometer: value })
+  const setFuel = (value: FuelLevel | null) => setCondition({ fuel: value })
+  const setIssues = (value: string) => setCondition({ issues: value })
+  const setBelongings = (value: readonly CheckInBelonging[]) => setCondition({ belongings: value })
+  const setDamage = (value: readonly DamageDraft[]) => setCondition({ damage: value })
   const setDamageEntry = (value: DamageEntry | null) => setDraft((current) => ({ ...current, damageEntry: value }))
   const setAddOns = (update: (current: readonly string[]) => readonly string[]) =>
     setDraft((current) => ({ ...current, addOns: update(current.addOns) }))
@@ -203,11 +217,21 @@ function CheckInForm() {
     odometer.trim() && !ODOMETER_PATTERN.test(odometer.trim())
       ? t('Enter the odometer as a whole number of kilometres, digits only.')
       : null
+  const [promiseIncomplete, setPromiseIncomplete] = useState(false)
+  const promised = readPromisedTime(draft.promisedAt, promiseIncomplete)
+  const signed = signature.read(stage.job?.cust ?? '')
   const issuesList: ValidationIssue[] = submitted
     ? [
         ...(odometerError ? [{ fieldId: 'odometer', message: `${t('Odometer Reading')}: ${odometerError}` }] : []),
         ...(damageEntry
           ? [{ fieldId: DAMAGE_ENTRY_ID, message: t('A damage mark is still open. Add it or cancel it.') }]
+          : []),
+        ...(promised.error ? [{ fieldId: 'promised-time', message: `${t('Promised time')}: ${t(promised.error)}` }] : []),
+        ...(signed.error === 'path'
+          ? [{ fieldId: SIGNATURE_PAD_ID, message: t('The signature is incomplete. Clear it and sign again.') }]
+          : []),
+        ...(signed.error === 'name'
+          ? [{ fieldId: SIGNATURE_NAME_ID, message: t('Enter the name of the person who signed.') }]
           : []),
       ]
     : []
@@ -283,7 +307,7 @@ function CheckInForm() {
   async function complete() {
     if (submitting.current) return
     setSubmitted(true)
-    if (odometerError || damageEntry) return
+    if (odometerError || damageEntry || promised.error || signed.error) return
     /* A blank field is `null` — nothing was read, nothing is recorded and the
      * vehicle's mileage is left alone — where "0" is a real reading and is
      * sent as one. The vehicle is not named here: the server takes the reading
@@ -296,6 +320,8 @@ function CheckInForm() {
       belongings: [...belongings],
       ...(issues.trim() ? { reportedIssues: issues.trim() } : {}),
       ...(addOns.length ? { addOnsAccepted: [...addOns] } : {}),
+      ...(promised.iso ? { promisedAt: promised.iso } : {}),
+      ...(signed.signature ? { signature: signed.signature } : {}),
     }
     submitting.current = true
     try {
@@ -673,10 +699,10 @@ function CheckInForm() {
                       selected={belongings.includes(item)}
                       className="h-11 rounded-lg"
                       onToggle={() =>
-                        setBelongings((prev) =>
-                          prev.includes(item)
-                            ? prev.filter((entry) => entry !== item)
-                            : [...prev, item]
+                        setBelongings(
+                          belongings.includes(item)
+                            ? belongings.filter((entry) => entry !== item)
+                            : [...belongings, item]
                         )
                       }
                     />
@@ -775,6 +801,27 @@ function CheckInForm() {
               </div>
             </StagePanel>
           ) : null}
+
+          {recorded ? null : (
+            <StagePanel icon="PenTool" title="Agreed With the Customer" dual>
+              <PromisedTimeField
+                id="promised-time"
+                label={<BiLabel label="Promised time" inline />}
+                value={draft.promisedAt}
+                onChange={(value) => setDraft((current) => ({ ...current, promisedAt: value }))}
+                onIncomplete={setPromiseIncomplete}
+                error={submitted && promised.error ? t(promised.error) : null}
+                hint={t('Optional. When you told the customer the car will be ready.')}
+                disabled={stageBusy(stage)}
+              />
+              <ArrivalSignature
+                state={signature}
+                customerName={job.cust}
+                error={submitted ? signed.error : null}
+                disabled={stageBusy(stage) || damageRecord.saving}
+              />
+            </StagePanel>
+          )}
         </aside>
       </div>
 

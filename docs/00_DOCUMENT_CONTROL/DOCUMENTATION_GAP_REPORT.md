@@ -20,18 +20,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents generated from source | 138 |
 | Documents authored by hand | 731 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 292 of 292 |
-| Relationships documented | 876 (435 FK-backed, 441 convention only) |
-| Endpoints documented | 1585 of 1585 |
-| Endpoints with a linked test | 1585 of 1585 |
-| Business rules documented | 154, each naming its enforcing function |
+| Entities documented | 293 of 293 |
+| Relationships documented | 879 (436 FK-backed, 443 convention only) |
+| Endpoints documented | 1589 of 1589 |
+| Endpoints with a linked test | 1588 of 1589 |
+| Business rules documented | 156, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1236 containing 11774 cases |
+| Test suites catalogued | 1238 containing 11804 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 6 of 9 |
+| Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-441 of 876 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+443 of 879 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 
@@ -110,7 +110,7 @@ _None._
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 0 endpoints have no test matched to them
+### 4. 1 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -151,7 +151,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `MASTER_REGISTRY.json` at 2026-12-23; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-23; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -160,7 +160,6 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/BASELINE.json` | 2026-09-26 | 88 |
 | `project-control/RISK_REGISTER.json` | 2026-10-05 | 79 |
 | `project-control/BLOCKERS.json` | 2026-12-01 | 22 |
-| `project-control/STATUS.json` | 2026-12-20 | 3 |
 
 _No cross-register contradictions detected._
 
@@ -246,7 +245,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 30 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 39 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 0 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 1 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 111 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

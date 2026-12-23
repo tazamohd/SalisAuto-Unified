@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-23
 
-1236 spec files containing 11774 test cases.
+1238 spec files containing 11804 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 905 | 8548 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 907 | 8576 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 971 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 59 | 704 | The shared rule functions both sides depend on |
+| CONTRACT | 59 | 706 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 35 | 462 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 408 | 5237 |
-| app | 624 | 5082 |
+| server | 409 | 5249 |
+| app | 625 | 5098 |
 | browser | 162 | 1103 |
 
 ## Suites
@@ -567,6 +567,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-check-in-behaviour.test.tsx` | UNIT_OR_API | 33 | owner, frontdesk |
 | `app/tests/component/workshop-check-in-capture.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-check-in-intake.test.tsx` | UNIT_OR_API | 13 | owner, frontdesk, technician |
+| `app/tests/component/workshop-check-in-promise-signature.test.tsx` | UNIT_OR_API | 16 | owner, frontdesk |
 | `app/tests/component/workshop-declined-jobs.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/workshop-declined-jobs.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-delivery-record-isolation.test.tsx` | SECURITY | 1 | advisor |
@@ -851,7 +852,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/inventory-cost.test.ts` | INVENTORY_INTEGRITY | 5 | — |
 | `packages/contract/test/invite-membership.test.ts` | CONTRACT | 3 | advisor |
 | `packages/contract/test/invoice-eligibility.test.ts` | FINANCIAL_INTEGRITY | 9 | — |
-| `packages/contract/test/job-check-in-intake.test.ts` | CONTRACT | 5 | qc |
+| `packages/contract/test/job-check-in-intake.test.ts` | CONTRACT | 7 | qc |
 | `packages/contract/test/job-delete-and-stuck.test.ts` | CONTRACT | 6 | qc |
 | `packages/contract/test/job-total.test.ts` | CONTRACT | 5 | — |
 | `packages/contract/test/journal-search.test.ts` | CONTRACT | 3 | — |
@@ -1200,7 +1201,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/repair-cases.test.ts` | UNIT_OR_API | 14 | technician, accountant, owner |
 | `server/tests/report-collections.test.ts` | UNIT_OR_API | 8 | accountant, technician, manager, owner |
 | `server/tests/repository-swap.test.ts` | UNIT_OR_API | 6 | owner, technician |
-| `server/tests/retention-coverage.test.ts` | UNIT_OR_API | 7 | customer, technician |
+| `server/tests/retention-coverage.test.ts` | UNIT_OR_API | 8 | customer, technician |
 | `server/tests/retention.test.ts` | UNIT_OR_API | 31 | owner, manager, frontdesk, technician, customer |
 | `server/tests/rls-gap-tables.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/rls-initplan.test.ts` | UNIT_OR_API | 2 | — |
@@ -1261,6 +1262,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/workflow-definitions.test.ts` | UNIT_OR_API | 6 | owner, advisor |
 | `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 28 | owner, procurement, accountant, technician, manager |
 | `server/tests/workshop-check-in-intake.test.ts` | UNIT_OR_API | 9 | owner, frontdesk, customer |
+| `server/tests/workshop-check-in-signature.test.ts` | UNIT_OR_API | 11 | frontdesk, owner |
 | `server/tests/workshop-floor.test.ts` | UNIT_OR_API | 21 | manager, frontdesk, technician, customer, owner, parts, qc |
 | `server/tests/workshop-full-flow.test.ts` | UNIT_OR_API | 9 | advisor, manager, technician, qc, accountant |
 | `server/tests/workshop-ops-rules.test.ts` | CONTRACT | 9 | — |

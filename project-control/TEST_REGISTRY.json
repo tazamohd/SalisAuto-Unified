@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1236,
-    "cases": 11774,
+    "suites": 1238,
+    "cases": 11804,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8548,
-      "CONTRACT": 704,
+      "UNIT_OR_API": 8576,
+      "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
   },
@@ -2461,6 +2461,11 @@
           "method": null,
           "path": "/jobs/${encodeURIComponent(job.id)}",
           "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/arrival-signoffs",
+          "norm": "arrival-signoffs"
         },
         {
           "method": null,
@@ -17328,6 +17333,47 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-PROMISE-SIGNATURE-TEST-TSX",
+      "file": "app/tests/component/workshop-check-in-promise-signature.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "at check-in",
+        "after check-in",
+        "the promise on the job card"
+      ],
+      "cases": [
+        "sends neither when neither was given",
+        "sends the promise as an instant and the signature with the customer’s name",
+        "refuses a promise in the past before asking the server",
+        "refuses a signature with no name",
+        "clears the signature when the condition changes after it, and says so",
+        "clears it too when a photo arrives after signing",
+        "clears it too when damage is marked on a photo already there",
+        "does not send a signature whose pad was replaced by an error screen",
+        "withdraws the drawing when its pad leaves the page",
+        "keeps it when only the promised time changes, and never stores it on the device",
+        "reads the signature back as a drawing with the name",
+        "says when nobody signed, and in Arabic",
+        "moves it, on the version that was read",
+        "withdraws it, and keeps the form open when the server refuses",
+        "gives the reason in Arabic",
+        "offers no change to a role the server refuses, or on a closed card"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DECLINED-JOBS-PHONE-TEST-TSX",
       "file": "app/tests/component/workshop-declined-jobs.phone.test.tsx",
       "kind": "UNIT_OR_API",
@@ -26647,16 +26693,19 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "check-in intake contract"
+        "check-in intake contract",
+        "the arrival signature and the promised time"
       ],
       "cases": [
         "carries every field the counter records, and tolerates a partial intake",
         "tells a blank odometer (null) from a zero reading, and refuses what can never be a reading",
         "offers the five fuel levels and the five belongings, and nothing outside them",
         "names no vehicle: the card decides whose mileage moves, not the caller",
-        "rides only on the transition body, where the server reads it for the check-in edge alone"
+        "rides only on the transition body, where the server reads it for the check-in edge alone",
+        "accepts the strokes the pad draws, and nothing else",
+        "judges a promise against the moment it is given"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -54221,9 +54270,10 @@
         "removes the name, phone and licence from every column of every table",
         "revokes the portal sessions and push tokens the account held",
         "never touches a staff account",
-        "reaches a gate pass through its job card, the one indirect link"
+        "reaches a gate pass through its job card, the one indirect link",
+        "reaches an arrival signature on a deleted card, after the card was erased, and archives it first"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "customer",
@@ -57812,6 +57862,91 @@
         "owner",
         "frontdesk",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
+      "file": "server/tests/workshop-check-in-signature.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the signature on arrival",
+        "the promised time"
+      ],
+      "cases": [
+        "is stored with the condition the server holds, by the front desk",
+        "keeps what was signed for when the card is corrected later, and cannot be edited",
+        "is optional, and its absence is an empty list",
+        "leaves no signature behind when the check-in itself is refused",
+        "is invisible to another organization",
+        "exports without the drawing",
+        "is held to one live row per card by the database",
+        "is recorded at check-in, apart from the computed estimate",
+        "is null on a card nobody promised anything on",
+        "can be moved and withdrawn, and a promise already missed does not block other edits",
+        "is not the front desk’s to change once the car is checked in"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/arrival-signoffs",
+          "norm": "arrival-signoffs"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-walkarounds",
+          "norm": "vehicle-walkarounds"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/arrival-signoffs/${row!._id}",
+          "norm": "arrival-signoffs/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/arrival-signoffs/${row!._id}",
+          "norm": "arrival-signoffs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/arrival-signoffs",
+          "norm": "arrival-signoffs"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/arrival-signoffs/${row!._id}",
+          "norm": "arrival-signoffs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/arrival-signoffs/export",
+          "norm": "arrival-signoffs/export"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "owner"
       ]
     },
     {

@@ -90,7 +90,8 @@ export function HeroCard({
   )
 }
 
-/** The board's "Promised" cell, renamed to the field it actually renders.
+/** The board's "Promised" cell. The time the customer was told, when somebody
+ *  told them one; otherwise the computed estimate, under its own name.
  *
  *  CC-08's `etaAt` is a finish estimate the job-timer routes derive from
  *  `expectedMinutes`; it is not a delivery promise given to a customer, and
@@ -99,6 +100,10 @@ export function HeroCard({
  *  no estimate, so the cell says so rather than showing the last one it had. */
 export function ExpectedDone({ job }: { job: JobRow }) {
   const { t, language } = usePreferences()
+
+  if (job.promisedAt) {
+    return <Figure label={t('Promised time')} value={formatDate(job.promisedAt, language, SHORT_STAMP)} valueClassName="text-salis-orange-ink" />
+  }
 
   let value: string
   if (job.etaPaused) value = t('Paused')
@@ -127,12 +132,14 @@ export function Figure({
   hint,
   code,
   className,
+  valueClassName = 'text-heading',
 }: {
   label: string
   value?: string | null
   hint?: string | null
   code?: boolean
   className?: string
+  valueClassName?: string
 }) {
   return (
     <div className={cn('min-w-0', className)}>
@@ -140,7 +147,8 @@ export function Figure({
       <dd
         dir={code ? 'ltr' : undefined}
         className={cn(
-          'm-0 mt-1 truncate font-semibold text-heading',
+          'm-0 mt-1 truncate font-semibold',
+          valueClassName,
           code ? 'font-mono text-label' : 'text-label'
         )}
       >

@@ -1329,6 +1329,20 @@
       "when": 1795709083160,
       "tag": "0189_inspection_finding_measurements",
       "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1795709084160,
+      "tag": "0190_job_card_promised_time",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1795709085160,
+      "tag": "0191_arrival_signoffs",
+      "breakpoints": true
     }
   ]
 }

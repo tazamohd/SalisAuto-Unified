@@ -168,7 +168,7 @@ export async function findJobForUpdate(tx: Tx, jobCardId: string): Promise<JobRo
 export type CheckInIntakeColumns = Partial<
   Pick<
     typeof jobCards.$inferInsert,
-    'fuelEighths' | 'belongings' | 'addOnsAccepted' | 'reportedIssues' | 'odometerKm'
+    'fuelEighths' | 'belongings' | 'addOnsAccepted' | 'reportedIssues' | 'odometerKm' | 'promisedAt'
   >
 >
 

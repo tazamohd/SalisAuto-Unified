@@ -49,6 +49,9 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       belongings: row.belongings ?? [],
       addOnsAccepted: row.addOnsAccepted ?? [],
       reportedIssues: row.reportedIssues ?? null,
+      /* The time the customer was told (0190). A person's promise, beside and
+       * never derived from the computed `etaAt` below. */
+      promisedAt: row.promisedAt ? new Date(row.promisedAt).toISOString() : null,
       svc: row.service,
       st: row.status,
       pr: row.priority,
@@ -367,6 +370,30 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
        * client can join it onto `API_URL` (which already carries `/api/v1`)
        * without knowing this is a special case. */
       url: `inspection-media/${row.id}/file`,
+    }),
+  }),
+
+  /* The customer's signature at arrival (0191). Read-only through the generic
+   * router: a row is written with the check-in it belongs to
+   * (`POST /jobs/:id/transition`) and nothing changes it afterwards. */
+  define({
+    key: 'arrivalSignoffs',
+    path: 'arrival-signoffs',
+    table: s.arrivalSignoffs,
+    module: 'jobcards',
+    entity: 'arrival_signoff',
+    exportOmit: ['svgPath'],
+    search: [],
+    sortable: ['createdAt'],
+    filterable: ['jobCardId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      jobCardId: row.jobCardId,
+      signedByName: row.signedByName,
+      svgPath: row.signatureSvgPath ?? null,
+      agreedAt: new Date(row.agreedAt as string | Date).toISOString(),
+      condition: row.condition,
     }),
   }),
 

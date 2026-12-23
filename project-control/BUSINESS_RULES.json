@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 154,
-    "guards": 29,
+    "rules": 156,
+    "guards": 30,
     "calculations": 4,
-    "constants": 31
+    "constants": 32
   },
   "rules": [
     {
@@ -1711,6 +1711,20 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-checkPromisedTime",
+      "name": "checkPromisedTime",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether a time may be promised to a customer now. Judged only when the promise is made or changed: one that has since passed is a late job, and stays on the card as it was given.",
+      "section": "§Workshop",
+      "messages": [
+        "The promised time must be later than now.",
+        "The promised time is more than a year away. Check the date."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkStageGates",
       "name": "checkStageGates",
       "domain": "workshop",
@@ -1778,6 +1792,17 @@
       "statement": "An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide.",
       "section": "§Workshop",
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-PROMISED_TIME_MAX_DAYS",
+      "name": "PROMISED_TIME_MAX_DAYS",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "How far ahead a promise may be. Not a policy: a promise further out than this is a mistyped year.",
+      "section": "§Workshop",
+      "value": "365",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },

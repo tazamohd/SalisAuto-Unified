@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 876 relationships in the model, **435 are backed by a database foreign key** and **441 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 879 relationships in the model, **436 are backed by a database foreign key** and **443 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -175,6 +175,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INSPECTION-MEDIA-ORG-ID | `inspection_media` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSPECTION-MEDIA-BRANCH-ID | `inspection_media` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INSPECTION-MEDIA-JOB-CARD-ID | `inspection_media` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-ARRIVAL-SIGNOFFS-ORG-ID | `arrival_signoffs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ARRIVAL-SIGNOFFS-BRANCH-ID | `arrival_signoffs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ARRIVAL-SIGNOFFS-JOB-CARD-ID | `arrival_signoffs` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-DELIVERY-SIGNOFFS-ORG-ID | `delivery_signoffs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DELIVERY-SIGNOFFS-BRANCH-ID | `delivery_signoffs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DELIVERY-SIGNOFFS-JOB-CARD-ID | `delivery_signoffs` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |

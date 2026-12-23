@@ -24,6 +24,7 @@ import type {
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -226,6 +227,7 @@ export interface Repository {
   declinedJobs: Collection<DeclinedJobRow>
   inspectionFindings: Collection<InspectionFindingRow>
   inspectionMedia: Collection<InspectionMediaRow>
+  arrivalSignoffs: Collection<ArrivalSignoffRow>
   deliverySignoffs: Collection<DeliverySignoffRow>
   gatePasses: Collection<GatePassRow>
   cannedJobs: Collection<CannedJobRow>
@@ -387,6 +389,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   declinedJobs: 'declined-jobs',
   inspectionFindings: 'inspection-findings',
   inspectionMedia: 'inspection-media',
+  arrivalSignoffs: 'arrival-signoffs',
   deliverySignoffs: 'delivery-signoffs',
   gatePasses: 'gate-passes',
   cannedJobs: 'canned-jobs',

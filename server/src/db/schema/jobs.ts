@@ -1,6 +1,7 @@
 /** Workshop jobs: services, job cards, holds and line progress, canned and
  *  declined jobs, inspections, quality control, delivery and gate passes, job
  *  moves, part requests and assignment offers. */
+import type { ArrivalCondition } from '@salis/contract'
 import { sql } from 'drizzle-orm'
 import {
   boolean,
@@ -73,6 +74,10 @@ export const jobCards = pgTable(
     /** The customer's own words about the problem, as typed at the counter.
      *  Beside `complaint` (what the booking said), never over it. */
     reportedIssues: text('reported_issues'),
+    /** When the customer was told the car will be ready (0190). A person's
+     *  promise, first given at check-in and changed through the generic PATCH;
+     *  never `etaAt`, which the job timer computes. Null: nothing promised. */
+    promisedAt: timestamp('promised_at', { withTimezone: true }),
     /* ── end check-in intake ── */
     qcPassedBy: varchar('qc_passed_by', { length: ULID_LENGTH }),
     /** The appointment this job card was opened from, when it came from one
@@ -297,6 +302,30 @@ export const inspectionMedia = pgTable(
   (t) => ({
     byFinding: index('inspection_media_finding_idx').on(t.orgId, t.findingId),
     byJob: index('inspection_media_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** The customer's signature on the car's condition at arrival (0191). One live
+ *  row per job card, written with the check-in transition and never changed:
+ *  `condition` is what the card said when it was signed. `signatureSvgPath` is
+ *  null only once the customer's personal data has been erased. */
+export const arrivalSignoffs = pgTable(
+  'arrival_signoffs',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    signedByName: varchar('signed_by_name', { length: 200 }).notNull(),
+    signatureSvgPath: text('signature_svg_path'),
+    agreedAt: timestamp('agreed_at', { withTimezone: true }).notNull(),
+    condition: jsonb('condition').$type<ArrivalCondition>().notNull(),
+  },
+  (t) => ({
+    onePerJob: uniqueIndex('arrival_signoffs_job_idx').on(t.orgId, t.jobCardId).where(sql`${t.deletedAt} is null`),
+    jobCard: foreignKey({
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+      name: 'arrival_signoffs_job_card_fk',
+    }).onDelete('restrict'),
   }),
 )
 

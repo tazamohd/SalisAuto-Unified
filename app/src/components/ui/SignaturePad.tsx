@@ -12,6 +12,11 @@ export interface SignaturePadProps {
   /** Fixed height for the canvas. Width fills the container. */
   height?: number
   disabled?: boolean
+  /** Names the pad for a link to it, and the text that describes what is wrong. */
+  id?: string
+  describedBy?: string
+  /** What signing here means, already translated. */
+  note?: string
   className?: string
 }
 
@@ -38,6 +43,9 @@ export function SignaturePad({
   hint = 'Tap or click to sign',
   height = 150,
   disabled = false,
+  id,
+  describedBy,
+  note,
   className,
 }: SignaturePadProps) {
   const t = useT()
@@ -57,12 +65,13 @@ export function SignaturePad({
       >
         <canvas
           ref={pad.canvasRef}
+          id={id}
           aria-label={t('Signature pad')}
           /* The pad is a control, not a picture: it takes focus and the arrow
            * keys, so it is announced as an application with its instructions
            * beside it rather than as an image that cannot be operated. */
           role="application"
-          aria-describedby={instructionsId}
+          aria-describedby={describedBy ? `${describedBy} ${instructionsId}` : instructionsId}
           tabIndex={disabled ? -1 : 0}
           className="absolute inset-0 h-full w-full touch-none text-salis-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
           {...pad.handlers}
@@ -90,11 +99,11 @@ export function SignaturePad({
           className="text-muted hover:text-salis-orange"
         >
           <Icon name="Eraser" size={13} />
-          Clear
+          {t('Clear')}
         </Button>
         <p className="inline-flex items-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Lock" size={11} className="text-salis-blue" />
-          Legally binding e-signature
+          <Icon name="Lock" size={11} className="flex-shrink-0 text-salis-blue" />
+          {note ?? t('Legally binding e-signature')}
         </p>
       </div>
     </div>

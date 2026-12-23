@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 288 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 292 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
@@ -101,6 +101,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointments/bulk-delete` | appointments:? | generated | — | 3 |
 | POST | `/api/v1/appointments/bulk-update` | appointments:? | generated | — | 3 |
 | GET | `/api/v1/appointments/export` | appointments:? | generated | — | 6 |
+| GET | `/api/v1/arrival-signoffs` | jobcards:? | generated | — | 2 |
+| GET | `/api/v1/arrival-signoffs/:id` | jobcards:? | generated | — | 1 |
+| GET | `/api/v1/arrival-signoffs/:id/history` | jobcards:v | explicit | — | **0** |
+| GET | `/api/v1/arrival-signoffs/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/canned-jobs` | estimates:? | generated | — | 3 |
 | POST | `/api/v1/canned-jobs` | estimates:c | explicit | — | 4 |
 | GET | `/api/v1/canned-jobs/:id` | estimates:? | generated | — | 2 |
@@ -236,10 +240,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 19 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 33 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 34 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 8 |
-| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 24 |
-| PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 10 |
+| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 25 |
+| PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 11 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e | explicit | — | 1 |
@@ -251,13 +255,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
 | POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 23 |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 24 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 8 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 7 |
-| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 24 |
+| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 25 |
 | GET | `/api/v1/kb/dtc` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/kb/dtc/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/kb/dtc/:id/history` | jobcards:v | explicit | — | 1 |
@@ -335,7 +339,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicle-checklists/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-checklists/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/vehicle-walkarounds` | jobcards:? | generated | — | 1 |
-| POST | `/api/v1/vehicle-walkarounds` | — | explicit | — | 4 |
+| POST | `/api/v1/vehicle-walkarounds` | — | explicit | — | 5 |
 | GET | `/api/v1/vehicle-walkarounds/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/vehicle-walkarounds/:id/history` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/vehicle-walkarounds/:id/photos` | — | explicit | — | 2 |
@@ -629,6 +633,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **1 of 292 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 14 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

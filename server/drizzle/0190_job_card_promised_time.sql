@@ -1,0 +1,15 @@
+-- 0190 — the time the customer was told their car will be ready (BOARD-005).
+--
+-- The check-in board asks for it and the job-card board shows it, and nothing
+-- stored it: `eta_at` is CC-08's estimate, recomputed by the job timer, and
+-- showing it as a promise would put words in the workshop's mouth.
+--
+-- Nullable, with no backfill: a card opened before this has no promise on
+-- record, and one is not inferred from its estimate. No CHECK against "now" or
+-- `created_at`: whether a time may be promised is judged when it is given
+-- (`checkPromisedTime` in the contract), and a promise that has since passed is
+-- a late job, not a bad row.
+--
+-- Row security. No policy is added or altered: `job_cards` is already ENABLE +
+-- FORCE ROW LEVEL SECURITY and its policies govern the row.
+ALTER TABLE "job_cards" ADD COLUMN "promised_at" timestamp with time zone;

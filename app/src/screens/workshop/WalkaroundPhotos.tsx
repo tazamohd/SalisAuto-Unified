@@ -5,7 +5,7 @@ import { PhotoCaptureButton } from '@/components/ui/CameraCapture'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { isLive } from '@/data/repository'
-import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { transitionFailureMessage } from './api'
@@ -38,7 +38,7 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
 
   const found = useCollection('inspectionFindings', { filter: { jobCardId: jobRef } })
   const findings = (found.data ?? []) as readonly Finding[]
-  const media = (useCollection('inspectionMedia', { filter: { jobCardId: jobRef } }).data ??
+  const media = (useCollection('inspectionMedia', { filter: { jobCardId: jobRef }, pageSize: MAX_PAGE_SIZE }).data ??
     []) as readonly MediaRow[]
   const finding = findings.find((f) => f.category === WALKAROUND.category && f.item === WALKAROUND.item)
 

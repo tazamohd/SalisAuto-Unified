@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
 
-Every column of every table, 5372 in total.
+Every column of every table, 5387 in total.
 
 ## `organizations`
 
@@ -1458,6 +1458,7 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `belongings` | text | nullable | — | — | — |
 | `addons_accepted` | text | nullable | — | — | — |
 | `reported_issues` | text | nullable | — | — | — |
+| `promised_at` | timestamptz | nullable | — | — | — |
 | `qc_passed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `booked_start_at` | timestamptz | nullable | — | — | — |
@@ -1597,6 +1598,31 @@ Photo/video evidence attached to an inspection finding. The bytes live on disk (
 | --- | --- | --- |
 | `inspection_media_finding_idx` | no | orgId, findingId |
 | `inspection_media_job_idx` | no | orgId, jobCardId |
+
+## `arrival_signoffs`
+
+The customer's signature on the car's condition at arrival (0191). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `signed_by_name` | varchar(200) | NOT NULL | — | — | — |
+| `signature_svg_path` | text | nullable | — | — | — |
+| `agreed_at` | timestamptz | NOT NULL | — | — | — |
+| `condition` | jsonb | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `arrival_signoffs_job_idx` | yes | orgId, jobCardId |
 
 ## `delivery_signoffs`
 

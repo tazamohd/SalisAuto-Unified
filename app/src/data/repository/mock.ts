@@ -22,6 +22,7 @@ import type {
 import { type Collection, type EntityMeta, type Query, RepositoryError } from './types'
 import { deferredCollectionKey } from './deferred-fixtures'
 import type {
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -516,6 +517,8 @@ export const mockRepository: Repository = {
    * refuses it outright in that mode rather than routing through this
    * collection. */
   deliverySignoffs: fixture<DeliverySignoffRow>([]),
+  /* No design fixture: written only by a real check-in. */
+  arrivalSignoffs: fixture<ArrivalSignoffRow>([]),
   /* No design fixture — the QR gate pass is new (MM-09). An empty
    * read-only mock is the honest fixture, same reasoning as
    * deliverySignoffs: every row is born from

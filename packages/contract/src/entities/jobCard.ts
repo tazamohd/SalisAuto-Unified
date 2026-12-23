@@ -5,7 +5,8 @@
  *  modelled: `status` for the board, `stage` for the gate machine, because a
  *  gate cannot be skipped and the board must still say `in_progress`. */
 import { z } from 'zod'
-import { nonEmpty, plate, ulid } from '../primitives'
+import { isoDateTime, nonEmpty, plate, ulid } from '../primitives'
+import { arrivalSignature } from './arrivalSignoff'
 import { appRow } from './common'
 import { odometerOverride } from './odometer'
 
@@ -146,7 +147,13 @@ export const jobCardCreate = z.object({
  *  route would have refused. Omitting them here is the fix — a `stage` key on a
  *  PATCH is now ignored, not obeyed. `qcPassedBy` was never in this shape and
  *  cannot be sent. */
-export const jobCardUpdate = jobCardCreate.partial().omit({ stage: true, status: true })
+export const jobCardUpdate = jobCardCreate
+  .partial()
+  .omit({ stage: true, status: true })
+  /** The time the customer was told, changed or withdrawn (`null`) after
+   *  check-in. On the edit only: a card is opened before anything is promised,
+   *  and the first promise is recorded with the check-in's intake. */
+  .extend({ promisedAt: isoDateTime.nullable().optional() })
 
 /* ── Check-in intake (the structured half of `checkin → inspection`) ──────── */
 
@@ -204,6 +211,13 @@ export const jobCheckInIntake = z.object({
   reportedIssues: z.string().max(4000).optional(),
   /** The service packages the customer accepted at the counter, by name. */
   addOnsAccepted: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
+  /** When the customer was told the car will be ready. A person's promise, not
+   *  CC-08's computed `etaAt`. Judged by `checkPromisedTime`. */
+  promisedAt: isoDateTime.optional(),
+  /** The customer's signature on the car's condition as it is recorded here
+   *  (0191). Optional: a car left with its keys in the drop box is still
+   *  checked in, and the card then says nobody signed. */
+  signature: arrivalSignature.optional(),
 })
 export type JobCheckInIntake = z.infer<typeof jobCheckInIntake>
 
@@ -214,6 +228,7 @@ export const jobCheckInIntakeRow = z.object({
   belongings: z.array(checkInBelonging),
   addOnsAccepted: z.array(z.string()),
   reportedIssues: z.string().nullable(),
+  promisedAt: z.string().nullable(),
 })
 export type JobCheckInIntakeRow = z.infer<typeof jobCheckInIntakeRow>
 

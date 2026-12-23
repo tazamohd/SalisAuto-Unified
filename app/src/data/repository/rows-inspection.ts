@@ -1,3 +1,4 @@
+import type { ArrivalCondition } from '@contract'
 import type { EntityMeta } from './types'
 
 /* One slice of `../repository.ts`, the module every importer uses. Row shapes
@@ -108,6 +109,18 @@ export interface DeliverySignoffChecklist {
   invoiceAttached: boolean
   cleaned: boolean
   qualityCheck: boolean
+}
+
+/** The customer's signature on arrival, as `GET /arrival-signoffs` presents it
+ *  (0191). Read-only: it is written with the check-in it belongs to. The
+ *  contract's `arrivalSignoffRow` is the shape. */
+export interface ArrivalSignoffRow extends EntityMeta {
+  jobCardId: string
+  signedByName: string
+  /** Null once the customer's personal data has been erased. */
+  svgPath: string | null
+  agreedAt: string
+  condition: ArrivalCondition
 }
 
 /** Customer sign-off at delivery, as `GET /delivery-signoffs` presents it

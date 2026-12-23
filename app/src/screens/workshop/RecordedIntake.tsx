@@ -2,13 +2,15 @@ import { FUEL_LEVELS, FUEL_LEVEL_EIGHTHS, type CheckInBelonging } from '@contrac
 import { BiLabel } from '@/components/ui/BiLabel'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { BELONGING_KEYS, BELONGING_LABEL, FUEL_LABEL } from './check-in-options'
+import { DATE_TIME, formatDate } from '@/lib/format'
+import { RecordedArrivalSignature } from './ArrivalSignature'
 import { InfoField, StagePanel } from './StageFrame'
 import type { JobRow } from './stages'
 
 /** What the check-in recorded, read back from the card. A field nobody filled
  *  in says so: a null is "not recorded", never a zero or an empty tank. */
 export function RecordedIntake({ job }: { job: JobRow }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const none = t('Not recorded')
   const fuel = FUEL_LEVELS.find((level) => FUEL_LEVEL_EIGHTHS[level] === job.fuelEighths)
   const belongings = (job.belongings ?? []).map((key) =>
@@ -32,6 +34,11 @@ export function RecordedIntake({ job }: { job: JobRow }) {
         {job.addOnsAccepted?.length ? (
           <InfoField label={<BiLabel label="Add-On Suggestions" inline />} value={job.addOnsAccepted.join(' · ')} />
         ) : null}
+        <InfoField
+          label={<BiLabel label="Promised time" inline />}
+          value={job.promisedAt ? formatDate(job.promisedAt, language, DATE_TIME) : t('Nothing promised yet')}
+        />
+        <RecordedArrivalSignature jobId={job._id ?? ''} />
       </div>
     </StagePanel>
   )

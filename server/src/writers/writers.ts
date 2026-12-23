@@ -13,7 +13,7 @@ import { z } from 'zod'
 import { nextDocumentCode } from '../db/document-sequences'
 import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
 import { assertActivatable } from '../workflow/runner'
-import { checkJobDeletable } from '@salis/contract/rules'
+import { checkJobDeletable, checkPromisedTime } from '@salis/contract/rules'
 import {
   canWorkflowTransition,
   workflowCreate,
@@ -259,6 +259,17 @@ export interface Writer {
 
 const passthrough = async (input: Record<string, unknown>) => input
 
+/** The promised time as its column takes it. Judged only when it changes: the
+ *  edit form may send back a promise that has passed since, and an edit of
+ *  something else must not be refused for it. */
+function promisedTime(sent: string, held: unknown): Date {
+  const next = new Date(sent)
+  if (held instanceof Date && held.getTime() === next.getTime()) return next
+  const failure = checkPromisedTime(next, new Date())
+  if (failure) throw ruleViolated(failure.message, failure.field)
+  return next
+}
+
 /** The one-line vehicle label and its parts (0052) must agree. The forms send
  *  both; a caller that sends only the parts gets the label composed here, so
  *  the board never shows a stale "Toyota Camry" over a Nissan. A caller that
@@ -488,6 +499,9 @@ const RAW_WRITERS: Record<string, Writer> = {
          * must be usable now. A no-op for a walk-in or an individual customer;
          * runs only on create, not on a later edit of an open card. */
         await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
+      }
+      if (typeof value.promisedAt === 'string') {
+        value.promisedAt = promisedTime(value.promisedAt, existing?.promisedAt)
       }
       fillVehicleLabel(value, 'vehicleLabel')
       /* The register link (`vehicle-registry.ts`, drizzle/0185): a picked

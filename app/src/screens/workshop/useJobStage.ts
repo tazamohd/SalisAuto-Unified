@@ -129,7 +129,7 @@ export function useJobStage(): JobStageValue {
         setStatus('error')
         setRefused(isRefusal(cause))
         options.onRefused?.(cause)
-        const message = transitionFailureMessage(cause, t('The stage could not be changed.'))
+        const message = t(transitionFailureMessage(cause, 'The stage could not be changed.'))
         setError(message)
         toast.show({ title: t(railLabelFor(to)), description: message, error: true })
         return false

@@ -69,6 +69,9 @@ export type JobRow = RowOf<'jobs'> & {
   belongings?: string[]
   addOnsAccepted?: string[]
   reportedIssues?: string | null
+  /** When the customer was told the car will be ready, or null. A person's
+   *  promise, not the computed `etaAt` below. */
+  promisedAt?: string | null
   /** CC-08: the expected working time and the live finish estimate the
    *  job-timer routes keep. `etaAt` is an ISO instant or null; while
    *  `etaPaused` is true the work is paused and no estimate is given. */

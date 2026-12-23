@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1585,
-    "generated": 757,
-    "explicit": 828,
+    "endpoints": 1589,
+    "generated": 760,
+    "explicit": 829,
     "unauthenticated": 36,
-    "withPermissionGuard": 1474,
+    "withPermissionGuard": 1478,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1585
+    "withTests": 1588
   },
   "collections": [
     {
@@ -1080,6 +1080,31 @@
       "bespoke": false,
       "deletable": true,
       "contracts": []
+    },
+    {
+      "key": "arrivalSignoffs",
+      "path": "arrival-signoffs",
+      "table": "arrivalSignoffs",
+      "module": "jobcards",
+      "entity": "arrival_signoff",
+      "search": [],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "jobCardId"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": [
+        "approval.signatureSvgPath"
+      ]
     },
     {
       "key": "deliverySignoffs",
@@ -12346,6 +12371,146 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ARRIVALSIGNOFFS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/arrival-signoffs",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "jobcards",
+      "contracts": [
+        "approval.signatureSvgPath"
+      ],
+      "purpose": "List the collection with search, sort, filter and pagination — arrival_signoff.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "jobcards",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "arrival_signoff",
+      "table": "arrivalSignoffs",
+      "search": [],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "jobCardId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-ARRIVALSIGNOFFS-GETID",
+      "method": "GET",
+      "path": "/api/v1/arrival-signoffs/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "jobcards",
+      "contracts": [
+        "approval.signatureSvgPath"
+      ],
+      "purpose": "Read one row by ULID or business code — arrival_signoff.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "jobcards",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "arrival_signoff",
+      "table": "arrivalSignoffs",
+      "search": [],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "jobCardId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ARRIVAL-SIGNOFFS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/arrival-signoffs/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "approval.signatureSvgPath"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": []
+    },
+    {
+      "id": "API-ARRIVALSIGNOFFS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/arrival-signoffs/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "jobcards",
+      "contracts": [
+        "approval.signatureSvgPath"
+      ],
+      "purpose": "Export the filtered collection as a file — arrival_signoff.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "jobcards",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "arrival_signoff",
+      "table": "arrivalSignoffs",
+      "search": [],
+      "sortable": [
+        "createdAt"
+      ],
+      "filterable": [
+        "jobCardId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS"
       ]
     },
     {
@@ -37662,6 +37827,7 @@
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -37798,6 +37964,7 @@
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -37863,6 +38030,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -38299,10 +38467,13 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": false,
+      "audited": true,
       "transactional": false,
       "validates": true,
       "contracts": [
+        "approval.signatureSvgPath",
+        "arrivalSignoff.ArrivalCondition",
+        "arrivalSignoff.ArrivalSignature",
         "jobCard.CheckInPolicy",
         "jobCard.FUEL_LEVEL_EIGHTHS",
         "jobCard.JobCheckInIntake",
@@ -38334,6 +38505,7 @@
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
@@ -38641,6 +38813,7 @@
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -63091,6 +63264,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },

@@ -31,6 +31,7 @@ import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { jobDeletable } from './job-delete'
 import { PanelNoAccess, isAccessRefusal } from './job-card-access'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
+import { PromisedTimeControl } from './PromisedTime'
 import { fetchWorkLines, type JobWorkLines } from './api'
 import {
   ActivityCard,
@@ -667,6 +668,8 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
           value={<PriorityBadge value={job.pr} label={t(job.pr)} />}
         />
       </div>
+
+      <PromisedTimeControl job={job} />
     </section>
   )
 }
