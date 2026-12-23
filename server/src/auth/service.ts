@@ -317,7 +317,9 @@ export interface MfaChallenge {
 }
 
 /** How a session was opened, for the audit row. */
-export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
+/** `pin` is a customer's PIN on a device that has already completed a texted
+ *  code (`auth/customer-pin.ts`) — never a PIN alone. */
+export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso' | 'pin'
 
 export interface RequestFacts {
   ip?: string
@@ -1465,7 +1467,11 @@ export function createAuthService(deps: AuthDeps) {
      *  Answers the same way whether the number has no pending account or the
      *  code is simply wrong: a caller must not learn which phone numbers have
      *  registered here by watching the error change. */
-    async verifyCustomer(phone: string, code: string, facts: RequestFacts): Promise<void> {
+    async verifyCustomer(
+      phone: string,
+      code: string,
+      facts: RequestFacts,
+    ): Promise<{ userId: string; orgId: string; branchId: string | null; customerId: string }> {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
@@ -1487,15 +1493,23 @@ export function createAuthService(deps: AuthDeps) {
               eq(users.role, 'customer'),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
-              /* The link is what ties the code's destination to an account:
-               * the phone number lives on the `customers` row, not on `users`. */
-              eq(
+              /* The account's own sign-in phone — the number `registerCustomer`
+               * wrote and texted — ties the code to the account. Never the
+               * `customers.phone` contact field: staff with `customers:e`
+               * can edit that, and since this answer can now open the
+               * customer's session, matching on it would let them point a
+               * pending account at their own phone and sign in as the
+               * customer. A staff-created pending account with no login phone
+               * of its own simply never matches here. */
+              eq(users.phone, destination),
+              /* 0185: a record flagged as another's duplicate, or deleted, is
+               * never the one a code is for — the record of reference is. */
+              inArray(
                 users.customerId,
                 tx
                   .select({ id: customers.id })
                   .from(customers)
-                  .where(and(eq(customers.phone, destination), isNull(customers.deletedAt), isNull(customers.duplicateOfId)))
-                  .limit(1),
+                  .where(and(isNull(customers.deletedAt), isNull(customers.duplicateOfId))),
               ),
             ),
           )
@@ -1525,6 +1539,15 @@ export function createAuthService(deps: AuthDeps) {
           ...facts,
         })
       })
+      /* The activated identity, for a caller that opens the session in the
+       * same answer (`signIn` / `pin` on `/public/customers/verify-otp`). The
+       * link is never null here: the update above matched on it. */
+      return {
+        userId: activated.id,
+        orgId: activated.orgId,
+        branchId: activated.branchId,
+        customerId: activated.customerId as string,
+      }
     },
 
     /** Another code to the same number. `issueChallenge` enforces the cooldown,
@@ -1539,13 +1562,21 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select({ id: users.id })
           .from(users)
-          .innerJoin(customers, eq(customers.id, users.customerId))
           .where(
             and(
-              eq(customers.phone, destination),
-              /* 0185: a record flagged as another's duplicate is never the one
-               * a code is for — the record of reference is. */
-              isNull(customers.duplicateOfId),
+              /* The account's sign-in phone, as `verifyCustomer` matches it —
+               * never the staff-editable `customers.phone`. */
+              eq(users.phone, destination),
+              eq(users.role, 'customer'),
+              /* 0185: a record flagged as another's duplicate, or deleted, is
+               * never the one a code is for — the record of reference is. */
+              inArray(
+                users.customerId,
+                tx
+                  .select({ id: customers.id })
+                  .from(customers)
+                  .where(and(isNull(customers.deletedAt), isNull(customers.duplicateOfId))),
+              ),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
             ),

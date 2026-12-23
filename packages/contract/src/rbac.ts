@@ -153,6 +153,21 @@ export const moduleId = z.enum([
    * `procurement:e`, so the roles that already received keep doing so. */
   'receiving',
   /* ── end receiving ── */
+  /* ── Customer signature recorded on the customer's behalf ── */
+  /* `POST /estimates/:id/sign-on-behalf`: a staff member records that the
+   * customer accepted an estimate (in person, by phone, in writing) with a
+   * written reason, instead of the customer typing an OTP, a PIN or using a
+   * passkey. Its own module rather than a letter on `estimates`, because the
+   * authority is different in kind from editing an estimate: it writes the
+   * customer's signature, which `estimates:e` deliberately cannot. One
+   * letter is read: `c` = record a signature on the customer's behalf. `v`
+   * comes with it only because no write is granted without its read
+   * (app/tests/unit/rbac.test.ts); no route reads it. Owner, manager and
+   * service advisor hold `vc`. It never sets the shop's
+   * approval — `/estimates/:id/approve` still runs `estimates:a`, the SAR
+   * ceiling and segregation of duties unchanged. */
+  'signonbehalf',
+  /* ── end signonbehalf ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -303,6 +318,11 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * manager approves purchase orders and does not receive them, as before. */
   'receiving': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': 've', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* ── end receiving ── */
+  /* ── Customer signature recorded on the customer's behalf ── */
+  /* Owner, manager and service advisor record it (`vc`); `test` carries the
+   * full set like every other column. See the module's note above. */
+  'signonbehalf': { 'owner': 'vc', 'superadmin': '', 'manager': 'vc', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* ── end signonbehalf ── */
 }
 
 export interface RoleMeta {
