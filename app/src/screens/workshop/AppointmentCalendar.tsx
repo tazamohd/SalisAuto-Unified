@@ -842,7 +842,8 @@ function StageAction({
 /** One of the board's paired chrome labels — "حجز موعد · Book appointment" —
  *  in both languages, the session's reading first. The second reading comes
  *  from `tPair` (the chrome map in English, the dictionary in Arabic); a label
- *  with no second reading shows one line rather than the same word twice. */
+ *  with no second reading shows one line rather than the same word twice. Both
+ *  readings keep the full colour: fading one drops link text below AA contrast. */
 function Pair({ en }: { en: string }) {
   const { tPair, rtl } = usePreferences()
   const pair = tPair(en)
@@ -852,9 +853,7 @@ function Pair({ en }: { en: string }) {
       {pair.secondary ? (
         <>
           {' · '}
-          <span lang={rtl ? 'en' : 'ar'} className="opacity-80">
-            {pair.secondary}
-          </span>
+          <span lang={rtl ? 'en' : 'ar'}>{pair.secondary}</span>
         </>
       ) : null}
     </span>
