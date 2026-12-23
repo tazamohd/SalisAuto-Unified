@@ -110,6 +110,7 @@ const MODULE_LABELS: Record<string, string> = {
   impersonation: 'Support Impersonation',
   /* ── end ── */
   receiving: 'Goods Receiving',
+  signonbehalf: 'Sign for the Customer',
 }
 
 /** Every module the matrix enforces, in the curated reading order above, with

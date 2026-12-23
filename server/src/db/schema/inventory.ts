@@ -170,8 +170,8 @@ export const reorderRules = pgTable(
       .on(t.orgId, t.partId)
       .where(sql`${t.deletedAt} is null`),
     byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
-    /* ADR-009 Tier 1 (`drizzle/0187`): the part whose stock the reorder
-     *  quantity replenishes. A single-column key until `0187`. */
+    /* ADR-009 Tier 1 (`drizzle/0188`): the part whose stock the reorder
+     *  quantity replenishes. A single-column key until `0188`. */
     part: foreignKey({
       name: 'reorder_rules_part_fk',
       columns: [t.orgId, t.partId],
@@ -354,7 +354,7 @@ export const customerPartWarranties = pgTable(
     byVehicle: index('customer_part_warranties_vehicle_idx').on(t.orgId, t.vehicleId, t.warrantyEnd),
     byJob: index('customer_part_warranties_job_idx').on(t.orgId, t.jobCardId),
     byOrg: index('customer_part_warranties_org_idx').on(t.orgId, t.branchId, t.status),
-    /* ADR-009 (`drizzle/0187`): a legal target for the claims made against a
+    /* ADR-009 (`drizzle/0188`): a legal target for the claims made against a
      *  warranty. */
     orgScopedId: uniqueIndex('customer_part_warranties_org_id_key').on(t.orgId, t.id),
   }),
@@ -389,9 +389,9 @@ export const partWarrantyClaims = pgTable(
     numberPerOrg: uniqueIndex('part_warranty_claims_org_number_idx').on(t.orgId, t.claimNumber),
     byWarranty: index('part_warranty_claims_warranty_idx').on(t.orgId, t.partWarrantyId),
     byOrg: index('part_warranty_claims_org_idx').on(t.orgId, t.branchId, t.status),
-    /* ADR-009 Tier 1 (`drizzle/0187`): the warranty the claimed and recovered
+    /* ADR-009 Tier 1 (`drizzle/0188`): the warranty the claimed and recovered
      *  amounts are taken against, and the supplier the recovery is claimed
-     *  from. Both were single-column keys until `0187`. */
+     *  from. Both were single-column keys until `0188`. */
     warranty: foreignKey({
       name: 'part_warranty_claims_part_warranty_fk',
       columns: [t.orgId, t.partWarrantyId],

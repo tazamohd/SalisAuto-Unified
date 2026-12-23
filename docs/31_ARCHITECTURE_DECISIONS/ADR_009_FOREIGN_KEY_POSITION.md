@@ -133,7 +133,7 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
    the narrower half of the problem.
 
 5. **Convert the money and stock keys.** — **Done (2026-12-22):**
-   [`0187_tier1_composite_reference_integrity.sql`](../../server/drizzle/0187_tier1_composite_reference_integrity.sql)
+   [`0188_tier1_composite_reference_integrity.sql`](../../server/drizzle/0188_tier1_composite_reference_integrity.sql)
    converts **29** of the 110, leaving **81**. Each is dropped as a single-column key and
    re-added as `FOREIGN KEY (org_id, x_id) REFERENCES t (org_id, id) ON DELETE RESTRICT`,
    `NOT VALID`, with the orphan report and the operator's `VALIDATE` pass in the migration's
@@ -156,9 +156,9 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
    (`contracts.customer_id`, `stored_items.*`). Also excluded, as ADR-exempt:
    `inventory_movements.stock_branch_id`, a branch scope key under another name.
 
-   **Verified, not assumed.** Before `0187`, as the non-owner role `salis_app` with
+   **Verified, not assumed.** Before `0188`, as the non-owner role `salis_app` with
    `app.org_id` set to organization A, inserting a `commission_lines` row naming organization
-   B's invoice was **accepted** (`INSERT 0 1`). After `0187` the identical insert is **refused**
+   B's invoice was **accepted** (`INSERT 0 1`). After `0188` the identical insert is **refused**
    — and refused with the message a nonexistent id gets, byte for byte, so the existence oracle
    closes with the write. The guard's baseline fell from 110 to exactly 81, the 29 that left
    the set are exactly the 29 this migration names, and no reference entered it.

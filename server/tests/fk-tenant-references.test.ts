@@ -512,7 +512,7 @@ describe('a forbidden operation leaves no partial write behind', () => {
  *  A single-column `x_id REFERENCES t(id)` against a tenant-scoped target is
  *  the shape ADR-009 calls "worse than none". Read from `pg_constraint` on
  *  2026-12-22 against a database migrated through `0186`, the schema held 110
- *  of them. `drizzle/0187` converted the 29 that carry money or stock — those
+ *  of them. `drizzle/0188` converted the 29 that carry money or stock — those
  *  are in EXPECTED_FKS above now, asserted by shape rather than merely
  *  recorded here — leaving the 81 below. The remainder are ownership, config
  *  and navigational references; converting each still needs `UNIQUE (org_id,
@@ -538,11 +538,11 @@ describe('a forbidden operation leaves no partial write behind', () => {
  *  A column already covered by a composite key is excluded: both constraints
  *  are checked, so the composite one refuses a foreign tenant's id first.
  *
- *  Verified, not assumed: before `0187`, a `commission_lines` row in one org
+ *  Verified, not assumed: before `0188`, a `commission_lines` row in one org
  *  accepted another org's `invoice_id` outright, while the composite
  *  `invoice_lines_invoice_fk` refused it — same database, same policies, same
  *  tenant context. The cross-tenant row was *written*, which is a step past the
- *  existence oracle ADR-009's Consequences section describes. After `0187` the
+ *  existence oracle ADR-009's Consequences section describes. After `0188` the
  *  same insert is refused, and refused with the message a nonexistent id gets,
  *  so the oracle closes with it. */
 const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [

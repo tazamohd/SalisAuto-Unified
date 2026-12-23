@@ -545,7 +545,7 @@ describe('reversal by credit note', () => {
      *  Which of the note's composite keys refuses the move first is Postgres's
      *  choice and not the point — every name here is a composite, tenant-scoped
      *  key, so the assertion is "refused by one of them", not "refused by that
-     *  one". `credit_note_lines_credit_note_fk` joined the set in `drizzle/0187`,
+     *  one". `credit_note_lines_credit_note_fk` joined the set in `drizzle/0188`,
      *  which converted the note→lines reference from a single-column key; it now
      *  covers the row more tightly than the two that were here before. */
     expect(await failure(sql`update credit_notes set org_id = ${SEED.otherOrgId} where id = ${cn._id}`)).toMatch(

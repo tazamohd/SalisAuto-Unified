@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-23
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -210,10 +210,12 @@ erDiagram
   branches |o--o{ job_cards : "branch_id"
   customers |o--o{ job_cards : "customer_id"
   vehicles |o--o{ job_cards : "vehicle_id"
+  users ||--o{ estimates : "org_id"
   branches |o--o{ estimates : "branch_id"
   job_cards |o--o{ estimates : "job_card_id"
   customers |o--o{ estimates : "customer_id"
   vehicles |o--o{ estimates : "vehicle_id"
+  users |o--o{ estimates : "customer_signed_by_user_id"
   branches |o--o{ invoices : "branch_id"
   customers |o--o{ invoices : "customer_id"
   job_cards |o--o{ invoices : "job_card_id"

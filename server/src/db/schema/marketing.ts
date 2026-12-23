@@ -95,14 +95,14 @@ export const loyaltyEntries = pgTable(
   },
   (t) => ({
     byCustomer: index('loyalty_entries_customer_idx').on(t.orgId, t.customerId, t.createdAt),
-    /* ADR-009 (`drizzle/0187`): a legal target for the entries and referrals
+    /* ADR-009 (`drizzle/0188`): a legal target for the entries and referrals
      *  that name one. */
     orgScopedId: uniqueIndex('loyalty_entries_org_id_key').on(t.orgId, t.id),
-    /* ADR-009 Tier 1 (`drizzle/0187`): whose points balance this entry moves
+    /* ADR-009 Tier 1 (`drizzle/0188`): whose points balance this entry moves
      *  — a liability owed to that customer, so the reference carries money.
-     *  A single-column key until `0187`.
+     *  A single-column key until `0188`.
      *
-     *  `invoice_id` is NOT declared here, and is enforced by `0187` in SQL
+     *  `invoice_id` is NOT declared here, and is enforced by `0188` in SQL
      *  alone: `invoices` lives in `./invoicing`, which imports
      *  `./estimates-approvals`, which needs `discountCodes` from this file.
      *  Importing `./invoicing` here would close that cycle, and Drizzle
@@ -239,7 +239,7 @@ export const discountCodes = pgTable(
       .on(t.orgId, t.code)
       .where(sql`${t.deletedAt} is null`),
     byOrg: index('discount_codes_org_idx').on(t.orgId, t.status),
-    /* ADR-009 (`drizzle/0187`): a legal target for the redemptions, estimates
+    /* ADR-009 (`drizzle/0188`): a legal target for the redemptions, estimates
      *  and invoices that name a code. */
     orgScopedId: uniqueIndex('discount_codes_org_id_key').on(t.orgId, t.id),
   }),
@@ -280,8 +280,8 @@ export const discountCodeRedemptions = pgTable(
   },
   (t) => ({
     byCode: index('discount_code_redemptions_code_idx').on(t.orgId, t.discountCodeId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): the code that set the discount taken
-     *  off. A single-column key until `0187`. */
+    /* ADR-009 Tier 1 (`drizzle/0188`): the code that set the discount taken
+     *  off. A single-column key until `0188`. */
     discountCode: foreignKey({
       name: 'discount_code_redemptions_discount_code_fk',
       columns: [t.orgId, t.discountCodeId],

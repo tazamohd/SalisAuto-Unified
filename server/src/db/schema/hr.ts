@@ -556,7 +556,7 @@ export const commissionRules = pgTable(
     byOrg: index('commission_rules_org_idx').on(t.orgId, t.active),
     byCannedJob: index('commission_rules_canned_job_idx').on(t.orgId, t.cannedJobId),
     byEmployee: index('commission_rules_employee_idx').on(t.orgId, t.employeeId),
-    /* ADR-009 (`drizzle/0187`): a legal target for `commission_lines`'
+    /* ADR-009 (`drizzle/0188`): a legal target for `commission_lines`'
      *  composite key. `id` is already the primary key, so this adds an index
      *  and no new uniqueness. */
     orgScopedId: uniqueIndex('commission_rules_org_id_key').on(t.orgId, t.id),
@@ -592,9 +592,9 @@ export const commissionLines = pgTable(
     byInvoice: index('commission_lines_invoice_idx').on(t.orgId, t.invoiceId),
     byEmployeePeriod: index('commission_lines_employee_period_idx').on(t.orgId, t.employeeId, t.period),
     byRule: index('commission_lines_rule_idx').on(t.orgId, t.commissionRuleId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): every reference on a commission line
+    /* ADR-009 Tier 1 (`drizzle/0188`): every reference on a commission line
      *  carries money — the rule supplies the rate, the invoice the base, the
-     *  employee is who is owed. Each was a single-column key until `0187`,
+     *  employee is who is owed. Each was a single-column key until `0188`,
      *  which accepts another tenant's id (foreign-key checks run as the table
      *  owner and ignore RLS); the composite shape is same-tenant by
      *  construction. */

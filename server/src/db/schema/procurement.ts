@@ -207,12 +207,12 @@ export const supplierBills = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('supplier_bills_org_code_idx').on(t.orgId, t.code),
     byOrg: index('supplier_bills_org_idx').on(t.orgId, t.branchId, t.status),
-    /* ADR-009 (`drizzle/0187`): a legal target for the payments against a
+    /* ADR-009 (`drizzle/0188`): a legal target for the payments against a
      *  bill. */
     orgScopedId: uniqueIndex('supplier_bills_org_id_key').on(t.orgId, t.id),
-    /* ADR-009 Tier 1 (`drizzle/0187`): the committed spend the bill draws
+    /* ADR-009 Tier 1 (`drizzle/0188`): the committed spend the bill draws
      *  down, and who is being paid. Both were single-column keys until
-     *  `0187`. */
+     *  `0188`. */
     purchaseOrder: foreignKey({
       name: 'supplier_bills_purchase_order_fk',
       columns: [t.orgId, t.purchaseOrderId],
@@ -247,8 +247,8 @@ export const supplierBillPayments = pgTable(
   },
   (t) => ({
     byBill: index('supplier_bill_payments_bill_idx').on(t.orgId, t.supplierBillId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): a payment against no bill cannot be
-     *  reconciled. A single-column key until `0187`. */
+    /* ADR-009 Tier 1 (`drizzle/0188`): a payment against no bill cannot be
+     *  reconciled. A single-column key until `0188`. */
     bill: foreignKey({
       name: 'supplier_bill_payments_supplier_bill_fk',
       columns: [t.orgId, t.supplierBillId],

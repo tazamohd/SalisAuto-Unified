@@ -111,8 +111,8 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): the code that set the discount
-     *  charged. A single-column key until `0187`. */
+    /* ADR-009 Tier 1 (`drizzle/0188`): the code that set the discount
+     *  charged. A single-column key until `0188`. */
     discountCode: foreignKey({
       name: 'invoices_discount_code_fk',
       columns: [t.orgId, t.discountCodeId],
@@ -200,7 +200,7 @@ export const invoiceLines = pgTable(
   },
   (t) => ({
     byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId),
-    /* ADR-009 (`drizzle/0187`): a legal target for `credit_note_lines`. */
+    /* ADR-009 (`drizzle/0188`): a legal target for `credit_note_lines`. */
     orgScopedId: uniqueIndex('invoice_lines_org_id_key').on(t.orgId, t.id),
     /* Finance F1-06 (`drizzle/0152`): the lines that name a tax, for the delete rule. */
     byTax: index('invoice_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
@@ -293,10 +293,10 @@ export const creditNotes = pgTable(
       .on(t.orgId, t.zatcaUuid)
       .where(sql`${t.zatcaUuid} is not null`),
     byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
-    /* ADR-009 (`drizzle/0187`): a legal target for the lines, refunds and
+    /* ADR-009 (`drizzle/0188`): a legal target for the lines, refunds and
      *  commission clawbacks that name this note. */
     orgScopedId: uniqueIndex('credit_notes_org_id_key').on(t.orgId, t.id),
-    /* ADR-009 Tier 1 (`drizzle/0187`): the invoice the note reduces. */
+    /* ADR-009 Tier 1 (`drizzle/0188`): the invoice the note reduces. */
     invoice: foreignKey({
       name: 'credit_notes_invoice_fk',
       columns: [t.orgId, t.invoiceId],
@@ -340,9 +340,9 @@ export const creditNoteLines = pgTable(
     byNote: index('credit_note_lines_note_idx').on(t.orgId, t.creditNoteId),
     byTax: index('credit_note_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byInvoiceLine: index('credit_note_lines_invoice_line_idx').on(t.orgId, t.invoiceLineId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): a credit note's total is the sum of
+    /* ADR-009 Tier 1 (`drizzle/0188`): a credit note's total is the sum of
      *  its lines, and the invoice line being credited supplies the amount.
-     *  Both were single-column keys until `0187`. */
+     *  Both were single-column keys until `0188`. */
     creditNote: foreignKey({
       name: 'credit_note_lines_credit_note_fk',
       columns: [t.orgId, t.creditNoteId],
@@ -399,7 +399,7 @@ export const creditNoteRefunds = pgTable(
   },
   (t) => ({
     byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): a refund against no credit note
+    /* ADR-009 Tier 1 (`drizzle/0188`): a refund against no credit note
      *  cannot be reconciled. */
     creditNote: foreignKey({
       name: 'credit_note_refunds_credit_note_fk',
@@ -463,7 +463,7 @@ export const debitNotes = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('debit_notes_org_code_idx').on(t.orgId, t.code),
     byInvoice: index('debit_notes_invoice_idx').on(t.orgId, t.invoiceId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): the invoice the note adds to. */
+    /* ADR-009 Tier 1 (`drizzle/0188`): the invoice the note adds to. */
     invoice: foreignKey({
       name: 'debit_notes_invoice_fk',
       columns: [t.orgId, t.invoiceId],
@@ -500,7 +500,7 @@ export const debitNoteLines = pgTable(
   },
   (t) => ({
     byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): a debit note's total is the sum of
+    /* ADR-009 Tier 1 (`drizzle/0188`): a debit note's total is the sum of
      *  its lines. */
     debitNote: foreignKey({
       name: 'debit_note_lines_debit_note_fk',
@@ -537,7 +537,7 @@ export const debitNotePayments = pgTable(
   },
   (t) => ({
     byNote: index('debit_note_payments_note_idx').on(t.orgId, t.debitNoteId),
-    /* ADR-009 Tier 1 (`drizzle/0187`): a payment against no debit note
+    /* ADR-009 Tier 1 (`drizzle/0188`): a payment against no debit note
      *  cannot be reconciled. */
     debitNote: foreignKey({
       name: 'debit_note_payments_debit_note_fk',
