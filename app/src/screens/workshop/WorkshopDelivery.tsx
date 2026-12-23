@@ -137,7 +137,7 @@ function DeliveryForJob() {
   const checkInKm = stage.job?.odometerKm ?? null
   const signoffs = useCollection('deliverySignoffs', { filter: { jobCardId } })
   const signoff = ((signoffs.data ?? []) as readonly Signoff[])[0]
-  const { src: signatureSrc } = useAuthenticatedMediaUrl(signoff?.url)
+  const { src: signatureSrc } = useAuthenticatedMediaUrl(signoff?.url ?? undefined)
 
   /* The pass that lets this vehicle out of the yard (MM-09). One unspent
    * pass per job card: asking again returns the same one, so the customer

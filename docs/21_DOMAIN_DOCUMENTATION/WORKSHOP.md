@@ -133,13 +133,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/delivery-signoffs` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/delivery-signoffs` | jobcards:? | generated | — | 2 |
 | DELETE | `/api/v1/delivery-signoffs/:id` | jobcards:? | generated | — | 2 |
-| GET | `/api/v1/delivery-signoffs/:id` | jobcards:? | generated | — | 3 |
+| GET | `/api/v1/delivery-signoffs/:id` | jobcards:? | generated | — | 4 |
 | PATCH | `/api/v1/delivery-signoffs/:id` | jobcards:? | generated | — | 5 |
 | GET | `/api/v1/delivery-signoffs/:id/history` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/delivery-signoffs/:id/signature` | jobcards:v | explicit | — | 3 |
+| GET | `/api/v1/delivery-signoffs/:id/signature` | jobcards:v | explicit | — | 4 |
 | POST | `/api/v1/delivery-signoffs/bulk-delete` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/delivery-signoffs/bulk-update` | jobcards:? | generated | — | 2 |
-| GET | `/api/v1/delivery-signoffs/export` | jobcards:? | generated | — | 3 |
+| GET | `/api/v1/delivery-signoffs/export` | jobcards:? | generated | — | 4 |
 | GET | `/api/v1/diagnostics/copies` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/diagnostics/copies/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/diagnostics/copies/:id/history` | jobcards:v | explicit | — | 1 |
@@ -233,7 +233,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inspection-media/bulk-delete` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/inspection-media/bulk-update` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-media/export` | jobcards:? | generated | — | 2 |
-| POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | 6 |
+| POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | 7 |
 | POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 7 |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:c | explicit | — | 8 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 3 |

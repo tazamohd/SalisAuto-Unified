@@ -424,7 +424,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       odometerOut: row.odometerOut ?? null,
       mimeType: row.mimeType,
       sizeBytes: row.sizeBytes,
-      url: `delivery-signoffs/${row.id}/signature`,
+      url: row.storageKey ? `delivery-signoffs/${row.id}/signature` : null,
     }),
   }),
 

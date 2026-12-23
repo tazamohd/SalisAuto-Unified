@@ -36,13 +36,13 @@
 | GET | `/api/v1/delivery-signoffs` | jobcards:? | token | `deliverySignoffs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/delivery-signoffs` | jobcards:? | token | `deliverySignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/delivery-signoffs/:id` | jobcards:? | token | `deliverySignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/delivery-signoffs/:id` | jobcards:? | token | `deliverySignoffs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/delivery-signoffs/:id` | jobcards:? | token | `deliverySignoffs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/delivery-signoffs/:id` | jobcards:? | token | `deliverySignoffs` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/delivery-signoffs/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| GET | `/api/v1/delivery-signoffs/:id/signature` | jobcards:v | token | — | — | 3 | `server/src/routes/delivery.ts` |
+| GET | `/api/v1/delivery-signoffs/:id/signature` | jobcards:v | token | — | — | 4 | `server/src/routes/delivery.ts` |
 | POST | `/api/v1/delivery-signoffs/bulk-delete` | jobcards:? | token | `deliverySignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/delivery-signoffs/bulk-update` | jobcards:? | token | `deliverySignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/delivery-signoffs/export` | jobcards:? | token | `deliverySignoffs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/delivery-signoffs/export` | jobcards:? | token | `deliverySignoffs` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/copies` | jobcards:? | token | `diagCopies` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/copies/:id` | jobcards:? | token | `diagCopies` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/copies/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
@@ -105,7 +105,7 @@
 | POST | `/api/v1/inspection-media/bulk-delete` | jobcards:? | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-media/bulk-update` | jobcards:? | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-media/export` | jobcards:? | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | token | — | — | 6 | `server/src/routes/delivery.ts` |
+| POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | token | — | — | 7 | `server/src/routes/delivery.ts` |
 | POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | token | — | — | 7 | `server/src/routes/gate-pass.ts` |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:c | token | — | — | 8 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | token | — | — | 3 | `server/src/routes/part-warranties.ts` |

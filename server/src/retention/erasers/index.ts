@@ -24,7 +24,7 @@
  *  leaves the person identifiable and the policy pointless. Each eraser's
  *  header says what it clears, what it keeps and why.
  */
-import { and, eq, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
 import type { DataClassId, RetentionAction } from '@salis/contract'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import {
@@ -34,6 +34,7 @@ import {
   customerFeedback,
   customers,
   declinedJobs,
+  deliverySignoffs,
   estimates,
   gatePasses,
   insuranceIncidentParties,
@@ -589,13 +590,14 @@ interface OperationalEraserSpec {
    *  lifecycle date never arrived is still a record of a person and counting
    *  from "never" would keep it forever. */
   clock: SQL
-  /** The columns this class overwrites. */
-  clear: () => Record<string, unknown>
+  /** The columns this class overwrites. The action matters only where `archive`
+   *  must keep something `anonymise` destroys: a stored file. */
+  clear: (action: RetentionAction) => Record<string, unknown>
   /** Anything else `apply` must do in the same transaction. Only the portal
    *  login uses it, to end the sessions the erased account still holds. */
   alsoApply?: (tx: Tx, ids: string[], orgId: string) => Promise<unknown>
   /** Overrides the subject predicate where the link is indirect:
-   *  `gate_passes` and `arrival_signoffs`, which reach a customer through
+   *  `gate_passes`, `arrival_signoffs` and `delivery_signoffs`, which reach a customer through
    *  their job card. */
   subjectPredicate?: (subjectIds: readonly string[]) => SQL
   /** Narrows the class to a subset of its table's rows, on BOTH selectors.
@@ -634,6 +636,7 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
     dataClass: spec.dataClass,
     sourceTable: spec.sourceTable,
     subjectColumn: spec.subjectColumn,
+    subjectPredicate: spec.subjectPredicate,
 
     plan(tx, selector) {
       return planIds({
@@ -669,7 +672,7 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
         anonymise: async (ids, orgId) => {
           await tx
             .update(spec.table)
-            .set(spec.clear() as never)
+            .set(spec.clear(action) as never)
             .where(and(eq(spec.orgId, orgId), inArray(spec.id, ids)))
           if (spec.alsoApply) await spec.alsoApply(tx, ids, orgId)
         },
@@ -954,6 +957,67 @@ export const arrivalSignatureEraser: DataClassEraser = operationalEraser({
   )`,
 })
 
+/* ── delivery_signature ────────────────────────────────────────────────────── */
+
+/** The signature given when the car was handed back (0019, 0192).
+ *
+ *  **Cleared:** `signed_by_name` and the image. `anonymise` queues the file for
+ *  deletion (`retention/erased-files.ts`); `archive` keeps it under
+ *  `signature_archive_key`, because a snapshot of a deleted image would keep
+ *  nothing, until the customer asks to be erased (`archivedFiles`). Either way it
+ *  is no longer served.
+ *
+ *  **Kept:** when it was signed, the hand-over checklist and the odometer — the
+ *  workshop's own record that the car left, which the stage gates read.
+ *
+ *  Its own class, reached through the job card, for the reasons
+ *  `arrival_signature` gives.
+ *
+ *  **Counted from** `agreed_at`. */
+const deliveriesOf = (subjectIds: readonly string[]): SQL => sql`${deliverySignoffs.jobCardId} in (
+    select j.id from ${jobCards} j
+     where j.org_id = ${deliverySignoffs.orgId}
+       and j.customer_id in ${subjectIds}
+  )`
+
+const deliverySignatureRow = operationalEraser({
+  dataClass: 'delivery_signature',
+  sourceTable: 'delivery_signoffs',
+  table: deliverySignoffs,
+  id: deliverySignoffs.id,
+  orgId: deliverySignoffs.orgId,
+  /* No soft-delete filter: a deleted sign-off still has its image in storage. */
+  deletedAt: null,
+  subjectColumn: 'job_card_id',
+  subject: deliverySignoffs.jobCardId,
+  clock: sql`${deliverySignoffs.agreedAt}`,
+  clear: (action) => ({
+    signedByName: 'Erased customer',
+    storageKey: null,
+    [action === 'archive' ? 'signatureArchiveKey' : 'signaturePurgeKey']: sql`${deliverySignoffs.storageKey}`,
+  }),
+  subjectPredicate: deliveriesOf,
+})
+
+export const deliverySignatureEraser: DataClassEraser = {
+  ...deliverySignatureRow,
+  async archivedFiles(tx, subjectIds, apply) {
+    const archived = and(
+      sameTenant('delivery_signoffs'),
+      isNotNull(deliverySignoffs.signatureArchiveKey),
+      deliveriesOf(subjectIds),
+    )
+    const rows = apply
+      ? await tx
+          .update(deliverySignoffs)
+          .set({ signaturePurgeKey: sql`${deliverySignoffs.signatureArchiveKey}`, signatureArchiveKey: null })
+          .where(archived)
+          .returning({ id: deliverySignoffs.id })
+      : await tx.select({ id: deliverySignoffs.id }).from(deliverySignoffs).where(archived)
+    return rows.length
+  },
+}
+
 /* ── appointment_contact ───────────────────────────────────────────────────── */
 
 /** The customer's name on a booking.
@@ -1211,6 +1275,7 @@ export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   insuranceIncidentDetailEraser,
   jobCardContactEraser,
   arrivalSignatureEraser,
+  deliverySignatureEraser,
   appointmentContactEraser,
   appointmentSeriesContactEraser,
   estimateContactEraser,

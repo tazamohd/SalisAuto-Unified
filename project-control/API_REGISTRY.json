@@ -23458,6 +23458,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -23560,6 +23561,7 @@
       "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
@@ -23666,6 +23668,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -28268,6 +28271,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
         "TS-SERVER-TESTS-ERASURE-REQUESTS-TEST-TS"
       ]
     },
@@ -28353,6 +28357,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
         "TS-SERVER-TESTS-ERASURE-REQUESTS-TEST-TS"
       ]
     },
@@ -28484,6 +28489,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
         "TS-SERVER-TESTS-ERASURE-REQUESTS-TEST-TS"
       ]
     },
@@ -37109,6 +37115,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
         "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",

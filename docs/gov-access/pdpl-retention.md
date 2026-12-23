@@ -195,6 +195,13 @@ every text column of every table in `public` for the subject's name, telephone
 number and licence number after a subject erasure, so a table that gains a copy
 later fails a test rather than waiting for an audit.
 
+Both signatures on a job card have classes of their own: `arrival_signature` (0191)
+and `delivery_signature` (0192). The second is an image file, so its erasure also
+deletes the file — see `docs/gov-access/object-storage.md`. The signature a customer
+draws to approve an estimate (`approval_evidence`) is append-only evidence of that
+approval and no class reaches it. *Question: may that record be kept against an
+erasure request, and for how long?*
+
 Three judgements in there are open rather than settled:
 
 **a. Live sessions are revoked; push tokens cannot be.** Clearing a password

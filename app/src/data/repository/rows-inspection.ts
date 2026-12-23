@@ -139,8 +139,9 @@ export interface DeliverySignoffRow extends EntityMeta {
   mimeType: string
   sizeBytes: number
   /** `GET /delivery-signoffs/:id/signature` — the only way to reach the
-   *  signature image's bytes, never a storage path. */
-  url: string
+   *  signature image's bytes, never a storage path. Null once the signature is
+   *  erased with the customer's personal data. */
+  url: string | null
 }
 
 /** A gate pass — the one-time permission for a vehicle to leave the yard

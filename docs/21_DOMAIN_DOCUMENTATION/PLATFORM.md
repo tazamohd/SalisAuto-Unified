@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-23
 
 ## Purpose and scope
 
@@ -155,12 +155,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/documents/export` | admin:? | generated | — | 2 |
 | POST | `/api/v1/documents/upload` | admin:c | explicit | — | 3 |
 | GET | `/api/v1/erasure-requests` | admin:v | explicit | — | 1 |
-| POST | `/api/v1/erasure-requests` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/erasure-requests/:id` | admin:v | explicit | — | 1 |
-| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | explicit | — | 2 |
 | POST | `/api/v1/erasure-requests/:id/identify` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/erasure-requests/:id/refuse` | admin:e | explicit | — | 1 |
-| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | explicit | — | 2 |
 | POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/feature-flags` | — | explicit | — | 6 |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | explicit | — | 1 |

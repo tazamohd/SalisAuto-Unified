@@ -1269,9 +1269,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPublicApprovalRoutes(api, { db: deps.db })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
-      registerRetentionRoutes(api, { db: deps.db })
+      registerRetentionRoutes(api, { db: deps.db, mediaStore })
       /* ── OC-03: consent and data-subject erasure ── */
-      registerErasureRequestRoutes(api, { db: deps.db })
+      registerErasureRequestRoutes(api, { db: deps.db, mediaStore })
       /* ── MM-05: per-vehicle cost of ownership ── */
       registerVehicleCostRoutes(api, { db: deps.db })
       /* ── MM-04: fuel log writes and reconciliation ── */
@@ -1300,12 +1300,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   /* Data retention (V5-04). Started unconditionally, unlike the reminder
    *  worker above: that one needs a message transport it may not have, while
-   *  this one only reads and writes this database. It is still inert for a
+   *  this one needs only this database and the media store. It erases nothing for a
    *  tenant that has set no policy — discovery visits only tenants with a
    *  policy row, and a policy acts only once it carries a period, is enabled
    *  and has counsel's confirmation recorded. The handle is closed on
    *  shutdown so a graceful exit does not leave a worker anonymising rows. */
-  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log, mediaStore })
   app.addHook('onClose', async () => {
     retention.stop()
   })

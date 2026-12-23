@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-23
 
-PostgreSQL, accessed through Drizzle ORM. 293 tables, 5387 columns, 192 migrations.
+PostgreSQL, accessed through Drizzle ORM. 293 tables, 5389 columns, 193 migrations.
 
 ## Migrations
 
@@ -208,6 +208,7 @@ PostgreSQL, accessed through Drizzle ORM. 293 tables, 5387 columns, 192 migratio
 | `server/drizzle/0189_inspection_finding_measurements.sql` | — |
 | `server/drizzle/0190_job_card_promised_time.sql` | — |
 | `server/drizzle/0191_arrival_signoffs.sql` | — |
+| `server/drizzle/0192_delivery_signature_erasure.sql` | — |
 
 ## Structural guarantees
 
@@ -341,6 +342,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `inspection_media` | `inspection_media_job_idx` | no | orgId, jobCardId |
 | `arrival_signoffs` | `arrival_signoffs_job_idx` | yes | orgId, jobCardId |
 | `delivery_signoffs` | `delivery_signoffs_job_idx` | no | orgId, jobCardId |
+| `delivery_signoffs` | `delivery_signoffs_purge_idx` | no | orgId |
 | `gate_passes` | `gate_passes_job_idx` | no | orgId, jobCardId |
 | `gate_passes` | `gate_passes_code_idx` | yes | orgId, code |
 | `job_holds` | `job_holds_open_idx` | yes | orgId, jobCardId, reason |

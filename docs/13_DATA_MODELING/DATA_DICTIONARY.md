@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
 
-Every column of every table, 5387 in total.
+Every column of every table, 5389 in total.
 
 ## `organizations`
 
@@ -1644,13 +1644,16 @@ Customer sign-off at delivery (Sprint 2, P0). One row per job card — the signa
 | `agreed_at` | timestamptz | NOT NULL | — | — | — |
 | `checklist` | jsonb | NOT NULL | — | sql`'{}'::jsonb` | — |
 | `odometer_out` | integer | nullable | — | — | — |
-| `storage_key` | varchar(255) | NOT NULL | — | — | — |
+| `storage_key` | varchar(255) | nullable | — | — | — |
+| `signature_purge_key` | varchar(255) | nullable | — | — | — |
+| `signature_archive_key` | varchar(255) | nullable | — | — | — |
 | `mime_type` | varchar(100) | NOT NULL | — | — | — |
 | `size_bytes` | integer | NOT NULL | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `delivery_signoffs_job_idx` | no | orgId, jobCardId |
+| `delivery_signoffs_purge_idx` | no | orgId |
 
 ## `gate_passes`
 

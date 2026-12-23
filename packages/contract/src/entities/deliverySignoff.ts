@@ -59,8 +59,9 @@ export const deliverySignoffRow = appRow({
   odometerOut: z.number().int().nullable(),
   mimeType: z.string(),
   sizeBytes: z.number().int().nonnegative(),
-  /** `GET /delivery-signoffs/:id/signature` — never the storage path itself. */
-  url: z.string(),
+  /** `GET /delivery-signoffs/:id/signature` — never the storage path itself.
+   *  Null once the signature is erased with the customer's personal data. */
+  url: z.string().nullable(),
 })
 export type DeliverySignoffRow = z.infer<typeof deliverySignoffRow>
 

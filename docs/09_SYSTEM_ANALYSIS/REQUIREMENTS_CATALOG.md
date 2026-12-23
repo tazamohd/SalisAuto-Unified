@@ -170,7 +170,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-INSPECTION-FINDINGS | `inspection_findings` holds 33 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INSPECTION-MEDIA | `inspection_media` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ARRIVAL-SIGNOFFS | `arrival_signoffs` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-DELIVERY-SIGNOFFS | `delivery_signoffs` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-DELIVERY-SIGNOFFS | `delivery_signoffs` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-GATE-PASSES | `gate_passes` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOB-HOLDS | `job_holds` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-JOB-LINE-PROGRESS | `job_line_progress` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

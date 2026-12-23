@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1238,
-    "cases": 11804,
+    "suites": 1239,
+    "cases": 11813,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8576,
+      "UNIT_OR_API": 8585,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -37637,6 +37637,61 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-DELIVERY-SIGNATURE-ERASURE-TEST-TS",
+      "file": "server/tests/delivery-signature-erasure.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "erasing a delivery signature"
+      ],
+      "cases": [
+        "removes the name and the image, keeps the hand-over record, and says so the second time",
+        "reaches a signature whose card and sign-off were both deleted",
+        "leaves another customer’s signature alone",
+        "keeps a file queued while storage is down, and the nightly job deletes it with no policy set",
+        "archives by keeping the image and its key in the ledger, no longer served",
+        "stops asking a store that keeps refusing, and leaves every file queued",
+        "files a signature under the erased name when the erasure holds the card first",
+        "leaves no file behind when the sign-off itself does not commit"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/job-cards/${jobCardId}/delivery-signoff",
+          "norm": "job-cards/*/delivery-signoff"
+        },
+        {
+          "method": "POST",
+          "path": "/erasure-requests",
+          "norm": "erasure-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/erasure-requests/${id}/verify-identity",
+          "norm": "erasure-requests/*/verify-identity"
+        },
+        {
+          "method": "POST",
+          "path": "/erasure-requests/${id}/execute",
+          "norm": "erasure-requests/*/execute"
+        },
+        {
+          "method": "GET",
+          "path": "/delivery-signoffs/${signed.id}/signature",
+          "norm": "delivery-signoffs/*/signature"
+        },
+        {
+          "method": "GET",
+          "path": "/delivery-signoffs/${signed.id}",
+          "norm": "delivery-signoffs/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
       "file": "server/tests/delivery-signoff.test.ts",
       "kind": "UNIT_OR_API",
@@ -55416,6 +55471,7 @@
       ],
       "cases": [
         "signs every request and writes under the deployment prefix and the org",
+        "purges an object, twice without complaint, and refuses another tenant’s key",
         "presigns a GET for exactly one object with the configured lifetime",
         "refuses another tenant’s key, and a traversal, before calling S3",
         "enforces the type and size allow-list at the store",
@@ -55423,7 +55479,7 @@
         "uploads into the bucket, streams the same bytes back, and hands out a signed URL",
         "reports object storage in diagnostics"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,

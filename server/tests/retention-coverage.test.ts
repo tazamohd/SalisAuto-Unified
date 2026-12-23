@@ -121,6 +121,11 @@ async function seedSubject(): Promise<Seeded> {
       values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCardId}, ${SUBJECT_NAME}, 'M 1 1 L 9 9', now(), '{}'::jsonb)`)
 
     await tx.execute(sql`
+      insert into delivery_signoffs (id, org_id, branch_id, job_card_id, signed_by_name, agreed_at, storage_key, mime_type, size_bytes)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCardId}, ${SUBJECT_NAME}, now(),
+              ${`${SEED.orgId}/${ulid()}.png`}, 'image/png', 9)`)
+
+    await tx.execute(sql`
       insert into gate_passes (id, org_id, branch_id, job_card_id, code, expires_at, customer_name, vehicle_label, job_card_code)
       values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCardId}, ${`GP${customerId.slice(-6)}`},
               now() + interval '2 days', ${SUBJECT_NAME}, ${`Toyota Camry · ${plate}`}, ${`ZZX${customerId.slice(-5)}`})`)

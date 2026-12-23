@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,12 +64,12 @@
 | GET | `/api/v1/documents/export` | admin:? | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/documents/upload` | admin:c | token | — | — | 3 | `server/src/routes/documents.ts` |
 | GET | `/api/v1/erasure-requests` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
-| POST | `/api/v1/erasure-requests` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests` | admin:e | token | — | — | 2 | `server/src/routes/erasure-requests.ts` |
 | GET | `/api/v1/erasure-requests/:id` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
-| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | token | — | — | 2 | `server/src/routes/erasure-requests.ts` |
 | POST | `/api/v1/erasure-requests/:id/identify` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | POST | `/api/v1/erasure-requests/:id/refuse` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
-| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | token | — | — | 2 | `server/src/routes/erasure-requests.ts` |
 | POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | token | — | — | 1 | `server/src/routes/franchise.ts` |
 | GET | `/api/v1/franchise/units` | admin:? | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

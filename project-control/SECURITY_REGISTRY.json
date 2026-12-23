@@ -12481,7 +12481,8 @@
       "server/drizzle/0188_tier1_composite_reference_integrity.sql",
       "server/drizzle/0189_inspection_finding_measurements.sql",
       "server/drizzle/0190_job_card_promised_time.sql",
-      "server/drizzle/0191_arrival_signoffs.sql"
+      "server/drizzle/0191_arrival_signoffs.sql",
+      "server/drizzle/0192_delivery_signature_erasure.sql"
     ]
   },
   "authenticationSurface": [

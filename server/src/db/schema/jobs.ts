@@ -5,6 +5,7 @@ import type { ArrivalCondition } from '@salis/contract'
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   date,
   foreignKey,
   index,
@@ -347,12 +348,23 @@ export const deliverySignoffs = pgTable(
      *  `cleaned`/`qualityCheck` — filled in once the advisor has walked it. */
     checklist: jsonb('checklist').notNull().default(sql`'{}'::jsonb`),
     odometerOut: integer('odometer_out'),
-    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    /** Null once the signature is erased (0192). */
+    storageKey: varchar('storage_key', { length: 255 }),
+    /** An erased image still to be deleted from storage; cleared when it is
+     *  gone (`retention/erased-files.ts`). */
+    signaturePurgeKey: varchar('signature_purge_key', { length: 255 }),
+    /** An image a retention policy archived: kept, no longer served. */
+    signatureArchiveKey: varchar('signature_archive_key', { length: 255 }),
     mimeType: varchar('mime_type', { length: 100 }).notNull(),
     sizeBytes: integer('size_bytes').notNull(),
   },
   (t) => ({
     byJob: index('delivery_signoffs_job_idx').on(t.orgId, t.jobCardId),
+    purge: index('delivery_signoffs_purge_idx').on(t.orgId).where(sql`${t.signaturePurgeKey} is not null`),
+    oneKeyCheck: check(
+      'delivery_signoffs_one_key_check',
+      sql`num_nonnulls(${t.storageKey}, ${t.signaturePurgeKey}, ${t.signatureArchiveKey}) <= 1`,
+    ),
   }),
 )
 

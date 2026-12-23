@@ -1343,6 +1343,13 @@
       "when": 1795709085160,
       "tag": "0191_arrival_signoffs",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1795709086160,
+      "tag": "0192_delivery_signature_erasure",
+      "breakpoints": true
     }
   ]
 }

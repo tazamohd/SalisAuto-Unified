@@ -81,7 +81,7 @@
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 33 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-MEDIA | `inspection_media` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ARRIVAL-SIGNOFFS | `arrival_signoffs` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-DELIVERY-SIGNOFFS | `delivery_signoffs` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-DELIVERY-SIGNOFFS | `delivery_signoffs` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-GATE-PASSES | `gate_passes` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-HOLDS | `job_holds` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-LINE-PROGRESS | `job_line_progress` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |

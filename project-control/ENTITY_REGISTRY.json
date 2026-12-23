@@ -15,7 +15,7 @@
     "audited": 271,
     "withMoneyColumns": 85,
     "rlsEnabled": 291,
-    "columns": 5387
+    "columns": 5389
   },
   "entities": [
     {
@@ -19563,7 +19563,37 @@
           "type": "varchar",
           "via": null,
           "length": "255",
-          "notNull": true,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "signaturePurgeKey",
+          "column": "signature_purge_key",
+          "type": "varchar",
+          "via": null,
+          "length": "255",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "signatureArchiveKey",
+          "column": "signature_archive_key",
+          "type": "varchar",
+          "via": null,
+          "length": "255",
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -19610,6 +19640,13 @@
           "columns": [
             "orgId",
             "jobCardId"
+          ]
+        },
+        {
+          "name": "delivery_signoffs_purge_idx",
+          "unique": false,
+          "columns": [
+            "orgId"
           ]
         }
       ],
