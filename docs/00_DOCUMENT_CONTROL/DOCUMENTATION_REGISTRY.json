@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 505167,
-      "lines": 8657,
+      "bytes": 505738,
+      "lines": 8668,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 124121,
-      "lines": 1031,
+      "bytes": 124173,
+      "lines": 1029,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1443,8 +1443,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 58517,
-      "lines": 788,
+      "bytes": 59388,
+      "lines": 800,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1619,7 +1619,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11465,
+      "bytes": 11453,
       "lines": 236,
       "type": "GENERATED",
       "archived": false,
@@ -1817,7 +1817,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 37438,
+      "bytes": 37420,
       "lines": 643,
       "type": "GENERATED",
       "archived": false,
@@ -2708,8 +2708,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 13796,
-      "lines": 136,
+      "bytes": 17488,
+      "lines": 184,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2906,8 +2906,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/MASTER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 5918,
-      "lines": 235,
+      "bytes": 5879,
+      "lines": 234,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

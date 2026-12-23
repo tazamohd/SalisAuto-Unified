@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-20
+**Sources as of:** 2026-12-23
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -21,7 +21,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents authored by hand | 731 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 292 of 292 |
-| Relationships documented | 875 (425 FK-backed, 450 convention only) |
+| Relationships documented | 876 (435 FK-backed, 441 convention only) |
 | Endpoints documented | 1584 of 1584 |
 | Endpoints with a linked test | 1584 of 1584 |
 | Business rules documented | 154, each naming its enforcing function |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-450 of 875 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+441 of 876 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 
