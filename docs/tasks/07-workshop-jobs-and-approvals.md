@@ -163,12 +163,12 @@ Evidence (2026-12-18, A015, in review; not closed):
   - `battery_voltage` (V) and `battery_charge` (%) on Battery
 
   The contract's `INSPECTION_MEASUREMENTS` fixes each key's unit and upper bound. The app's `INSPECTION_READINGS` in `inspection-points.ts` mirrors it.
-- **Source and storage.** The source is what the technician measures and types at the point. Migration **0183** was allocated by the product owner on 2026-12-18, since L3 had allocated no range to this lane; it was renumbered **0184** on 2026-12-22 because main merged `0183_no_cascading_deletes` (RB-11) first, and renumbered again to **0187** the same day, after main merged 0184–0186, and to **0188** on 2026-12-23, after main merged `0187_customer_signing_alternatives`. It adds `inspection_findings.measurements`:
+- **Source and storage.** The source is what the technician measures and types at the point. Migration **0183** was allocated by the product owner on 2026-12-18, since L3 had allocated no range to this lane; it was renumbered **0184** on 2026-12-22 because main merged `0183_no_cascading_deletes` (RB-11) first, and renumbered again to **0187** the same day, after main merged 0184–0186, and to **0188** on 2026-12-23, after main merged `0187_customer_signing_alternatives`, and to **0189** the same day, after main merged `0188_tier1_composite_reference_integrity`. It adds `inspection_findings.measurements`:
   - a jsonb list of `{ key, hundredths }`, defaulting to `[]`, with a CHECK that it is an array;
   - values are integer hundredths of the unit, so no float is ever stored.
 
   No RLS change. Both write paths accept the list: `POST /job-cards/:id/inspection-findings` and the generic PATCH, where the list is replaced whole. The contract refuses an unknown key, a value over the bound, a fraction of a hundredth, a negative value, a repeated key, and a unit sent in the body. Readings freeze with the severity once a finding is released to the customer (409).
-- **Missing state.** A point that takes readings and has a verdict but no figure shows "Not measured", never a zero. A point that takes none shows nothing. Findings recorded before 0188, or read from a server that does not send the field, also read as not measured.
+- **Missing state.** A point that takes readings and has a verdict but no figure shows "Not measured", never a zero. A point that takes none shows nothing. Findings recorded before 0189, or read from a server that does not send the field, also read as not measured.
 - **On screen** (`WorkshopInspection.tsx`, `InspectionReadings.tsx`):
   - The figure and unit appear under the point's name. Digits are Latin and LTR; labels and units are translated.
   - Fields in the point's details save on blur. Arabic digits and the Arabic decimal separator are accepted.

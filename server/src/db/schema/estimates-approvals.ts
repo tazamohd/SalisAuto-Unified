@@ -15,6 +15,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { discountCodes } from './marketing'
 import { users } from './tenancy'
 
 export const estimates = pgTable(
@@ -75,6 +76,12 @@ export const estimates = pgTable(
       name: 'estimates_customer_signed_by_user_fk',
       columns: [t.orgId, t.customerSignedByUserId],
       foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the code that set the discount in the approved total. A single-column key until `0188`. */
+    discountCode: foreignKey({
+      name: 'estimates_discount_code_fk',
+      columns: [t.orgId, t.discountCodeId],
+      foreignColumns: [discountCodes.orgId, discountCodes.id],
     }).onDelete('restrict'),
   }),
 )

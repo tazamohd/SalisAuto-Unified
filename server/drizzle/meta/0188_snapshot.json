@@ -8296,6 +8296,27 @@
           "method": "btree",
           "with": {}
         },
+        "commission_lines_org_id_key": {
+          "name": "commission_lines_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "commission_lines_once_accrued_idx": {
           "name": "commission_lines_once_accrued_idx",
           "columns": [
@@ -8334,6 +8355,81 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "commission_lines_commission_rule_fk": {
+          "name": "commission_lines_commission_rule_fk",
+          "tableFrom": "commission_lines",
+          "tableTo": "commission_rules",
+          "columnsFrom": [
+            "org_id",
+            "commission_rule_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "commission_lines_invoice_fk": {
+          "name": "commission_lines_invoice_fk",
+          "tableFrom": "commission_lines",
+          "tableTo": "invoices",
+          "columnsFrom": [
+            "org_id",
+            "invoice_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "commission_lines_employee_fk": {
+          "name": "commission_lines_employee_fk",
+          "tableFrom": "commission_lines",
+          "tableTo": "employees",
+          "columnsFrom": [
+            "org_id",
+            "employee_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "commission_lines_credit_note_fk": {
+          "name": "commission_lines_credit_note_fk",
+          "tableFrom": "commission_lines",
+          "tableTo": "credit_notes",
+          "columnsFrom": [
+            "org_id",
+            "credit_note_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "commission_lines_reverses_line_fk": {
+          "name": "commission_lines_reverses_line_fk",
+          "tableFrom": "commission_lines",
+          "tableTo": "commission_lines",
+          "columnsFrom": [
+            "org_id",
+            "reverses_line_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -8542,6 +8638,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "commission_rules_org_id_key": {
+          "name": "commission_rules_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -10278,6 +10395,36 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
+        "credit_note_lines_credit_note_fk": {
+          "name": "credit_note_lines_credit_note_fk",
+          "tableFrom": "credit_note_lines",
+          "tableTo": "credit_notes",
+          "columnsFrom": [
+            "org_id",
+            "credit_note_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "credit_note_lines_invoice_line_fk": {
+          "name": "credit_note_lines_invoice_line_fk",
+          "tableFrom": "credit_note_lines",
+          "tableTo": "invoice_lines",
+          "columnsFrom": [
+            "org_id",
+            "invoice_line_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
         "credit_note_lines_debit_note_line_fk": {
           "name": "credit_note_lines_debit_note_line_fk",
           "tableFrom": "credit_note_lines",
@@ -10485,6 +10632,21 @@
             "credit_note_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "credit_note_refunds_credit_note_fk": {
+          "name": "credit_note_refunds_credit_note_fk",
+          "tableFrom": "credit_note_refunds",
+          "tableTo": "credit_notes",
+          "columnsFrom": [
+            "org_id",
+            "credit_note_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -10892,6 +11054,27 @@
           "method": "btree",
           "with": {}
         },
+        "credit_notes_org_id_key": {
+          "name": "credit_notes_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "credit_notes_debit_note_idx": {
           "name": "credit_notes_debit_note_idx",
           "columns": [
@@ -10937,6 +11120,21 @@
             "invoice_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "credit_notes_invoice_fk": {
+          "name": "credit_notes_invoice_fk",
+          "tableFrom": "credit_notes",
+          "tableTo": "invoices",
+          "columnsFrom": [
+            "org_id",
+            "invoice_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -11824,6 +12022,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "customer_part_warranties_org_id_key": {
+          "name": "customer_part_warranties_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -13341,6 +13560,21 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
+        "debit_note_lines_debit_note_fk": {
+          "name": "debit_note_lines_debit_note_fk",
+          "tableFrom": "debit_note_lines",
+          "tableTo": "debit_notes",
+          "columnsFrom": [
+            "org_id",
+            "debit_note_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
         "debit_note_lines_tax_fk": {
           "name": "debit_note_lines_tax_fk",
           "tableFrom": "debit_note_lines",
@@ -13521,6 +13755,21 @@
             "debit_note_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "debit_note_payments_debit_note_fk": {
+          "name": "debit_note_payments_debit_note_fk",
+          "tableFrom": "debit_note_payments",
+          "tableTo": "debit_notes",
+          "columnsFrom": [
+            "org_id",
+            "debit_note_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -13932,6 +14181,21 @@
             "invoice_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "debit_notes_invoice_fk": {
+          "name": "debit_notes_invoice_fk",
+          "tableFrom": "debit_notes",
+          "tableTo": "invoices",
+          "columnsFrom": [
+            "org_id",
+            "invoice_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -15742,6 +16006,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "discount_code_redemptions_discount_code_fk": {
+          "name": "discount_code_redemptions_discount_code_fk",
+          "tableFrom": "discount_code_redemptions",
+          "tableTo": "discount_codes",
+          "columnsFrom": [
+            "org_id",
+            "discount_code_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -15938,6 +16217,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "discount_codes_org_id_key": {
+          "name": "discount_codes_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -18856,6 +19156,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "estimates_discount_code_fk": {
+          "name": "estimates_discount_code_fk",
+          "tableFrom": "estimates",
+          "tableTo": "discount_codes",
+          "columnsFrom": [
+            "org_id",
+            "discount_code_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -19975,6 +20290,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "fleet_contract_version_tiers_version_fk": {
+          "name": "fleet_contract_version_tiers_version_fk",
+          "tableFrom": "fleet_contract_version_tiers",
+          "tableTo": "fleet_contract_versions",
+          "columnsFrom": [
+            "org_id",
+            "version_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -20150,6 +20480,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fleet_contract_versions_org_id_key": {
+          "name": "fleet_contract_versions_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -22626,13 +22977,6 @@
           "type": "varchar(16)",
           "primaryKey": false,
           "notNull": false
-        },
-        "measurements": {
-          "name": "measurements",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
         }
       },
       "indexes": {
@@ -23298,6 +23642,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "insurance_claim_supplements_claim_fk": {
+          "name": "insurance_claim_supplements_claim_fk",
+          "tableFrom": "insurance_claim_supplements",
+          "tableTo": "insurance_claims",
+          "columnsFrom": [
+            "org_id",
+            "claim_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -23633,6 +23992,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "insurance_claims_org_id_key": {
+          "name": "insurance_claims_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -24715,6 +25095,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "insurance_repair_authorizations_claim_fk": {
+          "name": "insurance_repair_authorizations_claim_fk",
+          "tableFrom": "insurance_repair_authorizations",
+          "tableTo": "insurance_claims",
+          "columnsFrom": [
+            "org_id",
+            "claim_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -25478,6 +25873,27 @@
           "method": "btree",
           "with": {}
         },
+        "invoice_lines_org_id_key": {
+          "name": "invoice_lines_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "invoice_lines_tax_idx": {
           "name": "invoice_lines_tax_idx",
           "columns": [
@@ -26169,6 +26585,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "invoices_discount_code_fk": {
+          "name": "invoices_discount_code_fk",
+          "tableFrom": "invoices",
+          "tableTo": "discount_codes",
+          "columnsFrom": [
+            "org_id",
+            "discount_code_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -31281,6 +31712,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "loyalty_entries_org_id_key": {
+          "name": "loyalty_entries_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -31292,6 +31744,36 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "loyalty_entries_customer_fk": {
+          "name": "loyalty_entries_customer_fk",
+          "tableFrom": "loyalty_entries",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "loyalty_entries_reverses_entry_fk": {
+          "name": "loyalty_entries_reverses_entry_fk",
+          "tableFrom": "loyalty_entries",
+          "tableTo": "loyalty_entries",
+          "columnsFrom": [
+            "org_id",
+            "reverses_entry_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -35747,6 +36229,36 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "part_warranty_claims_part_warranty_fk": {
+          "name": "part_warranty_claims_part_warranty_fk",
+          "tableFrom": "part_warranty_claims",
+          "tableTo": "customer_part_warranties",
+          "columnsFrom": [
+            "org_id",
+            "part_warranty_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "part_warranty_claims_supplier_fk": {
+          "name": "part_warranty_claims_supplier_fk",
+          "tableFrom": "part_warranty_claims",
+          "tableTo": "suppliers",
+          "columnsFrom": [
+            "org_id",
+            "supplier_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -42717,6 +43229,21 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "reorder_rules_part_fk": {
+          "name": "reorder_rules_part_fk",
+          "tableFrom": "reorder_rules",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "org_id",
+            "part_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -42885,6 +43412,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "repair_case_decisions_case_fk": {
+          "name": "repair_case_decisions_case_fk",
+          "tableFrom": "repair_case_decisions",
+          "tableTo": "repair_cases",
+          "columnsFrom": [
+            "org_id",
+            "case_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -43044,6 +43586,21 @@
             "case_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "repair_case_lines_case_fk": {
+          "name": "repair_case_lines_case_fk",
+          "tableFrom": "repair_case_lines",
+          "tableTo": "repair_cases",
+          "columnsFrom": [
+            "org_id",
+            "case_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -43588,6 +44145,27 @@
             },
             {
               "expression": "case_number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "repair_cases_org_id_key": {
+          "name": "repair_cases_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -47088,6 +47666,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "supplier_bill_payments_supplier_bill_fk": {
+          "name": "supplier_bill_payments_supplier_bill_fk",
+          "tableFrom": "supplier_bill_payments",
+          "tableTo": "supplier_bills",
+          "columnsFrom": [
+            "org_id",
+            "supplier_bill_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -47346,6 +47939,27 @@
           "method": "btree",
           "with": {}
         },
+        "supplier_bills_org_id_key": {
+          "name": "supplier_bills_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "supplier_bills_open_due_idx": {
           "name": "supplier_bills_open_due_idx",
           "columns": [
@@ -47425,6 +48039,36 @@
             "purchase_order_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "supplier_bills_purchase_order_fk": {
+          "name": "supplier_bills_purchase_order_fk",
+          "tableFrom": "supplier_bills",
+          "tableTo": "purchase_orders",
+          "columnsFrom": [
+            "org_id",
+            "purchase_order_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "supplier_bills_supplier_fk": {
+          "name": "supplier_bills_supplier_fk",
+          "tableFrom": "supplier_bills",
+          "tableTo": "suppliers",
+          "columnsFrom": [
+            "org_id",
+            "supplier_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -56784,6 +57428,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "3495a5f5-5b52-4524-814b-77a8a0c06b5c",
+  "id": "51085663-d982-4c52-9afc-2009764da31a",
   "prevId": "13a7dc73-0dd3-4f53-a7c6-d0bae8385b14"
 }

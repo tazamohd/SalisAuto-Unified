@@ -157,6 +157,36 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'parts_network_quotation_lines_request_line_fk', references: 'FOREIGN KEY (org_id, request_line_id) REFERENCES parts_network_request_lines(org_id, id) ON DELETE RESTRICT' },
   { conname: 'parts_network_order_lines_order_fk', references: 'FOREIGN KEY (org_id, order_id) REFERENCES parts_network_orders(org_id, id) ON DELETE RESTRICT' },
   { conname: 'parts_network_order_lines_request_line_fk', references: 'FOREIGN KEY (org_id, request_line_id) REFERENCES parts_network_request_lines(org_id, id) ON DELETE RESTRICT' },
+  // ── ADR-009 follow-up 4: money & stock keys converted from single-column (0187) ──
+  { conname: 'commission_lines_commission_rule_fk', references: 'FOREIGN KEY (org_id, commission_rule_id) REFERENCES commission_rules(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'commission_lines_credit_note_fk', references: 'FOREIGN KEY (org_id, credit_note_id) REFERENCES credit_notes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'commission_lines_employee_fk', references: 'FOREIGN KEY (org_id, employee_id) REFERENCES employees(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'commission_lines_invoice_fk', references: 'FOREIGN KEY (org_id, invoice_id) REFERENCES invoices(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'commission_lines_reverses_line_fk', references: 'FOREIGN KEY (org_id, reverses_line_id) REFERENCES commission_lines(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_note_lines_credit_note_fk', references: 'FOREIGN KEY (org_id, credit_note_id) REFERENCES credit_notes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_note_lines_invoice_line_fk', references: 'FOREIGN KEY (org_id, invoice_line_id) REFERENCES invoice_lines(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_note_refunds_credit_note_fk', references: 'FOREIGN KEY (org_id, credit_note_id) REFERENCES credit_notes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'credit_notes_invoice_fk', references: 'FOREIGN KEY (org_id, invoice_id) REFERENCES invoices(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'debit_note_lines_debit_note_fk', references: 'FOREIGN KEY (org_id, debit_note_id) REFERENCES debit_notes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'debit_note_payments_debit_note_fk', references: 'FOREIGN KEY (org_id, debit_note_id) REFERENCES debit_notes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'debit_notes_invoice_fk', references: 'FOREIGN KEY (org_id, invoice_id) REFERENCES invoices(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'discount_code_redemptions_discount_code_fk', references: 'FOREIGN KEY (org_id, discount_code_id) REFERENCES discount_codes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'estimates_discount_code_fk', references: 'FOREIGN KEY (org_id, discount_code_id) REFERENCES discount_codes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'fleet_contract_version_tiers_version_fk', references: 'FOREIGN KEY (org_id, version_id) REFERENCES fleet_contract_versions(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'insurance_claim_supplements_claim_fk', references: 'FOREIGN KEY (org_id, claim_id) REFERENCES insurance_claims(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'insurance_repair_authorizations_claim_fk', references: 'FOREIGN KEY (org_id, claim_id) REFERENCES insurance_claims(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'invoices_discount_code_fk', references: 'FOREIGN KEY (org_id, discount_code_id) REFERENCES discount_codes(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'loyalty_entries_customer_fk', references: 'FOREIGN KEY (org_id, customer_id) REFERENCES customers(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'loyalty_entries_invoice_fk', references: 'FOREIGN KEY (org_id, invoice_id) REFERENCES invoices(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'loyalty_entries_reverses_entry_fk', references: 'FOREIGN KEY (org_id, reverses_entry_id) REFERENCES loyalty_entries(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'part_warranty_claims_part_warranty_fk', references: 'FOREIGN KEY (org_id, part_warranty_id) REFERENCES customer_part_warranties(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'part_warranty_claims_supplier_fk', references: 'FOREIGN KEY (org_id, supplier_id) REFERENCES suppliers(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'reorder_rules_part_fk', references: 'FOREIGN KEY (org_id, part_id) REFERENCES parts(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'repair_case_decisions_case_fk', references: 'FOREIGN KEY (org_id, case_id) REFERENCES repair_cases(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'repair_case_lines_case_fk', references: 'FOREIGN KEY (org_id, case_id) REFERENCES repair_cases(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'supplier_bill_payments_supplier_bill_fk', references: 'FOREIGN KEY (org_id, supplier_bill_id) REFERENCES supplier_bills(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'supplier_bills_purchase_order_fk', references: 'FOREIGN KEY (org_id, purchase_order_id) REFERENCES purchase_orders(org_id, id) ON DELETE RESTRICT' },
+  { conname: 'supplier_bills_supplier_fk', references: 'FOREIGN KEY (org_id, supplier_id) REFERENCES suppliers(org_id, id) ON DELETE RESTRICT' },
 ]
 
 /** The references ADR-009 leaves convention-only **on purpose** — a key on
@@ -481,11 +511,13 @@ describe('a forbidden operation leaves no partial write behind', () => {
  *
  *  A single-column `x_id REFERENCES t(id)` against a tenant-scoped target is
  *  the shape ADR-009 calls "worse than none". Read from `pg_constraint` on
- *  2026-12-22 against a database migrated through `0186`, the schema holds 110
- *  of them. That is not a number this test can assert away: converting one
- *  needs `UNIQUE (org_id, id)` on the target and the NOT VALID / orphan-report
- *  / VALIDATE pass the ADR sets out, and on money tables that is the owner's
- *  decision, not a test's.
+ *  2026-12-22 against a database migrated through `0186`, the schema held 110
+ *  of them. `drizzle/0188` converted the 29 that carry money or stock — those
+ *  are in EXPECTED_FKS above now, asserted by shape rather than merely
+ *  recorded here — leaving the 81 below. The remainder are ownership, config
+ *  and navigational references; converting each still needs `UNIQUE (org_id,
+ *  id)` on the target and the NOT VALID / orphan-report / VALIDATE pass the
+ *  ADR sets out, which is the owner's decision to take, not a test's.
  *
  *  What the test can do is stop the set growing. The weak shape is what
  *  Drizzle's `.references(() => t.id)` emits by default, so a new table written
@@ -506,11 +538,13 @@ describe('a forbidden operation leaves no partial write behind', () => {
  *  A column already covered by a composite key is excluded: both constraints
  *  are checked, so the composite one refuses a foreign tenant's id first.
  *
- *  Verified, not assumed: with the single-column key, a `commission_lines` row
- *  in one org accepts another org's `invoice_id` outright, while the composite
- *  `invoice_lines_invoice_fk` refuses it — same database, same policies, same
- *  tenant context. The cross-tenant row is *written*, which is a step past the
- *  existence oracle ADR-009's Consequences section describes. */
+ *  Verified, not assumed: before `0188`, a `commission_lines` row in one org
+ *  accepted another org's `invoice_id` outright, while the composite
+ *  `invoice_lines_invoice_fk` refused it — same database, same policies, same
+ *  tenant context. The cross-tenant row was *written*, which is a step past the
+ *  existence oracle ADR-009's Consequences section describes. After `0188` the
+ *  same insert is refused, and refused with the message a nonexistent id gets,
+ *  so the oracle closes with it. */
 const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [
   'appointment_reminders.appointment_id -> appointments',
   'appointment_reminders.customer_id -> customers',
@@ -518,39 +552,21 @@ const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [
   'appointments.series_id -> appointment_series',
   'chat_messages.thread_id -> chat_threads',
   'chat_threads.customer_id -> customers',
-  'commission_lines.commission_rule_id -> commission_rules',
-  'commission_lines.credit_note_id -> credit_notes',
-  'commission_lines.employee_id -> employees',
-  'commission_lines.invoice_id -> invoices',
-  'commission_lines.reverses_line_id -> commission_lines',
   'commission_rules.canned_job_id -> canned_jobs',
   'commission_rules.employee_id -> employees',
   'contracts.customer_id -> customers',
   'contracts.supplier_id -> suppliers',
-  'credit_note_lines.credit_note_id -> credit_notes',
-  'credit_note_lines.invoice_line_id -> invoice_lines',
-  'credit_note_refunds.credit_note_id -> credit_notes',
-  'credit_notes.invoice_id -> invoices',
   'customer_notification_preferences.customer_id -> customers',
   'customer_part_warranties.invoice_line_id -> invoice_lines',
   'customer_part_warranties.job_card_id -> job_cards',
-  'debit_note_lines.debit_note_id -> debit_notes',
-  'debit_note_payments.debit_note_id -> debit_notes',
-  'debit_notes.invoice_id -> invoices',
   'device_tokens.user_id -> users',
-  'discount_code_redemptions.discount_code_id -> discount_codes',
-  'estimates.discount_code_id -> discount_codes',
   'fleet_contract_version_decisions.fleet_id -> fleets',
   'fleet_contract_version_decisions.version_id -> fleet_contract_versions',
-  'fleet_contract_version_tiers.version_id -> fleet_contract_versions',
   'fleet_contract_versions.fleet_id -> fleets',
   'fleet_sla_targets.version_id -> fleet_contract_versions',
   'fuel_logs.vehicle_id -> vehicles',
-  'insurance_claim_supplements.claim_id -> insurance_claims',
   'insurance_incident_parties.incident_id -> insurance_incidents',
-  'insurance_repair_authorizations.claim_id -> insurance_claims',
   'inventory_movements.stock_branch_id -> branches',
-  'invoices.discount_code_id -> discount_codes',
   'job_cards.bay_id -> service_bays',
   'job_cards.redoes_job_card_id -> job_cards',
   'job_holds.job_card_id -> job_cards',
@@ -561,9 +577,6 @@ const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [
   'loaner_agreements.customer_id -> customers',
   'loaner_agreements.job_card_id -> job_cards',
   'loaner_agreements.loaner_id -> loaner_vehicles',
-  'loyalty_entries.customer_id -> customers',
-  'loyalty_entries.invoice_id -> invoices',
-  'loyalty_entries.reverses_entry_id -> loyalty_entries',
   'marketing_automation_runs.rule_id -> marketing_automation_rules',
   'marketing_consent_records.customer_id -> customers',
   'notification_preferences.user_id -> users',
@@ -572,8 +585,6 @@ const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [
   'organization_representatives.application_id -> garage_applications',
   'organization_verification_states.application_id -> garage_applications',
   'part_branch_stock.part_id -> parts',
-  'part_warranty_claims.part_warranty_id -> customer_part_warranties',
-  'part_warranty_claims.supplier_id -> suppliers',
   'portal_contact_prefs.user_id -> users',
   'portal_messages.customer_id -> customers',
   'portal_messages.feedback_id -> customer_feedback',
@@ -587,19 +598,13 @@ const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [
   'referrals.referrer_customer_id -> customers',
   'referrals.reward_entry_id -> loyalty_entries',
   'reorder_rules.last_requisition_id -> requisitions',
-  'reorder_rules.part_id -> parts',
   'reorder_rules.preferred_supplier_id -> suppliers',
-  'repair_case_decisions.case_id -> repair_cases',
-  'repair_case_lines.case_id -> repair_cases',
   'repair_case_photos.case_id -> repair_cases',
   'service_reminders.vehicle_id -> vehicles',
   'stored_items.customer_id -> customers',
   'stored_items.slot_id -> storage_slots',
   'stored_items.tyre_set_id -> tyre_sets',
   'stored_items.vehicle_id -> vehicles',
-  'supplier_bill_payments.supplier_bill_id -> supplier_bills',
-  'supplier_bills.purchase_order_id -> purchase_orders',
-  'supplier_bills.supplier_id -> suppliers',
   'tyre_measurements.job_card_id -> job_cards',
   'tyre_measurements.tyre_id -> tyres',
   'tyre_measurements.tyre_set_id -> tyre_sets',
