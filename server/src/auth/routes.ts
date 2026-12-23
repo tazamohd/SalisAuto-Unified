@@ -946,12 +946,17 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           user: presentUser(result.user),
           /* Shown once. Not persisted anywhere in plaintext past this response. */
           temporaryPassword: result.temporaryPassword,
+          /* What the administrator should know about the account that was made.
+           *  A warning is never a refusal: the account exists, and the answer
+           *  says so by being a 201. */
+          warnings: result.warnings,
         })
       }
       return reply.code(201).send({
         mode: 'invite',
         user: presentUser(result.user),
         expiresAt: result.expiresAt.toISOString(),
+        warnings: result.warnings,
       })
     } catch (error) {
       if (error instanceof StaffCreationRefused) {

@@ -3,6 +3,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  foreignKey,
   index,
   integer,
   pgTable,
@@ -13,6 +14,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { customers } from './customers-vehicles'
 
 /** Every marketing-consent decision a customer has made, and the PDPL evidence
  *  for it (MM-08). Append-only in the database — statement-level triggers refuse
@@ -93,6 +95,31 @@ export const loyaltyEntries = pgTable(
   },
   (t) => ({
     byCustomer: index('loyalty_entries_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+    /* ADR-009 (`drizzle/0188`): a legal target for the entries and referrals
+     *  that name one. */
+    orgScopedId: uniqueIndex('loyalty_entries_org_id_key').on(t.orgId, t.id),
+    /* ADR-009 Tier 1 (`drizzle/0188`): whose points balance this entry moves
+     *  — a liability owed to that customer, so the reference carries money.
+     *  A single-column key until `0188`.
+     *
+     *  `invoice_id` is NOT declared here, and is enforced by `0188` in SQL
+     *  alone: `invoices` lives in `./invoicing`, which imports
+     *  `./estimates-approvals`, which needs `discountCodes` from this file.
+     *  Importing `./invoicing` here would close that cycle, and Drizzle
+     *  evaluates a table's config eagerly, so the cycle is a load-time
+     *  ReferenceError rather than a lint. The constraint exists either way;
+     *  only this file's description of it is short. */
+    customer: foreignKey({
+      name: 'loyalty_entries_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    /* Self-reference: the entry this one reverses, whose points it negates. */
+    reverses: foreignKey({
+      name: 'loyalty_entries_reverses_entry_fk',
+      columns: [t.orgId, t.reversesEntryId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -212,6 +239,9 @@ export const discountCodes = pgTable(
       .on(t.orgId, t.code)
       .where(sql`${t.deletedAt} is null`),
     byOrg: index('discount_codes_org_idx').on(t.orgId, t.status),
+    /* ADR-009 (`drizzle/0188`): a legal target for the redemptions, estimates
+     *  and invoices that name a code. */
+    orgScopedId: uniqueIndex('discount_codes_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -250,6 +280,13 @@ export const discountCodeRedemptions = pgTable(
   },
   (t) => ({
     byCode: index('discount_code_redemptions_code_idx').on(t.orgId, t.discountCodeId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the code that set the discount taken
+     *  off. A single-column key until `0188`. */
+    discountCode: foreignKey({
+      name: 'discount_code_redemptions_discount_code_fk',
+      columns: [t.orgId, t.discountCodeId],
+      foreignColumns: [discountCodes.orgId, discountCodes.id],
+    }).onDelete('restrict'),
     /* The per-customer cap is counted through this index on every apply. */
     byCustomer: index('discount_code_redemptions_customer_idx').on(
       t.orgId,

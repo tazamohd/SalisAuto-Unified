@@ -2004,6 +2004,12 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Jobs and technician output": "أوامر العمل وإنتاجية الفنيين",
   "Throughput, bookings and bay use": "حجم العمل والحجوزات واستخدام المنصات",
 
+  // ── Inventory: the branch scope line (Inventory.tsx) ──
+  "Stock for the branch this session belongs to. Its name is read from the workshop server, which this build is not connected to.":
+    "مخزون الفرع الذي تنتمي إليه هذه الجلسة. يُقرأ اسم الفرع من خادم الورشة، وهذا البناء غير متصل به.",
+  // ── Add Staff: the duplicate-name warning (AddStaffModal.tsx) ──
+  "Another staff account in this organization already uses this name.":
+    "يوجد حساب موظف آخر في هذه المؤسسة يحمل الاسم نفسه.",
   /* Data Import / Export — template pack (onboarding migrations). */
   "Suppliers": "الموردون",
   "Fleet contracts": "عقود الأساطيل",
