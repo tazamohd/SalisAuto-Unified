@@ -81,7 +81,8 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await expect(page.locator('[aria-current="step"]')).toBeVisible()
     await page.reload()
     await expect(page.locator('[aria-current="step"]')).toContainText('Inspection')
-    // STATUS_FOR_STAGE maps inspection to in_progress; the badge spaces it.
-    await expect(page.getByText('in progress', { exact: true }).first()).toBeVisible()
+    // STATUS_FOR_STAGE maps inspection to in_progress; the chip words it as the
+    // job list and the dashboard do (SAL-08).
+    await expect(page.getByText('In Progress', { exact: true }).first()).toBeVisible()
   })
 })
