@@ -103,7 +103,7 @@ describe('JobCardDetail — header', () => {
 
   it('keeps print, share and cancel behind More actions, cancel gated on delete', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    renderWithProviders(<JobCardDetail />, { route: `/job-card-detail?id=${FIRST.id}`, role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
     await user.click(screen.getByRole('button', { name: 'More actions' }))
     expect(await screen.findByRole('menuitem', { name: 'Print' })).toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('JobCardDetail — header', () => {
 
   it('asks before cancelling a job card', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    renderWithProviders(<JobCardDetail />, { route: `/job-card-detail?id=${FIRST.id}`, role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
     await user.click(screen.getByRole('button', { name: 'More actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Cancel job' }))
@@ -121,12 +121,14 @@ describe('JobCardDetail — header', () => {
     expect(within(dialog).getByText('Cancel this job card?')).toBeInTheDocument()
   })
 
-  it('pins the primary action to the bottom of a phone', async () => {
+  it('pins one primary action to the bottom of a phone, and keeps the move in the page', async () => {
     setViewportWidth(390)
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
-    const advance = await screen.findByRole('button', { name: /Advance/ })
-    expect(advance.parentElement?.className).toContain('sticky')
+    const primary = await screen.findByRole('button', { name: 'Continue check-in' })
+    expect(primary.closest('.fixed')?.className).toContain('bottom-0')
+    // One bar only: a second one covered the first.
+    expect(screen.getByRole('button', { name: /Advance/ }).closest('.fixed, .sticky')).toBeNull()
   })
 })
 

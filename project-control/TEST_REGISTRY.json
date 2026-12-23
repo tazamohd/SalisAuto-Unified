@@ -18398,7 +18398,7 @@
         "hides the advance action from a role without the edit grant",
         "keeps print, share and cancel behind More actions, cancel gated on delete",
         "asks before cancelling a job card",
-        "pins the primary action to the bottom of a phone",
+        "pins one primary action to the bottom of a phone, and keeps the move in the page",
         "keeps what was typed at check-in, per job card",
         "does not leak one card’s draft into another",
         "links every stage on the rail to its screen for this card",
