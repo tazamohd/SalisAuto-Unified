@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1216,
-    "cases": 11605,
+    "suites": 1223,
+    "cases": 11632,
     "byKind": {
-      "INVENTORY_INTEGRITY": 462,
+      "INVENTORY_INTEGRITY": 467,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8392,
+      "UNIT_OR_API": 8414,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -7224,6 +7224,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-ADMIN-ADD-STAFF-WARNING-TEST-TSX",
+      "file": "app/tests/admin-add-staff-warning.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Add Staff - the warning the server sent"
+      ],
+      "cases": [
+        "shows the warning, and the account that was still created",
+        "says nothing when the server sent no warning",
+        "shows the warning in Arabic"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ADMIN-BRANCHES-CREATE-TEST-TSX",
       "file": "app/tests/admin-branches-create.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8999,6 +9019,11 @@
           "method": null,
           "path": "/branches",
           "norm": "branches"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
         },
         {
           "method": null,
@@ -19431,6 +19456,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-INVENTORY-BRANCH-SCOPE-TEST-TSX",
+      "file": "app/tests/inventory-branch-scope.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "The inventory scope line"
+      ],
+      "cases": [
+        "names the branch instead of printing its id",
+        "names the branch in Arabic when the session is in Arabic",
+        "names a branch that is not on the first page of the directory",
+        "says the name needs the server when there is no server to read it from",
+        "says the same in Arabic"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
       "file": "app/tests/inventory-branch-stock.test.tsx",
       "kind": "INVENTORY_INTEGRITY",
@@ -22158,6 +22204,48 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-REGISTRY-APPOINTMENTS-DATE-TEST-TSX",
+      "file": "app/tests/registry-appointments-date.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The appointment list - the day column"
+      ],
+      "cases": [
+        "shows the booking day in its own column, formatted for the session language",
+        "pins the day as a Latin run, so an Arabic page does not reorder it",
+        "says nothing rather than inventing a day for a booking that carries none",
+        "shows the day in Arabic when the session is in Arabic"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-REGISTRY-APPOINTMENTS-TECHNICIAN-TEST-TSX",
+      "file": "app/tests/registry-appointments-technician.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The appointment list - the technician picker"
+      ],
+      "cases": [
+        "offers the technicians who are still here, and not the ones who have left",
+        "writes the chosen technician to the booking, by id and by name",
+        "takes the technician off the booking when Unassigned is chosen",
+        "shows the typed name for a booking that carries no roster id",
+        "reads the name instead of a control for a role that may not edit bookings"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-REPORT-BOARDS-TEST-TSX",
       "file": "app/tests/report-boards.test.tsx",
       "kind": "UNIT_OR_API",
@@ -22472,6 +22560,36 @@
       ],
       "caseCount": 5,
       "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SETTINGS-HUB-BAYS-TEST-TSX",
+      "file": "app/tests/settings-hub-bays.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The settings hub cards"
+      ],
+      "cases": [
+        "links the bays card to the bay board",
+        "keeps the branch card on the branch directory",
+        "links to the path the app really serves for the bay screen"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/branches",
+          "norm": "branches"
+        }
+      ],
       "touchesRoles": [
         "owner"
       ]
@@ -54409,6 +54527,34 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-STAFF-DUPLICATE-NAME-TEST-TS",
+      "file": "server/tests/staff-duplicate-name.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /admin/staff - a name already in use"
+      ],
+      "cases": [
+        "warns, and still creates the account",
+        "says nothing when the name is new",
+        "does not warn about a name a customer portal login uses",
+        "does not warn about a name another organization uses"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS",
       "file": "server/tests/staff-scheduling.test.ts",
       "kind": "UNIT_OR_API",
@@ -55186,6 +55332,32 @@
         "owner",
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-ACTIVE-TEST-TS",
+      "file": "server/tests/technician-active.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /technicians - who is still here"
+      ],
+      "cases": [
+        "marks the roster by the state of the account behind each row",
+        "reads the expiry beside the status, which stays active after it passes",
+        "never leaves the flag off, so a client can rely on it"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
       ]
     },
     {

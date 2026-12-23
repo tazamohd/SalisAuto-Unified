@@ -25,6 +25,7 @@ import {
   defaultServicesFor,
   normalizeLoginPhone,
   ROLE_IDS,
+  STAFF_ACCOUNT_ROLES,
   roleId,
   scopeOf,
   type ImpersonationBanner,
@@ -36,6 +37,7 @@ import {
   type PublicGarage,
   type PublicGarageQuery,
   type RoleId,
+  type StaffCreationWarning,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import {
@@ -1758,8 +1760,8 @@ export function createAuthService(deps: AuthDeps) {
       },
       facts: RequestFacts,
     ): Promise<
-      | { mode: 'direct'; user: AuthenticatedUser; temporaryPassword: string }
-      | { mode: 'invite'; user: AuthenticatedUser; expiresAt: Date }
+      | { mode: 'direct'; user: AuthenticatedUser; temporaryPassword: string; warnings: StaffCreationWarning[] }
+      | { mode: 'invite'; user: AuthenticatedUser; expiresAt: Date; warnings: StaffCreationWarning[] }
     > {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
@@ -1788,9 +1790,55 @@ export function createAuthService(deps: AuthDeps) {
           'email',
         )
       }
+      /* A name the organization already uses is a warning, never a refusal.
+       *
+       *  Two members of staff may be called the same thing, and the account
+       *  the administrator asked for is still the account they asked for: a
+       *  duplicate is worth saying out loud, not worth refusing. So the
+       *  answer carries a warning and the account is created - the warning
+       *  never becomes a rollback.
+       *
+       *  The comparison is against this organization's *staff accounts* only
+       *  (`STAFF_ACCOUNT_ROLES`). The `users` table also holds the customer
+       *  and supplier portal logins, and a garage with a thousand customer
+       *  accounts must not be told that every new employee collides with
+       *  somebody who once booked a repair.
+       *
+       *  The comparison is case-insensitive, because "Omar" and "omar" are
+       *  the same name on a board, and it is scoped to this organization:
+       *  another tenant's staff are none of this caller's business. The
+       *  organization predicate is explicit for the same reason the branch
+       *  check below is: a platform principal sees every tenant's users. */
+      const warnings: StaffCreationWarning[] = []
+      const sameName = await withTenant(db, principal, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(
+            and(
+              eq(users.orgId, principal.orgId),
+              inArray(users.role, [...STAFF_ACCOUNT_ROLES]),
+              sql`lower(${users.name}) = lower(${name})`,
+              isNull(users.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      if (sameName.length > 0) {
+        warnings.push({
+          code: 'duplicate_name',
+          name,
+          message: 'Another staff account in this organization already uses this name.',
+        })
+      }
 
-      /* OC-07, validated before anything is written and before the branch
-       * read below, so a bad date costs no queries. */
+      /* OC-07. When an end date is given it is checked here — before the
+       * branch read below and before anything is written — so a refused date
+       * never reaches the insert. An absent date means no expiry.
+       *
+       * The check is not query-free: the email and the duplicate-name reads
+       * above have already run by this point. What it buys is that no
+       * account row is written for a date the account could never use. */
       let expiresAt: Date | null = null
       if (input.expiresAt) {
         const parsed = new Date(input.expiresAt)
@@ -1891,7 +1939,7 @@ export function createAuthService(deps: AuthDeps) {
           })
           return toUser(row as UserRow)
         })
-        return { mode: 'direct', user: created, temporaryPassword }
+        return { mode: 'direct', user: created, temporaryPassword, warnings }
       }
 
       const created = await withTenant(db, principal, async (tx) => {
@@ -1938,7 +1986,7 @@ export function createAuthService(deps: AuthDeps) {
         })
       })
 
-      return { mode: 'invite', user: created, expiresAt: issued.expiresAt }
+      return { mode: 'invite', user: created, expiresAt: issued.expiresAt, warnings }
     },
 
     /** `GET /auth/invite/:token` — a read-only look, so the acceptance screen

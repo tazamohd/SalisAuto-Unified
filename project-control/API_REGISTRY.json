@@ -1346,7 +1346,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "impersonation.accountExpired"
+      ]
     },
     {
       "key": "departments",
@@ -9711,7 +9713,8 @@
         "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
-        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-DUPLICATE-NAME-TEST-TS"
       ]
     },
     {
@@ -14362,6 +14365,7 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
+        "TS-APP-TESTS-SETTINGS-HUB-BAYS-TEST-TSX",
         "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
@@ -14405,6 +14409,7 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
+        "TS-APP-TESTS-SETTINGS-HUB-BAYS-TEST-TSX",
         "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
@@ -57701,7 +57706,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",
@@ -57738,7 +57745,8 @@
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
-        "TS-SERVER-TESTS-SEED-E2E-TEST-TS"
+        "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-ACTIVE-TEST-TS"
       ]
     },
     {
@@ -57748,7 +57756,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "Read one row by ULID or business code — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",
@@ -57805,7 +57815,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -57818,7 +57830,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "Export the filtered collection as a file — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",
