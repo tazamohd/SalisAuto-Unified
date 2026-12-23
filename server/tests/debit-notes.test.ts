@@ -541,9 +541,15 @@ describe('reversal by credit note', () => {
         (err: { cause?: { constraint_name?: string; message?: string } }) => err.cause?.constraint_name ?? err.cause?.message ?? String(err),
       )
 
-    /* Another org's row cannot name this org's debit note: the FK is (org_id, id). */
+    /* Another org's row cannot name this org's debit note: the FK is (org_id, id).
+     *  Which of the note's composite keys refuses the move first is Postgres's
+     *  choice and not the point — every name here is a composite, tenant-scoped
+     *  key, so the assertion is "refused by one of them", not "refused by that
+     *  one". `credit_note_lines_credit_note_fk` joined the set in `drizzle/0188`,
+     *  which converted the note→lines reference from a single-column key; it now
+     *  covers the row more tightly than the two that were here before. */
     expect(await failure(sql`update credit_notes set org_id = ${SEED.otherOrgId} where id = ${cn._id}`)).toMatch(
-      /credit_notes_debit_note_fk|credit_note_lines_debit_note_line_fk/,
+      /credit_notes_debit_note_fk|credit_note_lines_debit_note_line_fk|credit_note_lines_credit_note_fk/,
     )
     /* A line may only credit a line of the note's own debit note. */
     const [foreignLine] = await rows<{ id: string }>(sql`select id from debit_note_lines where debit_note_id = ${otherDn._id} limit 1`)

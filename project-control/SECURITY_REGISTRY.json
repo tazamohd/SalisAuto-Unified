@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12424,7 +12424,8 @@
       "server/drizzle/0184_invoice_one_live_per_job_card.sql",
       "server/drizzle/0185_identity_keys_vehicle_links.sql",
       "server/drizzle/0186_job_card_stage_clock.sql",
-      "server/drizzle/0187_customer_signing_alternatives.sql"
+      "server/drizzle/0187_customer_signing_alternatives.sql",
+      "server/drizzle/0188_tier1_composite_reference_integrity.sql"
     ]
   },
   "authenticationSurface": [
