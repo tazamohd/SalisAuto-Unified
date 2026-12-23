@@ -410,6 +410,7 @@ function DeliveryForJob() {
                 <label htmlFor="odometer-out" className="text-heading">
                   <BiLabel label="At Delivery" size="sm" />
                 </label>
+                <div dir="ltr">
                 <Input
                   id="odometer-out"
                   value={odometerOut}
@@ -422,6 +423,7 @@ function DeliveryForJob() {
                   className="font-mono"
                   trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
                 />
+                </div>
                 {odometerInvalid ? (
                   <span id="odometer-out-help" className="flex items-center gap-1.5 text-xs font-semibold text-orange-ink">
                     <Icon name="AlertTriangle" size={14} className="flex-shrink-0" />
@@ -636,7 +638,7 @@ function DeliveryForJob() {
               disabled={stageBusy(stage, completeTarget) && stage.status !== 'saving'}
             >
               <Icon name="CheckCircle" size={18} />
-              <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />
+              <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline subClassName="text-current" />
             </Button>
           ) : (
             /* The action stays visible and disabled rather than vanishing: a
@@ -644,7 +646,7 @@ function DeliveryForJob() {
              *  their role — not the work — is what withholds it. */
             <Button size="lg" variant="primary" className={isMobile ? 'flex-1' : 'min-w-[240px]'} disabled>
               <Icon name="CheckCircle" size={18} />
-              <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />
+              <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline subClassName="text-current" />
             </Button>
           )
         }

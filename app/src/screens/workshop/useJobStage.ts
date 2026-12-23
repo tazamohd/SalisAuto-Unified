@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/components/ui/Toast'
@@ -19,6 +19,9 @@ export interface StageAdvanceOptions {
   /** The check-in's structured fields — read by the server on
    *  `checkin → inspection` alone, stored on the card with the move. */
   intake?: JobCheckInIntake
+  /** Called with the server's refusal, for the screen that has a field to offer
+   *  in answer to it (a lower odometer reading). The message is shown anyway. */
+  onRefused?: (cause: unknown) => void
 }
 
 /** What every stage screen in the workshop loop shares.
@@ -102,6 +105,15 @@ export function useJobStage(): JobStageValue {
   const [status, setStatus] = useState<StageStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [refused, setRefused] = useState(false)
+  /* A move that finishes after the user opened another card must not pull them
+   * off it. */
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   const job = jobs.data as JobRow | undefined
 
@@ -116,6 +128,7 @@ export function useJobStage(): JobStageValue {
       } catch (cause) {
         setStatus('error')
         setRefused(isRefusal(cause))
+        options.onRefused?.(cause)
         const message = transitionFailureMessage(cause, t('The stage could not be changed.'))
         setError(message)
         toast.show({ title: t(railLabelFor(to)), description: message, error: true })
@@ -130,7 +143,7 @@ export function useJobStage(): JobStageValue {
       if (job.vehicleId) await client.invalidateQueries({ queryKey: queryKeys.entity('vehicles', job.vehicleId) })
       setStatus('idle')
       toast.show({ title: t(railLabelFor(to)), description: job.id })
-      if (options.then) {
+      if (options.then && mounted.current) {
         navigate(`${options.then}?id=${encodeURIComponent(job.id)}`)
       }
       return true

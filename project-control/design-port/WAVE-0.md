@@ -722,6 +722,13 @@ address by id are offered: the collection is typed off a fixture whose rows are
 read, absent on a seeded demo row. A row without one is not offered rather than offered and refused,
 which is why the Assignment panel shows its empty state in a demo build.
 
+> **Corrected 2026-12-23 (BOARD-005).** The table below is the record of the first port. Since then:
+> **bay** is stored (`job_cards.bay_id`, FIX-004) and chosen here; **fuel, belongings and add-ons**
+> have columns (0173) and travel as the structured intake; **visible damage** is stored as zone,
+> kind and note in `vehicle_walkarounds.damage` and has its panel; **Save Draft** writes to this
+> device, not to the server. Promised time, the arrival signature, named photo angles and an
+> editable plate still have no store or no decision. See `docs/tasks/07`, BOARD-005.
+
 #### What the boards draw that the data cannot hold
 
 | Board element | Why not |
@@ -1648,10 +1655,11 @@ rendered box rather than assumed.
 - The nine dead `salis-blue-bright` call sites, and the P8 claim they falsify.
 - **Two screens render one job card** — `JobDetail` and `JobCardDetail`. Which survives is undecided.
 - **A per-angle label on `inspectionMedia`**, for the check-in board's six named photo tiles.
-- **A damage-mark store** (coordinates against a car diagram), for the check-in board's
-  visible-damage panel. Photo annotations are a different thing and already exist.
-- **No store for**: bay, a promised delivery time, a check-in signature, or a draft check-in. Four
-  separate small decisions, all of which several boards draw.
+- ~~**A damage-mark store**, for the check-in board's visible-damage panel.~~ **It existed**
+  (`vehicle_walkarounds.damage`, by zone rather than coordinates) and the panel uses it since
+  2026-12-23 (BOARD-005).
+- **No store for**: a promised delivery time, a check-in signature, or a draft check-in on the
+  server. Bay has one since FIX-004.
 - ~~**A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
   inspection board's pad thickness, tread depth and battery voltage. Three boards draw them and no
   column holds one.~~ **Built, FIX-008 (2026-12-18)**: migration 0187 adds `measurements` (a list

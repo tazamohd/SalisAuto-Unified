@@ -563,7 +563,7 @@ export function WorkshopQC() {
               disabled={stageBusy(stage) && stage.status !== 'saving'}
             >
               <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={18} />
-              <Bilingual en="Send to Quality Check" ar="إرسال لفحص الجودة" inline />
+              <Bilingual en="Send to Quality Check" ar="إرسال لفحص الجودة" inline subClassName="text-current" />
             </Button>
           ) : (
             <Button
@@ -574,7 +574,7 @@ export function WorkshopQC() {
               disabled={sodConflict || !atQc || !mayPass || (stageBusy(stage) && stage.status !== 'saving')}
             >
               <Icon name="CheckCircle" size={18} />
-              <Bilingual en="Approve QC" ar="اعتماد الجودة والانتقال للتسليم" inline />
+              <Bilingual en="Approve QC" ar="اعتماد الجودة والانتقال للتسليم" inline subClassName="text-current" />
             </Button>
           )
         }

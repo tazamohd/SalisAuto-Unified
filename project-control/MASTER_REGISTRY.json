@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-23",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -15877,7 +15877,6 @@
         "cannedJobs",
         "inspectionFindings",
         "inspectionMedia",
-        "jobs",
         "workshop/check-in-policy"
       ],
       "crud": {

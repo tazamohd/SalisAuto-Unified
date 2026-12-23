@@ -197,7 +197,7 @@ describe('who sees the panel', () => {
     entity.mockReturnValue({ ...idle, data: undefined })
     collection.mockReturnValue({ ...idle, data: [] })
     renderWithProviders(<WorkshopCheckIn />, { role: 'owner', route: '/workshop-check-in' })
-    await waitFor(() => expect(screen.queryByText('Exterior Condition') ?? screen.queryByText('Vehicle Check-In')).not.toBeNull())
+    await waitFor(() => expect(screen.queryByText('Photos') ?? screen.queryByText('Vehicle Check-In')).not.toBeNull())
     expect(screen.queryByText('Technician and bay')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Choose a bay')).not.toBeInTheDocument()
     expect(bayBoard).not.toHaveBeenCalled()

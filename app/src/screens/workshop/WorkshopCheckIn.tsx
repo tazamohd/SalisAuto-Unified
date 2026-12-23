@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
   CHECK_IN_BELONGINGS,
@@ -12,62 +12,54 @@ import {
 } from '@contract'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { BiLabel } from '@/components/ui/BiLabel'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StatusChip } from '@/components/ui/StatusChip'
+import { useToast } from '@/components/ui/Toast'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
 import { vehicleBrandByName } from '@/data/vehicle-catalog'
+import { formatDualDate, formatTime } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { checkInPolicyApi, isLive } from '@/data/repository'
+import { RepositoryError, checkInPolicyApi, isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { AssignTechnicianControl } from './AssignTechnician'
 import { CheckInBayControl } from './CheckInBay'
+import { CheckInDamage, DAMAGE_ENTRY_ID, type DamageDraft, type DamageEntry } from './CheckInDamage'
+import { CheckInPicker } from './CheckInPicker'
+import { BELONGING_KEYS, BELONGING_LABEL, FUEL_LABEL } from './check-in-options'
+import { RecordedIntake } from './RecordedIntake'
 import { StageNotice, stageBusy } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobCustomer, useJobVehicle } from './jobLinks'
-import type { JobRow } from './stages'
+import { isOdometerRollback } from './odometer-rollback'
+import { isJobStage, stageScreenFor } from './stages'
+import { useDamageRecord } from './useDamageRecord'
 import { useJobStage } from './useJobStage'
 import { useStageDraft } from './useStageDraft'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
-/** The five levels the Workshop Flow canvas's check-in board offers, which is
- *  one more than this screen had: there was no way to record an **empty** tank,
- *  so a vehicle that arrived dry was logged as a quarter full.
- *
- *  The board draws them as the mono glyphs `E · 1/4 · 1/2 · 3/4 · F`, to fit
- *  five across. They are words here because the glyphs are abbreviations, and
- *  `Empty`/`Full` already carry Arabic (`فارغ`/`كامل`) where `E`/`F` would be
- *  two new keys that mean nothing to read aloud in either language. The
- *  contract's stable keys are what the draft holds and the server stores; the
- *  label is the screen's to translate. */
-const FUEL_LABEL: Readonly<Record<FuelLevel, string>> = {
-  empty: 'Empty',
-  quarter: '1/4',
-  half: '1/2',
-  three_quarter: '3/4',
-  full: 'Full',
-}
-const BELONGING_LABEL: Readonly<Record<CheckInBelonging, string>> = {
-  sunglasses: 'Sunglasses',
-  phone_charger: 'Phone charger',
-  documents: 'Documents',
-  spare_key: 'Spare key',
-  gps_device: 'GPS device',
-}
-const BELONGING_KEYS: ReadonlySet<string> = new Set(CHECK_IN_BELONGINGS)
 const EMPTY_CHECK_IN = {
   odometer: '',
-  fuel: 'half' as FuelLevel,
+  /* Nobody has read the gauge yet. The form used to open at the half mark, so
+   * a receiver who never looked at it recorded half a tank. */
+  fuel: null as FuelLevel | null,
   issues: '',
   belongings: [] as readonly CheckInBelonging[],
   addOns: [] as readonly string[],
+  damage: [] as readonly DamageDraft[],
+  /* A mark opened and not yet added. */
+  damageEntry: null as DamageEntry | null,
+  /* The marks last sent with no answer back, so the next press can look on the
+   * card for them before sending again. */
+  damageSent: null as readonly DamageDraft[] | null,
 }
 
 /** The odometer as typed: empty (not read), or a whole number of kilometres.
@@ -75,6 +67,20 @@ const EMPTY_CHECK_IN = {
  *  highest earlier one is refused there and the refusal arrives through
  *  `StageNotice`; this only catches what can never be a reading. */
 const ODOMETER_PATTERN = /^\d{1,7}$/
+
+/** A linked record that has since been deleted. The register was read and does
+ *  not hold it, which is the "not in the register" note, not a failed load: a
+ *  retry can never bring it back, and it must not stop the car being taken in. */
+function isGone(error: Error | null): boolean {
+  return error instanceof RepositoryError && error.code === 'not_found'
+}
+
+/** The register is there and this role may not read it (quality check and parts
+ *  see job cards but not customers). Also not a failed load: retrying as the
+ *  same person is refused again, so the fields redact instead. */
+function isDenied(error: Error | null): boolean {
+  return error instanceof RepositoryError && error.code === 'forbidden'
+}
 
 /** Stage 1 of the workshop loop — receive the vehicle and open the job card.
  *
@@ -91,10 +97,20 @@ const ODOMETER_PATTERN = /^\d{1,7}$/
  *  the move and takes the odometer through the one odometer writer, against
  *  the vehicle the card is linked to. */
 export function WorkshopCheckIn() {
-  const { t } = usePreferences()
+  /* One card, one form. Following the picker to another card stays on this
+   * route, and the refusal, the bay picked but not yet moved and the
+   * supervisor's reason belong to the card they were raised on. */
+  const [params] = useSearchParams()
+  return <CheckInForm key={params.get('id') ?? ''} />
+}
+
+function CheckInForm() {
+  const { t, language } = usePreferences()
   const { fieldHidden, can } = useSession()
   const stage = useJobStage()
   const isMobile = useIsMobile()
+  const navigate = useNavigate()
+  const toast = useToast()
   /* Whether the URL names a card. The sidebar's «رحلة العمل» opens this
    * route bare; the first card on file then loads as the design draws it,
    * and the picker strip below offers the rest — including raising a new
@@ -107,7 +123,9 @@ export function WorkshopCheckIn() {
    * ceiling, so a record past row 25 is still found (DEF-002). */
   const {
     customer,
+    linked: customerLinked,
     ambiguous: customerAmbiguous,
+    loading: customerLoading,
     error: customerError,
     refetch: refetchCustomer,
   } = useJobCustomer(stage.job)
@@ -115,6 +133,7 @@ export function WorkshopCheckIn() {
     vehicle,
     linked: vehicleLinked,
     ambiguous: vehicleAmbiguous,
+    loading: vehicleLoading,
     error: vehicleError,
     refetch: refetchVehicle,
   } = useJobVehicle(stage.job)
@@ -153,18 +172,20 @@ export function WorkshopCheckIn() {
     { enabled: offerAddOns },
   )
 
-  const { draft, setDraft, saved, clear } = useStageDraft('check-in', stage.job?.id, EMPTY_CHECK_IN)
+  const { draft, setDraft, saved, save, clear } = useStageDraft('check-in', stage.job?.id, EMPTY_CHECK_IN)
   /* A draft written before the keys were stable holds display labels; one
-   * that no longer names a level falls back to the default rather than
-   * selecting a chip that is not on the board. */
-  const fuel: FuelLevel = fuelLevel.safeParse(draft.fuel).success ? draft.fuel : EMPTY_CHECK_IN.fuel
-  const { odometer, issues, addOns } = draft
+   * that no longer names a level reads as not recorded rather than selecting a
+   * chip that is not on the board. */
+  const fuel: FuelLevel | null = fuelLevel.safeParse(draft.fuel).success ? draft.fuel : null
+  const { odometer, issues, addOns, damage, damageEntry } = draft
   const belongings = draft.belongings.filter((key): key is CheckInBelonging => BELONGING_KEYS.has(key))
   const setOdometer = (value: string) => setDraft((current) => ({ ...current, odometer: value }))
-  const setFuel = (value: FuelLevel) => setDraft((current) => ({ ...current, fuel: value }))
+  const setFuel = (value: FuelLevel | null) => setDraft((current) => ({ ...current, fuel: value }))
   const setIssues = (value: string) => setDraft((current) => ({ ...current, issues: value }))
   const setBelongings = (update: (current: readonly CheckInBelonging[]) => readonly CheckInBelonging[]) =>
     setDraft((current) => ({ ...current, belongings: update(current.belongings) }))
+  const setDamage = (value: readonly DamageDraft[]) => setDraft((current) => ({ ...current, damage: value }))
+  const setDamageEntry = (value: DamageEntry | null) => setDraft((current) => ({ ...current, damageEntry: value }))
   const setAddOns = (update: (current: readonly string[]) => readonly string[]) =>
     setDraft((current) => ({ ...current, addOns: update(current.addOns) }))
 
@@ -172,12 +193,23 @@ export function WorkshopCheckIn() {
    * the inline message appear once «حفظ ومتابعة» is pressed, then follow the
    * field as it is corrected. */
   const [submitted, setSubmitted] = useState(false)
+  /* The reading the server refused as lower than the vehicle's highest earlier
+   * one (CC-04), and the supervisor's reason for it. Tied to that one reading:
+   * a corrected number is a new reading, and must not carry the old excuse. */
+  const [rollback, setRollback] = useState<{ reading: string; reason: string } | null>(null)
+  const damageRecord = useDamageRecord(stage.job?._id, draft, save)
+  const explaining = rollback !== null && rollback.reading === odometer.trim()
   const odometerError =
     odometer.trim() && !ODOMETER_PATTERN.test(odometer.trim())
       ? t('Enter the odometer as a whole number of kilometres, digits only.')
       : null
-  const issuesList: ValidationIssue[] = submitted && odometerError
-    ? [{ fieldId: 'odometer', message: `${t('Odometer Reading')}: ${odometerError}` }]
+  const issuesList: ValidationIssue[] = submitted
+    ? [
+        ...(odometerError ? [{ fieldId: 'odometer', message: `${t('Odometer Reading')}: ${odometerError}` }] : []),
+        ...(damageEntry
+          ? [{ fieldId: DAMAGE_ENTRY_ID, message: t('A damage mark is still open. Add it or cancel it.') }]
+          : []),
+      ]
     : []
 
   if (stage.loading) return <Loading label="Loading check-in..." />
@@ -185,7 +217,9 @@ export function WorkshopCheckIn() {
   /* A register that cannot be read is not a register with nobody in it: the
    * screen says it could not look the customer and the vehicle up, and offers
    * to try again, rather than the "not in the register" note below. */
-  const lookupError = customerError ?? vehicleError
+  const lookupError = [customerError, vehicleError].find(
+    (error) => error && !isGone(error) && !isDenied(error),
+  ) ?? null
   if (lookupError) {
     return (
       <ErrorState
@@ -210,9 +244,10 @@ export function WorkshopCheckIn() {
   const walkaroundFinding = findings.find(
     (finding) => finding.category === WALKAROUND.category && finding.item === WALKAROUND.item,
   )
-  const hasWalkaroundPhoto = Boolean(
-    walkaroundFinding?._id && media.some((row) => row.findingId === walkaroundFinding._id),
-  )
+  const walkaroundPhotos = walkaroundFinding?._id
+    ? media.filter((row) => row.findingId === walkaroundFinding._id).length
+    : 0
+  const hasWalkaroundPhoto = walkaroundPhotos > 0
   const addOnPackages = ((cannedJobs.data ?? []) as readonly RowOf<'cannedJobs'>[]).filter(
     (pkg) => pkg.active,
   )
@@ -237,7 +272,7 @@ export function WorkshopCheckIn() {
   const requireCondition = policy.data?.conditionLog === true
   const conditionLogged = Boolean(walkaroundFinding?._id)
   const policyBlock = requireCondition && !conditionLogged
-    ? t('This workshop requires the exterior-condition walkaround to be recorded before continuing.')
+    ? t('This workshop requires the arrival walkaround before continuing. Take a photo under Photos to record it.')
     : requirePhoto && !hasWalkaroundPhoto
       ? t('A check-in photo is required by this workshop before continuing.')
       : null
@@ -248,7 +283,7 @@ export function WorkshopCheckIn() {
   async function complete() {
     if (submitting.current) return
     setSubmitted(true)
-    if (odometerError) return
+    if (odometerError || damageEntry) return
     /* A blank field is `null` — nothing was read, nothing is recorded and the
      * vehicle's mileage is left alone — where "0" is a real reading and is
      * sent as one. The vehicle is not named here: the server takes the reading
@@ -256,23 +291,46 @@ export function WorkshopCheckIn() {
     const reading = odometer.trim() === '' ? null : Number(odometer.trim())
     const intake: JobCheckInIntake = {
       odometerKm: reading,
-      fuelLevel: fuel,
+      ...(explaining && rollback.reason.trim() ? { odometerOverride: { reason: rollback.reason.trim() } } : {}),
+      ...(fuel ? { fuelLevel: fuel } : {}),
       belongings: [...belongings],
       ...(issues.trim() ? { reportedIssues: issues.trim() } : {}),
       ...(addOns.length ? { addOnsAccepted: [...addOns] } : {}),
     }
     submitting.current = true
     try {
-      if (await stage.advance('inspection', { intake, then: '/workshop-inspection' })) clear()
+      if (!(await damageRecord.record())) return
+      const moved = await stage.advance('inspection', {
+        intake,
+        then: '/workshop-inspection',
+        onRefused: (cause) => {
+          if (isOdometerRollback(cause)) {
+            const refusedReading = odometer.trim()
+            setRollback((current) =>
+              current?.reading === refusedReading ? current : { reading: refusedReading, reason: '' },
+            )
+          }
+        },
+      })
+      if (moved) clear()
     } finally {
       submitting.current = false
     }
   }
 
-  /* The server lets the front desk complete the one move that is theirs with
-   * `jobcards:c` alone (P1-5); the shared `mayAdvance` asks for `e` or `a`,
-   * which every *other* stage move needs. This screen is that one move. */
-  const mayComplete = stage.mayAdvance || (isLive && stage.chosen && can('jobcards', 'c'))
+  /* The server takes an override only from someone who may approve. */
+  const mayExplain = can('approvals', 'a')
+
+  /** Saves on demand. The caption already says a draft is kept, so the press
+   *  answers with a toast of its own — and says so when the device refused. */
+  function saveDraft() {
+    const kept = save()
+    toast.show({
+      title: t('Save Draft'),
+      description: t(kept ? 'Draft saved on this device' : 'This device could not keep the draft.'),
+      error: !kept,
+    })
+  }
 
   /* P1-4 (H9): the sidebar's «رحلة العمل» opens this route with no card,
    * which used to answer «بطاقة العمل غير موجودة» over a dead form. With no
@@ -289,14 +347,43 @@ export function WorkshopCheckIn() {
           showPlate={false}
           breadcrumb={[{ label: 'Job Cards', to: '/job-cards' }, { label: 'Vehicle Check-In' }]}
         />
-        <StageNotice stage={stage} />
+        {requested ? <StageNotice stage={stage} /> : null}
         <CheckInPicker />
       </>
     )
   }
 
+  /* A card the server has already moved on. Its intake is on record, and the
+   * server takes no second one, so the page reads it back instead of offering
+   * an empty form whose button can only be refused. A fixture row carries no
+   * stage and reads as still at check-in, as it does on the rail. */
+  const recorded = isJobStage(job.stage) && job.stage !== 'checkin'
+  const nextScreen = recorded ? stageScreenFor(job) : null
 
-  const primaryLabel = <Bilingual en="Complete Check-In" ar="إتمام الاستلام وبدء الفحص" inline />
+  const openedOn = job._createdAt ? formatDualDate(job._createdAt) : null
+  const customerDenied = isDenied(customerError)
+  const vehicleDenied = isDenied(vehicleError)
+  const customerMissing = !customer && !customerLoading && !customerDenied
+  const vehicleMissing = !vehicle && !vehicleLoading && !vehicleDenied
+  const fromRecord = Boolean((customer && customerLinked) || (vehicle && vehicleLinked))
+  /* Only a warning. The server allows a tolerance and compares with the highest
+   * reading on file, so it, not this hint, decides. */
+  const belowLast =
+    ODOMETER_PATTERN.test(odometer.trim()) &&
+    vehicle?.mileageKm != null &&
+    Number(odometer.trim()) < vehicle.mileageKm
+
+  /* Both readings in the button's own ink: the muted second line is about 2:1 on
+   * the orange button in light and 1.1:1 in dark. */
+  const primaryLabel = (
+    <Bilingual
+      en="Complete Check-In"
+      /* The phone board's shorter reading; the full one overruns a 360px bar. */
+      ar={isMobile ? 'إتمام وبدء الفحص' : 'إتمام الاستلام وبدء الفحص'}
+      inline
+      subClassName="text-current"
+    />
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -304,6 +391,15 @@ export function WorkshopCheckIn() {
         stage="Check-In"
         title="Vehicle Check-In"
         titleEn="Vehicle Check-In"
+        dual
+        meta={
+          job._createdAt ? (
+            <span className="text-sm text-muted">
+              {t('Card opened')} {openedOn ? `${openedOn.hijri} · ${openedOn.gregorian} · ` : ''}
+              {formatTime(job._createdAt, language)}
+            </span>
+          ) : undefined
+        }
         job={job}
         showPlate={false}
         /* The check-in board's two crumbs: Job cards, then this page — the
@@ -313,28 +409,98 @@ export function WorkshopCheckIn() {
 
       <StageNotice stage={stage} />
       {!requested ? <CheckInPicker current={job?.id} /> : null}
-      {saved ? <p role="status" className="m-0 text-xs text-muted">{t('Draft saved')}</p> : null}
+      {saved && !recorded ? <p role="status" className="m-0 text-xs text-muted">{t('Draft saved on this device')}</p> : null}
 
       {issuesList.length ? <ValidationSummary issues={issuesList} /> : null}
 
-      <div className="flex flex-wrap gap-6">
+      <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           <StagePanel
-            icon="User"
-            title="Customer Information"
-            action={job && !customer ? <StatusChip tone="neutral">{t('Walk-in')}</StatusChip> : null}
+            icon="Car"
+            title="Vehicle & Customer"
+            dual
+            action={customerMissing ? <StatusChip tone="neutral">{t('Walk-in')}</StatusChip> : null}
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <InfoField label={t('Name')} value={job?.cust ?? '—'} />
-              <InfoField label={t('Phone')} value={customer?.phone ?? '—'} code redacted={hideContact} />
-              <InfoField label={t('Email')} value={customer?.email ?? '—'} code redacted={hideContact} />
-              <InfoField label={t('Total Visits')} value={customer?.vehicles ?? '—'} code />
-            </div>
+            {isMobile ? (
+              /* The phone board's summary: the plate, then one tinted block. */
+              <div className="flex flex-col gap-3">
+                {vehicle?.plate ? <PlateTag plate={vehicle.plate} className="self-start text-base" /> : null}
+                <div
+                  className={
+                    fromRecord
+                      ? 'flex flex-col gap-1 rounded-lg bg-blue-tint p-3 text-blue-ink'
+                      : 'flex flex-col gap-1 rounded-lg bg-inset p-3 text-body'
+                  }
+                >
+                  <span className="text-sm font-semibold">{job.veh}</span>
+                  <span className="text-[13px]">
+                    {job.cust}
+                    {hideContact || customerDenied ? (
+                      <> · {t('Hidden for your role')}</>
+                    ) : customer?.phone ? (
+                      <> · <span dir="ltr" className="font-mono">{customer.phone}</span></>
+                    ) : null}
+                  </span>
+                  {vehicle?.vin ? <span dir="ltr" className="self-start font-mono text-xs">VIN {vehicle.vin}</span> : null}
+                  {fromRecord ? <span className="text-xs">{t('Filled from the customer and vehicle records')}</span> : null}
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <InfoField
+                    label={<BiLabel label="Plate" inline />}
+                    value={vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : '—'}
+                    redacted={vehicleDenied}
+                  />
+                  <InfoField
+                    label={<BiLabel label="VIN" inline />}
+                    value={vehicle?.vin ?? '—'}
+                    code
+                    autoFilled={Boolean(vehicle?.vin) && vehicleLinked}
+                    redacted={vehicleDenied}
+                  />
+                  <InfoField
+                    label={<BiLabel label="Vehicle" inline />}
+                    value={job.veh}
+                    autoFilled={Boolean(vehicle) && vehicleLinked}
+                  />
+                  <InfoField
+                    label={<BiLabel label="Customer" inline />}
+                    value={job.cust}
+                    autoFilled={Boolean(customer) && customerLinked}
+                  />
+                  <InfoField
+                    label={<BiLabel label="Phone" inline />}
+                    value={customer?.phone ?? '—'}
+                    code
+                    autoFilled={Boolean(customer?.phone) && customerLinked && !hideContact}
+                    redacted={hideContact || customerDenied}
+                  />
+                  {/* Read from the VIN itself by the contract's offline decoder:
+                    * the manufacturer from its first three characters, the model
+                    * year from the tenth. */}
+                  {decodedBrand ? (
+                    <InfoField label={<BiLabel label="Brand" inline />} value={t(decodedBrand)} autoFilled hint={t('Filled from the VIN')} />
+                  ) : null}
+                  {decodedYear ? (
+                    <InfoField label={<BiLabel label="Model Year" inline />} value={String(decodedYear)} code autoFilled hint={t('Filled from the VIN')} />
+                  ) : null}
+                </div>
+                {fromRecord ? (
+                  <span className="flex items-center gap-1.5 text-xs text-blue-ink">
+                    <Icon name="Check" size={14} />
+                    {t('Filled from the customer and vehicle records')}
+                  </span>
+                ) : null}
+              </>
+            )}
             {/* The card carries no customer id and no record matches its name
-              * exactly — a real case for a walk-in, said here rather than left
+              * exactly, a real case for a walk-in, said here rather than left
               * as a row of dashes (BLK-013 pack U). A name two records share
-              * matches neither, and that is said too. */}
-            {job && !customer ? (
+              * matches neither, and that is said too. Not while the register is
+              * still being read, when it would be a guess. */}
+            {customerMissing ? (
               <EmptyState
                 icon="UserSearch"
                 title={t('Customer not in the register')}
@@ -345,25 +511,7 @@ export function WorkshopCheckIn() {
                 }
               />
             ) : null}
-          </StagePanel>
-
-          <StagePanel icon="Car" title="Vehicle Information">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <InfoField label={t('Make & Model')} value={job?.veh ?? '—'} />
-              <InfoField label={t('Plate')} value={vehicle?.plate ? <PlateTag plate={vehicle.plate} /> : '—'} />
-              <InfoField label="VIN" value={vehicle?.vin ?? '—'} code />
-              <InfoField label={t('Status')} value={t(vehicle?.status ?? '—')} />
-              {/* Read from the VIN itself by the contract's offline decoder:
-                * the manufacturer from its first three characters, the model
-                * year from the tenth. Blue tint says the system filled it. */}
-              {decodedBrand ? (
-                <InfoField label={t('Brand')} value={t(decodedBrand)} autoFilled hint={t('Filled from the VIN')} />
-              ) : null}
-              {decodedYear ? (
-                <InfoField label={t('Model Year')} value={String(decodedYear)} code autoFilled hint={t('Filled from the VIN')} />
-              ) : null}
-            </div>
-            {job && !vehicle ? (
+            {vehicleMissing ? (
               <EmptyState
                 icon="Car"
                 title={t('Vehicle not in the register')}
@@ -390,15 +538,19 @@ export function WorkshopCheckIn() {
               </Card>
             ) : null}
           </StagePanel>
-        </div>
 
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-          <StagePanel icon="ClipboardList" title="Check-In Details">
+          {recorded ? <RecordedIntake job={job} /> : (
+          <StagePanel icon="ClipboardList" title="Condition on Arrival" dual>
             <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="odometer" className="text-sm font-semibold text-heading">
-                  {t('Odometer Reading')}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <label htmlFor="odometer" className="text-heading">
+                  <BiLabel label="Odometer Reading" inline />
                 </label>
+                {/* The unit is placed at the wrapper's end and the digits padded at the
+                  * input's. Both must read left to right, or Arabic prints one over
+                  * the other. */}
+                <div dir="ltr">
                 <Input
                   id="odometer"
                   value={odometer}
@@ -411,6 +563,7 @@ export function WorkshopCheckIn() {
                   trailing={<span dir="ltr" translate="no" className="font-mono text-xs font-semibold text-muted">km</span>}
                   className="font-mono"
                 />
+                </div>
                 {submitted && odometerError ? (
                   <span id="odometer-help" className="flex items-center gap-1.5 text-xs font-semibold text-orange-ink">
                     <Icon name="AlertTriangle" size={14} className="flex-shrink-0" />
@@ -427,36 +580,72 @@ export function WorkshopCheckIn() {
                     the vehicle's own record; absent when there is none, not
                     a zero. (Restored after the merge dropped it.) */}
                 {lastReading ? (
-                  <span id="odometer-hint" className="text-[11px] text-muted">
-                    {t('Last reading')}{' '}
-                    <span dir="ltr" className="font-mono">
-                      {lastReading}
+                  <span
+                    id="odometer-hint"
+                    className={belowLast ? 'flex flex-wrap items-center gap-x-1.5 text-xs font-semibold text-orange-ink' : 'text-xs text-muted'}
+                  >
+                    {belowLast ? <Icon name="AlertTriangle" size={14} className="flex-shrink-0" /> : null}
+                    <span>
+                      {t('Last reading')}{' '}
+                      <span dir="ltr" className="font-mono">
+                        {lastReading}
+                      </span>
                     </span>
+                    {belowLast ? <span>{t('Lower than the last reading. Check the number.')}</span> : null}
                   </span>
                 ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-heading">{t('Fuel Level')}</span>
-                <ChipGroup label={t('Fuel Level')}>
+                <BiLabel label="Fuel Level" inline className="text-heading" />
+                <ChipGroup label={t('Fuel Level')} className="grid grid-cols-5 gap-1.5">
                   {FUEL_LEVELS.map((level) => (
                     <Chip
                       key={level}
                       label={t(FUEL_LABEL[level])}
                       selected={fuel === level}
-                      onToggle={() => setFuel(level)}
+                      className="h-11 justify-center rounded-lg px-1 text-[13px]"
+                      /* Pressed again, a mis-tap goes back to not recorded. */
+                      onToggle={() => setFuel(fuel === level ? null : level)}
                     />
                   ))}
                 </ChipGroup>
+                {fuel ? null : <span className="text-xs text-muted">{t('Not recorded')}</span>}
+              </div>
               </div>
 
+              {explaining && !mayExplain ? (
+                <p role="alert" className="m-0 flex items-start gap-1.5 text-xs font-semibold text-orange-ink">
+                  <Icon name="AlertTriangle" size={14} className="flex-shrink-0" />
+                  {t('Your role cannot accept a lower reading. Correct the number, or ask a supervisor to complete this check-in.')}
+                </p>
+              ) : null}
+              {explaining && mayExplain ? (
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="odometer-override" className="text-sm font-semibold text-heading">
+                    {t('Supervisor override reason')}
+                  </label>
+                  <Input
+                    id="odometer-override"
+                    value={rollback.reason}
+                    onChange={(e) => setRollback({ reading: rollback.reading, reason: e.target.value })}
+                    maxLength={500}
+                    aria-describedby="odometer-override-help"
+                  />
+                  <span id="odometer-override-help" className="text-xs text-muted">
+                    {t('A supervisor must record why this reading is lower, then save again.')}
+                  </span>
+                </div>
+              ) : null}
+
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="issues" className="text-sm font-semibold text-heading">
-                  {t('Reported Issues')}
+                <label htmlFor="issues" className="text-heading">
+                  <BiLabel label="Reported Issues" inline />
                 </label>
                 <Textarea
                   id="issues"
                   rows={3}
+                  maxLength={4000}
                   value={issues}
                   onChange={(e) => setIssues(e.target.value)}
                   aria-describedby="issues-help"
@@ -464,10 +653,17 @@ export function WorkshopCheckIn() {
                 <span id="issues-help" className="text-xs text-muted">
                   {t("The customer's own words. They travel with the job card to the inspection.")}
                 </span>
+                {/* What the card was opened with. Shown so it is not asked and
+                  * typed again; this field is stored beside it, never over it. */}
+                {job.complaint?.trim() ? (
+                  <span className="text-xs text-muted">
+                    {t('Already on the job card')}: <span dir="auto" className="text-body">{job.complaint}</span>
+                  </span>
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-heading">{t('Personal Belongings')}</span>
+                <BiLabel label="Personal Belongings" inline className="text-heading" />
                 <ChipGroup label={t('Personal Belongings')} multi>
                   {CHECK_IN_BELONGINGS.map((item) => (
                     <Chip
@@ -475,6 +671,7 @@ export function WorkshopCheckIn() {
                       multi
                       label={t(BELONGING_LABEL[item])}
                       selected={belongings.includes(item)}
+                      className="h-11 rounded-lg"
                       onToggle={() =>
                         setBelongings((prev) =>
                           prev.includes(item)
@@ -488,31 +685,25 @@ export function WorkshopCheckIn() {
               </div>
             </div>
           </StagePanel>
+          )}
 
-          {/* FIX-004: who works on the car and where, settled at the counter.
-            * Both are the job card's own writers (`POST /jobs/:id/assign`,
-            * `PUT /jobs/:id/bay`), written when their button is pressed, and
-            * both are optional — check-in completes without them, and the job
-            * card and the bay board can still set them later. Each control
-            * hides itself from a role the server would refuse. */}
-          {isLive && stage.chosen && can('jobcards', 'e') ? (
-            <StagePanel icon="UserCog" title="Technician and bay">
-              <div className="flex flex-col gap-4">
-                <p className="m-0 text-xs text-muted">
-                  {t('Optional. Assign now, or later from the job card.')}
-                </p>
-                <AssignTechnicianControl job={job} currentName={job.assignedTechName ?? undefined} />
-                <CheckInBayControl job={job} />
-              </div>
-            </StagePanel>
-          ) : null}
-
-          <StagePanel icon="Camera" title="Exterior Condition">
-            <WalkaroundPhotos jobRef={job?._id ?? job?.id ?? ''} disabled={stageBusy(stage)} />
+          <StagePanel
+            icon="Camera"
+            title="Photos"
+            dual
+            action={
+              walkaroundPhotos > 0 ? (
+                <span className="text-xs text-muted">
+                  <span dir="ltr" className="font-mono">{walkaroundPhotos}</span> {t('taken')}
+                </span>
+              ) : null
+            }
+          >
+            <WalkaroundPhotos jobRef={job?._id ?? job?.id ?? ''} disabled={recorded || stageBusy(stage)} />
           </StagePanel>
 
-          {offerAddOns ? (
-            <StagePanel icon="Sparkles" title="Add-On Suggestions">
+          {offerAddOns && !recorded ? (
+            <StagePanel icon="Sparkles" title="Add-On Suggestions" dual>
               {addOnPackages.length === 0 ? (
                 <EmptyState
                   icon="PackageSearch"
@@ -546,92 +737,93 @@ export function WorkshopCheckIn() {
             </StagePanel>
           ) : null}
         </div>
+
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          <StagePanel icon="Crosshair" title="Visible Damage" dual>
+            <CheckInDamage
+              jobRef={job._id ?? job.id}
+              /* What this device still holds is not on a card already done. */
+              marks={recorded ? [] : damage}
+              onChange={setDamage}
+              entry={damageEntry}
+              onEntryChange={setDamageEntry}
+              disabled={recorded || stageBusy(stage) || damageRecord.saving}
+              failure={damageRecord.failure}
+            />
+            {recorded && damage.length > 0 ? (
+              <p className="m-0 mt-3 flex items-start gap-1.5 text-xs text-orange-ink">
+                <Icon name="AlertTriangle" size={14} className="flex-shrink-0" />
+                {t('Damage marks drafted on this device are not shown here. They were not saved from this draft.')}
+              </p>
+            ) : null}
+          </StagePanel>
+
+          {/* FIX-004: who works on the car and where, settled at the counter.
+            * Both are the job card's own writers (`POST /jobs/:id/assign`,
+            * `PUT /jobs/:id/bay`), written when their button is pressed, and
+            * both are optional — check-in completes without them, and the job
+            * card and the bay board can still set them later. Each control
+            * hides itself from a role the server would refuse. */}
+          {!recorded && isLive && stage.chosen && can('jobcards', 'e') ? (
+            <StagePanel icon="UserCog" title="Technician and bay" dual>
+              <div className="flex flex-col gap-4">
+                <p className="m-0 text-xs text-muted">
+                  {t('Optional. Assign now, or later from the job card.')}
+                </p>
+                <AssignTechnicianControl job={job} currentName={job.assignedTechName ?? undefined} />
+                <CheckInBayControl job={job} />
+              </div>
+            </StagePanel>
+          ) : null}
+        </aside>
       </div>
 
       {/* Disabled with its reason beside it (MASTER §6): the workshop's own
         * check-in policy, served by the server. */}
-      {policyBlock ? (
+      {policyBlock && !recorded ? (
         <Card tint="orange" role="alert" className="flex items-start gap-2 p-4 text-sm font-semibold text-orange-ink">
           <Icon name="AlertTriangle" size={18} className="flex-shrink-0" />
           {policyBlock}
         </Card>
       ) : null}
 
+      {recorded ? (
+        nextScreen ? (
+          <StageActions
+            primary={
+              <Button
+                size="lg"
+                className={isMobile ? 'flex-1' : 'min-w-[240px]'}
+                onClick={() => navigate(nextScreen.href)}
+              >
+                {t(nextScreen.action)}
+              </Button>
+            }
+          />
+        ) : null
+      ) : (
       <StageActions
+        secondary={
+          /* The draft already saves itself; this says so on demand, and says
+           * where: it is on this device, not on the job card. */
+          <Button variant="outline" size={isMobile ? 'lg' : 'md'} onClick={saveDraft}>
+            <BiLabel label="Save Draft" inline />
+          </Button>
+        }
         primary={
           <Button
-            size="lg"
+            size={isMobile ? 'lg' : 'md'}
             className={isMobile ? 'flex-1' : 'min-w-[240px]'}
             onClick={() => void complete()}
-            loading={stage.status === 'saving'}
-            disabled={!stage.job || !mayComplete || policyBlock !== null}
+            loading={damageRecord.saving || stage.status === 'saving'}
+            disabled={!stage.job || !stage.mayAdvance || policyBlock !== null}
           >
-            <Icon name="Check" size={18} />
             {primaryLabel}
+            {isMobile ? null : <Icon name={language === 'ar' ? 'ChevronLeft' : 'ChevronRight'} size={18} />}
           </Button>
         }
       />
-    </div>
-  )
-}
-
-/** P1-4 (H9): the check-in job card picker.
- *
- *  Two faces of one list. With no card on file the page IS the picker — the
- *  cards waiting at check-in, and the way to raise a new one — instead of the
- *  bare «بطاقة العمل غير موجودة» over a dead form the sidebar's «رحلة العمل»
- *  used to land on. With a card loaded from the design's first-card fallback
- *  (no `?id` in the URL), the same list is the strip above the form: every
- *  OTHER waiting card is one click away, named by its code, customer and
- *  vehicle, and the new-card button goes where cards are raised. */
-function CheckInPicker({ current }: { current?: string }) {
-  const { t, rtl } = usePreferences()
-  const navigate = useNavigate()
-  const jobs = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
-  /* `stage` is the API's column; the design fixture predates it, so a fixture
-   * row is simply never "waiting" and the list says so honestly. */
-  const waiting = (jobs.data ?? []).filter(
-    (row) => (row as JobRow).stage === 'checkin' && row.id !== current,
-  )
-
-  return (
-    <Card className="flex flex-col gap-3 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 flex items-center gap-1.5 font-display text-sm font-bold text-heading">
-          <Icon name="ListChecks" size={15} className="text-salis-blue" />
-          {t('Choose a job card to check in')}
-        </p>
-        {/* The way to raise a card: the Job Cards screen's own modal owns the
-         * form, so the button goes there rather than restating it. */}
-        <Button variant="outline" size="sm" onClick={() => navigate('/job-cards')}>
-          <Icon name="Plus" size={14} />
-          {t('New job card')}
-        </Button>
-      </div>
-      {jobs.isLoading ? (
-        <Loading inline label={t('Loading job cards...')} />
-      ) : waiting.length === 0 ? (
-        <p className="m-0 text-[13px] text-muted">
-          {current
-            ? t('No other job cards are waiting at check-in.')
-            : t('No job cards are waiting at check-in. Raise one to begin.')}
-        </p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {waiting.map((row) => (
-            <li key={row.id} className="border-0 border-t border-solid border-border first:border-t-0">
-              <Link
-                to={`/workshop-check-in?id=${encodeURIComponent(row.id)}`}
-                className="flex min-h-11 flex-wrap items-center gap-3 px-1 py-2 no-underline hover:bg-inset"
-              >
-                <span dir="ltr" className="font-mono text-[13px] font-semibold text-salis-blue">{row.id}</span>
-                <span className="min-w-0 flex-1 truncate text-[13px] text-body">{row.cust} · {row.veh}</span>
-                <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={15} className="text-muted" />
-              </Link>
-            </li>
-          ))}
-        </ul>
       )}
-    </Card>
+    </div>
   )
 }

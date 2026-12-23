@@ -16,9 +16,8 @@ import { expectNoEndpointText } from '../not-available'
  *  because that is the name the gate looks for.
  *
  *  SCOPE. Both compositions — the desktop board at 1280 and the phone board at
- *  390. Bay, promised time, "save draft", the customer-signed checkbox, the six
- *  named photo tiles and the damage diagram are all deliberately absent; see
- *  WAVE-0.
+ *  390. Promised time, the customer-signed checkbox and the six named photo tiles
+ *  are deliberately absent, because nothing stores them; see WAVE-0.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated, so a
  *  name matcher passes in `light-en` and matches nothing in either `-ar`
@@ -88,17 +87,11 @@ test.describe('CheckIn — desktop', () => {
       await expect(gauge.getByRole('radio')).toHaveCount(5)
 
       // The board's Assignment panel has three controls: a technician select,
-      // a bay select and a promised-time input. Only the technician is real
-      // (`POST /jobs/:id/assign`); bay has no column and promised time has no
-      // column, and both are *inputs* on this board, so shipping them would
-      // mean accepting a value and dropping it.
-      //
-      // At most one select, therefore — never two. Not exactly one, because
-      // the technician select only appears when the register holds rows the
-      // server can address by id, and a demo build's seeded technicians carry
-      // no `_id`: the panel then shows its empty state rather than a picker
-      // whose options cannot be submitted. Either way a second select would
-      // mean a bay had been invented.
+      // a bay select and a promised-time input. Technician and bay are real
+      // (`POST /jobs/:id/assign`, `PUT /jobs/:id/bay`) and need a server, so
+      // this build shows neither; promised time has no column, and an input for
+      // it would accept a value and drop it. The damage panel's own selects open
+      // only from "Add mark".
       expect(await form.locator('select').count()).toBeLessThanOrEqual(1)
       await expectNoEndpointText(page)
     } finally {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1227,
-    "cases": 11629,
+    "suites": 1228,
+    "cases": 11660,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8403,
+      "UNIT_OR_API": 8434,
       "CONTRACT": 704,
       "DATA_FIDELITY": 23
     }
@@ -16975,6 +16975,67 @@
         "advisor",
         "frontdesk",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-BEHAVIOUR-TEST-TSX",
+      "file": "app/tests/component/workshop-check-in-behaviour.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the fuel level",
+        "a reading lower than the last one",
+        "the cards waiting at check-in",
+        "a card already past check-in",
+        "a linked record that has been deleted",
+        "the walkaround photos",
+        "what the lookups may say",
+        "visible damage"
+      ],
+      "cases": [
+        "is not recorded until somebody reads it",
+        "goes back to not recorded when the same level is pressed again",
+        "asks for the supervisor’s reason, and sends it with that reading",
+        "sends the front desk to a supervisor instead of a field the server refuses",
+        "does not carry the reason over to a corrected reading",
+        "asks the server for that stage, not for the first page of every card",
+        "says it could not load them, rather than that nobody is waiting",
+        "reads back what was recorded and offers no second check-in",
+        "says a field nobody filled in was not recorded, never zero",
+        "reads in Arabic",
+        "does not stop the check-in",
+        "still reports a register that could not be read",
+        "shows the complaint the card was opened with, so it is not asked twice",
+        "are not offered to the front desk, whose upload the server refuses",
+        "wait until the card’s walkaround is known, so a second is never created",
+        "refresh the card after a failed upload, because the finding was already saved",
+        "calls nobody a walk-in while the register is still being read",
+        "redacts a register this role may not read, instead of a retry that cannot succeed",
+        "warns that a reading is below the last one, and leaves the decision to the server",
+        "is stored on the card before the card moves on",
+        "keeps the marks and does not move the card when they cannot be stored",
+        "is not stored twice when the move is refused and tried again",
+        "leaves this device’s draft the moment it is stored, not a beat later",
+        "looks on the card before sending again when no answer came back",
+        "sends again when the card shows the first send was lost",
+        "does not complete over a mark left open",
+        "never shows this device’s unsaved marks as part of a finished check-in",
+        "takes a mark back before it is stored",
+        "shows the marks already on the card",
+        "saves the draft on demand and says where",
+        "does not claim a draft this device refused to keep"
+      ],
+      "caseCount": 31,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk"
       ]
     },
     {

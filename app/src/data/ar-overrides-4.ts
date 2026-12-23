@@ -2015,4 +2015,26 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   // ── AppointmentCalendar ──
   "Couldn't load appointments": "تعذّر تحميل المواعيد",
   "Bay blocked": "منصة محجوزة",
+
+  // ── WorkshopCheckIn ──
+  "Already on the job card": "مسجَّل على بطاقة العمل",
+  "Check-in is complete. This is what was recorded.": "اكتمل الاستلام. هذا ما تم تسجيله.",
+  "Your role cannot add photos to a job card. Ask someone who can edit job cards to take them.": "لا يتيح دورك إضافة صور إلى بطاقة العمل. اطلب من شخص يملك صلاحية تعديل بطاقات العمل التقاطها.",
+  "Vehicle & Customer": "المركبة والعميل",
+  "Condition on Arrival": "حالة المركبة عند الاستلام",
+  "Visible Damage": "الأضرار الظاهرة",
+  "Card opened": "فُتحت البطاقة",
+  "taken": "ملتقطة",
+  "Filled from the customer and vehicle records": "عُبّئت من سجل العميل والمركبة",
+  "Lower than the last reading. Check the number.": "أقل من آخر قراءة. تحقّق من الرقم.",
+  "Draft saved on this device": "حُفظت المسودة على هذا الجهاز",
+  "The damage marks could not be saved.": "تعذّر حفظ علامات الأضرار.",
+  "Loading damage marks...": "جارٍ تحميل علامات الأضرار...",
+  "Car seen from above": "مخطط المركبة من الأعلى",
+  "New marks are saved to the job card when check-in is completed.": "تُحفظ العلامات الجديدة على بطاقة العمل عند إتمام الاستلام.",
+  "A damage mark is still open. Add it or cancel it.": "علامة ضرر لم تُضَف بعد. أضفها أو ألغِها.",
+  "Damage marks drafted on this device are not shown here. They were not saved from this draft.": "علامات الأضرار في مسودة هذا الجهاز لا تظهر هنا، ولم تُحفظ من هذه المسودة.",
+  "This device could not keep the draft.": "تعذّر حفظ المسودة على هذا الجهاز.",
+  "Your role cannot accept a lower reading. Correct the number, or ask a supervisor to complete this check-in.": "لا يتيح دورك قبول قراءة أقل. صحّح الرقم أو اطلب من مشرف إتمام الاستلام.",
+  "No vehicles waiting": "لا توجد مركبات في الانتظار",
 }

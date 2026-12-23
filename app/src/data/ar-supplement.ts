@@ -288,8 +288,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":
     "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
-  "This workshop requires the exterior-condition walkaround to be recorded before continuing.":
-    "تشترط هذه الورشة تسجيل جولة فحص الحالة الخارجية قبل المتابعة.",
+  "This workshop requires the arrival walkaround before continuing. Take a photo under Photos to record it.":
+    "تشترط هذه الورشة تسجيل جولة الاستلام قبل المتابعة. التقط صورة من قسم الصور لتسجيلها.",
   "Add-On Suggestions": "اقتراحات الخدمات الإضافية",
   "Offer these to the customer and mark what they accepted. The advisor prices them on the estimate.":
     "اعرضها على العميل وحدِّد ما قَبِله، ويسعّرها مستشار الخدمة في عرض السعر.",

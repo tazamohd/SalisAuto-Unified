@@ -134,23 +134,23 @@ describe('StageFrame — drafts', () => {
   it('keeps what was typed at check-in, per job card', async () => {
     const user = userEvent.setup()
     const { unmount } = renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    const odometer = await screen.findByLabelText('Odometer Reading')
+    const odometer = await screen.findByRole('textbox', { name: 'Odometer Reading' })
     await user.type(odometer, '48213')
-    expect(await screen.findByText('Draft saved')).toBeInTheDocument()
+    expect(await screen.findByText('Draft saved on this device')).toBeInTheDocument()
     await waitFor(() => {
       expect(window.localStorage.getItem(draftKeyFor('check-in', FIRST.id))).toContain('48213')
     })
     unmount()
 
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    expect(await screen.findByLabelText('Odometer Reading')).toHaveValue('48213')
+    expect(await screen.findByRole('textbox', { name: 'Odometer Reading' })).toHaveValue('48213')
   })
 
   it('does not leak one card’s draft into another', async () => {
     window.localStorage.setItem(draftKeyFor('check-in', FIRST.id), JSON.stringify({ odometer: '99999' }))
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${JOBS[1].id}`, role: 'owner' })
     await screen.findByText(new RegExp(JOBS[1].id))
-    expect(screen.getByLabelText('Odometer Reading')).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: 'Odometer Reading' })).toHaveValue('')
   })
 
   it('links every stage on the rail to its screen for this card', async () => {

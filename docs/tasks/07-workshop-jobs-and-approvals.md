@@ -400,6 +400,28 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-23, A015, in progress; not closed, product questions open):
+- **Identity.** The board `CheckIn` is the routed screen `WorkshopCheckIn` at `/workshop-check-in`. Variants: desktop, desktop dark, phone, phone dark.
+- **Defects found and fixed.** Each has a test in `app/tests/component/workshop-check-in-behaviour.test.tsx` unless named otherwise.
+  - The waiting list read the first 100 job cards ever opened and kept those at check-in, so an older workshop was told nobody was waiting. It now asks the server for `filter[stage]=checkin`, and a failed read says so.
+  - An untouched fuel gauge was stored as half a tank. Nothing is selected until somebody reads it, and the field is then left out of the intake.
+  - A reading below the vehicle's highest one was refused with no field to explain it. The refusal now opens "Supervisor override reason", sent as `odometerOverride` with that reading only.
+  - A card already past check-in opened an empty form whose button the server always refuses. It now reads back what was recorded and leads to the card's current stage.
+  - The front desk was offered photos the server refuses (`jobcards:e`). The control is off, with the reason.
+  - "Walk-in" and "not in the register" showed while the registers were still loading. A linked record that was deleted, or one the role may not read, replaced the whole screen with a retry that could not succeed.
+  - A photo taken before the card's walkaround was known, or retried after a failed upload, could create a second walkaround.
+  - A refusal or a bay picked for one card stayed on screen when another card was opened from the list.
+  - "Total Visits" printed the customer's number of vehicles. Removed; the board has no such field.
+  - The second language on the orange button was close to unreadable (about 2:1 light, 1.1:1 dark, computed from the tokens). Fixed here and on the same buttons in `WorkshopQC` and `WorkshopDelivery`. In Arabic, "km" was printed over the odometer digits here and on Delivery.
+- **Board composition.** One Vehicle & Customer panel, Condition on Arrival and Photos in the main column; Visible Damage and the assignment beside them; the phone's tinted summary; paired labels through `BiLabel`; the booking's complaint; the card's opening date; a Save Draft button that says the draft is on this device.
+- **Visible damage** is stored in the existing `vehicle_walkarounds.damage` (zone, kind, note) through `POST /vehicle-walkarounds`, before the card moves. It does not count towards the `conditionLog` policy, which reads `inspection_findings`.
+- **Gate-keeper (salis-gate-keeper).** Static rules clean; three behaviour bugs in the new damage panel, all fixed with tests:
+  - unsaved marks on this device were listed on a card already checked in;
+  - marks already stored could be stored again after a reload or a lost answer. The draft is now emptied on disk at once, and after a lost answer the card is read before anything is sent again (`useDamageRecord.ts`);
+  - a mark left half-entered was dropped when the check-in was completed. It now stops the check-in and says so.
+  - Also fixed from its advisories: the override reason is offered only to a role that may approve; "Draft saved" is not claimed when the device refused it; keyboard focus stays in the damage panel; a mis-tapped fuel level can be cleared; a move that finishes late no longer pulls the user off another card.
+- **Still open, needs a decision or a store.** Whether the front desk may add check-in photos (with `requirePhoto` or `conditionLog` on, a receptionist cannot complete a check-in); promised time; the customer's signature on arrival; named photo angles; editing or scanning the plate; a draft that follows the user between devices; vehicle colour; a warning triangle in the belongings.
+
 ### BOARD-006
 
 **Port and verify JobCards**

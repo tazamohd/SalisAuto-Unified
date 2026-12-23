@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { biLabelBoth } from '@/components/ui/BiLabel'
+import { BiLabel, biLabelBoth } from '@/components/ui/BiLabel'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -440,6 +440,7 @@ export function StagePanel({
   titleAr,
   action,
   tint,
+  dual,
   children,
   className,
   ...rest
@@ -450,17 +451,26 @@ export function StagePanel({
   titleAr?: string
   action?: ReactNode
   tint?: 'blue' | 'orange'
+  /** Draw the heading as the boards do, both languages on one line at the
+   *  board's size. A screen opts in once its board is ported, as with
+   *  `StageHeader`. */
+  dual?: boolean
   children: ReactNode
   className?: string
   id?: string
   'data-testid'?: string
 }) {
+  const isMobile = useIsMobile()
   return (
     <Card tint={tint} className={cn('flex min-w-0 flex-col gap-4 p-5 desktop:p-6', className)} {...rest}>
       <div className="flex items-start justify-between gap-3">
         <h2 className="m-0 flex min-w-0 items-center gap-2 font-display text-base text-heading desktop:text-lg">
           <Icon name={icon} size={18} className="flex-shrink-0 text-link" />
-          <Bilingual en={title} ar={titleAr} />
+          {dual ? (
+            <BiLabel label={title} inline size={isMobile ? 'md' : 'lg'} className="min-w-0 flex-wrap" />
+          ) : (
+            <Bilingual en={title} ar={titleAr} />
+          )}
         </h2>
         {action}
       </div>
@@ -494,8 +504,8 @@ export function InfoField({
   hint,
   redacted,
 }: {
-  /** Already translated. */
-  label: string
+  /** Already translated, or a `BiLabel`. */
+  label: ReactNode
   value: ReactNode
   code?: boolean
   autoFilled?: boolean
@@ -513,7 +523,7 @@ export function InfoField({
         className={cn(
           'flex min-h-11 items-center rounded-md border px-3 text-sm',
           code ? 'font-mono font-semibold' : '',
-          autoFilled ? 'border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-inset text-heading',
+          autoFilled ? 'border-blue-tint-border bg-blue-tint text-blue-ink' : 'border-border bg-inset text-heading',
         )}
       >
         {redacted ? '—' : value}

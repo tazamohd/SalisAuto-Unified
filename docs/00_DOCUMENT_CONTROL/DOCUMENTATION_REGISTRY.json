@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 26088,
-      "lines": 242,
+      "bytes": 26141,
+      "lines": 243,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 105316,
-      "lines": 1273,
+      "bytes": 105417,
+      "lines": 1274,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -9748,8 +9748,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 87464,
-      "lines": 1030,
+      "bytes": 91274,
+      "lines": 1052,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
