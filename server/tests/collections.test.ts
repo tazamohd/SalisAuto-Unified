@@ -52,7 +52,8 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
       /* CC-08's live finish estimate, from the same expected duration. */
       'etaAt', 'etaPaused',
       'expectedMinutes', 'expectedSetBy', 'expectedSource',
-      'fuelEighths', 'id', 'odometerKm', 'pr', 'redoesJobCardId',
+      /* `promisedAt` is what the customer was told, null until somebody is. */
+      'fuelEighths', 'id', 'odometerKm', 'pr', 'promisedAt', 'redoesJobCardId',
       'reportedIssues', 'st', 'stage', 'svc', 'veh',
       /* The vehicle label's parts and the check-in odometer (0052): null on a
        * seeded card, which was opened with a label only. */
