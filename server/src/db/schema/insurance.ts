@@ -417,9 +417,11 @@ export const repairCaseLines = pgTable(
   'repair_case_lines',
   {
     ...tenant,
-    caseId: varchar('case_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, case_id)` key in the table
+     *  config below. `drizzle/0188` converted it but left this
+     *  single-column `.references()` behind, so the schema claimed a key the
+     *  database no longer had; `0189` removes the claim. */
+    caseId: varchar('case_id', { length: ULID_LENGTH }).notNull(),
     lineNo: integer('line_no').notNull(),
     description: varchar('description', { length: 200 }).notNull(),
     /** `part` · `labour` · `paint`. */
@@ -467,9 +469,11 @@ export const repairCaseDecisions = pgTable(
   'repair_case_decisions',
   {
     ...tenant,
-    caseId: varchar('case_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, case_id)` key in the table
+     *  config below. `drizzle/0188` converted it but left this
+     *  single-column `.references()` behind, so the schema claimed a key the
+     *  database no longer had; `0189` removes the claim. */
+    caseId: varchar('case_id', { length: ULID_LENGTH }).notNull(),
     /** `approve` · `amend` · `reject` · `supplement`. */
     decisionType: varchar('decision_type', { length: 16 }).notNull(),
     amountHalalas: money('amount_halalas'),

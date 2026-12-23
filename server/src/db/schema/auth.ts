@@ -186,6 +186,13 @@ export const userLoginDevices = pgTable(
     loginCount: integer('login_count').notNull().default(1),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose login device: an authentication surface.
+     *  A single-column key until `0189`. */
+    user: foreignKey({
+      name: 'user_login_devices_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
     byFingerprint: uniqueIndex('user_login_devices_user_fingerprint_idx').on(
       t.orgId,
       t.userId,

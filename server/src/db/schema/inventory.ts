@@ -17,6 +17,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { jobCards } from './jobs'
 import { organizations } from './organizations'
 import { branches } from './tenancy'
 import { vehicles } from './customers-vehicles'
@@ -120,9 +121,10 @@ export const partBranchStock = pgTable(
     orgId: varchar('org_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => organizations.id, { onDelete: 'restrict' }),
-    partId: varchar('part_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => parts.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, part_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
     branchId: varchar('branch_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => branches.id, { onDelete: 'restrict' }),
@@ -130,6 +132,13 @@ export const partBranchStock = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
+    /** ADR-009 Tier 1 straggler (`drizzle/0189`): the part whose on-hand stock this row IS (missed in 0188).
+     *  A single-column key until `0189`. */
+    part: foreignKey({
+      name: 'part_branch_stock_part_fk',
+      columns: [t.orgId, t.partId],
+      foreignColumns: [parts.orgId, parts.id],
+    }).onDelete('restrict'),
     pk: primaryKey({ name: 'part_branch_stock_pk', columns: [t.orgId, t.partId, t.branchId] }),
     byBranch: index('part_branch_stock_branch_idx').on(t.orgId, t.branchId),
   }),
@@ -146,9 +155,11 @@ export const reorderRules = pgTable(
   'reorder_rules',
   {
     ...tenant,
-    partId: varchar('part_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => parts.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, part_id)` key in the table
+     *  config below. `drizzle/0188` converted it but left this
+     *  single-column `.references()` behind, so the schema claimed a key the
+     *  database no longer had; `0189` removes the claim. */
+    partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
     reorderPoint: integer('reorder_point').notNull(),
     reorderQty: integer('reorder_qty').notNull(),
     preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }).references(
@@ -351,6 +362,13 @@ export const customerPartWarranties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): the job that fitted the warranted part.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'customer_part_warranties_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     byVehicle: index('customer_part_warranties_vehicle_idx').on(t.orgId, t.vehicleId, t.warrantyEnd),
     byJob: index('customer_part_warranties_job_idx').on(t.orgId, t.jobCardId),
     byOrg: index('customer_part_warranties_org_idx').on(t.orgId, t.branchId, t.status),

@@ -39,6 +39,13 @@ export const marketingConsentRecords = pgTable(
     source: varchar('source', { length: 24 }).notNull().default('portal_toggle'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): who gave the consent.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'marketing_consent_records_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
     latest: index('marketing_consent_records_latest_idx').on(t.orgId, t.customerId, t.channel, t.createdAt),
   }),
 )
@@ -130,7 +137,14 @@ export const referralCodes = pgTable(
     customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
     code: varchar('code', { length: 16 }).notNull(),
   },
-  (t) => ({ codePerOrg: uniqueIndex('referral_codes_org_code_idx').on(t.orgId, t.code) }),
+  (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose referral code.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'referral_codes_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'), codePerOrg: uniqueIndex('referral_codes_org_code_idx').on(t.orgId, t.code) }),
 )
 
 /** Who referred whom. `rewarded` ⇔ `rewardEntryId` names the loyalty ledger
@@ -147,7 +161,21 @@ export const referrals = pgTable(
     rewardEntryId: varchar('reward_entry_id', { length: ULID_LENGTH }),
     rewardedAt: timestamp('rewarded_at', { withTimezone: true }),
   },
-  (t) => ({ byStatus: index('referrals_org_status_idx').on(t.orgId, t.status) }),
+  (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): who was referred.
+     *  A single-column key until `0189`. */
+    referredCustomer: foreignKey({
+      name: 'referrals_referred_customer_fk',
+      columns: [t.orgId, t.referredCustomerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): who referred them.
+     *  A single-column key until `0189`. */
+    referrerCustomer: foreignKey({
+      name: 'referrals_referrer_customer_fk',
+      columns: [t.orgId, t.referrerCustomerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'), byStatus: index('referrals_org_status_idx').on(t.orgId, t.status) }),
 )
 
 export const marketingAutomationRules = pgTable(
