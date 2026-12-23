@@ -12,6 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { portalApi, type CustomerPortalProfile, type PortalProfilePatch } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
+import { SigningSecurityCard } from './SigningSecurityCard'
 
 /* Client Portal — My Profile (BLK-013 wave 2, pack AE).
  *
@@ -206,6 +207,8 @@ export function ClientPortalProfile() {
           </form>
         </Card>
       </div>
+
+      <SigningSecurityCard compact={isMobile} />
     </PortalPage>
   )
 }

@@ -284,6 +284,18 @@ export interface PublicGarage {
  *  the garage directory, and registering with the garage they picked. The
  *  server answers registration with 202 and nothing identifying; the account
  *  is usable once the SMS code is verified. */
+/** The answer to `POST /public/customers/verify-otp`. The session fields are
+ *  present only when the request asked for them. */
+export interface VerifiedCustomer {
+  verified: boolean
+  accessToken?: string
+  refreshToken?: string
+  expiresIn?: number
+  tokenType?: string
+  user?: { id: string; email: string; name: string; role: string; orgId: string; branchId: string | null }
+  pinDevice?: { deviceToken: string; deviceExpiresAt: string }
+}
+
 export interface PublicApi {
   garages(query: { lat?: number; lng?: number; q?: string; limit?: number }): Promise<PublicGarage[]>
   registerCustomer(input: {
@@ -293,7 +305,10 @@ export interface PublicApi {
     email: string
     password: string
   }): Promise<{ status: 'pending'; message: string; expiresAt: string; cooldownSeconds?: number }>
-  verifyCustomer(input: { phone: string; code: string }): Promise<{ verified: boolean }>
+  /** With `signIn` (or a `pin`) the server also opens the session and, for a
+   *  `pin`, trusts this device for PIN sign-in; the PIN is stored only when the
+   *  code verifies. Without either it answers `{ verified: true }` as before. */
+  verifyCustomer(input: { phone: string; code: string; signIn?: boolean; pin?: string }): Promise<VerifiedCustomer>
   /** `cooldownSeconds` is the server's resend window, so the form counts down
    *  the real wait rather than a guess that runs out before it. */
   resendCustomerCode(input: { phone: string }): Promise<{ message?: string; cooldownSeconds?: number }>
