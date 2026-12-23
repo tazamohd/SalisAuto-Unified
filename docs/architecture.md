@@ -80,7 +80,7 @@ SALIS AUTO is a multi-tenant automotive workshop management system. It covers th
 │   ├── spec/                   # Product specification documents
 │   ├── spec-shots/             # Reference screenshots
 │   ├── _ds/                    # Design system (tokens, styles)
-│   └── gms-data.js             # Source of truth for generated data
+│   └── gms-data.js             # Source of the generated Arabic dictionary and badge palettes (stale for the rest)
 ├── chats/                      # Design conversation transcripts
 ├── .github/workflows/          # CI/CD (GitHub Pages deploy)
 ├── vercel.json                 # Vercel deployment config
@@ -193,7 +193,7 @@ Users belong to an organization (`org_id`) and branch (`branch_id`). The JWT car
 
 ### Registry-Driven Routes
 
-Routes are generated from the `SCREENS` array (191 entries, sourced from `project/gms-data.js`). The router in `app/src/routes/index.tsx` iterates this array and assigns each screen to one of three categories:
+Routes are generated from the `SCREENS` array (191 entries, authored in `app/src/data/generated/screens.ts`; it began as a port of `project/gms-data.js`). The router in `app/src/routes/index.tsx` iterates this array and assigns each screen to one of three categories:
 
 1. **Public screens** — render without AppShell or role checks (auth chain, marketing pages, external portals)
 2. **Customer app screens** — render inside `CustomerAppShell` (mobile 430px frame with bottom tab bar)
