@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-23
 
-1248 spec files containing 11858 test cases.
+1249 spec files containing 11877 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 916 | 8624 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 917 | 8643 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 59 | 706 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 413 | 5271 |
-| app | 631 | 5129 |
+| server | 413 | 5276 |
+| app | 632 | 5143 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -395,6 +395,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/internal-warehouse.test.tsx` | UNIT_OR_API | 6 | parts, technician |
 | `app/tests/component/inventory-management.test.tsx` | INVENTORY_INTEGRITY | 2 | owner |
 | `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 53 | — |
+| `app/tests/component/job-card-detail-live.test.tsx` | UNIT_OR_API | 14 | owner, qc, technician |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-cards-board.test.tsx` | UNIT_OR_API | 11 | owner, technician, parts |
 | `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 10 | owner |
@@ -1086,7 +1087,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/job-lease.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/job-tech-tenant.test.ts` | UNIT_OR_API | 3 | owner |
 | `server/tests/job-timer.test.ts` | UNIT_OR_API | 10 | technician, manager, owner, hr |
-| `server/tests/job-totals.test.ts` | UNIT_OR_API | 12 | test, owner, qc, technician, parts, accountant, advisor, manager, customer, superadmin |
+| `server/tests/job-totals.test.ts` | UNIT_OR_API | 17 | test, owner, qc, technician, parts, accountant, advisor, manager, customer, superadmin |
 | `server/tests/jobcard-evidence.test.ts` | UNIT_OR_API | 7 | manager, technician, owner, advisor, parts, frontdesk, qc, accountant |
 | `server/tests/jobs-assign.test.ts` | UNIT_OR_API | 8 | owner, manager, advisor, qc, accountant, frontdesk, hr |
 | `server/tests/jobs-by-appointment.test.ts` | UNIT_OR_API | 3 | advisor |

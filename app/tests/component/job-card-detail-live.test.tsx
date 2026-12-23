@@ -1,0 +1,238 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useLocation } from 'react-router'
+import { setViewportWidth } from '@/test-setup'
+import { renderWithProviders } from '../helpers/render'
+
+/** BOARD-007 · the job card against a live API.
+ *
+ *  The other suites run in the demo build, where most of these reads do not
+ *  exist. Live mode is faked at the repository seam: what is proved is which
+ *  reads the card makes, what it shows from them, and that a read that failed
+ *  is never shown as an empty panel. */
+const h = vi.hoisted(() => ({
+  jobGet: vi.fn(),
+  invoices: vi.fn(),
+  estimates: vi.fn(),
+  findings: vi.fn(),
+  workLines: vi.fn(),
+  breakdown: vi.fn(),
+  history: vi.fn(),
+  bayBoard: vi.fn(),
+  transition: vi.fn(),
+}))
+
+const ID = '01JOBAAAAAAAAAAAAAAAAAAAAA'
+const JOB = {
+  id: 'JOB-7', _id: ID, cust: 'Customer One', veh: 'Camry', svc: 'repair', st: 'in_progress', pr: 'medium', stage: 'repair',
+  plate: 'RUH 4821', customerId: '01CUSAAAAAAAAAAAAAAAAAAAAA', assignedTechId: null, assignedTechName: 'Omar Tech', expectedMinutes: null,
+}
+const page = (rows: unknown[]) => ({ rows, page: { page: 1, pageSize: 50, total: rows.length, totalPages: 1 } })
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  const empty = async () => page([])
+  return {
+    ...actual,
+    isLive: true,
+    jobTotalsApi: { totals: vi.fn(), breakdown: h.breakdown },
+    history: { job: h.history, estimate: vi.fn() },
+    repository: {
+      ...actual.repository,
+      jobs: { ...actual.repository.jobs, get: h.jobGet, list: async () => page([JOB]) },
+      invoices: { ...actual.repository.invoices, list: h.invoices },
+      estimates: { ...actual.repository.estimates, list: h.estimates },
+      inspectionFindings: { ...actual.repository.inspectionFindings, list: h.findings },
+      invoiceLines: { ...actual.repository.invoiceLines, list: empty },
+      technicians: { ...actual.repository.technicians, list: empty },
+      /* A customer record with no phone on it. */
+      customers: { ...actual.repository.customers, list: empty, get: async () => ({ _id: JOB.customerId, name: JOB.cust, phone: null }) },
+      vehicles: { ...actual.repository.vehicles, list: empty },
+      partWarranties: { ...actual.repository.partWarranties, list: empty },
+    },
+  }
+})
+
+vi.mock('@/screens/workshop/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/workshop/api')>()
+  return {
+    ...actual,
+    fetchWorkLines: h.workLines,
+    transitionJob: h.transition,
+    fetchExpectedDuration: async () => ({ mayAssign: true, prefill: null }),
+    fetchJobAssignment: async () => ({ offer: null }),
+  }
+})
+
+vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/workshop-ops/ops-api')>()
+  return { ...actual, opsApi: { bayBoard: h.bayBoard, partWarrantySettings: async () => ({ photosRequired: false }) } }
+})
+
+const { JobCardDetail } = await import('@/screens/workshop/JobCardDetail')
+const { RepositoryError } = await import('@/data/repository')
+const down = () => new RepositoryError('network', 'The server did not answer.')
+
+const TOTAL = {
+  jobCardId: ID, source: 'estimate', documentCount: 1, totalHalalas: 154_675, subtotalHalalas: 134_500, discountHalalas: 0,
+  taxHalalas: 20_175, creditedHalalas: 0, split: { partsHalalas: 80_000, labourHalalas: 54_500, otherHalalas: 0 },
+}
+const totalOf = (total: unknown) => ({ invoicesVisible: true, estimatesVisible: true, total })
+const bay = { id: 'b1', code: 'B3', name: 'Lift three', nameAr: null, status: 'active', occupancy: 'occupied', job: { id: ID, code: 'JOB-7' } }
+
+function Where() {
+  const { pathname, search } = useLocation()
+  return <output data-testid="at">{pathname + search}</output>
+}
+const show = async (role = 'owner', route = '/job-card-detail?id=JOB-7') => {
+  renderWithProviders(<><JobCardDetail /><Where /></>, { route, role: role as never })
+  await screen.findByRole('heading', { level: 1, name: 'JOB-7' })
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  h.jobGet.mockResolvedValue(JOB)
+  h.invoices.mockResolvedValue(page([]))
+  h.estimates.mockResolvedValue(page([]))
+  h.findings.mockResolvedValue(page([]))
+  h.workLines.mockResolvedValue({ rows: [] })
+  h.breakdown.mockResolvedValue(totalOf(null))
+  h.history.mockResolvedValue({ entityId: ID, entries: [], sodConflicts: [] })
+  h.bayBoard.mockResolvedValue({ bays: [bay] })
+})
+
+describe('JobCardDetail — what the API can now supply', () => {
+  it('shows the plate from the card, and the bay the board says it holds', async () => {
+    await show()
+    expect(screen.getAllByText('RUH 4821').length).toBeGreaterThan(1)
+    expect(await screen.findByText('Service bay: B3 · Lift three')).toBeInTheDocument()
+  })
+
+  it('shows the server’s parts, labour, VAT and total, and says it is an estimate', async () => {
+    h.breakdown.mockResolvedValue(totalOf(TOTAL))
+    await show()
+    expect(await screen.findByText('1,546.75 SAR')).toBeInTheDocument()
+    for (const figure of ['800.00 SAR', '545.00 SAR', '201.75 SAR']) expect(screen.getByText(figure)).toBeInTheDocument()
+    expect(screen.getByText('From the approved estimate. This job card is not invoiced yet.')).toBeInTheDocument()
+    expect(h.breakdown).toHaveBeenCalledWith(ID)
+  })
+
+  it('does not take a cancelled invoice for the bill', async () => {
+    h.invoices.mockResolvedValue(page([{ id: 'INV-DEAD', _id: 'x', status: 'cancelled' }]))
+    await show()
+    expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
+    expect(screen.queryByText('INV-DEAD')).not.toBeInTheDocument()
+  })
+
+  it('suggests only findings that are on no estimate and not ruled out', async () => {
+    const finding = (item: string, over = {}) => ({ _id: item, item, itemAr: null, severity: 'attention', estimateLineId: null, reviewStatus: 'recorded', customerNote: null, internalNote: null, ...over })
+    h.findings.mockResolvedValue(page([
+      finding('Rear pads'), finding('Priced', { estimateLineId: 'L1' }), finding('Ruled out', { reviewStatus: 'supervisor_declined' }), finding('Fine', { severity: 'ok' }),
+    ]))
+    await show()
+    const callout = await screen.findByRole('region', { name: /Suggestion only/ })
+    expect(within(callout).getAllByRole('listitem')).toHaveLength(1)
+    await userEvent.click(within(callout).getByRole('button', { name: 'Add to estimate' }))
+    expect(screen.getByTestId('at')).toHaveTextContent('/workshop-estimate?id=JOB-7')
+  })
+
+  it('names the stage a move went to', async () => {
+    h.history.mockResolvedValue({ entityId: ID, sodConflicts: [], entries: [
+      { id: 'a1', action: 'transition', at: '2026-12-20T08:00:00Z', actorRole: null, reason: null, before: { stage: 'repair' }, after: { stage: 'qc' } },
+    ] })
+    await show()
+    expect(await screen.findByText('Stage changed: Quality Check')).toBeInTheDocument()
+  })
+
+  it('lists the work items on a phone too, and survives a customer with no phone', async () => {
+    setViewportWidth(390)
+    h.workLines.mockResolvedValue({ rows: [{ lineId: 'l1', description: 'Replace pads', descriptionAr: null, kind: 'labour', done: true, note: 'Discs still good', doneBy: null, doneAt: null }] })
+    await show()
+    expect((await screen.findAllByText(/Replace pads/)).length).toBeGreaterThan(0)
+    expect(screen.getByText('Discs still good', { exact: false })).toBeInTheDocument()
+    /* The board keeps the message button beside the primary, in the bottom bar. */
+    await userEvent.click(screen.getByRole('button', { name: 'Update customer' }))
+    expect(screen.getByTestId('at')).toHaveTextContent('/inbox/portal')
+  })
+
+  it('draws a promised time in the promise colour', async () => {
+    h.jobGet.mockResolvedValue({ ...JOB, promisedAt: '2026-12-24T14:00:00Z' })
+    await show()
+    const label = screen.getAllByText('Promised time').find((node) => node.tagName === 'DT')
+    expect(label?.nextElementSibling).toHaveClass('text-salis-orange-ink')
+  })
+})
+
+describe('JobCardDetail — a read that failed is not an empty panel', () => {
+  it('says so for work items, totals and activity, and asks again on retry', async () => {
+    h.workLines.mockRejectedValue(down())
+    h.breakdown.mockRejectedValue(down())
+    h.history.mockRejectedValue(down())
+    await show()
+    /* Work items, technician notes, totals and activity. */
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(4), { timeout: 8000 })
+    for (const empty of ['No work items yet', 'Not invoiced yet', 'No activity yet']) expect(screen.queryByText(empty)).not.toBeInTheDocument()
+    h.workLines.mockResolvedValue({ rows: [] })
+    await userEvent.click(within(screen.getAllByRole('alert')[0]!).getByRole('button'))
+    expect(await screen.findByText('No work items yet')).toBeInTheDocument()
+  }, 15_000)
+
+  it('reads "no approved estimate" as an answer', async () => {
+    h.workLines.mockRejectedValue(new RepositoryError('not_found', 'No approved estimate.', { status: 404 }))
+    await show()
+    expect(await screen.findByText('No work items yet')).toBeInTheDocument()
+  })
+})
+
+describe('JobCardDetail — what may be done from here', () => {
+  it('keeps a refused stage move on the page in the server’s words', async () => {
+    h.transition.mockRejectedValue(new RepositoryError('rule_violated', 'The repair is not finished.', { status: 422 }))
+    await show()
+    await userEvent.click(screen.getByRole('button', { name: 'Advance: Quality Check' }))
+    expect((await screen.findAllByText('The repair is not finished.')).length).toBeGreaterThan(0)
+    expect(screen.getByText('The server refused this')).toBeInTheDocument()
+  })
+
+  it('offers no write on a card nobody chose, and says why', async () => {
+    await show('owner', '/job-card-detail')
+    expect(screen.getByText('No job card chosen')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Assign technician' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Record a part' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Advance: Quality Check' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(screen.queryByRole('menuitem', { name: 'Cancel job' })).not.toBeInTheDocument()
+  })
+
+  it('opens the customer’s conversation, and the part request for the technician alone', async () => {
+    await show('owner')
+    expect(screen.queryByRole('button', { name: 'Request parts' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Update customer' }))
+    expect(screen.getByTestId('at')).toHaveTextContent(`/inbox/${encodeURIComponent(`portal:${JOB.customerId}`)}`)
+  })
+
+  it('sends the technician to a part request for this card', async () => {
+    await show('technician')
+    expect(screen.queryByRole('button', { name: 'Update customer' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Request parts' }))
+    expect(screen.getByTestId('at')).toHaveTextContent(`/technician-portal-parts?job=${ID}`)
+  })
+
+  it('prints the job card sheet, and the menu closes by keyboard and by clicking away', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+    await show()
+    const more = screen.getByRole('button', { name: 'More actions' })
+    await userEvent.click(more)
+    expect(screen.getByRole('menuitem', { name: 'Print' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(screen.getByRole('menuitem', { name: 'Share link' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(more).toHaveFocus()
+    await userEvent.click(more)
+    await userEvent.click(screen.getByRole('heading', { level: 1 }))
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    await userEvent.click(more)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Print' }))
+    expect(opened).toHaveBeenCalledWith('/job-card-print?id=JOB-7', '_blank')
+  })
+})

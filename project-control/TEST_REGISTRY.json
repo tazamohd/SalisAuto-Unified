@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1248,
-    "cases": 11858,
+    "suites": 1249,
+    "cases": 11877,
     "byKind": {
       "INVENTORY_INTEGRITY": 467,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8624,
+      "UNIT_OR_API": 8643,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -6764,7 +6764,7 @@
       ],
       "cases": [
         "workshop journey, board to delivery (${lang})",
-        "board → job → job card → the card’s own stage screen",
+        "board → job card → the card’s own stage screen",
         "every stage screen opens for the card, and none moves it without the API"
       ],
       "caseCount": 3,
@@ -12702,6 +12702,71 @@
       "caseCount": 53,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-DETAIL-LIVE-TEST-TSX",
+      "file": "app/tests/component/job-card-detail-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "JobCardDetail — what the API can now supply",
+        "JobCardDetail — a read that failed is not an empty panel",
+        "JobCardDetail — what may be done from here"
+      ],
+      "cases": [
+        "shows the plate from the card, and the bay the board says it holds",
+        "shows the server’s parts, labour, VAT and total, and says it is an estimate",
+        "does not take a cancelled invoice for the bill",
+        "suggests only findings that are on no estimate and not ruled out",
+        "names the stage a move went to",
+        "lists the work items on a phone too, and survives a customer with no phone",
+        "draws a promised time in the promise colour",
+        "says so for work items, totals and activity, and asks again on retry",
+        "reads \"no approved estimate\" as an answer",
+        "keeps a refused stage move on the page in the server’s words",
+        "offers no write on a card nobody chose, and says why",
+        "opens the customer’s conversation, and the part request for the technician alone",
+        "sends the technician to a part request for this card",
+        "prints the job card sheet, and the menu closes by keyboard and by clicking away"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/inbox/portal",
+          "norm": "inbox/portal"
+        },
+        {
+          "method": null,
+          "path": "/inbox/${encodeURIComponent(`portal:${JOB.customerId}",
+          "norm": "inbox/*"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        },
+        {
+          "method": null,
+          "path": "/job-card-print",
+          "norm": "job-card-print"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "qc",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-TECHNICIAN-NAME-TEST-TSX",
@@ -43373,7 +43438,8 @@
       "describes": [
         "FIX-009 · what a job costs",
         "FIX-009 · who sees a total",
-        "FIX-009 · the query"
+        "FIX-009 · the query",
+        "BOARD-007 · what a job’s total is made of"
       ],
       "cases": [
         "sums the live invoices net of credit, and leaves out cancelled and deleted ones",
@@ -43387,14 +43453,24 @@
         "parts reads estimates but not invoices, so an invoiced job shows its approved estimate",
         "counts only documents of job cards an own-scoped caller is assigned to",
         "counts nothing for a deleted job card",
-        "reads another tenant’s job card exactly like an unquoted one"
+        "reads another tenant’s job card exactly like an unquoted one",
+        "splits an invoice into parts, labour and fees, with discount, VAT and credit",
+        "adds up to the subtotal to the halala when both kinds round",
+        "takes the latest approved estimate, and gives no split it cannot account for",
+        "shows each role only the documents it may read, and says which",
+        "answers 404 for a missing card and for another tenant’s"
       ],
-      "caseCount": 12,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
           "path": "/api/v1/job-totals",
           "norm": "job-totals"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-totals/${id}",
+          "norm": "job-totals/*"
         }
       ],
       "touchesRoles": [

@@ -13,7 +13,7 @@
  *  `ownScopeNarrow` in `collections.repository.ts`). */
 import { and, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm'
 import { JOB_TOTAL_DEAD_INVOICE_STATUSES } from '@salis/contract'
-import { estimates, invoices, jobCards } from '../../db/schema'
+import { estimateLines, estimates, invoiceLines, invoices, jobCards } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 /** The live job cards the caller's RLS lets them read. */
@@ -85,4 +85,120 @@ export async function latestApprovedEstimates(
     )
     .orderBy(estimates.jobCardId, sql`${estimates.approvedAt} desc nulls last`, desc(estimates.createdAt))
   return rows.map((row) => ({ jobCardId: String(row.jobCardId), totalHalalas: Number(row.totalHalalas) }))
+}
+
+/** Whether the caller's RLS lets them read this job card. */
+export async function jobReadable(tx: Tx, jobCardId: string): Promise<boolean> {
+  const rows = await tx
+    .select({ id: jobCards.id })
+    .from(jobCards)
+    .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+    .limit(1)
+  return rows.length > 0
+}
+
+/** One document's stored figures, and its lines' exact value by kind in
+ *  thousandths of a halala (quantities keep three decimals), so the service
+ *  rounds once. `lineCount` tells "no lines" from "lines worth nothing". */
+export interface DocumentFigures {
+  subtotalHalalas: number
+  discountHalalas: number
+  taxHalalas: number
+  creditedHalalas: number
+  totalHalalas: number
+  lineCount: number
+  partsMilli: bigint
+  labourMilli: bigint
+}
+
+interface LineSums {
+  documentId: string
+  lineCount: string
+  partsMilli: string
+  labourMilli: string
+}
+
+function withLines<T extends { id: string }>(documents: readonly T[], sums: readonly LineSums[]) {
+  const byDocument = new Map(sums.map((row) => [row.documentId, row]))
+  return documents.map(({ id, ...figures }) => {
+    const lines = byDocument.get(id)
+    return {
+      ...figures,
+      lineCount: exactInteger(lines?.lineCount ?? '0'),
+      partsMilli: BigInt(lines?.partsMilli ?? '0'),
+      labourMilli: BigInt(lines?.labourMilli ?? '0'),
+    }
+  })
+}
+
+/** The job card's live invoices, by the rule `liveInvoiceSums` applies. */
+export async function liveInvoiceFigures(tx: Tx, jobCardId: string): Promise<DocumentFigures[]> {
+  const documents = await tx
+    .select({
+      id: invoices.id,
+      subtotalHalalas: invoices.subtotalHalalas,
+      discountHalalas: invoices.discountHalalas,
+      taxHalalas: invoices.taxHalalas,
+      creditedHalalas: invoices.creditedHalalas,
+      totalHalalas: invoices.totalHalalas,
+    })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.jobCardId, jobCardId),
+        inArray(invoices.jobCardId, readableJobIds(tx)),
+        notInArray(invoices.status, [...JOB_TOTAL_DEAD_INVOICE_STATUSES]),
+        isNull(invoices.deletedAt),
+      ),
+    )
+  if (documents.length === 0) return []
+  const value = sql`${invoiceLines.qty} * 1000 * ${invoiceLines.unitPriceHalalas}`
+  const sums = await tx
+    .select({
+      documentId: invoiceLines.invoiceId,
+      lineCount: sql<string>`count(*)`,
+      partsMilli: sql<string>`coalesce(sum(${value}) filter (where ${invoiceLines.kind} = 'part'), 0)::bigint`,
+      labourMilli: sql<string>`coalesce(sum(${value}) filter (where ${invoiceLines.kind} = 'labour'), 0)::bigint`,
+    })
+    .from(invoiceLines)
+    .where(and(inArray(invoiceLines.invoiceId, documents.map((row) => row.id)), isNull(invoiceLines.deletedAt)))
+    .groupBy(invoiceLines.invoiceId)
+  return withLines(documents, sums)
+}
+
+/** The job card's most recently approved estimate, by the rule
+ *  `latestApprovedEstimates` applies. */
+export async function latestApprovedEstimateFigures(tx: Tx, jobCardId: string): Promise<DocumentFigures[]> {
+  const documents = await tx
+    .select({
+      id: estimates.id,
+      subtotalHalalas: estimates.subtotalHalalas,
+      discountHalalas: estimates.discountHalalas,
+      taxHalalas: estimates.taxHalalas,
+      totalHalalas: estimates.totalHalalas,
+    })
+    .from(estimates)
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        inArray(estimates.jobCardId, readableJobIds(tx)),
+        eq(estimates.status, 'approved'),
+        isNull(estimates.deletedAt),
+      ),
+    )
+    .orderBy(sql`${estimates.approvedAt} desc nulls last`, desc(estimates.createdAt))
+    .limit(1)
+  if (documents.length === 0) return []
+  const value = sql`${estimateLines.qty} * 1000 * ${estimateLines.unitPriceHalalas}`
+  const sums = await tx
+    .select({
+      documentId: estimateLines.estimateId,
+      lineCount: sql<string>`count(*)`,
+      partsMilli: sql<string>`coalesce(sum(${value}) filter (where ${estimateLines.kind} = 'part'), 0)::bigint`,
+      labourMilli: sql<string>`coalesce(sum(${value}) filter (where ${estimateLines.kind} = 'labour'), 0)::bigint`,
+    })
+    .from(estimateLines)
+    .where(and(inArray(estimateLines.estimateId, documents.map((row) => row.id)), isNull(estimateLines.deletedAt)))
+    .groupBy(estimateLines.estimateId)
+  return withLines(documents.map((row) => ({ ...row, creditedHalalas: 0 })), sums)
 }

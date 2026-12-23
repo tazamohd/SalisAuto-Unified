@@ -5287,4 +5287,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No messages": "لا رسائل",
   "NPS": "مؤشر رضا العملاء",
   "Availability": "التوفّر",
+  // BOARD-007 · the job card's work items, totals and the board's own actions.
+  "Update customer": "تحديث العميل",
+  "No work items yet": "لا بنود عمل بعد",
+  "Work items appear once an estimate for this job card is approved.":
+    "تظهر بنود العمل بعد اعتماد عرض سعر لبطاقة العمل هذه.",
+  "A total appears once an estimate is approved or the job card is invoiced.":
+    "يظهر الإجمالي بعد اعتماد عرض سعر أو إصدار فاتورة لبطاقة العمل.",
+  "From the approved estimate. This job card is not invoiced yet.":
+    "من عرض السعر المعتمد. لم تصدر فاتورة لبطاقة العمل هذه بعد.",
+  "From the approved estimate.": "من عرض السعر المعتمد.",
+  "A note a technician leaves on a work item appears here.": "تظهر هنا ملاحظة الفني على بند العمل.",
 }

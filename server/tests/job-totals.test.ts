@@ -288,3 +288,111 @@ describe('FIX-009 · the query', () => {
     expect(res.statusCode).toBe(400)
   })
 })
+
+describe('BOARD-007 · what a job’s total is made of', () => {
+  const breakdown = async (role: string, id: string, orgId: string = SEED.orgId) => {
+    const res = await harness.app.inject({
+      method: 'GET',
+      url: `/api/v1/job-totals/${id}`,
+      headers: { authorization: `Bearer ${await harness.token(role as never, { orgId })}` },
+    })
+    return { status: res.statusCode, body: res.json() as Record<string, unknown> & { total: Record<string, unknown> | null } }
+  }
+
+  /** An invoice or estimate whose header and lines are written as given. */
+  async function document(
+    kind: 'invoice' | 'estimate',
+    jobCardId: string,
+    figures: { subtotal: number; discount?: number; tax: number; total: number; credited?: number; approvedAt?: string },
+    lines: ReadonlyArray<{ kind: string; qty: string; price: number }>,
+  ): Promise<void> {
+    const id = ulid()
+    await inOrg(SEED.orgId, async (tx) => {
+      if (kind === 'invoice') {
+        await tx.execute(sql`
+          insert into invoices (id, org_id, branch_id, code, customer_name, job_card_id, due_date, status, subtotal_halalas,
+                                discount_halalas, tax_halalas, total_halalas, credited_halalas, credit_applied_halalas)
+          values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`JTB-${id.slice(-10)}`}, 'BOARD-007', ${jobCardId}, '2026-12-31', 'issued',
+                  ${figures.subtotal}, ${figures.discount ?? 0}, ${figures.tax}, ${figures.total}, ${figures.credited ?? 0}, ${figures.credited ?? 0})`)
+      } else {
+        await tx.execute(sql`
+          insert into estimates (id, org_id, branch_id, code, job_card_id, customer_name, vehicle_label, status, subtotal_halalas,
+                                 discount_halalas, tax_halalas, total_halalas, approved_at)
+          values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`JTB-${id.slice(-10)}`}, ${jobCardId}, 'BOARD-007', 'Toyota Camry', 'approved',
+                  ${figures.subtotal}, ${figures.discount ?? 0}, ${figures.tax}, ${figures.total}, ${figures.approvedAt ?? null})`)
+      }
+      const table = sql.raw(kind === 'invoice' ? 'invoice_lines' : 'estimate_lines')
+      const parent = sql.raw(kind === 'invoice' ? 'invoice_id' : 'estimate_id')
+      for (const line of lines) {
+        await tx.execute(sql`
+          insert into ${table} (id, org_id, branch_id, ${parent}, description, kind, qty, unit_price_halalas)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${id}, 'line', ${line.kind}, ${line.qty}, ${line.price})`)
+      }
+    })
+  }
+
+  it('splits an invoice into parts, labour and fees, with discount, VAT and credit', async () => {
+    const id = await job()
+    await document(
+      'invoice',
+      id,
+      { subtotal: 100_000, discount: 10_000, tax: 13_500, total: 103_500, credited: 3_500 },
+      [
+        { kind: 'part', qty: '2', price: 30_000 },
+        { kind: 'labour', qty: '1.5', price: 20_000 },
+        { kind: 'fee', qty: '1', price: 10_000 },
+      ],
+    )
+    const { status, body } = await breakdown('owner', id)
+    expect(status).toBe(200)
+    expect(body.total).toEqual({
+      jobCardId: id,
+      source: 'invoice',
+      documentCount: 1,
+      split: { partsHalalas: 60_000, labourHalalas: 30_000, otherHalalas: 10_000 },
+      subtotalHalalas: 100_000,
+      discountHalalas: 10_000,
+      taxHalalas: 13_500,
+      creditedHalalas: 3_500,
+      totalHalalas: 100_000,
+    })
+    /* The list and the card are one definition. */
+    expect((await totals('owner', [id])).body.totals[0]?.totalHalalas).toBe(100_000)
+  })
+
+  it('adds up to the subtotal to the halala when both kinds round', async () => {
+    const id = await job()
+    /* 0.5 + 0.5 halala: rounded apart they would make 2, the document says 1. */
+    await document('estimate', id, { subtotal: 1, tax: 0, total: 1 }, [
+      { kind: 'part', qty: '0.5', price: 1 },
+      { kind: 'labour', qty: '0.5', price: 1 },
+    ])
+    const { body } = await breakdown('owner', id)
+    expect(body.total?.split).toEqual({ partsHalalas: 1, labourHalalas: 0, otherHalalas: 0 })
+  })
+
+  it('takes the latest approved estimate, and gives no split it cannot account for', async () => {
+    const id = await job()
+    await document('estimate', id, { subtotal: 5_000, tax: 750, total: 5_750, approvedAt: '2026-11-01T10:00:00Z' }, [
+      { kind: 'part', qty: '1', price: 5_000 },
+    ])
+    await document('estimate', id, { subtotal: 8_000, tax: 1_200, total: 9_200, approvedAt: '2026-12-01T10:00:00Z' }, [])
+    const { body } = await breakdown('owner', id)
+    expect(body.total).toMatchObject({ source: 'estimate', totalHalalas: 9_200, subtotalHalalas: 8_000, split: null })
+  })
+
+  it('shows each role only the documents it may read, and says which', async () => {
+    const id = await job()
+    await document('invoice', id, { subtotal: 1_000, tax: 150, total: 1_150 }, [{ kind: 'part', qty: '1', price: 1_000 }])
+    expect((await breakdown('parts', id)).body).toEqual({ invoicesVisible: false, estimatesVisible: true, total: null })
+    expect((await breakdown('qc', id)).body).toEqual({ invoicesVisible: false, estimatesVisible: false, total: null })
+    expect((await breakdown('customer', id)).status).toBe(403)
+  })
+
+  it('answers 404 for a missing card and for another tenant’s', async () => {
+    const foreign = await job(SEED.otherOrgId)
+    expect((await breakdown('owner', foreign)).status).toBe(404)
+    expect((await breakdown('owner', ulid())).status).toBe(404)
+    expect((await breakdown('owner', foreign, SEED.otherOrgId)).status).toBe(200)
+  })
+})

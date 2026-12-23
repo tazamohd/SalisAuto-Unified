@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1589,
+    "endpoints": 1590,
     "generated": 760,
-    "explicit": 829,
+    "explicit": 830,
     "unauthenticated": 36,
-    "withPermissionGuard": 1478,
+    "withPermissionGuard": 1479,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1588
+    "withTests": 1589
   },
   "collections": [
     {
@@ -37689,6 +37689,43 @@
         "job-total.JobTotal",
         "job-total.JobTotalsResponse",
         "job-total.jobTotalsQuery"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-JOB-TOTALS-ID",
+      "method": "GET",
+      "path": "/api/v1/job-totals/:id",
+      "source": "server/src/routes/job-totals.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "job-total.JobTotalBreakdown",
+        "job-total.JobTotalBreakdownResponse",
+        "job-total.JobTotalSource",
+        "job-total.JobTotalSplit",
+        "job-total.jobTotalParams"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [

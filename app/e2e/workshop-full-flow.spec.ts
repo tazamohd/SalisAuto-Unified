@@ -59,20 +59,19 @@ for (const lang of ['en', 'ar'] as const) {
       await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr')
     }
 
-    test('board → job → job card → the card’s own stage screen', async ({ page }) => {
+    test('board → job card → the card’s own stage screen', async ({ page }) => {
       await gotoReady(page, '/job-cards')
       await expectDocumentLanguage(page)
       await expect(page.getByRole('heading', { level: 1, name: say('Job Cards') })).toBeVisible()
 
-      // The board opens the job; the job opens its job card.
+      // The board opens the job card (owner's decision, WAVE-0).
       await page.getByText(JOB, { exact: true }).first().click()
-      await expect(page).toHaveURL(new RegExp(`/job-detail\\?id=${JOB}$`))
-      await page.getByRole('link', { name: say('Job Card'), exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`/job-card-detail\\?id=${JOB}$`))
       await expect(page.getByRole('heading', { level: 1, name: JOB })).toBeVisible()
 
-      // A fixture card has not left check-in, and the card says so.
-      await expect(page.locator('[aria-current="step"]')).toContainText(say('Check-In'))
+      // A fixture card has not left check-in, and the rail says so: in
+      // both languages on a desk, in the session's on a phone.
+      await expect(page.locator('[aria-current="step"]')).toContainText(new RegExp(`Check-In|${say('Check-In')}`))
 
       // The card links to the screen where its stage's work is done.
       await page.getByRole('button', { name: say('Continue check-in') }).click()
@@ -89,8 +88,10 @@ for (const lang of ['en', 'ar'] as const) {
           `${screen.route} renders its heading`,
         ).toBeVisible()
         if (screen.action) {
+          // The label carries both languages, and a screen may word the Arabic
+          // for its own move, so it is found by either.
           await expect(
-            page.getByRole('button', { name: say(screen.action), exact: true }),
+            page.getByRole('button', { name: new RegExp(`${screen.action}|${say(screen.action)}`) }),
             `${screen.route}: the ${screen.stage} move is a real request, disabled with no API`,
           ).toBeDisabled()
         }

@@ -5894,11 +5894,13 @@
       "dataSource": [
         "customers",
         "estimates",
+        "inspectionFindings",
         "invoiceLines",
         "invoices",
         "jobs",
         "technicians",
-        "vehicles"
+        "vehicles",
+        "workshop/bays/board"
       ],
       "crud": {
         "create": false,

@@ -89,3 +89,46 @@ export const jobTotalsResponse = z
   })
   .strict()
 export type JobTotalsResponse = z.infer<typeof jobTotalsResponse>
+
+/** What a job's subtotal is made of. `otherHalalas` is what is neither a part
+ *  nor labour — an invoice's fee lines. The three add up to the subtotal to
+ *  the halala. */
+export const jobTotalSplit = z
+  .object({
+    partsHalalas: z.number().int().nonnegative(),
+    labourHalalas: z.number().int().nonnegative(),
+    otherHalalas: z.number().int().nonnegative(),
+  })
+  .strict()
+export type JobTotalSplit = z.infer<typeof jobTotalSplit>
+
+/** BOARD-007 · one job card's total with the figures it is made of, for the
+ *  job card itself. `totalHalalas`, `source` and `documentCount` follow the
+ *  same definition as `jobTotal`, so the list and the card cannot disagree:
+ *  subtotal − discount + VAT − credited = total. */
+export const jobTotalBreakdown = jobTotal
+  .extend({
+    /** Null when the documents' lines do not account for their subtotal (a
+     *  document with a stored figure and no lines): the split is then not
+     *  known, which is not the same as zero. */
+    split: jobTotalSplit.nullable(),
+    subtotalHalalas: z.number().int().nonnegative(),
+    discountHalalas: z.number().int().nonnegative(),
+    taxHalalas: z.number().int().nonnegative(),
+    creditedHalalas: z.number().int().nonnegative(),
+  })
+  .strict()
+export type JobTotalBreakdown = z.infer<typeof jobTotalBreakdown>
+
+/** `GET /job-totals/:id`. `total` is null for a job card with no document the
+ *  caller may read; the two flags say which kinds were looked at. */
+export const jobTotalBreakdownResponse = z
+  .object({
+    invoicesVisible: z.boolean(),
+    estimatesVisible: z.boolean(),
+    total: jobTotalBreakdown.nullable(),
+  })
+  .strict()
+export type JobTotalBreakdownResponse = z.infer<typeof jobTotalBreakdownResponse>
+
+export const jobTotalParams = z.object({ id: z.string().regex(/^[0-9A-Za-z]{1,32}$/, 'The id must be a job card id.') }).strict()

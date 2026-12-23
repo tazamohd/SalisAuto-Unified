@@ -1082,3 +1082,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Erasing the delivery signature (`delivery_signature`, migration 0192, `server/src/retention/erased-files.ts`), checked, 2026-12-23** — no new dependency, none added. Two existing rows are touched: **G-07** (a signature image is now covered by an erasure; `docs/gov-access/pdpl-retention.md` gains a question about approval signatures) and **G-28** (the media store gained a delete that reports failure; a versioned bucket needs a lifecycle rule, `docs/gov-access/object-storage.md`).
 
 **Plate and phone on the job-card list (`JobCards`, `jobs.plate`), checked, 2026-12-23** — none found, none added, none touched. The plate is the one typed in the vehicle register; nothing is looked up from a traffic or registration authority.
+
+**Job card detail (`JobCardDetail`, `GET /job-totals/:id`), checked, 2026-12-23** — none found, none added, none touched. The totals are read from the workshop's own invoices and estimates; nothing is sent to or read from a tax authority.

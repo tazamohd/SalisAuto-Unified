@@ -562,6 +562,15 @@ like the hard parts turned out to exist:
 | **"Update customer" / "Message customer"** | No app-side messaging client. Both would be controls that do nothing. |
 | **The mobile header's "More" overflow** | No record menu behind it — and the route needs a navigation opener. See below. |
 
+**Update, BOARD-007 (2026-12-23).** The table above is the state at the port. Since then these are
+real: the bay (from the bay board), the promised time, the parts/labour split (`GET /job-totals/:id`,
+computed by the server), the approval's time and channel (from the recorded signature), "Request
+parts" (for the technician), "Update customer" (opens the conversation) and the phone's More menu.
+Still not drawn, for the reason given: hours per item, a third item state, and the free-form note,
+which needs a table. The callout's Dismiss is not drawn because ruling a finding out is the
+supervisor's decision with a written reason (GL-06). `OWNS_MOBILE_CHROME`, named below, no longer
+exists: the shell draws the one navy bar. Evidence: `docs/tasks/07-workshop-jobs-and-approvals.md`.
+
 **Three decisions taken by the owner, 2026-11-02:**
 
 1. **The "Promised" cell renders CC-08's `etaAt`, labelled "Expected done".** `etaAt` is a finish

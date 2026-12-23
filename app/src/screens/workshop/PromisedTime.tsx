@@ -73,7 +73,14 @@ export function PromisedTimeField({
 /** The time the customer was told, on the job card, with the way to change it
  *  after check-in. A person's promise, kept apart from the computed finish
  *  estimate beside it. The change is the card's own versioned PATCH. */
-export function PromisedTimeControl({ job }: { job: JobRow }) {
+export function PromisedTimeControl({
+  job,
+  readOnly = false,
+}: {
+  job: JobRow
+  /** The card on screen was not chosen, so nothing may be saved against it. */
+  readOnly?: boolean
+}) {
   const { t, language } = usePreferences()
   const { can } = useSession()
   const fieldId = useId()
@@ -86,7 +93,7 @@ export function PromisedTimeControl({ job }: { job: JobRow }) {
 
   /* At check-in the promise is part of the intake, and a closed card's is
    * history. The server still decides. */
-  const allowed = isLive && can('jobcards', 'e') && job.stage !== 'checkin' && job.stage !== 'closed'
+  const allowed = !readOnly && isLive && can('jobcards', 'e') && job.stage !== 'checkin' && job.stage !== 'closed'
   const read = readPromisedTime(value, incomplete)
 
   function open() {

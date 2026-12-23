@@ -472,7 +472,28 @@ Candidate: `JobCardDetail` `/job-card-detail`. Identity: counterpart reported. H
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-23, A015; ready to close, live-data browser run not done):
+- **Identity.** The board `JobCardDetail` is the routed screen `JobCardDetail` at `/job-card-detail`. Variants: desktop, desktop dark, phone, phone dark. There is no tablet board; the screen uses the desktop composition from 861px and the phone one below it.
+- **Owed since WAVE-0, now built.** Tests in `app/tests/component/job-card-detail-live.test.tsx` unless named otherwise.
+  - The bay, read from the bay board, under the technician.
+  - The parts and labour split, discount, VAT, credit and total, from the new `GET /job-totals/:id`. The server decides whether an invoice or the approved estimate speaks for the card, with the same rule as the list (FIX-009), and the screen says when a figure is an estimate. Tests: `server/tests/job-totals.test.ts`, including another organization's card (404) and a role that may read only estimates.
+  - The "Suggestion only" callout, for findings on no estimate that a supervisor has not ruled out.
+  - "Update customer", which opens the customer's conversation, and "Request parts" for the technician.
+  - The approval's time and channel, from the recorded signature. The activity names the stage a move went to.
+- **Defects found and fixed.**
+  - A read that failed looked like an empty panel. Work items, notes, parts, totals and activity now say it failed and offer a retry, or say the role has no access.
+  - A cancelled or rejected invoice was taken for the bill.
+  - The plate came from the vehicle register alone, so it was missing for a role without the register. It is read from the card first.
+  - Opened with no `?id=`, the screen offered writes on whichever card came first. It now says that no card was chosen and offers none.
+  - Print printed the screen. It opens the job card's A4 sheet. The menu now works from the keyboard and closes on a click outside.
+  - A refused stage move left no message on the page.
+  - On a phone, work items and technician notes were missing, two bars were fixed to the bottom, and a customer with no phone number broke the page.
+  - In Arabic, codes sat at the wrong edge of their cell and "VIN" was not translated. The live finish time was too dark to read in dark mode, and the promised time had lost its colour.
+- **Deviations.** Hours per work item and a third item state: a work line holds no duration and only done or not done. Dismiss on a suggestion: ruling a finding out is the supervisor's decision with a written reason (GL-06). Request parts is the technician's alone, as the server requires. Print is in the menu. The hero keeps the assignment controls, which the board does not draw, so it is taller than the board's; on a phone the card's facts stay in separate cards under the shared navy bar.
+- **Open.** The board's free note box needs a table for notes on a job card, and so a migration number from the owner. `JobDetail` and `JobCardDetail` still both show one job card.
+- **Design sweep.** `app/e2e/quadrants/JobCardDetail.spec.ts` passes across light and dark, English and Arabic.
 
 ### BOARD-008
 
