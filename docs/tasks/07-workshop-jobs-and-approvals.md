@@ -407,7 +407,7 @@ Evidence (2026-12-23, A015, in progress; not closed, product questions open):
   - An untouched fuel gauge was stored as half a tank. Nothing is selected until somebody reads it, and the field is then left out of the intake.
   - A reading below the vehicle's highest one was refused with no field to explain it. The refusal now opens "Supervisor override reason", sent as `odometerOverride` with that reading only.
   - A card already past check-in opened an empty form whose button the server always refuses. It now reads back what was recorded and leads to the card's current stage.
-  - The front desk was offered photos the server refuses (`jobcards:e`). The control is off, with the reason.
+  - The front desk was offered photos the server refused (`jobcards:e`), so with the photo or condition policy on, a receptionist could not complete a check-in. See the product decision below.
   - "Walk-in" and "not in the register" showed while the registers were still loading. A linked record that was deleted, or one the role may not read, replaced the whole screen with a retry that could not succeed.
   - A photo taken before the card's walkaround was known, or retried after a failed upload, could create a second walkaround.
   - A refusal or a bay picked for one card stayed on screen when another card was opened from the list.
@@ -420,7 +420,8 @@ Evidence (2026-12-23, A015, in progress; not closed, product questions open):
   - marks already stored could be stored again after a reload or a lost answer. The draft is now emptied on disk at once, and after a lost answer the card is read before anything is sent again (`useDamageRecord.ts`);
   - a mark left half-entered was dropped when the check-in was completed. It now stops the check-in and says so.
   - Also fixed from its advisories: the override reason is offered only to a role that may approve; "Draft saved" is not claimed when the device refused it; keyboard focus stays in the damage panel; a mis-tapped fuel level can be cleared; a move that finishes late no longer pulls the user off another card.
-- **Still open, needs a decision or a store.** Whether the front desk may add check-in photos (with `requirePhoto` or `conditionLog` on, a receptionist cannot complete a check-in); promised time; the customer's signature on arrival; named photo angles; editing or scanning the plate; a draft that follows the user between devices; vehicle colour; a warning triangle in the belongings.
+- **Product owner's decision (2026-12-23): the front desk may add check-in photos.** No grant changed. `POST /job-cards/:id/inspection-findings` and `POST /inspection-findings/:id/media` now also take `jobcards:c`, and the service holds that to one act: the arrival walkaround (`ARRIVAL_WALKAROUND` in the contract) with no verdict, note, price link or reading, and "before" photos on it, while the card is at `checkin`. Anything else is 403, nothing is written, and another tenant's card is 404. A video is refused before its body is read, and such an upload is capped at the photo size. Marking a photo stays with `jobcards:e`; without it the photo opens read-only. Any role a tenant's own matrix gives `c` without `e` gets the same. Tests: `server/tests/inspection-findings.test.ts` ("the front desk at check-in"), `workshop-check-in-behaviour.test.tsx`.
+- **Still open, needs a decision or a store.** Promised time; the customer's signature on arrival; named photo angles; editing or scanning the plate; a draft that follows the user between devices; vehicle colour; a warning triangle in the belongings.
 
 ### BOARD-006
 

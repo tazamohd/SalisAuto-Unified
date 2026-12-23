@@ -6,6 +6,7 @@ import { Loading } from '@/components/ui/States'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useUpdate, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { InspectionAnnotation } from '@/data/repository'
@@ -28,12 +29,16 @@ export function InspectionEvidence({
   findingId,
   media,
   disabled,
+  photosOnly = false,
 }: {
   findingId: string
   media: readonly MediaRow[]
   disabled?: boolean
+  /** The front desk's arrival photos: the server takes no video from them. */
+  photosOnly?: boolean
 }) {
   const { t } = usePreferences()
+  const addLabel = photosOnly ? t('Add a photo') : t('Add evidence photo or video')
   const toast = useToast()
   const client = useQueryClient()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -68,8 +73,8 @@ export function InspectionEvidence({
       <input
         ref={inputRef}
         type="file"
-        aria-label={t('Add evidence photo or video')}
-        accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
+        aria-label={addLabel}
+        accept={photosOnly ? 'image/jpeg,image/png,image/webp' : 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm'}
         className="sr-only"
         onChange={(e) => {
           const file = e.target.files?.[0]
@@ -82,8 +87,8 @@ export function InspectionEvidence({
         disabled={disabled || uploading || !isLive}
         onClick={() => inputRef.current?.click()}
         className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-dashed border-border text-muted transition-colors hover:border-salis-blue hover:text-salis-blue disabled:cursor-not-allowed disabled:opacity-50"
-        aria-label={t('Add evidence photo or video')}
-        title={isLive ? t('Add evidence photo or video') : t("Evidence needs the workshop's server, which this build is not connected to.")}
+        aria-label={addLabel}
+        title={isLive ? addLabel : t("Evidence needs the workshop's server, which this build is not connected to.")}
       >
         {uploading ? <Loading inline /> : <Icon name={native ? 'Paperclip' : 'Camera'} size={18} />}
       </button>
@@ -148,7 +153,11 @@ function EvidenceThumb({ item, onClick }: { item: MediaRow; onClick: () => void 
 function EvidenceAnnotator({ media, onClose }: { media: MediaRow; onClose: () => void }) {
   const { t } = usePreferences()
   const toast = useToast()
-  const { src } = useAuthenticatedMediaUrl(media.url)
+  const { src, error } = useAuthenticatedMediaUrl(media.url)
+  /* Marks are saved with a PATCH, which takes `jobcards:e`. Without it the
+   * photo is shown with its marks and nothing that could only be refused. */
+  const { can } = useSession()
+  const mayMark = media.kind === 'photo' && can('jobcards', 'e')
   const update = useUpdate('inspectionMedia')
   const imgRef = useRef<HTMLImageElement>(null)
 
@@ -219,7 +228,7 @@ function EvidenceAnnotator({ media, onClose }: { media: MediaRow; onClose: () =>
       variant="data"
       icon="Camera"
       footer={
-        media.kind === 'photo' ? (
+        mayMark ? (
           <>
             <Button variant="outline" onClick={onClose}>
               {t('Cancel')}
@@ -235,7 +244,9 @@ function EvidenceAnnotator({ media, onClose }: { media: MediaRow; onClose: () =>
         )
       }
     >
-      {media.kind === 'photo' ? (
+      {media.kind === 'photo' && !mayMark ? (
+        <MarkedPhoto media={media} src={src} error={error} />
+      ) : media.kind === 'photo' ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <ToolButton icon="Circle" label={t('Point')} active={tool === 'point'} onClick={() => setTool('point')} />
@@ -335,10 +346,46 @@ function ToolButton({
   )
 }
 
-function AnnotationMark({ annotation, onRemove }: { annotation: InspectionAnnotation; onRemove: () => void }) {
+/** A photo and its marks, for someone who may look but not mark. */
+function MarkedPhoto({ media, src, error }: { media: MediaRow; src: string | null; error: boolean }) {
+  const { t } = usePreferences()
+  const count = media.annotations.length
+  const name = `${t('Photo')} — ${t(media.stage === 'before' ? 'Before' : 'After')}`
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-inset">
+      {src ? (
+        <>
+          {/* The shapes are silent to a screen reader, so the count is here. */}
+          <img src={src} alt={count > 0 ? `${name}, ${count} ${t('marks')}` : name} className="h-full w-full object-contain" />
+          {media.annotations.map((a, i) => (
+            <AnnotationMark key={i} annotation={a} />
+          ))}
+        </>
+      ) : error ? (
+        <p role="status" className="flex h-full items-center justify-center text-sm text-muted">
+          {t('Photo unavailable')}
+        </p>
+      ) : (
+        <Loading inline label={t('Loading evidence...')} />
+      )}
+    </div>
+  )
+}
+
+/** One mark. Without `onRemove` it is only shown, not a control. */
+function AnnotationMark({ annotation, onRemove }: { annotation: InspectionAnnotation; onRemove?: () => void }) {
   const { t } = usePreferences()
   const color = ANNOTATION_COLOR[annotation.color]
+  const at = { left: `${annotation.x * 100}%`, top: `${annotation.y * 100}%` }
   if (annotation.type === 'text') {
+    const label = 'absolute -translate-x-1/2 -translate-y-1/2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white'
+    if (!onRemove) {
+      return (
+        <span dir="auto" className={label} style={at}>
+          {annotation.text}
+        </span>
+      )
+    }
     return (
       <button
         type="button"
@@ -346,8 +393,8 @@ function AnnotationMark({ annotation, onRemove }: { annotation: InspectionAnnota
           e.stopPropagation()
           onRemove()
         }}
-        className="absolute -translate-x-1/2 -translate-y-1/2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white"
-        style={{ left: `${annotation.x * 100}%`, top: `${annotation.y * 100}%` }}
+        className={label}
+        style={at}
       >
         {annotation.text}
       </button>
@@ -373,6 +420,15 @@ function AnnotationMark({ annotation, onRemove }: { annotation: InspectionAnnota
       </svg>
     )
   }
+  if (!onRemove) {
+    return (
+      <span
+        aria-hidden="true"
+        className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
+        style={{ ...at, background: color }}
+      />
+    )
+  }
   return (
     <button
       type="button"
@@ -381,7 +437,7 @@ function AnnotationMark({ annotation, onRemove }: { annotation: InspectionAnnota
         onRemove()
       }}
       className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
-      style={{ left: `${annotation.x * 100}%`, top: `${annotation.y * 100}%`, background: color }}
+      style={{ ...at, background: color }}
       aria-label={t('Remove mark')}
     />
   )

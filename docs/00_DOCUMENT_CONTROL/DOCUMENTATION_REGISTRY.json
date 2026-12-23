@@ -739,7 +739,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 67931,
+      "bytes": 67929,
       "lines": 423,
       "type": "GENERATED",
       "archived": false,
@@ -1916,7 +1916,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 106224,
+      "bytes": 106236,
       "lines": 1282,
       "type": "GENERATED",
       "archived": false,
@@ -9770,8 +9770,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 91361,
-      "lines": 1052,
+      "bytes": 92168,
+      "lines": 1053,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

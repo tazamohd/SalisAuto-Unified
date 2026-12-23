@@ -8,7 +8,7 @@
  *  organization's rows by id.
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
-import type { ExpectedSource } from '@salis/contract'
+import { ARRIVAL_WALKAROUND, type ExpectedSource } from '@salis/contract'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -141,7 +141,7 @@ export async function countWalkaround(
     .where(
       and(
         eq(inspectionFindings.jobCardId, jobCardId),
-        eq(inspectionFindings.category, 'Walkaround'),
+        eq(inspectionFindings.category, ARRIVAL_WALKAROUND.category),
         isNull(inspectionFindings.deletedAt),
       ),
     )

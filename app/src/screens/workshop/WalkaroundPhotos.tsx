@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { ARRIVAL_WALKAROUND } from '@contract'
 import { PhotoCaptureButton } from '@/components/ui/CameraCapture'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -20,12 +21,7 @@ type MediaRow = RowOf<'inspectionMedia'>
  *  It also means the photos appear on the customer's health-check report
  *  beside the rest of the inspection: the condition the car arrived in is the
  *  first thing a later damage dispute asks about. */
-export const WALKAROUND = {
-  category: 'Walkaround',
-  categoryAr: 'الفحص الخارجي',
-  item: 'Exterior condition at check-in',
-  itemAr: 'الحالة الخارجية عند الاستلام',
-} as const
+export const WALKAROUND = ARRIVAL_WALKAROUND
 
 /** Photos of the vehicle's exterior at check-in.
  *
@@ -69,9 +65,12 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
     }
   }
 
-  /* Both photo routes take `jobcards:e`. The front desk completes check-in on
-   * `c` alone, so without this the button is offered and every photo refused. */
-  const mayAdd = can('jobcards', 'e')
+  /* Editing the job (`e`), or taking the vehicle in (`c`, the front desk): the
+   * server takes this walkaround's photos on either, the second only while the
+   * card is at check-in, which is when this screen offers it. Drawing on a
+   * photo is an edit and stays with `e`. */
+  const mayEdit = can('jobcards', 'e')
+  const mayAdd = mayEdit || can('jobcards', 'c')
   /* Until the card's findings are known, "no walkaround yet" is a guess, and
    * acting on it would create a second one. */
   const blocked = disabled || !isLive || !jobRef || !mayAdd || !found.data
@@ -83,6 +82,7 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
           findingId={finding._id}
           media={media.filter((m) => m.findingId === finding._id)}
           disabled={disabled || !mayAdd}
+          photosOnly={!mayEdit}
         />
       ) : found.isError ? (
         <ErrorState description={found.error?.message} onRetry={() => void found.refetch()} />
@@ -101,6 +101,8 @@ export function WalkaroundPhotos({ jobRef, disabled }: { jobRef: string; disable
       <span className="text-xs text-muted">
         {isLive && !mayAdd
           ? t('Your role cannot add photos to a job card. Ask someone who can edit job cards to take them.')
+          : isLive && !mayEdit
+          ? t('Photos are saved to this job card.')
           : isLive
           ? t('Photos are saved to this job card. Tap a photo to mark damage on it.')
           : t("Photos are saved to the job card on the workshop's server, which this build is not connected to.")}

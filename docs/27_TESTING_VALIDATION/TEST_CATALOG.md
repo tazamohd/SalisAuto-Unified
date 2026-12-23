@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-23
 
-1236 spec files containing 11765 test cases.
+1236 spec files containing 11774 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 905 | 8539 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 905 | 8548 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 971 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 59 | 704 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 408 | 5230 |
-| app | 624 | 5080 |
+| server | 408 | 5237 |
+| app | 624 | 5082 |
 | browser | 162 | 1103 |
 
 ## Suites
@@ -564,7 +564,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-canned-jobs.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/workshop-canned-jobs.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-check-in-assignment.test.tsx` | UNIT_OR_API | 8 | owner, advisor, frontdesk, technician |
-| `app/tests/component/workshop-check-in-behaviour.test.tsx` | UNIT_OR_API | 31 | owner, frontdesk |
+| `app/tests/component/workshop-check-in-behaviour.test.tsx` | UNIT_OR_API | 33 | owner, frontdesk |
 | `app/tests/component/workshop-check-in-capture.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-check-in-intake.test.tsx` | UNIT_OR_API | 13 | owner, frontdesk, technician |
 | `app/tests/component/workshop-declined-jobs.phone.test.tsx` | UNIT_OR_API | 2 | — |
@@ -1057,7 +1057,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/inspection-finding-measurements.test.ts` | UNIT_OR_API | 5 | test, technician, advisor, manager |
 | `server/tests/inspection-finding-review.test.ts` | UNIT_OR_API | 15 | test, technician, advisor, manager, customer |
 | `server/tests/inspection-findings-summary.test.ts` | UNIT_OR_API | 3 | owner, customer, advisor |
-| `server/tests/inspection-findings.test.ts` | UNIT_OR_API | 15 | technician, frontdesk, advisor, manager, customer |
+| `server/tests/inspection-findings.test.ts` | UNIT_OR_API | 22 | technician, frontdesk, advisor, callcenter, manager, customer |
 | `server/tests/insurance-case.test.ts` | UNIT_OR_API | 19 | accountant, technician, owner |
 | `server/tests/insurance-loans.test.ts` | UNIT_OR_API | 14 | accountant, technician, owner |
 | `server/tests/integration-center.test.ts` | UNIT_OR_API | 19 | owner, superadmin, technician, customer, supplier, advisor |

@@ -289,7 +289,8 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
    * (`server/src/routes/inspection.ts`), the bespoke route gated on
    * `jobcards:e` rather than `jobcards:c`, because the matrix gives
    * technician view-and-edit on job cards and never create — and creating a
-   * finding while walking an inspection is exactly the technician's own act. */
+   * finding while walking an inspection is exactly the technician's own act.
+   * (`jobcards:c` alone is taken there for the arrival walkaround only.) */
   define({
     key: 'inspectionFindings',
     path: 'inspection-findings',

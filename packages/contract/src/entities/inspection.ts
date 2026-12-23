@@ -129,6 +129,37 @@ export const inspectionFindingCreateBody = z.object({
 })
 export type InspectionFindingCreateBody = z.infer<typeof inspectionFindingCreateBody>
 
+/** The finding a check-in's arrival walkaround is recorded as. One spelling,
+ *  because three things turn on it: the screen that records it, the check-in
+ *  policy that counts it, and the rule below. */
+export const ARRIVAL_WALKAROUND = {
+  category: 'Walkaround',
+  categoryAr: 'الفحص الخارجي',
+  item: 'Exterior condition at check-in',
+  itemAr: 'الحالة الخارجية عند الاستلام',
+} as const
+
+export function isArrivalWalkaround(finding: { category: unknown; item: unknown }): boolean {
+  return finding.category === ARRIVAL_WALKAROUND.category && finding.item === ARRIVAL_WALKAROUND.item
+}
+
+/** Whether a new finding is the arrival walkaround and nothing more: no
+ *  verdict, note, price link or reading. It is all that someone who may take a
+ *  vehicle in (`jobcards:c`) but not edit the work (`jobcards:e`) may record,
+ *  and only while the card is at check-in. */
+export function isPlainArrivalWalkaround(input: InspectionFindingCreateBody): boolean {
+  return (
+    isArrivalWalkaround(input) &&
+    (input.categoryAr === undefined || input.categoryAr === ARRIVAL_WALKAROUND.categoryAr) &&
+    (input.itemAr === undefined || input.itemAr === ARRIVAL_WALKAROUND.itemAr) &&
+    input.severity === 'ok' &&
+    input.internalNote === undefined &&
+    input.customerNote === undefined &&
+    input.estimateLineId === undefined &&
+    (input.measurements ?? []).length === 0
+  )
+}
+
 /** What the generic collection router accepts on `PATCH` — everything about a
  *  finding may be revised as the inspection continues (a technician upgrades
  *  "monitor" to "attention" after a second look, or links it to the estimate

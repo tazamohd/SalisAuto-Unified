@@ -31551,12 +31551,12 @@
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": "jobcards",
-      "permissionAction": "e",
+      "permissionAction": "c",
       "guards": [
         {
           "kind": "permission",
           "module": "jobcards",
-          "action": "e"
+          "action": "c"
         }
       ],
       "requiresApproval": false,
@@ -31568,7 +31568,8 @@
       "validates": false,
       "contracts": [
         "inspection.InspectionMediaKind",
-        "inspection.InspectionMediaStage"
+        "inspection.InspectionMediaStage",
+        "inspection.isArrivalWalkaround"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -32010,6 +32011,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
@@ -36999,12 +37001,12 @@
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": "jobcards",
-      "permissionAction": "e",
+      "permissionAction": "c",
       "guards": [
         {
           "kind": "permission",
           "module": "jobcards",
-          "action": "e"
+          "action": "c"
         }
       ],
       "requiresApproval": false,
@@ -37015,7 +37017,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "inspection.inspectionFindingCreateBody"
+        "inspection.inspectionFindingCreateBody",
+        "inspection.isPlainArrivalWalkaround"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [

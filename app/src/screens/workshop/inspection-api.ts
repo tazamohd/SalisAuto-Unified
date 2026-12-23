@@ -67,7 +67,8 @@ function getJson<TResult>(path: string): Promise<TResult> {
  *  server-side — the technician's own grant, since recording a finding while
  *  walking an inspection is an edit to the job's own record, not the creation
  *  of a new one (which is why `jobcards:c`, which technician does not hold,
- *  is the wrong gate). */
+ *  is the wrong gate). `jobcards:c` alone, the front desk's, is taken for one
+ *  finding only: the arrival walkaround, while the card is at check-in. */
 export function createInspectionFinding(
   jobCardId: string,
   input: InspectionFindingInput

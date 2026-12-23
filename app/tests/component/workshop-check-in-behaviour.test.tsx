@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { inspectionFindingCreateBody, isPlainArrivalWalkaround } from '@contract'
 import { arabic, renderWithProviders } from '../helpers/render'
 
 /** BOARD-005 · what the check-in may claim.
@@ -26,6 +27,8 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/useCollection')>()
   return { ...actual, useRecord: record, useEntity: entity, useCollection: collection }
 })
+const media = vi.hoisted(() => ({ current: { src: 'blob:photo' as string | null, error: false } }))
+vi.mock('@/data/useAuthenticatedMedia', () => ({ useAuthenticatedMediaUrl: () => media.current }))
 vi.mock('@/screens/workshop/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/screens/workshop/api')>()
   return { ...actual, transitionJob }
@@ -220,11 +223,59 @@ it('shows the complaint the card was opened with, so it is not asked twice', () 
 describe('the walkaround photos', () => {
   const button = () => screen.getByRole('button', { name: 'Photograph the vehicle' })
 
-  it('are not offered to the front desk, whose upload the server refuses', () => {
-    render({}, { role: 'frontdesk' })
-    expect(button()).toBeDisabled()
-    expect(screen.getByText(/Your role cannot add photos/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Complete Check-In/ })).toBeEnabled()
+  it('can be taken by the front desk, which records exactly the arrival walkaround', async () => {
+    createFinding.mockResolvedValue({ _id: '01FINDING0000000000000000A' })
+    uploadMedia.mockResolvedValue({})
+    const { container } = render({}, { role: 'frontdesk' })
+    expect(button()).toBeEnabled()
+    const input = container.querySelector('[data-testid="walkaround-photos"] input[type="file"]') as HTMLInputElement
+    await userEvent.upload(input, new File(['x'], 'front.jpg', { type: 'image/jpeg' }))
+    await waitFor(() => expect(uploadMedia).toHaveBeenCalled())
+
+    /* The server takes this body from the front desk and no other. */
+    const body = inspectionFindingCreateBody.parse(createFinding.mock.calls[0]![1])
+    expect(isPlainArrivalWalkaround(body)).toBe(true)
+  })
+
+  it('let the front desk add more photos, not video, and look at one without marking it', async () => {
+    const walkaround = { _id: 'F1', jobCardId: JOB._id, category: 'Walkaround', item: 'Exterior condition at check-in' }
+    const photo = { _id: 'M1', findingId: 'F1', kind: 'photo', stage: 'before', url: 'x',
+      annotations: [
+        { type: 'box', x: 0.2, y: 0.2, color: 'orange' },
+        { type: 'text', x: 0.5, y: 0.5, text: 'Scratch', color: 'blue' },
+      ] }
+    collection.mockImplementation((key: string) => ({
+      ...idle,
+      data: key === 'inspectionFindings' ? [walkaround] : key === 'inspectionMedia' ? [photo] : [],
+    }))
+    const { container } = render({}, { role: 'frontdesk' })
+    expect(container.querySelector('input[type="file"]')?.getAttribute('accept')).not.toContain('video')
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeEnabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Photo — Before' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Photo — Before, 2 marks' })).toBeInTheDocument()
+    expect(screen.getByText('Scratch').tagName).toBe('SPAN')
+    expect(screen.queryByRole('button', { name: 'Remove mark' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save annotations' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Arrow' })).toBeNull()
+  })
+
+  it('say so when a photo cannot be loaded, instead of loading for ever', async () => {
+    const walkaround = { _id: 'F1', jobCardId: JOB._id, category: 'Walkaround', item: 'Exterior condition at check-in' }
+    const photo = { _id: 'M1', findingId: 'F1', kind: 'photo', stage: 'before', url: 'x', annotations: [] }
+    collection.mockImplementation((key: string) => ({
+      ...idle,
+      data: key === 'inspectionFindings' ? [walkaround] : key === 'inspectionMedia' ? [photo] : [],
+    }))
+    media.current = { src: null, error: true }
+    try {
+      render({}, { role: 'frontdesk' })
+      await userEvent.click(screen.getByRole('button', { name: 'Photo — Before' }))
+      expect(await screen.findByText('Photo unavailable')).toBeInTheDocument()
+    } finally {
+      media.current = { src: 'blob:photo', error: false }
+    }
   })
 
   it('wait until the card’s walkaround is known, so a second is never created', () => {

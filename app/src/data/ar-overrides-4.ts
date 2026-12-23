@@ -2020,6 +2020,8 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Already on the job card": "مسجَّل على بطاقة العمل",
   "Check-in is complete. This is what was recorded.": "اكتمل الاستلام. هذا ما تم تسجيله.",
   "Your role cannot add photos to a job card. Ask someone who can edit job cards to take them.": "لا يتيح دورك إضافة صور إلى بطاقة العمل. اطلب من شخص يملك صلاحية تعديل بطاقات العمل التقاطها.",
+  "Add a photo": "إضافة صورة",
+  "Photos are saved to this job card.": "تُحفظ الصور في بطاقة العمل هذه.",
   "Vehicle & Customer": "المركبة والعميل",
   "Condition on Arrival": "حالة المركبة عند الاستلام",
   "Visible Damage": "الأضرار الظاهرة",

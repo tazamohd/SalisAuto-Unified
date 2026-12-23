@@ -7,7 +7,9 @@
  *  route) and returns records; the route presents them. Queries live in
  *  `inspection.repository.ts`. The route has already checked the grant
  *  (`jobcards:e`, `jobcards:a`, `estimates:e` or `jobcards:v`) and parsed the
- *  request before any of this runs.
+ *  request before any of this runs. The one grant settled here is the front
+ *  desk's: `jobcards:c` alone covers the arrival walkaround and nothing else,
+ *  which cannot be told without the card and the finding (`assertIntakeOnly`).
  */
 import { ulid } from 'ulid'
 import type { z } from 'zod'
@@ -24,14 +26,15 @@ import type {
   inspectionFindingRequestCheckBody,
   inspectionFindingSupervisorDecisionBody,
 } from '@salis/contract'
+import { isArrivalWalkaround, isPlainArrivalWalkaround } from '@salis/contract'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
-import { requireDifferentApprover } from '../../security/permissions'
+import { hasPermission, requireDifferentApprover } from '../../security/permissions'
 import type { MediaStore } from '../../storage/media'
 import { assertTransition } from '../../writers/writers'
 import * as repo from './inspection.repository'
@@ -65,6 +68,28 @@ function jobsDef() {
 
 /* ------------------------------------------------------- findings, media */
 
+/** Someone who takes vehicles in but does not edit the work (`jobcards:c`
+ *  without `e`, the front desk) may record how a vehicle arrived: the arrival
+ *  walkaround and its photos, until check-in is completed. Called once the card
+ *  has been read under their RLS, so a card they cannot see is still a 404. */
+function assertIntakeOnly(principal: Principal, job: Record<string, unknown>, isWalkaround: boolean): void {
+  if (hasPermission(principal, 'jobcards', 'e')) return
+  if (isWalkaround && job.stage === 'checkin') return
+  throw intakeOnly(principal)
+}
+
+const intakeOnly = (principal: Principal) =>
+  forbidden(`The ${principal.role} role may only add arrival photos, while the job card is at check-in.`)
+
+/** The part of that rule an upload's own headers settle, so the route can
+ *  refuse a video without first reading it. */
+export function assertArrivalPhoto(
+  principal: Principal,
+  upload: { kind: InspectionMediaKind; stage: InspectionMediaStage },
+): void {
+  if (upload.kind !== 'photo' || upload.stage !== 'before') throw intakeOnly(principal)
+}
+
 /** Records a finding on a job card. Returns the raw row for the route to
  *  present. */
 export async function createFinding(
@@ -78,6 +103,7 @@ export async function createFinding(
    * tenant, wrong branch, or — for a technician — not assigned to them)
    * 404s here rather than at the insert's foreign key. */
   const job = await findOne(tx, jobsDef(), jobCardIdParam)
+  assertIntakeOnly(principal, job, isPlainArrivalWalkaround(input))
 
   const row = await repo.insertFinding(tx, {
     id: ulid(),
@@ -129,6 +155,12 @@ export async function addMedia(
   meta: AuditMeta = {},
 ): Promise<Record<string, unknown>> {
   const finding = await findOne(tx, findingsDef(), findingIdParam)
+  /* Before the bytes are kept: a refused upload must leave no file behind. */
+  if (!hasPermission(principal, 'jobcards', 'e')) {
+    const job = await findOne(tx, jobsDef(), String(finding.jobCardId))
+    assertIntakeOnly(principal, job, isArrivalWalkaround({ category: finding.category, item: finding.item }))
+    assertArrivalPhoto(principal, upload)
+  }
   const { storageKey, sizeBytes } = await mediaStore.save({
     orgId: principal.orgId,
     mimeType: upload.mimeType,

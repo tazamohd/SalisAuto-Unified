@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1236,
-    "cases": 11765,
+    "cases": 11774,
     "byKind": {
       "INVENTORY_INTEGRITY": 462,
       "ACCESSIBILITY": 22,
       "E2E": 971,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8539,
+      "UNIT_OR_API": 8548,
       "CONTRACT": 704,
       "DATA_FIDELITY": 23
     }
@@ -17228,7 +17228,9 @@
         "does not stop the check-in",
         "still reports a register that could not be read",
         "shows the complaint the card was opened with, so it is not asked twice",
-        "are not offered to the front desk, whose upload the server refuses",
+        "can be taken by the front desk, which records exactly the arrival walkaround",
+        "let the front desk add more photos, not video, and look at one without marking it",
+        "say so when a photo cannot be loaded, instead of loading for ever",
         "wait until the card’s walkaround is known, so a second is never created",
         "refresh the card after a failed upload, because the finding was already saved",
         "calls nobody a walk-in while the register is still being read",
@@ -17247,7 +17249,7 @@
         "saves the draft on demand and says where",
         "does not claim a draft this device refused to keep"
       ],
-      "caseCount": 31,
+      "caseCount": 33,
       "touches": [
         {
           "method": null,
@@ -41547,6 +41549,7 @@
       "surface": "server",
       "describes": [
         "creating a finding",
+        "the front desk at check-in",
         "updating a finding",
         "attaching photo evidence",
         "the customer-facing health check report",
@@ -41559,6 +41562,13 @@
         "refuses a role that holds create but not edit on job cards",
         "rejects a body missing the required fields",
         "cannot be created directly through the generic collection route",
+        "records the arrival walkaround and its photos",
+        "stops when the card leaves check-in, for the record and for its photos",
+        "may not add video, an \"after\" photo, or a photo to someone else’s finding",
+        "is held to the photo size while the upload is read, not the video one",
+        "still cannot change a finding or mark a photo",
+        "gives a role without create or edit nothing",
+        "answers 404, not 403, for a card that is not there or is another tenant’s",
         "moves severity and notes through the generic PATCH",
         "stores an uploaded photo and streams the identical bytes back",
         "honours ?stage=after",
@@ -41569,7 +41579,7 @@
         "redacts the internal note on the generic collection route too, even though the row is visible",
         "does not serve another organization's finding"
       ],
-      "caseCount": 15,
+      "caseCount": 22,
       "touches": [
         {
           "method": "POST",
@@ -41582,14 +41592,19 @@
           "norm": "inspection-findings"
         },
         {
+          "method": null,
+          "path": "/inspection-findings/${id}/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
           "method": "PATCH",
           "path": "/inspection-findings/${id}",
           "norm": "inspection-findings/*"
         },
         {
-          "method": null,
-          "path": "/inspection-findings/${findingId}/media",
-          "norm": "inspection-findings/*/media"
+          "method": "PATCH",
+          "path": "/inspection-media/${media}",
+          "norm": "inspection-media/*"
         },
         {
           "method": "GET",
@@ -41636,6 +41651,7 @@
         "technician",
         "frontdesk",
         "advisor",
+        "callcenter",
         "manager",
         "customer"
       ]
