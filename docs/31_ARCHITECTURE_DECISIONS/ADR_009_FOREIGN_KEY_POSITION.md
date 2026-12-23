@@ -103,7 +103,7 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
    Re-reading `pg_constraint` on 2026-12-22, against a database migrated through
    [`0186`](../../server/drizzle/0186_job_card_stage_clock.sql), the schema holds **110**
    single-column keys against a tenant-scoped target with no composite key covering the
-   column — 27 of them on money or stock, 43 on ownership. None is in the inventory above;
+   column. None is in the inventory above;
    they are references this ADR's enumerated list never reached. Drizzle's
    `.references(() => t.id)` emits that shape by default, which is how
    [`0143_job_line_progress.sql`](../../server/drizzle/0143_job_line_progress.sql) added two
@@ -118,6 +118,12 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
    `UNIQUE (org_id, id)` on its target and the `NOT VALID` / orphan-report / `VALIDATE` pass
    above, which on money tables is the owner's decision.
 
+   *(An earlier draft of this item split the 110 as "27 of them on money or stock, 43 on
+   ownership". Those were a reading-by-eye, and the money/stock figure does not survive a
+   written-down test — follow-up 5 states the criterion it used and counts 29. The split is
+   dropped here rather than restated, because the number that matters is whichever a stated
+   criterion yields.)*
+
    The same re-reading sharpens the Consequences section's claim. With the single-column key a
    cross-tenant write is not merely *detectable* — it is **accepted**: a `commission_lines` row
    in one organization takes another organization's `invoice_id` outright, while the composite
@@ -125,6 +131,48 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
    policies and the same tenant context. RLS then hides the target from every reader in the
    writing tenant, so the money link dangles instead of being refused. The existence oracle is
    the narrower half of the problem.
+
+5. **Convert the money and stock keys.** — **Done (2026-12-22):**
+   [`0188_tier1_composite_reference_integrity.sql`](../../server/drizzle/0188_tier1_composite_reference_integrity.sql)
+   converts **29** of the 110, leaving **81**. Each is dropped as a single-column key and
+   re-added as `FOREIGN KEY (org_id, x_id) REFERENCES t (org_id, id) ON DELETE RESTRICT`,
+   `NOT VALID`, with the orphan report and the operator's `VALIDATE` pass in the migration's
+   header exactly as `0141` set out. All 29 were already `ON DELETE RESTRICT`, so no delete
+   behaviour changed; only the tenant column entered the key. Eleven target tables gained
+   `UNIQUE (org_id, id)`; `debit_notes` did not, because `0051` had already left it a unique
+   index on those columns, which Postgres accepts as a foreign-key target.
+
+   **The criterion**, stated so the boundary is reproducible rather than a matter of eye: a
+   reference is in this batch when the referenced row *supplies or receives the amount or the
+   quantity* — the money owed, paid, credited, claimed or earned, or the stock replenished.
+   That is the ADR's own Tier 1 reasoning ("an invoice's total is the sum of its lines", "stock
+   on hand is the sum of movements") applied to the references its enumerated list never
+   reached. It is narrower than "the table has a money column", which catches 44 of the 110 and
+   would sweep in ownership references such as `fuel_logs.vehicle_id` and
+   `stored_items.vehicle_id` that merely sit on a table carrying a fee. Excluded for that
+   reason, and left to a later batch: config and navigational references in the money domain
+   (`commission_rules.canned_job_id`, `reorder_rules.preferred_supplier_id`,
+   `workflow_runs.workflow_id`) and ownership references on money-bearing tables
+   (`contracts.customer_id`, `stored_items.*`). Also excluded, as ADR-exempt:
+   `inventory_movements.stock_branch_id`, a branch scope key under another name.
+
+   **Verified, not assumed.** Before `0188`, as the non-owner role `salis_app` with
+   `app.org_id` set to organization A, inserting a `commission_lines` row naming organization
+   B's invoice was **accepted** (`INSERT 0 1`). After `0188` the identical insert is **refused**
+   — and refused with the message a nonexistent id gets, byte for byte, so the existence oracle
+   closes with the write. The guard's baseline fell from 110 to exactly 81, the 29 that left
+   the set are exactly the 29 this migration names, and no reference entered it.
+
+   The 29 are now asserted by shape in `EXPECTED_FKS` rather than merely recorded in
+   `SINGLE_COLUMN_TENANT_KEYS`, and the test that runs the operator's `VALIDATE` pass over
+   seeded data covers them, so the procedure the migration leaves to the operator is proven to
+   run clean. 28 of the 29 are also declared in `schema.ts`; `loyalty_entries.invoice_id` is
+   enforced in SQL alone, because `invoices` lives in `schema/invoicing.ts`, which imports
+   `schema/estimates-approvals.ts`, which needs `discountCodes` from `schema/marketing.ts` —
+   importing `invoicing` into `marketing` would close that cycle, and Drizzle evaluates a
+   table's config eagerly, so the cycle is a load-time `ReferenceError` rather than a lint. The
+   constraint exists either way; only `schema.ts`'s description of it is short, which is
+   follow-up 3's open gap in miniature.
 
 ## Evidence
 
