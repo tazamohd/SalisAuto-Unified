@@ -448,6 +448,45 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
   })
 
+  /* After signing, the screen refetches the estimate, which now carries
+   * `customerSignedAt`. The person who just signed must still see the
+   * confirmation, not the "already signed" notice meant for a later visit. */
+  it('keeps the confirmation after the refetch shows the estimate signed', async () => {
+    const user = userEvent.setup()
+    let signed = false
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9001',
+        id: 'EST-9001',
+        cust: 'Test Customer',
+        veh: 'Toyota Camry 2024',
+        amount: 'SAR 500.00',
+        status: 'sent',
+        validUntil: null,
+        ...(signed ? { customerSignedAt: '2026-12-09T10:00:00Z', customerSignatureChannel: 'otp' } : {}),
+      })
+    wire.otpRequest = () =>
+      Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    wire.otpVerify = () => Promise.resolve({ verified: true, challengeId: 'c1' })
+    wire.otpSign = () => {
+      signed = true
+      return Promise.resolve({ signed: true })
+    }
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9001',
+    })
+    await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
+    await user.type(await screen.findByPlaceholderText('One-time code'), '123456')
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
+    await user.click(await screen.findByRole('tab', { name: 'Type' }))
+    await user.type(screen.getByPlaceholderText('Type your full name'), 'Test Customer')
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: /Approve and sign/ }))
+    expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+    expect(screen.queryByText('This estimate has already been signed by the customer.')).toBeNull()
+  })
+
   /* The server answers a wrong code with 401 and a dead challenge with 410,
    * each carrying `{ verified: false, reason }`; estimateOtp.verify resolves
    * with that verdict (tests/unit/estimate-otp-api.test.ts pins the
@@ -570,7 +609,7 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     })
 
     expect(
-      await screen.findByText('Shop approval is recorded. Customer signature by one-time code is still required.'),
+      await screen.findByText('Shop approval is recorded. The customer signature is still required.'),
     ).toBeInTheDocument()
     expect(screen.getByText('Shop approval')).toBeInTheDocument()
     expect(screen.getByText('Customer signature')).toBeInTheDocument()
@@ -617,7 +656,8 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     expect(await screen.findByText('This estimate has already been signed by the customer.')).toBeInTheDocument()
     expect(screen.getByText('Shop approval')).toBeInTheDocument()
     expect(screen.getByText('Waiting')).toBeInTheDocument()
-    expect(screen.getByText(/Signed/)).toBeInTheDocument()
+    /* The status chip and the signature record both say so. */
+    expect(screen.getAllByText(/Signed/).length).toBeGreaterThanOrEqual(2)
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
   })
 

@@ -144,6 +144,13 @@ export const estimateRow = appRow({
    *  test `checkEstimateFresh` runs before an approval. The registry has
    *  served it since the approval screens needed it; this declares it. */
   validUntil: isoDateTime.nullable(),
+  /** Set only on a `staff_on_behalf` signature: who recorded it, why, and how
+   *  the customer said yes. Null for every signature the customer made. */
+  customerSignedByUserId: ulid.nullable().optional(),
+  /** That staff member's display name as it was when they signed. */
+  customerSignedByName: z.string().nullable().optional(),
+  customerSignatureNote: z.string().nullable().optional(),
+  customerSignatureMethod: z.string().nullable().optional(),
 })
 
 export type EstimateRow = z.infer<typeof estimateRow>

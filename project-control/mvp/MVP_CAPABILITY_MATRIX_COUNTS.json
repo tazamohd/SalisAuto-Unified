@@ -163,7 +163,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 30,
       "dataBacked": 14,
-      "endpoints": 39
+      "endpoints": 47
     },
     {
       "capability": "CAP-INVENTORY",
@@ -275,7 +275,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 49,
       "dataBacked": 49,
-      "endpoints": 284
+      "endpoints": 287
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -301,8 +301,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1573,
-      "attributed": 1573,
+      "total": 1584,
+      "attributed": 1584,
       "ok": true
     },
     "surfaces": [

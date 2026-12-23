@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
@@ -14,18 +15,20 @@ import {
   RepositoryError,
   type ApprovalLinkIssued,
 } from '@/data/repository'
-import { useUpdate } from '@/data/useCollection'
+import { queryKeys, useUpdate } from '@/data/useCollection'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { SignatureRecord, type SignatureFields } from './SignatureRecord'
+import { SignOnBehalfAction } from './SignOnBehalfDialog'
 import { StagePanel } from './StageFrame'
 import { APPROVAL_LINK_OUTCOME_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
-interface EstimateApprovalState {
+interface EstimateApprovalState extends SignatureFields {
   _id?: string
   id: string
   status: string
-  customerSignedAt?: string | null
+  validUntil?: string | null
 }
 
 /** The two halves of "the customer approved" (workshop flow, phase 3): the
@@ -43,6 +46,7 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   const [sending, setSending] = useState(false)
   const [issued, setIssued] = useState<ApprovalLinkIssued | null>(null)
   const putForward = useUpdate('estimates')
+  const client = useQueryClient()
 
   const approved = estimate.status === 'approved'
   const signed = Boolean(estimate.customerSignedAt)
@@ -121,13 +125,17 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
           </li>
         </ul>
 
+        <SignatureRecord estimate={estimate} />
+
         <p className="m-0 text-sm text-muted">
           {approved && signed
             ? t('Approved and signed. The job card moves to repair.')
             : t('Repair starts once the shop has approved the estimate and the customer has signed it.')}
         </p>
 
-        {closed ? null : (
+        {/* Approving the spend does not close the customer's half: the signature
+          * stays open after the shop approves, until the customer has signed. */}
+        {estimate.status === 'rejected' || signed ? null : (
           <div className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-4">
             {maySend ? (
               <div className="flex flex-wrap items-end gap-3">
@@ -140,7 +148,7 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
                 </label>
                 {isMobile ? <BottomActionBar>{sendButton}</BottomActionBar> : sendButton}
               </div>
-            ) : approvalLinks === null ? (
+            ) : !closed && approvalLinks === null ? (
               <p className="m-0 text-sm text-muted">{t('Sending an approval link needs the live API.')}</p>
             ) : null}
 
@@ -204,6 +212,11 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
                 {t('Sign at the counter with an SMS code')}
               </Button>
             ) : null}
+
+            <SignOnBehalfAction
+              estimate={estimate}
+              onSigned={() => void client.invalidateQueries({ queryKey: queryKeys.all('estimates') })}
+            />
           </div>
         )}
       </div>
