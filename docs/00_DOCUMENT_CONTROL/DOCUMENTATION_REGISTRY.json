@@ -2301,7 +2301,7 @@
     {
       "path": "29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 21157,
+      "bytes": 21323,
       "lines": 221,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 477783,
-      "lines": 1055,
+      "bytes": 478001,
+      "lines": 1057,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9154,8 +9154,8 @@
     {
       "path": "salis/DEPLOYMENT_PROCEDURE.md",
       "section": "salis",
-      "bytes": 3366,
-      "lines": 68,
+      "bytes": 3443,
+      "lines": 69,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

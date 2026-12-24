@@ -20,7 +20,8 @@ Normative source: [`deploy/stack/README.md`](../../deploy/stack/README.md).
 
 1. **Trigger.** Automatic after the `CI` workflow finishes **green on `main`**
    (only if the repository variable `STAGING_AUTO_DEPLOY=true`), deploying
-   exactly the commit CI tested — or manual: *Actions → Deploy API to staging
+   exactly the commit CI tested, when the API, app or stack changed since the
+   last automatic stage deploy — or manual: *Actions → Deploy API to staging
    VPS → Run workflow* (also the rollback path: dispatch an older tag or sha).
 2. **Migrate first, API untouched on failure.** `deploy.sh` runs
    `npm run db:migrate:deploy` (`server/scripts/deploy-migrate.ts`) on the VPS
