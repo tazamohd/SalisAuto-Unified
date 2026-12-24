@@ -4,8 +4,8 @@
  *  clock is frozen at 22:00 UTC of the real day, so "today" is the next day in
  *  Riyadh and the same day in London, and no date here can expire.
  *
- *   - the invoice's ledger entry, and the due date its customer's payment term
- *     computes, start from the workshop's day — which is also the day ZATCA's
+ *   - the invoice's ledger entry, and the due date the form offers from its
+ *     customer's payment term, start from the workshop's day — which is also the day ZATCA's
  *     IssueDate names;
  *   - a payment and a refund given no date land on that day too, in the row,
  *     the receipt and the ledger;
@@ -79,10 +79,12 @@ async function customerOnTerm(termName: string): Promise<string> {
 }
 
 async function draft(customerId?: string): Promise<string> {
+  /* A customer on a term gets the date the invoice form offers for them. */
+  const offered = customerId ? await call('GET', `/invoices/default-due-date?customerId=${customerId}`) : null
   const res = await call('POST', '/invoices', {
     ...(customerId ? { customerId } : {}),
     customerName: 'Night Customer',
-    dueDate: dayAfter(utcDay, 60),
+    dueDate: offered ? (offered.json() as { dueDate: string }).dueDate : dayAfter(utcDay, 60),
     lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
   })
   expect(res.statusCode, res.body).toBe(201)

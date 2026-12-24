@@ -612,7 +612,7 @@ export async function issueInvoice(
     /* The tax point's day in the workshop's calendar: the day ZATCA's IssueDate
      * names, and the month whose period lock applies. */
     const invoiceDate = await orgDay(tx, before.orgId, issuedAt)
-    /* F1-05: the customer's partner sets the due date and which receivable is debited. */
+    /* F1-05: the invoice's own due date, and the receivable the customer's partner names. */
     const counterparty = await customerDocumentPosting(tx, before.orgId, before.customerId, invoiceDate, before.dueDate)
     await postJournalEntry(tx, principal, {
       journal: 'INV',

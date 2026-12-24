@@ -86,8 +86,8 @@ describe('the default due date of a new invoice', () => {
   })
 })
 
-/** A customer's own term comes before the organization's default, because the
- *  ledger uses it at issue whatever the invoice says. */
+/** A customer's own term comes before the organization's default, and the ledger
+ *  takes the date the invoice carries. */
 describe('the due date for a customer', () => {
   const NET_45 = [{ valueType: 'balance', days: 45, endOfMonth: false }] as const
   const OTHER = { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId }
