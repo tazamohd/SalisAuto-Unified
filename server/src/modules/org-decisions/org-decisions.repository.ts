@@ -6,8 +6,8 @@
  *  rows, or `undefined` when nothing matched. Other code reads one key through
  *  `readOrgDecision` (`services/org-decisions.ts`), not through here.
  */
-import { and, eq } from 'drizzle-orm'
-import { orgDecisions } from '../../db/schema'
+import { and, eq, isNull } from 'drizzle-orm'
+import { orgDecisions, paymentTerms } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type StoredDecisionRow = typeof orgDecisions.$inferSelect
@@ -40,6 +40,26 @@ export async function insertDecision(
 ): Promise<StoredDecisionRow | undefined> {
   const [row] = await tx.insert(orgDecisions).values(values).returning()
   return row
+}
+
+/** Whether `id` names an active payment term this organization keeps
+ *  (`payment_terms`, finance F1-05). Used to check D-002
+ *  (`finance.defaultPaymentTermId`) before storing it: the setting names
+ *  one of the organization's existing terms, not an arbitrary id. */
+export async function paymentTermExists(tx: Tx, orgId: string, id: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: paymentTerms.id })
+    .from(paymentTerms)
+    .where(
+      and(
+        eq(paymentTerms.orgId, orgId),
+        eq(paymentTerms.id, id),
+        eq(paymentTerms.active, true),
+        isNull(paymentTerms.deletedAt),
+      ),
+    )
+    .limit(1)
+  return row !== undefined
 }
 
 /** Deletes the key's row and returns what it held. */

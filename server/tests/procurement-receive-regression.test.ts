@@ -36,6 +36,7 @@ describe('POST /procurement/purchase-orders/:id/receive with a line named twice'
         name: 'Receivable split',
         sku: 'GV1-RCV-003',
         priceHalalas: 5_000,
+        costHalalas: 3_000,
         openingStock: 0,
       }),
       201,
