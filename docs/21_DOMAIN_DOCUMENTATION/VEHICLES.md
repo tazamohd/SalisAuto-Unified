@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 136 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -175,11 +175,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/vehicle-parties/export` | vehicles:? | generated | — | 1 |
+| GET | `/api/v1/vehicle-presence` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:? | generated | — | 25 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 35 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 36 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |

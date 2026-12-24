@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1584,
+    "endpoints": 1585,
     "generated": 757,
-    "explicit": 827,
+    "explicit": 828,
     "unauthenticated": 36,
-    "withPermissionGuard": 1473,
+    "withPermissionGuard": 1474,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1584
+    "withTests": 1585
   },
   "collections": [
     {
@@ -35298,6 +35298,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
@@ -37614,6 +37615,7 @@
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
@@ -62876,6 +62878,39 @@
       ]
     },
     {
+      "id": "API-GET-VEHICLE-PRESENCE",
+      "method": "GET",
+      "path": "/api/v1/vehicle-presence",
+      "source": "server/src/routes/vehicle-presence.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "vehicles",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "jobCard.jobStatus"
+      ],
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-VEHICLE-STORAGE-ITEMS",
       "method": "POST",
       "path": "/api/v1/vehicle-storage/items",
@@ -63358,6 +63393,7 @@
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-22
 
-1234 spec files containing 11722 test cases.
+1236 spec files containing 11744 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 900 | 8450 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 902 | 8466 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 68 | 707 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 58 | 707 | The shared rule functions both sides depend on |
-| INVENTORY_INTEGRITY | 37 | 499 | Stock movement, reservation, procurement receipt arithmetic |
+| CONTRACT | 58 | 710 | The shared rule functions both sides depend on |
+| INVENTORY_INTEGRITY | 37 | 502 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 21 | 347 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 408 | 5235 |
-| app | 624 | 5019 |
+| server | 410 | 5251 |
+| app | 624 | 5025 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -647,7 +647,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/inventory-invariant.test.ts` | INVENTORY_INTEGRITY | 25 | — |
 | `app/tests/inventory-port.test.tsx` | INVENTORY_INTEGRITY | 8 | technician |
 | `app/tests/inventory-reports.test.tsx` | INVENTORY_INTEGRITY | 8 | — |
-| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 45 | parts, technician |
+| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 48 | parts, owner, technician |
 | `app/tests/inventory-search.test.tsx` | INVENTORY_INTEGRITY | 8 | parts, technician |
 | `app/tests/inventory-stock-cost.test.tsx` | INVENTORY_INTEGRITY | 6 | — |
 | `app/tests/inventory-transport.test.ts` | INVENTORY_INTEGRITY | 9 | — |
@@ -747,7 +747,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/canscreen-fail-closed.test.ts` | UNIT_OR_API | 4 | customer, supplier, owner, manager |
 | `app/tests/unit/content-only.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/contract-primitives.test.ts` | CONTRACT | 50 | — |
-| `app/tests/unit/contract-rules.test.ts` | CONTRACT | 114 | qc |
+| `app/tests/unit/contract-rules.test.ts` | CONTRACT | 117 | qc |
 | `app/tests/unit/control-room-foundation.test.ts` | UNIT_OR_API | 14 | superadmin |
 | `app/tests/unit/control-room-health-group.test.ts` | UNIT_OR_API | 24 | superadmin |
 | `app/tests/unit/control-room-requests.test.ts` | UNIT_OR_API | 17 | superadmin |
@@ -1128,7 +1128,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/otp-delivery-channels.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/otp-privileges.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/otp-resend-cooldown.test.ts` | UNIT_OR_API | 4 | — |
-| `server/tests/part-cost-required.test.ts` | UNIT_OR_API | 3 | owner, parts |
+| `server/tests/part-cost-backfill.test.ts` | UNIT_OR_API | 4 | owner |
+| `server/tests/part-cost-required.test.ts` | UNIT_OR_API | 8 | owner, parts |
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 20 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |
 | `server/tests/partners.test.ts` | UNIT_OR_API | 8 | customer, supplier, owner, procurement, technician, advisor, accountant |
@@ -1250,6 +1251,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vehicle-history-share.test.ts` | UNIT_OR_API | 4 | manager, accountant |
 | `server/tests/vehicle-identity.test.ts` | UNIT_OR_API | 13 | advisor, customer, manager, owner |
 | `server/tests/vehicle-parties.test.ts` | UNIT_OR_API | 16 | owner, customer |
+| `server/tests/vehicle-presence.test.ts` | UNIT_OR_API | 7 | owner, advisor, customer, parts |
 | `server/tests/video-estimates.test.ts` | UNIT_OR_API | 6 | advisor, technician, hr, customer |
 | `server/tests/vin-decode.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |
