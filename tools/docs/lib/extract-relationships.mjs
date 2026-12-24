@@ -123,8 +123,15 @@ export function extractRelationships(entities) {
       // A composite `(org_id, <col>)` key (ADR-009's shape) declares the
       // reference just as a single-column `.references()` does — more so,
       // since it is same-tenant by construction.
-      const declaredComposite = (entity.compositeForeignKeys ?? []).find((fk) =>
-        fk.columnsSql.includes(column.column),
+      //
+      // The key belongs to its SECOND column. `org_id` is the tenant half and
+      // is shared by every such key on the table, so a membership test made
+      // `org_id` itself read as a reference to whichever target happened to be
+      // declared first — `commission_lines.org_id → commission_rules` rather
+      // than `→ organizations`. `referencesTable` and `referencesColumn` are
+      // resolved from `foreignColumns[1]` for the same reason.
+      const declaredComposite = (entity.compositeForeignKeys ?? []).find(
+        (fk) => fk.columnsSql[1] === column.column,
       )
       if (!target) {
         if (!declaredFk && !declaredComposite) {

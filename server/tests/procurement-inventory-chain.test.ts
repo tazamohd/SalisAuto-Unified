@@ -142,7 +142,7 @@ async function movementRows(partId: string): Promise<{ id: string; type: string;
 
 async function createPart(sku: string, openingStock: number): Promise<{ _id: string; sku: string }> {
   const owner = await harness.token('owner')
-  const res = await post('/inventory', owner, { name: `Chain ${sku}`, sku, priceHalalas: 30_000, openingStock })
+  const res = await post('/inventory', owner, { name: `Chain ${sku}`, sku, priceHalalas: 30_000, costHalalas: 20_000, openingStock })
   expect(res.statusCode, res.body).toBe(201)
   return res.json() as { _id: string; sku: string }
 }

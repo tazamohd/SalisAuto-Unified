@@ -179,6 +179,7 @@ export type { AccountingSettings, AccountingSettingsApi, AccountingSettingsRole 
 export * from './repository/ai'
 export * from './repository/accessors'
 export * from './repository/apis-finance-portal'
+export * from './repository/apis-invoice-defaults'
 export * from './repository/apis-fleet-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-data-import'

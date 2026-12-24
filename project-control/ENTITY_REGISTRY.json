@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 290,
-    "tenantScoped": 279,
-    "branchScoped": 272,
-    "softDelete": 270,
-    "versioned": 272,
-    "audited": 268,
-    "withMoneyColumns": 85,
-    "rlsEnabled": 288,
-    "columns": 5335
+    "entities": 293,
+    "tenantScoped": 282,
+    "branchScoped": 275,
+    "softDelete": 273,
+    "versioned": 275,
+    "audited": 271,
+    "withMoneyColumns": 86,
+    "rlsEnabled": 291,
+    "columns": 5383
   },
   "entities": [
     {
@@ -319,14 +319,19 @@
       "relationshipsIn": [
         "REL-TENANT-FEATURE-FLAGS-ORG-ID",
         "REL-BRANCHES-ORG-ID",
+        "REL-USERS-ORG-ID",
+        "REL-USER-PREFS-ORG-ID",
         "REL-DEPARTMENTS-ORG-ID",
         "REL-ORG-DECISIONS-ORG-ID",
         "REL-DASHBOARD-WIDGET-PREFS-ORG-ID",
         "REL-ORG-SETTINGS-ORG-ID",
+        "REL-USER-SESSIONS-ORG-ID",
         "REL-IMPERSONATION-SESSIONS-ORG-ID",
         "REL-USER-LOGIN-DEVICES-ORG-ID",
         "REL-USER-MFA-ORG-ID",
         "REL-WEBAUTHN-CREDENTIALS-ORG-ID",
+        "REL-CUSTOMER-PINS-ORG-ID",
+        "REL-CUSTOMER-PIN-DEVICES-ORG-ID",
         "REL-ORG-IDENTITY-PROVIDERS-ORG-ID",
         "REL-USER-IDENTITIES-ORG-ID",
         "REL-ORG-ACCESS-POLICY-ORG-ID",
@@ -342,7 +347,10 @@
         "REL-VEHICLE-DRIVER-DOCUMENTS-ORG-ID",
         "REL-MAINTENANCE-TEMPLATES-ORG-ID",
         "REL-VEHICLE-MAINTENANCE-SCHEDULES-ORG-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-ORG-ID",
         "REL-FUEL-LOGS-ORG-ID",
+        "REL-CUSTOMERS-ORG-ID",
+        "REL-VEHICLES-ORG-ID",
         "REL-VEHICLE-PARTIES-ORG-ID",
         "REL-VEHICLE-HISTORY-SHARES-ORG-ID",
         "REL-VEHICLE-DOCUMENTS-ORG-ID",
@@ -355,6 +363,8 @@
         "REL-TYRES-ORG-ID",
         "REL-TYRE-MEASUREMENTS-ORG-ID",
         "REL-SERVICES-ORG-ID",
+        "REL-JOB-CARDS-ORG-ID",
+        "REL-DECLINED-JOBS-ORG-ID",
         "REL-INSPECTION-FINDINGS-ORG-ID",
         "REL-INSPECTION-MEDIA-ORG-ID",
         "REL-DELIVERY-SIGNOFFS-ORG-ID",
@@ -362,6 +372,7 @@
         "REL-JOB-HOLDS-ORG-ID",
         "REL-JOB-LINE-PROGRESS-ORG-ID",
         "REL-CANNED-JOBS-ORG-ID",
+        "REL-CANNED-JOB-LINES-ORG-ID",
         "REL-QUALITY-CONTROL-ORG-ID",
         "REL-JOB-SERVICE-MOVES-ORG-ID",
         "REL-JOB-PART-REQUESTS-ORG-ID",
@@ -389,16 +400,24 @@
         "REL-APPOINTMENT-SERIES-EXCEPTIONS-ORG-ID",
         "REL-APPOINTMENT-REMINDERS-ORG-ID",
         "REL-ESTIMATES-ORG-ID",
+        "REL-ESTIMATE-LINES-ORG-ID",
         "REL-APPROVAL-LINES-ORG-ID",
         "REL-APPROVAL-LINKS-ORG-ID",
         "REL-APPROVAL-EVIDENCE-ORG-ID",
         "REL-ESTIMATE-VIDEOS-ORG-ID",
+        "REL-INVOICES-ORG-ID",
         "REL-INVOICE-SUMMARY-ROLLUP-ORG-ID",
+        "REL-INVOICE-LINES-ORG-ID",
+        "REL-CREDIT-NOTES-ORG-ID",
+        "REL-CREDIT-NOTE-LINES-ORG-ID",
+        "REL-CREDIT-NOTE-REFUNDS-ORG-ID",
         "REL-DEBIT-NOTES-ORG-ID",
+        "REL-DEBIT-NOTE-LINES-ORG-ID",
         "REL-DEBIT-NOTE-PAYMENTS-ORG-ID",
         "REL-DOCUMENT-SEQUENCES-ORG-ID",
         "REL-ZATCA-EGS-UNITS-ORG-ID",
         "REL-ZATCA-SUBMISSIONS-ORG-ID",
+        "REL-PAYMENTS-ORG-ID",
         "REL-DAILY-CLOSES-ORG-ID",
         "REL-RECEIPTS-ORG-ID",
         "REL-GATEWAY-PAYMENTS-ORG-ID",
@@ -406,29 +425,62 @@
         "REL-PAYMENT-TOKENS-ORG-ID",
         "REL-CHART-OF-ACCOUNTS-ORG-ID",
         "REL-ACCOUNT-GROUPS-ORG-ID",
+        "REL-ACCOUNT-JOURNALS-ORG-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-ORG-ID",
+        "REL-JOURNAL-SEQUENCES-ORG-ID",
         "REL-FISCAL-PERIODS-ORG-ID",
+        "REL-JOURNAL-ENTRIES-ORG-ID",
+        "REL-JOURNAL-LINES-ORG-ID",
+        "REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID",
+        "REL-JOURNAL-LINE-RECONCILE-STATE-ORG-ID",
         "REL-PAYMENT-TERMS-ORG-ID",
+        "REL-PARTNERS-ORG-ID",
+        "REL-YEAR-END-CLOSES-ORG-ID",
+        "REL-ACCOUNT-TAXES-ORG-ID",
         "REL-TAX-GRIDS-ORG-ID",
+        "REL-ACCOUNT-TAX-GRIDS-ORG-ID",
+        "REL-PAYMENT-METHOD-LINES-ORG-ID",
+        "REL-ACCOUNT-PAYMENTS-ORG-ID",
+        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-ORG-ID",
         "REL-ODOO-EXTERNAL-IDS-ORG-ID",
         "REL-BUDGETS-ORG-ID",
         "REL-EXPENSES-ORG-ID",
+        "REL-BANK-STATEMENTS-ORG-ID",
         "REL-SAVED-REPORTS-ORG-ID",
         "REL-LOAN-CONTRACTS-ORG-ID",
+        "REL-LOAN-REPAYMENTS-ORG-ID",
         "REL-EQUIPMENT-WARRANTIES-ORG-ID",
         "REL-CONTRACTS-ORG-ID",
+        "REL-BANK-ACCOUNTS-ORG-ID",
+        "REL-PARTS-ORG-ID",
+        "REL-INVENTORY-MOVEMENTS-ORG-ID",
         "REL-PART-BRANCH-STOCK-ORG-ID",
         "REL-REORDER-RULES-ORG-ID",
         "REL-WAREHOUSE-ZONES-ORG-ID",
+        "REL-PARTS-CATALOG-LOOKUPS-ORG-ID",
+        "REL-PART-CATALOG-REFERENCES-ORG-ID",
         "REL-CUSTOMER-PART-WARRANTIES-ORG-ID",
         "REL-PART-WARRANTY-CLAIMS-ORG-ID",
         "REL-SUPPLIERS-ORG-ID",
         "REL-REQUISITIONS-ORG-ID",
+        "REL-REQUISITION-LINES-ORG-ID",
         "REL-PURCHASE-ORDERS-ORG-ID",
+        "REL-PURCHASE-ORDER-LINES-ORG-ID",
         "REL-SUPPLIER-BILLS-ORG-ID",
         "REL-SUPPLIER-BILL-PAYMENTS-ORG-ID",
+        "REL-PARTS-NETWORK-MEMBERS-ORG-ID",
         "REL-PARTS-NETWORK-REQUESTS-ORG-ID",
+        "REL-PARTS-NETWORK-QUOTATIONS-ORG-ID",
+        "REL-PARTS-NETWORK-ORDERS-ORG-ID",
+        "REL-PARTS-NETWORK-REQUEST-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-QUOTATION-LINES-ORG-ID",
+        "REL-PARTS-NETWORK-ORDER-LINES-ORG-ID",
+        "REL-TECHNICIANS-ORG-ID",
         "REL-EMPLOYEES-ORG-ID",
         "REL-PAYROLL-RUNS-ORG-ID",
+        "REL-PAYROLL-LINES-ORG-ID",
+        "REL-TIMESHEETS-ORG-ID",
+        "REL-LEAVE-REQUESTS-ORG-ID",
         "REL-TRAINING-COURSES-ORG-ID",
         "REL-TRAINING-ENROLMENTS-ORG-ID",
         "REL-TIME-CLOCK-ENTRIES-ORG-ID",
@@ -439,6 +491,8 @@
         "REL-PERFORMANCE-REVIEWS-ORG-ID",
         "REL-COMMISSION-RULES-ORG-ID",
         "REL-COMMISSION-LINES-ORG-ID",
+        "REL-EMPLOYEE-COST-PROFILES-ORG-ID",
+        "REL-EMPLOYEE-COST-LINES-ORG-ID",
         "REL-LEADS-ORG-ID",
         "REL-OPPORTUNITIES-ORG-ID",
         "REL-CAMPAIGNS-ORG-ID",
@@ -469,6 +523,7 @@
         "REL-CHAT-THREADS-ORG-ID",
         "REL-CHAT-MESSAGES-ORG-ID",
         "REL-INSURANCE-POLICIES-ORG-ID",
+        "REL-INSURANCE-CLAIMS-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-ORG-ID",
         "REL-INSURANCE-INCIDENTS-ORG-ID",
         "REL-INSURANCE-INCIDENT-PARTIES-ORG-ID",
@@ -494,6 +549,11 @@
         "REL-DTC-CODES-ORG-ID",
         "REL-OEM-TOOLS-ORG-ID",
         "REL-KB-PROCEDURES-ORG-ID",
+        "REL-DIAG-STAGES-ORG-ID",
+        "REL-DIAG-FINDINGS-ORG-ID",
+        "REL-DIAG-PARTS-ORG-ID",
+        "REL-DIAG-LABOUR-ORG-ID",
+        "REL-DIAG-COPIES-ORG-ID",
         "REL-AI-AGENTS-ORG-ID",
         "REL-CONVERSATIONS-ORG-ID",
         "REL-AI-ORG-SETTINGS-ORG-ID",
@@ -1711,6 +1771,8 @@
         "REL-USER-LOGIN-DEVICES-BRANCH-ID",
         "REL-USER-MFA-BRANCH-ID",
         "REL-WEBAUTHN-CREDENTIALS-BRANCH-ID",
+        "REL-CUSTOMER-PINS-BRANCH-ID",
+        "REL-CUSTOMER-PIN-DEVICES-BRANCH-ID",
         "REL-ORG-IDENTITY-PROVIDERS-BRANCH-ID",
         "REL-USER-IDENTITIES-BRANCH-ID",
         "REL-ORG-ACCESS-POLICY-BRANCH-ID",
@@ -1826,6 +1888,7 @@
         "REL-LOAN-REPAYMENTS-BRANCH-ID",
         "REL-EQUIPMENT-WARRANTIES-BRANCH-ID",
         "REL-CONTRACTS-BRANCH-ID",
+        "REL-BANK-ACCOUNTS-BRANCH-ID",
         "REL-PARTS-BRANCH-ID",
         "REL-INVENTORY-MOVEMENTS-BRANCH-ID",
         "REL-INVENTORY-MOVEMENTS-STOCK-BRANCH-ID",
@@ -2438,20 +2501,20 @@
         "REL-USERS-SUPPLIER-ID"
       ],
       "relationshipsIn": [
-        "REL-USER-PREFS-ORG-ID",
         "REL-USER-PREFS-USER-ID",
-        "REL-USER-SESSIONS-ORG-ID",
         "REL-USER-SESSIONS-USER-ID",
         "REL-USER-LOGIN-DEVICES-USER-ID",
         "REL-USER-MFA-USER-ID",
         "REL-WEBAUTHN-CREDENTIALS-USER-ID",
+        "REL-CUSTOMER-PINS-USER-ID",
+        "REL-CUSTOMER-PIN-DEVICES-USER-ID",
         "REL-AUTH-CHALLENGES-USER-ID",
         "REL-USER-IDENTITIES-USER-ID",
         "REL-USER-ACCESS-GRANTS-USER-ID",
         "REL-JOB-ASSIGNMENT-OFFERS-USER-ID",
         "REL-JOB-TIME-ENTRIES-USER-ID",
         "REL-JOB-PAUSES-USER-ID",
-        "REL-TECHNICIANS-ORG-ID",
+        "REL-ESTIMATES-CUSTOMER-SIGNED-BY-USER-ID",
         "REL-TECHNICIANS-USER-ID",
         "REL-EMPLOYEES-USER-ID",
         "REL-LEAVE-REQUESTS-APPROVER-ID",
@@ -4885,7 +4948,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "user_login_devices_user_fk",
+          "columns": [
+            "orgId",
+            "userId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "users",
+              "column": "orgId"
+            },
+            {
+              "table": "users",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "user_id"
+          ],
+          "referencesTable": "users",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -5690,6 +5778,599 @@
         "REL-WEBAUTHN-CREDENTIALS-ORG-ID",
         "REL-WEBAUTHN-CREDENTIALS-BRANCH-ID",
         "REL-WEBAUTHN-CREDENTIALS-USER-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-CUSTOMER-PINS",
+      "property": "customerPins",
+      "table": "customer_pins",
+      "description": "A customer's PIN (0187) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "userId",
+          "column": "user_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "pinHash",
+          "column": "pin_hash",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "failedAttempts",
+          "column": "failed_attempts",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lockedUntil",
+          "column": "locked_until",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lockCount",
+          "column": "lock_count",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lockedAttempts",
+          "column": "locked_attempts",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "resetRequired",
+          "column": "reset_required",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "customer_pins_user_idx",
+          "unique": true,
+          "columns": [
+            "userId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CUSTOMER-PINS-ORG-ID",
+        "REL-CUSTOMER-PINS-BRANCH-ID",
+        "REL-CUSTOMER-PINS-USER-ID",
+        "REL-CUSTOMER-PINS-CUSTOMER-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-CUSTOMER-PIN-DEVICES",
+      "property": "customerPinDevices",
+      "table": "customer_pin_devices",
+      "description": "A device trusted for PIN sign-in (0187). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "userId",
+          "column": "user_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "tokenHash",
+          "column": "token_hash",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "expiresAt",
+          "column": "expires_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastUsedAt",
+          "column": "last_used_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "revokedAt",
+          "column": "revoked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "label",
+          "column": "label",
+          "type": "varchar",
+          "via": null,
+          "length": "80",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'Unknown device'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "customer_pin_devices_token_idx",
+          "unique": true,
+          "columns": [
+            "tokenHash"
+          ]
+        },
+        {
+          "name": "customer_pin_devices_user_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "userId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CUSTOMER-PIN-DEVICES-ORG-ID",
+        "REL-CUSTOMER-PIN-DEVICES-BRANCH-ID",
+        "REL-CUSTOMER-PIN-DEVICES-USER-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -7216,7 +7897,7 @@
       "id": "ENT-RBAC-MATRIX",
       "property": "rbacMatrix",
       "table": "rbac_matrix",
-      "description": null,
+      "description": "One organization's override of a shipped `PERMS` cell. It applies to every branch, so `branch_id` is always NULL here: 0195 enforces that with `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row from the other branches and hand them the default back.",
       "columns": [
         {
           "property": "id",
@@ -7861,9 +8542,7 @@
       "relationshipsIn": [
         "REL-FLEET-CONTRACT-VERSIONS-FLEET-ID",
         "REL-FLEET-CONTRACT-VERSION-DECISIONS-FLEET-ID",
-        "REL-FLEET-ESTIMATE-DECISIONS-ORG-ID",
         "REL-FLEET-ESTIMATE-DECISIONS-FLEET-ID",
-        "REL-CUSTOMERS-ORG-ID",
         "REL-CUSTOMERS-FLEET-ID"
       ],
       "rlsEnabled": true,
@@ -8031,11 +8710,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "fleets",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -8178,6 +8853,14 @@
             "fleetId",
             "versionNo"
           ]
+        },
+        {
+          "name": "fleet_contract_versions_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -8190,16 +8873,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "fleet_id",
-          "referencesProperty": "fleets",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "fleets"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "fleet_contract_versions_fleet_fk",
+          "columns": [
+            "orgId",
+            "fleetId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "fleets",
+              "column": "orgId"
+            },
+            {
+              "table": "fleets",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "fleet_id"
+          ],
+          "referencesTable": "fleets",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -8381,11 +9082,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "fleetContractVersions",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -8540,16 +9237,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "version_id",
-          "referencesProperty": "fleetContractVersions",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "fleet_contract_versions"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "fleet_contract_version_tiers_version_fk",
+          "columns": [
+            "orgId",
+            "versionId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "fleetContractVersions",
+              "column": "orgId"
+            },
+            {
+              "table": "fleetContractVersions",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "version_id"
+          ],
+          "referencesTable": "fleet_contract_versions",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -8727,11 +9442,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "fleetContractVersions",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -8810,16 +9521,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "version_id",
-          "referencesProperty": "fleetContractVersions",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "fleet_contract_versions"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "fleet_sla_targets_version_fk",
+          "columns": [
+            "orgId",
+            "versionId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "fleetContractVersions",
+              "column": "orgId"
+            },
+            {
+              "table": "fleetContractVersions",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "version_id"
+          ],
+          "referencesTable": "fleet_contract_versions",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -8995,11 +9724,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "fleetContractVersions",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -9014,11 +9739,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "fleets",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -9112,23 +9833,58 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "version_id",
-          "referencesProperty": "fleetContractVersions",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "fleet_contract_versions"
-        },
-        {
-          "column": "fleet_id",
-          "referencesProperty": "fleets",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "fleets"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "fleet_contract_version_decisions_version_fk",
+          "columns": [
+            "orgId",
+            "versionId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "fleetContractVersions",
+              "column": "orgId"
+            },
+            {
+              "table": "fleetContractVersions",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "version_id"
+          ],
+          "referencesTable": "fleet_contract_versions",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "fleet_contract_version_decisions_fleet_fk",
+          "columns": [
+            "orgId",
+            "fleetId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "fleets",
+              "column": "orgId"
+            },
+            {
+              "table": "fleets",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "fleet_id"
+          ],
+          "referencesTable": "fleets",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -10157,6 +10913,14 @@
       ],
       "indexes": [
         {
+          "name": "maintenance_templates_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "maintenance_templates_org_idx",
           "unique": false,
           "columns": [
@@ -10354,11 +11118,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "vehicles",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -10373,11 +11133,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "maintenanceTemplates",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -10486,23 +11242,58 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "vehicle_id",
-          "referencesProperty": "vehicles",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "vehicles"
-        },
-        {
-          "column": "template_id",
-          "referencesProperty": "maintenanceTemplates",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "maintenance_templates"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "vehicle_maintenance_schedules_template_fk",
+          "columns": [
+            "orgId",
+            "templateId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "maintenanceTemplates",
+              "column": "orgId"
+            },
+            {
+              "table": "maintenanceTemplates",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "template_id"
+          ],
+          "referencesTable": "maintenance_templates",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "vehicle_maintenance_schedules_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -11033,11 +11824,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "vehicles",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -11221,16 +12008,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "vehicle_id",
-          "referencesProperty": "vehicles",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "vehicles"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "fuel_logs_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -11713,11 +12518,9 @@
         "REL-CUSTOMERS-FLEET-ID"
       ],
       "relationshipsIn": [
-        "REL-USERS-ORG-ID",
         "REL-USERS-CUSTOMER-ID",
-        "REL-VEHICLES-ORG-ID",
+        "REL-CUSTOMER-PINS-CUSTOMER-ID",
         "REL-VEHICLES-CUSTOMER-ID",
-        "REL-JOB-CARDS-ORG-ID",
         "REL-JOB-CARDS-CUSTOMER-ID",
         "REL-DECLINED-JOBS-CUSTOMER-ID",
         "REL-JOB-SERVICE-MOVES-CUSTOMER-ID",
@@ -11733,7 +12536,6 @@
         "REL-CREDIT-NOTES-CUSTOMER-ID",
         "REL-DEBIT-NOTES-CUSTOMER-ID",
         "REL-PAYMENT-TOKENS-CUSTOMER-ID",
-        "REL-PARTNERS-ORG-ID",
         "REL-PARTNERS-CUSTOMER-ID",
         "REL-LOAN-CONTRACTS-CUSTOMER-ID",
         "REL-CONTRACTS-CUSTOMER-ID",
@@ -11743,6 +12545,8 @@
         "REL-MARKETING-CONSENT-RECORDS-CUSTOMER-ID",
         "REL-LOYALTY-ENTRIES-CUSTOMER-ID",
         "REL-REFERRAL-CODES-CUSTOMER-ID",
+        "REL-REFERRALS-REFERRER-CUSTOMER-ID",
+        "REL-REFERRALS-REFERRED-CUSTOMER-ID",
         "REL-DISCOUNT-CODE-REDEMPTIONS-CUSTOMER-ID",
         "REL-PORTAL-MESSAGES-CUSTOMER-ID",
         "REL-CUSTOMER-NOTIFICATIONS-CUSTOMER-ID",
@@ -11773,6 +12577,7 @@
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-LOYALTY-TEST-TS",
@@ -12330,7 +13135,6 @@
         "REL-APPOINTMENT-SERIES-VEHICLE-ID",
         "REL-ESTIMATES-VEHICLE-ID",
         "REL-INVOICES-VEHICLE-ID",
-        "REL-PARTS-CATALOG-LOOKUPS-ORG-ID",
         "REL-PARTS-CATALOG-LOOKUPS-VEHICLE-ID",
         "REL-CUSTOMER-PART-WARRANTIES-VEHICLE-ID",
         "REL-CALL-LOGS-VEHICLE-ID",
@@ -12543,11 +13347,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "vehicles",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -12711,16 +13511,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "vehicle_id",
-          "referencesProperty": "vehicles",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "vehicles"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "vehicle_parties_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -12896,11 +13714,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "vehicles",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -13069,16 +13883,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "vehicle_id",
-          "referencesProperty": "vehicles",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "vehicles"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "vehicle_history_shares_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -15015,7 +15847,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "service_reminders_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -15273,6 +16130,14 @@
       ],
       "indexes": [
         {
+          "name": "tyre_sets_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "tyre_sets_vehicle_idx",
           "unique": false,
           "columns": [
@@ -15293,7 +16158,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "tyre_sets_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -15587,6 +16477,14 @@
       ],
       "indexes": [
         {
+          "name": "tyres_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "tyres_set_idx",
           "unique": false,
           "columns": [
@@ -15607,7 +16505,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "tyres_tyre_set_fk",
+          "columns": [
+            "orgId",
+            "tyreSetId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "tyreSets",
+              "column": "orgId"
+            },
+            {
+              "table": "tyreSets",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tyre_set_id"
+          ],
+          "referencesTable": "tyre_sets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "tyres_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -15930,7 +16877,80 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "tyre_measurements_tyre_fk",
+          "columns": [
+            "orgId",
+            "tyreId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "tyres",
+              "column": "orgId"
+            },
+            {
+              "table": "tyres",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tyre_id"
+          ],
+          "referencesTable": "tyres",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "tyre_measurements_tyre_set_fk",
+          "columns": [
+            "orgId",
+            "tyreSetId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "tyreSets",
+              "column": "orgId"
+            },
+            {
+              "table": "tyreSets",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tyre_set_id"
+          ],
+          "referencesTable": "tyre_sets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "tyre_measurements_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -16886,6 +17906,54 @@
       ],
       "compositeForeignKeys": [
         {
+          "name": "job_cards_bay_fk",
+          "columns": [
+            "orgId",
+            "bayId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "serviceBays",
+              "column": "orgId"
+            },
+            {
+              "table": "serviceBays",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "bay_id"
+          ],
+          "referencesTable": "service_bays",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "job_cards_redoes_job_card_fk",
+          "columns": [
+            "orgId",
+            "redoesJobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "redoes_job_card_id"
+          ],
+          "referencesTable": "t",
+          "referencesColumn": "id"
+        },
+        {
           "name": "job_cards_customer_fk",
           "columns": [
             "orgId",
@@ -16952,7 +18020,8 @@
         "REL-JOB-CARDS-CUSTOMER-ID",
         "REL-JOB-CARDS-VEHICLE-ID",
         "REL-JOB-CARDS-ASSIGNED-TECH-ID",
-        "REL-JOB-CARDS-APPOINTMENT-ID"
+        "REL-JOB-CARDS-APPOINTMENT-ID",
+        "REL-JOB-CARDS-BAY-ID"
       ],
       "relationshipsIn": [
         "REL-ODOMETER-READINGS-JOB-CARD-ID",
@@ -16983,12 +18052,7 @@
         "REL-INSURANCE-CLAIMS-JOB-CARD-ID",
         "REL-DAMAGE-ASSESSMENTS-JOB-CARD-ID",
         "REL-INSURANCE-REPAIR-AUTHORIZATIONS-JOB-CARD-ID",
-        "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID",
-        "REL-DIAG-STAGES-ORG-ID",
-        "REL-DIAG-FINDINGS-ORG-ID",
-        "REL-DIAG-PARTS-ORG-ID",
-        "REL-DIAG-LABOUR-ORG-ID",
-        "REL-DIAG-COPIES-ORG-ID"
+        "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -19214,11 +20278,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "jobCards",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -19365,16 +20425,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "job_card_id",
-          "referencesProperty": "jobCards",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "job_cards"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "job_holds_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -19550,11 +20628,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "jobCards",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -19569,11 +20643,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "estimateLines",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -19651,23 +20721,58 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "job_card_id",
-          "referencesProperty": "jobCards",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "job_cards"
-        },
-        {
-          "column": "estimate_line_id",
-          "referencesProperty": "estimateLines",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "estimate_lines"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "job_line_progress_estimate_line_fk",
+          "columns": [
+            "orgId",
+            "estimateLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "estimateLines",
+              "column": "orgId"
+            },
+            {
+              "table": "estimateLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "estimate_line_id"
+          ],
+          "referencesTable": "estimate_lines",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "job_line_progress_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -20041,7 +21146,6 @@
         "REL-CANNED-JOBS-BRANCH-ID"
       ],
       "relationshipsIn": [
-        "REL-CANNED-JOB-LINES-ORG-ID",
         "REL-CANNED-JOB-LINES-CANNED-JOB-ID",
         "REL-INVOICE-LINES-CANNED-JOB-ID",
         "REL-COMMISSION-RULES-CANNED-JOB-ID"
@@ -21478,7 +22582,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "job_part_requests_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -22104,11 +23233,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "appointments",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -22303,11 +23428,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "jobCards",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         }
@@ -22352,23 +23473,58 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "appointment_id",
-          "referencesProperty": "appointments",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "appointments"
-        },
-        {
-          "column": "job_card_id",
-          "referencesProperty": "jobCards",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "job_cards"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "reception_queue_entries_appointment_fk",
+          "columns": [
+            "orgId",
+            "appointmentId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "appointments",
+              "column": "orgId"
+            },
+            {
+              "table": "appointments",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "appointment_id"
+          ],
+          "referencesTable": "appointments",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "reception_queue_entries_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -24098,6 +25254,14 @@
       ],
       "indexes": [
         {
+          "name": "service_bays_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "service_bays_org_code_idx",
           "unique": true,
           "columns": [
@@ -24142,7 +25306,9 @@
         "REL-SERVICE-BAYS-ORG-ID",
         "REL-SERVICE-BAYS-BRANCH-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-JOB-CARDS-BAY-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -24465,7 +25631,80 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "workshop_photos_part_warranty_fk",
+          "columns": [
+            "orgId",
+            "partWarrantyId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customerPartWarranties",
+              "column": "orgId"
+            },
+            {
+              "table": "customerPartWarranties",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "part_warranty_id"
+          ],
+          "referencesTable": "customer_part_warranties",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "workshop_photos_walkaround_fk",
+          "columns": [
+            "orgId",
+            "walkaroundId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicleWalkarounds",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicleWalkarounds",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "walkaround_id"
+          ],
+          "referencesTable": "vehicle_walkarounds",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "workshop_photos_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -24479,7 +25718,9 @@
       "relationshipsOut": [
         "REL-WORKSHOP-PHOTOS-ORG-ID",
         "REL-WORKSHOP-PHOTOS-BRANCH-ID",
-        "REL-WORKSHOP-PHOTOS-JOB-CARD-ID"
+        "REL-WORKSHOP-PHOTOS-JOB-CARD-ID",
+        "REL-WORKSHOP-PHOTOS-WALKAROUND-ID",
+        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -24708,6 +25949,14 @@
       ],
       "indexes": [
         {
+          "name": "checklist_templates_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "checklist_templates_org_idx",
           "unique": false,
           "columns": [
@@ -24744,7 +25993,9 @@
         "REL-CHECKLIST-TEMPLATES-ORG-ID",
         "REL-CHECKLIST-TEMPLATES-BRANCH-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-VEHICLE-CHECKLISTS-TEMPLATE-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -25120,7 +26371,80 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "vehicle_checklists_template_fk",
+          "columns": [
+            "orgId",
+            "templateId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "checklistTemplates",
+              "column": "orgId"
+            },
+            {
+              "table": "checklistTemplates",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "template_id"
+          ],
+          "referencesTable": "checklist_templates",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "vehicle_checklists_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "vehicle_checklists_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -25136,6 +26460,7 @@
       "relationshipsOut": [
         "REL-VEHICLE-CHECKLISTS-ORG-ID",
         "REL-VEHICLE-CHECKLISTS-BRANCH-ID",
+        "REL-VEHICLE-CHECKLISTS-TEMPLATE-ID",
         "REL-VEHICLE-CHECKLISTS-JOB-CARD-ID",
         "REL-VEHICLE-CHECKLISTS-VEHICLE-ID"
       ],
@@ -25441,6 +26766,14 @@
       ],
       "indexes": [
         {
+          "name": "vehicle_walkarounds_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "vehicle_walkarounds_org_idx",
           "unique": false,
           "columns": [
@@ -25470,7 +26803,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "vehicle_walkarounds_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "vehicle_walkarounds_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -25489,7 +26871,9 @@
         "REL-VEHICLE-WALKAROUNDS-JOB-CARD-ID",
         "REL-VEHICLE-WALKAROUNDS-VEHICLE-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-WORKSHOP-PHOTOS-WALKAROUND-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -25731,6 +27115,14 @@
       ],
       "indexes": [
         {
+          "name": "storage_slots_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "storage_slots_org_code_idx",
           "unique": true,
           "columns": [
@@ -25777,7 +27169,9 @@
         "REL-STORAGE-SLOTS-ORG-ID",
         "REL-STORAGE-SLOTS-BRANCH-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-STORED-ITEMS-SLOT-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -26130,7 +27524,104 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "stored_items_slot_fk",
+          "columns": [
+            "orgId",
+            "slotId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "storageSlots",
+              "column": "orgId"
+            },
+            {
+              "table": "storageSlots",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "slot_id"
+          ],
+          "referencesTable": "storage_slots",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "stored_items_tyre_set_fk",
+          "columns": [
+            "orgId",
+            "tyreSetId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "tyreSets",
+              "column": "orgId"
+            },
+            {
+              "table": "tyreSets",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "tyre_set_id"
+          ],
+          "referencesTable": "tyre_sets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "stored_items_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "stored_items_vehicle_fk",
+          "columns": [
+            "orgId",
+            "vehicleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "referencesTable": "vehicles",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -26147,6 +27638,7 @@
       "relationshipsOut": [
         "REL-STORED-ITEMS-ORG-ID",
         "REL-STORED-ITEMS-BRANCH-ID",
+        "REL-STORED-ITEMS-SLOT-ID",
         "REL-STORED-ITEMS-VEHICLE-ID",
         "REL-STORED-ITEMS-TYRE-SET-ID",
         "REL-STORED-ITEMS-CUSTOMER-ID"
@@ -26408,6 +27900,14 @@
       ],
       "indexes": [
         {
+          "name": "loaner_vehicles_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "loaner_vehicles_org_plate_idx",
           "unique": true,
           "columns": [
@@ -26443,7 +27943,9 @@
         "REL-LOANER-VEHICLES-ORG-ID",
         "REL-LOANER-VEHICLES-BRANCH-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-LOANER-AGREEMENTS-LOANER-ID"
+      ],
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-FLEET-CONTRACT-SPEC-TS"
@@ -26858,7 +28360,80 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "loaner_agreements_loaner_fk",
+          "columns": [
+            "orgId",
+            "loanerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "loanerVehicles",
+              "column": "orgId"
+            },
+            {
+              "table": "loanerVehicles",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "loaner_id"
+          ],
+          "referencesTable": "loaner_vehicles",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "loaner_agreements_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "loaner_agreements_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -26874,6 +28449,7 @@
       "relationshipsOut": [
         "REL-LOANER-AGREEMENTS-ORG-ID",
         "REL-LOANER-AGREEMENTS-BRANCH-ID",
+        "REL-LOANER-AGREEMENTS-LOANER-ID",
         "REL-LOANER-AGREEMENTS-CUSTOMER-ID",
         "REL-LOANER-AGREEMENTS-JOB-CARD-ID"
       ],
@@ -27178,6 +28754,14 @@
         }
       ],
       "indexes": [
+        {
+          "name": "job_time_entries_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
         {
           "name": "job_time_entries_one_live_idx",
           "unique": true,
@@ -27711,7 +29295,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "job_pauses_job_time_entry_fk",
+          "columns": [
+            "orgId",
+            "jobTimeEntryId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobTimeEntries",
+              "column": "orgId"
+            },
+            {
+              "table": "jobTimeEntries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_time_entry_id"
+          ],
+          "referencesTable": "job_time_entries",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -28674,6 +30283,14 @@
       ],
       "indexes": [
         {
+          "name": "appointments_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "appointments_date_idx",
           "unique": false,
           "columns": [
@@ -28712,7 +30329,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "appointments_series_fk",
+          "columns": [
+            "orgId",
+            "seriesId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "appointmentSeries",
+              "column": "orgId"
+            },
+            {
+              "table": "appointmentSeries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "series_id"
+          ],
+          "referencesTable": "appointment_series",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -28741,7 +30383,8 @@
         "REL-APPOINTMENTS-BRANCH-ID",
         "REL-APPOINTMENTS-CUSTOMER-ID",
         "REL-APPOINTMENTS-VEHICLE-ID",
-        "REL-APPOINTMENTS-TECHNICIAN-ID"
+        "REL-APPOINTMENTS-TECHNICIAN-ID",
+        "REL-APPOINTMENTS-SERIES-ID"
       ],
       "relationshipsIn": [
         "REL-JOB-CARDS-APPOINTMENT-ID",
@@ -29252,6 +30895,14 @@
       ],
       "indexes": [
         {
+          "name": "appointment_series_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "appointment_series_org_idx",
           "unique": false,
           "columns": [
@@ -29304,6 +30955,7 @@
         "REL-APPOINTMENT-SERIES-TECHNICIAN-ID"
       ],
       "relationshipsIn": [
+        "REL-APPOINTMENTS-SERIES-ID",
         "REL-APPOINTMENT-SERIES-EXCEPTIONS-SERIES-ID"
       ],
       "rlsEnabled": true,
@@ -29465,11 +31117,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "appointmentSeries",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -29563,16 +31211,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "series_id",
-          "referencesProperty": "appointmentSeries",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "appointment_series"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "appointment_series_exceptions_series_fk",
+          "columns": [
+            "orgId",
+            "seriesId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "appointmentSeries",
+              "column": "orgId"
+            },
+            {
+              "table": "appointmentSeries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "series_id"
+          ],
+          "referencesTable": "appointment_series",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -29912,7 +31578,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "appointment_reminders_appointment_fk",
+          "columns": [
+            "orgId",
+            "appointmentId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "appointments",
+              "column": "orgId"
+            },
+            {
+              "table": "appointments",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "appointment_id"
+          ],
+          "referencesTable": "appointments",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "appointment_reminders_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -30364,6 +32079,66 @@
           "presentational": false
         },
         {
+          "property": "customerSignedByUserId",
+          "column": "customer_signed_by_user_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerSignatureNote",
+          "column": "customer_signature_note",
+          "type": "varchar",
+          "via": null,
+          "length": "500",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerSignatureMethod",
+          "column": "customer_signature_method",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerSignedByName",
+          "column": "customer_signed_by_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "notes",
           "column": "notes",
           "type": "text",
@@ -30418,7 +32193,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "estimates_customer_signed_by_user_fk",
+          "columns": [
+            "orgId",
+            "customerSignedByUserId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "users",
+              "column": "orgId"
+            },
+            {
+              "table": "users",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_signed_by_user_id"
+          ],
+          "referencesTable": "users",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "estimates_discount_code_fk",
+          "columns": [
+            "orgId",
+            "discountCodeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "discountCodes",
+              "column": "orgId"
+            },
+            {
+              "table": "discountCodes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "discount_code_id"
+          ],
+          "referencesTable": "discount_codes",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -30446,18 +32270,16 @@
         "REL-ESTIMATES-JOB-CARD-ID",
         "REL-ESTIMATES-CUSTOMER-ID",
         "REL-ESTIMATES-VEHICLE-ID",
-        "REL-ESTIMATES-DISCOUNT-CODE-ID"
+        "REL-ESTIMATES-DISCOUNT-CODE-ID",
+        "REL-ESTIMATES-CUSTOMER-SIGNED-BY-USER-ID"
       ],
       "relationshipsIn": [
         "REL-FLEET-ESTIMATE-DECISIONS-ESTIMATE-ID",
-        "REL-DECLINED-JOBS-ORG-ID",
         "REL-DECLINED-JOBS-ESTIMATE-ID",
-        "REL-ESTIMATE-LINES-ORG-ID",
         "REL-ESTIMATE-LINES-ESTIMATE-ID",
         "REL-APPROVAL-LINKS-ESTIMATE-ID",
         "REL-APPROVAL-EVIDENCE-ESTIMATE-ID",
         "REL-ESTIMATE-VIDEOS-ESTIMATE-ID",
-        "REL-INVOICES-ORG-ID",
         "REL-INVOICES-ESTIMATE-ID",
         "REL-DISCOUNT-CODE-REDEMPTIONS-ESTIMATE-ID"
       ],
@@ -30762,6 +32584,14 @@
         }
       ],
       "indexes": [
+        {
+          "name": "estimate_lines_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
         {
           "name": "estimate_lines_estimate_idx",
           "unique": false,
@@ -32903,6 +34733,30 @@
       ],
       "compositeForeignKeys": [
         {
+          "name": "invoices_discount_code_fk",
+          "columns": [
+            "orgId",
+            "discountCodeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "discountCodes",
+              "column": "orgId"
+            },
+            {
+              "table": "discountCodes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "discount_code_id"
+          ],
+          "referencesTable": "discount_codes",
+          "referencesColumn": "id"
+        },
+        {
           "name": "invoices_estimate_fk",
           "columns": [
             "orgId",
@@ -32983,12 +34837,10 @@
         "REL-INVOICES-DISCOUNT-CODE-ID"
       ],
       "relationshipsIn": [
-        "REL-INVOICE-LINES-ORG-ID",
         "REL-INVOICE-LINES-INVOICE-ID",
         "REL-CREDIT-NOTES-INVOICE-ID",
         "REL-CREDIT-NOTE-REFUNDS-INVOICE-ID",
         "REL-DEBIT-NOTES-INVOICE-ID",
-        "REL-PAYMENTS-ORG-ID",
         "REL-PAYMENTS-INVOICE-ID",
         "REL-GATEWAY-PAYMENTS-INVOICE-ID",
         "REL-COMMISSION-LINES-INVOICE-ID",
@@ -33007,14 +34859,18 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-ACCOUNTSRECEIVABLEOVERDUE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-RECEIVABLES-WHOLE-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-PORTAL-PHONE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-INVOICE-CREATE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FINANCE-PAYMENTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TAX-MANAGEMENT-VAT-RETURN-EXPORT-TEST-TSX",
         "TS-APP-TESTS-CUSTOMER-APP-PAYMENTS-LIVE-TEST-TSX",
         "TS-APP-TESTS-FINANCE-REPORT-EXPORT-TEST-TSX",
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
@@ -33042,6 +34898,7 @@
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
@@ -33614,6 +35471,14 @@
           ]
         },
         {
+          "name": "invoice_lines_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "invoice_lines_tax_idx",
           "unique": false,
           "columns": [
@@ -33917,11 +35782,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "invoices",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -34485,6 +36346,14 @@
           ]
         },
         {
+          "name": "credit_notes_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "credit_notes_debit_note_idx",
           "unique": false,
           "columns": [
@@ -34503,16 +36372,33 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "invoice_id",
-          "referencesProperty": "invoices",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "invoices"
         }
       ],
       "compositeForeignKeys": [
+        {
+          "name": "credit_notes_invoice_fk",
+          "columns": [
+            "orgId",
+            "invoiceId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "invoices",
+              "column": "orgId"
+            },
+            {
+              "table": "invoices",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "invoice_id"
+          ],
+          "referencesTable": "invoices",
+          "referencesColumn": "id"
+        },
         {
           "name": "credit_notes_debit_note_fk",
           "columns": [
@@ -34734,11 +36620,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "creditNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -34753,11 +36635,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "invoiceLines",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -34957,23 +36835,57 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "credit_note_id",
-          "referencesProperty": "creditNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "credit_notes"
-        },
-        {
-          "column": "invoice_line_id",
-          "referencesProperty": "invoiceLines",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "invoice_lines"
         }
       ],
       "compositeForeignKeys": [
+        {
+          "name": "credit_note_lines_credit_note_fk",
+          "columns": [
+            "orgId",
+            "creditNoteId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "creditNotes",
+              "column": "orgId"
+            },
+            {
+              "table": "creditNotes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "credit_note_id"
+          ],
+          "referencesTable": "credit_notes",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "credit_note_lines_invoice_line_fk",
+          "columns": [
+            "orgId",
+            "invoiceLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "invoiceLines",
+              "column": "orgId"
+            },
+            {
+              "table": "invoiceLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "invoice_line_id"
+          ],
+          "referencesTable": "invoice_lines",
+          "referencesColumn": "id"
+        },
         {
           "name": "credit_note_lines_debit_note_line_fk",
           "columns": [
@@ -35228,11 +37140,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "creditNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -35362,16 +37270,33 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "credit_note_id",
-          "referencesProperty": "creditNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "credit_notes"
         }
       ],
       "compositeForeignKeys": [
+        {
+          "name": "credit_note_refunds_credit_note_fk",
+          "columns": [
+            "orgId",
+            "creditNoteId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "creditNotes",
+              "column": "orgId"
+            },
+            {
+              "table": "creditNotes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "credit_note_id"
+          ],
+          "referencesTable": "credit_notes",
+          "referencesColumn": "id"
+        },
         {
           "name": "credit_note_refunds_debit_note_fk",
           "columns": [
@@ -35593,11 +37518,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "invoices",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -36119,16 +38040,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "invoice_id",
-          "referencesProperty": "invoices",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "invoices"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "debit_notes_invoice_fk",
+          "columns": [
+            "orgId",
+            "invoiceId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "invoices",
+              "column": "orgId"
+            },
+            {
+              "table": "invoices",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "invoice_id"
+          ],
+          "referencesTable": "invoices",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -36154,9 +38093,7 @@
         "REL-DEBIT-NOTES-CUSTOMER-ID"
       ],
       "relationshipsIn": [
-        "REL-CREDIT-NOTES-ORG-ID",
         "REL-CREDIT-NOTES-DEBIT-NOTE-ID",
-        "REL-CREDIT-NOTE-REFUNDS-ORG-ID",
         "REL-CREDIT-NOTE-REFUNDS-DEBIT-NOTE-ID",
         "REL-DEBIT-NOTE-LINES-DEBIT-NOTE-ID",
         "REL-DEBIT-NOTE-PAYMENTS-DEBIT-NOTE-ID"
@@ -36320,11 +38257,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "debitNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -36500,16 +38433,33 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "debit_note_id",
-          "referencesProperty": "debitNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "debit_notes"
         }
       ],
       "compositeForeignKeys": [
+        {
+          "name": "debit_note_lines_debit_note_fk",
+          "columns": [
+            "orgId",
+            "debitNoteId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "debitNotes",
+              "column": "orgId"
+            },
+            {
+              "table": "debitNotes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "debit_note_id"
+          ],
+          "referencesTable": "debit_notes",
+          "referencesColumn": "id"
+        },
         {
           "name": "debit_note_lines_tax_fk",
           "columns": [
@@ -36579,7 +38529,6 @@
         "REL-DEBIT-NOTE-LINES-INCOME-ACCOUNT-ID"
       ],
       "relationshipsIn": [
-        "REL-CREDIT-NOTE-LINES-ORG-ID",
         "REL-CREDIT-NOTE-LINES-DEBIT-NOTE-LINE-ID"
       ],
       "rlsEnabled": true,
@@ -36741,11 +38690,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "debitNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -36845,16 +38790,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "debit_note_id",
-          "referencesProperty": "debitNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "debit_notes"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "debit_note_payments_debit_note_fk",
+          "columns": [
+            "orgId",
+            "debitNoteId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "debitNotes",
+              "column": "orgId"
+            },
+            {
+              "table": "debitNotes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "debit_note_id"
+          ],
+          "referencesTable": "debit_notes",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -37492,6 +39455,14 @@
       ],
       "indexes": [
         {
+          "name": "zatca_egs_units_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "zatca_egs_units_one_live_idx",
           "unique": true,
           "columns": [
@@ -37615,11 +39586,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "zatcaEgsUnits",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -37811,16 +39778,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "egs_unit_id",
-          "referencesProperty": "zatcaEgsUnits",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "zatca_egs_units"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "zatca_submissions_egs_unit_fk",
+          "columns": [
+            "orgId",
+            "egsUnitId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "zatcaEgsUnits",
+              "column": "orgId"
+            },
+            {
+              "table": "zatcaEgsUnits",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "egs_unit_id"
+          ],
+          "referencesTable": "zatca_egs_units",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": false,
       "softDelete": false,
@@ -38884,7 +40869,6 @@
         "REL-RECEIPTS-BRANCH-ID"
       ],
       "relationshipsIn": [
-        "REL-BANK-STATEMENTS-ORG-ID",
         "REL-BANK-STATEMENTS-MATCHED-RECEIPT-ID"
       ],
       "rlsEnabled": true,
@@ -40544,12 +42528,10 @@
         "REL-INVOICE-LINES-INCOME-ACCOUNT-ID",
         "REL-CREDIT-NOTE-LINES-INCOME-ACCOUNT-ID",
         "REL-DEBIT-NOTE-LINES-INCOME-ACCOUNT-ID",
-        "REL-ACCOUNT-JOURNALS-ORG-ID",
         "REL-ACCOUNT-JOURNALS-DEFAULT-ACCOUNT-ID",
         "REL-ACCOUNT-JOURNALS-SUSPENSE-ACCOUNT-ID",
         "REL-ACCOUNT-JOURNALS-PROFIT-ACCOUNT-ID",
         "REL-ACCOUNT-JOURNALS-LOSS-ACCOUNT-ID",
-        "REL-COMPANY-ACCOUNTING-SETTINGS-ORG-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-INDIVIDUAL-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-RECEIVABLE-CORPORATE-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-PAYABLE-ACCOUNT-ID",
@@ -40578,7 +42560,6 @@
         "REL-JOURNAL-LINES-ACCOUNT-ID",
         "REL-PARTNERS-RECEIVABLE-ACCOUNT-ID",
         "REL-PARTNERS-PAYABLE-ACCOUNT-ID",
-        "REL-ACCOUNT-TAXES-ORG-ID",
         "REL-ACCOUNT-TAXES-ACCOUNT-ID",
         "REL-ACCOUNT-TAXES-REFUND-ACCOUNT-ID",
         "REL-PAYMENT-METHOD-LINES-PAYMENT-ACCOUNT-ID",
@@ -41333,10 +43314,8 @@
         "REL-ACCOUNT-JOURNALS-LOSS-ACCOUNT-ID"
       ],
       "relationshipsIn": [
-        "REL-JOURNAL-SEQUENCES-ORG-ID",
         "REL-JOURNAL-SEQUENCES-JOURNAL-ID",
         "REL-JOURNAL-ENTRIES-JOURNAL-ID",
-        "REL-PAYMENT-METHOD-LINES-ORG-ID",
         "REL-PAYMENT-METHOD-LINES-JOURNAL-ID",
         "REL-ACCOUNT-PAYMENTS-JOURNAL-ID"
       ],
@@ -43532,15 +45511,13 @@
       "endpoints": [],
       "collection": "journalEntries",
       "relationshipsOut": [
+        "REL-JOURNAL-ENTRIES-ORG-ID",
         "REL-JOURNAL-ENTRIES-BRANCH-ID",
         "REL-JOURNAL-ENTRIES-JOURNAL-ID",
         "REL-JOURNAL-ENTRIES-PARTNER-ID"
       ],
       "relationshipsIn": [
-        "REL-JOURNAL-LINES-ORG-ID",
         "REL-JOURNAL-LINES-JOURNAL-ENTRY-ID",
-        "REL-JOURNAL-ENTRY-PAYMENT-STATE-ORG-ID",
-        "REL-YEAR-END-CLOSES-ORG-ID",
         "REL-YEAR-END-CLOSES-JOURNAL-ENTRY-ID",
         "REL-ACCOUNT-PAYMENTS-MOVE-ID",
         "REL-ACCOUNT-PAYMENTS-REVERSAL-MOVE-ID",
@@ -44067,8 +46044,6 @@
         "REL-JOURNAL-LINES-PART-ID"
       ],
       "relationshipsIn": [
-        "REL-JOURNAL-LINE-RECONCILE-STATE-ORG-ID",
-        "REL-JOURNAL-LINE-PARTIAL-RECONCILES-ORG-ID",
         "REL-JOURNAL-LINE-PARTIAL-RECONCILES-DEBIT-LINE-ID",
         "REL-JOURNAL-LINE-PARTIAL-RECONCILES-CREDIT-LINE-ID"
       ],
@@ -44702,7 +46677,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
-        "TS-SERVER-TESTS-ODOO-IMPORT-TEST-TS"
+        "TS-SERVER-TESTS-ODOO-IMPORT-TEST-TS",
+        "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS"
       ]
     },
     {
@@ -45631,7 +47607,6 @@
       "relationshipsIn": [
         "REL-JOURNAL-ENTRIES-PARTNER-ID",
         "REL-JOURNAL-LINES-PARTNER-ID",
-        "REL-ACCOUNT-PAYMENTS-ORG-ID",
         "REL-ACCOUNT-PAYMENTS-PARTNER-ID"
       ],
       "rlsEnabled": true,
@@ -46523,10 +48498,8 @@
       "relationshipsIn": [
         "REL-INVOICE-LINES-TAX-ID",
         "REL-CREDIT-NOTE-LINES-TAX-ID",
-        "REL-DEBIT-NOTE-LINES-ORG-ID",
         "REL-DEBIT-NOTE-LINES-TAX-ID",
         "REL-JOURNAL-LINES-TAX-ID",
-        "REL-ACCOUNT-TAX-GRIDS-ORG-ID",
         "REL-ACCOUNT-TAX-GRIDS-TAX-ID"
       ],
       "rlsEnabled": true,
@@ -49393,6 +51366,8 @@
         "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
         "TS-APP-TESTS-FINANCE-REPORT-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -50431,7 +52406,6 @@
         "REL-LOAN-CONTRACTS-CUSTOMER-ID"
       ],
       "relationshipsIn": [
-        "REL-LOAN-REPAYMENTS-ORG-ID",
         "REL-LOAN-REPAYMENTS-LOAN-CONTRACT-ID"
       ],
       "rlsEnabled": true,
@@ -51553,7 +53527,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "contracts_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "contracts_supplier_fk",
+          "columns": [
+            "orgId",
+            "supplierId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "suppliers",
+              "column": "orgId"
+            },
+            {
+              "table": "suppliers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "supplier_id"
+          ],
+          "referencesTable": "suppliers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -51592,6 +53615,240 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-TRANSITIONS-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-BANK-ACCOUNTS",
+      "property": "bankAccounts",
+      "table": "bank_accounts",
+      "description": null,
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "account",
+          "column": "account",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "openingBalanceHalalas",
+          "column": "opening_balance_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "openingAsOf",
+          "column": "opening_as_of",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "bank_accounts_org_account_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "account"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "opening_balance_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-BANK-ACCOUNTS-ORG-ID",
+        "REL-BANK-ACCOUNTS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-PARTS",
@@ -52014,15 +54271,14 @@
       ],
       "collection": "parts",
       "relationshipsOut": [
+        "REL-PARTS-ORG-ID",
         "REL-PARTS-BRANCH-ID"
       ],
       "relationshipsIn": [
         "REL-JOURNAL-LINES-PART-ID",
-        "REL-INVENTORY-MOVEMENTS-ORG-ID",
         "REL-INVENTORY-MOVEMENTS-PART-ID",
         "REL-PART-BRANCH-STOCK-PART-ID",
         "REL-REORDER-RULES-PART-ID",
-        "REL-PART-CATALOG-REFERENCES-ORG-ID",
         "REL-PART-CATALOG-REFERENCES-PART-ID",
         "REL-CUSTOMER-PART-WARRANTIES-PART-ID"
       ],
@@ -52036,9 +54292,11 @@
         "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-PARTSREQUEST-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-BANKOPENINGBALANCE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-INVENTORY-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-INVENTORY-PROCUREMENT-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-OPEN-PURCHASE-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
@@ -52081,6 +54339,7 @@
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+        "TS-SERVER-TESTS-PART-COST-BACKFILL-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
@@ -52376,11 +54635,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "branches",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         }
@@ -52405,16 +54660,33 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "stock_branch_id",
-          "referencesProperty": "branches",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "branches"
         }
       ],
       "compositeForeignKeys": [
+        {
+          "name": "inventory_movements_stock_branch_fk",
+          "columns": [
+            "orgId",
+            "stockBranchId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "branches",
+              "column": "orgId"
+            },
+            {
+              "table": "branches",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "stock_branch_id"
+          ],
+          "referencesTable": "branches",
+          "referencesColumn": "id"
+        },
         {
           "name": "inventory_movements_part_fk",
           "columns": [
@@ -52496,11 +54768,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "parts",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -52574,13 +54842,6 @@
           "referencesTable": "organizations"
         },
         {
-          "column": "part_id",
-          "referencesProperty": "parts",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "parts"
-        },
-        {
           "column": "branch_id",
           "referencesProperty": "branches",
           "referencesColumn": "id",
@@ -52588,7 +54849,32 @@
           "referencesTable": "branches"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "part_branch_stock_part_fk",
+          "columns": [
+            "orgId",
+            "partId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "parts",
+              "column": "orgId"
+            },
+            {
+              "table": "parts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "part_id"
+          ],
+          "referencesTable": "parts",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": false,
@@ -52771,11 +55057,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "parts",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -52820,11 +55102,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "suppliers",
-            "column": "id",
-            "onDelete": "set null"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -52884,11 +55162,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "requisitions",
-            "column": "id",
-            "onDelete": "set null"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -52937,30 +55211,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "part_id",
-          "referencesProperty": "parts",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "parts"
-        },
-        {
-          "column": "preferred_supplier_id",
-          "referencesProperty": "suppliers",
-          "referencesColumn": "id",
-          "onDelete": "set null",
-          "referencesTable": "suppliers"
-        },
-        {
-          "column": "last_requisition_id",
-          "referencesProperty": "requisitions",
-          "referencesColumn": "id",
-          "onDelete": "set null",
-          "referencesTable": "requisitions"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "reorder_rules_part_fk",
+          "columns": [
+            "orgId",
+            "partId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "parts",
+              "column": "orgId"
+            },
+            {
+              "table": "parts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "part_id"
+          ],
+          "referencesTable": "parts",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -52974,9 +55252,7 @@
       "relationshipsOut": [
         "REL-REORDER-RULES-ORG-ID",
         "REL-REORDER-RULES-BRANCH-ID",
-        "REL-REORDER-RULES-PART-ID",
-        "REL-REORDER-RULES-PREFERRED-SUPPLIER-ID",
-        "REL-REORDER-RULES-LAST-REQUISITION-ID"
+        "REL-REORDER-RULES-PART-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -54516,6 +56792,14 @@
             "branchId",
             "status"
           ]
+        },
+        {
+          "name": "customer_part_warranties_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -54530,7 +56814,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "customer_part_warranties_invoice_line_fk",
+          "columns": [
+            "orgId",
+            "invoiceLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "invoiceLines",
+              "column": "orgId"
+            },
+            {
+              "table": "invoiceLines",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "invoice_line_id"
+          ],
+          "referencesTable": "invoice_lines",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "customer_part_warranties_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -54553,7 +56886,10 @@
         "REL-CUSTOMER-PART-WARRANTIES-PART-ID",
         "REL-CUSTOMER-PART-WARRANTIES-SUPPLIER-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID",
+        "REL-PART-WARRANTY-CLAIMS-PART-WARRANTY-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -54967,7 +57303,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "part_warranty_claims_part_warranty_fk",
+          "columns": [
+            "orgId",
+            "partWarrantyId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customerPartWarranties",
+              "column": "orgId"
+            },
+            {
+              "table": "customerPartWarranties",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "part_warranty_id"
+          ],
+          "referencesTable": "customer_part_warranties",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "part_warranty_claims_supplier_fk",
+          "columns": [
+            "orgId",
+            "supplierId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "suppliers",
+              "column": "orgId"
+            },
+            {
+              "table": "suppliers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "supplier_id"
+          ],
+          "referencesTable": "suppliers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -54984,6 +57369,7 @@
       "relationshipsOut": [
         "REL-PART-WARRANTY-CLAIMS-ORG-ID",
         "REL-PART-WARRANTY-CLAIMS-BRANCH-ID",
+        "REL-PART-WARRANTY-CLAIMS-PART-WARRANTY-ID",
         "REL-PART-WARRANTY-CLAIMS-SUPPLIER-ID"
       ],
       "relationshipsIn": [],
@@ -55323,12 +57709,10 @@
         "REL-USERS-SUPPLIER-ID",
         "REL-PARTNERS-SUPPLIER-ID",
         "REL-CONTRACTS-SUPPLIER-ID",
-        "REL-REORDER-RULES-PREFERRED-SUPPLIER-ID",
         "REL-CUSTOMER-PART-WARRANTIES-SUPPLIER-ID",
         "REL-PART-WARRANTY-CLAIMS-SUPPLIER-ID",
         "REL-PURCHASE-ORDERS-SUPPLIER-ID",
         "REL-SUPPLIER-BILLS-SUPPLIER-ID",
-        "REL-PARTS-NETWORK-MEMBERS-ORG-ID",
         "REL-PARTS-NETWORK-MEMBERS-SUPPLIER-ID"
       ],
       "rlsEnabled": true,
@@ -55716,8 +58100,6 @@
         "REL-REQUISITIONS-BRANCH-ID"
       ],
       "relationshipsIn": [
-        "REL-REORDER-RULES-LAST-REQUISITION-ID",
-        "REL-REQUISITION-LINES-ORG-ID",
         "REL-REQUISITION-LINES-REQUISITION-ID",
         "REL-PURCHASE-ORDERS-REQUISITION-ID"
       ],
@@ -56488,7 +58870,6 @@
         "REL-PURCHASE-ORDERS-REQUISITION-ID"
       ],
       "relationshipsIn": [
-        "REL-PURCHASE-ORDER-LINES-ORG-ID",
         "REL-PURCHASE-ORDER-LINES-PURCHASE-ORDER-ID",
         "REL-SUPPLIER-BILLS-PURCHASE-ORDER-ID"
       ],
@@ -57007,11 +59388,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "suppliers",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -57101,11 +59478,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "purchaseOrders",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -57339,6 +59712,14 @@
           ]
         },
         {
+          "name": "supplier_bills_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "supplier_bills_open_due_idx",
           "unique": false,
           "columns": [
@@ -57365,23 +59746,58 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "supplier_id",
-          "referencesProperty": "suppliers",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "suppliers"
-        },
-        {
-          "column": "purchase_order_id",
-          "referencesProperty": "purchaseOrders",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "purchase_orders"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "supplier_bills_purchase_order_fk",
+          "columns": [
+            "orgId",
+            "purchaseOrderId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "purchaseOrders",
+              "column": "orgId"
+            },
+            {
+              "table": "purchaseOrders",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "purchase_order_id"
+          ],
+          "referencesTable": "purchase_orders",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "supplier_bills_supplier_fk",
+          "columns": [
+            "orgId",
+            "supplierId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "suppliers",
+              "column": "orgId"
+            },
+            {
+              "table": "suppliers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "supplier_id"
+          ],
+          "referencesTable": "suppliers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -57570,11 +59986,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "supplierBills",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -57674,16 +60086,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "supplier_bill_id",
-          "referencesProperty": "supplierBills",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "supplier_bills"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "supplier_bill_payments_supplier_bill_fk",
+          "columns": [
+            "orgId",
+            "supplierBillId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "supplierBills",
+              "column": "orgId"
+            },
+            {
+              "table": "supplierBills",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "supplier_bill_id"
+          ],
+          "referencesTable": "supplier_bills",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -58579,10 +61009,8 @@
         "REL-PARTS-NETWORK-REQUESTS-BRANCH-ID"
       ],
       "relationshipsIn": [
-        "REL-PARTS-NETWORK-QUOTATIONS-ORG-ID",
         "REL-PARTS-NETWORK-QUOTATIONS-REQUEST-ID",
         "REL-PARTS-NETWORK-ORDERS-REQUEST-ID",
-        "REL-PARTS-NETWORK-REQUEST-LINES-ORG-ID",
         "REL-PARTS-NETWORK-REQUEST-LINES-REQUEST-ID"
       ],
       "rlsEnabled": true,
@@ -59032,9 +61460,7 @@
         "REL-PARTS-NETWORK-QUOTATIONS-REQUEST-ID"
       ],
       "relationshipsIn": [
-        "REL-PARTS-NETWORK-ORDERS-ORG-ID",
         "REL-PARTS-NETWORK-ORDERS-QUOTATION-ID",
-        "REL-PARTS-NETWORK-QUOTATION-LINES-ORG-ID",
         "REL-PARTS-NETWORK-QUOTATION-LINES-QUOTATION-ID"
       ],
       "rlsEnabled": true,
@@ -59554,7 +61980,6 @@
         "REL-PARTS-NETWORK-ORDERS-QUOTATION-ID"
       ],
       "relationshipsIn": [
-        "REL-PARTS-NETWORK-ORDER-LINES-ORG-ID",
         "REL-PARTS-NETWORK-ORDER-LINES-ORDER-ID"
       ],
       "rlsEnabled": true,
@@ -60883,6 +63308,7 @@
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
+        "TS-APP-TESTS-REGISTRY-APPOINTMENTS-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-UNIT-RBAC-TEST-TS",
         "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-VEHICLE-HISTORY-TEST-TSX",
@@ -61251,18 +63677,14 @@
       ],
       "relationshipsIn": [
         "REL-PAYROLL-LINES-EMPLOYEE-ID",
-        "REL-TIMESHEETS-ORG-ID",
         "REL-TIMESHEETS-EMPLOYEE-ID",
-        "REL-LEAVE-REQUESTS-ORG-ID",
         "REL-LEAVE-REQUESTS-EMPLOYEE-ID",
         "REL-TRAINING-ENROLMENTS-EMPLOYEE-ID",
         "REL-STAFF-SCHEDULES-EMPLOYEE-ID",
         "REL-PERFORMANCE-REVIEWS-EMPLOYEE-ID",
         "REL-COMMISSION-RULES-EMPLOYEE-ID",
         "REL-COMMISSION-LINES-EMPLOYEE-ID",
-        "REL-EMPLOYEE-COST-PROFILES-ORG-ID",
         "REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID",
-        "REL-EMPLOYEE-COST-LINES-ORG-ID",
         "REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID"
       ],
       "rlsEnabled": true,
@@ -61601,7 +64023,6 @@
         "REL-PAYROLL-RUNS-BRANCH-ID"
       ],
       "relationshipsIn": [
-        "REL-PAYROLL-LINES-ORG-ID",
         "REL-PAYROLL-LINES-PAYROLL-RUN-ID"
       ],
       "rlsEnabled": true,
@@ -66021,6 +68442,14 @@
             "orgId",
             "employeeId"
           ]
+        },
+        {
+          "name": "commission_rules_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -66035,7 +68464,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "commission_rules_canned_job_fk",
+          "columns": [
+            "orgId",
+            "cannedJobId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "cannedJobs",
+              "column": "orgId"
+            },
+            {
+              "table": "cannedJobs",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "canned_job_id"
+          ],
+          "referencesTable": "canned_jobs",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "commission_rules_employee_fk",
+          "columns": [
+            "orgId",
+            "employeeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "employees",
+              "column": "orgId"
+            },
+            {
+              "table": "employees",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "employee_id"
+          ],
+          "referencesTable": "employees",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -66473,6 +68951,14 @@
           ]
         },
         {
+          "name": "commission_lines_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "commission_lines_once_accrued_idx",
           "unique": true,
           "columns": [
@@ -66494,7 +68980,128 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "commission_lines_commission_rule_fk",
+          "columns": [
+            "orgId",
+            "commissionRuleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "commissionRules",
+              "column": "orgId"
+            },
+            {
+              "table": "commissionRules",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "commission_rule_id"
+          ],
+          "referencesTable": "commission_rules",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "commission_lines_invoice_fk",
+          "columns": [
+            "orgId",
+            "invoiceId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "invoices",
+              "column": "orgId"
+            },
+            {
+              "table": "invoices",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "invoice_id"
+          ],
+          "referencesTable": "invoices",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "commission_lines_employee_fk",
+          "columns": [
+            "orgId",
+            "employeeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "employees",
+              "column": "orgId"
+            },
+            {
+              "table": "employees",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "employee_id"
+          ],
+          "referencesTable": "employees",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "commission_lines_credit_note_fk",
+          "columns": [
+            "orgId",
+            "creditNoteId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "creditNotes",
+              "column": "orgId"
+            },
+            {
+              "table": "creditNotes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "credit_note_id"
+          ],
+          "referencesTable": "credit_notes",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "commission_lines_reverses_line_fk",
+          "columns": [
+            "orgId",
+            "reversesLineId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "reverses_line_id"
+          ],
+          "referencesTable": "t",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -69434,6 +72041,14 @@
       ],
       "indexes": [
         {
+          "name": "customer_feedback_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "customer_feedback_org_idx",
           "unique": false,
           "columns": [
@@ -69478,7 +72093,9 @@
         "REL-CUSTOMER-FEEDBACK-JOB-CARD-ID",
         "REL-CUSTOMER-FEEDBACK-CUSTOMER-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-PORTAL-MESSAGES-FEEDBACK-ID"
+      ],
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
@@ -70884,7 +73501,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "marketing_consent_records_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -71597,6 +74239,14 @@
             "customerId",
             "createdAt"
           ]
+        },
+        {
+          "name": "loyalty_entries_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -71611,7 +74261,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "loyalty_entries_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "loyalty_entries_reverses_entry_fk",
+          "columns": [
+            "orgId",
+            "reversesEntryId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "reverses_entry_id"
+          ],
+          "referencesTable": "t",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -71630,7 +74329,9 @@
         "REL-LOYALTY-ENTRIES-CUSTOMER-ID",
         "REL-LOYALTY-ENTRIES-INVOICE-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-REFERRALS-REWARD-ENTRY-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -71812,6 +74513,14 @@
       ],
       "indexes": [
         {
+          "name": "referral_codes_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "referral_codes_org_code_idx",
           "unique": true,
           "columns": [
@@ -71832,7 +74541,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "referral_codes_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -72112,7 +74846,104 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "referrals_referral_code_fk",
+          "columns": [
+            "orgId",
+            "referralCodeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "referralCodes",
+              "column": "orgId"
+            },
+            {
+              "table": "referralCodes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "referral_code_id"
+          ],
+          "referencesTable": "referral_codes",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "referrals_reward_entry_fk",
+          "columns": [
+            "orgId",
+            "rewardEntryId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "loyaltyEntries",
+              "column": "orgId"
+            },
+            {
+              "table": "loyaltyEntries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "reward_entry_id"
+          ],
+          "referencesTable": "loyalty_entries",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "referrals_referred_customer_fk",
+          "columns": [
+            "orgId",
+            "referredCustomerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "referred_customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "referrals_referrer_customer_fk",
+          "columns": [
+            "orgId",
+            "referrerCustomerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "referrer_customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -72126,7 +74957,10 @@
       "relationshipsOut": [
         "REL-REFERRALS-ORG-ID",
         "REL-REFERRALS-BRANCH-ID",
-        "REL-REFERRALS-REFERRAL-CODE-ID"
+        "REL-REFERRALS-REFERRAL-CODE-ID",
+        "REL-REFERRALS-REFERRER-CUSTOMER-ID",
+        "REL-REFERRALS-REFERRED-CUSTOMER-ID",
+        "REL-REFERRALS-REWARD-ENTRY-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -72373,6 +75207,14 @@
       ],
       "indexes": [
         {
+          "name": "marketing_automation_rules_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "marketing_automation_rules_org_idx",
           "unique": false,
           "columns": [
@@ -72408,7 +75250,9 @@
         "REL-MARKETING-AUTOMATION-RULES-ORG-ID",
         "REL-MARKETING-AUTOMATION-RULES-BRANCH-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-MARKETING-AUTOMATION-RUNS-RULE-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -72671,7 +75515,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "marketing_automation_runs_rule_fk",
+          "columns": [
+            "orgId",
+            "ruleId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "marketingAutomationRules",
+              "column": "orgId"
+            },
+            {
+              "table": "marketingAutomationRules",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "rule_id"
+          ],
+          "referencesTable": "marketing_automation_rules",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -72684,7 +75553,8 @@
       "collection": null,
       "relationshipsOut": [
         "REL-MARKETING-AUTOMATION-RUNS-ORG-ID",
-        "REL-MARKETING-AUTOMATION-RUNS-BRANCH-ID"
+        "REL-MARKETING-AUTOMATION-RUNS-BRANCH-ID",
+        "REL-MARKETING-AUTOMATION-RUNS-RULE-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -73062,6 +75932,14 @@
             "orgId",
             "status"
           ]
+        },
+        {
+          "name": "discount_codes_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -73415,7 +76293,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "discount_code_redemptions_discount_code_fk",
+          "columns": [
+            "orgId",
+            "discountCodeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "discountCodes",
+              "column": "orgId"
+            },
+            {
+              "table": "discountCodes",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "discount_code_id"
+          ],
+          "referencesTable": "discount_codes",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -73901,11 +76804,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "users",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -74013,16 +76912,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "user_id",
-          "referencesProperty": "users",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "users"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "device_tokens_user_fk",
+          "columns": [
+            "orgId",
+            "userId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "users",
+              "column": "orgId"
+            },
+            {
+              "table": "users",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "user_id"
+          ],
+          "referencesTable": "users",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -74198,11 +77115,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "users",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -74258,16 +77171,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "user_id",
-          "referencesProperty": "users",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "users"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "notification_preferences_user_fk",
+          "columns": [
+            "orgId",
+            "userId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "users",
+              "column": "orgId"
+            },
+            {
+              "table": "users",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "user_id"
+          ],
+          "referencesTable": "users",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -74545,7 +77476,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "portal_contact_prefs_user_fk",
+          "columns": [
+            "orgId",
+            "userId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "users",
+              "column": "orgId"
+            },
+            {
+              "table": "users",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "user_id"
+          ],
+          "referencesTable": "users",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -74847,7 +77803,80 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "portal_messages_feedback_fk",
+          "columns": [
+            "orgId",
+            "feedbackId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customerFeedback",
+              "column": "orgId"
+            },
+            {
+              "table": "customerFeedback",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "feedback_id"
+          ],
+          "referencesTable": "customer_feedback",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "portal_messages_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "portal_messages_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -74862,6 +77891,7 @@
         "REL-PORTAL-MESSAGES-ORG-ID",
         "REL-PORTAL-MESSAGES-BRANCH-ID",
         "REL-PORTAL-MESSAGES-CUSTOMER-ID",
+        "REL-PORTAL-MESSAGES-FEEDBACK-ID",
         "REL-PORTAL-MESSAGES-JOB-CARD-ID"
       ],
       "relationshipsIn": [],
@@ -75637,7 +78667,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "customer_notification_preferences_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -75865,6 +78920,14 @@
       ],
       "indexes": [
         {
+          "name": "chat_threads_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "chat_threads_org_idx",
           "unique": false,
           "columns": [
@@ -75886,7 +78949,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "chat_threads_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -75902,7 +78990,9 @@
         "REL-CHAT-THREADS-BRANCH-ID",
         "REL-CHAT-THREADS-CUSTOMER-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-CHAT-MESSAGES-THREAD-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -76150,7 +79240,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "chat_messages_thread_fk",
+          "columns": [
+            "orgId",
+            "threadId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chatThreads",
+              "column": "orgId"
+            },
+            {
+              "table": "chatThreads",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "thread_id"
+          ],
+          "referencesTable": "chat_threads",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -76163,7 +79278,8 @@
       "collection": null,
       "relationshipsOut": [
         "REL-CHAT-MESSAGES-ORG-ID",
-        "REL-CHAT-MESSAGES-BRANCH-ID"
+        "REL-CHAT-MESSAGES-BRANCH-ID",
+        "REL-CHAT-MESSAGES-THREAD-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -76557,7 +79673,6 @@
         "REL-INSURANCE-POLICIES-VEHICLE-ID"
       ],
       "relationshipsIn": [
-        "REL-INSURANCE-CLAIMS-ORG-ID",
         "REL-INSURANCE-CLAIMS-POLICY-ID",
         "REL-REPAIR-CASES-POLICY-ID"
       ],
@@ -77162,6 +80277,14 @@
           "columns": [
             "orgId",
             "incidentId"
+          ]
+        },
+        {
+          "name": "insurance_claims_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
           ]
         }
       ],
@@ -77844,6 +80967,14 @@
       ],
       "indexes": [
         {
+          "name": "insurance_incidents_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "insurance_incidents_org_number_idx",
           "unique": true,
           "columns": [
@@ -78051,11 +81182,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "insuranceIncidents",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -78230,16 +81357,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "incident_id",
-          "referencesProperty": "insuranceIncidents",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "insurance_incidents"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "insurance_incident_parties_incident_fk",
+          "columns": [
+            "orgId",
+            "incidentId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "insuranceIncidents",
+              "column": "orgId"
+            },
+            {
+              "table": "insuranceIncidents",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "incident_id"
+          ],
+          "referencesTable": "insurance_incidents",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -78769,11 +81914,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "insuranceClaims",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -78971,16 +82112,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "claim_id",
-          "referencesProperty": "insuranceClaims",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "insurance_claims"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "insurance_repair_authorizations_claim_fk",
+          "columns": [
+            "orgId",
+            "claimId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "insuranceClaims",
+              "column": "orgId"
+            },
+            {
+              "table": "insuranceClaims",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "claim_id"
+          ],
+          "referencesTable": "insurance_claims",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -79175,11 +82334,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "insuranceClaims",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -79347,16 +82502,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "claim_id",
-          "referencesProperty": "insuranceClaims",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "insurance_claims"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "insurance_claim_supplements_claim_fk",
+          "columns": [
+            "orgId",
+            "claimId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "insuranceClaims",
+              "column": "orgId"
+            },
+            {
+              "table": "insuranceClaims",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "claim_id"
+          ],
+          "referencesTable": "insurance_claims",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -80681,6 +83854,14 @@
           ]
         },
         {
+          "name": "repair_cases_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "repair_cases_org_claim_ref_open_idx",
           "unique": true,
           "columns": [
@@ -80913,11 +84094,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "repairCases",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -81032,16 +84209,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "case_id",
-          "referencesProperty": "repairCases",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "repair_cases"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "repair_case_lines_case_fk",
+          "columns": [
+            "orgId",
+            "caseId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "repairCases",
+              "column": "orgId"
+            },
+            {
+              "table": "repairCases",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "case_id"
+          ],
+          "referencesTable": "repair_cases",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -81220,11 +84415,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "repairCases",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -81340,16 +84531,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "case_id",
-          "referencesProperty": "repairCases",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "repair_cases"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "repair_case_photos_case_fk",
+          "columns": [
+            "orgId",
+            "caseId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "repairCases",
+              "column": "orgId"
+            },
+            {
+              "table": "repairCases",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "case_id"
+          ],
+          "referencesTable": "repair_cases",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -81525,11 +84734,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "repairCases",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -81645,16 +84850,34 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "case_id",
-          "referencesProperty": "repairCases",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "repair_cases"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "repair_case_decisions_case_fk",
+          "columns": [
+            "orgId",
+            "caseId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "repairCases",
+              "column": "orgId"
+            },
+            {
+              "table": "repairCases",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "case_id"
+          ],
+          "referencesTable": "repair_cases",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -83505,7 +86728,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "quality_nonconformities_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -91651,6 +94899,14 @@
       ],
       "indexes": [
         {
+          "name": "workflow_builder_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "workflow_builder_org_idx",
           "unique": false,
           "columns": [
@@ -91686,7 +94942,9 @@
         "REL-WORKFLOW-BUILDER-ORG-ID",
         "REL-WORKFLOW-BUILDER-BRANCH-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-WORKFLOW-RUNS-WORKFLOW-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -92018,6 +95276,14 @@
       ],
       "indexes": [
         {
+          "name": "workflow_runs_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "workflow_runs_org_idx",
           "unique": false,
           "columns": [
@@ -92048,7 +95314,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "workflow_runs_workflow_fk",
+          "columns": [
+            "orgId",
+            "workflowId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "workflowBuilder",
+              "column": "orgId"
+            },
+            {
+              "table": "workflowBuilder",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "workflow_id"
+          ],
+          "referencesTable": "workflow_builder",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -92063,9 +95354,12 @@
       "collection": null,
       "relationshipsOut": [
         "REL-WORKFLOW-RUNS-ORG-ID",
-        "REL-WORKFLOW-RUNS-BRANCH-ID"
+        "REL-WORKFLOW-RUNS-BRANCH-ID",
+        "REL-WORKFLOW-RUNS-WORKFLOW-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-WORKFLOW-RUN-STEPS-RUN-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -92380,7 +95674,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "workflow_run_steps_run_fk",
+          "columns": [
+            "orgId",
+            "runId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "workflowRuns",
+              "column": "orgId"
+            },
+            {
+              "table": "workflowRuns",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "run_id"
+          ],
+          "referencesTable": "workflow_runs",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -92393,7 +95712,8 @@
       "collection": null,
       "relationshipsOut": [
         "REL-WORKFLOW-RUN-STEPS-ORG-ID",
-        "REL-WORKFLOW-RUN-STEPS-BRANCH-ID"
+        "REL-WORKFLOW-RUN-STEPS-BRANCH-ID",
+        "REL-WORKFLOW-RUN-STEPS-RUN-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -95417,6 +98737,14 @@
       ],
       "indexes": [
         {
+          "name": "garage_applications_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "garage_applications_cr_number_hold_key",
           "unique": true,
           "columns": [
@@ -95454,7 +98782,12 @@
       "relationshipsOut": [
         "REL-GARAGE-APPLICATIONS-ORG-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-ORGANIZATION-ACTIVITIES-APPLICATION-ID",
+        "REL-ORGANIZATION-LICENCES-APPLICATION-ID",
+        "REL-ORGANIZATION-REPRESENTATIVES-APPLICATION-ID",
+        "REL-ORGANIZATION-VERIFICATION-STATES-APPLICATION-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -95664,7 +98997,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "organization_activities_application_fk",
+          "columns": [
+            "orgId",
+            "applicationId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "garageApplications",
+              "column": "orgId"
+            },
+            {
+              "table": "garageApplications",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "application_id"
+          ],
+          "referencesTable": "garage_applications",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -95677,7 +99035,8 @@
       "collection": null,
       "relationshipsOut": [
         "REL-ORGANIZATION-ACTIVITIES-ORG-ID",
-        "REL-ORGANIZATION-ACTIVITIES-BRANCH-ID"
+        "REL-ORGANIZATION-ACTIVITIES-BRANCH-ID",
+        "REL-ORGANIZATION-ACTIVITIES-APPLICATION-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -95994,7 +99353,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "organization_licences_application_fk",
+          "columns": [
+            "orgId",
+            "applicationId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "garageApplications",
+              "column": "orgId"
+            },
+            {
+              "table": "garageApplications",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "application_id"
+          ],
+          "referencesTable": "garage_applications",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -96007,7 +99391,8 @@
       "collection": null,
       "relationshipsOut": [
         "REL-ORGANIZATION-LICENCES-ORG-ID",
-        "REL-ORGANIZATION-LICENCES-BRANCH-ID"
+        "REL-ORGANIZATION-LICENCES-BRANCH-ID",
+        "REL-ORGANIZATION-LICENCES-APPLICATION-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -96368,7 +99753,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "organization_representatives_application_fk",
+          "columns": [
+            "orgId",
+            "applicationId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "garageApplications",
+              "column": "orgId"
+            },
+            {
+              "table": "garageApplications",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "application_id"
+          ],
+          "referencesTable": "garage_applications",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -96381,7 +99791,8 @@
       "collection": null,
       "relationshipsOut": [
         "REL-ORGANIZATION-REPRESENTATIVES-ORG-ID",
-        "REL-ORGANIZATION-REPRESENTATIVES-BRANCH-ID"
+        "REL-ORGANIZATION-REPRESENTATIVES-BRANCH-ID",
+        "REL-ORGANIZATION-REPRESENTATIVES-APPLICATION-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -96691,7 +100102,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "organization_verification_states_application_fk",
+          "columns": [
+            "orgId",
+            "applicationId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "garageApplications",
+              "column": "orgId"
+            },
+            {
+              "table": "garageApplications",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "application_id"
+          ],
+          "referencesTable": "garage_applications",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -96704,7 +100140,8 @@
       "collection": null,
       "relationshipsOut": [
         "REL-ORGANIZATION-VERIFICATION-STATES-ORG-ID",
-        "REL-ORGANIZATION-VERIFICATION-STATES-BRANCH-ID"
+        "REL-ORGANIZATION-VERIFICATION-STATES-BRANCH-ID",
+        "REL-ORGANIZATION-VERIFICATION-STATES-APPLICATION-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,

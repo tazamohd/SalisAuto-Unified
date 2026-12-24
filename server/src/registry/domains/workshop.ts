@@ -181,6 +181,8 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       discountHalalas: count(row.discountHalalas),
       totalHalalas: count(row.totalHalalas),
       jobCardId: row.jobCardId,
+      /* The customer its invoice bills, who may not be the job card's. */
+      customerId: row.customerId ?? null,
       /* The submitter, for the SOD row check: whoever raised the estimate may
        * not also approve it (F-004 client half). `approvedBy` is exposed beside
        * it so a screen can show who did approve, once one has. */
@@ -194,6 +196,12 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
         ? new Date(row.customerSignedAt as string | Date).toISOString()
         : null,
       customerSignatureChannel: row.customerSignatureChannel ?? null,
+      /* Set only when staff recorded the signature on the customer's behalf
+       * (0187): who, why, and how the customer said yes. */
+      customerSignedByUserId: row.customerSignedByUserId ?? null,
+      customerSignedByName: row.customerSignedByName ?? null,
+      customerSignatureNote: row.customerSignatureNote ?? null,
+      customerSignatureMethod: row.customerSignatureMethod ?? null,
       /* The column has been on the schema since the estimate router accepted
        * it on create; `present()` never exposed it, so no screen could refuse
        * an approval on an expired estimate or show the customer a deadline —

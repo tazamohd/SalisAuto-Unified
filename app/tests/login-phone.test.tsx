@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { renderWithProviders } from './helpers/render'
 
 vi.mock('@/data/repository', async (importOriginal) => ({
@@ -95,6 +95,38 @@ describe('Login — mobile OTP', () => {
       otp: '482910',
       purpose: 'login',
     })
+  })
+
+  it('hands an owed second factor to the code screen and opens no session', async () => {
+    /* A texted code is one factor. An account with an authenticator gets the
+     * same ticket a password sign-in does, and the reader lands on the code
+     * screen rather than a dashboard (MfaChallenge, server/src/auth/service.ts). */
+    const ticket = 'ticket-handed-over-by-the-phone-step'
+    const base = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((url: unknown, init?: RequestInit) =>
+      String(url).endsWith('/auth/verify-otp')
+        ? json({ mfaRequired: true, mfaToken: ticket, methods: ['totp', 'recovery_code'] })
+        : base(url, init),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/two-factor-verification" element={<TicketProbe />} />
+        <Route path="/dashboard" element={<h1>Dashboard landed</h1>} />
+      </Routes>,
+      { route: '/login' },
+    )
+    await user.click(screen.getByRole('tab', { name: 'Mobile number' }))
+    await user.type(screen.getByRole('textbox', { name: 'Mobile number' }), '055 123 4567')
+    await user.click(screen.getByRole('button', { name: 'Send code' }))
+    await user.type(await screen.findByLabelText('One-time code'), '482910')
+    await user.click(screen.getByRole('button', { name: 'Verify and sign in' }))
+
+    expect(await screen.findByTestId('ticket')).toHaveTextContent(ticket)
+    expect(screen.queryByText('Dashboard landed')).toBeNull()
+    expect(window.localStorage.getItem('salis-refresh')).toBeNull()
+    expect(requestCall('/auth/me')).toBeUndefined()
   })
 
   it('validates the number without calling the API', async () => {
@@ -206,3 +238,9 @@ describe('Login — mobile OTP', () => {
     expect(await screen.findByText('يرجى إدخال رقم الجوال.')).toBeInTheDocument()
   })
 })
+
+/** Stands in for the code screen: shows the ticket it was handed. */
+function TicketProbe() {
+  const state = useLocation().state as { mfaToken?: string } | null
+  return <span data-testid="ticket">{state?.mfaToken}</span>
+}

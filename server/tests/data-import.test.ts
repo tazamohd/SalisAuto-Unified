@@ -72,11 +72,11 @@ describe('dry run', () => {
 
   it('returns every row\'s errors with the line and column', async () => {
     const csv = [
-      'name,sku,priceHalalas,backorderable',
-      `Good filter,DRY-${ulid()},1840,false`,
-      `Decimal price,DRY-${ulid()},18.40,false`,
-      `,DRY-${ulid()},100,maybe`,
-      `Negative,DRY-${ulid()},-3,true`,
+      'name,sku,priceHalalas,costHalalas,backorderable',
+      `Good filter,DRY-${ulid()},1840,1200,false`,
+      `Decimal price,DRY-${ulid()},18.40,1200,false`,
+      `,DRY-${ulid()},100,1200,maybe`,
+      `Negative,DRY-${ulid()},-3,1200,true`,
     ].join('\n')
     const body = (await importCsv('parts', csv)).json() as Result
     expect(body.rows).toBe(4)
@@ -165,7 +165,7 @@ describe('real run', () => {
     const tag = ulid().slice(-8)
     const v = await importCsv('vehicles', `plate,makeModel,mileageKm\nIMP ${tag},Toyota Hilux 2021,42000\n`, { dryRun: false })
     expect(v.statusCode, v.body).toBe(200)
-    const p = await importCsv('parts', `name,sku,priceHalalas,openingStock\nImported pad,IMP-${tag},9500,4\n`, { dryRun: false })
+    const p = await importCsv('parts', `name,sku,priceHalalas,costHalalas,openingStock\nImported pad,IMP-${tag},9500,6000,4\n`, { dryRun: false })
     expect(p.statusCode, p.body).toBe(200)
     const stock = (await withAuthPlane(admin.db, (tx) =>
       tx.execute(sql`select on_hand, reserved, price_halalas from parts where sku = ${`IMP-${tag}`}`),

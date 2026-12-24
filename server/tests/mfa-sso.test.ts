@@ -19,6 +19,8 @@ import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
 import { systemPrincipal } from '../src/db/tenant'
 import { base32Encode, currentStep, hotp, totpAt } from '../src/auth/totp'
+import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
+import { REFRESH_COOKIE } from '../src/auth/cookies'
 import { SEED, startHarness, type Harness } from './harness'
 import { httpMock, json } from './provider-mocks'
 
@@ -31,6 +33,7 @@ let harness: Harness
 let live: FastifyInstance
 let idp: Awaited<ReturnType<typeof startOidcMock>>
 let orgSlug: string
+let codes: MemoryTransport
 
 /* --------------------------------------------------------------- OIDC mock */
 
@@ -199,7 +202,8 @@ beforeAll(async () => {
   idp = await startOidcMock()
   Object.assign(process.env, LIVE_ENV)
   try {
-    live = await buildApp({ db: harness.handle.db, env: harness.env })
+    codes = memoryTransport()
+    live = await buildApp({ db: harness.handle.db, env: harness.env, otpTransport: codes })
     await live.ready()
   } finally {
     for (const key of Object.keys(LIVE_ENV)) delete process.env[key]
@@ -212,7 +216,7 @@ beforeAll(async () => {
     orgSlug = row.slug
   }
   const admin = systemPrincipal(SEED.orgId, SEED.systemUserId)
-  for (const email of ['owner@salisauto.sa', 'manager@salisauto.sa', 'finance@salisauto.sa']) {
+  for (const email of ['owner@salisauto.sa', 'manager@salisauto.sa', 'finance@salisauto.sa', 'hr@salisauto.sa']) {
     const id = userIds.get(email)
     if (id) await live.auth.service.setPassword(admin, { userId: id }, PASSWORD, {})
   }
@@ -315,6 +319,41 @@ describe('TOTP', () => {
     expect((await call('POST', '/auth/2fa/disable', { code: '123456' }, token)).statusCode).toBe(400)
     expect((await call('POST', '/auth/2fa/disable', { code: fresh[0] }, token)).statusCode).toBe(204)
     expect((await signIn(email)).json().accessToken).toBeTypeOf('string')
+  })
+
+  it('stops a phone-code sign-in at the second factor too', async () => {
+    /* A texted code proves possession of the phone, which is one factor, the
+     * same as a password. An account that turned on an authenticator must not
+     * be able to skip it by choosing the phone tab. Its own user, so the
+     * enrolment does not reach the tests that sign in by password. */
+    const email = 'hr@salisauto.sa'
+    const destination = '+966550009001'
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.execute(sql`update users set phone = ${destination} where id = ${userIds.get(email)}`),
+    )
+    const first = (await signIn(email)).json()
+    const { secret } = (await call('POST', '/auth/2fa/enrol', {}, first.accessToken)).json()
+    const step = currentStep()
+    const confirmed = await call('POST', '/auth/2fa/confirm', { code: totpAt(secret, step) }, first.accessToken)
+    expect(confirmed.statusCode, confirmed.body).toBe(200)
+
+    const issued = await call('POST', '/auth/request-otp', { channel: 'sms', destination, purpose: 'login' })
+    expect(issued.statusCode, issued.body).toBe(202)
+    const otp = codes.codeFor(destination)
+    const challenged = await call('POST', '/auth/verify-otp', { destination, otp, purpose: 'login' })
+    expect(challenged.statusCode, challenged.body).toBe(200)
+    const ticket = challenged.json()
+    expect(ticket).toMatchObject({ mfaRequired: true, methods: ['totp', 'recovery_code'] })
+    expect(ticket.accessToken).toBeUndefined()
+    expect(ticket.refreshToken).toBeUndefined()
+    /* The device correlator may be set, as on any sign-in attempt; the
+     * refresh cookie, which would be a session, must not be. */
+    expect(String(challenged.headers['set-cookie'] ?? '')).not.toContain(`${REFRESH_COOKIE}=`)
+
+    const verified = await call('POST', '/auth/2fa/verify', { mfaToken: ticket.mfaToken, code: totpAt(secret, step + 1) })
+    expect(verified.statusCode, verified.body).toBe(200)
+    expect(verified.json().accessToken).toBeTypeOf('string')
+    expect(verified.json().user.email).toBe(email)
   })
 
   it('refuses a forged or expired MFA ticket, and an access token used as one', async () => {

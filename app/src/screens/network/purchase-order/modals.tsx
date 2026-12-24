@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef } from 'react'
 import { z } from 'zod'
+import { checkPurchaseOrderSendDate } from '@contract/rules/procurement'
 import { Button } from '@/components/ui/Button'
 import {
   Field,
@@ -18,6 +19,8 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { type PurchaseOrderRow, type PurchaseOrderLineRow } from '@/data/repository'
 import { canApprove as roleCanApprove } from '@/data/rbac'
+import { todayIso } from '@/lib/formatDate'
+import { storedDay, useWorkshopTimeZone } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -248,6 +251,86 @@ export function SupplierModal({
             {t('Cancel')}
           </Button>
           <SubmitButton label="Add Supplier" />
+        </FormActions>
+      </Form>
+    </Modal>
+  )
+}
+
+/* ═════════════════════════════════════════ the expected date of an approved PO */
+
+/** Moves the expected delivery date of an approved order that has not been
+ *  sent: the send step refuses a date that has passed, and nothing else on an
+ *  approved order may change. The server owns the final check. */
+export function ExpectedDateModal({
+  order,
+  api,
+  onClose,
+  onSaved,
+}: {
+  order: PurchaseOrderRow
+  api: ProcurementApi
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const timeZone = useWorkshopTimeZone()
+  const today = todayIso(new Date(), timeZone)
+  const schema = useMemo(
+    () =>
+      z
+        .object({ expectedDate: z.string().trim().min(1, 'Set the expected delivery date.') })
+        .superRefine((values, ctx) => {
+          const failure = checkPurchaseOrderSendDate({ expectedDate: values.expectedDate, orderedOn: today })
+          if (failure) ctx.addIssue({ code: 'custom', path: ['expectedDate'], message: failure.message })
+        }),
+    [today]
+  )
+
+  const form = useZodForm({
+    schema,
+    initial: { expectedDate: storedDay(order.expectedAt) ?? '' },
+    async onSubmit(values) {
+      try {
+        await api.setExpectedDate(order.id, values.expectedDate)
+      } catch (error) {
+        throw asProcurementFormError(error)
+      }
+      toast.show({ title: t('Expected date updated'), description: order.code })
+      onSaved()
+    },
+  })
+
+  const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
+  const close = useCallback(() => {
+    void confirmDiscard().then((ok) => {
+      if (ok) onClose()
+    })
+  }, [confirmDiscard, onClose])
+
+  return (
+    <Modal
+      open
+      onClose={close}
+      variant="crud"
+      icon="Calendar"
+      title={t('Change expected date')}
+      description={t('Only the expected delivery date of an approved order can change.')}
+      meta={
+        <span dir="ltr" className="font-mono">
+          {order.code}
+        </span>
+      }
+    >
+      <Form form={form}>
+        <FormErrorSummary />
+        <Field name="expectedDate" label="Expected Delivery" kind="date" required />
+        <FormActions>
+          <Button variant="subtle" size="lg" onClick={close} disabled={form.pending}>
+            {t('Cancel')}
+          </Button>
+          <SubmitButton label="Save date" />
         </FormActions>
       </Form>
     </Modal>

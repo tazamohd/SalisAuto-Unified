@@ -31,15 +31,31 @@ afterAll(async () => {
 let seq = 0
 async function createPart(overrides: Record<string, unknown> = {}): Promise<{ _id: string; sku: string }> {
   seq += 1
+  /* `costHalalas: undefined` asks for a part with no cost on record — a
+   * state only a part that predates the pricing rule can be in, since a new
+   * part cannot be created without one. A part that says nothing about its
+   * cost is an ordinary priced one. */
+  const wantsNoCost = 'costHalalas' in overrides
+  const { costHalalas: _wanted, ...rest } = overrides as { costHalalas?: number }
   const created = await api('owner').post('/api/v1/inventory', undefined, {
     name: `Stock posting part ${seq}`,
     sku: `SP-INV-${String(seq).padStart(4, '0')}`,
     priceHalalas: 4_500,
     costHalalas: 3_000,
     openingStock: 10,
-    ...overrides,
+    ...rest,
   })
-  return expectStatus(created, 201) as { _id: string; sku: string }
+  const part = expectStatus(created, 201) as { _id: string; sku: string }
+  if (wantsNoCost) await clearCost(part._id)
+  return part
+}
+
+/** Clears a part's cost, the way a part that predates the pricing rule
+ *  carries none. */
+async function clearCost(partId: string): Promise<void> {
+  await withAuthPlane(harness.handle.db, async (tx) => {
+    await tx.execute(sql`update parts set cost_halalas = null where id = ${partId}`)
+  })
 }
 
 async function move(partId: string, body: Record<string, unknown>) {

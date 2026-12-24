@@ -64,7 +64,7 @@ function domains(t: T): readonly Domain[] {
     {
       key: 'admin', icon: 'ShieldCheck', name: t('Administration'), arabic: 'الإدارة',
       blurb: t('Organisation, branch, user — the boundaries a workshop draws around itself, enforced by row-level security rather than by a policy document nobody has read. The permission matrix is edited here, in the open.'),
-      modules: [t('Tenants, branches, users — territory'), t('14 roles × 39 modules — the matrix'), t('Audit log — every change, every refusal')],
+      modules: [t('Tenants, branches, users — territory'), t('14 roles × 41 modules — the matrix'), t('Audit log — every change, every refusal')],
     },
     {
       key: 'auth', icon: 'KeyRound', name: t('Authentication'), arabic: 'الدخول',
@@ -194,7 +194,7 @@ export function PublicPlatformArchitecture() {
 
       <h2 className="mb-1.5 mt-2 font-display text-xl font-bold text-heading">{t('Fourteen roles')}</h2>
       <p className="mb-6 mt-0 text-sm text-muted">
-        {t('A role is not a menu; it is a boundary. Thirty-nine permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
+        {t('A role is not a menu; it is a boundary. Forty-one permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
       </p>
       <div className="mb-12 flex flex-col gap-2">
         {roles(t).map((role) => (

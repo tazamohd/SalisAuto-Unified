@@ -12,11 +12,11 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 61 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -47,14 +47,14 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
-| `invoices` | `org_id` | `estimates` | mandatory | FK |
+| `invoices` | `org_id` | `organizations` | mandatory | FK |
 | `invoices` | `branch_id` | `branches` | optional | **convention only** |
 | `invoices` | `customer_id` | `customers` | optional | **convention only** |
 | `invoices` | `job_card_id` | `job_cards` | optional | **convention only** |
 | `invoices` | `estimate_id` | `estimates` | optional | FK |
 | `invoices` | `vehicle_id` | `vehicles` | optional | **convention only** |
-| `invoices` | `discount_code_id` | `discount_codes` | optional | **convention only** |
-| `payments` | `org_id` | `invoices` | mandatory | FK |
+| `invoices` | `discount_code_id` | `discount_codes` | optional | FK |
+| `payments` | `org_id` | `organizations` | mandatory | FK |
 | `payments` | `branch_id` | `branches` | optional | **convention only** |
 | `payments` | `invoice_id` | `invoices` | optional | FK |
 | `receipts` | `org_id` | `organizations` | mandatory | FK |
@@ -71,17 +71,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 3 |
-| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 12 |
-| POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
+| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 14 |
+| POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 6 |
 | GET | `/api/v1/daily-close` | payments:v | explicit | — | 3 |
 | POST | `/api/v1/daily-close` | payments:a | explicit | yes | 3 |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
-| POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 4 |
-| POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 3 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 12 |
+| POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 4 |
+| POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 5 |
+| POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 4 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 13 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 4 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines` | invoices:? | generated | — | 2 |
@@ -89,22 +89,23 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 71 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 11 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 75 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 29 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 12 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 11 |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 13 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 4 |
+| POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 5 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 46 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 50 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 35 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 36 |
+| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 25 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
 | GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
@@ -220,7 +221,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **6 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 13 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

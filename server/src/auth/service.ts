@@ -16,7 +16,7 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   IMPERSONATION_MAX_MINUTES,
@@ -25,6 +25,7 @@ import {
   defaultServicesFor,
   normalizeLoginPhone,
   ROLE_IDS,
+  STAFF_ACCOUNT_ROLES,
   roleId,
   scopeOf,
   type ImpersonationBanner,
@@ -36,6 +37,7 @@ import {
   type PublicGarage,
   type PublicGarageQuery,
   type RoleId,
+  type StaffCreationWarning,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import {
@@ -316,7 +318,9 @@ export interface MfaChallenge {
 }
 
 /** How a session was opened, for the audit row. */
-export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
+/** `pin` is a customer's PIN on a device that has already completed a texted
+ *  code (`auth/customer-pin.ts`) — never a PIN alone. */
+export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso' | 'pin'
 
 export interface RequestFacts {
   ip?: string
@@ -956,6 +960,42 @@ export function createAuthService(deps: AuthDeps) {
     return { tokens, user }
   }
 
+  /** Where every one-factor sign-in ends, a password or a texted code alike. A
+   *  confirmed TOTP enrolment makes that factor one of two: no session is
+   *  opened, only a short ticket naming the user, which `redeemSecondFactor`
+   *  turns into one after the code checks out. Kept in one place so that
+   *  turning on an authenticator cannot be sidestepped by choosing a
+   *  different first factor. */
+  async function finishFirstFactor(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: Extract<SignInMethod, 'password' | 'otp'>,
+    rememberMe = false,
+  ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
+    const [enrolled] = await withAuthPlane(db, (tx) =>
+      tx
+        .select({ id: userMfa.id })
+        .from(userMfa)
+        .where(
+          and(
+            eq(userMfa.userId, user.id),
+            eq(userMfa.orgId, user.orgId),
+            isNotNull(userMfa.totpConfirmedAt),
+            isNull(userMfa.deletedAt),
+          ),
+        )
+        .limit(1),
+    )
+    if (enrolled) {
+      return {
+        mfaRequired: true,
+        mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId, rememberMe }),
+        methods: ['totp', 'recovery_code'],
+      }
+    }
+    return startSession(user, facts, method, rememberMe)
+  }
+
   return {
     /** `POST /auth/login`. */
     async login(
@@ -1035,32 +1075,7 @@ export function createAuthService(deps: AuthDeps) {
         })
       }
 
-      /* A confirmed TOTP enrolment makes the password step one of two. No
-       * session is opened here — only a short ticket naming the user, which
-       * `redeemSecondFactor` turns into one after the code checks out. */
-      const [enrolled] = await withAuthPlane(db, (tx) =>
-        tx
-          .select({ id: userMfa.id })
-          .from(userMfa)
-          .where(
-            and(
-              eq(userMfa.userId, user.id),
-              eq(userMfa.orgId, user.orgId),
-              isNotNull(userMfa.totpConfirmedAt),
-              isNull(userMfa.deletedAt),
-            ),
-          )
-          .limit(1),
-      )
-      if (enrolled) {
-        return {
-          mfaRequired: true,
-          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId, rememberMe }),
-          methods: ['totp', 'recovery_code'],
-        }
-      }
-
-      return startSession(user, facts, 'password', rememberMe)
+      return finishFirstFactor(user, facts, 'password', rememberMe)
     },
 
     /** Opens a session for a user whose identity another factor has already
@@ -1464,7 +1479,11 @@ export function createAuthService(deps: AuthDeps) {
      *  Answers the same way whether the number has no pending account or the
      *  code is simply wrong: a caller must not learn which phone numbers have
      *  registered here by watching the error change. */
-    async verifyCustomer(phone: string, code: string, facts: RequestFacts): Promise<void> {
+    async verifyCustomer(
+      phone: string,
+      code: string,
+      facts: RequestFacts,
+    ): Promise<{ userId: string; orgId: string; branchId: string | null; customerId: string }> {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
@@ -1486,15 +1505,23 @@ export function createAuthService(deps: AuthDeps) {
               eq(users.role, 'customer'),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
-              /* The link is what ties the code's destination to an account:
-               * the phone number lives on the `customers` row, not on `users`. */
-              eq(
+              /* The account's own sign-in phone — the number `registerCustomer`
+               * wrote and texted — ties the code to the account. Never the
+               * `customers.phone` contact field: staff with `customers:e`
+               * can edit that, and since this answer can now open the
+               * customer's session, matching on it would let them point a
+               * pending account at their own phone and sign in as the
+               * customer. A staff-created pending account with no login phone
+               * of its own simply never matches here. */
+              eq(users.phone, destination),
+              /* 0185: a record flagged as another's duplicate, or deleted, is
+               * never the one a code is for — the record of reference is. */
+              inArray(
                 users.customerId,
                 tx
                   .select({ id: customers.id })
                   .from(customers)
-                  .where(and(eq(customers.phone, destination), isNull(customers.deletedAt), isNull(customers.duplicateOfId)))
-                  .limit(1),
+                  .where(and(isNull(customers.deletedAt), isNull(customers.duplicateOfId))),
               ),
             ),
           )
@@ -1524,6 +1551,15 @@ export function createAuthService(deps: AuthDeps) {
           ...facts,
         })
       })
+      /* The activated identity, for a caller that opens the session in the
+       * same answer (`signIn` / `pin` on `/public/customers/verify-otp`). The
+       * link is never null here: the update above matched on it. */
+      return {
+        userId: activated.id,
+        orgId: activated.orgId,
+        branchId: activated.branchId,
+        customerId: activated.customerId as string,
+      }
     },
 
     /** Another code to the same number. `issueChallenge` enforces the cooldown,
@@ -1538,13 +1574,21 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select({ id: users.id })
           .from(users)
-          .innerJoin(customers, eq(customers.id, users.customerId))
           .where(
             and(
-              eq(customers.phone, destination),
-              /* 0185: a record flagged as another's duplicate is never the one
-               * a code is for — the record of reference is. */
-              isNull(customers.duplicateOfId),
+              /* The account's sign-in phone, as `verifyCustomer` matches it —
+               * never the staff-editable `customers.phone`. */
+              eq(users.phone, destination),
+              eq(users.role, 'customer'),
+              /* 0185: a record flagged as another's duplicate, or deleted, is
+               * never the one a code is for — the record of reference is. */
+              inArray(
+                users.customerId,
+                tx
+                  .select({ id: customers.id })
+                  .from(customers)
+                  .where(and(isNull(customers.deletedAt), isNull(customers.duplicateOfId))),
+              ),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
             ),
@@ -1728,8 +1772,8 @@ export function createAuthService(deps: AuthDeps) {
       },
       facts: RequestFacts,
     ): Promise<
-      | { mode: 'direct'; user: AuthenticatedUser; temporaryPassword: string; employeeRecord: EmployeeRecordOutcome }
-      | { mode: 'invite'; user: AuthenticatedUser; expiresAt: Date; employeeRecord: EmployeeRecordOutcome }
+      | { mode: 'direct'; user: AuthenticatedUser; temporaryPassword: string; employeeRecord: EmployeeRecordOutcome; warnings: StaffCreationWarning[] }
+      | { mode: 'invite'; user: AuthenticatedUser; expiresAt: Date; employeeRecord: EmployeeRecordOutcome; warnings: StaffCreationWarning[] }
     > {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
@@ -1758,9 +1802,55 @@ export function createAuthService(deps: AuthDeps) {
           'email',
         )
       }
+      /* A name the organization already uses is a warning, never a refusal.
+       *
+       *  Two members of staff may be called the same thing, and the account
+       *  the administrator asked for is still the account they asked for: a
+       *  duplicate is worth saying out loud, not worth refusing. So the
+       *  answer carries a warning and the account is created - the warning
+       *  never becomes a rollback.
+       *
+       *  The comparison is against this organization's *staff accounts* only
+       *  (`STAFF_ACCOUNT_ROLES`). The `users` table also holds the customer
+       *  and supplier portal logins, and a garage with a thousand customer
+       *  accounts must not be told that every new employee collides with
+       *  somebody who once booked a repair.
+       *
+       *  The comparison is case-insensitive, because "Omar" and "omar" are
+       *  the same name on a board, and it is scoped to this organization:
+       *  another tenant's staff are none of this caller's business. The
+       *  organization predicate is explicit for the same reason the branch
+       *  check below is: a platform principal sees every tenant's users. */
+      const warnings: StaffCreationWarning[] = []
+      const sameName = await withTenant(db, principal, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(
+            and(
+              eq(users.orgId, principal.orgId),
+              inArray(users.role, [...STAFF_ACCOUNT_ROLES]),
+              sql`lower(${users.name}) = lower(${name})`,
+              isNull(users.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      if (sameName.length > 0) {
+        warnings.push({
+          code: 'duplicate_name',
+          name,
+          message: 'Another staff account in this organization already uses this name.',
+        })
+      }
 
-      /* OC-07, validated before anything is written and before the branch
-       * read below, so a bad date costs no queries. */
+      /* OC-07. When an end date is given it is checked here — before the
+       * branch read below and before anything is written — so a refused date
+       * never reaches the insert. An absent date means no expiry.
+       *
+       * The check is not query-free: the email and the duplicate-name reads
+       * above have already run by this point. What it buys is that no
+       * account row is written for a date the account could never use. */
       let expiresAt: Date | null = null
       if (input.expiresAt) {
         const parsed = new Date(input.expiresAt)
@@ -1869,7 +1959,7 @@ export function createAuthService(deps: AuthDeps) {
           })
           return { user: toUser(row as UserRow), employeeRecord }
         })
-        return { mode: 'direct', user: created.user, temporaryPassword, employeeRecord: created.employeeRecord }
+        return { mode: 'direct', user: created.user, temporaryPassword, employeeRecord: created.employeeRecord, warnings }
       }
 
       const created = await withTenant(db, principal, async (tx) => {
@@ -1924,7 +2014,7 @@ export function createAuthService(deps: AuthDeps) {
         })
       })
 
-      return { mode: 'invite', user: created.user, expiresAt: issued.expiresAt, employeeRecord: created.employeeRecord }
+      return { mode: 'invite', user: created.user, expiresAt: issued.expiresAt, employeeRecord: created.employeeRecord, warnings }
     },
 
     /** `GET /auth/invite/:token` — a read-only look, so the acceptance screen
@@ -2942,11 +3032,13 @@ export function createAuthService(deps: AuthDeps) {
 
     /** Exchange a fresh SMS code for an ordinary session. The code, account
      * status, account expiry, tenant status, administrator allowlist and device
-     * audit all pass through the same guards as every other sign-in method. */
+     * audit all pass through the same guards as every other sign-in method.
+     * The code is one factor, like a password: an account with a confirmed
+     * authenticator gets the same second-factor ticket `login` returns. */
     async loginWithOtp(
       input: { destination: string; code: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const destination = normalizeLoginPhone(input.destination)
       if (!destination) {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
@@ -2980,7 +3072,7 @@ export function createAuthService(deps: AuthDeps) {
       assertAccountNotExpired(row)
       const user = toUser(row)
       await throttle.succeed(throttleKeys)
-      return startSession(user, facts, 'otp')
+      return finishFirstFactor(user, facts, 'otp')
     },
 
     /* ── OC-07: support impersonation ── */

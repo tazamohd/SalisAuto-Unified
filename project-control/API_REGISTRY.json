@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1572,
+    "endpoints": 1592,
     "generated": 757,
-    "explicit": 815,
-    "unauthenticated": 35,
-    "withPermissionGuard": 1472,
+    "explicit": 835,
+    "unauthenticated": 36,
+    "withPermissionGuard": 1481,
     "withOtherNamedGuard": 23,
-    "idempotent": 20,
-    "withTests": 1572
+    "idempotent": 21,
+    "withTests": 1592
   },
   "collections": [
     {
@@ -956,7 +956,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ]
     },
     {
       "key": "cannedJobs",
@@ -1344,7 +1346,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "impersonation.accountExpired"
+      ]
     },
     {
       "key": "departments",
@@ -1828,7 +1832,7 @@
       "key": "expenses",
       "path": "accounting/expenses",
       "table": "expenses",
-      "module": "accounting",
+      "module": "expenses",
       "entity": "expense",
       "search": [
         "code",
@@ -4416,6 +4420,7 @@
       "tests": [
         "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS"
       ]
     },
@@ -4456,7 +4461,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -4728,6 +4734,41 @@
       ]
     },
     {
+      "id": "API-PUT-ACCOUNTING-BANK-ACCOUNTS-OPENING-BALANCE",
+      "method": "PUT",
+      "path": "/api/v1/accounting/bank-accounts/opening-balance",
+      "source": "server/src/routes/bank.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "accounting",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "bank-reconciliation.BankAccountOpeningBalance",
+        "bank-reconciliation.bankAccountOpeningBalance",
+        "bank-reconciliation.bankAccountSummaryRow"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ACCOUNTING-BANK-ACCOUNTS-SUMMARY",
       "method": "GET",
       "path": "/api/v1/accounting/bank-accounts/summary",
@@ -4757,6 +4798,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS",
         "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS"
       ]
     },
@@ -4807,6 +4849,8 @@
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
@@ -4858,6 +4902,8 @@
         "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
@@ -5187,11 +5233,11 @@
       "path": "/api/v1/accounting/expenses",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
-      "domain": "accounting",
+      "domain": "expenses",
       "contracts": [],
       "purpose": "List the collection with search, sort, filter and pagination — expense.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": null,
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -5222,7 +5268,48 @@
       "tests": [
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ACCOUNTING-EXPENSES",
+      "method": "POST",
+      "path": "/api/v1/accounting/expenses",
+      "source": "server/src/routes/expenses.ts",
+      "kind": "EXPLICIT",
+      "domain": "expenses",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "expenses",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "expenses",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "expense.ExpenseCreate",
+        "expense.expenseCreate"
+      ],
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS"
       ]
     },
     {
@@ -5231,11 +5318,11 @@
       "path": "/api/v1/accounting/expenses/:id",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
-      "domain": "accounting",
+      "domain": "expenses",
       "contracts": [],
       "purpose": "Read one row by ULID or business code — expense.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": null,
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -5265,6 +5352,9 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
@@ -5275,15 +5365,15 @@
       "path": "/api/v1/accounting/expenses/:id/approve",
       "source": "server/src/routes/expenses.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "a",
       "guards": [
         {
           "kind": "permission",
-          "module": "accounting",
+          "module": "expenses",
           "action": "a"
         },
         {
@@ -5305,7 +5395,10 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -5315,10 +5408,10 @@
       "path": "/api/v1/accounting/expenses/:id/history",
       "source": "server/src/routes/history.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "v",
       "guards": [
         {
@@ -5337,6 +5430,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -5346,15 +5440,15 @@
       "path": "/api/v1/accounting/expenses/:id/pay",
       "source": "server/src/routes/expenses.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "e",
       "guards": [
         {
           "kind": "permission",
-          "module": "accounting",
+          "module": "expenses",
           "action": "e"
         }
       ],
@@ -5368,8 +5462,11 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -5379,11 +5476,11 @@
       "path": "/api/v1/accounting/expenses/export",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
-      "domain": "accounting",
+      "domain": "expenses",
       "contracts": [],
       "purpose": "Export the filtered collection as a file — expense.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": null,
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -5413,6 +5510,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -5422,15 +5520,15 @@
       "path": "/api/v1/accounting/expenses/summary",
       "source": "server/src/routes/expenses.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "v",
       "guards": [
         {
           "kind": "permission",
-          "module": "accounting",
+          "module": "expenses",
           "action": "v"
         }
       ],
@@ -5447,6 +5545,9 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
@@ -5496,6 +5597,7 @@
         "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ENTRY-SEARCH-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
@@ -5538,7 +5640,11 @@
         "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
@@ -5695,6 +5801,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
@@ -5823,6 +5930,7 @@
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS"
       ]
     },
@@ -5867,6 +5975,7 @@
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS"
       ]
     },
@@ -6102,7 +6211,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -6139,7 +6249,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -6219,6 +6330,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6264,6 +6376,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6600,7 +6713,10 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
     {
@@ -6639,6 +6755,9 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
+        "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -6946,7 +7065,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -6984,9 +7104,12 @@
       "tests": [
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-RECONCILE-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
@@ -7177,6 +7300,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS"
       ]
     },
@@ -7211,6 +7335,9 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
@@ -7246,6 +7373,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
@@ -7282,6 +7411,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
@@ -7320,6 +7450,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-AGING-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
       ]
@@ -7352,6 +7483,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
@@ -7393,6 +7525,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
       ]
@@ -7425,6 +7558,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
@@ -7463,6 +7597,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-AGING-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
       ]
@@ -7500,6 +7635,7 @@
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-BUDGETS-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
@@ -7535,6 +7671,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
@@ -7579,6 +7716,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
       ]
@@ -7616,6 +7754,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -7653,6 +7792,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -7699,6 +7839,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
     },
@@ -7731,7 +7872,10 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-AGING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -7739,6 +7883,7 @@
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },
@@ -8000,6 +8145,7 @@
       "tests": [
         "TS-SERVER-TESTS-AGING-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -8007,6 +8153,7 @@
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },
@@ -8045,6 +8192,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
@@ -8135,6 +8283,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8280,6 +8429,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -8327,6 +8477,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8373,6 +8524,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-EDGE-CASES-TEST-TS",
@@ -8720,6 +8872,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
     },
@@ -8754,6 +8908,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
     },
@@ -9542,7 +9697,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
       ]
     },
     {
@@ -9710,6 +9866,7 @@
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-DUPLICATE-NAME-TEST-TS",
         "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
@@ -12608,7 +12765,9 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12693,6 +12852,7 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12719,9 +12879,12 @@
       "audited": false,
       "transactional": false,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12776,6 +12939,8 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12809,6 +12974,254 @@
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-AUTH-CUSTOMER-PIN",
+      "method": "DELETE",
+      "path": "/api/v1/auth/customer/pin",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AUTH-CUSTOMER-PIN",
+      "method": "GET",
+      "path": "/api/v1/auth/customer/pin",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-AUTH-CUSTOMER-PIN",
+      "method": "PUT",
+      "path": "/api/v1/auth/customer/pin",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.customerPinSetBody"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AUTH-CUSTOMER-PIN-DEVICES",
+      "method": "GET",
+      "path": "/api/v1/auth/customer/pin/devices",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-CUSTOMER-PIN-DEVICES",
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/devices",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.customerPinTrustBody"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-AUTH-CUSTOMER-PIN-DEVICES-ID",
+      "method": "DELETE",
+      "path": "/api/v1/auth/customer/pin/devices/:id",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-CUSTOMER-PIN-REQUEST-OTP",
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/request-otp",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-CUSTOMER-PIN-SIGN-IN",
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/sign-in",
+      "source": "server/src/auth/routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "none — unauthenticated surface",
+      "branchScope": "n/a",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.customerPinSignInBody"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
       ]
     },
     {
@@ -12960,7 +13373,8 @@
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -13075,6 +13489,7 @@
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-APP-TESTS-AUTH-LOGOUT-CONFIRMATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
         "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
         "TS-APP-TESTS-LOGIN-PHONE-TEST-TSX",
         "TS-APP-TESTS-REGISTER-LIVE-TEST-TSX",
@@ -13121,6 +13536,7 @@
       "tests": [
         "TS-APP-TESTS-AUTH-LOGOUT-CONFIRMATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
         "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
         "TS-APP-TESTS-LOGIN-PHONE-TEST-TSX",
         "TS-APP-TESTS-REGISTER-LIVE-TEST-TSX",
@@ -13155,6 +13571,7 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-TESTS-AUTH-VERIFICATION-LIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
         "TS-APP-TESTS-LOGIN-PHONE-TEST-TSX",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
@@ -13262,7 +13679,8 @@
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
-        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS"
+        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
     {
@@ -13531,7 +13949,8 @@
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
-        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS"
+        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
     {
@@ -14102,6 +14521,7 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
+        "TS-APP-TESTS-SETTINGS-HUB-BAYS-TEST-TSX",
         "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
@@ -14145,6 +14565,7 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
+        "TS-APP-TESTS-SETTINGS-HUB-BAYS-TEST-TSX",
         "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
@@ -17182,6 +17603,8 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
@@ -17232,6 +17655,8 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -21559,6 +21984,8 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
@@ -21573,7 +22000,8 @@
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS",
-        "TS-SERVER-TESTS-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
     {
@@ -21621,6 +22049,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-MATRIX-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
@@ -22393,6 +22822,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -22436,6 +22866,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
@@ -22477,6 +22908,7 @@
       "tests": [
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -26580,7 +27012,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -26625,7 +27058,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -26672,7 +27106,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -26818,7 +27253,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -26863,7 +27299,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -26908,7 +27345,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -28277,7 +28715,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "estimates",
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — estimate.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "estimates",
@@ -28319,6 +28759,7 @@
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -28379,6 +28820,7 @@
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
@@ -28396,7 +28838,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "estimates",
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "purpose": "Read one row by ULID or business code — estimate.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "estimates",
@@ -28431,8 +28875,10 @@
       "tests": [
         "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -28480,6 +28926,7 @@
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -28604,7 +29051,9 @@
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -28680,7 +29129,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
@@ -28725,6 +29176,7 @@
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
@@ -28856,6 +29308,80 @@
       ]
     },
     {
+      "id": "API-POST-ESTIMATES-ID-PASSKEY-SIGN",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/passkey-sign",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requireCustomerSigner"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.estimatePasskeySignBody",
+        "estimate.EstimateRow",
+        "estimate.estimateStatus"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ESTIMATES-ID-PASSKEY-SIGN-OPTIONS",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/passkey-sign/options",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requireCustomerSigner"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.estimatePasskeyOptionsBody",
+        "estimate.EstimateRow"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-ESTIMATES-ID-REJECT",
       "method": "POST",
       "path": "/api/v1/estimates/:id/reject",
@@ -28963,6 +29489,81 @@
       ]
     },
     {
+      "id": "API-POST-ESTIMATES-ID-SIGN-ON-BEHALF",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/sign-on-behalf",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "signonbehalf",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "signonbehalf",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "signonbehalf",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.estimateSignOnBehalfBody",
+        "estimate.EstimateRow",
+        "estimate.estimateStatus"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ESTIMATES-ID-SIGN-WITH-PIN",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/sign-with-pin",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requireCustomerSigner"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.estimatePinSignBody",
+        "estimate.EstimateRow",
+        "estimate.estimateStatus"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP",
       "method": "POST",
       "path": "/api/v1/estimates/:id/verify-approval-otp",
@@ -28992,6 +29593,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
@@ -29039,7 +29641,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "estimates",
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "purpose": "Export the filtered collection as a file — estimate.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "estimates",
@@ -29074,8 +29678,10 @@
       "tests": [
         "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -32474,6 +33080,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
@@ -34659,6 +35266,7 @@
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+        "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
@@ -34722,6 +35330,8 @@
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIPT-COST-TEST-TS",
@@ -34867,6 +35477,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
@@ -34945,6 +35556,7 @@
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -35633,14 +36245,17 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
@@ -35663,6 +36278,7 @@
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
         "TS-SERVER-TESTS-TAXES-EDGE-CASES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
@@ -35730,17 +36346,21 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -35787,6 +36407,7 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -35968,7 +36589,9 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
@@ -36048,6 +36671,7 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
@@ -36172,12 +36796,15 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -36196,6 +36823,7 @@
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
@@ -36328,6 +36956,7 @@
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
@@ -36347,6 +36976,65 @@
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-TAX-MODE-BOUNDARY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-INVOICES-DEFAULT-DUE-DATE",
+      "method": "GET",
+      "path": "/api/v1/invoices/default-due-date",
+      "source": "server/src/routes/invoices.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "invoices",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "invoice.InvoiceDueDefault",
+        "invoice.invoiceDueDefaultQuery",
+        "payment-term.computeDueDate"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
+        "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
+        "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
+        "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-ISOLATION-TEST-TS",
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
     {
@@ -36512,6 +37200,161 @@
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-COPIES",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-copies",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-FINDINGS",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-findings",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-LABOUR",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-labour",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-PARTS",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-parts",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-STAGES",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-stages",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
       ]
     },
     {
@@ -41020,6 +41863,7 @@
       "contracts": [
         "admin-platform.describeOrgDecisionInput",
         "org-decisions.ORG_DECISIONS",
+        "org-decisions.OrgDecisionDef",
         "org-decisions.OrgDecisionKey",
         "org-decisions.OrgDecisionRow"
       ],
@@ -41038,11 +41882,14 @@
       "domain": "platform",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": null,
+      "permissionModule": "(dynamic: def.module)",
       "permissionAction": null,
       "guards": [
         {
-          "kind": "tenant-scoped"
+          "kind": "permission",
+          "module": "(dynamic: def.module)",
+          "action": null,
+          "via": "requireGovernance"
         }
       ],
       "requiresApproval": false,
@@ -41055,6 +41902,7 @@
       "contracts": [
         "admin-platform.describeOrgDecisionInput",
         "org-decisions.ORG_DECISIONS",
+        "org-decisions.OrgDecisionDef",
         "org-decisions.OrgDecisionKey",
         "org-decisions.OrgDecisionRow",
         "org-decisions.isOrgDecisionKey"
@@ -41062,7 +41910,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
-        "TS-SERVER-TESTS-BI-REPORTS-TEST-TS"
+        "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS"
       ]
     },
     {
@@ -41075,12 +41924,13 @@
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": "(dynamic: def.module)",
-      "permissionAction": "e",
+      "permissionAction": null,
       "guards": [
         {
           "kind": "permission",
           "module": "(dynamic: def.module)",
-          "action": "e"
+          "action": null,
+          "via": "requireGovernance"
         }
       ],
       "requiresApproval": false,
@@ -41093,6 +41943,7 @@
       "contracts": [
         "admin-platform.describeOrgDecisionInput",
         "org-decisions.ORG_DECISIONS",
+        "org-decisions.OrgDecisionDef",
         "org-decisions.OrgDecisionKey",
         "org-decisions.OrgDecisionRow",
         "org-decisions.isOrgDecisionKey",
@@ -41106,6 +41957,7 @@
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
@@ -41287,9 +42139,12 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
-        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
+        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -42291,8 +43146,11 @@
         "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
-        "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
+        "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
     {
@@ -47330,6 +48188,7 @@
       ],
       "capability": "CAP-PORTALS",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-PROFILE-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]
@@ -47857,7 +48716,10 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "procurement.OPEN_PURCHASE_ORDER_STATUSES",
+        "procurement.PurchaseOrderStatus"
+      ],
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",
@@ -47946,6 +48808,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
@@ -48089,6 +48952,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -48224,6 +49088,7 @@
       "tests": [
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -49038,6 +49903,7 @@
       "tests": [
         "TS-SERVER-TESTS-AGING-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
@@ -49050,6 +49916,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },
@@ -49403,6 +50270,7 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
       ]
     },
@@ -49430,6 +50298,7 @@
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
       ]
     },
@@ -49453,10 +50322,12 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-signature.customerPin",
         "public.publicCustomerVerify"
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
       ]
     },
@@ -49586,6 +50457,7 @@
         "approval.approvalLinkSign",
         "approval.signatureShape",
         "approval.signatureSvgPath",
+        "customer-signature.customerSignatureChannel",
         "estimate.EstimateRow",
         "estimate.estimateStatus"
       ],
@@ -57272,7 +58144,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",
@@ -57309,7 +58183,8 @@
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
-        "TS-SERVER-TESTS-SEED-E2E-TEST-TS"
+        "TS-SERVER-TESTS-SEED-E2E-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-ACTIVE-TEST-TS"
       ]
     },
     {
@@ -57319,7 +58194,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "Read one row by ULID or business code — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",
@@ -57376,7 +58253,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -57389,7 +58268,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "technicians",
-      "contracts": [],
+      "contracts": [
+        "impersonation.accountExpired"
+      ],
       "purpose": "Export the filtered collection as a file — technician.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "technicians",

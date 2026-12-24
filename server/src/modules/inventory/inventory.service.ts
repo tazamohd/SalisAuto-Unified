@@ -490,11 +490,15 @@ export async function stockValuationReport(tx: Tx, principal: Principal) {
   const unitsOnHand = num(totals?.units_on_hand)
   const unitsReserved = num(totals?.units_reserved)
   /* Which figure the screen prints. The server decides it, so the screen and
-   * the API cannot disagree: cost when the role may see it and every part
-   * carries one; the sell price when the role may see that and the cost is
-   * not usable; the units on hand when the role may see neither. */
-  const basis: 'cost' | 'retail' | 'units' =
-    costVisible && tracked > 0 && withoutCost === 0 ? 'cost' : priceVisible ? 'retail' : 'units'
+   * the API cannot disagree: the stock is valued **at cost** whenever the
+   * role may see the cost. A part with no cost on record counts as zero —
+   * the figure is then short by whatever that stock is worth, and
+   * `partsWithoutCost` says how many parts are like that, so the screen can
+   * warn that the figure is a lower bound instead of quietly moving the
+   * figure onto the sell price, which is a different answer to a different
+   * question. The sell price and the units on hand are for a role that may
+   * not see the cost at all. */
+  const basis: 'cost' | 'retail' | 'units' = costVisible ? 'cost' : priceVisible ? 'retail' : 'units'
 
   return stockValuation.parse({
     asOf: new Date().toISOString(),

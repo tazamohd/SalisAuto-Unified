@@ -53,7 +53,7 @@ Without this variable, the frontend uses the `mockRepository` (in-memory fixture
 | `dev` | `vite` | Start dev server with HMR |
 | `build` | `tsc -b && vite build` | Type-check and build for production |
 | `typecheck` | `tsc -b` | Type-check only |
-| `port-design` | `node scripts/port-design-data.mjs` | Regenerate `data/generated/` from design bundle |
+| `port-design` | `node scripts/port-design-data.mjs` | Regenerate `ar.ts`, `badges.ts`, `platform-figures.ts` and the icon registry from the design bundle |
 | `smoke` | `node scripts/smoke-test.mjs` | Quick smoke test of generated data |
 | `test` | `vitest` | Run unit tests |
 | `lint:css` | CSS linting | Lint stylesheets |
@@ -77,7 +77,7 @@ Without this variable, the frontend uses the `mockRepository` (in-memory fixture
 
 ### Adding a New Screen
 
-1. **Define the screen** in `project/gms-data.js` and run `npm run port-design` to regenerate `app/src/data/generated/screens.ts`, `nav.ts`, and related files.
+1. **Define the screen** by editing `app/src/data/generated/screens.ts` and `nav.ts` directly (authored files; `npm run port-design` does not touch them).
 
 2. **Create the component** in the appropriate domain folder under `app/src/screens/`. Follow the naming convention: `ScreenName.tsx` with a named export matching the component name.
 
@@ -121,10 +121,9 @@ Without this variable, the frontend uses the `mockRepository` (in-memory fixture
 
 ### Adding a New Role
 
-1. Add the role definition in `project/gms-data.js` with id, label, Arabic name, icon, scope, and financial limit.
-2. Add permission entries for the new role across all 32 modules in the permission matrix.
-3. Run `npm run port-design` to regenerate RBAC data.
-4. Add seed user credentials in the server's seed data.
+1. Add the role definition in `app/src/data/generated/rbac.ts` (authored) with id, label, Arabic name, icon, scope, and financial limit.
+2. Add permission entries for the new role across all 32 modules in the permission matrix, and mirror them in `packages/contract/src/rbac.ts` (`server/tests/rbac-parity.test.ts` checks the two agree).
+3. Add seed user credentials in the server's seed data.
 
 ### Adding Translations
 
@@ -219,18 +218,18 @@ Both projects use TypeScript with strict mode.
 
 ## Design Data Pipeline
 
-The `project/` directory contains the design bundle: HTML/CSS/JS prototypes (`.dc.html` files) and `gms-data.js` as the source of truth.
+The `project/` directory contains the design bundle: HTML/CSS/JS prototypes (`.dc.html` files) and `gms-data.js`.
 
 The build script `app/scripts/port-design-data.mjs` extracts structured data from `gms-data.js` into:
 
 | Generated File | Content |
 |----------------|---------|
-| `screens.ts` | 191 screen definitions with routes and purposes |
-| `nav.ts` | 14 sidebar navigation groups |
-| `tables.ts` | Fixture data for all 31 collections |
-| `rbac.ts` | Roles, permission matrix, field rules, separation of duties |
 | `badges.ts` | Status badge color palettes |
 | `ar.ts` | ~2122 Arabic translation entries |
+| `platform-figures.ts` | Role and module counts the public pages publish |
+| `components/ui/icon-registry.ts` | Icon names the design and app use |
+
+These files in `app/src/data/generated/` are **authored**, not generated, and are edited directly: `screens.ts` (191 screen definitions), `nav.ts` (sidebar groups), `tables.ts` (fixture data for all 31 collections), `rbac.ts` (roles, permission matrix, field rules, separation of duties), `spec-screens.ts` and `spec-screen-details.ts` (the feature map). They began as a port of the bundle, which is now stale for them.
 
 To regenerate after design changes:
 
@@ -241,14 +240,6 @@ cd app && npm run port-design
 ---
 
 ## Deployment
-
-### GitHub Pages
-
-Automatic deployment on push to `main` via `.github/workflows/deploy-pages.yml`.
-
-- Sets `VITE_BASE_PATH` to the repository name
-- Builds from `app/` directory
-- Deploys via `actions/deploy-pages@v4`
 
 ### Vercel
 

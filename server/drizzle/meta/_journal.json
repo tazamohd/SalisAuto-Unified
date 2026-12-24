@@ -1308,6 +1308,69 @@
       "when": 1795709021160,
       "tag": "0186_job_card_stage_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1795709022160,
+      "tag": "0187_customer_signing_alternatives",
+      "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1795709082160,
+      "tag": "0188_tier1_composite_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1795709142160,
+      "tag": "0189_tier2_ownership_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1795709202160,
+      "tag": "0190_tier3_remaining_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1795709262160,
+      "tag": "0191_undeclared_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1795709322160,
+      "tag": "0192_expense_document_sequence",
+      "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1795709382160,
+      "tag": "0193_bank_account_opening_balance",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1795709442160,
+      "tag": "0194_expense_permission_overrides",
+      "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1795709502160,
+      "tag": "0195_rbac_matrix_org_level",
+      "breakpoints": true
     }
   ]
 }
