@@ -47,7 +47,8 @@ display a total; the server decides it.
 | Rule | Status |
 |---|---|
 | The technician who performed a repair cannot pass its QC | **enforced** — `WorkshopQC` |
-| The approver must not be the submitter | **enforced** — `checkSelfApproval` in `security/permissions.ts` |
+| The approver must not be the submitter | **enforced** where the service calls `requireDifferentApprover` (estimates, expenses, budgets, fleets, inspection, insurance claims) |
+| A leave request cannot be approved by its submitter | planned — `leave.service.ts` checks only `hr:a`; `server/tests/hr.test.ts` approves with the submitting token |
 
 ## Field-level redaction
 
@@ -67,7 +68,8 @@ must be checked the same way rather than assumed.
 | An inspection cannot be submitted half-complete — the estimate is built on it | **enforced** |
 | A stage gate cannot be skipped | **enforced** in the six-stage loop |
 | QC must pass before delivery | **enforced** |
-| A completed job card is required before invoicing | **enforced** — `checkInvoiceable` |
+| An invoice linked to a job card needs that job card completed | **enforced** — `checkInvoiceable` |
+| An invoice with no job card (parts-only sale, fee) is allowed | current behaviour; open product decision DF-002 |
 | An expired estimate cannot be approved | **enforced** — `checkEstimateFresh` |
 | An appointment cannot double-book a bay | **enforced** — `checkBayFree`, `db/bay-lock.ts` |
 
@@ -78,7 +80,8 @@ must be checked the same way rather than assumed.
 | `OnHand = Opening + Received + TransferIn − Consumed − TransferOut ± Adjustments − Damaged` | **enforced** — `movementDelta` |
 | `Reserved ≤ Available`; consumption ≤ reservation | **enforced** — `checkReservation`, `checkMovement` |
 | No negative stock where the part is not backorderable | **enforced** — `checkMovement` |
-| No double consumption, double receiving, duplicate transfer or duplicate reservation | **enforced** — mandatory `Idempotency-Key` on stock writes (`routes/inventory.ts`) |
+| No double consumption, double receiving or duplicate transfer | **enforced** — mandatory `Idempotency-Key` on stock movements (`routes/inventory.ts`) |
+| No duplicate reservation on retry | planned — `POST /inventory/:id/reservation` takes no idempotency key, so a retry adds to the reservation |
 | Receiving quantity ≤ ordered quantity; over-receipt needs approval | **enforced** — `checkReceive` |
 
 ## Tenancy
