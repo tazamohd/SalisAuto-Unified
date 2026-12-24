@@ -147,6 +147,10 @@ export type SequencePrefix =
    * revenue goal per period; the counter's row lock serialises concurrent
    * creates so the second does not collide on sales_targets_org_code_idx. */
   | 'TGT'
+  /* Expenses, EXP-NNNN, never reset (FI11, drizzle/0192). Allocated when an
+   * expense is recorded, in the format rows already carry; 0192's resync
+   * teaches the counter the codes a tenant already holds. */
+  | 'EXP'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

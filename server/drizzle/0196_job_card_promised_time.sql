@@ -1,4 +1,4 @@
--- 0193 — the time the customer was told their car will be ready (BOARD-005).
+-- 0196 — the time the customer was told their car will be ready (BOARD-005).
 --
 -- The check-in board asks for it and the job-card board shows it, and nothing
 -- stored it: `eta_at` is CC-08's estimate, recomputed by the job timer, and

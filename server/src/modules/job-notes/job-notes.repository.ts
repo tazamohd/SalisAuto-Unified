@@ -1,4 +1,4 @@
-/** Job card notes: the queries behind reading and adding one (0196).
+/** Job card notes: the queries behind reading and adding one (0199).
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`); RLS
  *  confines every one to the caller's organization and to the cards they may

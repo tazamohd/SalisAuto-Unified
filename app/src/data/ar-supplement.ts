@@ -1019,7 +1019,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
-  "Fourteen roles, thirty-nine permission modules": "أربعة عشر دوراً وتسع وثلاثون وحدة صلاحيات",
+  "Fourteen roles, forty-one permission modules": "أربعة عشر دوراً وإحدى وأربعون وحدة صلاحيات",
   "Separation of duties, enforced server-side": "فصل المهام مُطبَّق على مستوى الخادم",
   "Thirteen functional domains": "ثلاثة عشر مجالاً وظيفياً",
   "Al-Olaya District, Riyadh, KSA": "حي العليا، الرياض، المملكة العربية السعودية",
@@ -1457,6 +1457,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Equity accounts": "حسابات حقوق الملكية",
 
   // ── screens/accounting/ExpenseFormModal.tsx ───────────────────────────────────
+  "The day the cost was incurred.": "يوم تحمّل التكلفة.",
+  "Riyals, to the halala. Nothing is posted until the expense is approved.": "بالريالات، حتى الهلالة. لا يُقيَّد شيء في الدفتر قبل اعتماد المصروف.",
+  "Choose the day the expense was incurred.": "اختر يوم تحمّل المصروف.",
+  "Choose a category": "اختر فئة",
+  "Choose a category.": "اختر فئة.",
+  "Keep the vendor to 200 characters.": "أبقِ اسم المورّد في حدود 200 حرف.",
+  "Enter the amount in riyals, with at most two decimals.": "أدخل المبلغ بالريالات بكسر لا يزيد على رقمين عشريين.",
+  "An expense must be for more than SAR 0.00.": "يجب أن يكون المصروف أكثر من 0.00 ريال.",
+  "Salaries": "الرواتب",
 
   // ── screens/accounting/GapReports.tsx ─────────────────────────────────────────
   "Claims by status": "المطالبات حسب الحالة",

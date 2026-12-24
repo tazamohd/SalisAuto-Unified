@@ -306,7 +306,8 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
         headers: { authorization: `Bearer ${managerToken}` },
       })
       expect(invoiceRes.status(), `read invoice ${invoiceCode}`).toBe(200)
-      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string }
+      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string; estimateId: string | null }
+      expect(invoice.estimateId, 'the invoice names the estimate it bills').toBeTruthy()
       expect(invoice.totalHalalas).toBe(98_900)
       /* Issuing moves a simplified (customer) invoice from draft to `unpaid`;
        * the contract has no `issued` invoice status. */

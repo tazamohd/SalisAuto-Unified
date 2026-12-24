@@ -925,7 +925,7 @@ export const jobCardContactEraser: DataClassEraser = operationalEraser({
 
 /* ── arrival_signature ─────────────────────────────────────────────────────── */
 
-/** The signature given for the car's condition when it was left (0194).
+/** The signature given for the car's condition when it was left (0197).
  *
  *  **Cleared:** `signed_by_name` and the drawing.
  *
@@ -959,7 +959,7 @@ export const arrivalSignatureEraser: DataClassEraser = operationalEraser({
 
 /* ── delivery_signature ────────────────────────────────────────────────────── */
 
-/** The signature given when the car was handed back (0019, 0195).
+/** The signature given when the car was handed back (0019, 0198).
  *
  *  **Cleared:** `signed_by_name` and the image. `anonymise` queues the file for
  *  deletion (`retention/erased-files.ts`); `archive` keeps it under

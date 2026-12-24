@@ -226,7 +226,10 @@ describe('the money and the next service', () => {
   })
 
   it.each(['cancelled', 'credited'])('offers the invoice again once the first is %s', (status) => {
-    state.rows = { invoices: [invoice('INV-1', { status, balanceHalalas: 0 })], estimates: [estimate('EST-1')] }
+    state.rows = {
+      invoices: [invoice('INV-1', { status, balanceHalalas: 0, estimateId: '01EST-1' })],
+      estimates: [estimate('EST-1')],
+    }
     open({ role: 'owner' })
     expect(screen.getByText(outstanding)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Raise invoice' })).toBeInTheDocument()

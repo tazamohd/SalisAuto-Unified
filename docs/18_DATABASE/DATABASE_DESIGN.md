@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-PostgreSQL, accessed through Drizzle ORM. 294 tables, 5401 columns, 198 migrations.
+PostgreSQL, accessed through Drizzle ORM. 295 tables, 5413 columns, 202 migrations.
 
 ## Migrations
 
@@ -208,30 +208,34 @@ PostgreSQL, accessed through Drizzle ORM. 294 tables, 5401 columns, 198 migratio
 | `server/drizzle/0189_tier2_ownership_reference_integrity.sql` | — |
 | `server/drizzle/0190_tier3_remaining_reference_integrity.sql` | — |
 | `server/drizzle/0191_undeclared_reference_integrity.sql` | — |
-| `server/drizzle/0192_inspection_finding_measurements.sql` | — |
-| `server/drizzle/0193_job_card_promised_time.sql` | — |
-| `server/drizzle/0194_arrival_signoffs.sql` | — |
-| `server/drizzle/0195_delivery_signature_erasure.sql` | — |
-| `server/drizzle/0196_job_card_notes.sql` | — |
-| `server/drizzle/0197_inspection_finding_not_applicable.sql` | — |
+| `server/drizzle/0192_expense_document_sequence.sql` | — |
+| `server/drizzle/0193_bank_account_opening_balance.sql` | — |
+| `server/drizzle/0194_expense_permission_overrides.sql` | — |
+| `server/drizzle/0195_inspection_finding_measurements.sql` | — |
+| `server/drizzle/0196_job_card_promised_time.sql` | — |
+| `server/drizzle/0197_arrival_signoffs.sql` | — |
+| `server/drizzle/0198_delivery_signature_erasure.sql` | — |
+| `server/drizzle/0199_job_card_notes.sql` | — |
+| `server/drizzle/0200_inspection_finding_not_applicable.sql` | — |
+| `server/drizzle/0201_invoice_estimate_release.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 324 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 324 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 325 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 325 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 42 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 324 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 325 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 274 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 85 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 275 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 86 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **494 of 901** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 407 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **495 of 903** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 408 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -442,6 +446,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoices` | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices` | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices` | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices` | `invoices_estimate_once_idx` | yes | orgId, estimateId |
 | `invoices` | `invoices_org_job_card_id_idx` | yes | orgId, jobCardId |
 | `invoices` | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices` | `invoices_org_id_key` | yes | orgId, id |
@@ -562,6 +567,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `equipment_warranties` | `equipment_warranties_org_idx` | no | orgId, branchId, status |
 | `contracts` | `contracts_org_code_idx` | yes | orgId, code |
 | `contracts` | `contracts_org_idx` | no | orgId, branchId, status, endDate |
+| `bank_accounts` | `bank_accounts_org_account_idx` | yes | orgId, account |
 | `parts` | `parts_org_sku_idx` | yes | orgId, skuKey |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
-Every column of every table, 5401 in total.
+Every column of every table, 5413 in total.
 
 ## `organizations`
 
@@ -1604,7 +1604,7 @@ Photo/video evidence attached to an inspection finding. The bytes live on disk (
 
 ## `arrival_signoffs`
 
-The customer's signature on the car's condition at arrival (0194). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
+The customer's signature on the car's condition at arrival (0197). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1746,7 +1746,7 @@ Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). O
 
 ## `job_card_notes`
 
-Notes staff write on a job card, at any stage (0196). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
+Notes staff write on a job card, at any stage (0199). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -2908,6 +2908,7 @@ Video Estimates — a walkthrough clip on an estimate. The bytes live in the A1 
 | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices_estimate_once_idx` | yes | orgId, estimateId |
 | `invoices_org_job_card_id_idx` | yes | orgId, jobCardId |
 | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices_org_id_key` | yes | orgId, id |
@@ -4346,6 +4347,27 @@ Contracts — Contract Management's register, for every agreement that is not al
 | --- | --- | --- |
 | `contracts_org_code_idx` | yes | orgId, code |
 | `contracts_org_idx` | no | orgId, branchId, status, endDate |
+
+## `bank_accounts`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `account` | varchar(120) | NOT NULL | — | — | — |
+| `opening_balance_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `opening_as_of` | date | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `bank_accounts_org_account_idx` | yes | orgId, account |
 
 ## `parts`
 

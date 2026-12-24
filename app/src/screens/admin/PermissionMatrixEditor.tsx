@@ -96,6 +96,10 @@ const MODULE_LABELS: Record<string, string> = {
   approvals: 'Approvals',
   departments: 'Departments',
   insurance: 'Insurance',
+  /* Expenses have a module of their own since FI11: recording an operating
+   * expense is not ledger authority, so the two can diverge. The label is
+   * "Expenses", which the Arabic dictionary already carries. */
+  expenses: 'Expenses',
   kiosk: 'Kiosk',
   aiadmin: 'AI Administration',
   execreports: 'Executive Reports',

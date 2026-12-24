@@ -17,19 +17,19 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 138 |
+| Documents generated from source | 139 |
 | Documents authored by hand | 731 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 294 of 294 |
-| Relationships documented | 901 (494 FK-backed, 407 convention only) |
-| Endpoints documented | 1598 of 1598 |
-| Endpoints with a linked test | 1597 of 1598 |
+| Entities documented | 295 of 295 |
+| Relationships documented | 903 (495 FK-backed, 408 convention only) |
+| Endpoints documented | 1600 of 1600 |
+| Endpoints with a linked test | 1599 of 1600 |
 | Business rules documented | 164, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1276 containing 12135 cases |
+| Test suites catalogued | 1287 containing 12294 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-407 of 901 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+408 of 903 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 

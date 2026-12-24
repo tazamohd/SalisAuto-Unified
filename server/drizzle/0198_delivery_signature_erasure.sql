@@ -1,4 +1,4 @@
--- 0195 — a delivery signature can be erased (PDPL, `delivery_signature`).
+-- 0198 — a delivery signature can be erased (PDPL, `delivery_signature`).
 --
 -- Since 0019 the customer's signature at hand-over has been an image file, with
 -- `storage_key` the only pointer to it, and `signed_by_name` beside it. No data

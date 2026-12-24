@@ -26,8 +26,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
-import { InvoiceFromJob, type JobPrefill } from './InvoiceCreateJob'
-import { useInvoiceDueDate, type InvoiceDueDate } from './useInvoiceDueDate'
+import { InvoiceFromJob, jobLink, type JobPrefill } from './InvoiceCreateJob'
+import { useDraftDueDate } from './useInvoiceDueDate'
 import {
   createInvoice,
   issueInvoice,
@@ -119,19 +119,7 @@ export function InvoiceCreate() {
 /** Days until a new invoice falls due when the organization has set no term. */
 const DAYS_WITHOUT_A_TERM = 30
 
-/** Waits for the default due date, because the form captures its initial
- *  values once: filling it in later could overwrite what the user typed. The
- *  first answer is kept, so a later refetch never unmounts a form in use. */
 export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
-  const { t } = usePreferences()
-  const due = useInvoiceDueDate(DAYS_WITHOUT_A_TERM)
-  const [opened, setOpened] = useState<InvoiceDueDate | null>(null)
-  if (!opened && !due.loading) setOpened(due)
-  if (!opened) return <Loading label={t('Loading…')} />
-  return <InvoiceDraftForm prefill={prefill} due={opened} />
-}
-
-function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: InvoiceDueDate }) {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -177,6 +165,8 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
     prefill?.customerId ? { name: prefill.customerName, id: prefill.customerId } : null,
   )
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
+  /** The due date the saved draft was sent with. */
+  const [savedDue, setSavedDue] = useState<string | null>(null)
   const [issuing, setIssuing] = useState(false)
 
   /* One key per draft, so a double-clicked "Save Draft" — or a retry after a
@@ -188,13 +178,20 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
    *  and both buttons validate the same form, so the intent rides beside it. */
   const intent = useRef<'draft' | 'issue'>('draft')
 
+  /** What a submit sends as the due date when nobody typed one. */
+  const automaticDue = useRef('')
+
   const form = useZodForm({
     schema: useMemo(
       () =>
         z
           .object({
             customerName: z.string().trim().min(1, 'Name the customer this invoice bills.'),
-            dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Give a due date.'),
+            dueDate: z
+              .string()
+              .nullable()
+              .transform((typed) => typed ?? automaticDue.current)
+              .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Give a due date.')),
             discount: z.string(),
             discountPercent: z.string(),
             buyerVatNumber: z.string(),
@@ -231,7 +228,9 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
     ),
     initial: {
       customerName: prefill?.customerName ?? '',
-      dueDate: due.value,
+      /* Null until the person types a date: the customer's or the default term
+       * sets it then, so it can follow the customer without being an edit. */
+      dueDate: null as string | null,
       discount: prefill?.discount ?? '',
       discountPercent: '',
       buyerVatNumber: '',
@@ -246,7 +245,7 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
             /* The card this draft bills, when the screen was opened from one.
              * The server refuses to invoice a card that has not reached
              * delivery (DF-002), which is the refusal worth surfacing. */
-            ...(prefill?.jobCardId ? { jobCardId: prefill.jobCardId } : {}),
+            ...jobLink(prefill),
             ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
@@ -263,6 +262,7 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
           },
           { idempotencyKey: draftKey }
         )
+        setSavedDue(values.dueDate)
         setSaved(created)
         toast.show({
           title: t('Draft saved'),
@@ -284,6 +284,11 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
     },
   })
 
+  /* The due date follows the customer the invoice would be saved with, by the
+   * same rule as the save itself, until the person types one. */
+  const { customerId } = customerIdFor(pickedCustomer, customers, form.values.customerName)
+  const due = useDraftDueDate(form, automaticDue, DAYS_WITHOUT_A_TERM, customerId)
+
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !saved)
 
   const lines = form.values.lines
@@ -298,6 +303,8 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
       ),
     [lines, form.values.discount]
   )
+
+  if (!due.opened) return <Loading label={t('Loading…')} />
 
   if (!can('invoices', 'c')) {
     return (
@@ -397,7 +404,7 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
         </p>
       ) : null}
 
-      <Form form={form} className="gap-6">
+      <Form form={{ ...form, values: { ...form.values, dueDate: savedDue ?? due.shown } }} className="gap-6">
         <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]'}>
           <div className="flex flex-col gap-5">
             <FormErrorSummary />
@@ -427,7 +434,7 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
                   label="Due date"
                   kind="date"
                   required
-                  hint={due.failed ? 'The default due date could not be read. Enter the due date.' : undefined}
+                  hint={!saved && due.failed ? 'The default due date could not be read. Enter the due date.' : undefined}
                   readOnly={Boolean(saved)}
                 />
                 <Field
@@ -801,7 +808,7 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
                     type="button"
                     variant="outline"
                     className="h-11 w-full border-border-strong text-body"
-                    disabled={form.pending}
+                    disabled={form.pending || due.awaiting}
                     onClick={() => {
                       intent.current = 'draft'
                       form.submit()
@@ -815,7 +822,7 @@ function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: Invoice
                   <Button
                     type="submit"
                     className="h-11 w-full"
-                    disabled={form.pending}
+                    disabled={form.pending || due.awaiting}
                     onClick={() => {
                       intent.current = 'issue'
                     }}

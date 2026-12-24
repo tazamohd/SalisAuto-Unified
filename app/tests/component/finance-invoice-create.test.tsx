@@ -87,7 +87,22 @@ describe('Create invoice', () => {
     await user.click(screen.getByRole('button', { name: 'Save Draft' }))
 
     await waitFor(() => expect(h.created).toHaveLength(1))
-    expect(h.created[0]).toMatchObject({ jobCardId: 'J1', discountHalalas: 5_000 })
+    expect(h.created[0]).toMatchObject({ jobCardId: 'J1', estimateId: 'E1', discountHalalas: 5_000 })
+  })
+
+  it('names no estimate for a job card that has none approved', async () => {
+    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: 'Noura Al-Qahtani', customerId: 'C1' }]
+    h.rows.estimates = [{ _id: 'E1', id: 'EST-9001', status: 'sent', jobCardId: 'J1' }]
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner', route: '/invoice-create?job=J1' })
+
+    await user.type(await screen.findByLabelText('Description'), 'Oil service')
+    await user.type(screen.getByLabelText('Unit Price'), '200')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ jobCardId: 'J1' })
+    expect(h.created[0]).not.toHaveProperty('estimateId')
   })
 
   it('refuses the screen to a role that may not raise invoices', async () => {

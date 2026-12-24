@@ -74,7 +74,9 @@ const SETTLED = new Set(['paid', 'credited', 'cancelled'])
  *  `toCompare` instead: any estimate beside the one it names, or every one when
  *  it names none and there are several. */
 export function billingState(invoices: readonly InvoiceRow[], estimates: readonly EstimateRow[]) {
-  const invoiced = new Set(invoices.map((row) => row.estimateId).filter(Boolean))
+  const invoiced = new Set(
+    invoices.filter((row) => invoiceHoldsJobCard(row.status)).map((row) => row.estimateId).filter(Boolean),
+  )
   const unlinked = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
   const holder = invoices.find((row) => invoiceHoldsJobCard(row.status))
   const toInvoice = holder ? [] : unlinked
@@ -138,20 +140,23 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
 export function DeliveryBilling({
   invoices,
   estimates,
+  customerId,
   onChanged,
 }: {
   invoices: readonly InvoiceRow[]
   estimates: readonly EstimateRow[]
+  /** The job card's customer, whose own payment term sets the due date. */
+  customerId?: string | null
   onChanged?: () => void
 }) {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  /* The garage's default payment term sets the date; with none, the desk
-   * collects today. The field is shown so the advisor may change it, and what
+  /* The customer's own payment term sets the date, else the garage's default
+   * one; with neither, the desk collects today. The field is shown so the advisor may change it, and what
    * they type wins over the default. */
-  const due = useInvoiceDueDate(0)
+  const due = useInvoiceDueDate(0, customerId)
   const [typedDueDate, setTypedDueDate] = useState<string | null>(null)
   const dueDate = typedDueDate ?? due.value
   const [busy, setBusy] = useState(false)

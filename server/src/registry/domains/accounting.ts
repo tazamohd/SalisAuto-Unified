@@ -365,7 +365,10 @@ export const ACCOUNTING_COLLECTIONS: readonly CollectionDef[] = [
     key: 'expenses',
     path: 'accounting/expenses',
     table: s.expenses,
-    module: 'accounting',
+    /* Its own module, as `routes/expenses.ts` gates the lifecycle on (FI11):
+     * the list, the row, its history and the export are read under the grant
+     * an expense is recorded and approved under, not under the ledger's. */
+    module: 'expenses',
     entity: 'expense',
     search: ['code', 'category', 'vendor'],
     sortable: ['code', 'expenseDate', 'amountHalalas', 'status'],

@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 471,
-    "endpoints": 1598,
+    "endpoints": 1600,
     "byDeliveryClass": {
       "DONE": 410,
       "POST-MVP": 28,
@@ -63,8 +63,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1598,
-      "attributed": 1598,
+      "total": 1600,
+      "attributed": 1600,
       "ok": true
     },
     "surfaces": [
@@ -1145,7 +1145,7 @@
       "screenId": "D-Expenses",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expenses",
       "domain": "accounting",
       "accountAbilityOwner": "12",
@@ -6755,7 +6755,7 @@
       "screenId": "F-164",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expense-tracking",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
@@ -6771,7 +6771,7 @@
       "screenId": "F-165",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expenses-management",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",

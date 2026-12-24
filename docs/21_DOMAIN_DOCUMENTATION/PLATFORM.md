@@ -131,7 +131,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
 | GET | `/api/v1/diagnostics/observability` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/discount-codes` | settings:e | explicit | — | 2 |
+| POST | `/api/v1/discount-codes` | settings:e | explicit | — | 3 |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/document-templates` | admin:? | generated | — | 1 |
 | POST | `/api/v1/document-templates` | admin:? | generated | — | 3 |

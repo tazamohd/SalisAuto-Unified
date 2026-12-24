@@ -183,12 +183,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 13 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 31 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 32 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 11 |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 18 |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 19 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
-| POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 19 |
+| POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 3 |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 20 |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | explicit | — | 3 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 8 |
