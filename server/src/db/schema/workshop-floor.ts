@@ -17,9 +17,10 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
-import { customers, vehicles} from './customers-vehicles'
+import { customers, vehicles, tyreSets} from './customers-vehicles'
 import { jobCards } from './jobs'
 import { appointments } from './appointments'
+import { customerPartWarranties } from './inventory'
 
 /** The reception counter's waiting order (CC-10): a walk-in, or an arrival for
  *  a booking. `ticketNumber` counts per branch per Riyadh day and is what the
@@ -35,9 +36,10 @@ export const receptionQueueEntries = pgTable(
     ticketNumber: integer('ticket_number').notNull(),
     /** `walk_in` · `appointment`. */
     source: varchar('source', { length: 16 }).notNull(),
-    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }).references(() => appointments.id, {
-      onDelete: 'restrict',
-    }),
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     phone: varchar('phone', { length: 32 }),
@@ -57,6 +59,13 @@ export const receptionQueueEntries = pgTable(
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `appointment_id`. */
+    appointment: foreignKey({
+      name: 'reception_queue_entries_appointment_fk',
+      columns: [t.orgId, t.appointmentId],
+      foreignColumns: [appointments.orgId, appointments.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car is in the queue.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({
@@ -239,6 +248,10 @@ export const serviceBays = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('service_bays_org_id_key').on(t.orgId, t.id),
     codePerOrg: uniqueIndex('service_bays_org_code_idx').on(t.orgId, t.code),
     byOrg: index('service_bays_org_idx').on(t.orgId, t.branchId, t.status),
   }),
@@ -266,6 +279,20 @@ export const workshopPhotos = pgTable(
     uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `part_warranty_id`. */
+    partWarranty: foreignKey({
+      name: 'workshop_photos_part_warranty_fk',
+      columns: [t.orgId, t.partWarrantyId],
+      foreignColumns: [customerPartWarranties.orgId, customerPartWarranties.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `walkaround_id`. */
+    walkaround: foreignKey({
+      name: 'workshop_photos_walkaround_fk',
+      columns: [t.orgId, t.walkaroundId],
+      foreignColumns: [vehicleWalkarounds.orgId, vehicleWalkarounds.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car is photographed.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({
@@ -291,7 +318,11 @@ export const checklistTemplates = pgTable(
     itemCount: integer('item_count').notNull().default(0),
     active: boolean('active').notNull().default(true),
   },
-  (t) => ({ byOrg: index('checklist_templates_org_idx').on(t.orgId, t.branchId, t.active) }),
+  (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('checklist_templates_org_id_key').on(t.orgId, t.id), byOrg: index('checklist_templates_org_idx').on(t.orgId, t.branchId, t.active) }),
 )
 
 /** One checklist walked on one vehicle or job card. The template's points are
@@ -316,6 +347,13 @@ export const vehicleChecklists = pgTable(
     completedBy: varchar('completed_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `template_id`. */
+    template: foreignKey({
+      name: 'vehicle_checklists_template_fk',
+      columns: [t.orgId, t.templateId],
+      foreignColumns: [checklistTemplates.orgId, checklistTemplates.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car's checklist.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({
@@ -353,6 +391,10 @@ export const vehicleWalkarounds = pgTable(
     recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('vehicle_walkarounds_org_id_key').on(t.orgId, t.id),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car was walked around.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({
@@ -386,6 +428,10 @@ export const storageSlots = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('storage_slots_org_id_key').on(t.orgId, t.id),
     codePerOrg: uniqueIndex('storage_slots_org_code_idx').on(t.orgId, t.code),
     byOrg: index('storage_slots_org_idx').on(t.orgId, t.branchId, t.status),
   }),
@@ -412,6 +458,20 @@ export const storedItems = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `slot_id`. */
+    slot: foreignKey({
+      name: 'stored_items_slot_fk',
+      columns: [t.orgId, t.slotId],
+      foreignColumns: [storageSlots.orgId, storageSlots.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `tyre_set_id`. */
+    tyreSet: foreignKey({
+      name: 'stored_items_tyre_set_fk',
+      columns: [t.orgId, t.tyreSetId],
+      foreignColumns: [tyreSets.orgId, tyreSets.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose property is stored.
      *  A single-column key until `0189`. */
     customer: foreignKey({
@@ -446,6 +506,10 @@ export const loanerVehicles = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('loaner_vehicles_org_id_key').on(t.orgId, t.id),
     platePerOrg: uniqueIndex('loaner_vehicles_org_plate_idx').on(t.orgId, t.plate),
   }),
 )
@@ -475,6 +539,13 @@ export const loanerAgreements = pgTable(
     returnedBy: varchar('returned_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `loaner_id`. */
+    loaner: foreignKey({
+      name: 'loaner_agreements_loaner_fk',
+      columns: [t.orgId, t.loanerId],
+      foreignColumns: [loanerVehicles.orgId, loanerVehicles.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): who signed for the loaner.
      *  A single-column key until `0189`. */
     customer: foreignKey({
@@ -518,6 +589,10 @@ export const jobTimeEntries = pgTable(
     netMinutes: integer('net_minutes'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('job_time_entries_org_id_key').on(t.orgId, t.id),
     oneLive: uniqueIndex('job_time_entries_one_live_idx')
       .on(t.orgId, t.technicianId)
       .where(sql`${t.status} in ('running','paused') and ${t.deletedAt} is null`),
@@ -556,6 +631,13 @@ export const jobPauses = pgTable(
     rejectionNote: text('rejection_note'),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `job_time_entry_id`. */
+    jobTimeEntry: foreignKey({
+      name: 'job_pauses_job_time_entry_fk',
+      columns: [t.orgId, t.jobTimeEntryId],
+      foreignColumns: [jobTimeEntries.orgId, jobTimeEntries.id],
+    }).onDelete('restrict'),
     byEntry: index('job_pauses_entry_idx').on(t.orgId, t.jobTimeEntryId),
     pending: index('job_pauses_pending_idx')
       .on(t.orgId, t.status)

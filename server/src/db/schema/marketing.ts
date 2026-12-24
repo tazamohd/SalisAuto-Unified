@@ -138,6 +138,10 @@ export const referralCodes = pgTable(
     code: varchar('code', { length: 16 }).notNull(),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('referral_codes_org_id_key').on(t.orgId, t.id),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose referral code.
      *  A single-column key until `0189`. */
     customer: foreignKey({
@@ -162,6 +166,20 @@ export const referrals = pgTable(
     rewardedAt: timestamp('rewarded_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `referral_code_id`. */
+    referralCode: foreignKey({
+      name: 'referrals_referral_code_fk',
+      columns: [t.orgId, t.referralCodeId],
+      foreignColumns: [referralCodes.orgId, referralCodes.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `reward_entry_id`. */
+    rewardEntry: foreignKey({
+      name: 'referrals_reward_entry_fk',
+      columns: [t.orgId, t.rewardEntryId],
+      foreignColumns: [loyaltyEntries.orgId, loyaltyEntries.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): who was referred.
      *  A single-column key until `0189`. */
     referredCustomer: foreignKey({
@@ -191,7 +209,11 @@ export const marketingAutomationRules = pgTable(
     template: text('template').notNull(),
     enabled: boolean('enabled').notNull().default(true),
   },
-  (t) => ({ byOrg: index('marketing_automation_rules_org_idx').on(t.orgId, t.enabled) }),
+  (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('marketing_automation_rules_org_id_key').on(t.orgId, t.id), byOrg: index('marketing_automation_rules_org_idx').on(t.orgId, t.enabled) }),
 )
 
 /** What one run of a rule did. Append-only. No status claims a delivery. */
@@ -206,7 +228,14 @@ export const marketingAutomationRuns = pgTable(
     mock: boolean('mock').notNull().default(false),
     detail: text('detail'),
   },
-  (t) => ({ byRule: index('marketing_automation_runs_rule_idx').on(t.orgId, t.ruleId, t.createdAt) }),
+  (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `rule_id`. */
+    rule: foreignKey({
+      name: 'marketing_automation_runs_rule_fk',
+      columns: [t.orgId, t.ruleId],
+      foreignColumns: [marketingAutomationRules.orgId, marketingAutomationRules.id],
+    }).onDelete('restrict'), byRule: index('marketing_automation_runs_rule_idx').on(t.orgId, t.ruleId, t.createdAt) }),
 )
 
 /* ── MM-11 · Promotions and discount codes (N32) ── */
