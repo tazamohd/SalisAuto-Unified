@@ -45,11 +45,12 @@ export interface ActiveEmployee {
  *
  *  Read inside the caller's transaction, so row-level security keeps the
  *  roster inside the tenant (and inside the caller's branch, where the
- *  policies say so). An employee who is on leave or terminated is not on
+ *  policies say so). The organization is named as well, because a platform
+ *  principal's policies admit every tenant's employees. An employee who is on leave or terminated is not on
  *  the roster, and neither is a soft-deleted one: a draft pays the people
  *  who are at work.
  */
-export async function listActiveEmployees(tx: Tx): Promise<ActiveEmployee[]> {
+export async function listActiveEmployees(tx: Tx, orgId: string): Promise<ActiveEmployee[]> {
   return tx
     .select({
       id: employees.id,
@@ -57,7 +58,7 @@ export async function listActiveEmployees(tx: Tx): Promise<ActiveEmployee[]> {
       salaryHalalas: employees.salaryHalalas,
     })
     .from(employees)
-    .where(and(eq(employees.status, 'active'), isNull(employees.deletedAt)))
+    .where(and(eq(employees.orgId, orgId), eq(employees.status, 'active'), isNull(employees.deletedAt)))
     .orderBy(employees.employeeNumber)
 }
 

@@ -72,7 +72,7 @@ export async function draftPayrollRun(
     throw conflict('This payroll run already has lines; a draft adds one line per active employee.')
   }
 
-  const roster = await repo.listActiveEmployees(tx)
+  const roster = await repo.listActiveEmployees(tx, run.orgId)
   const lines = roster.map((employee): repo.DraftLine => {
     const grossHalalas = employee.salaryHalalas
     return {
