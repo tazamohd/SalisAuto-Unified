@@ -959,6 +959,35 @@ export function createAuthService(deps: AuthDeps) {
     return { tokens, user }
   }
 
+  /** The ticket a sign-in answers instead of a session when the user has a
+   *  confirmed authenticator, or null when that one step is the whole sign-in.
+   *  Every first factor that names a user — the password and the texted code
+   *  alike — asks here, so neither is a way around the other's second step.
+   *  `redeemSecondFactor` turns the ticket into a session once the code checks
+   *  out. */
+  async function secondFactorOwed(user: AuthenticatedUser, rememberMe: boolean): Promise<MfaChallenge | null> {
+    const [enrolled] = await withAuthPlane(db, (tx) =>
+      tx
+        .select({ id: userMfa.id })
+        .from(userMfa)
+        .where(
+          and(
+            eq(userMfa.userId, user.id),
+            eq(userMfa.orgId, user.orgId),
+            isNotNull(userMfa.totpConfirmedAt),
+            isNull(userMfa.deletedAt),
+          ),
+        )
+        .limit(1),
+    )
+    if (!enrolled) return null
+    return {
+      mfaRequired: true,
+      mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId, rememberMe }),
+      methods: ['totp', 'recovery_code'],
+    }
+  }
+
   return {
     /** `POST /auth/login`. */
     async login(
@@ -1039,29 +1068,9 @@ export function createAuthService(deps: AuthDeps) {
       }
 
       /* A confirmed TOTP enrolment makes the password step one of two. No
-       * session is opened here — only a short ticket naming the user, which
-       * `redeemSecondFactor` turns into one after the code checks out. */
-      const [enrolled] = await withAuthPlane(db, (tx) =>
-        tx
-          .select({ id: userMfa.id })
-          .from(userMfa)
-          .where(
-            and(
-              eq(userMfa.userId, user.id),
-              eq(userMfa.orgId, user.orgId),
-              isNotNull(userMfa.totpConfirmedAt),
-              isNull(userMfa.deletedAt),
-            ),
-          )
-          .limit(1),
-      )
-      if (enrolled) {
-        return {
-          mfaRequired: true,
-          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId, rememberMe }),
-          methods: ['totp', 'recovery_code'],
-        }
-      }
+       * session is opened here — only a short ticket naming the user. */
+      const challenge = await secondFactorOwed(user, rememberMe)
+      if (challenge) return challenge
 
       return startSession(user, facts, 'password', rememberMe)
     },
@@ -3002,13 +3011,15 @@ export function createAuthService(deps: AuthDeps) {
       return verdict
     },
 
-    /** Exchange a fresh SMS code for an ordinary session. The code, account
-     * status, account expiry, tenant status, administrator allowlist and device
-     * audit all pass through the same guards as every other sign-in method. */
+    /** Exchange a fresh SMS code for an ordinary session, or for the same MFA
+     * ticket a password sign-in answers when the account has an authenticator.
+     * The code, account status, account expiry, tenant status, administrator
+     * allowlist and device audit all pass through the same guards as every
+     * other sign-in method. */
     async loginWithOtp(
       input: { destination: string; code: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const destination = normalizeLoginPhone(input.destination)
       if (!destination) {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
@@ -3042,6 +3053,11 @@ export function createAuthService(deps: AuthDeps) {
       assertAccountNotExpired(row)
       const user = toUser(row)
       await throttle.succeed(throttleKeys)
+      /* The texted code proves the phone, not the authenticator. An account
+       * that enrolled one is owed the same second step a password sign-in is,
+       * or a SIM swap would open a session the password alone cannot. */
+      const challenge = await secondFactorOwed(user, false)
+      if (challenge) return challenge
       return startSession(user, facts, 'otp')
     },
 

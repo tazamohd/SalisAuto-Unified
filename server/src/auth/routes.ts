@@ -568,6 +568,9 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           { destination: body.destination, code: body.otp },
           signInFacts(request, reply, production),
         )
+        /* As `/auth/login`: the code was right, an authenticator is owed, and
+         * the ticket goes to `/auth/2fa/verify`. */
+        if ('mfaRequired' in result) return reply.code(200).send(result)
         return sendTokens(request, reply, 200, result.tokens, result.user)
       } catch (error) {
         return authFailureReply(reply, request, error)

@@ -29,7 +29,7 @@ import { disablePush } from '@/lib/push'
 import { authFetch, errorCode, errorMessage } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
-import { mfaTicketOf, type PasswordSignInResult, type SignInResult } from './sign-in'
+import { mfaTicketOf, withSecondFactor, type PasswordSignInResult, type SignInResult } from './sign-in'
 import { exchangePasskeyForSession } from './passkey-sign-in'
 import type {
   AdoptSession,
@@ -231,8 +231,9 @@ interface SessionValue {
   verifySecondFactor: (mfaToken: string, code: string) => Promise<SignInResult>
   /** Send a login code through the server's configured SMS transport. */
   requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en', via?: 'sms' | 'whatsapp') => Promise<RequestPhoneCodeResult>
-  /** Exchange the SMS code for the same token pair as password sign-in. */
-  signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
+  /** Exchange the SMS code for the same token pair as password sign-in, or for
+   *  the same ticket when the account has an enrolled authenticator. */
+  signInWithPhone: (phone: string, code: string) => Promise<PasswordSignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
   completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
@@ -574,8 +575,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string): Promise<PasswordSignInResult> => {
       const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
       /* The password was right and the server owes a code: the ticket is this
-       * step's outcome, and the password exchange is the only one that reports it. */
-      return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result
+       * step's outcome. */
+      return withSecondFactor(result)
     },
     [exchangeForSession],
   )
@@ -597,16 +598,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
     exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
   const signInWithPhone = useCallback(
-    async (phone: string, code: string): Promise<SignInResult> => {
+    async (phone: string, code: string): Promise<PasswordSignInResult> => {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
       }
-      return exchangeForSession(
+      /* The texted code was right and the account has an authenticator: the
+       * server owes the same second step a password sign-in does. */
+      return withSecondFactor(await exchangeForSession(
         '/verify-otp',
         { destination, otp: code, purpose: 'login' },
         'That phone number or code is not correct.',
-      )
+      ))
     },
     [exchangeForSession],
   )

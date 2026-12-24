@@ -18,6 +18,7 @@ import { ulid } from 'ulid'
 import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
 import { systemPrincipal } from '../src/db/tenant'
+import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { base32Encode, currentStep, hotp, totpAt } from '../src/auth/totp'
 import { SEED, startHarness, type Harness } from './harness'
 import { httpMock, json } from './provider-mocks'
@@ -29,6 +30,8 @@ const REDIRECT = 'http://localhost:5173/sso/callback'
 
 let harness: Harness
 let live: FastifyInstance
+/* Phone sign-in needs a transport to read the texted code back from. */
+const codes: MemoryTransport = memoryTransport()
 let idp: Awaited<ReturnType<typeof startOidcMock>>
 let orgSlug: string
 
@@ -199,7 +202,7 @@ beforeAll(async () => {
   idp = await startOidcMock()
   Object.assign(process.env, LIVE_ENV)
   try {
-    live = await buildApp({ db: harness.handle.db, env: harness.env })
+    live = await buildApp({ db: harness.handle.db, env: harness.env, otpTransport: codes })
     await live.ready()
   } finally {
     for (const key of Object.keys(LIVE_ENV)) delete process.env[key]
@@ -315,6 +318,45 @@ describe('TOTP', () => {
     expect((await call('POST', '/auth/2fa/disable', { code: '123456' }, token)).statusCode).toBe(400)
     expect((await call('POST', '/auth/2fa/disable', { code: fresh[0] }, token)).statusCode).toBe(204)
     expect((await signIn(email)).json().accessToken).toBeTypeOf('string')
+  })
+
+  it('stops phone sign-in at the second factor too, once an authenticator is confirmed', async () => {
+    const email = 'phone-mfa-owner@example.sa'
+    const destination = '+966557770123'
+    const registered = await call('POST', '/auth/register', {
+      name: 'Phone MFA Owner',
+      email,
+      password: PASSWORD,
+      phone: destination,
+      organizationName: 'Phone MFA Workshop',
+    })
+    expect(registered.statusCode, registered.body).toBe(201)
+
+    /* `auth.test.ts` covers the texted code alone opening a session for an
+     * account with no authenticator; this one enrols first. */
+    const session = registered.json()
+    expect(session.accessToken).toBeTypeOf('string')
+    const { secret } = (await call('POST', '/auth/2fa/enrol', {}, session.accessToken)).json()
+    const step = currentStep()
+    const confirmed = await call('POST', '/auth/2fa/confirm', { code: totpAt(secret, step) }, session.accessToken)
+    expect(confirmed.statusCode, confirmed.body).toBe(200)
+
+    const issued = await call('POST', '/auth/request-otp', { channel: 'sms', destination, locale: 'en', purpose: 'login' })
+    expect(issued.statusCode, issued.body).toBe(202)
+    const challenged = await call('POST', '/auth/verify-otp', { destination, otp: codes.codeFor(destination), purpose: 'login' })
+
+    /* A right code now answers the same ticket a password sign-in does, and no session. */
+    expect(challenged.statusCode, challenged.body).toBe(200)
+    const ticket = challenged.json()
+    expect(ticket).toMatchObject({ mfaRequired: true, methods: ['totp', 'recovery_code'] })
+    expect(ticket.accessToken).toBeUndefined()
+    expect(ticket.refreshToken).toBeUndefined()
+
+    expect((await call('POST', '/auth/2fa/verify', { mfaToken: ticket.mfaToken, code: '000000' })).statusCode).toBe(401)
+    const done = await call('POST', '/auth/2fa/verify', { mfaToken: ticket.mfaToken, code: totpAt(secret, step + 1) })
+    expect(done.statusCode, done.body).toBe(200)
+    expect(done.json().accessToken).toBeTypeOf('string')
+    expect(done.json().user.email).toBe(email)
   })
 
   it('refuses a forged or expired MFA ticket, and an access token used as one', async () => {

@@ -266,7 +266,7 @@ Code: `server/src/auth/totp.ts`, `server/src/auth/mfa.ts`.
   2. `POST /confirm { code }` switches 2FA on and returns the recovery codes.
 
   Also available: `GET /` (status), `POST /disable { code }` and `POST /recovery-codes { code }`.
-- **Sign-in:** for an enrolled user, `POST /auth/login` returns `{ mfaRequired: true, mfaToken }` with no tokens. `POST /auth/2fa/verify { mfaToken, code }` completes it with a TOTP code or a recovery code.
+- **Sign-in:** for an enrolled user, `POST /auth/login` and phone sign-in (`POST /auth/verify-otp` with `purpose: 'login'`) both return `{ mfaRequired: true, mfaToken }` with no tokens. `POST /auth/2fa/verify { mfaToken, code }` completes it with a TOTP code or a recovery code.
 - **Replay and brute force:** a code's step is recorded, so no code works twice. Attempts are throttled per user.
 
 Go-live: generate the key with `openssl rand -hex 32` and set `AUTH_ENCRYPTION_KEY` from the secret store. **Back it up.** Losing it disables every enrolled authenticator, so every enrolled user would have to use a recovery code and enrol again. The web app must add the code-entry step to its sign-in screen and an enrolment screen before users can turn 2FA on.

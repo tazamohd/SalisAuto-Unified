@@ -28,23 +28,30 @@ export type SignInResult =
       /** Seconds until the server's brute-force lockout lifts: present only
        *  when it answered 429 with a `retry-after`, never assumed. */
       lockedForSeconds?: number
-      /** Present only with `code: 'second_factor'`: `POST /auth/login` was
-       *  answered with a ticket and no tokens, so the password was right and
-       *  no session exists yet. Not a session any caller can land on — only
-       *  `signInWithPassword` turns it into a `SecondFactorChallenge`. */
+      /** Present only with `code: 'second_factor'`: `POST /auth/login` or a
+       *  phone sign-in was answered with a ticket and no tokens, so the first
+       *  factor was right and no session exists yet. Not a session any caller
+       *  can land on — only `signInWithPassword` and `signInWithPhone` turn it
+       *  into a `SecondFactorChallenge`. */
       mfaToken?: string
     }
 
-/** `POST /auth/login` when the account has an enrolled authenticator
- *  (`MfaChallenge`, `server/src/auth/service.ts`). The password was right and
- *  no session exists yet: `mfaToken` is the five-minute ticket
- *  `verifySecondFactor` redeems through `POST /auth/2fa/verify`. */
+/** `POST /auth/login`, or `POST /auth/verify-otp` for a phone sign-in, when
+ *  the account has an enrolled authenticator (`MfaChallenge`,
+ *  `server/src/auth/service.ts`). The first factor was right and no session
+ *  exists yet: `mfaToken` is the five-minute ticket `verifySecondFactor`
+ *  redeems through `POST /auth/2fa/verify`. */
 export type SecondFactorChallenge = { ok: true; mfaRequired: true; mfaToken: string }
 
-/** What a password sign-in answers: a session, a ticket, or a refusal. The
- *  phone and SSO exchanges never owe a second factor, so only
- *  `signInWithPassword` reports one. */
+/** What a password or phone sign-in answers: a session, a ticket, or a
+ *  refusal. The passkey and SSO exchanges never owe a second factor, so only
+ *  `signInWithPassword` and `signInWithPhone` report one. */
 export type PasswordSignInResult = SignInResult | SecondFactorChallenge
+
+/** Turn the exchange's `second_factor` refusal into the ticket it carries. */
+export function withSecondFactor(result: SignInResult): PasswordSignInResult {
+  return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result
+}
 
 /** The ticket in a 200 from `/auth/login`, or null for any other 200. A 200
  *  that carries one has no tokens, so it must never be adopted as a session. */
