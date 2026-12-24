@@ -31,6 +31,7 @@ import {
   checkRefund,
   computeCreditNoteTotals,
   computeInvoiceTotals,
+  greaterDiscountHalalas,
   quantityToMilli,
 } from '@salis/contract/rules'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from '../../accounting/posting'
@@ -291,10 +292,9 @@ export async function createInvoice(
    * any INV number is consumed. */
   await assertFleetContractUsable(tx, billingCustomerId ?? undefined)
 
-  const totals = computeInvoiceTotals(
-    input.lines.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
-    input.discountHalalas,
-  )
+  const priced = input.lines.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }))
+  const { subtotalHalalas } = computeInvoiceTotals(priced)
+  const totals = computeInvoiceTotals(priced, greaterDiscountHalalas(subtotalHalalas, input))
   if (estimate) assertWithinApproved(estimate, totals.totalHalalas)
   /* MM-11: the promotion travels only with the discount it produced. One the
    * user changed is their own figure, and the code stays with the estimate. */

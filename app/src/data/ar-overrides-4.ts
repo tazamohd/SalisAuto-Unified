@@ -2106,4 +2106,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Loading service reminders...": "جارٍ تحميل تذكيرات الصيانة...",
   "No service reminder for this vehicle": "لا يوجد تذكير صيانة لهذه المركبة",
   "Check that the invoice covers every approved estimate.": "تأكد من أن الفاتورة تشمل جميع عروض الأسعار المعتمدة.",
+  "Enter a percentage from 0 to 100, with at most two decimals.": "أدخل نسبة من 0 إلى 100، بخانتين عشريتين كحد أقصى.",
 }

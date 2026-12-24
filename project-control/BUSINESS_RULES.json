@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 164,
+    "rules": 165,
     "guards": 33,
     "calculations": 4,
     "constants": 33
@@ -1208,6 +1208,17 @@
       "domain": "promotions",
       "kind": "HELPER",
       "statement": "The discount a code takes off a subtotal: never negative, never more than the subtotal, and never more than the code's own ceiling. A subtotal of zero is worth 0 — a document with nothing on it is not made cheaper by a code, and a percentage of nothing is not a rounding error to be carried into a total.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-greaterDiscountHalalas",
+      "name": "greaterDiscountHalalas",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "The discount a typed document takes when it is given an amount, a percentage of the subtotal, or both: the greater of the two, never more than the subtotal. `percent` is 0 to 100 with at most two decimals, so it is a whole number of basis points; the result is rounded half-up once.",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/promotions.ts",

@@ -1532,7 +1532,6 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Enter a duration of at least 5 minutes.": "أدخل مدة لا تقل عن 5 دقائق.",
   "Enter a part name and a quantity above zero.": "أدخل اسم قطعة وكمية أكبر من صفر.",
   "Enter a time like 9:00 AM.": "أدخل وقتًا مثل 9:00 صباحًا.",
-  "Enter a value between 0 and 100.": "أدخل قيمة بين 0 و100.",
   "Enter an amount between 0 and the claimed figure.": "أدخل مبلغًا بين 0 والمبلغ المُطالَب به.",
   "Enter customer name": "أدخل اسم العميل",
   "Enter the 6-digit code": "أدخل الرمز المكون من 6 أرقام",

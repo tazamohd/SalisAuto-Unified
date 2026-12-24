@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1287 spec files containing 12294 test cases.
+1288 spec files containing 12299 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 942 | 8918 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 74 | 784 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 75 | 789 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 60 | 724 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 499 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 22 | 352 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 427 | 5430 |
-| app | 653 | 5370 |
+| server | 428 | 5430 |
+| app | 653 | 5375 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -380,7 +380,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Drawer.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/estimate-print-validity.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/finance-aggregates.test.tsx` | FINANCIAL_INTEGRITY | 22 | accountant, frontdesk, owner, manager |
-| `app/tests/component/finance-invoice-create.test.tsx` | FINANCIAL_INTEGRITY | 7 | owner, technician |
+| `app/tests/component/finance-invoice-create.test.tsx` | FINANCIAL_INTEGRITY | 9 | owner, technician |
 | `app/tests/component/finance-invoice-detail.test.tsx` | FINANCIAL_INTEGRITY | 4 | — |
 | `app/tests/component/finance-invoices-overdue.test.tsx` | FINANCIAL_INTEGRITY | 6 | owner |
 | `app/tests/component/finance-invoices.test.tsx` | FINANCIAL_INTEGRITY | 5 | owner, advisor |
@@ -638,7 +638,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/finance-config-permissions.test.tsx` | FINANCIAL_INTEGRITY | 4 | manager, accountant |
 | `app/tests/finance-daily-close.test.tsx` | FINANCIAL_INTEGRITY | 10 | manager, advisor |
 | `app/tests/finance-integrity.test.ts` | FINANCIAL_INTEGRITY | 36 | — |
-| `app/tests/finance-money.test.ts` | FINANCIAL_INTEGRITY | 17 | — |
+| `app/tests/finance-money.test.ts` | FINANCIAL_INTEGRITY | 20 | — |
 | `app/tests/finance-new-screens.test.tsx` | FINANCIAL_INTEGRITY | 10 | accountant |
 | `app/tests/finance-quotes-board.test.tsx` | FINANCIAL_INTEGRITY | 9 | advisor |
 | `app/tests/finance-quotes.test.tsx` | FINANCIAL_INTEGRITY | 9 | advisor, frontdesk |
@@ -1106,6 +1106,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/inventory-stock-writes.test.ts` | INVENTORY_INTEGRITY | 17 | owner, parts, advisor, accountant |
 | `server/tests/inventory-valuation.test.ts` | INVENTORY_INTEGRITY | 16 | owner, advisor, parts, hr, callcenter |
 | `server/tests/invoice-default-due-date.test.ts` | FINANCIAL_INTEGRITY | 7 | accountant, owner, frontdesk, advisor, technician, callcenter, customer |
+| `server/tests/invoice-discount-percent.test.ts` | FINANCIAL_INTEGRITY | 0 | accountant |
 | `server/tests/invoice-estimate-link.test.ts` | FINANCIAL_INTEGRITY | 13 | owner, advisor, accountant |
 | `server/tests/invoice-job-card-once.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, advisor, owner |
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |

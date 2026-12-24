@@ -102,6 +102,19 @@ export function discountHalalasFor(subtotalHalalas: number, code: DiscountValue)
   return Math.min(raw, ceiling ?? Number.MAX_SAFE_INTEGER, subtotalHalalas)
 }
 
+/** The discount a typed document takes when it is given an amount, a percentage
+ *  of the subtotal, or both: the greater of the two, never more than the
+ *  subtotal. `percent` is 0 to 100 with at most two decimals, so it is a whole
+ *  number of basis points; the result is rounded half-up once. */
+export function greaterDiscountHalalas(
+  subtotalHalalas: number,
+  discount: { discountHalalas?: number; discountPercent?: number },
+): number {
+  const bps = Math.min(Math.round((discount.discountPercent ?? 0) * 100), PERCENT_MAX_BPS)
+  const fromPercent = bps > 0 ? percentOf(subtotalHalalas, bps) : 0
+  return Math.min(Math.max(discount.discountHalalas ?? 0, fromPercent), subtotalHalalas)
+}
+
 /** Crockford-ish alphabet for a code that gets read aloud across a counter and
  *  typed on a phone: no `I`, `L`, `O`, `U`, so a code cannot be mistyped into a
  *  different code. Mirrors `REFERRAL_CODE_ALPHABET`, which exists for the same

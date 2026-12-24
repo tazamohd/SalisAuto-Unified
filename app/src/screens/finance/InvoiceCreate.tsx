@@ -36,7 +36,14 @@ import {
   type InvoiceLineInput,
   type InvoiceResult,
 } from './api'
-import { computeInvoiceTotals, fromHalalas, toHalalas } from './money'
+import {
+  computeInvoiceTotals,
+  fromHalalas,
+  greaterDiscountHalalas,
+  isDiscountPercent,
+  toHalalas,
+  typedDiscount,
+} from './money'
 
 /** A line as the editor holds it: money as the user typed it, converted to
  *  halalas only at the boundary. */
@@ -206,15 +213,12 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                 message: 'That is not an amount.',
               })
             }
-            if (values.discountPercent.trim()) {
-              const pct = Number(values.discountPercent)
-              if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
-                ctx.addIssue({
-                  code: z.ZodIssueCode.custom,
-                  path: ['discountPercent'],
-                  message: 'Enter a value between 0 and 100.',
-                })
-              }
+            if (values.discountPercent.trim() && !isDiscountPercent(values.discountPercent)) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['discountPercent'],
+                message: 'Enter a percentage from 0 to 100, with at most two decimals.',
+              })
             }
             if (values.buyerVatNumber.trim() && !/^3\d{13}3$/.test(values.buyerVatNumber.trim())) {
               ctx.addIssue({
@@ -249,12 +253,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
-            ...(values.discount.trim()
-              ? { discountHalalas: Math.max(0, toHalalas(values.discount) ?? 0) }
-              : {}),
-            ...(values.discountPercent.trim()
-              ? { discountPercent: Number(values.discountPercent) }
-              : {}),
+            ...typedDiscount(values.discount, values.discountPercent),
             ...(values.buyerVatNumber.trim()
               ? { buyerVatNumber: values.buyerVatNumber.trim() }
               : {}),
@@ -292,17 +291,18 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !saved)
 
   const lines = form.values.lines
-  const provisional = useMemo(
-    () =>
-      computeInvoiceTotals(
-        lines.map((line) => ({
-          qty: Number(line.qty) || 0,
-          unitPriceHalalas: toHalalas(line.unit) ?? 0,
-        })),
-        Math.max(0, toHalalas(form.values.discount) ?? 0)
-      ),
-    [lines, form.values.discount]
-  )
+  const { discount, discountPercent } = form.values
+  const provisional = useMemo(() => {
+    const priced = lines.map((line) => ({
+      qty: Number(line.qty) || 0,
+      unitPriceHalalas: toHalalas(line.unit) ?? 0,
+    }))
+    const { subtotalHalalas } = computeInvoiceTotals(priced)
+    return computeInvoiceTotals(
+      priced,
+      greaterDiscountHalalas(subtotalHalalas, typedDiscount(discount, discountPercent))
+    )
+  }, [lines, discount, discountPercent])
 
   if (!due.opened) return <Loading label={t('Loading…')} />
 

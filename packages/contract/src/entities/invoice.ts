@@ -239,6 +239,10 @@ export const invoiceCreate = z.object({
   dueDate: isoDate,
   lines: z.array(invoiceLineCreate).min(1).max(500),
   discountHalalas: halalas.default(0),
+  /** A percentage of the subtotal, with at most two decimals. The server turns
+   *  it into halalas and applies the greater of the two discounts; only the
+   *  amount is stored. */
+  discountPercent: z.number().min(0).max(100).multipleOf(0.01).optional(),
   buyerVatNumber: vatNumber.optional(),
   buyerAddress: buyerAddress.optional(),
   notes: z.string().max(2000).optional(),
@@ -246,8 +250,9 @@ export const invoiceCreate = z.object({
 
 /** An issued invoice is immutable — the server refuses a patch to one with 409
  *  rather than accepting the fields it happens to allow. The estimate an
- *  invoice bills is fixed when it is raised, so it is not here. */
-export const invoiceUpdate = invoiceCreate.omit({ estimateId: true }).partial().extend({
+ *  invoice bills is fixed when it is raised, and a percentage is settled into
+ *  `discountHalalas` then, so neither is here. */
+export const invoiceUpdate = invoiceCreate.omit({ estimateId: true, discountPercent: true }).partial().extend({
   status: z.enum(['draft', 'cancelled']).optional(),
 })
 

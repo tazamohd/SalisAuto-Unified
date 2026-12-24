@@ -27,7 +27,7 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | Endpoint → entity | 760 | 1600 | Table name via the collection definition |
 | Endpoint → permission | 1489 | 1600 | `requirePermission` call in the handler |
 | Entity → relationship | 289 | 295 | Column name resolving to a table name |
-| Rule → enforcing function | 164 | 164 | The exported function itself |
+| Rule → enforcing function | 165 | 165 | The exported function itself |
 | Endpoint → test | 1599 | 1600 | Normalised path (+ method where visible) appearing in a spec file |
 
 ## Where it is intact

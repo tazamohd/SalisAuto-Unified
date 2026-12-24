@@ -159,6 +159,37 @@ describe('Create invoice', () => {
     expect(screen.getByText('Draft saved')).toBeInTheDocument()
   })
 
+  it('takes a percentage off the provisional total and sends it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+
+    await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '200')
+    await user.type(screen.getByLabelText('Discount %'), '12.5')
+    // 200.00 less 25.00, plus 15% VAT.
+    expect(screen.getByText('201.25 SAR')).toBeInTheDocument()
+
+    // The amount is worth more than the percentage, so it is the one applied.
+    await user.type(screen.getByLabelText('Discount'), '50')
+    expect(screen.getByText('172.50 SAR')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ discountHalalas: 5_000, discountPercent: 12.5 })
+  })
+
+  it('refuses a percentage the server could not take exactly', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+    await user.type(await screen.findByLabelText('Discount %'), '12.345')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+    expect(
+      await screen.findByText('Enter a percentage from 0 to 100, with at most two decimals.'),
+    ).toBeInTheDocument()
+    expect(h.created).toHaveLength(0)
+  })
+
   it('shows the server refusal on the form when the draft is refused', async () => {
     const user = userEvent.setup()
     h.rejectCreate = new RepositoryError(

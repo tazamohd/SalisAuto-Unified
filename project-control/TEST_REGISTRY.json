@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1287,
-    "cases": 12294,
+    "suites": 1288,
+    "cases": 12299,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
-      "FINANCIAL_INTEGRITY": 784,
+      "FINANCIAL_INTEGRITY": 789,
       "SECURITY": 352,
       "UNIT_OR_API": 8918,
       "CONTRACT": 724,
@@ -12339,9 +12339,11 @@
         "refuses a draft that names no customer",
         "opens with one empty line and 0.00 SAR, and refuses to save it that way (P0-3)",
         "sends the typed line to the server and prints the figures the server priced",
+        "takes a percentage off the provisional total and sends it",
+        "refuses a percentage the server could not take exactly",
         "shows the server refusal on the form when the draft is refused"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -19561,11 +19563,15 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "app",
       "describes": [
+        "the client transcription of the discount rule",
         "the client transcription of the VAT rule",
         "reading an amount a person typed",
         "reading money off a row"
       ],
       "cases": [
+        "applies the greater of the two, rounded half-up and capped at the subtotal",
+        "lets through exactly the percentages the contract accepts",
+        "leaves an empty field out of the request",
         "uses the ZATCA rate the contract declares, not a number of its own",
         "rounds away from zero on both sides, as the contract does",
         "holds total = subtotal + tax − discount for every case",
@@ -19584,7 +19590,7 @@
         "derives the balance only when the server did not send one",
         "reads a line and a payment from either backend’s shape"
       ],
-      "caseCount": 17,
+      "caseCount": 20,
       "touches": [],
       "touchesRoles": []
     },
@@ -43809,6 +43815,21 @@
         "technician",
         "callcenter",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-DISCOUNT-PERCENT-TEST-TS",
+      "file": "server/tests/invoice-discount-percent.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "a percentage discount on a typed invoice"
+      ],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
