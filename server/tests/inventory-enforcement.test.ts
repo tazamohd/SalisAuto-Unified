@@ -55,7 +55,7 @@ async function createPart(sku: string, openingStock: number): Promise<PartView> 
       authorization: `Bearer ${await ownerToken()}`,
       'content-type': 'application/json',
     },
-    payload: { name: `Enforcement ${sku}`, sku, priceHalalas: 1000, openingStock },
+    payload: { name: `Enforcement ${sku}`, sku, priceHalalas: 1000, costHalalas: 500, openingStock },
   })
   expect(response.statusCode, response.body).toBe(201)
   return response.json() as PartView

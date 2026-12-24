@@ -10,9 +10,12 @@ import {
   timestamp,
   uniqueIndex,
   varchar,
+  foreignKey,
 } from 'drizzle-orm/pg-core'
 import { ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { customers } from './customers-vehicles'
+import { serviceBays } from './workshop-floor'
 
 export const appointments = pgTable(
   'appointments',
@@ -39,7 +42,7 @@ export const appointments = pgTable(
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
     bay: varchar('bay', { length: 32 }).notNull(),
-    /** The organization's service bay this booking names (0184). Nullable: a
+    /** The organization's service bay this booking names (0196). Nullable: a
      *  booking keeps its bay text when no bay of that name existed, and the
      *  overlap rule keeps comparing `bay`. */
     bayId: varchar('bay_id', { length: ULID_LENGTH }),
@@ -50,6 +53,23 @@ export const appointments = pgTable(
     seriesId: varchar('series_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `series_id`. */
+    series: foreignKey({
+      name: 'appointments_series_fk',
+      columns: [t.orgId, t.seriesId],
+      foreignColumns: [appointmentSeries.orgId, appointmentSeries.id],
+    }).onDelete('restrict'),
+    /** The bay must be one of the booking's own organization (`drizzle/0196`). */
+    linkedBay: foreignKey({
+      name: 'appointments_bay_fk',
+      columns: [t.orgId, t.bayId],
+      foreignColumns: [serviceBays.orgId, serviceBays.id],
+    }).onDelete('restrict'),
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('appointments_org_id_key').on(t.orgId, t.id),
     byDate: index('appointments_date_idx').on(t.orgId, t.branchId, t.scheduledDate),
     byBay: index('appointments_bay_idx').on(t.orgId, t.scheduledDate, t.bay),
     byBayId: index('appointments_bay_id_idx').on(t.orgId, t.bayId),
@@ -108,6 +128,10 @@ export const appointmentSeries = pgTable(
     firstAppointmentId: varchar('first_appointment_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('appointment_series_org_id_key').on(t.orgId, t.id),
     byOrg: index('appointment_series_org_idx').on(t.orgId, t.status, t.startMinute),
     byEnd: index('appointment_series_end_idx').on(t.orgId, t.endDate),
   }),
@@ -124,9 +148,12 @@ export const appointmentSeriesExceptions = pgTable(
   'appointment_series_exceptions',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     seriesId: varchar('series_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => appointmentSeries.id, { onDelete: 'restrict' }),
+      ,
     /** The date passed, inclusive of both ends of the series' range. */
     occurrenceDate: date('occurrence_date').notNull(),
     /** `skipped` · `cancelled` — see `recurrenceException`. */
@@ -136,6 +163,13 @@ export const appointmentSeriesExceptions = pgTable(
     reason: text('reason'),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `series_id`. */
+    series: foreignKey({
+      name: 'appointment_series_exceptions_series_fk',
+      columns: [t.orgId, t.seriesId],
+      foreignColumns: [appointmentSeries.orgId, appointmentSeries.id],
+    }).onDelete('restrict'),
     /** One row per date per series: a date cannot be both skipped and
      *  cancelled, and re-marking it updates rather than accumulates. */
     datePerSeries: uniqueIndex('appointment_series_exceptions_idx').on(
@@ -166,5 +200,19 @@ export const appointmentReminders = pgTable(
     mock: boolean('mock'),
     detail: text('detail'),
   },
-  (t) => ({ byStatus: index('appointment_reminders_org_status_idx').on(t.orgId, t.status, t.sendAt) }),
+  (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `appointment_id`. */
+    appointment: foreignKey({
+      name: 'appointment_reminders_appointment_fk',
+      columns: [t.orgId, t.appointmentId],
+      foreignColumns: [appointments.orgId, appointments.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose appointment is being reminded.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'appointment_reminders_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'), byStatus: index('appointment_reminders_org_status_idx').on(t.orgId, t.status, t.sendAt) }),
 )

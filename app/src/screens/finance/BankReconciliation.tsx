@@ -24,7 +24,7 @@ import {
 } from '@/screens/accounting/ReportControls'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
 import { inDateRange, rowDateIso } from '@/screens/accounting/reporting'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import {
   AccountSummary,
   groupByAccount,
@@ -147,7 +147,7 @@ export function BankReconciliation() {
         receipt.customer,
         receipt.invoice,
         receipt.method,
-        fromHalalas(receiptHalalas(receipt as unknown as Record<string, unknown>)).toFixed(2),
+        num(fromHalalas(receiptHalalas(receipt as unknown as Record<string, unknown>)).toFixed(2)),
         receipt.status,
       ]),
     )

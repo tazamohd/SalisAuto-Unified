@@ -11,9 +11,17 @@
 # without a GENERATED banner is touched, so "it only writes generated files" is
 # checked rather than asserted.
 #
-# No `npm install`: `app/scripts/build-registry.mjs` and everything under
-# `tools/docs/` import only `node:` built-ins and their own relative modules,
-# so a broken dependency cannot stop this from running.
+# The regeneration itself needs no `npm install`: `app/scripts/build-registry.mjs`
+# and everything under `tools/docs/` import only `node:` built-ins and their own
+# relative modules, so a broken dependency cannot stop this from running.
+#
+# One toolchain test is the exception. `runtime-parity.test.mjs` boots the real
+# Fastify app to compare the documented routes against the registered ones, so
+# it needs the server and contract workspaces on disk. Its install below is
+# best-effort and the test skips with a stated reason when it fails, which
+# keeps the promise above: a broken dependency still cannot stop this sync.
+# Before that install existed the test skipped on every run, so the check that
+# catches a phantom or omitted route had never once run in automation.
 name: Daily documentation sync
 
 on:
@@ -83,10 +91,30 @@ jobs:
           exit 0
         shell: bash
 
+      # Only the two workspaces the runtime-parity test imports, and never
+      # fatally: `|| true` means a registry outage or a bad lockfile leaves the
+      # test skipping with its reason instead of failing the sync. node_modules
+      # is gitignored in both, so nothing here reaches the diff below.
+      - name: Install the workspaces the runtime-parity test needs
+        run: |
+          npm ci --prefix packages/contract || true
+          npm ci --prefix server || true
+        shell: bash
+
       - name: Toolchain tests
         id: toolchain
         run: |
           set +e
+          # buildApp refuses to construct without these two, so the parity test
+          # skips without them. Neither is dialled: the database handle is lazy
+          # and registering routes issues no query, and no token is verified.
+          # loadEnv only checks that DATABASE_URL is a non-empty string, so it
+          # carries no user or password — a `user:password@` segment here would
+          # be a committed credential shape for a connection never opened, and
+          # a config scanner is right to read one as a secret. The JWT secret
+          # is generated per run for the same reason.
+          export DATABASE_URL='postgres://127.0.0.1:5432/salis_parity_never_connected'
+          export JWT_SECRET="$(openssl rand -hex 32)"
           node --test tools/docs/tests/*.test.mjs 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
           exit 0

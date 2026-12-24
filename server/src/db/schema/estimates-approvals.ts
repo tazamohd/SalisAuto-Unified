@@ -15,6 +15,8 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { discountCodes } from './marketing'
+import { users } from './tenancy'
 
 export const estimates = pgTable(
   'estimates',
@@ -50,6 +52,16 @@ export const estimates = pgTable(
     customerSignatureChallengeId: varchar('customer_signature_challenge_id', {
       length: ULID_LENGTH,
     }),
+    /** A `staff_on_behalf` signature (0187): the owner, manager or advisor who
+     *  recorded that the customer accepted, the reason they wrote, and how the
+     *  customer said yes (`in_person` · `phone` · `written` · `other`). A
+     *  CHECK holds that the first two are set exactly when the channel is
+     *  `staff_on_behalf`, so a signature by staff always names who and why. */
+    customerSignedByUserId: varchar('customer_signed_by_user_id', { length: ULID_LENGTH }),
+    customerSignatureNote: varchar('customer_signature_note', { length: 500 }),
+    customerSignatureMethod: varchar('customer_signature_method', { length: 16 }),
+    /** The on-behalf signer's display name when they signed (0187). */
+    customerSignedByName: varchar('customer_signed_by_name', { length: 200 }),
     notes: text('notes'),
   },
   (t) => ({
@@ -58,6 +70,19 @@ export const estimates = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
     orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
+    /* 0187: the staff member who signed on the customer's behalf is an
+     *  account of this organization. */
+    customerSignedBy: foreignKey({
+      name: 'estimates_customer_signed_by_user_fk',
+      columns: [t.orgId, t.customerSignedByUserId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the code that set the discount in the approved total. A single-column key until `0188`. */
+    discountCode: foreignKey({
+      name: 'estimates_discount_code_fk',
+      columns: [t.orgId, t.discountCodeId],
+      foreignColumns: [discountCodes.orgId, discountCodes.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -75,6 +100,10 @@ export const estimateLines = pgTable(
     sort: integer('sort').notNull().default(0),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('estimate_lines_org_id_key').on(t.orgId, t.id),
     byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId),
     /* ADR-009 Tier 1 (`drizzle/0137`): the approved total is the sum of these
      *  lines; an orphan line is money in no document. */

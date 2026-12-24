@@ -41,7 +41,7 @@ const CAPABILITIES = [
   { id: 'CAP-INVENTORY', name: 'Parts and inventory', modules: ['inventory'], domains: ['parts'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-PROCUREMENT', name: 'Procurement', modules: ['procurement'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-BILLING', name: 'Invoicing and payments', modules: ['invoices', 'payments'], objective: 'OBJ-CASH' },
-  { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance'], objective: 'OBJ-CASH' },
+  { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance', 'expenses'], objective: 'OBJ-CASH' },
   { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians', 'performance'], objective: 'OBJ-CAPACITY' },
   { id: 'CAP-CRM', name: 'CRM and sales', modules: ['crm', 'callcenter'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-REPORTING', name: 'Reporting and analytics', modules: ['reports', 'execreports'], objective: 'OBJ-VISIBILITY' },
@@ -69,6 +69,13 @@ const CAPABILITIES = [
 // map merge as appends, not as conflicting edits to one line.
 CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
 /* ── end pack T ── */
+
+/* ── Customer signature recorded on the customer's behalf (2026-12-05) ── */
+// `signonbehalf` gates `POST /estimates/:id/sign-on-behalf`, staff recording
+// the customer's acceptance of an estimate — workshop operations, beside
+// 'estimates'. Pushed, like pack T, so it merges as an append.
+CAPABILITIES.find((capability) => capability.id === 'CAP-WORKSHOP').modules.push('signonbehalf')
+/* ── end signonbehalf ── */
 
 /* ── Screen and endpoint attribution (GAP-005) ─────────────────────────────
  *

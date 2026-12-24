@@ -69,7 +69,8 @@ describe('Settings (workshop)', () => {
 
     const hub = screen.getByRole('region', { name: 'Settings categories' })
     for (const [name, href] of [
-      [/Branches & bays/, '/branches'],
+      [/^Branches/, '/branches'],
+      [/^Bays/, '/service-bay-dashboard'],
       [/E-invoicing/, '/zatca-settings'],
       [/Message templates/, '/templates'],
       [/Tax/, '/vat-settings'],

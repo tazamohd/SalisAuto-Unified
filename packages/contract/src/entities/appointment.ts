@@ -166,9 +166,9 @@ export const appointmentCreate = z.object({
   serviceLabel: nonEmpty.max(80),
   /** The bay's name — the text the bay-overlap rule compares. */
   bay: nonEmpty.max(32),
-  /** The organization's service bay this booking names (0184). Optional: a
-   *  booking made before the link existed, or against a bay name that has no
-   *  `service_bays` row, keeps only the text. `null` clears the link on edit. */
+  /** The organization's service bay this booking names (0196). Optional: when
+   *  it is left out the server links the bay that `bay` names, if there is one.
+   *  `null` stores the name with no link. */
   bayId: ulid.nullable().optional(),
   technicianId: ulid.nullable().optional(),
   technicianName: z.string().max(160).nullable().optional(),

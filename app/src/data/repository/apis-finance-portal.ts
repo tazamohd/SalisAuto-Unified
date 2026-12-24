@@ -813,6 +813,7 @@ export type OrgDecisionInputSpec =
       unit: 'halalas' | 'bps' | 'tenths' | 'days' | 'minutes' | 'month' | 'count'
     }
   | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
+  | { kind: 'paymentTerm' }
   | { kind: 'json' }
 
 /** `GET /org-decisions` rows as the settings editor reads them: the catalog

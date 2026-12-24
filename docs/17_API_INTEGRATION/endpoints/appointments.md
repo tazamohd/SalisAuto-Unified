@@ -10,7 +10,7 @@
 
 # API — appointments
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@
 | GET | `/api/v1/appointment-reminders` | appointments:v | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |
 | GET | `/api/v1/appointment-series` | appointments:? | token | `appointmentSeries` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/appointment-series` | appointments:c | token | — | — | 2 | `server/src/routes/appointment-series.ts` |
+| POST | `/api/v1/appointment-series` | appointments:c | token | — | — | 3 | `server/src/routes/appointment-series.ts` |
 | GET | `/api/v1/appointment-series/:id` | appointments:? | token | `appointmentSeries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointment-series/:id/end` | appointments:e | token | — | — | 1 | `server/src/routes/appointment-series.ts` |
 | GET | `/api/v1/appointment-series/:id/history` | appointments:v | token | — | — | 1 | `server/src/routes/history.ts` |

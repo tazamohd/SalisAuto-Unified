@@ -38,6 +38,7 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Money } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
+import { useOpeningDay } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas } from '@/screens/finance/money'
 import {
@@ -55,10 +56,6 @@ import {
  *  the server refusing a twenty-first line is the check that matters. */
 const MAX_LINES = 20
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
-}
-
 export function JournalEntryFormModal({
   open,
   onClose,
@@ -72,7 +69,10 @@ export function JournalEntryFormModal({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
-  const [entryDate, setEntryDate] = useState(todayIso())
+  /* The workshop's own day until the user picks one. */
+  const openingDay = useOpeningDay(open)
+  const [chosenDate, setEntryDate] = useState<string | null>(null)
+  const entryDate = chosenDate ?? openingDay
   const [ref, setRef] = useState('')
   const [narration, setNarration] = useState('')
   const [lines, setLines] = useState<DraftLine[]>([emptyLine(), emptyLine()])
@@ -87,7 +87,7 @@ export function JournalEntryFormModal({
   }
 
   const reset = () => {
-    setEntryDate(todayIso())
+    setEntryDate(null)
     setRef('')
     setNarration('')
     setLines([emptyLine(), emptyLine()])
@@ -102,6 +102,8 @@ export function JournalEntryFormModal({
 
   const submit = async () => {
     setFailure(null)
+    /* A retry after a refusal posts the date it first sent. */
+    setEntryDate(entryDate)
     setPending(true)
     try {
       const posted = await ledger.createEntry({

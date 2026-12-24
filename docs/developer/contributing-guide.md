@@ -277,7 +277,7 @@ We use **squash and merge** for all PRs. The PR title becomes the squash commit 
 
 ### 8.3 Deployment
 
-Automatic on push to `main`: Vercel (`vercel.json`, production) and a GitHub Pages mirror (`.github/workflows/deploy-pages.yml`) -- both build from `app/`.
+Automatic on push to `main`: Vercel (`vercel.json`, production), which builds from `app/`.
 
 ---
 
