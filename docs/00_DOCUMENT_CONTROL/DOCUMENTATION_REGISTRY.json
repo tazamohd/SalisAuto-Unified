@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 505838,
-      "lines": 8668,
+      "bytes": 506911,
+      "lines": 8689,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 124704,
-      "lines": 1031,
+      "bytes": 126273,
+      "lines": 1030,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1443,8 +1443,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 59458,
-      "lines": 801,
+      "bytes": 61037,
+      "lines": 823,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1795,7 +1795,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18358,
+      "bytes": 18341,
       "lines": 339,
       "type": "GENERATED",
       "archived": false,
@@ -1817,8 +1817,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 37428,
-      "lines": 643,
+      "bytes": 37500,
+      "lines": 644,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2708,8 +2708,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 23378,
-      "lines": 265,
+      "bytes": 27970,
+      "lines": 319,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

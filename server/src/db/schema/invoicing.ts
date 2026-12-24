@@ -622,6 +622,10 @@ export const zatcaEgsUnits = pgTable(
   version: integer('version').notNull().default(1),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('zatca_egs_units_org_id_key').on(t.orgId, t.id),
     oneLive: uniqueIndex('zatca_egs_units_one_live_idx').on(t.orgId).where(sql`${t.status} <> 'revoked'`),
   }),
 )
@@ -637,9 +641,12 @@ export const zatcaSubmissions = pgTable(
     documentType: varchar('document_type', { length: 12 }).notNull(),
     documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
     /** The unit that signed the document; it is submitted under that CSID. */
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     egsUnitId: varchar('egs_unit_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => zatcaEgsUnits.id, { onDelete: 'restrict' }),
+      ,
     mode: varchar('mode', { length: 10 }).notNull(),
     status: varchar('status', { length: 10 }).notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
@@ -652,6 +659,13 @@ export const zatcaSubmissions = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `egs_unit_id`. */
+    egsUnit: foreignKey({
+      name: 'zatca_submissions_egs_unit_fk',
+      columns: [t.orgId, t.egsUnitId],
+      foreignColumns: [zatcaEgsUnits.orgId, zatcaEgsUnits.id],
+    }).onDelete('restrict'),
     byDocument: uniqueIndex('zatca_submissions_document_idx').on(t.orgId, t.documentType, t.documentId),
     due: index('zatca_submissions_due_idx').on(t.orgId, t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
     recent: index('zatca_submissions_recent_idx').on(t.orgId, t.createdAt),
