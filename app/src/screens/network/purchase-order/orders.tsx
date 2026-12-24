@@ -12,10 +12,11 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, type PurchaseOrderRow } from '@/data/repository'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
+import { errorText } from '@/lib/errorMessage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { type ProcurementApi } from '../Procurement'
-import { ReceiveLineModal } from './modals'
+import { ExpectedDateModal, ReceiveLineModal } from './modals'
 
 /* ═══════════════════════════════════════════ orders awaiting approval/receipt */
 
@@ -56,12 +57,13 @@ function OrderCard({
   mayReceive: boolean
   maySend: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { role } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
   const client = useQueryClient()
   const [receivingLineId, setReceivingLineId] = useState<string | null>(null)
+  const [movingDate, setMovingDate] = useState(false)
 
   const receivable = RECEIVABLE.includes(order.status)
 
@@ -138,14 +140,12 @@ function OrderCard({
       toast.show({ title: t('Purchase order sent'), description: order.code })
       refreshOrders()
     } catch (error) {
+      /* The server's refusal, in the reader's language: the send step's
+       * date rule is one of the sentences `errorText` knows. */
       toast.show({
         title: t('The order was not sent'),
         description:
-          error instanceof RepositoryError
-            ? error.message
-            : error instanceof Error
-              ? error.message
-              : t('The request failed.'),
+          error instanceof Error ? errorText(error.message, t, language) : t('The request failed.'),
         error: true,
       })
     }
@@ -180,6 +180,12 @@ function OrderCard({
           <Button variant="secondary" size="sm" onClick={() => void approve()}>
             <Icon name="CheckCircle2" size={14} />
             {t('Approve')}
+          </Button>
+        ) : null}
+        {order.status === 'approved' && maySend ? (
+          <Button variant="outline" size="sm" onClick={() => setMovingDate(true)}>
+            <Icon name="Calendar" size={14} />
+            {t('Change expected date')}
           </Button>
         ) : null}
         {order.status === 'approved' && maySend ? (
@@ -233,6 +239,18 @@ function OrderCard({
             ))}
           </ul>
         )
+      ) : null}
+
+      {movingDate ? (
+        <ExpectedDateModal
+          order={order}
+          api={api}
+          onClose={() => setMovingDate(false)}
+          onSaved={() => {
+            setMovingDate(false)
+            refreshOrders()
+          }}
+        />
       ) : null}
 
       {receivingLine ? (

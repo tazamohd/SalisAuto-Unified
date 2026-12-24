@@ -42093,7 +42093,8 @@
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
-        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
+        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -48662,7 +48663,10 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "procurement.OPEN_PURCHASE_ORDER_STATUSES",
+        "procurement.PurchaseOrderStatus"
+      ],
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-LINES-TEST-TS",

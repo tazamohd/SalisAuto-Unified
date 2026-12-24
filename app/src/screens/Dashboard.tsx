@@ -17,6 +17,7 @@ import {
   jobStatusCount,
   useJobStatusCounts,
   useLowStockCount,
+  useOpenPurchaseOrderCount,
   useServerCount,
 } from './dashboard/role-counts'
 
@@ -453,14 +454,14 @@ function PartsDashboard() {
   const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts', { pageSize: LIST_PAGE })
 
   /* The low-stock figure is the server's own low-stock report, and the open
-   * orders are the server's counts of the two statuses that are in transit. */
+   * orders are the server's counts of the open purchase orders — the ones
+   * whose goods have not all arrived, on the one list in the contract. The
+   * board used to count the sent and receiving orders only and call them
+   * "in transit", so an approved order that had not been issued yet was
+   * missing from the figure. */
   const lowStockCount = useLowStockCount()
   const totalParts = useServerCount('parts')
-  const sentOrders = useServerCount('purchaseOrders', { filter: { status: 'sent' } })
-  const receivingOrders = useServerCount('purchaseOrders', { filter: { status: 'receiving' } })
-  const openOrders = sentOrders !== undefined && receivingOrders !== undefined
-    ? sentOrders + receivingOrders
-    : undefined
+  const openOrders = useOpenPurchaseOrderCount()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
@@ -490,7 +491,7 @@ function PartsDashboard() {
           icon="Truck"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
-          label={t('Purchase Orders In Transit')}
+          label={t('Open purchase orders')}
           value={figure(openOrders)}
         />
       </MetricGrid>
@@ -799,14 +800,12 @@ function ProcurementDashboard() {
   const { t } = usePreferences()
   const requisitions = useCollection('requisitions', { pageSize: LIST_PAGE })
 
-  /* The server's counts: the open requisitions, the two order statuses that
-   * are in transit, every supplier. */
+  /* The server's counts: the open requisitions, the open purchase orders on
+   * the contract's one list (the same figure the parts dashboard and the
+   * procurement portal show; this board used to count sent and receiving
+   * only and call them "in transit"), every supplier. */
   const openRequisitionCount = useServerCount('requisitions', { filter: { status: 'submitted' } })
-  const sentOrders = useServerCount('purchaseOrders', { filter: { status: 'sent' } })
-  const receivingOrders = useServerCount('purchaseOrders', { filter: { status: 'receiving' } })
-  const pendingOrders = sentOrders !== undefined && receivingOrders !== undefined
-    ? sentOrders + receivingOrders
-    : undefined
+  const openOrders = useOpenPurchaseOrderCount()
   const supplierCount = useServerCount('suppliers')
 
   if (requisitions.isLoading) return <Loading label="Loading dashboard..." />
@@ -832,8 +831,8 @@ function ProcurementDashboard() {
           icon="Truck"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
-          label={t('Purchase Orders In Transit')}
-          value={figure(pendingOrders)}
+          label={t('Open purchase orders')}
+          value={figure(openOrders)}
         />
         <MetricCard
           icon="ShoppingCart"

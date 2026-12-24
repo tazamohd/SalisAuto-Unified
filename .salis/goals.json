@@ -585,7 +585,7 @@
       "title": "agency-test-results-analyzer",
       "desc": "Read a failing suite and say what broke, so a red run is a diagnosis and not a retry.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]

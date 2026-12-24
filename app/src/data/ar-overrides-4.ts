@@ -1126,7 +1126,14 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   // The figures the server states: the stock value, the low-stock counts and
   // the two money sums the Purchase Agent Payments screen keeps apart.
   "The server did not answer": "لم يستجب الخادم",
-  "parts have no cost on record": "قطعًا ليس لها تكلفة مسجّلة",
+  // The count of parts with no cost, in each Arabic number form
+  // (stock-list.tsx `PartsWithoutCost`): one, two, the plural for the CLDR
+  // "few" counts (3-10, 103-110, ...), and the singular for "many" and
+  // "other" (11-99, 100-102, ...).
+  "1 part has no cost on record": "قطعة واحدة ليس لها تكلفة مسجّلة",
+  "2 parts have no cost on record": "قطعتان ليس لهما تكلفة مسجّلة",
+  "parts have no cost on record": "قطع ليس لها تكلفة مسجّلة",
+  "parts have no cost on record, in the singular count form": "قطعة ليس لها تكلفة مسجّلة",
   "Captured Payments": "الدفعات المُحصَّلة",
   "Supplier Bill": "فاتورة المورّد",
   "owes": "المستحق:",

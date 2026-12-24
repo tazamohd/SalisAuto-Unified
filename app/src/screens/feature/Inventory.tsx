@@ -201,9 +201,9 @@ export function Inventory({
   const collectionOrders = useCollectionOpenOrders(ordersVisible && reports === null)
   const orders = openPayables.data
     ? {
-        count: openPayables.data.openOrders.count,
+        count: openPayables.data.openPurchaseOrders.count,
         countIsLowerBound: false,
-        totalHalalas: openPayables.data.openOrders.totalHalalas,
+        totalHalalas: openPayables.data.openPurchaseOrders.totalHalalas,
         isError: false,
       }
     : reports === null

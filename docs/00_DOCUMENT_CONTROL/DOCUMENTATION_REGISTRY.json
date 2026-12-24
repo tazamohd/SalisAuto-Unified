@@ -618,7 +618,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 17230,
+      "bytes": 17364,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -684,8 +684,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 66180,
-      "lines": 461,
+      "bytes": 67875,
+      "lines": 464,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -706,8 +706,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/EXCEPTION_SCENARIOS.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 15044,
-      "lines": 62,
+      "bytes": 17008,
+      "lines": 65,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -816,7 +816,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 104243,
+      "bytes": 104318,
       "lines": 2427,
       "type": "GENERATED",
       "archived": false,
@@ -948,8 +948,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 58359,
-      "lines": 217,
+      "bytes": 59985,
+      "lines": 220,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1762,8 +1762,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PROCUREMENT.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 10843,
-      "lines": 210,
+      "bytes": 12511,
+      "lines": 213,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1916,8 +1916,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 107531,
-      "lines": 1296,
+      "bytes": 107927,
+      "lines": 1301,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
