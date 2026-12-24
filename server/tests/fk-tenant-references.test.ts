@@ -231,6 +231,49 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
   { conname: 'workshop_photos_job_card_fk', references: 'FOREIGN KEY (org_id, job_card_id) REFERENCES job_cards(org_id, id) ON DELETE RESTRICT' },
   // ── 0189's correction to 0188: the per-branch stock row ──
   { conname: 'part_branch_stock_part_fk', references: 'FOREIGN KEY (org_id, part_id) REFERENCES parts(org_id, id) ON DELETE RESTRICT' },
+    // ── ADR-009 follow-up 7: the last single-column keys converted (0190) ──
+    //    a row inside its own parent
+    { conname: 'appointment_reminders_appointment_fk', references: 'FOREIGN KEY (org_id, appointment_id) REFERENCES appointments(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'appointment_series_exceptions_series_fk', references: 'FOREIGN KEY (org_id, series_id) REFERENCES appointment_series(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'appointments_series_fk', references: 'FOREIGN KEY (org_id, series_id) REFERENCES appointment_series(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'chat_messages_thread_fk', references: 'FOREIGN KEY (org_id, thread_id) REFERENCES chat_threads(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'customer_part_warranties_invoice_line_fk', references: 'FOREIGN KEY (org_id, invoice_line_id) REFERENCES invoice_lines(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'fleet_contract_version_decisions_version_fk', references: 'FOREIGN KEY (org_id, version_id) REFERENCES fleet_contract_versions(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'fleet_sla_targets_version_fk', references: 'FOREIGN KEY (org_id, version_id) REFERENCES fleet_contract_versions(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'insurance_incident_parties_incident_fk', references: 'FOREIGN KEY (org_id, incident_id) REFERENCES insurance_incidents(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'job_cards_redoes_job_card_fk', references: 'FOREIGN KEY (org_id, redoes_job_card_id) REFERENCES job_cards(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'job_line_progress_estimate_line_fk', references: 'FOREIGN KEY (org_id, estimate_line_id) REFERENCES estimate_lines(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'job_pauses_job_time_entry_fk', references: 'FOREIGN KEY (org_id, job_time_entry_id) REFERENCES job_time_entries(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'marketing_automation_runs_rule_fk', references: 'FOREIGN KEY (org_id, rule_id) REFERENCES marketing_automation_rules(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'organization_activities_application_fk', references: 'FOREIGN KEY (org_id, application_id) REFERENCES garage_applications(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'organization_licences_application_fk', references: 'FOREIGN KEY (org_id, application_id) REFERENCES garage_applications(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'organization_representatives_application_fk', references: 'FOREIGN KEY (org_id, application_id) REFERENCES garage_applications(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'organization_verification_states_application_fk', references: 'FOREIGN KEY (org_id, application_id) REFERENCES garage_applications(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'portal_messages_feedback_fk', references: 'FOREIGN KEY (org_id, feedback_id) REFERENCES customer_feedback(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'reception_queue_entries_appointment_fk', references: 'FOREIGN KEY (org_id, appointment_id) REFERENCES appointments(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'referrals_referral_code_fk', references: 'FOREIGN KEY (org_id, referral_code_id) REFERENCES referral_codes(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'referrals_reward_entry_fk', references: 'FOREIGN KEY (org_id, reward_entry_id) REFERENCES loyalty_entries(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'repair_case_photos_case_fk', references: 'FOREIGN KEY (org_id, case_id) REFERENCES repair_cases(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'stored_items_slot_fk', references: 'FOREIGN KEY (org_id, slot_id) REFERENCES storage_slots(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'stored_items_tyre_set_fk', references: 'FOREIGN KEY (org_id, tyre_set_id) REFERENCES tyre_sets(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'tyre_measurements_tyre_fk', references: 'FOREIGN KEY (org_id, tyre_id) REFERENCES tyres(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'tyre_measurements_tyre_set_fk', references: 'FOREIGN KEY (org_id, tyre_set_id) REFERENCES tyre_sets(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'tyres_tyre_set_fk', references: 'FOREIGN KEY (org_id, tyre_set_id) REFERENCES tyre_sets(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'workflow_run_steps_run_fk', references: 'FOREIGN KEY (org_id, run_id) REFERENCES workflow_runs(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'workshop_photos_part_warranty_fk', references: 'FOREIGN KEY (org_id, part_warranty_id) REFERENCES customer_part_warranties(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'workshop_photos_walkaround_fk', references: 'FOREIGN KEY (org_id, walkaround_id) REFERENCES vehicle_walkarounds(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'zatca_submissions_egs_unit_fk', references: 'FOREIGN KEY (org_id, egs_unit_id) REFERENCES zatca_egs_units(org_id, id) ON DELETE RESTRICT' },
+    //    configuration, catalogue and resource rows
+    { conname: 'commission_rules_canned_job_fk', references: 'FOREIGN KEY (org_id, canned_job_id) REFERENCES canned_jobs(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'job_cards_bay_fk', references: 'FOREIGN KEY (org_id, bay_id) REFERENCES service_bays(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'loaner_agreements_loaner_fk', references: 'FOREIGN KEY (org_id, loaner_id) REFERENCES loaner_vehicles(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'reorder_rules_last_requisition_fk', references: 'FOREIGN KEY (org_id, last_requisition_id) REFERENCES requisitions(org_id, id) ON DELETE SET NULL (last_requisition_id)' },
+    { conname: 'reorder_rules_preferred_supplier_fk', references: 'FOREIGN KEY (org_id, preferred_supplier_id) REFERENCES suppliers(org_id, id) ON DELETE SET NULL (preferred_supplier_id)' },
+    { conname: 'vehicle_checklists_template_fk', references: 'FOREIGN KEY (org_id, template_id) REFERENCES checklist_templates(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'vehicle_maintenance_schedules_template_fk', references: 'FOREIGN KEY (org_id, template_id) REFERENCES maintenance_templates(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'workflow_runs_workflow_fk', references: 'FOREIGN KEY (org_id, workflow_id) REFERENCES workflow_builder(org_id, id) ON DELETE RESTRICT' },
+    //    the branch scope key ADR-009 had exempted, converted with the ADR amended
+    { conname: 'inventory_movements_stock_branch_fk', references: 'FOREIGN KEY (org_id, stock_branch_id) REFERENCES branches(org_id, id) ON DELETE RESTRICT' },
 ]
 
 /** The references ADR-009 leaves convention-only **on purpose** — a key on
@@ -609,45 +652,20 @@ describe('a forbidden operation leaves no partial write behind', () => {
  *  nowhere was refused in the same breath, so the old key caught the typo and
  *  allowed the leak. After `0189` both are refused, with the same message. */
 const SINGLE_COLUMN_TENANT_KEYS: ReadonlyArray<string> = [
-  'appointment_reminders.appointment_id -> appointments',
-  'appointment_series_exceptions.series_id -> appointment_series',
-  'appointments.series_id -> appointment_series',
-  'chat_messages.thread_id -> chat_threads',
-  'commission_rules.canned_job_id -> canned_jobs',
-  'customer_part_warranties.invoice_line_id -> invoice_lines',
-  'fleet_contract_version_decisions.version_id -> fleet_contract_versions',
-  'fleet_sla_targets.version_id -> fleet_contract_versions',
-  'insurance_incident_parties.incident_id -> insurance_incidents',
-  'inventory_movements.stock_branch_id -> branches',
-  'job_cards.bay_id -> service_bays',
-  'job_cards.redoes_job_card_id -> job_cards',
-  'job_line_progress.estimate_line_id -> estimate_lines',
-  'job_pauses.job_time_entry_id -> job_time_entries',
-  'loaner_agreements.loaner_id -> loaner_vehicles',
-  'marketing_automation_runs.rule_id -> marketing_automation_rules',
-  'organization_activities.application_id -> garage_applications',
-  'organization_licences.application_id -> garage_applications',
-  'organization_representatives.application_id -> garage_applications',
-  'organization_verification_states.application_id -> garage_applications',
-  'portal_messages.feedback_id -> customer_feedback',
-  'reception_queue_entries.appointment_id -> appointments',
-  'referrals.referral_code_id -> referral_codes',
-  'referrals.reward_entry_id -> loyalty_entries',
-  'reorder_rules.last_requisition_id -> requisitions',
-  'reorder_rules.preferred_supplier_id -> suppliers',
-  'repair_case_photos.case_id -> repair_cases',
-  'stored_items.slot_id -> storage_slots',
-  'stored_items.tyre_set_id -> tyre_sets',
-  'tyre_measurements.tyre_id -> tyres',
-  'tyre_measurements.tyre_set_id -> tyre_sets',
-  'tyres.tyre_set_id -> tyre_sets',
-  'vehicle_checklists.template_id -> checklist_templates',
-  'vehicle_maintenance_schedules.template_id -> maintenance_templates',
-  'workflow_run_steps.run_id -> workflow_runs',
-  'workflow_runs.workflow_id -> workflow_builder',
-  'workshop_photos.part_warranty_id -> customer_part_warranties',
-  'workshop_photos.walkaround_id -> vehicle_walkarounds',
-  'zatca_submissions.egs_unit_id -> zatca_egs_units',
+  /* Empty since `drizzle/0190`, and that is the point of it: every reference
+   *  from a tenant-scoped table to a tenant-scoped target is now a composite
+   *  key carrying `org_id`. The list stays here, and the test below stays a
+   *  two-way check, so that a NEW single-column key added later fails rather
+   *  than quietly restoring what `0188`, `0189` and `0190` removed.
+   *
+   *  Two columns are outside this record by name, not by exception granted
+   *  here: the query skips `org_id` and `branch_id`, which are the scope
+   *  attributes themselves (`org_settings.branch_id`,
+   *  `part_branch_stock.branch_id`). ADR-009 keeps those exempt, on the
+   *  reasoning that the restrictive branch policy already enforces branch
+   *  scope. `inventory_movements.stock_branch_id` was exempt on the same
+   *  reasoning under a different name; `0190` converted it and amended the
+   *  ADR, so the exemption now covers only the two literal columns. */
 ]
 
 describe('ADR-009 drift: single-column keys on tenant-scoped targets', () => {

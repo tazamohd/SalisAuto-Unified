@@ -19,6 +19,7 @@ import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { customers, vehicles } from './customers-vehicles'
 import { estimateLines, estimates } from './estimates-approvals'
+import { serviceBays } from './workshop-floor'
 
 export const services = pgTable('services', {
   ...tenant,
@@ -134,6 +135,20 @@ export const jobCards = pgTable(
     stageEscalatedAt: timestamp('stage_escalated_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `bay_id`. */
+    bay: foreignKey({
+      name: 'job_cards_bay_fk',
+      columns: [t.orgId, t.bayId],
+      foreignColumns: [serviceBays.orgId, serviceBays.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `redoes_job_card_id`. */
+    redoesJobCard: foreignKey({
+      name: 'job_cards_redoes_job_card_fk',
+      columns: [t.orgId, t.redoesJobCardId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
     /* A legal composite FK target for the diagnostic rows that name a card
      * (0174), the same `(org_id, id)` key users, vehicles and customers carry.
      * `id` is already the primary key, so this enforces nothing new. */
@@ -418,14 +433,24 @@ export const jobLineProgress = pgTable(
      *  config below: a single-column `.references()` cannot carry the tenant
      *  column, and declaring both would re-assert the shape `0189` removed. */
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => estimateLines.id, { onDelete: 'restrict' }),
+      ,
     doneAt: timestamp('done_at', { withTimezone: true }).notNull().defaultNow(),
     doneBy: varchar('done_by', { length: ULID_LENGTH }).notNull(),
     note: varchar('note', { length: 500 }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `estimate_line_id`. */
+    estimateLine: foreignKey({
+      name: 'job_line_progress_estimate_line_fk',
+      columns: [t.orgId, t.estimateLineId],
+      foreignColumns: [estimateLines.orgId, estimateLines.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car's work is progressing.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({
