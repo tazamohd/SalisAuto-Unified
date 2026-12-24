@@ -7,7 +7,7 @@
  *  - The invoice may come to less than was approved, never to more: when it is
  *    created, when its draft is edited, and when it is issued.
  *  - Cancelling or fully crediting the invoice releases the estimate
- *    (migration 0201), and a discount code used on it is still spent once.
+ *    (migration 0202), and a discount code used on it is still spent once.
  *
  *  Job cards are inserted at the delivery stage on the platform plane, as in
  *  invoice-job-card-once.test.ts: reaching delivery is not under test here. */
@@ -234,7 +234,7 @@ describe('what may be billed', () => {
   })
 })
 
-describe('releasing the estimate (0201)', () => {
+describe('releasing the estimate (0202)', () => {
   it('lets a cancelled draft’s estimate be billed again, from either route', async () => {
     const job = await deliveredJob()
     const estimate = await estimateFor(job)

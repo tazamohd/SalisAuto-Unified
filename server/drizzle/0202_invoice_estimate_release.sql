@@ -1,4 +1,4 @@
--- 0201 — a cancelled or fully credited invoice releases its estimate.
+-- 0202 — a cancelled or fully credited invoice releases its estimate.
 --
 -- `invoices_estimate_once_idx` (0016) allows one invoice per estimate, whatever
 -- that invoice's status. Cancelling a draft, or crediting an issued invoice in

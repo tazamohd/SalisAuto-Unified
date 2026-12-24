@@ -5,9 +5,11 @@
  *  written through the admin Roles & Permissions screen. Authorization reads
  *  the merged result: static defaults, overlaid by that org's active cells.
  *
- *  Soft-deleted cells do not authorize. Cache is keyed by `orgId` and
- *  invalidated after every matrix write, so Org A's overrides never affect
- *  Org B and a write takes effect on the next request.
+ *  Soft-deleted cells do not authorize. An override applies to every branch
+ *  (`branch_id` is always NULL, migration 0195). The cache is keyed by org,
+ *  scope and branch and invalidated per org after every matrix write, so Org
+ *  A's overrides never affect Org B and a write takes effect on the next
+ *  request.
  *
  *  A read that fails does not fall back to the static table: it refuses the
  *  request. See `loadPermissionMatrix` for why the baseline is not a policy.
@@ -43,9 +45,19 @@ const staticMatrix = PERMS as unknown as PermissionMatrix
  *  own documented answers, which differ. */
 export const ACCESS_CACHE_TTL_MS = 15_000
 
-/** orgId → last loaded matrix, and when. Process-local; tests clear it
- *  explicitly. */
+/** cache key → last loaded matrix, and when. Process-local; tests clear it
+ *  explicitly.
+ *
+ *  Keyed by org *and* the scope/branch the read was made under, not org
+ *  alone. `loadPermissionMatrix` reads through `withTenant`, so row-level
+ *  security can confine the rows it sees; an org-only key would let the first
+ *  principal after an invalidation decide the matrix for everyone in that
+ *  org. */
 const cache = new Map<string, { matrix: PermissionMatrix; at: number }>()
+
+function cacheKey(principal: Principal): string {
+  return `${principal.orgId}|${principal.scope}|${principal.branchId ?? ''}`
+}
 
 export function clearPermissionMatrixCacheForTests(): void {
   cache.clear()
@@ -57,10 +69,16 @@ export function agePermissionMatrixCacheForTests(ms: number): void {
   for (const [key, entry] of cache) cache.set(key, { ...entry, at: entry.at - ms })
 }
 
-/** Drop the cached matrix for one org (or all, when `orgId` is omitted). */
+/** Drop every cached matrix for one org (or all, when `orgId` is omitted). */
 export function invalidatePermissionMatrix(orgId?: string): void {
-  if (orgId === undefined) cache.clear()
-  else cache.delete(orgId)
+  if (orgId === undefined) {
+    cache.clear()
+    return
+  }
+  const prefix = `${orgId}|`
+  for (const key of cache.keys()) {
+    if (key.startsWith(prefix)) cache.delete(key)
+  }
 }
 
 function overlay(
@@ -101,7 +119,7 @@ function matrixGranted(matrix: PermissionMatrix, module: string, action: GrantAc
  *  this process has never read fails closed. The failure is not cached, so
  *  the next request retries the database. */
 export async function loadPermissionMatrix(db: Database, principal: Principal): Promise<PermissionMatrix> {
-  const key = principal.orgId
+  const key = cacheKey(principal)
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < ACCESS_CACHE_TTL_MS) return hit.matrix
 

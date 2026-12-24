@@ -193,7 +193,7 @@ async function assertJobNotInvoiced(tx: Tx, jobCardId: string): Promise<void> {
   }
 }
 
-/** One live invoice per estimate (`drizzle/0201`), refused by name; the partial
+/** One live invoice per estimate (`drizzle/0202`), refused by name; the partial
  *  unique index `invoices_estimate_once_idx` decides a race. Cancelled and
  *  fully credited invoices release the estimate, as they do the job card. */
 async function assertEstimateNotInvoiced(tx: Tx, estimate: EstimateRow): Promise<void> {

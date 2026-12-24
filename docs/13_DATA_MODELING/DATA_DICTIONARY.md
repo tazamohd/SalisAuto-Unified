@@ -671,6 +671,8 @@ One allowed network per row. Inert until `org_access_policy.admin_ip_allowlist_e
 
 ## `rbac_matrix`
 
+One organization's override of a shipped `PERMS` cell. It applies to every branch, so `branch_id` is always NULL here: 0195 enforces that with `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row from the other branches and hand them the default back.
+
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
@@ -1604,7 +1606,7 @@ Photo/video evidence attached to an inspection finding. The bytes live on disk (
 
 ## `arrival_signoffs`
 
-The customer's signature on the car's condition at arrival (0197). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
+The customer's signature on the car's condition at arrival (0198). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1746,7 +1748,7 @@ Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). O
 
 ## `job_card_notes`
 
-Notes staff write on a job card, at any stage (0199). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
+Notes staff write on a job card, at any stage (0200). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

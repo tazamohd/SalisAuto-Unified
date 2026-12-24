@@ -209,22 +209,30 @@ describe('0194 · what it leaves alone', () => {
 
 describe('0194 · the row, and running it again', () => {
   it('carries the branch and the people of the row it comes from, under an id of its own', async () => {
-    const source = await override('accounting', 'accountant', 'vx', { branchId: SEED.mainBranchId })
-    await migrate()
-    const [row, ...rest] = await cells('expenses')
-    expect(rest).toEqual([])
-    expect(row).toMatchObject({
-      org_id: SEED.orgId,
-      branch_id: SEED.mainBranchId,
-      created_by: CREATOR,
-      updated_by: EDITOR,
-      role: 'accountant',
-      actions: 'vx',
-      version: 1,
-      live: true,
-    })
-    expect(row!.id).not.toBe(source)
-    expect(row!.id).toHaveLength(26)
+    /* 0195 refuses a branch on the table, so the row 0194 met in its day can
+     * only be stored with that constraint lifted. */
+    await admin`alter table rbac_matrix drop constraint rbac_matrix_org_level_check`
+    try {
+      const source = await override('accounting', 'accountant', 'vx', { branchId: SEED.mainBranchId })
+      await migrate()
+      const [row, ...rest] = await cells('expenses')
+      expect(rest).toEqual([])
+      expect(row).toMatchObject({
+        org_id: SEED.orgId,
+        branch_id: SEED.mainBranchId,
+        created_by: CREATOR,
+        updated_by: EDITOR,
+        role: 'accountant',
+        actions: 'vx',
+        version: 1,
+        live: true,
+      })
+      expect(row!.id).not.toBe(source)
+      expect(row!.id).toHaveLength(26)
+    } finally {
+      await admin`delete from rbac_matrix`
+      await admin`alter table rbac_matrix add constraint rbac_matrix_org_level_check check (branch_id is null)`
+    }
   })
 
   it('a second run changes nothing, even after the tenant has edited or removed the derived row', async () => {

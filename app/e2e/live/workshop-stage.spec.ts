@@ -85,7 +85,7 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     // job list and the dashboard do (SAL-08).
     await expect(page.getByText('In Progress', { exact: true }).first()).toBeVisible()
 
-    /* ---- A note written on the card (0199) is stored with its author. */
+    /* ---- A note written on the card (0200) is stored with its author. */
     const note = `Customer hears a noise when braking ${stamp}`
     await page.getByRole('textbox', { name: 'New note' }).fill(note)
     await page.getByRole('button', { name: 'Add note' }).click()

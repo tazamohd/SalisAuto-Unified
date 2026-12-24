@@ -111,7 +111,7 @@ export async function deleteInvoiceLines(tx: Tx, invoiceId: string): Promise<voi
 }
 
 /** The code of the invoice that bills `estimateId`, if any: one that is not
- *  soft-deleted and not in a status that releases it (`drizzle/0201`). */
+ *  soft-deleted and not in a status that releases it (`drizzle/0202`). */
 export async function findInvoiceCodeForEstimate(
   tx: Tx,
   estimateId: string,

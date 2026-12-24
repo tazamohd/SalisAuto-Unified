@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 510723,
-      "lines": 8764,
+      "bytes": 510998,
+      "lines": 8766,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 62077,
-      "lines": 839,
+      "bytes": 62133,
+      "lines": 840,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 111372,
-      "lines": 1336,
+      "bytes": 111460,
+      "lines": 1337,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,7 +4886,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 488122,
+      "bytes": 488164,
       "lines": 1111,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9781,7 +9781,7 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 107656,
+      "bytes": 107700,
       "lines": 1134,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

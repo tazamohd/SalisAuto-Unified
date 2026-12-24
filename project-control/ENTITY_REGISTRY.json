@@ -7901,7 +7901,7 @@
       "id": "ENT-RBAC-MATRIX",
       "property": "rbacMatrix",
       "table": "rbac_matrix",
-      "description": null,
+      "description": "One organization's override of a shipped `PERMS` cell. It applies to every branch, so `branch_id` is always NULL here: 0195 enforces that with `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row from the other branches and hand them the default back.",
       "columns": [
         {
           "property": "id",
@@ -19522,7 +19522,7 @@
       "id": "ENT-ARRIVAL-SIGNOFFS",
       "property": "arrivalSignoffs",
       "table": "arrival_signoffs",
-      "description": "The customer's signature on the car's condition at arrival (0197). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.",
+      "description": "The customer's signature on the car's condition at arrival (0198). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.",
       "columns": [
         {
           "property": "id",
@@ -21134,7 +21134,7 @@
       "id": "ENT-JOB-CARD-NOTES",
       "property": "jobCardNotes",
       "table": "job_card_notes",
-      "description": "Notes staff write on a job card, at any stage (0199). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.",
+      "description": "Notes staff write on a job card, at any stage (0200). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.",
       "columns": [
         {
           "property": "id",

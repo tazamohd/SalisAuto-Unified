@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-PostgreSQL, accessed through Drizzle ORM. 295 tables, 5413 columns, 202 migrations.
+PostgreSQL, accessed through Drizzle ORM. 295 tables, 5413 columns, 203 migrations.
 
 ## Migrations
 
@@ -211,13 +211,14 @@ PostgreSQL, accessed through Drizzle ORM. 295 tables, 5413 columns, 202 migratio
 | `server/drizzle/0192_expense_document_sequence.sql` | — |
 | `server/drizzle/0193_bank_account_opening_balance.sql` | — |
 | `server/drizzle/0194_expense_permission_overrides.sql` | — |
-| `server/drizzle/0195_inspection_finding_measurements.sql` | — |
-| `server/drizzle/0196_job_card_promised_time.sql` | — |
-| `server/drizzle/0197_arrival_signoffs.sql` | — |
-| `server/drizzle/0198_delivery_signature_erasure.sql` | — |
-| `server/drizzle/0199_job_card_notes.sql` | — |
-| `server/drizzle/0200_inspection_finding_not_applicable.sql` | — |
-| `server/drizzle/0201_invoice_estimate_release.sql` | — |
+| `server/drizzle/0195_rbac_matrix_org_level.sql` | — |
+| `server/drizzle/0196_inspection_finding_measurements.sql` | — |
+| `server/drizzle/0197_job_card_promised_time.sql` | — |
+| `server/drizzle/0198_arrival_signoffs.sql` | — |
+| `server/drizzle/0199_delivery_signature_erasure.sql` | — |
+| `server/drizzle/0200_job_card_notes.sql` | — |
+| `server/drizzle/0201_inspection_finding_not_applicable.sql` | — |
+| `server/drizzle/0202_invoice_estimate_release.sql` | — |
 
 ## Structural guarantees
 

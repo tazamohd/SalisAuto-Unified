@@ -170,7 +170,7 @@ export function isPlainArrivalWalkaround(input: InspectionFindingCreateBody): bo
 /** What stops a finding from being "not applicable", as the field at fault, or
  *  `null` when nothing does. A point that does not apply was not measured, is
  *  not priced and is not put to the customer; the CHECK in
- *  `server/drizzle/0197_inspection_finding_not_applicable.sql` holds the same
+ *  `server/drizzle/0201_inspection_finding_not_applicable.sql` holds the same
  *  three facts for every writer. */
 export function notApplicableConflict(finding: {
   severity: unknown

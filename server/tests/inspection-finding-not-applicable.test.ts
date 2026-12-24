@@ -1,4 +1,4 @@
-/** A check that does not apply to the vehicle, saved (migration 0200).
+/** A check that does not apply to the vehicle, saved (migration 0201).
  *
  *  `na` is an answer, not a rung of the severity ladder. Covered against the
  *  database: it is stored by both write paths and read back; it carries no

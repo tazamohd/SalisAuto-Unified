@@ -111,7 +111,7 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
-    /* `drizzle/0201`: one live invoice per estimate. Cancelled and fully
+    /* `drizzle/0202`: one live invoice per estimate. Cancelled and fully
      *  credited invoices release it, as they do the job card below. */
     estimateOnce: uniqueIndex('invoices_estimate_once_idx')
       .on(t.orgId, t.estimateId)
