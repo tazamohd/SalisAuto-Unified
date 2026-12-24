@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 154,
-    "guards": 29,
+    "rules": 162,
+    "guards": 32,
     "calculations": 4,
-    "constants": 31
+    "constants": 32
   },
   "rules": [
     {
@@ -934,6 +934,61 @@
       "evidence": "packages/contract/src/rules/money.ts"
     },
     {
+      "id": "BR-OVERDUE-isInvoiceOverdue",
+      "name": "isInvoiceOverdue",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Whether an invoice is late. Late means two things together: the due date has passed, and the invoice can still be paid. A draft is not money yet, a cancelled or credited invoice is finished, and a paid one is not owed — so none of them is late. An invoice the ageing job has already marked `overdue` is late whatever the dates say: the job looked, and the board does not argue with it. A row with no due date is not late — there is nothing for it to be late against, and a figure invented from a missing date is a lie.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-isPastDue",
+      "name": "isPastDue",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Whether a date has passed. Both dates are plain `YYYY-MM-DD` calendar days, so the comparison is the comparison: no clock, no instant, and no day that is out of step with the reader's own zone. A day that has not passed is not late, and a day that passes today is not late either — it is due today.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-riyadhToday",
+      "name": "riyadhToday",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Today in the workshop's calendar, as `YYYY-MM-DD`. The same call the server's ageing route makes, so the two halves of \"how late is it?\" are asked about the same day.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-WORKSHOP_TIME_ZONE",
+      "name": "WORKSHOP_TIME_ZONE",
+      "domain": "overdue",
+      "kind": "CONSTANT",
+      "statement": "The workshop's own time zone. Riyadh observes no daylight saving, so a day there is the same length every day of the year and never moves by an hour.",
+      "section": null,
+      "value": "'Asia/Riyadh'",
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-workshopDay",
+      "name": "workshopDay",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "The calendar day an instant falls on, in the workshop's own calendar. A date column is stored at UTC midnight, and a workshop east of Greenwich reads that as the same day it was written for — which is Riyadh's day, whatever the reader's own clock says.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
       "id": "BR-PAYABLES-apAgingBucket",
       "name": "apAgingBucket",
       "domain": "payables",
@@ -1006,6 +1061,20 @@
       "evidence": "packages/contract/src/rules/predictive.ts"
     },
     {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderAmendment",
+      "name": "checkPurchaseOrderAmendment",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "What an edit may change, by the order's status. A draft changes freely. An approved order not yet sent may move its expected delivery date and nothing else: the send step refuses a date that has passed, so without this the order could never be sent, while the supplier, the lines and the money stay what was approved. Every later status changes nothing. `fields` names what the edit carries.",
+      "section": null,
+      "messages": [
+        "Only a draft purchase order can be edited.",
+        "Only the expected date of an approved purchase order can be changed."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
       "id": "BR-PROCUREMENT-checkPurchaseOrderApprovable",
       "name": "checkPurchaseOrderApprovable",
       "domain": "procurement",
@@ -1020,6 +1089,19 @@
       "evidence": "packages/contract/src/rules/procurement.ts"
     },
     {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderExpectedDate",
+      "name": "checkPurchaseOrderExpectedDate",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "The expected delivery date cannot fall before the order date. An order cannot be expected to arrive before it was placed. The order date is the server's own — it stamps `orderedAt` — so the check is the server's; the form reuses this rule for its inline message rather than deciding a second time. Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates order as strings — so this compares days, not instants. An order with no date yet is not checked: there is no order date to be before.",
+      "section": null,
+      "messages": [
+        "The expected delivery date is before the order date."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
       "id": "BR-PROCUREMENT-checkPurchaseOrderSendable",
       "name": "checkPurchaseOrderSendable",
       "domain": "procurement",
@@ -1029,6 +1111,19 @@
       "messages": [
         "This purchase order has already been sent to the supplier.",
         "A ${status} purchase order cannot be sent to the supplier — approve it first."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderSendDate",
+      "name": "checkPurchaseOrderSendDate",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "The same rule at the send step, said for the person sending. An order raised as a draft is placed with the supplier when it is sent, so its order date becomes the day it is sent. An expected date that has passed by then is refused, and the person pressing Send did not type either date: \"before the order date\" would not tell them what went wrong. This sentence says it in their terms. Like the rule above it carries no dates, so the screen can translate it.",
+      "section": null,
+      "messages": [
+        "The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order."
       ],
       "enforcedIn": "packages/contract/src/rules/procurement.ts",
       "evidence": "packages/contract/src/rules/procurement.ts"

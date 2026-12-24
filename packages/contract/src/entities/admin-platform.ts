@@ -20,6 +20,10 @@ export type OrgDecisionInput =
       unit: 'halalas' | 'bps' | 'tenths' | 'days' | 'minutes' | 'month' | 'count'
     }
   | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
+  /** A reference to one of the organization's payment terms (`paymentTerms`
+   *  rows): the editor offers a picker over those terms instead of a free
+   *  text box, and the stored value is the term's id. */
+  | { kind: 'paymentTerm' }
   | { kind: 'json' }
 
 function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['unit'] {
@@ -41,7 +45,14 @@ function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['un
  *  `.refine()` no longer wraps the class, so `instanceof` stays true. `int()`
  *  alone pins the safe-integer range; that implementation detail is not a
  *  bound anyone chose, so it reads back as "no bound". */
+/** Keys whose value is a payment term id, edited with a picker over the
+ *  organization's payment terms. The one catalog entry (`finance.defaultPaymentTermId`,
+ *  D-002) names the id of the term it points at, so its input kind is named
+ *  here beside the other key-derived units. */
+const PAYMENT_TERM_KEYS: ReadonlySet<string> = new Set(['finance.defaultPaymentTermId'])
+
 export function describeOrgDecisionInput(key: string, schema: z.ZodTypeAny): OrgDecisionInput {
+  if (PAYMENT_TERM_KEYS.has(key)) return { kind: 'paymentTerm' }
   let s: z.ZodTypeAny = schema
   while (s instanceof z.ZodOptional) s = s.unwrap() as z.ZodTypeAny
   const chosen = (value: number | null) =>

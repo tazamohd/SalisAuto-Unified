@@ -126,3 +126,30 @@ test('no declared key is published as uncontrolled', async () => {
     )
   }
 })
+
+/** The tenant column is not a reference to whatever a composite key points at.
+ *
+ *  A composite `(org_id, <col>)` key declares the reference for `<col>`. The
+ *  reader matched the key by membership — `columnsSql.includes(column)` — so
+ *  when the column under consideration *was* `org_id`, every such key on the
+ *  table matched and the first one won. `commission_lines.org_id` was
+ *  published as a reference to `commission_rules`, and `vehicles.org_id` to
+ *  `customers`, instead of to `organizations`. The more composite keys a
+ *  table gained, the more confidently wrong the entry became, and the claim
+ *  reads as plausible: those tables really do reference those tables, just not
+ *  from `org_id`.
+ *
+ *  `org_id` is the tenant column. Where it is published as a relationship at
+ *  all it points at `organizations`, whatever else the table references.
+ */
+test('org_id is published as a reference to organizations, never to a composite key target', async () => {
+  const model = await buildModel()
+  const wrong = model.relationships.relationships
+    .filter((r) => r.fromColumn === 'org_id' && r.to !== 'organizations')
+    .map((r) => `${r.from}.org_id → ${r.to}`)
+  assert.deepEqual(
+    wrong,
+    [],
+    `the tenant column must reference organizations:\n  ${wrong.join('\n  ')}`,
+  )
+})

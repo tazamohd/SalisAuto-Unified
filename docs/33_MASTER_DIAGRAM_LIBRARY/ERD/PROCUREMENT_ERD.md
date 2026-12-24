@@ -8,7 +8,7 @@
 
 # PROCUREMENT ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12 · 6 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 6 tables
 
 ### PROCUREMENT
 
@@ -88,11 +88,9 @@ erDiagram
     bigint unit_price_halalas
     integer sort
   }
-  requisitions ||--o{ requisition_lines : "org_id"
   requisitions ||--o{ requisition_lines : "requisition_id"
   suppliers |o--o{ purchase_orders : "supplier_id"
   requisitions |o--o{ purchase_orders : "requisition_id"
-  purchase_orders ||--o{ purchase_order_lines : "org_id"
   purchase_orders ||--o{ purchase_order_lines : "purchase_order_id"
 ```
 

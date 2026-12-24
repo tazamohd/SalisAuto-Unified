@@ -32,6 +32,12 @@
  *  Until that returns, the panel says it is loading; when it fails, the
  *  failure is the state. A fixture build has no server, so it shows the
  *  shipped table read-only and says that is what it is.
+ *
+ *  **A module the platform keeps is shown, not offered.** The contract lists
+ *  the modules an organization may not override
+ *  (`RBAC_MODULES_NOT_OVERRIDABLE`). Their row stays, because this screen
+ *  answers "who can do what", but it is read-only and says so: the server
+ *  refuses the write, and one refused cell stops the rest of a save.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
@@ -43,6 +49,7 @@ import { PERMS, ROLES, can as staticCan } from '@/data/rbac'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ScrollRegion } from '@/components/ui/ScrollRegion'
+import { RBAC_MODULES_NOT_OVERRIDABLE } from '@contract/rbac-matrix'
 import {
   actionFailureMessage,
   createRbacCell,
@@ -89,6 +96,10 @@ const MODULE_LABELS: Record<string, string> = {
   approvals: 'Approvals',
   departments: 'Departments',
   insurance: 'Insurance',
+  /* Expenses have a module of their own since FI11: recording an operating
+   * expense is not ledger authority, so the two can diverge. The label is
+   * "Expenses", which the Arabic dictionary already carries. */
+  expenses: 'Expenses',
   kiosk: 'Kiosk',
   aiadmin: 'AI Administration',
   execreports: 'Executive Reports',
@@ -110,6 +121,7 @@ const MODULE_LABELS: Record<string, string> = {
   impersonation: 'Support Impersonation',
   /* ── end ── */
   receiving: 'Goods Receiving',
+  signonbehalf: 'Sign for the Customer',
 }
 
 /** Every module the matrix enforces, in the curated reading order above, with
@@ -121,6 +133,12 @@ export const MODULES: readonly [string, string][] = (() => {
   const unnamed = enforced.filter((id) => !(id in MODULE_LABELS))
   return [...ordered, ...unnamed].map((id) => [id, MODULE_LABELS[id] ?? id] as [string, string])
 })()
+
+/** Whether an organization may change this module's cells. The contract names
+ *  the ones it may not, and the server refuses a write to them. */
+export function isOverridable(module: string): boolean {
+  return !(module in RBAC_MODULES_NOT_OVERRIDABLE)
+}
 
 /** The six letters the matrix grants, in the order the matrix documents them. */
 const ACTIONS: readonly [string, string][] = [
@@ -362,6 +380,7 @@ export function PermissionMatrixEditor({ roleId }: { roleId: string }) {
                 {MODULES.map(([mod, label]) => {
                   const grants = shown(mod)
                   const isDefault = effective(mod) === shipped(mod)
+                  const overridable = isOverridable(mod)
                   return (
                     <tr key={mod}>
                       <th
@@ -369,10 +388,15 @@ export function PermissionMatrixEditor({ roleId }: { roleId: string }) {
                         className="border-0 border-t border-solid border-border py-1.5 text-start font-semibold text-heading"
                       >
                         {t(label)}
+                        {editable && !overridable ? (
+                          <span className="block text-[12px] font-normal leading-[1.5] text-muted">
+                            {t('Read-only — this permission is set by the platform.')}
+                          </span>
+                        ) : null}
                       </th>
                       {ACTIONS.map(([action, actionLabel]) => {
                         const on = grants.includes(action)
-                        if (!editable) {
+                        if (!editable || !overridable) {
                           return (
                             <td
                               key={action}
@@ -532,7 +556,7 @@ export function NewPermissionGrant() {
             onChange={(event) => setModule(event.target.value)}
             className="h-10 rounded border border-border bg-card px-2 font-action text-[13px] text-heading"
           >
-            {MODULES.map(([id, label]) => (
+            {MODULES.filter(([id]) => isOverridable(id)).map(([id, label]) => (
               <option key={id} value={id}>
                 {t(label)}
               </option>

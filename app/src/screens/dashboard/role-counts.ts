@@ -26,6 +26,7 @@
  *  and the screen says so rather than showing a number it worked out.
  */
 import { useQuery } from '@tanstack/react-query'
+import { OPEN_PURCHASE_ORDER_STATUSES } from '@contract/procurement'
 import {
   isLive,
   procurementInsights,
@@ -51,6 +52,28 @@ import { usePagedCollection, useWholeCollection } from '@/data/useCollection'
 export function useServerCount<K extends CollectionKey>(key: K, query?: Query): number | undefined {
   const paged = usePagedCollection(key, { pageSize: 1, ...query })
   return paged.data?.page.total
+}
+
+/** The server's count of the **open** purchase orders — the ones whose goods
+ *  have not all arrived, on the one list in the contract.
+ *
+ *  The collection's filter is exact-match on one status, so the count is one
+ *  read per open status and the figure is their sum. `pageSize: 1`, because
+ *  only the envelope's total is used and the rows are never read.
+ *
+ *  The reads are mapped over the list rather than written out one by one, so
+ *  the list stays the single place the open statuses are named. The list is a
+ *  module constant, so the number of reads never changes between renders and
+ *  the hooks keep their order.
+ *
+ *  `undefined` while any status is still being read: a count that is only
+ *  part of the answer is not a count. */
+export function useOpenPurchaseOrderCount(): number | undefined {
+  const reads = OPEN_PURCHASE_ORDER_STATUSES.map((status) =>
+    usePagedCollection('purchaseOrders', { pageSize: 1, filter: { status } }),
+  )
+  if (reads.some((read) => read.data === undefined)) return undefined
+  return reads.reduce((sum, read) => sum + (read.data?.page.total ?? 0), 0)
 }
 
 /** Cache key of `GET /reports/workshop`. It sits under the `jobs` prefix, so

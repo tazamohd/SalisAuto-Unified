@@ -1,7 +1,7 @@
 # Deployment procedure — recorded result (P7 readiness, V5-25)
 
 **Outcome: recorded.** The API has a committed, gated deployment path to the
-staging VPS; the frontend has three committed paths. Production go-live follows
+staging VPS; the frontend has two committed paths. Production go-live follows
 `docs/29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md`. This page is the one-screen
 procedure; the linked documents are normative.
 
@@ -10,7 +10,7 @@ procedure; the linked documents are normative.
 | Unit | Path | How it deploys |
 | --- | --- | --- |
 | API server | `server/` | `deploy-api.yml` (via `deploy-api-stage.yml`) → `deploy/stack/deploy.sh` on the VPS (Docker, Caddy TLS, external PostgreSQL 16) |
-| Web app (SPA) | `app/` | Vercel (production), GitHub Pages mirror, Docker image |
+| Web app (SPA) | `app/` | Vercel (production), Docker image |
 | Shared contract | `packages/contract/` | Library — built into both, never deployed alone |
 | Marketing site | `sites/` | `site.yml` / `deploy-hostinger.yml` |
 
@@ -20,7 +20,8 @@ Normative source: [`deploy/stack/README.md`](../../deploy/stack/README.md).
 
 1. **Trigger.** Automatic after the `CI` workflow finishes **green on `main`**
    (only if the repository variable `STAGING_AUTO_DEPLOY=true`), deploying
-   exactly the commit CI tested — or manual: *Actions → Deploy API to staging
+   exactly the commit CI tested, when the API, app or stack changed since the
+   last automatic stage deploy — or manual: *Actions → Deploy API to staging
    VPS → Run workflow* (also the rollback path: dispatch an older tag or sha).
 2. **Migrate first, API untouched on failure.** `deploy.sh` runs
    `npm run db:migrate:deploy` (`server/scripts/deploy-migrate.ts`) on the VPS
@@ -41,8 +42,7 @@ step 2 is the restore point if a migration must be undone
 
 ## 3. Frontend deploy
 
-`cd app && npm ci && npm run build` → Vercel for production, Pages mirror via
-`deploy-pages.yml`. Security headers are generated (`app/scripts/gen-headers.mjs`).
+`cd app && npm ci && npm run build` → Vercel for production. Security headers are generated (`app/scripts/gen-headers.mjs`).
 See `docs/DEPLOYMENT.md` §2.
 
 ## 4. Preconditions the procedure assumes (verified where possible)

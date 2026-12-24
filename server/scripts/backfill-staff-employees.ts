@@ -3,11 +3,13 @@
  *      npm run db:backfill-staff-employees            # dry run, writes nothing
  *      npm run db:backfill-staff-employees -- --apply # writes the changes
  *
- *  A staff login (any non-customer account) with no live employee record gets
- *  one: an unlinked employee record of the same organization with the same
- *  name is linked to the login, otherwise a new active employee record is
- *  created with the next `EMP-####` number. The same rule `POST /admin/staff`
- *  applies as it creates accounts.
+ *  A staff login (a role in the contract's `STAFF_ACCOUNT_ROLES`, so never a
+ *  customer, a supplier, a platform `superadmin` or a `test` account) with no live employee record gets one: the unlinked
+ *  employee record of the same organization with the same name is linked to
+ *  the login when it is the only one with that name, otherwise a new employee
+ *  record is created with the next `EMP-####` number, in the status that
+ *  matches the account. The same rule `POST /admin/staff` applies as it
+ *  creates accounts.
  *
  *  A dry run is the default: it prints what would change per organization and
  *  per login, and writes nothing. Only the explicit `--apply` flag writes.
@@ -23,7 +25,7 @@ import { sql } from 'drizzle-orm'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDb, type Database } from '../src/db/client'
-import { applyTenantContext } from '../src/db/tenant'
+import { applyTenantContext, type Principal } from '../src/db/tenant'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import {
   syncOrganizationStaffEmployeeRecords,
@@ -102,17 +104,17 @@ export async function backfillStaffEmployees(
 
   for (const org of orgs) {
     try {
-      const actorId = org.owner_id ?? 'system'
+      const actor: Principal = {
+        userId: org.owner_id ?? 'system',
+        orgId: org.org_id,
+        branchId: null,
+        role: 'owner',
+        scope: 'all',
+        name: 'staff-records-backfill',
+      }
       const result = await db.transaction(async (tx) => {
-        await applyTenantContext(tx, {
-          userId: actorId,
-          orgId: org.org_id,
-          branchId: null,
-          role: 'owner',
-          scope: 'all',
-          name: 'staff-records-backfill',
-        })
-        return syncOrganizationStaffEmployeeRecords(tx, { orgId: org.org_id, actorId, apply })
+        await applyTenantContext(tx, actor)
+        return syncOrganizationStaffEmployeeRecords(tx, { orgId: org.org_id, actor, apply })
       })
 
       summary.lines.push({
@@ -143,6 +145,8 @@ export async function backfillStaffEmployees(
               `  ${apply ? 'created' : 'would create'} ${change.employeeNumber} for ${change.name} (${change.role})`,
             )
           }
+          /* Why a record was created rather than linked, when the name was. */
+          if (change.note) log(`    ${change.note}`)
         }
       }
     } catch (err) {

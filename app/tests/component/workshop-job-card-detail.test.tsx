@@ -172,6 +172,16 @@ describe('JobCardDetail — mobile at 390', () => {
  *  server's estimate and says the work is paused rather than a time the
  *  server has retracted. */
 describe('JobCardDetail — finish estimate', () => {
+  /* Thirty days out, never a fixed day: the row's own creation stamp shows
+   * today, so on the day a literal date arrives the two read the same and these
+   * tests fail. Noon UTC keeps the calendar day stable across time zones. */
+  const etaDate = new Date()
+  etaDate.setUTCDate(etaDate.getUTCDate() + 30)
+  etaDate.setUTCHours(12, 0, 0, 0)
+  const ETA_AT = etaDate.toISOString()
+  const ETA_DAY = etaDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  const ETA_YEAR = etaDate.getFullYear()
+
   /* The mock refuses every write (D1), so the rows arrive through
    * `seedFixtureRows`, the test-only arrange path. */
   const SEEDED: JobRow[] = []
@@ -193,7 +203,7 @@ describe('JobCardDetail — finish estimate', () => {
       st: 'in_progress',
       pr: 'medium',
       stage: 'repair',
-      etaAt: '2026-12-24T12:00:00.000Z',
+      etaAt: ETA_AT,
       etaPaused: false,
     })
 
@@ -203,7 +213,7 @@ describe('JobCardDetail — finish estimate', () => {
     expect(screen.getByText('Est. Completion')).toBeInTheDocument()
     // en-US, `DATE_TIME`; a day the row's own creation stamp can never show, so
     // the match can only be the estimate. Timezone-stable at 12:00Z.
-    expect(screen.getByText(/Dec 24, 2026/)).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`\\b${ETA_DAY}, ${ETA_YEAR}\\b`))).toBeInTheDocument()
   })
 
   it('says the work is paused instead of a time the server has withdrawn', async () => {
@@ -215,7 +225,7 @@ describe('JobCardDetail — finish estimate', () => {
       st: 'in_progress',
       pr: 'medium',
       stage: 'repair',
-      etaAt: '2026-12-24T12:00:00.000Z',
+      etaAt: ETA_AT,
       etaPaused: true,
     })
 
@@ -226,6 +236,6 @@ describe('JobCardDetail — finish estimate', () => {
     // figure (the board's) and the assignment block's Est. Completion cell.
     expect(screen.getAllByText('Paused')).toHaveLength(2)
     // Neither reader leaks the withdrawn time, with or without its year.
-    expect(screen.queryByText(/Dec 24/)).not.toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(`\\b${ETA_DAY}\\b`))).not.toBeInTheDocument()
   })
 })

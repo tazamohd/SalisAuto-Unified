@@ -172,8 +172,15 @@ describe('migration columns are judged row by row', () => {
     ])
   })
 
+  it('refuses a part with no cost on the dry run, and accepts a cost of 0', async () => {
+    const res = await upload('parts', `name,sku,priceHalalas,costHalalas\nBolt,NC-${TAG},100,\nNut,ZC-${TAG},100,0`)
+    expect(res.statusCode, res.body).toBe(200)
+    const errors = (res.json() as Result).errors
+    expect(errors.map((e) => [e.line, e.column])).toEqual([[2, 'costHalalas']])
+  })
+
   it('reports a zoneCode no zone has on the dry run, before the real run', async () => {
-    const res = await upload('parts', `name,sku,priceHalalas,zoneCode\nBolt,NZ-${TAG},100,NOPE-${TAG}`)
+    const res = await upload('parts', `name,sku,priceHalalas,costHalalas,zoneCode\nBolt,NZ-${TAG},100,50,NOPE-${TAG}`)
     expect(res.statusCode, res.body).toBe(200)
     expect((res.json() as Result).errors).toEqual([
       { line: 2, column: 'zoneCode', message: `no warehouse zone code "NOPE-${TAG}"` },

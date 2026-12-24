@@ -145,7 +145,7 @@ export async function valuationTotals(tx: Tx): Promise<ValuationTotals | undefin
           count(*) filter (where p.on_hand <= p.reorder_level)::int       as low_count,
           count(*) filter (where p.on_hand <= 0)::int                     as out_count,
           count(*) filter (where p.on_hand > p.reorder_level)::int        as in_stock_count,
-          coalesce(sum(p.cost_halalas * p.on_hand), 0)::bigint             as cost_value,
+          coalesce(sum(coalesce(p.cost_halalas, 0) * p.on_hand), 0)::bigint as cost_value,
           count(*) filter (where p.cost_halalas is null)::int              as without_cost,
           coalesce(sum(p.price_halalas * p.on_hand), 0)::bigint           as retail_value
         from parts p

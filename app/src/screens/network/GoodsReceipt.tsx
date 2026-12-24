@@ -27,6 +27,7 @@ import {
   type PurchaseOrderRow,
 } from '@/data/repository'
 import { canApprove as roleCanApprove } from '@/data/rbac'
+import { errorText } from '@/lib/errorMessage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -129,7 +130,7 @@ export function GoodsReceipt({
       stage="Receive & issue"
       title="Goods receipt"
       titleEn="Goods receipt"
-      back={{ to: '/purchase-order', label: 'Back to purchase orders' }}
+      back={{ to: '/purchase-orders', label: 'Back to purchase orders' }}
       hrefs={hrefs}
       identity={
         order ? (
@@ -634,7 +635,7 @@ function IssuePanel({
   api: ProcurementApi
   requestsApi: PartRequestsApi | null
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
 
@@ -714,7 +715,9 @@ function IssuePanel({
       {issue.isError ? (
         <p role="alert" className="m-0 flex items-start gap-2 text-sm font-medium text-orange-ink">
           <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
-          {issue.error instanceof Error ? issue.error.message : t('The part could not be issued.')}
+          {issue.error instanceof Error
+            ? errorText(issue.error.message, t, language)
+            : t('The part could not be issued.')}
         </p>
       ) : null}
       {!requestsApi ? (

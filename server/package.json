@@ -18,6 +18,7 @@
     "db:seed:passwords": "tsx scripts/set-demo-passwords.ts",
     "db:backfill-finance": "tsx scripts/backfill-finance-setup.ts",
     "db:backfill-staff-employees": "tsx scripts/backfill-staff-employees.ts",
+    "db:backfill-part-costs": "tsx scripts/backfill-part-costs.ts",
     "db:encrypt-backfill": "tsx scripts/encrypt-backfill.ts",
     "db:reencrypt": "tsx scripts/reencrypt-fields.ts",
     "db:identity-collisions": "tsx scripts/identity-collisions.ts",

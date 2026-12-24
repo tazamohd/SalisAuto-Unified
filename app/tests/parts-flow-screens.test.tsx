@@ -13,7 +13,7 @@ import { repository, RepositoryError, type PartRequest, type PartRequestsApi, ty
 import { seedFixtureRows } from '@/data/repository/mock'
 import { shapeQuotation, shapeRequest } from '@/data/repository/parts-network-shape'
 import type { RoleId } from '@/data/types'
-import { renderWithProviders } from './helpers/render'
+import { arabic, renderWithProviders } from './helpers/render'
 
 /** The parts flow's three record screens (Workshop Flow wave 2):
  *
@@ -28,12 +28,12 @@ import { renderWithProviders } from './helpers/render'
  *  parameter. The live transports are injected; `null` proves the honest
  *  fixture-build state rather than a write that cannot land. */
 
-function mount(Screen: ComponentType, pattern: string, url: string, role: RoleId) {
+function mount(Screen: ComponentType, pattern: string, url: string, role: RoleId, language: 'en' | 'ar' = 'en') {
   return renderWithProviders(
     <Routes>
       <Route path={pattern} element={<Screen />} />
     </Routes>,
-    { role, route: url },
+    { role, route: url, language },
   )
 }
 
@@ -139,9 +139,10 @@ function mountReceipt(
   props: Parameters<typeof GoodsReceipt>[0],
   role: RoleId = 'procurement',
   url = '/goods-receipt/PO-2026-0090',
+  language: 'en' | 'ar' = 'en',
 ) {
   const Screen = () => <GoodsReceipt {...props} />
-  return mount(Screen, '/goods-receipt/:poId', url, role)
+  return mount(Screen, '/goods-receipt/:poId', url, role, language)
 }
 
 describe('GoodsReceipt', () => {
@@ -164,6 +165,18 @@ describe('GoodsReceipt', () => {
     expect(lines).toEqual([{ lineId: 'poline-ulid-1', qty: 6 }])
     expect(over).toBe(false)
     expect(String(key).length).toBeGreaterThanOrEqual(8)
+  })
+
+  it('sends the reader back to the purchase-order list, not to the order form', async () => {
+    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) })
+    await screen.findByRole('textbox', { name: /Receiving now/ })
+
+    /* /purchase-order is the order-raising form; the list of orders is at
+     * /purchase-orders, and that is where a reader leaving the receipt goes. */
+    expect(screen.getByRole('link', { name: /Back to purchase orders/ })).toHaveAttribute(
+      'href',
+      '/purchase-orders',
+    )
   })
 
   it('asks for over-receipt approval before sending overReceiptApproved', async () => {
@@ -211,6 +224,26 @@ describe('GoodsReceipt', () => {
     expect(within(table).queryByText('JPR-BBBBBB')).not.toBeInTheDocument()
     await user.click(within(table).getByRole('button', { name: /Issue to job card/ }))
     await waitFor(() => expect(requests.issue).toHaveBeenCalledWith('pr-1', 'BP-FR-220'))
+  })
+
+  it("says the server's refusal of an issue in the reader's language", async () => {
+    const user = userEvent.setup()
+    const requests = fakeRequests([partRequest()])
+    const SENTENCE = "The part this request names is no longer in this organization's catalogue."
+    vi.mocked(requests.issue).mockRejectedValueOnce(
+      new RepositoryError('rule_violated', SENTENCE, { field: 'partId', status: 422 }),
+    )
+    mountReceipt(
+      { api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: requests },
+      'procurement',
+      '/goods-receipt/PO-2026-0090',
+      'ar',
+    )
+
+    expect(await screen.findAllByText('JPR-AAAAAA')).not.toHaveLength(0)
+    await user.click(screen.getAllByRole('button', { name: new RegExp(arabic('Issue to job card')) })[0]!)
+    expect(await screen.findByText('القطعة التي يشير إليها هذا الطلب لم تعد ضمن كتالوج هذه المنشأة.')).toBeInTheDocument()
+    expect(screen.queryByText(SENTENCE)).toBeNull()
   })
 
   it('shows the empty state for an order with no lines', async () => {

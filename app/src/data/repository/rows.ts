@@ -549,7 +549,7 @@ export interface EmployeeRow extends EntityMeta {
   title: string
   departmentId: string | null
   hireDate: string
-  status: 'active' | 'on_leave' | 'terminated'
+  status: 'pending' | 'active' | 'on_leave' | 'terminated'
   salary: string | null
   salaryHalalas: number | null
   /** BLK-013 pack U: the login this employee signs in with, or null. */
@@ -890,6 +890,8 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   discountHalalas?: number
   totalHalalas?: number
   jobCardId?: string | null
+  /** The customer its invoice bills, who may not be the job card's. */
+  customerId?: string | null
   submittedBy?: string | null
   approvedBy?: string | null
   customerSignedAt?: string | null
