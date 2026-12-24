@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1905,7 +1905,7 @@
     {
       "path": "26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 35507,
+      "bytes": 35689,
       "lines": 397,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
