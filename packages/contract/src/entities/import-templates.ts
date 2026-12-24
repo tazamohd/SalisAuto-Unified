@@ -93,7 +93,7 @@ export const IMPORT_TEMPLATES: Readonly<Record<GenericImportEntity, ImportTempla
       { name: 'name', required: true, en: 'Part name.', ar: 'اسم القطعة.' },
       { name: 'sku', required: true, en: 'Your item code. Must be unique: a second row with the same SKU is refused.', ar: 'رمز الصنف. يجب ألا يتكرر.' },
       { name: 'priceHalalas', required: true, en: `Sale price. ${MONEY_EN}`, ar: `سعر البيع. ${MONEY_AR}` },
-      { name: 'costHalalas', required: false, en: `Cost price. ${MONEY_EN}`, ar: `سعر التكلفة. ${MONEY_AR}` },
+      { name: 'costHalalas', required: true, en: `Cost price. ${MONEY_EN} A part with no cost is refused; enter 0 only if it truly cost nothing.`, ar: `سعر التكلفة. ${MONEY_AR} تُرفض القطعة التي لا تكلفة لها؛ أدخل 0 فقط إذا لم تكلّف شيئًا.` },
       { name: 'reorderLevel', required: false, en: 'Quantity at which to reorder, whole number. Defaults to 0.', ar: 'حد إعادة الطلب، عدد صحيح. الافتراضي 0.' },
       { name: 'backorderable', required: false, en: 'May it be sold when out of stock: true or false. Defaults to false.', ar: 'هل يُباع عند نفاد المخزون: true أو false.', allowed: ['true', 'false'] },
       { name: 'openingStock', required: false, en: 'Quantity on hand today, whole number. Later changes are stock movements, not re-imports.', ar: 'الكمية الموجودة اليوم، عدد صحيح. أي تغيير لاحق يكون حركة مخزون.' },
@@ -101,7 +101,7 @@ export const IMPORT_TEMPLATES: Readonly<Record<GenericImportEntity, ImportTempla
     ],
     examples: [
       { name: 'Oil filter (example)', sku: 'EX-OF-1001', priceHalalas: '4500', costHalalas: '2800', reorderLevel: '10', backorderable: 'false', openingStock: '25', zoneCode: 'A1' },
-      { name: 'Brake pads front (example)', sku: 'EX-BP-2002', priceHalalas: '18400', openingStock: '4' },
+      { name: 'Brake pads front (example)', sku: 'EX-BP-2002', priceHalalas: '18400', costHalalas: '11500', openingStock: '4' },
     ],
   },
   suppliers: {

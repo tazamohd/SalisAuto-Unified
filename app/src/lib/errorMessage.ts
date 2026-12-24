@@ -78,6 +78,10 @@ const CONTRACT_MESSAGES: Record<string, Copy> = {
     ar: 'رفض الخادم هذا الإرسال.',
   },
   'The request failed.': { en: 'The request failed.', ar: 'فشل الطلب.' },
+  'Choose one of the payment terms this organization keeps.': {
+    en: 'Choose one of the payment terms this organization keeps.',
+    ar: 'اختر أحد شروط الدفع المسجّلة في هذه المنشأة.',
+  },
   'The expected delivery date is before the order date.': {
     en: 'The expected delivery date is before the order date.',
     ar: 'تاريخ التسليم المتوقع يسبق تاريخ الطلب.',

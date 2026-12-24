@@ -269,7 +269,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-MAINTENANCE-TEMPLATES | POST /maintenance-templates | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | — | `server/src/routes/maintenance-schedules.ts` |
 | UC-PATCH-MAINTENANCE-TEMPLATES-ID | PATCH /maintenance-templates/:id | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | — | `server/src/routes/maintenance-schedules.ts` |
 | UC-POST-NOTIFICATIONS-EVENTS | POST /notifications/events | test | dashboard:c | — | — | — | yes | `server/src/routes/push.ts` |
-| UC-DELETE-ORG-DECISIONS-KEY | DELETE /org-decisions/:key | — | public / auth | — | — | — | — | `server/src/routes/org-decisions.ts` |
+| UC-DELETE-ORG-DECISIONS-KEY | DELETE /org-decisions/:key | — | (dynamic: def.module):? | — | — | — | — | `server/src/routes/org-decisions.ts` |
 | UC-DELETE-ORG-SETTINGS-BRANCHES-BRANCHID | DELETE /org-settings/branches/:branchId | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/org-settings.ts` |
 | UC-PATCH-ORG-SETTINGS-BRANCHES-BRANCHID | PATCH /org-settings/branches/:branchId | owner, superadmin, manager, test | settings:e | — | — | — | yes | `server/src/routes/org-settings.ts` |
 | UC-PATCH-ORG-SETTINGS-ORG | PATCH /org-settings/org | owner, superadmin, manager, test | settings:e | — | — | — | yes | `server/src/routes/org-settings.ts` |

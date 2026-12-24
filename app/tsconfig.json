@@ -24,6 +24,8 @@
       "@/*": ["./src/*"],
       "@contract": ["../packages/contract/src/index"],
       "@contract/auth": ["../packages/contract/src/entities/auth"],
+      "@contract/rules/overdue": ["../packages/contract/src/rules/overdue"],
+      "@contract/payment-term": ["../packages/contract/src/entities/payment-term"],
       "@contract/procurement": ["../packages/contract/src/entities/procurement"],
       "@contract/rules/procurement": ["../packages/contract/src/rules/procurement"],
       "zod": ["./node_modules/zod"]

@@ -25,6 +25,16 @@ export default defineConfig({
       // deep auth entry exactly as the build does, or they test a different
       // program from the one the bundle gate measures.
       '@contract/auth': fileURLToPath(new URL('../packages/contract/src/entities/auth', import.meta.url)),
+      // The overdue rules alone, for the same reason: the deep entry
+      // resolves in the build, so it must resolve here too or a test would
+      // exercise a different program from the one the bundle gate measures.
+      '@contract/rules/overdue': fileURLToPath(
+        new URL('../packages/contract/src/rules/overdue', import.meta.url),
+      ),
+      // The payment-term entity alone, mirroring vite.config.ts.
+      '@contract/payment-term': fileURLToPath(
+        new URL('../packages/contract/src/entities/payment-term', import.meta.url),
+      ),
       // The procurement entity alone, for the same reason: the deep entry
       // resolves in the build, so it must resolve here too or a test would
       // exercise a different program from the one the bundle gate measures.
