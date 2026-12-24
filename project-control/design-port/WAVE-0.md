@@ -3166,9 +3166,18 @@ The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
   garage wants explained opens a note first. A pause awaiting approval says it counts as work.
 - **Sending stops the timer,** and the bar says so, because the server refuses a card with a live one.
 - **Tasks** are native checkboxes. The second line is the kind and quantity: a line has no spec field.
-- **Added:** the customer and service, "Open the job", "Open the job timer", and why a job is paused.
+- **Declined work can also be a task.** A line staff decline stays on its estimate. If the estimate is
+  then approved, the card says "do not fit" and the checklist asks for that line, and the job cannot be
+  sent until it is ticked. The server asks the same. *Owner question: should declining a line take it
+  off the estimate, which lowers the total?*
+- **Added:** the customer and service, "Open the job", "Open the job timer", why a job is paused, "Start
+  timer on this job", the "Also in hand" chip, and the vehicle and card number on the sent card. The
+  delivery chip gives the date when it is not today, and on a phone then wraps under the vehicle.
+- **Page and send button.** The page behind the cards is the portal's own tint, not the board's lighter
+  one, so on a desk the blocked button takes the card's fill. In English its note can sit above it.
 - **Removed:** the six-stage progress bar the earlier port had. The board has none.
-- **One language per control.** Headings are paired; buttons, chips and the timer state are not.
+- **One language per control.** Headings are paired; buttons, chips, the timer state, the declined-work
+  warning, the pause prompt and the "items left" note are not.
   "Running" keeps the app's Arabic wording, and corners, chips and headings are the shared components'.
 - **Dates.** Hijri in Arabic, Gregorian in English; a phone shows the name only, as its board does.
 - **Dark timer.** Both dark boards write the running time in navy on navy. It uses the text token.

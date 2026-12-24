@@ -469,7 +469,7 @@ export function SendAction({ work, mayEdit }: { work: RepairWork; mayEdit: boole
     <BottomActionBar note={note ? <span id={noteId}>{note}</span> : null}>
       <Button
         size="lg"
-        className={cn('w-full desktop:w-auto', blocked && 'cursor-not-allowed border border-solid border-border bg-chip text-muted hover:brightness-100')}
+        className={cn('w-full desktop:w-auto', blocked && 'cursor-not-allowed border border-solid border-border bg-chip text-muted hover:brightness-100 desktop:bg-card')}
         aria-disabled={blocked || undefined}
         aria-describedby={note ? noteId : undefined}
         loading={complete.isPending}
