@@ -1245,8 +1245,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5527,
-      "lines": 63,
+      "bytes": 5641,
+      "lines": 64,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1619,8 +1619,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11457,
-      "lines": 236,
+      "bytes": 11536,
+      "lines": 237,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1916,8 +1916,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 106467,
-      "lines": 1286,
+      "bytes": 106725,
+      "lines": 1288,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
