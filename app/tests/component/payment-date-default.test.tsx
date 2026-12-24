@@ -103,6 +103,7 @@ const FORMS = [
       fireEvent.change(screen.getByLabelText(/Customer/), { target: { value: 'P1' } })
       fireEvent.change(screen.getByRole('textbox', { name: /Amount received/ }), { target: { value: '50' } })
     },
+    required: /Amount received/,
     label: /Received on/,
     submit: /Register payment/,
     write: h.registerPayment,
@@ -113,6 +114,7 @@ const FORMS = [
     async open() {
       renderWithProviders(<RecordPaymentModal invoice={INVOICE} open onClose={() => undefined} />, { role: 'owner' })
     },
+    required: /Amount/,
     label: /Received on/,
     submit: /Record payment/,
     write: h.recordPayment,
@@ -124,6 +126,7 @@ const FORMS = [
       renderWithProviders(<RefundManagement />, { role: 'accountant' })
       fireEvent.click(await screen.findByRole('button', { name: 'Refund CN-1' }))
     },
+    required: /Amount/,
     label: /Paid on/,
     submit: /Pay refund/,
     write: h.refund,
@@ -140,6 +143,7 @@ const FORMS = [
       fireEvent.change(box.getAllByLabelText(/^Debit/)[0]!, { target: { value: '50' } })
       fireEvent.change(box.getAllByLabelText(/^Credit/)[1]!, { target: { value: '50' } })
     },
+    required: 'What this entry is for',
     label: 'Entry date',
     submit: /Post Entry/,
     write: h.createEntry,
@@ -158,7 +162,7 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-describe.each(FORMS)('$name', ({ open, label, submit, write, sent }) => {
+describe.each(FORMS)('$name', ({ open, required, label, submit, write, sent }) => {
   const dialog = () => screen.findByRole('dialog')
   const field = async () => within(await dialog()).getByLabelText(label) as HTMLInputElement
   const send = async (times = 1) => {
@@ -193,6 +197,24 @@ describe.each(FORMS)('$name', ({ open, label, submit, write, sent }) => {
     await answerZone('America/New_York')
     await send()
     expect(sent()).toBe(chosen)
+  })
+
+  it('still moves after a submit the form refused, which sent nothing', async () => {
+    freeze(EVENING)
+    await open()
+    const input = within(await dialog()).getByRole('textbox', { name: required }) as HTMLInputElement
+    const value = input.value
+    fireEvent.change(input, { target: { value: '' } })
+    const button = within(await dialog()).getByRole('button', { name: submit })
+    fireEvent.click(button)
+    await act(async () => undefined)
+    expect(write).not.toHaveBeenCalled()
+
+    await answerZone('America/New_York')
+    fireEvent.change(input, { target: { value } })
+    await waitFor(async () => expect((await field()).value).toBe(dayIn('America/New_York', EVENING)))
+    await send()
+    expect(sent()).toBe(dayIn('America/New_York', EVENING))
   })
 
   it.each([

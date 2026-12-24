@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1258,
-    "cases": 11997,
+    "cases": 11998,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 779,
+      "FINANCIAL_INTEGRITY": 780,
       "SECURITY": 352,
       "UNIT_OR_API": 8642,
       "CONTRACT": 713,
@@ -13817,9 +13817,10 @@
         "opens on Riyadh's day after midnight there, and sends it",
         "moves to the workshop's own day when its zone is read after the form opened",
         "keeps a date the user chose",
+        "still moves after a submit the form refused, which sent nothing",
         "dates a journal entry by the day its form opened, not the day the screen did"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "customer",
