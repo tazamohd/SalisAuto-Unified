@@ -481,6 +481,7 @@ function DeliveryForJob() {
               <DeliveryBilling
                 invoices={invoiceRows}
                 estimates={estimateRows}
+                customerId={stage.job?.customerId}
                 onChanged={() => {
                   stage.reload()
                   void gatePasses.refetch()
