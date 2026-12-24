@@ -98,7 +98,10 @@ export function WorkshopEstimate() {
   const ref = estimate?._id ?? estimate?.id
   /* The shell's phone app bar names the page and the quote; this screen draws
    * no header of its own above the page's `h1`. */
-  const step = WORKSHOP_STAGES.indexOf(stage.stageLabel as WorkshopStage) + 1
+  /* The card's own stage, or this screen's while there is none to read. The
+   * caption is a claim about the card, so it names a step only for a card. */
+  const railStage = (stage.job?.stage ? stage.stageLabel : 'Estimate') as WorkshopStage
+  const step = stage.job ? WORKSHOP_STAGES.indexOf(railStage) + 1 : 0
   const caption = [estimate?.id, step > 0 ? `${step} ${t('of')} ${WORKSHOP_STAGES.length}` : null].filter(Boolean).join(' · ')
   useMobileAppBar({ title: t('Cost Estimate'), caption: caption || undefined })
   const { vehicle } = useJobVehicle(stage.job)
@@ -319,7 +322,7 @@ export function WorkshopEstimate() {
       </div>
 
       {/* On a phone the stage bar above stands in for the rail. */}
-      {isMobile ? null : <WorkflowStepper current={stage.stageLabel} />}
+      {isMobile ? null : <WorkflowStepper current={railStage} />}
 
       <StageNotice stage={stage} />
 

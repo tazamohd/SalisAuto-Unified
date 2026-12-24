@@ -77,7 +77,7 @@ export function WorkshopInspection() {
 
   /* The shell's phone app bar names the page, the step and the car; this
    * screen draws no header bar of its own. */
-  const step = WORKSHOP_STAGES.indexOf(stage.stageLabel as WorkshopStage) + 1
+  const step = job ? WORKSHOP_STAGES.indexOf(stage.stageLabel as WorkshopStage) + 1 : 0
   const caption = [step > 0 ? `${step} ${t('of')} ${WORKSHOP_STAGES.length}` : null, plate].filter(Boolean).join(' · ')
   useMobileAppBar({ title: t('Multi-point inspection'), caption: caption || undefined })
 
@@ -311,7 +311,7 @@ export function WorkshopInspection() {
           <ChecksRecorded checked={checked} total={total} />
         </Card>
       ) : (
-        <WorkflowStepper current={stage.stageLabel} />
+        <WorkflowStepper current={job?.stage ? stage.stageLabel : 'Inspection'} />
       )}
 
       <StageNotice stage={stage} />

@@ -17,6 +17,14 @@ const h = vi.hoisted(() => ({
   linesFail: false,
   failing: new Set<string>(),
   rows: {} as Record<string, Record<string, unknown>[]>,
+  captions: [] as (string | undefined)[],
+}))
+
+vi.mock('@/components/shell/MobileAppBar', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/shell/MobileAppBar')>()),
+  useMobileAppBar: (bar: { caption?: string }) => {
+    h.captions.push(bar.caption)
+  },
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -94,6 +102,7 @@ const estimate = (over: Record<string, unknown>) => ({
 
 beforeEach(() => {
   h.replaced = []
+  h.captions = []
   h.dated = []
   h.created = []
   h.linesFail = false
@@ -277,6 +286,14 @@ describe('the board’s details', () => {
     expect(screen.queryByText(/0\.00/)).toBeNull()
     expect(screen.queryByText('No findings')).toBeNull()
     expect(screen.queryByText('No estimate is linked to this job card yet.')).toBeNull()
+    expect(h.captions.every((caption) => caption === undefined)).toBe(true)
+    expect(document.querySelector('[aria-current=step]')).toHaveTextContent('Estimate')
+  })
+
+  it('names the quote and the step in the phone header', async () => {
+    render()
+    await screen.findByRole('cell', { name: /Front pads/ })
+    expect(h.captions.at(-1)).toBe('EST-9001 · 3 of 6')
   })
 
   it('offers to read the lines again after a failure', async () => {
