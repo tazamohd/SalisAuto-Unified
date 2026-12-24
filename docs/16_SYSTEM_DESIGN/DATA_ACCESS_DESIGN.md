@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -112,7 +112,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | accountTaxes | `/accounting/taxes` | accounting | yes | 3 | 4 | 3 |
 | taxGrids | `/accounting/tax-grids` | accounting | read-only | 3 | 3 | 1 |
 | partners | `/partners` | customers | yes | 7 | 4 | 6 |
-| expenses | `/accounting/expenses` | accounting | read-only | 3 | 4 | 2 |
+| expenses | `/accounting/expenses` | expenses | read-only | 3 | 4 | 2 |
 | bankStatements | `/bank-statements` | accounting | read-only | 2 | 3 | 2 |
 | savedReports | `/saved-reports` | accounting | yes | 2 | 2 | 1 |
 | insurancePolicies | `/insurance-policies` | insurance | read-only | 4 | 6 | 4 |

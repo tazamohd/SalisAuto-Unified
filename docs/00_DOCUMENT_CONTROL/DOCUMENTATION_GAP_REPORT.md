@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1247 containing 11889 cases |
+| Test suites catalogued | 1249 containing 11922 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
@@ -176,7 +176,7 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 117 documents are thin
+### 116 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
@@ -184,7 +184,6 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 998 |
-| `docs/17_API_INTEGRATION/endpoints/expenses.md` | 1165 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
 | `docs/17_API_INTEGRATION/endpoints/signonbehalf.md` | 837 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
@@ -232,8 +231,9 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/ACTIVE_TASKS.md` | 399 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
 
-_…and 67 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 66 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 

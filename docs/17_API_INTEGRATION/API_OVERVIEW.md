@@ -79,7 +79,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 147 | 88 | 59 | 146 |
+| accounting | 143 | 85 | 58 | 142 |
 | admin | 85 | 24 | 61 | 85 |
 | ai | 35 | 20 | 15 | 35 |
 | aiadmin | 16 | 6 | 10 | 16 |
@@ -95,7 +95,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 50 | 17 | 33 | 47 |
 | execreports | 5 | 0 | 5 | 5 |
-| expenses | 4 | 0 | 4 | 4 |
+| expenses | 8 | 3 | 5 | 8 |
 | hr | 84 | 64 | 20 | 84 |
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |

@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1247,
-    "cases": 11889,
+    "suites": 1249,
+    "cases": 11922,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 732,
       "SECURITY": 347,
-      "UNIT_OR_API": 8589,
-      "CONTRACT": 710,
+      "UNIT_OR_API": 8619,
+      "CONTRACT": 713,
       "DATA_FIDELITY": 23
     }
   },
@@ -8665,21 +8665,29 @@
       ],
       "cases": [
         "opens on the day before the account’s first statement line, so every line counts",
+        "opens on the recorded day for an account that has one, whatever its first line",
+        "reads today in the workshop’s own zone",
         "opens on today in Riyadh for an account with no line yet",
         "shows the balance, and the two parts it is made of, for an account with an opening balance",
         "labels a negative balance overdrawn, with its icon and its text",
         "says \"no opening balance\", and draws no figure, for an account without one",
         "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
+        "says a withheld balance is for those who see every branch, which is not \"no opening balance\"",
+        "says it in Arabic, and still lets a branch’s accountant change what is recorded",
         "offers the form only to a role that holds accounting:e",
         "renders the labels in Arabic",
         "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
+        "changes a recorded balance from what is recorded: correcting the amount leaves the day where it was",
+        "and correcting the day leaves the amount where it was",
+        "opens empty on the amount for an account with none recorded",
+        "opens on today in the workshop’s own zone for an account with no line yet",
         "sends a negative balance for an account that opens overdrawn",
         "opens on today for an account with no line yet",
         "refuses a form with no day",
         "puts a refusal the server attributes to a field on that field, and keeps the form open",
         "names the account the balance is for, exactly as its lines carry it"
       ],
-      "caseCount": 14,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -8748,6 +8756,9 @@
       "cases": [
         "offers no New Expense to a role without accounting:c",
         "opens on the workshop’s today (Riyadh, not UTC), with the fields an expense holds and none it does not",
+        "opens on today in the workshop’s own zone when it has recorded one",
+        "moves an untouched day when the workshop’s zone is read after the form opened, and nothing else",
+        "keeps the day the person chose when the zone is read late",
         "sends the contract, field for field: the day, the category, the amount in whole halalas, the vendor",
         "leaves the vendor out entirely when the expense has none",
         "refuses a form with no category, and one with no day",
@@ -8760,7 +8771,7 @@
         "offers Add Expense to a role that holds accounting:c, records through the same route, and reads its counts again",
         "offers no Add Expense to a role without accounting:c"
       ],
-      "caseCount": 13,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -26330,15 +26341,19 @@
       "surface": "contract",
       "describes": [
         "bankAccountSummary",
+        "a balance withheld from a reader who does not see every branch",
         "bankAccountOpeningBalance"
       ],
       "cases": [
         "defines explicit integer halalas, signed movement, nullable imported labels and server totals",
         "reports an account’s balance only whole: the opening balance, its day, the movement since and the balance, or none of them",
+        "carries the opening balance and its day, and says why the rest is missing",
+        "is refused without its reason, with an unknown one, or beside any figure derived from hidden lines",
+        "is not the same as no opening balance: there is nothing to withhold there",
         "accepts the label as the lines carry it, a signed whole number of halalas, and a real day",
         "refuses anything else, each a field the route can name"
       ],
-      "caseCount": 4,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -30527,7 +30542,9 @@
         "PUT /accounting/bank-accounts/opening-balance · who may",
         "the balance, to the halala",
         "recording again",
-        "tenant isolation"
+        "tenant isolation",
+        "a reader who sees one branch",
+        "two changes at once"
       ],
       "cases": [
         "refuses, naming the field, and records nothing",
@@ -30543,9 +30560,15 @@
         "replaces the balance, keeps one row, and leaves both figures in the audit trail",
         "posts nothing to the ledger",
         "a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one",
-        "keeps the table to its organization by policy, forced on every role"
+        "keeps the table to its organization by policy, forced on every role",
+        "gets the opening balance and no balance, while the accountant and the owner get the whole sum",
+        "is told the same thing when no line is hidden, so the answer does not say whether one is",
+        "still reads \"no opening balance\" where none is recorded: that is not a withheld one",
+        "records an opening balance when it may, and is answered without a balance",
+        "replacing: the second names the figure the first left, not the one before it",
+        "first recording: one creates, the other replaces what it created and says so"
       ],
-      "caseCount": 14,
+      "caseCount": 20,
       "touches": [
         {
           "method": "PUT",
@@ -39271,6 +39294,99 @@
         "manager",
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+      "file": "server/tests/expense-permission-overrides.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "0194 · every role but the owner keeps its letters exactly",
+        "0194 · the owner",
+        "0194 · what it leaves alone",
+        "0194 · the row, and running it again"
+      ],
+      "cases": [
+        "approval taken from the accountant on accounting stays taken on the expense route, and the neighbour keeps its own",
+        "a role shut out of accounting is shut out of expenses",
+        "copies the letters as written, grants as well as limits, for each organization its own",
+        "starts from the defaults the arithmetic is written against",
+        "without approval still records an expense, and approves none",
+        "an expenses row the organization already holds, live or soft-deleted",
+        "a soft-deleted accounting row: it is no longer an override, so nothing is derived from it",
+        "the accounting rows, and every other module",
+        "carries the branch and the people of the row it comes from, under an id of its own",
+        "a second run changes nothing, even after the tenant has edited or removed the derived row"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/expenses${path}",
+          "norm": "accounting/*"
+        },
+        {
+          "method": "GET",
+          "path": "/summary",
+          "norm": "summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
+      "file": "server/tests/expenses-collection-permission.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "reading expenses is expenses:v"
+      ],
+      "cases": [
+        "a role with expenses and no accounting lists, opens and exports them",
+        "a role with accounting in full and no expenses reads none of them",
+        "export needs expenses:x, whatever accounting:x says"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/${expenseId}",
+          "norm": "accounting/expenses/*"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/${expenseId}/history",
+          "norm": "accounting/expenses/*/history"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/export",
+          "norm": "accounting/expenses/export"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        },
+        {
+          "method": null,
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {

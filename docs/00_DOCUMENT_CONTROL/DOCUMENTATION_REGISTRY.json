@@ -17,8 +17,8 @@
     "generated": 139,
     "authored": 731,
     "archived": 53,
-    "substantive": 800,
-    "thin": 122,
+    "substantive": 801,
+    "thin": 121,
     "requiredTotal": 37,
     "requiredPresent": 37,
     "requiredMissing": 0
@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 26836,
+      "bytes": 26871,
       "lines": 251,
       "type": "GENERATED",
       "archived": false,
@@ -343,7 +343,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 290618,
+      "bytes": 290617,
       "lines": 10432,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -926,7 +926,7 @@
     {
       "path": "16_SYSTEM_DESIGN/DATA_ACCESS_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 12803,
+      "bytes": 12801,
       "lines": 196,
       "type": "GENERATED",
       "archived": false,
@@ -1036,8 +1036,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/accounting.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 25844,
-      "lines": 186,
+      "bytes": 25059,
+      "lines": 181,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1212,11 +1212,11 @@
     {
       "path": "17_API_INTEGRATION/endpoints/expenses.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 1165,
-      "lines": 27,
+      "bytes": 2057,
+      "lines": 33,
       "type": "GENERATED",
       "archived": false,
-      "substantive": false,
+      "substantive": true,
       "sourceOfTruth": "the source files named in its banner",
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 61302,
-      "lines": 827,
+      "bytes": 61365,
+      "lines": 828,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1608,7 +1608,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/ACCOUNTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32048,
+      "bytes": 32040,
       "lines": 529,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 107199,
-      "lines": 1293,
+      "bytes": 107401,
+      "lines": 1295,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
