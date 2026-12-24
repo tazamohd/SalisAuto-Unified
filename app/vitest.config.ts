@@ -35,6 +35,19 @@ export default defineConfig({
       '@contract/payment-term': fileURLToPath(
         new URL('../packages/contract/src/entities/payment-term', import.meta.url),
       ),
+      // The procurement entity alone, for the same reason: the deep entry
+      // resolves in the build, so it must resolve here too or a test would
+      // exercise a different program from the one the bundle gate measures.
+      '@contract/procurement': fileURLToPath(
+        new URL('../packages/contract/src/entities/procurement', import.meta.url),
+      ),
+      '@contract/rules/procurement': fileURLToPath(
+        new URL('../packages/contract/src/rules/procurement', import.meta.url),
+      ),
+      // The permission-matrix entity alone, mirroring vite.config.ts.
+      '@contract/rbac-matrix': fileURLToPath(
+        new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },

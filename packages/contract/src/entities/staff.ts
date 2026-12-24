@@ -242,3 +242,57 @@ export function averageRating(ratings: Readonly<Record<string, number>> | null |
   if (values.length === 0) return null
   return Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10
 }
+/* ------------------------------------------------------- staff accounts */
+
+/** What `POST /admin/staff` may warn about, and why a warning is not a
+ *  refusal.
+ *
+ *  A duplicate name is a fact about the organization, not about the request:
+ *  two members of staff may be called the same thing, and an account whose
+ *  name is already in use is still an account the administrator asked for.
+ *  So the answer carries a warning and the account is created - the caller
+ *  must never read a warning as a failure, and must never roll the account
+ *  back because of one.
+ *
+ *  The code is what a client branches on; the message is the server's own
+ *  sentence for a client that does not translate. */
+export const staffCreationWarningCode = z.enum(['duplicate_name'])
+export type StaffCreationWarningCode = z.infer<typeof staffCreationWarningCode>
+
+export const staffCreationWarning = z.object({
+  code: staffCreationWarningCode,
+  /** The name that is already in use, so the screen can name it. */
+  name: z.string(),
+  /** The server's sentence, in English. */
+  message: z.string(),
+})
+export type StaffCreationWarning = z.infer<typeof staffCreationWarning>
+
+/** `POST /admin/staff` - the account that was made.
+ *
+ *  Two modes, chosen by the caller: `direct` is active at once and hands
+ *  back a temporary password shown once, and `invite` is pending until the
+ *  new hire sets their own. `warnings` is on both, and empty when there is
+ *  nothing to say. */
+export const staffUserCreated = z.object({
+  mode: z.enum(['direct', 'invite']),
+  user: z.object({
+    id: z.string(),
+    email: z.string(),
+    name: z.string(),
+    role: z.string(),
+    baseRole: z.string(),
+    orgId: z.string(),
+    branchId: z.string().nullable(),
+    mustChangePassword: z.boolean().optional(),
+    status: z.string().optional(),
+    expiresAt: z.string().nullable().optional(),
+  }),
+  /** `direct` only, and shown once. */
+  temporaryPassword: z.string().optional(),
+  /** `invite` only: when the invitation runs out. */
+  expiresAt: z.string().optional(),
+  warnings: z.array(staffCreationWarning),
+})
+export type StaffUserCreated = z.infer<typeof staffUserCreated>
+

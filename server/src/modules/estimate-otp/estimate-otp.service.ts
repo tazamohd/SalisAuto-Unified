@@ -51,7 +51,7 @@ export function maskPhone(phone: string): string {
   return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
 }
 
-async function loadEstimate(tx: Tx, ref: string): Promise<EstimateRow> {
+export async function loadEstimate(tx: Tx, ref: string): Promise<EstimateRow> {
   const row = await repo.findEstimate(tx, ref)
   if (!row) throw notFound('Estimate')
   return row
@@ -72,7 +72,7 @@ async function customerPhone(tx: Tx, customerId: string | null): Promise<string 
  *  — the same answer customer-self-scope.test.ts pins for every other read.
  *  Runs before the phone lookup and the challenge, so a refusal never writes a
  *  challenge or sends an SMS. */
-function requireOwnEstimate(principal: Principal, estimate: { customerId: string | null }): void {
+export function requireOwnEstimate(principal: Principal, estimate: { customerId: string | null }): void {
   if (!principal.customerId || estimate.customerId !== principal.customerId) throw notFound('Estimate')
 }
 

@@ -44,7 +44,10 @@
   type RequisitionUpdate,
 } from '@salis/contract'
 import {
+  checkPurchaseOrderAmendment,
   checkPurchaseOrderApprovable,
+  checkPurchaseOrderExpectedDate,
+  checkPurchaseOrderSendDate,
   checkPurchaseOrderSendable,
   checkReceive,
   nextMovingAverageCost,
@@ -55,6 +58,7 @@ import { ulid } from 'ulid'
 import { supplierDocumentPosting } from '../../accounting/accounts'
 import { postJournalEntry } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
+import { orgDay, orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -434,6 +438,62 @@ export async function requisitionLines(tx: Tx, id: string) {
 
 /** Raises a draft purchase order, optionally from an approved requisition
  *  (which is then marked ordered so it cannot be raised twice). */
+/** The workshop's calendar day of an instant, as `YYYY-MM-DD`.
+ *
+ *  In the organization's own time zone (`orgTimeZone`, Asia/Riyadh when none
+ *  is configured), not the server's UTC day: an order raised after midnight
+ *  in the workshop is raised that day, not the day before. */
+function workshopDay(value: Date | string, timeZone: string): string {
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
+
+/** The stored expected delivery date, as the `YYYY-MM-DD` it was written as.
+ *
+ *  `expected_at` holds a date, written as that date's UTC midnight (see
+ *  `createPurchaseOrder`), so it is read back by its UTC day. Reading it in
+ *  the organization's zone would move it a day back in any zone west of
+ *  Greenwich. */
+function storedExpectedDate(value: Date | string | null): string | null {
+  if (!value) return null
+  const date = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10)
+}
+
+/** Refuses an expected delivery date that falls before the order date.
+ *
+ *  The order date is the day the order was raised, and for an order already
+ *  placed it is the day it was placed with the supplier — whichever the
+ *  order itself says — read in the organization's own time zone. An order
+ *  cannot be expected to arrive before it existed. */
+async function refuseExpectedDateBeforeOrder(
+  tx: Tx,
+  orgId: string,
+  args: {
+    expectedDate: string | null | undefined
+    /* An order with no date yet is being placed now, so now is its order
+     * date. */
+    orderedOn: Date | string
+    /* The send step says it in the sender's terms (see
+     * `checkPurchaseOrderSendDate`); every other step uses the plain rule. */
+    rule?: typeof checkPurchaseOrderExpectedDate
+  },
+): Promise<void> {
+  if (!args.expectedDate) return
+  const rule = args.rule ?? checkPurchaseOrderExpectedDate
+  const failure = rule({
+    expectedDate: args.expectedDate,
+    orderedOn: workshopDay(args.orderedOn, await orgTimeZone(tx, orgId)),
+  })
+  if (failure) throw ruleViolated(failure.message, failure.field)
+}
+
 export async function createPurchaseOrder(
   tx: Tx,
   principal: Principal,
@@ -459,6 +519,9 @@ export async function createPurchaseOrder(
     }
     requisitionId = requisition.id
   }
+
+  /* The order is raised now, so the expected date cannot be before today. */
+  await refuseExpectedDateBeforeOrder(tx, principal.orgId, { expectedDate: input.expectedDate, orderedOn: new Date() })
 
   const totals = purchaseOrderTotals(input.lines)
   const id = ulid()
@@ -507,7 +570,9 @@ export async function createPurchaseOrder(
   return row
 }
 
-/** Edits a draft purchase order; new lines replace the old and re-sum it. */
+/** Edits a draft purchase order; new lines replace the old and re-sum it.
+ *  An approved order not yet sent may move its expected date alone
+ *  (`checkPurchaseOrderAmendment`). */
 export async function updatePurchaseOrder(
   tx: Tx,
   principal: Principal,
@@ -516,9 +581,9 @@ export async function updatePurchaseOrder(
   meta: AuditMeta,
 ): Promise<PurchaseOrderRow> {
   const before = await loadPurchaseOrder(tx, id)
-  if (before.status !== 'draft') {
-    throw conflict('Only a draft purchase order can be edited.')
-  }
+  const fields = Object.entries(input).flatMap(([field, value]) => (value === undefined ? [] : [field]))
+  const notEditable = checkPurchaseOrderAmendment(before.status, fields)
+  if (notEditable) throw conflict(notEditable.message)
 
   const patch: Record<string, unknown> = { updatedBy: principal.userId }
   if (input.supplierId) {
@@ -529,6 +594,15 @@ export async function updatePurchaseOrder(
     patch.supplierName = input.supplierName
   }
   if (input.expectedDate !== undefined) {
+    /* A draft's order date is the day it was raised, or the day it was
+     * placed with the supplier when it already was. An approved order's date
+     * is moved so it can still be sent, so it may not already have passed. */
+    const approved = before.status === 'approved'
+    await refuseExpectedDateBeforeOrder(tx, before.orgId, {
+      expectedDate: input.expectedDate,
+      orderedOn: approved ? new Date() : (before.orderedAt ?? before.createdAt),
+      rule: approved ? checkPurchaseOrderSendDate : checkPurchaseOrderExpectedDate,
+    })
     patch.expectedAt = input.expectedDate ? new Date(`${input.expectedDate}T00:00:00Z`) : null
   }
   if (input.notes !== undefined) patch.notes = input.notes
@@ -547,8 +621,16 @@ export async function updatePurchaseOrder(
     action: 'update',
     entity: 'purchase_order',
     entityId: after.id,
-    before,
-    after,
+    /* An approved order's one change is its date, recorded as the day itself:
+     * the audit writer does not keep a row's timestamps. */
+    before:
+      before.status === 'approved'
+        ? { status: before.status, expectedDate: storedExpectedDate(before.expectedAt) }
+        : before,
+    after:
+      after.status === 'approved'
+        ? { status: after.status, expectedDate: storedExpectedDate(after.expectedAt) }
+        : after,
     ...meta,
   })
   return after
@@ -629,7 +711,16 @@ export async function sendPurchaseOrder(
   }
 
   /* `orderedAt` is when the order was placed with the supplier. An order raised
-   * as placed already carries it; one raised as a draft is stamped now. */
+   * as placed already carries it; one raised as a draft is stamped now.
+   *
+   *  The order is placed today, so it cannot be expected to have arrived
+   *  before today. */
+  await refuseExpectedDateBeforeOrder(tx, before.orgId, {
+    expectedDate: storedExpectedDate(before.expectedAt),
+    orderedOn: before.orderedAt ?? new Date(),
+    rule: checkPurchaseOrderSendDate,
+  })
+
   const after = await updateRow(tx, 'purchaseOrder', before, {
     status: 'sent',
     orderedAt: before.orderedAt ?? NOW,
@@ -851,11 +942,11 @@ export async function receivePurchaseOrder(
     /* F1-05: the vendor's partner id, and its own payable account (else
      * the default payable), so a bill that clears this accrual and its
      * payment move the same account. */
-    const receivedOn = new Date().toISOString().slice(0, 10)
+    const receivedOn = await orgDay(tx, order.orgId)
     const counterparty = await supplierDocumentPosting(tx, order.orgId, order.supplierId, receivedOn, receivedOn)
     await postJournalEntry(tx, principal, {
       journal: 'BILL',
-      entryDate: new Date().toISOString().slice(0, 10),
+      entryDate: receivedOn,
       ref: order.code,
       narration: `Goods received against ${order.code}`,
       source: 'goods_receipt',

@@ -6,9 +6,10 @@
  *   - `POST` / `PATCH /accounting/payment-terms` refuse invalid lines (400);
  *     deleting a term a partner uses is refused (409, both languages), an
  *     unused one deletes;
- *   - a customer on "30 Days" issues an invoice whose entry carries
- *     `invoice_date_due` and the receivable line `date_maturity` 30 days out;
- *     with no term the invoice's own due date stands;
+ *   - the due date an invoice carries is the one its entry carries, as
+ *     `invoice_date_due` and as the receivable line's `date_maturity`: 30 days
+ *     out for a customer on "30 Days" when nobody typed one, the typed date
+ *     when somebody did (owner's decision, 2026-12-24);
  *   - a corporate customer's invoice debits the corporate receivable and its
  *     payment credits the same account; a partner's own receivable account is
  *     honoured on issue and payment; an individual stays on the individual
@@ -23,6 +24,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { computeDueDate } from '@salis/contract'
+import { customerDocumentPosting } from '../src/accounting/accounts'
 import { SA_GARAGE_PAYMENT_TERMS } from '../src/accounting/templates/sa-garage'
 import { seedFinanceSetup } from '../src/accounting/templates/seed-finance-setup'
 import { withAuthPlane } from '../src/auth/context'
@@ -229,14 +231,20 @@ describe('the payment-terms collection', () => {
   })
 })
 
-describe('invoice due dates follow the customer’s term', () => {
-  it('a customer on 30 Days gets invoice_date_due and the receivable date_maturity 30 days out', async () => {
+describe('the ledger carries the invoice’s own due date', () => {
+  it('a customer on 30 Days, with no date typed, gets invoice_date_due and date_maturity 30 days out', async () => {
     const net30 = await termNamed('30 Days')
     const c = await customer('Net 30 Customer', { paymentTermId: net30._id })
-    const issued = await issueInvoice(c.id, 'Net 30 Customer')
+    /* What the invoice form sends while nobody types a date. */
+    const offered = await call('GET', `/invoices/default-due-date?customerId=${c.id}`, await harness.token('owner'))
+    expect(offered.statusCode, offered.body).toBe(200)
+    const issued = await issueInvoice(c.id, 'Net 30 Customer', (offered.json() as { dueDate: string }).dueDate)
     const { entry, lines } = await entryOf('invoice', issued._id)
-    const due = computeDueDate(today(), { lines: [{ valueType: 'balance', days: 30, endOfMonth: false }] })
-    const expected = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
+    /* An invoice is dated by the workshop's day, and Riyadh is UTC+3. */
+    const workshopNow = Date.now() + 3 * 3_600_000
+    const issuedOn = new Date(workshopNow).toISOString().slice(0, 10)
+    const due = computeDueDate(issuedOn, { lines: [{ valueType: 'balance', days: 30, endOfMonth: false }] })
+    const expected = new Date(workshopNow + 30 * 86_400_000).toISOString().slice(0, 10)
     expect(due).toBe(expected)
     expect(isoOf(entry.invoice_date_due)).toBe(expected)
     const receivable = lines.find((l) => l.debit === issued.totalHalalas)!
@@ -244,6 +252,28 @@ describe('invoice due dates follow the customer’s term', () => {
     expect(isoOf(receivable.date_maturity)).toBe(expected)
     expect(receivable.partner_id).toBe(c.partnerId)
     expect(entry.partner_id).toBe(c.partnerId)
+  })
+
+  it('a typed date wins over the customer’s term', async () => {
+    const net30 = await termNamed('30 Days')
+    const c = await customer('Typed Date Customer', { paymentTermId: net30._id })
+    const typed = new Date(Date.now() + 75 * 86_400_000).toISOString().slice(0, 10)
+    const issued = await issueInvoice(c.id, 'Typed Date Customer', typed)
+    const { entry, lines } = await entryOf('invoice', issued._id)
+    expect(isoOf(entry.invoice_date_due)).toBe(typed)
+    expect(isoOf(lines.find((l) => l.debit === issued.totalHalalas)!.date_maturity)).toBe(typed)
+  })
+
+  it('a document with no due date of its own takes the term’s, else its own day', async () => {
+    const net30 = await termNamed('30 Days')
+    const onTerm = await customer('Dateless Term Customer', { paymentTermId: net30._id })
+    const without = await customer('Dateless Customer')
+    const due = (customerId: string) =>
+      withAuthPlane(harness.handle.db, async (tx) =>
+        (await customerDocumentPosting(tx, SEED.orgId, customerId, '2027-01-10', null)).dueDate,
+      )
+    expect(await due(onTerm.id)).toBe('2027-02-09')
+    expect(await due(without.id)).toBe('2027-01-10')
   })
 
   it('with no term, the invoice’s own due date stands', async () => {

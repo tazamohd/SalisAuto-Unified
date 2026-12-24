@@ -14,6 +14,7 @@ import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { AggregateGapNotice, ExportPrintActions, ServerScopeNote, ServerTotalsNote } from '../ReportControls'
 import { AGGREGATE_GAP } from '../reporting'
 import { useTrialBalance } from '../useFinanceReports'
+import { useFinancialStatements } from '../useFinanceStatements'
 
 /* ═════════════════════════════════════ ReportsAnalytics — overview ════════ */
 
@@ -128,47 +129,79 @@ export function ReportsAnalytics() {
   )
 }
 
-/** The trial balance and balance sheet, live only. Replaces the ledger gap
- *  notice with what `GET /accounting/reports/trial-balance` computed: the P&L
- *  roll-up, the debit/credit totals, and the balance-sheet identity block —
- *  which carries F-008's real imbalance (assets ≠ liabilities + equity,
- *  `balanced:false`). The imbalance is rendered honestly, not tied off: a books
- *  that do not balance are shown as not balancing. `financeReports` is null on
- *  the fixtures, so this never mounts there. */
+/** The statements and the trial balance, live only. Replaces the ledger gap
+ *  notice with what the server computed over the whole tenant scope:
+ *   - `GET /accounting/reports/statements` — the profit and loss, and the
+ *     balance sheet with its identity, assets = liabilities + equity +
+ *     unclosed earnings (FI10). The profit sits beside equity until a
+ *     year-end close moves it into retained earnings. Read for all time.
+ *   - `GET /accounting/reports/trial-balance` — posted debits against posted
+ *     credits, and the journal counts.
+ *  The balance sheet used to be read from the trial balance, which sets assets
+ *  against liabilities plus equity and leaves the profit out: that is the
+ *  trial balance's check, not the balance sheet's, and it read "unbalanced"
+ *  by a workshop's own profit. A difference on either is rendered honestly,
+ *  not tied off. `financeReports` is null on the fixtures, so this never
+ *  mounts there. */
 function TrialBalancePanel() {
   const { t } = usePreferences()
-  const query = useTrialBalance()
+  const statements = useFinancialStatements({})
+  const trialBalance = useTrialBalance()
 
-  if (query.isLoading) {
+  if (statements.isLoading || trialBalance.isLoading) {
     return (
       <Section title={t('Trial balance')}>
         <Loading label={t('Loading the ledger roll-up…')} />
       </Section>
     )
   }
-  if (query.error || !query.data) {
+  const failed = statements.error ?? trialBalance.error
+  const s = statements.data
+  const tb = trialBalance.data
+  if (failed || !s || !tb) {
     return (
       <Section title={t('Trial balance')}>
-        <ErrorState description={query.error?.message} onRetry={() => void query.refetch()} />
+        <ErrorState
+          description={failed?.message}
+          onRetry={() => {
+            void statements.refetch()
+            void trialBalance.refetch()
+          }}
+        />
       </Section>
     )
   }
 
-  const tb = query.data
-  const bs = tb.balanceSheet
+  const bs = s.balanceSheet
   const pnlStats: Stat[] = [
-    { label: 'Revenue', value: formatSar(fromHalalas(tb.profitAndLoss.revenueHalalas)), caption: 'Posted', highlight: true },
-    { label: 'Expense', value: formatSar(fromHalalas(tb.profitAndLoss.expenseHalalas)), caption: 'Posted', tone: 'warning' },
-    { label: 'Net', value: formatSar(fromHalalas(tb.profitAndLoss.netHalalas)), caption: 'Revenue less expense', tone: 'info' },
+    { label: 'Revenue', value: formatSar(fromHalalas(s.profitAndLoss.revenueHalalas)), caption: 'Posted', highlight: true },
+    { label: 'Expense', value: formatSar(fromHalalas(s.profitAndLoss.expenseHalalas)), caption: 'Posted', tone: 'warning' },
+    { label: 'Net', value: formatSar(fromHalalas(s.profitAndLoss.netIncomeHalalas)), caption: 'Revenue less expense', tone: 'info' },
     { label: 'Journal', value: `${tb.journal.postedCount}`, caption: `${tb.journal.draftCount} ${t('draft')}` },
   ]
 
   return (
     <>
-      <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance" />
+      <ServerTotalsNote endpoint="GET /accounting/reports/statements" />
       <StatRow stats={pnlStats} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <Section title={t('Balance sheet')} subtitle={t('Assets against liabilities, equity and unclosed earnings')}>
+          <div className="flex flex-col">
+            <LedgerRow label={t('Assets')} halalas={bs.assetsHalalas} />
+            <LedgerRow label={t('Liabilities + equity + unclosed earnings')} halalas={bs.liabilitiesEquityAndEarningsHalalas} />
+            <LedgerRow
+              label={t('Difference')}
+              halalas={bs.differenceHalalas}
+              tone={bs.balanced ? undefined : 'warning'}
+              strong
+            />
+          </div>
+          {bs.balanced ? null : (
+            <ImbalanceNotice text={t('Assets do not equal liabilities, equity and unclosed earnings.')} />
+          )}
+        </Section>
+
         <Section title={t('Trial balance')} subtitle={t('Posted debits against posted credits')}>
           <div className="flex flex-col">
             <LedgerRow label={t('Total debits')} halalas={tb.totals.debitHalalas} />
@@ -182,24 +215,6 @@ function TrialBalancePanel() {
           </div>
           {tb.balanced ? null : (
             <ImbalanceNotice text={t('The posted ledger does not balance: debits do not equal credits.')} />
-          )}
-        </Section>
-
-        <Section title={t('Balance sheet')} subtitle={t('Assets against liabilities and equity')}>
-          <div className="flex flex-col">
-            <LedgerRow label={t('Assets')} halalas={bs.assetsHalalas} />
-            <LedgerRow label={t('Liabilities + equity')} halalas={bs.liabilitiesPlusEquityHalalas} />
-            <LedgerRow
-              label={t('Difference')}
-              halalas={bs.differenceHalalas}
-              tone={bs.balanced ? undefined : 'warning'}
-              strong
-            />
-          </div>
-          {bs.balanced ? null : (
-            <ImbalanceNotice
-              text={t('Assets do not equal liabilities plus equity in the seeded ledger.')}
-            />
           )}
         </Section>
       </div>

@@ -31,6 +31,7 @@ import {
   creditNoteStatus,
   idempotencyKey as idempotencyKeySchema,
   invoiceCreate,
+  invoiceDueDefaultQuery,
   invoiceUpdate,
   paymentCreate,
   paymentMethod,
@@ -53,6 +54,7 @@ import { events } from '../notifications/events'
 import type { ZatcaService } from '../zatca/service'
 import { zatcaShareable } from '../zatca/share'
 import * as invoicesService from '../modules/invoices/invoices.service'
+import { defaultDueDate } from '../modules/invoices/invoice-due-default.service'
 import {
   CREDIT_NOTE_SORTS,
   type CreditNoteDetail,
@@ -168,13 +170,11 @@ function parse<T>(schema: z.ZodType<T>, body: unknown, what: string): T {
 
 /** What raising an invoice from an estimate still needs from the caller. Every
  *  figure comes from the estimate; these are the facts the estimate does not
- *  carry.
- *
- *  `dueDate` is optional: a caller that sends none leaves the date to the
- *  organization, and the server answers it from the organization's own
- *  default payment term (D-002). A caller that sends a date keeps it. */
+ *  carry. `dueDate` is required rather than defaulted: the screen opens on the
+ *  organization's default (`GET /invoices/default-due-date`), and the person
+ *  raising the invoice has the last word. */
 const estimateInvoiceBody = z.object({
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected an ISO date (YYYY-MM-DD)').optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected an ISO date (YYYY-MM-DD)'),
   buyerVatNumber: z.string().max(20).optional(),
   buyerAddress: buyerAddressSchema.optional(),
   notes: z.string().max(2000).optional(),
@@ -274,6 +274,17 @@ export async function once<T>(
 }
 
 export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): void {
+  /** `GET /invoices/default-due-date` — the due date a new invoice starts with,
+   *  from the payment term of the customer named by `?customerId=`, else the
+   *  organization's default one (D-002). For whoever raises invoices, who need
+   *  not hold the grants that read the setting or the terms. */
+  app.get('/invoices/default-due-date', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'invoices', 'c')
+    const { customerId } = parse(invoiceDueDefaultQuery, request.query, 'query')
+    return withTenant(deps.db, principal, (tx) => defaultDueDate(tx, principal.orgId, new Date(), customerId))
+  })
+
   /* --------------------------------------------------------------- create */
   app.post('/invoices', async (request, reply) => {
     const principal = principalOf(request)

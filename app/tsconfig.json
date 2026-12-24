@@ -26,6 +26,9 @@
       "@contract/auth": ["../packages/contract/src/entities/auth"],
       "@contract/rules/overdue": ["../packages/contract/src/rules/overdue"],
       "@contract/payment-term": ["../packages/contract/src/entities/payment-term"],
+      "@contract/procurement": ["../packages/contract/src/entities/procurement"],
+      "@contract/rules/procurement": ["../packages/contract/src/rules/procurement"],
+      "@contract/rbac-matrix": ["../packages/contract/src/entities/rbac-matrix"],
       "zod": ["./node_modules/zod"]
     }
   },

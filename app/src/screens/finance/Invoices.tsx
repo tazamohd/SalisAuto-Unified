@@ -21,16 +21,17 @@ import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useWorkshopTimeZone, workshopDayOf, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { InvoiceRowActions } from './InvoiceActions'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Unavailable } from '@/components/ui/Unavailable'
 import { financeReports } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
-import { isInvoiceOverdue, riyadhToday, workshopDay } from '@contract/rules/overdue'
+import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { useInvoicesSummary } from '../accounting/useFinanceReports'
 import { INVOICE_STATUS_LABEL, invoiceStatusLabel } from './invoice-status'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
@@ -67,13 +68,10 @@ export function InvoiceStatusBadge({ status, paymentState }: { status: string; p
 export const paymentStateOf = (invoice: unknown): string | null =>
   (invoice as { paymentState?: string | null }).paymentState ?? null
 
-/** The calendar day of an ISO instant in the workshop's own time zone.
- *
- *  The screen's own copy of this was the second reading of a day in the
- *  codebase — the first being the rule in the contract, which the server
- *  will ask the same question. There is one day now: the contract's
- *  `workshopDay` for an instant, and `riyadhToday` for today. */
-const dayOf = (iso: string | null | undefined): string | null => workshopDay(iso)
+/** The calendar day of an ISO instant in the workshop's own time zone, which is
+ *  the one the organization configured and Riyadh's when it set none. */
+const dayOf = (iso: string | null | undefined, timeZone: string): string | null =>
+  iso && !Number.isNaN(Date.parse(iso)) ? workshopDayOf(new Date(iso), timeZone) : null
 
 /** The columns `GET /invoices` serves beside the fixture's shape
  *  (`invoiceRow` in packages/contract); absent on a fixture row. */
@@ -200,7 +198,8 @@ export function Invoices() {
 
   /* Today, in the workshop's own calendar. Read once, so the badge on a
    * row and the filter that finds it are asked about the same day. */
-  const today = riyadhToday()
+  const timeZone = useWorkshopTimeZone()
+  const today = workshopToday(timeZone)
 
   /** Whether this invoice is late.
    *
@@ -243,13 +242,13 @@ export function Invoices() {
     else if (tab !== 'all') result = result.filter((invoice) => invoice.status === tab)
     if (period !== 'all') {
       result = result.filter((invoice) => {
-        const day = dayOf(extrasOf(invoice).issuedAt)
+        const day = dayOf(extrasOf(invoice).issuedAt, timeZone)
         if (!day) return false
         return period === 'today' ? day === today : day.slice(0, 7) === today.slice(0, 7)
       })
     }
     return result
-  }, [invoices, query, tab, period, today])
+  }, [invoices, query, tab, period, today, timeZone])
 
   /** The page in view. The register itself is the whole set; this is how much
    *  of it is drawn at once. */
@@ -493,8 +492,8 @@ export function Invoices() {
     if (chosen.length === 0) throw new Error(t('Choose at least one column to export.'))
     const value = (invoice: Invoice, key: string): unknown => {
       const money = invoiceMoney(invoice)
-      if (key === 'amount') return fromHalalas(money.totalHalalas).toFixed(2)
-      if (key === 'balance') return money.fromServer ? fromHalalas(money.balanceHalalas).toFixed(2) : ''
+      if (key === 'amount') return num(fromHalalas(money.totalHalalas).toFixed(2))
+      if (key === 'balance') return money.fromServer ? num(fromHalalas(money.balanceHalalas).toFixed(2)) : ''
       return (invoice as unknown as Record<string, unknown>)[key] ?? ''
     }
     const csv = toCsv(

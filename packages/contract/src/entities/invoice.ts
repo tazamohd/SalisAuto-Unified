@@ -232,22 +232,7 @@ export const invoiceCreate = z.object({
   customerName: nonEmpty.max(160),
   jobCardId: ulid.optional(),
   vehicleId: ulid.optional(),
-  /** The calendar day the invoice falls due.
-   *
-   *  **Optional, on purpose.** A date the caller sends is the caller's own
-   *  commercial decision — a fleet that pays on the thirtieth is not a
-   *  walk-in customer who pays on the day — and it is kept. A caller that
-   *  sends none leaves the decision to the organization, and the server
-   *  answers it from the organization's own default payment term
-   *  (`finance.defaultPaymentTermsDays`, D-002), computed through the
-   *  term's own lines.
-   *
-   *  There is no default here: a default would be the decision taken silently
-   *  on the organization's behalf, which is the fabrication the organization
-   *  decision catalog exists to stop. An organization with no term set says
-   *  so, and an invoice raised without one is refused rather than dated by a
-   *  number nobody chose. */
-  dueDate: isoDate.optional(),
+  dueDate: isoDate,
   lines: z.array(invoiceLineCreate).min(1).max(500),
   discountHalalas: halalas.default(0),
   buyerVatNumber: vatNumber.optional(),
@@ -263,6 +248,21 @@ export const invoiceUpdate = invoiceCreate.partial().extend({
 
 export type InvoiceCreate = z.infer<typeof invoiceCreate>
 export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
+
+/** What `GET /invoices/default-due-date` may be asked: whose invoice it is, so
+ *  a customer with a payment term of their own gets that term's date. */
+export const invoiceDueDefaultQuery = z.object({ customerId: ulid.optional() })
+export type InvoiceDueDefaultQuery = z.infer<typeof invoiceDueDefaultQuery>
+
+/** What `GET /invoices/default-due-date` answers: today on the organization's
+ *  calendar, and the due date an invoice raised today gets from the customer's
+ *  own payment term, else the organization's default (D-002). Null when neither
+ *  is set. */
+export const invoiceDueDefault = z.object({
+  invoiceDate: isoDate,
+  dueDate: isoDate.nullable(),
+})
+export type InvoiceDueDefault = z.infer<typeof invoiceDueDefault>
 
 export const invoiceRow = appRow({
   id: z.string(),

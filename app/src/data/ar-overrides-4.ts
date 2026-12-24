@@ -1126,7 +1126,14 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   // The figures the server states: the stock value, the low-stock counts and
   // the two money sums the Purchase Agent Payments screen keeps apart.
   "The server did not answer": "لم يستجب الخادم",
-  "parts have no cost on record": "قطعًا ليس لها تكلفة مسجّلة",
+  // The count of parts with no cost, in each Arabic number form
+  // (stock-list.tsx `PartsWithoutCost`): one, two, the plural for the CLDR
+  // "few" counts (3-10, 103-110, ...), and the singular for "many" and
+  // "other" (11-99, 100-102, ...).
+  "1 part has no cost on record": "قطعة واحدة ليس لها تكلفة مسجّلة",
+  "2 parts have no cost on record": "قطعتان ليس لهما تكلفة مسجّلة",
+  "parts have no cost on record": "قطع ليس لها تكلفة مسجّلة",
+  "parts have no cost on record, in the singular count form": "قطعة ليس لها تكلفة مسجّلة",
   "Captured Payments": "الدفعات المُحصَّلة",
   "Supplier Bill": "فاتورة المورّد",
   "owes": "المستحق:",
@@ -1142,7 +1149,18 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Edit": "تعديل",
   "Mark as Claimed": "تسجيل المطالبة",
   "Net Movement": "صافي الحركة",
-  "Imported statement movement — not a verified bank available balance.": "صافي الحركة من كشف الحساب المستورد — ليس رصيدًا متاحًا مؤكدًا لدى البنك.",
+  "A balance is shown only for an account with a recorded opening balance. Imported movement alone is not a bank balance.": "يظهر الرصيد فقط للحساب الذي سُجّل له رصيد افتتاحي. الحركة المستوردة وحدها ليست رصيدًا مصرفيًا.",
+  "No opening balance": "لا يوجد رصيد افتتاحي",
+  "Balance available only to those who see every branch": "الرصيد متاح فقط لمن يطّلع على جميع الفروع",
+  "Overdrawn": "سحب على المكشوف",
+  "Set opening balance": "تسجيل الرصيد الافتتاحي",
+  "Change opening balance": "تغيير الرصيد الافتتاحي",
+  "Opening balance recorded": "تم تسجيل الرصيد الافتتاحي",
+  "Opening balance (SAR)": "الرصيد الافتتاحي (SAR)",
+  "Use a minus sign for an overdrawn account.": "استخدم علامة سالبة لحساب بسحب على المكشوف.",
+  "The day the bank statement shows this balance at the close of. Lines before it are not added.": "اليوم الذي يُظهر كشف الحساب هذا الرصيد في نهايته. لا تُضاف الحركات التي قبله.",
+  "Enter the balance in riyals, with at most two decimals.": "أدخل الرصيد بالريالات بكسر لا يزيد على رقمين عشريين.",
+  "Choose the day the balance holds at the close of.": "اختر اليوم الذي يكون عليه الرصيد في نهايته.",
   "Bank balances require the live API": "أرصدة البنوك تتطلب الاتصال بالخادم",
   "Bank balances are summed server-side from every imported statement line.": "تُحسب أرصدة البنوك من جهة الخادم عبر جميع أسطر كشف الحساب المستوردة.",
   "Approving...": "جارٍ الاعتماد...",
@@ -1847,7 +1865,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "A ceiling no role can cross": "سقف لا يتجاوزه أي دور",
   "Estimates and additional work on a job card": "العروض والأعمال الإضافية على بطاقة العمل",
   "Four of the fourteen roles. Type": "أربعة من أصل أربعة عشر دوراً. اكتب",
-  "Fourteen roles across thirty-nine permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.": "أربعة عشر دوراً على تسعٍ وثلاثين وحدة صلاحيات، ولكل دور سقف اعتماد بالريال. يُتحقق من السقف على الخادم مقابل الدور في الجلسة — لا يُخفى في الواجهة ويُرجى الالتزام به. والدور الذي لا يعتمد شيئاً ليس دوراً أدنى؛ إنه حد.",
+  "Fourteen roles across forty-one permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.": "أربعة عشر دوراً على تسعٍ وثلاثين وحدة صلاحيات، ولكل دور سقف اعتماد بالريال. يُتحقق من السقف على الخادم مقابل الدور في الجلسة — لا يُخفى في الواجهة ويُرجى الالتزام به. والدور الذي لا يعتمد شيئاً ليس دوراً أدنى؛ إنه حد.",
   "Payments, receipts and journal entries": "المدفوعات والسندات وقيود اليومية",
   "Purchase orders and expenses for one branch": "أوامر الشراء والمصروفات لفرع واحد",
   "Records findings and work done; approves no spend": "يسجل الملاحظات والعمل المنجز؛ ولا يعتمد أي إنفاق",
@@ -1997,6 +2015,12 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Jobs and technician output": "أوامر العمل وإنتاجية الفنيين",
   "Throughput, bookings and bay use": "حجم العمل والحجوزات واستخدام المنصات",
 
+  // ── Inventory: the branch scope line (Inventory.tsx) ──
+  "Stock for the branch this session belongs to. Its name is read from the workshop server, which this build is not connected to.":
+    "مخزون الفرع الذي تنتمي إليه هذه الجلسة. يُقرأ اسم الفرع من خادم الورشة، وهذا البناء غير متصل به.",
+  // ── Add Staff: the duplicate-name warning (AddStaffModal.tsx) ──
+  "Another staff account in this organization already uses this name.":
+    "يوجد حساب موظف آخر في هذه المؤسسة يحمل الاسم نفسه.",
   /* Data Import / Export — template pack (onboarding migrations). */
   "Suppliers": "الموردون",
   "Fleet contracts": "عقود الأساطيل",

@@ -44,7 +44,7 @@ export async function insertDecision(
 
 /** Whether `id` names an active payment term this organization keeps
  *  (`payment_terms`, finance F1-05). Used to check D-002
- *  (`finance.defaultPaymentTermsDays`) before storing it: the setting names
+ *  (`finance.defaultPaymentTermId`) before storing it: the setting names
  *  one of the organization's existing terms, not an arbitrary id. */
 export async function paymentTermExists(tx: Tx, orgId: string, id: string): Promise<boolean> {
   const [row] = await tx

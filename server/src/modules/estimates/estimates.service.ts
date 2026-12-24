@@ -23,7 +23,7 @@ import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { assertTransition } from '../../writers/writers'
 import { requireApproval, requireDifferentApprover } from '../../security/permissions'
@@ -276,6 +276,13 @@ export async function approveEstimate(
    * else. */
   requireApproval(principal, before.totalHalalas)
   requireDifferentApprover(principal, before.submittedBy)
+  /* The same rule from the other side: whoever signed for the customer
+   * (`/sign-on-behalf`) cannot also be the shop's approval. Two people
+   * must stand behind an estimate nobody heard the customer accept
+   * through their own device. */
+  if (before.customerSignedByUserId && before.customerSignedByUserId === principal.userId) {
+    throw forbidden('You signed this estimate for the customer, so someone else must approve it.')
+  }
 
   const after = await repo.approveAtVersion(tx, before.id, before.version, principal.userId)
   if (!after) throw conflict('This estimate changed since you loaded it.')

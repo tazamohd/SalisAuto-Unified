@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { repository } from '@/data/repository'
 import { FinancialSettings } from '@/screens/settings/FinancialSettings'
 import { computeDueDate } from '@contract/payment-term'
-import { riyadhToday } from '@contract/rules/overdue'
+import { workshopToday } from '@/lib/workshopTimeZone'
 import { formatDate } from '@/lib/formatDate'
 import { arabic, renderWithProviders } from './helpers/render'
 
@@ -14,8 +14,8 @@ import { arabic, renderWithProviders } from './helpers/render'
  *  terms (a `paymentTerms` row), not a free number of days: the screen names
  *  the chosen term and previews the due date it gives an invoice raised today,
  *  computed from the term's own lines on the workshop's day (Riyadh) and drawn
- *  in the session's language. The dates are counted from `riyadhToday()`, not
- *  written down, so the test cannot expire. */
+ *  in the session's language. The dates are counted from the shared
+ *  `workshopToday()` helper, not written down, so the test cannot expire. */
 
 type Fn = ReturnType<typeof vi.fn>
 const live = vi.hoisted(() => ({
@@ -68,7 +68,7 @@ const paged = (rows: unknown[]) => ({
 })
 
 const decision = (over: Record<string, unknown> = {}) => ({
-  key: 'finance.defaultPaymentTermsDays',
+  key: 'finance.defaultPaymentTermId',
   module: 'settings',
   decision: 'D-002',
   description: 'The organization’s payment term that sets the due date of the invoices it raises.',
@@ -103,7 +103,7 @@ describe('Financial Settings — the default payment term', () => {
     expect(await screen.findByText('Default payment terms')).toBeInTheDocument()
     expect((await screen.findAllByText('Net 30')).length).toBeGreaterThan(0)
 
-    const today = riyadhToday()
+    const today = workshopToday()
     const dueThirty = computeDueDate(today, TERM_30)
     await waitFor(() =>
       expect(screen.getByTestId('default-terms-preview').textContent).toContain(formatDate(dueThirty, 'en')),
@@ -114,7 +114,7 @@ describe('Financial Settings — the default payment term', () => {
     expect(screen.getByTestId('default-terms-preview').textContent).toContain(formatDate(dueSixty, 'en'))
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(live.editor!.set).toHaveBeenCalledWith('finance.defaultPaymentTermsDays', 'term-60'))
+    await waitFor(() => expect(live.editor!.set).toHaveBeenCalledWith('finance.defaultPaymentTermId', 'term-60'))
   })
 
   it('draws the sentence, the term name and the due date in Arabic', async () => {
@@ -128,7 +128,7 @@ describe('Financial Settings — the default payment term', () => {
 
     expect(await screen.findByText(arabic('Default payment terms'))).toBeInTheDocument()
     expect((await screen.findAllByText(TERM_30.nameAr)).length).toBeGreaterThan(0)
-    const due = computeDueDate(riyadhToday(), TERM_30)
+    const due = computeDueDate(workshopToday(), TERM_30)
     await waitFor(() => {
       const preview = screen.getByTestId('default-terms-preview')
       expect(preview.textContent).toContain(arabic('An invoice raised today would be due on'))
@@ -149,7 +149,7 @@ describe('Financial Settings — the default payment term', () => {
     expect((await screen.findAllByText('Net 30')).length).toBeGreaterThan(0)
     expect(screen.getByText(/View only/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
-    const due = computeDueDate(riyadhToday(), TERM_30)
+    const due = computeDueDate(workshopToday(), TERM_30)
     await waitFor(() =>
       expect(screen.getByTestId('default-terms-preview').textContent).toContain(formatDate(due, 'en')),
     )

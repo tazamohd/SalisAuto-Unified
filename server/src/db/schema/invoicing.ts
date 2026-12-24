@@ -22,6 +22,7 @@ import { tenant } from './_tenant'
 import { organizations } from './organizations'
 import { estimates } from './estimates-approvals'
 import { accountTaxes, chartOfAccounts } from './accounting'
+import { discountCodes } from './marketing'
 
 export const invoices = pgTable(
   'invoices',
@@ -110,6 +111,13 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the code that set the discount
+     *  charged. A single-column key until `0188`. */
+    discountCode: foreignKey({
+      name: 'invoices_discount_code_fk',
+      columns: [t.orgId, t.discountCodeId],
+      foreignColumns: [discountCodes.orgId, discountCodes.id],
+    }).onDelete('restrict'),
     /* `drizzle/0184`: one live invoice per job card. Cancelled and fully
      *  credited invoices release the job (INVOICE_JOB_RELEASED_STATUSES), and
      *  the legacy duplicates the migration flagged are left out. */
@@ -192,6 +200,8 @@ export const invoiceLines = pgTable(
   },
   (t) => ({
     byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId),
+    /* ADR-009 (`drizzle/0188`): a legal target for `credit_note_lines`. */
+    orgScopedId: uniqueIndex('invoice_lines_org_id_key').on(t.orgId, t.id),
     /* Finance F1-06 (`drizzle/0152`): the lines that name a tax, for the delete rule. */
     byTax: index('invoice_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byCannedJob: index('invoice_lines_canned_job_idx').on(t.orgId, t.cannedJobId),
@@ -229,7 +239,11 @@ export const creditNotes = pgTable(
     code: varchar('code', { length: 32 }).notNull(),
     /** Exactly one of the invoice or the debit note the note corrects
      *  (`drizzle/0051`): a debit-note reversal never touches the invoice. */
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).references(() => invoices.id, { onDelete: 'restrict' }),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
     /** ZATCA BG-3: the original invoice's number and issue date. */
     invoiceCode: varchar('invoice_code', { length: 32 }),
     invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }),
@@ -283,6 +297,15 @@ export const creditNotes = pgTable(
       .on(t.orgId, t.zatcaUuid)
       .where(sql`${t.zatcaUuid} is not null`),
     byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    /* ADR-009 (`drizzle/0188`): a legal target for the lines, refunds and
+     *  commission clawbacks that name this note. */
+    orgScopedId: uniqueIndex('credit_notes_org_id_key').on(t.orgId, t.id),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the invoice the note reduces. */
+    invoice: foreignKey({
+      name: 'credit_notes_invoice_fk',
+      columns: [t.orgId, t.invoiceId],
+      foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
     byDebitNote: index('credit_notes_debit_note_idx').on(t.orgId, t.debitNoteId).where(sql`${t.debitNoteId} is not null`),
     /* Composite, so a reversal can only name a debit note of its own org. */
     debitNote: foreignKey({
@@ -297,13 +320,19 @@ export const creditNoteLines = pgTable(
   'credit_note_lines',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+      ,
     /** Exactly one of an invoice line or a debit-note line (`drizzle/0051`). */
-    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }).references(() => invoiceLines.id, {
-      onDelete: 'restrict',
-    }),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }),
     debitNoteLineId: varchar('debit_note_line_id', { length: ULID_LENGTH }),
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
@@ -321,6 +350,19 @@ export const creditNoteLines = pgTable(
     byNote: index('credit_note_lines_note_idx').on(t.orgId, t.creditNoteId),
     byTax: index('credit_note_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     byInvoiceLine: index('credit_note_lines_invoice_line_idx').on(t.orgId, t.invoiceLineId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a credit note's total is the sum of
+     *  its lines, and the invoice line being credited supplies the amount.
+     *  Both were single-column keys until `0188`. */
+    creditNote: foreignKey({
+      name: 'credit_note_lines_credit_note_fk',
+      columns: [t.orgId, t.creditNoteId],
+      foreignColumns: [creditNotes.orgId, creditNotes.id],
+    }).onDelete('restrict'),
+    invoiceLine: foreignKey({
+      name: 'credit_note_lines_invoice_line_fk',
+      columns: [t.orgId, t.invoiceLineId],
+      foreignColumns: [invoiceLines.orgId, invoiceLines.id],
+    }).onDelete('restrict'),
     oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
       .on(t.creditNoteId, t.invoiceLineId)
       .where(sql`${t.deletedAt} is null`),
@@ -352,9 +394,13 @@ export const creditNoteRefunds = pgTable(
   'credit_note_refunds',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+      ,
     /** Exactly one: the invoice or the debit note whose collected money this
      *  pays back (`drizzle/0051`). */
     invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
@@ -367,6 +413,13 @@ export const creditNoteRefunds = pgTable(
   },
   (t) => ({
     byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a refund against no credit note
+     *  cannot be reconciled. */
+    creditNote: foreignKey({
+      name: 'credit_note_refunds_credit_note_fk',
+      columns: [t.orgId, t.creditNoteId],
+      foreignColumns: [creditNotes.orgId, creditNotes.id],
+    }).onDelete('restrict'),
     debitNote: foreignKey({
       name: 'credit_note_refunds_debit_note_fk',
       columns: [t.orgId, t.debitNoteId],
@@ -382,9 +435,13 @@ export const debitNotes = pgTable(
   {
     ...tenant,
     code: varchar('code', { length: 32 }).notNull(),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => invoices.id, { onDelete: 'restrict' }),
+      ,
     /** ZATCA BG-3: the original invoice's number and issue date. */
     invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
     invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
@@ -424,6 +481,12 @@ export const debitNotes = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('debit_notes_org_code_idx').on(t.orgId, t.code),
     byInvoice: index('debit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the invoice the note adds to. */
+    invoice: foreignKey({
+      name: 'debit_notes_invoice_fk',
+      columns: [t.orgId, t.invoiceId],
+      foreignColumns: [invoices.orgId, invoices.id],
+    }).onDelete('restrict'),
     icvPerOrg: uniqueIndex('debit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
     zatcaUuidPerOrg: uniqueIndex('debit_notes_org_zatca_uuid_idx')
       .on(t.orgId, t.zatcaUuid)
@@ -437,9 +500,13 @@ export const debitNoteLines = pgTable(
   'debit_note_lines',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+      ,
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
@@ -455,6 +522,13 @@ export const debitNoteLines = pgTable(
   },
   (t) => ({
     byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a debit note's total is the sum of
+     *  its lines. */
+    debitNote: foreignKey({
+      name: 'debit_note_lines_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
     byTax: index('debit_note_lines_tax_idx').on(t.orgId, t.taxId).where(sql`tax_id IS NOT NULL`),
     orgAndId: uniqueIndex('debit_note_lines_org_id_id_idx').on(t.orgId, t.id),
     taxRef: foreignKey({
@@ -474,16 +548,29 @@ export const debitNotePayments = pgTable(
   'debit_note_payments',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+      ,
     paidOn: date('paid_on').notNull(),
     method: varchar('method', { length: 40 }).notNull(),
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
   },
-  (t) => ({ byNote: index('debit_note_payments_note_idx').on(t.orgId, t.debitNoteId) }),
+  (t) => ({
+    byNote: index('debit_note_payments_note_idx').on(t.orgId, t.debitNoteId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a payment against no debit note
+     *  cannot be reconciled. */
+    debitNote: foreignKey({
+      name: 'debit_note_payments_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 /** Per-organization document numbering and the invoice hash-chain head
@@ -561,6 +648,10 @@ export const zatcaEgsUnits = pgTable(
   version: integer('version').notNull().default(1),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('zatca_egs_units_org_id_key').on(t.orgId, t.id),
     oneLive: uniqueIndex('zatca_egs_units_one_live_idx').on(t.orgId).where(sql`${t.status} <> 'revoked'`),
   }),
 )
@@ -576,9 +667,12 @@ export const zatcaSubmissions = pgTable(
     documentType: varchar('document_type', { length: 12 }).notNull(),
     documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
     /** The unit that signed the document; it is submitted under that CSID. */
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     egsUnitId: varchar('egs_unit_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => zatcaEgsUnits.id, { onDelete: 'restrict' }),
+      ,
     mode: varchar('mode', { length: 10 }).notNull(),
     status: varchar('status', { length: 10 }).notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
@@ -591,6 +685,13 @@ export const zatcaSubmissions = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `egs_unit_id`. */
+    egsUnit: foreignKey({
+      name: 'zatca_submissions_egs_unit_fk',
+      columns: [t.orgId, t.egsUnitId],
+      foreignColumns: [zatcaEgsUnits.orgId, zatcaEgsUnits.id],
+    }).onDelete('restrict'),
     byDocument: uniqueIndex('zatca_submissions_document_idx').on(t.orgId, t.documentType, t.documentId),
     due: index('zatca_submissions_due_idx').on(t.orgId, t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
     recent: index('zatca_submissions_recent_idx').on(t.orgId, t.createdAt),

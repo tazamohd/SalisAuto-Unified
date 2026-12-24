@@ -127,6 +127,9 @@ export const estimateRow = appRow({
   discountHalalas: z.number().int().min(0),
   totalHalalas: z.number().int().min(0),
   jobCardId: ulid.nullable(),
+  /** The customer the estimate's invoice bills. It may differ from the job
+   *  card's, so whoever raises the invoice reads the payment term from here. */
+  customerId: ulid.nullable(),
   /** Who raised the estimate, and who approved it once one has — the pair the
    *  segregation-of-duties row check reads (F-004 client half). */
   submittedBy: ulid.nullable(),
@@ -136,6 +139,13 @@ export const estimateRow = appRow({
    *  authorising the spend against the approval ceiling (DF-007). */
   customerSignedAt: isoDateTime.nullable(),
   customerSignatureChannel: z.string().nullable(),
+  /** Set only on a `staff_on_behalf` signature: who recorded it, why, and how
+   *  the customer said yes. Null for every signature the customer made. */
+  customerSignedByUserId: ulid.nullable().optional(),
+  /** That staff member's display name as it was when they signed. */
+  customerSignedByName: z.string().nullable().optional(),
+  customerSignatureNote: z.string().nullable().optional(),
+  customerSignatureMethod: z.string().nullable().optional(),
 })
 
 export type EstimateRow = z.infer<typeof estimateRow>

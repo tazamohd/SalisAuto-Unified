@@ -10,6 +10,7 @@ import { ulid } from 'ulid'
 import type { InsuranceClaimApproveBody, InsuranceClaimCreate } from '@salis/contract'
 import { postOnce } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound } from '../../http/errors'
@@ -255,9 +256,10 @@ export async function payClaim(
    * the row — the one the approval posted — never a client value. The
    * 409s above are the replay guard; `postOnce` is the belt. */
   const settled = before.amountApprovedHalalas ?? 0
+  const settledOn = await orgDay(tx, after.orgId)
   await postOnce(tx, principal, {
     journal: 'MISC',
-    entryDate: todayUtc(),
+    entryDate: settledOn,
     ref: after.claimNumber,
     narration: `Insurance claim ${after.claimNumber} settled by the insurer`,
     source: 'insurance_claim_settlement',
@@ -269,7 +271,7 @@ export async function payClaim(
         role: 'insuranceClaimsReceivable',
         creditHalalas: settled,
         name: `Claim ${after.claimNumber}`,
-        dateMaturity: todayUtc(),
+        dateMaturity: settledOn,
       },
     ],
   })
@@ -301,9 +303,10 @@ async function postClaimApproval(
   narrationSuffix = '',
 ): Promise<void> {
   const amount = claim.amountApprovedHalalas ?? 0
+  const recognisedOn = await orgDay(tx, claim.orgId)
   await postOnce(tx, principal, {
     journal: 'INV',
-    entryDate: todayUtc(),
+    entryDate: recognisedOn,
     ref: claim.claimNumber,
     narration: `Insurance claim ${claim.claimNumber} approved against ${claim.policyNumber}${narrationSuffix}`,
     source: 'insurance_claim_approval',
@@ -313,14 +316,9 @@ async function postClaimApproval(
         role: 'insuranceClaimsReceivable',
         debitHalalas: amount,
         name: `Claim ${claim.claimNumber}`,
-        dateMaturity: todayUtc(),
+        dateMaturity: recognisedOn,
       },
       { role: 'insuranceSettlementsHeld', creditHalalas: amount, name: `Claim ${claim.claimNumber}` },
     ],
   })
-}
-
-/** Today's date in UTC, `YYYY-MM-DD` — the entry date invoice issue uses. */
-function todayUtc(): string {
-  return new Date().toISOString().slice(0, 10)
 }

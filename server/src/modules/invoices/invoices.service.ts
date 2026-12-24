@@ -20,7 +20,6 @@ import {
   INVOICE_CREDITABLE_STATUSES,
   INVOICE_JOB_RELEASED_STATUSES,
   QTY_SCALE,
-  computeDueDate,
   type CreditNoteRefundCreate,
 } from '@salis/contract'
 import type { BuyerAddress, InvoiceCreate, InvoiceUpdate, CreditNoteCreate } from '@salis/contract'
@@ -33,7 +32,6 @@ import {
   computeCreditNoteTotals,
   computeInvoiceTotals,
   quantityToMilli,
-  riyadhToday,
 } from '@salis/contract/rules'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from '../../accounting/posting'
 import { recordAccountPayment } from '../../accounting/account-payments'
@@ -51,6 +49,7 @@ import { customerDocumentPosting, documentReceivable, partnerFor } from '../../a
 import { applyCreditNoteEffects } from '../../accounting/credit-effects'
 import { writeAudit } from '../../audit/audit'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -58,7 +57,6 @@ import { requireApproval } from '../../security/permissions'
 import { sarString } from '../../present'
 import { assertTransition } from '../../writers/writers'
 import { resolvePayerForBilling } from '../../vehicle-parties'
-import { readDefaultPaymentTerm } from '../../services/org-decisions'
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { accrueForInvoice } from '../commissions/commissions.service'
 import { pihOf, v1Hash } from '../../zatca/chain'
@@ -217,32 +215,6 @@ function invoiceLineRows(principal: Principal, invoiceId: string, lines: readonl
 }
 
 /** A draft invoice from the caller's lines; every figure is computed here. */
-/** The due date an invoice gets when the caller sends none.
- *
- *  The organization's own answer (D-002, `finance.defaultPaymentTermsDays`):
- *  the payment term it names, through that term's own lines and the contract's
- *  `computeDueDate`, counted on the day the invoice was raised.
- *
- *  A date the caller sends is a caller's own commercial decision — a fleet
- *  that pays on the thirtieth is not a walk-in customer who pays on the day —
- *  and it is kept. This is only the answer for the invoices that name no date.
- *
- *  An organization with no term set has no answer, and an invoice with no due
- *  date cannot be stored (`due_date` is NOT NULL), so this refuses rather than
- *  inventing one: a due date nobody chose is a commercial decision taken
- *  silently on the organization's behalf, which is the thing the organization
- *  decision catalog exists to stop. */
-async function dueDateFromOrgSetting(tx: Tx, orgId: string, raisedOn: string): Promise<string> {
-  const term = await readDefaultPaymentTerm(tx, orgId)
-  if (!term) {
-    throw ruleViolated(
-      'This organization has no default payment term set, so the server cannot date this invoice. Set one in Financial Settings, or send a due date with the request.',
-      'dueDate',
-    )
-  }
-  return computeDueDate(raisedOn, term)
-}
-
 export async function createInvoice(
   tx: Tx,
   principal: Principal,
@@ -280,9 +252,6 @@ export async function createInvoice(
   )
 
   const id = ulid()
-  /* The day the invoice was raised, in the workshop's own calendar: the date
-   * the organization's payment term runs from. */
-  const raisedOn = riyadhToday()
   const invoice = await repo.insertInvoice(tx, {
     id,
     orgId: principal.orgId,
@@ -292,9 +261,7 @@ export async function createInvoice(
     customerName: billingCustomerName,
     jobCardId: input.jobCardId ?? null,
     vehicleId: input.vehicleId ?? null,
-    /* A date the caller sent is kept; a caller that sent none gets the
-     * organization's own term (1.5.2). */
-    dueDate: input.dueDate ?? (await dueDateFromOrgSetting(tx, principal.orgId, raisedOn)),
+    dueDate: input.dueDate,
     status: 'draft',
     subtotalHalalas: totals.subtotalHalalas,
     taxHalalas: totals.taxHalalas,
@@ -364,9 +331,7 @@ export async function updateInvoice(
 
 /** What raising an invoice from an estimate still needs from the caller. */
 export interface EstimateInvoiceInput {
-  /** Optional: a caller that sends none gets the organization's own default
-   *  payment term (1.5.2), computed on the day the invoice was raised. */
-  dueDate?: string
+  dueDate: string
   buyerVatNumber?: string
   buyerAddress?: BuyerAddress
   notes?: string
@@ -435,9 +400,7 @@ export async function invoiceFromEstimate(
     estimateId: estimate.id,
     jobCardId: estimate.jobCardId,
     vehicleId: estimate.vehicleId,
-    /* A date the caller sent is kept; a caller that sent none gets the
-     * organization's own term (1.5.2). */
-    dueDate: input.dueDate ?? (await dueDateFromOrgSetting(tx, principal.orgId, riyadhToday())),
+    dueDate: input.dueDate,
     status: 'draft',
     subtotalHalalas: totals.subtotalHalalas,
     taxHalalas: totals.taxHalalas,
@@ -646,8 +609,10 @@ export async function issueInvoice(
    * Posted in the same transaction as the status change. A standard invoice
    * awaiting clearance is posted by the queue when ZATCA clears it. */
   if (after.status === 'unpaid' && !(await alreadyPosted(tx, 'invoice', after.id))) {
-    const invoiceDate = new Date().toISOString().slice(0, 10)
-    /* F1-05: the customer's partner sets the due date and which receivable is debited. */
+    /* The tax point's day in the workshop's calendar: the day ZATCA's IssueDate
+     * names, and the month whose period lock applies. */
+    const invoiceDate = await orgDay(tx, before.orgId, issuedAt)
+    /* F1-05: the invoice's own due date, and the receivable the customer's partner names. */
     const counterparty = await customerDocumentPosting(tx, before.orgId, before.customerId, invoiceDate, before.dueDate)
     await postJournalEntry(tx, principal, {
       journal: 'INV',
@@ -754,7 +719,7 @@ export async function settleInvoice(
   assertTransition('invoice', invoice.status, next)
 
   const paymentId = ulid()
-  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const paidOn = input.paidOn ?? (await orgDay(tx, invoice.orgId))
   const payment = await repo.insertPayment(tx, {
     id: paymentId,
     orgId: principal.orgId,
@@ -1299,7 +1264,7 @@ export async function recordCreditNoteRefund(
    * against this invoice across all of its notes plus this request. */
   requireApproval(principal, refundedSoFar + amount)
 
-  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const paidOn = input.paidOn ?? (await orgDay(tx, invoice.orgId))
   const refund = await repo.insertCreditNoteRefund(tx, {
     id: ulid(),
     orgId: principal.orgId,

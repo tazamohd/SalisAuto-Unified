@@ -20,3 +20,15 @@ export async function orgTimeZone(tx: Tx, orgId: string): Promise<string> {
     .limit(1)
   return row?.timezone ?? DEFAULT_ORG_TIMEZONE
 }
+
+/** The `YYYY-MM-DD` calendar day an instant falls on in the organization's own
+ *  zone — today, when no instant is given. A document or a payment is dated by
+ *  this, never by the UTC day, which in Riyadh is still yesterday until 03:00. */
+export async function orgDay(tx: Tx, orgId: string, at: Date = new Date()): Promise<string> {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: await orgTimeZone(tx, orgId),
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(at)
+}

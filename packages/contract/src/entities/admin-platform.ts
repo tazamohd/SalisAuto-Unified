@@ -46,10 +46,10 @@ function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['un
  *  alone pins the safe-integer range; that implementation detail is not a
  *  bound anyone chose, so it reads back as "no bound". */
 /** Keys whose value is a payment term id, edited with a picker over the
- *  organization's payment terms. The one catalog entry (`finance.defaultPaymentTermsDays`,
- *  D-002) keeps its key name for compatibility, so its input kind is named
+ *  organization's payment terms. The one catalog entry (`finance.defaultPaymentTermId`,
+ *  D-002) names the id of the term it points at, so its input kind is named
  *  here beside the other key-derived units. */
-const PAYMENT_TERM_KEYS: ReadonlySet<string> = new Set(['finance.defaultPaymentTermsDays'])
+const PAYMENT_TERM_KEYS: ReadonlySet<string> = new Set(['finance.defaultPaymentTermId'])
 
 export function describeOrgDecisionInput(key: string, schema: z.ZodTypeAny): OrgDecisionInput {
   if (PAYMENT_TERM_KEYS.has(key)) return { kind: 'paymentTerm' }
