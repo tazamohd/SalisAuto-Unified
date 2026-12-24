@@ -1,13 +1,13 @@
 /** Audit task 6.1.3 — appointments link to the organization's service bays.
  *
- *  0187 adds `appointments.bay_id` and moves the existing bay text into it by
+ *  0196 adds `appointments.bay_id` and moves the existing bay text into it by
  *  matching a live `service_bays` row of the same organization by name (the
  *  English name or the Arabic one, trimmed and case-insensitively). Rows that
  *  do not match keep their bay text, stay unlinked, and are counted in the
  *  migration's notice output.
  *
  *  The test inserts fixtures into the migrated database with `bay_id` still
- *  null and then executes the real 0187 SQL file against it, capturing the
+ *  null and then executes the real 0196 SQL file against it, capturing the
  *  RAISE NOTICE lines:
  *
  *   - matching rows are linked (English name, Arabic name, trimmed/case folding);
@@ -36,7 +36,7 @@ import { SEED, startHarness, type Harness } from './harness'
 let h: Harness
 let admin: ReturnType<typeof postgres>
 
-const MIGRATION_SQL = readFileSync(new URL('../drizzle/0187_appointment_bay_link.sql', import.meta.url), 'utf8')
+const MIGRATION_SQL = readFileSync(new URL('../drizzle/0196_appointment_bay_link.sql', import.meta.url), 'utf8')
 
 const bayAlpha = ulid()
 const bayBeta = ulid()
@@ -183,10 +183,10 @@ afterAll(async () => {
   await h?.close()
 })
 
-describe('0187 · appointments link to the organization\'s service bays', () => {
+describe('0196 · appointments link to the organization\'s service bays', () => {
   it('moves the bay text into bay_id by bay name within the organization and reports counts', async () => {
     const notices = await runMigrationSql()
-    const migrationNotice = notices.filter((line) => line.startsWith('0187 appointment bay link'))
+    const migrationNotice = notices.filter((line) => line.startsWith('0196 appointment bay link'))
     expect(migrationNotice, JSON.stringify(notices)).toHaveLength(1)
 
     const rows = await linkedRows()
@@ -213,7 +213,7 @@ describe('0187 · appointments link to the organization\'s service bays', () => 
           from appointments
       `)) as unknown as { linked: number; unmatched: number }[],
     ))[0]!
-    const match = /0187 appointment bay link: (\d+) appointment\(s\) linked to a service bay, (\d+) unmatched row\(s\)/.exec(
+    const match = /0196 appointment bay link: (\d+) appointment\(s\) linked to a service bay, (\d+) unmatched row\(s\)/.exec(
       migrationNotice[0]!,
     )
     expect(match, migrationNotice[0]).not.toBeNull()
@@ -231,7 +231,7 @@ describe('0187 · appointments link to the organization\'s service bays', () => 
          values ('${ulid()}', '${SEED.orgId}', '${SEED.mainBranchId}', '2032-05-02', '9:00 AM', 540, 60,
            'Cross Org Fixture', 'Kia Sportage 2021', 'XOR 0001', 'Oil change', 'Bay Gamma 0190', '${bayGamma}')`,
       ),
-    ).rejects.toThrow(/appointments_org_bay_fk/)
+    ).rejects.toThrow(/appointments_bay_fk/)
   })
 
   it('is idempotent: a second run links nothing new and keeps the unmatched count', async () => {
@@ -241,9 +241,9 @@ describe('0187 · appointments link to the organization\'s service bays', () => 
       }[],
     )
     const notices = await runMigrationSql()
-    const line = notices.find((text) => text.startsWith('0187 appointment bay link'))
+    const line = notices.find((text) => text.startsWith('0196 appointment bay link'))
     expect(line).toBeDefined()
-    expect(line).toMatch(/0187 appointment bay link: 0 appointment\(s\) linked/)
+    expect(line).toMatch(/0196 appointment bay link: 0 appointment\(s\) linked/)
     const after = await platform(async (tx) =>
       (await tx.execute(sql`select count(*)::int as linked from appointments where bay_id is not null`)) as unknown as {
         linked: number
@@ -390,20 +390,77 @@ describe('6.1.3 · a bay id is checked against the organization, the bay\'s stat
     expect(await countWithPlatePrefix('CHK 1')).toBe(0)
   })
 
-  it('refuses an edit whose bay name no longer matches the link, and allows clearing the link', async () => {
-    const created = await book('CHK 2001', 1020, activeName, activeBay)
+  it('links the bay the name says when no id is sent, and follows the name when it is edited', async () => {
+    const created = await book('CHK 2001', 1020, activeNameAr)
     expect(created.statusCode, created.body).toBe(201)
     const row = await appointmentRow('CHK 2001')
-    expect(row).toMatchObject({ bay: activeName, bay_id: activeBay })
+    expect(row).toMatchObject({ bay: activeNameAr, bay_id: activeBay })
+    const edit = (body: unknown) => call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, body)
 
-    const renamed = await call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, { bay: 'Typed Over Bay' })
-    expect(renamed.statusCode, renamed.body).toBe(400)
-    expect((renamed.json() as Refusal).error.messages!.en).toMatch(/does not match/)
-    /* The refused edit left the row as it was. */
+    /* A name no bay answers to: the booking keeps the text and has no link. */
+    expect((await edit({ bay: 'Typed Over Bay' })).statusCode).toBe(200)
+    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: 'Typed Over Bay', bay_id: null })
+
+    expect((await edit({ bay: activeName })).statusCode).toBe(200)
     expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: activeBay })
 
-    const cleared = await call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, { bayId: null })
-    expect(cleared.statusCode, cleared.body).toBe(200)
+    /* A name and an id that disagree are still refused, and change nothing. */
+    const contradicted = await edit({ bay: 'Typed Over Bay', bayId: activeBay })
+    expect(contradicted.statusCode, contradicted.body).toBe(400)
+    expect((contradicted.json() as Refusal).error.messages!.en).toMatch(/does not match/)
+    expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: activeBay })
+
+    expect((await edit({ bayId: null })).statusCode).toBe(200)
     expect(await appointmentRow('CHK 2001')).toMatchObject({ bay: activeName, bay_id: null })
+  })
+
+  it('lets a booking be moved and cancelled after its bay was blocked or renamed', async () => {
+    const bayId = ulid()
+    const name = 'Later Blocked Bay'
+    await platform((tx) =>
+      tx.execute(sql`
+        insert into service_bays (id, org_id, branch_id, code, name, kind, status)
+        values (${bayId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'BAY-CHK-L', ${name}, 'general', 'active')
+      `),
+    )
+    const created = await book('CHK 3001', 540, name, bayId)
+    expect(created.statusCode, created.body).toBe(201)
+    const row = await appointmentRow('CHK 3001')
+    await platform((tx) =>
+      tx.execute(sql`update service_bays set status = 'blocked', name = 'Renamed Bay' where id = ${bayId}`),
+    )
+
+    /* The form sends the bay back unchanged beside the new time. */
+    const moved = await call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, {
+      timeLabel: '1:00 PM',
+      startMinute: 780,
+      bay: name,
+      bayId,
+    })
+    expect(moved.statusCode, moved.body).toBe(200)
+    const cancelled = await call('PATCH', `/appointments/${row!.id}`, tokens.advisor!, { status: 'cancelled' })
+    expect(cancelled.statusCode, cancelled.body).toBe(200)
+    expect(await appointmentRow('CHK 3001')).toMatchObject({ bay: name, bay_id: bayId })
+  })
+
+  it('links every booking of a recurring series', async () => {
+    const response = await call('POST', '/appointment-series', tokens.advisor!, {
+      scheduledDate: '2032-09-06',
+      endDate: '2032-09-20',
+      frequency: 'weekly',
+      timeLabel: '9:00 AM',
+      startMinute: 540,
+      durationMins: 60,
+      customerName: 'Series Bay Customer',
+      vehicleLabel: 'Hyundai Elantra 2023',
+      plate: 'CHK 4001',
+      serviceLabel: 'Oil change',
+      bay: activeName,
+    })
+    expect(response.statusCode, response.body).toBe(201)
+    const links = await platform(async (tx) =>
+      (await tx.execute(sql`select bay_id from appointments where plate = 'CHK 4001'`)) as unknown as { bay_id: string }[],
+    )
+    expect(links.map((link) => link.bay_id)).toEqual([activeBay, activeBay, activeBay])
   })
 })

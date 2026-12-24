@@ -133,7 +133,6 @@ import {
   parts,
   payrollRuns,
   reorderRules,
-  serviceBays,
   suppliers,
   technicians,
   trainingCourses,
@@ -144,9 +143,10 @@ import {
   towTrucks,
   workflowBuilder as workflowBuilderTable,
 } from '../db/schema'
-import { ApiError, badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
+import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { recordOdometerReading } from '../odometer'
 import {
@@ -203,12 +203,6 @@ import { JOURNAL_WRITERS } from './journal-writers'
 import { PARTNER_WRITERS } from './partner-writers'
 import { TAX_WRITERS } from './tax-writers'
 import { PAYMENT_WRITERS } from './payment-writers'
-
-/** A refusal a person reads, in both languages — the appointment's bay link is
- *  the one refusal on this path where the reason is the whole point. */
-function bilingualRefusal(en: string, ar: string, field: string): ApiError {
-  return new ApiError('bad_request', en, { field, messages: { en, ar } })
-}
 
 export interface WriteContext {
   tx: Tx
@@ -633,56 +627,10 @@ const RAW_WRITERS: Record<string, Writer> = {
       const startMinute = merged.startMinute as number | undefined
       const durationMins = merged.durationMins as number | undefined
 
-      /* A bay id names one of this organization's own service bays (0184).
-       * The composite foreign key would already refuse a foreign or unknown
-       * bay, but as a database error; checking here turns that into a refusal
-       * a person can read, in both languages. The bay must also be in service,
-       * and be the bay whose name the booking stores: the text is what the
-       * overlap rule and the bay board compare, so a link that disagreed with
-       * it would put the booking in one bay and its link in another. An
-       * explicit `null` is allowed — that is "no linked bay", not a bad one. */
-      const bayId = merged.bayId as string | null | undefined
-      if (bayId != null) {
-        const [linkedBay] = await ctx.tx
-          .select({ name: serviceBays.name, nameAr: serviceBays.nameAr, status: serviceBays.status })
-          .from(serviceBays)
-          .where(
-            and(
-              eq(serviceBays.id, bayId),
-              eq(serviceBays.orgId, ctx.principal.orgId),
-              isNull(serviceBays.deletedAt),
-            ),
-          )
-          .limit(1)
-        if (!linkedBay) {
-          throw bilingualRefusal(
-            "That bay is not one of this organization's service bays. Pick one of your own bays.",
-            'مسار الخدمة هذا ليس أحد مسارات الخدمة في منشأتك. اختر أحد مسارات الخدمة الخاصة بك.',
-            'bayId',
-          )
-        }
-        if (linkedBay.status !== 'active') {
-          throw bilingualRefusal(
-            'That service bay is not active, so it cannot take a booking. Pick an active bay.',
-            'مسار الخدمة هذا غير نشط، لذا لا يمكن حجز موعد فيه. اختر مسار خدمة نشطًا.',
-            'bayId',
-          )
-        }
-        /* The same match the migration's backfill makes: either stored name,
-         * trimmed and case-insensitive. */
-        const stored = bay?.trim().toLowerCase()
-        const namesTheBay =
-          stored !== undefined &&
-          (linkedBay.name.trim().toLowerCase() === stored ||
-            (linkedBay.nameAr !== null && linkedBay.nameAr.trim().toLowerCase() === stored))
-        if (!namesTheBay) {
-          throw bilingualRefusal(
-            "That service bay's name does not match the bay name on the booking. Send the bay name exactly as it is stored.",
-            'اسم مسار الخدمة لا يطابق اسم المسار المسجّل في الموعد. أرسل اسم المسار كما هو مخزّن تمامًا.',
-            'bayId',
-          )
-        }
-      }
+      /* Which `service_bays` row the bay's name is (0196). */
+      const bayId = await resolveBayLink(ctx.tx, ctx.principal.orgId, value as BayChoice, existing as BayChoice | undefined)
+      if (bayId === undefined) delete value.bayId
+      else value.bayId = bayId
 
       /* A bay cannot be double-booked. Checked inside the request's
        * transaction. Staff read the rows they may see; a customer's own RLS

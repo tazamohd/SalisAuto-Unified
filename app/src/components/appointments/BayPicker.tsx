@@ -5,7 +5,7 @@
  *
  *   - `bay` (the bay's English name) — the text the bay-overlap rule compares,
  *     so the booking and the server rule agree on which bay it is;
- *   - `bayId` — the `service_bays` row the booking links to (migration 0184).
+ *   - `bayId` — the `service_bays` row the booking links to (migration 0196).
  *
  *  Every option carries both names: the Arabic name and the English name, with
  *  the session's language first, so a bay reads the same to an Arabic-speaking
@@ -73,7 +73,9 @@ export function BayPicker({
   const id = fieldId(form.id, name)
   const messageId = `${id}-message`
 
-  if (bays.data !== undefined && activeBays.length === 0) {
+  // Loaded with no active bay, or not loaded at all: a list that could not be
+  // read must not stop the booking either.
+  if (!bays.isLoading && activeBays.length === 0) {
     return (
       <Field
         name={name}
