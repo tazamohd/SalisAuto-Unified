@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-16
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-23
 
 ## Purpose and scope
 
@@ -46,8 +46,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `expenses` | `branch_id` | `branches` | optional | **convention only** |
 | `contracts` | `org_id` | `organizations` | mandatory | FK |
 | `contracts` | `branch_id` | `branches` | optional | **convention only** |
-| `contracts` | `customer_id` | `customers` | optional | **convention only** |
-| `contracts` | `supplier_id` | `suppliers` | optional | **convention only** |
+| `contracts` | `customer_id` | `customers` | optional | FK |
+| `contracts` | `supplier_id` | `suppliers` | optional | FK |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -109,7 +109,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/payment-method-lines/bulk-update` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-method-lines/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 2 |
-| POST | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 3 |
+| POST | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 2 |
 | DELETE | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 1 |
 | PATCH | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 2 |
@@ -511,7 +511,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **3 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **2 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 43 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

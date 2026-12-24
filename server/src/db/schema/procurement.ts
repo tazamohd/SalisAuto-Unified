@@ -207,6 +207,22 @@ export const supplierBills = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('supplier_bills_org_code_idx').on(t.orgId, t.code),
     byOrg: index('supplier_bills_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0188`): a legal target for the payments against a
+     *  bill. */
+    orgScopedId: uniqueIndex('supplier_bills_org_id_key').on(t.orgId, t.id),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the committed spend the bill draws
+     *  down, and who is being paid. Both were single-column keys until
+     *  `0188`. */
+    purchaseOrder: foreignKey({
+      name: 'supplier_bills_purchase_order_fk',
+      columns: [t.orgId, t.purchaseOrderId],
+      foreignColumns: [purchaseOrders.orgId, purchaseOrders.id],
+    }).onDelete('restrict'),
+    supplier: foreignKey({
+      name: 'supplier_bills_supplier_fk',
+      columns: [t.orgId, t.supplierId],
+      foreignColumns: [suppliers.orgId, suppliers.id],
+    }).onDelete('restrict'),
     openByDue: index('supplier_bills_open_due_idx')
       .on(t.orgId, t.dueDate)
       .where(sql`${t.status} in ('posted', 'partially_paid') and ${t.deletedAt} is null`),
@@ -229,6 +245,15 @@ export const supplierBillPayments = pgTable(
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
   },
-  (t) => ({ byBill: index('supplier_bill_payments_bill_idx').on(t.orgId, t.supplierBillId) }),
+  (t) => ({
+    byBill: index('supplier_bill_payments_bill_idx').on(t.orgId, t.supplierBillId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a payment against no bill cannot be
+     *  reconciled. A single-column key until `0188`. */
+    bill: foreignKey({
+      name: 'supplier_bill_payments_supplier_bill_fk',
+      columns: [t.orgId, t.supplierBillId],
+      foreignColumns: [supplierBills.orgId, supplierBills.id],
+    }).onDelete('restrict'),
+  }),
 )
 /* ── end pack S ── */

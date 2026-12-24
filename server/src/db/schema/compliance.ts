@@ -10,9 +10,11 @@ import {
   timestamp,
   uniqueIndex,
   varchar,
+  foreignKey,
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { jobCards } from './jobs'
 
 /** Compliance obligations (BLK-013 wave 2) — the register behind Compliance
  *  Management: a duty, who imposes it, who owns it, and when it falls due.
@@ -73,6 +75,13 @@ export const qualityNonconformities = pgTable(
     closedAt: timestamp('closed_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car the defect is on.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'quality_nonconformities_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     codePerOrg: uniqueIndex('quality_nonconformities_org_code_idx').on(t.orgId, t.code),
     byOrg: index('quality_nonconformities_org_idx').on(t.orgId, t.branchId, t.status),
   }),

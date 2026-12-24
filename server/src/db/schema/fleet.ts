@@ -64,9 +64,10 @@ export const fleetContractVersions = pgTable(
   'fleet_contract_versions',
   {
     ...tenant,
-    fleetId: varchar('fleet_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => fleets.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, fleet_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
     /** 1 for the first revision of a fleet's history, then 2, 3 … */
     versionNo: integer('version_no').notNull(),
     contractType: varchar('contract_type', { length: 32 }),
@@ -79,8 +80,17 @@ export const fleetContractVersions = pgTable(
     proposedBy: varchar('proposed_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose fleet the contract covers.
+     *  A single-column key until `0189`. */
+    fleet: foreignKey({
+      name: 'fleet_contract_versions_fleet_fk',
+      columns: [t.orgId, t.fleetId],
+      foreignColumns: [fleets.orgId, fleets.id],
+    }).onDelete('restrict'),
     noPerFleet: uniqueIndex('fleet_contract_versions_fleet_no_idx').on(t.orgId, t.fleetId, t.versionNo),
     byFleet: index('fleet_contract_versions_fleet_idx').on(t.orgId, t.fleetId, t.versionNo),
+    /* ADR-009 (`drizzle/0188`): a legal target for the tiers that price this version. */
+    orgScopedId: uniqueIndex('fleet_contract_versions_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -107,6 +117,12 @@ export const fleetContractVersionTiers = pgTable(
   (t) => ({
     byVersion: index('fleet_contract_version_tiers_version_idx').on(t.orgId, t.versionId, t.position),
     codePerVersion: uniqueIndex('fleet_contract_version_tiers_version_code_idx').on(t.orgId, t.versionId, t.code),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a contract version's pricing is the sum of its tiers. A single-column key until `0188`. */
+    version: foreignKey({
+      name: 'fleet_contract_version_tiers_version_fk',
+      columns: [t.orgId, t.versionId],
+      foreignColumns: [fleetContractVersions.orgId, fleetContractVersions.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -143,9 +159,10 @@ export const fleetContractVersionDecisions = pgTable(
     versionId: varchar('version_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => fleetContractVersions.id, { onDelete: 'restrict' }),
-    fleetId: varchar('fleet_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => fleets.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, fleet_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
     /** `approved` · `rejected` */
     decision: varchar('decision', { length: 16 }).notNull(),
     reason: text('reason'),
@@ -153,6 +170,13 @@ export const fleetContractVersionDecisions = pgTable(
     decidedAt: timestamp('decided_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose fleet's contract was decided.
+     *  A single-column key until `0189`. */
+    fleet: foreignKey({
+      name: 'fleet_contract_version_decisions_fleet_fk',
+      columns: [t.orgId, t.fleetId],
+      foreignColumns: [fleets.orgId, fleets.id],
+    }).onDelete('restrict'),
     onePerVersion: uniqueIndex('fleet_contract_version_decisions_version_idx').on(t.orgId, t.versionId),
     byFleet: index('fleet_contract_version_decisions_fleet_idx').on(t.orgId, t.fleetId, t.decidedAt),
   }),
@@ -350,9 +374,10 @@ export const vehicleMaintenanceSchedules = pgTable(
   'vehicle_maintenance_schedules',
   {
     ...tenant,
-    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, vehicle_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
     templateId: varchar('template_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => maintenanceTemplates.id, { onDelete: 'restrict' }),
@@ -363,6 +388,13 @@ export const vehicleMaintenanceSchedules = pgTable(
     remindedAt: timestamp('reminded_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle is scheduled.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'vehicle_maintenance_schedules_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     livePerTemplate: uniqueIndex('vehicle_maintenance_schedules_live_idx')
       .on(t.orgId, t.vehicleId, t.templateId)
       .where(sql`${t.deletedAt} is null`),
@@ -433,9 +465,10 @@ export const fuelLogs = pgTable(
   'fuel_logs',
   {
     ...tenant,
-    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, vehicle_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
     /** Copied from the vehicle at write time, the way `tyre_sets` and
      *  `loaner_agreements` copy their label: a fuel receipt is still readable
      *  when the plate is re-registered. */
@@ -455,6 +488,13 @@ export const fuelLogs = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle consumed the fuel.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'fuel_logs_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     byOrg: index('fuel_logs_org_idx').on(t.orgId, t.branchId),
     /* Reconciliation reads one vehicle's fills in time order. */
     byVehicle: index('fuel_logs_vehicle_filled_idx').on(t.orgId, t.vehicleId, t.filledAt),

@@ -79,6 +79,33 @@ describe('technician: requesting parts', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('JPR-NEW001')
   })
 
+  it('picks the part from the catalogue rather than typing a SKU', async () => {
+    const createPartRequest = vi.fn(async (body: unknown) => request({ ...(body as object), code: 'JPR-NEW002' }))
+    live.portal = {
+      technicianParts: async () => ({ lines: [], networkRequests: [], partRequests: [] }),
+      createPartRequest,
+    }
+    const { TechnicianPortalParts } = await import('@/screens/portals/technician/TechnicianPortalParts')
+    renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+
+    /* The part is chosen from the organization's own catalogue, so the SKU
+     * the server resolves is one it knows — and the free-text SKU is gone. */
+    expect(screen.queryByLabelText('SKU (if known)')).toBeNull()
+    const picker = (await screen.findByLabelText('Part')) as HTMLSelectElement
+    const option = within(picker).getAllByRole('option')[1]! as HTMLOptionElement
+    expect(option.value).not.toBe('')
+
+    const job = (await screen.findByLabelText('Job')) as HTMLSelectElement
+    fireEvent.change(job, { target: { value: (within(job).getByText(/A3F8B2C1/) as HTMLOptionElement).value } })
+    fireEvent.change(picker, { target: { value: option.value } })
+    fireEvent.change(screen.getByLabelText('Part needed'), { target: { value: 'Brake pads — rear' } })
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Worn below limit' } })
+    fireEvent.click(screen.getByRole('button', { name: /Send request/ }))
+
+    await waitFor(() => expect(createPartRequest).toHaveBeenCalledTimes(1))
+    expect(createPartRequest.mock.calls[0]![0]).toMatchObject({ partSku: option.value })
+  })
+
   it('shows the server’s refusal instead of a success', async () => {
     live.portal = {
       technicianParts: async () => ({ lines: [], networkRequests: [], partRequests: [] }),

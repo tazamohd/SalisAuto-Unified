@@ -8,7 +8,7 @@
 
 # LOANS ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 2 tables
 
 ### LOANS
 
@@ -37,7 +37,6 @@ erDiagram
     date paid_date
     varchar status
   }
-  loan_contracts ||--o{ loan_repayments : "org_id"
   loan_contracts ||--o{ loan_repayments : "loan_contract_id"
 ```
 
