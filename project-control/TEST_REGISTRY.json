@@ -11,14 +11,14 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1258,
-    "cases": 12000,
+    "suites": 1259,
+    "cases": 12012,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 780,
-      "SECURITY": 352,
+      "SECURITY": 364,
       "UNIT_OR_API": 8644,
       "CONTRACT": 713,
       "DATA_FIDELITY": 23
@@ -53994,6 +53994,8 @@
         "DB cells override static PERMS in both directions",
         "which modules a cell may name",
         "cache invalidation and soft-delete",
+        "cross-branch consistency within one org",
+        "bulk save",
         "cross-tenant isolation",
         "the matrix editor stays on static PERMS",
         "matrix writes are validated and audited",
@@ -54013,6 +54015,15 @@
         "applies an update on the next request",
         "does not authorize a soft-deleted cell",
         "ignores soft-deleted rows at the provider, not just in the UI",
+        "writes org-level cells with no branch stamp",
+        "applies a deny written in branch 1 to a principal in branch 2",
+        "reads the same matrix whichever branch loads it first",
+        "does not let one branch's cached matrix answer for another",
+        "does not cache one branch\\'s blind read for the branch that can see the row",
+        "keeps a full revocation, in every branch and in no other organization",
+        "does not undo a revocation saved earlier through the cell editor",
+        "returns a cell the body leaves out to the default",
+        "stores no branch on any cell",
         "does not apply another org\\'s matrix cells",
         "keeps a grant written for org B out of org A",
         "lets a read-only manager view the matrix but not write it",
@@ -54037,7 +54048,7 @@
         "refuses a self-scoped update and leaves the cell as it was",
         "applies a cell written for the customer role when the customer principal loads the matrix"
       ],
-      "caseCount": 34,
+      "caseCount": 43,
       "touches": [
         {
           "method": "GET",
@@ -54108,6 +54119,26 @@
         "advisor",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-RBAC-MATRIX-ORG-LEVEL-MIGRATION-TEST-TS",
+      "file": "server/tests/rbac-matrix-org-level-migration.test.ts",
+      "kind": "SECURITY",
+      "surface": "server",
+      "describes": [
+        "0195 — permission overrides become organization-level"
+      ],
+      "cases": [
+        "clears the branch of every row, soft-deleted ones included",
+        "changes nothing else about them",
+        "refuses a branch on the table from then on"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "hr"
       ]
     },
     {

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-PostgreSQL, accessed through Drizzle ORM. 293 tables, 5383 columns, 195 migrations.
+PostgreSQL, accessed through Drizzle ORM. 293 tables, 5383 columns, 196 migrations.
 
 ## Migrations
 
@@ -211,6 +211,7 @@ PostgreSQL, accessed through Drizzle ORM. 293 tables, 5383 columns, 195 migratio
 | `server/drizzle/0192_expense_document_sequence.sql` | — |
 | `server/drizzle/0193_bank_account_opening_balance.sql` | — |
 | `server/drizzle/0194_expense_permission_overrides.sql` | — |
+| `server/drizzle/0195_rbac_matrix_org_level.sql` | — |
 
 ## Structural guarantees
 
