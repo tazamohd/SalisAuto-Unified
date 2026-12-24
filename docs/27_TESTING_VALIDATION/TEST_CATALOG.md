@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1252 spec files containing 11942 test cases.
+1255 spec files containing 11966 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 914 | 8622 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 916 | 8639 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 71 | 744 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 72 | 751 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 58 | 713 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 499 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 22 | 352 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 416 | 5309 |
-| app | 633 | 5155 |
+| server | 418 | 5328 |
+| app | 634 | 5160 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -262,6 +262,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/accounting-accounts-payable.test.tsx` | UNIT_OR_API | 4 | accountant |
 | `app/tests/component/accounting-receipts.test.tsx` | UNIT_OR_API | 5 | owner, technician |
 | `app/tests/component/accounting-report-suite.test.tsx` | UNIT_OR_API | 5 | owner |
+| `app/tests/component/accounting/AccountsReceivableOverdue.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/accounting/AssetsManagement.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/BankOpeningBalance.test.tsx` | UNIT_OR_API | 22 | accountant, owner, manager |
 | `app/tests/component/accounting/ChartOfAccounts.test.tsx` | UNIT_OR_API | 1 | — |
@@ -1083,6 +1084,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |
 | `server/tests/invoice-payment-flow.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, technician, callcenter, manager, advisor |
 | `server/tests/invoice-summary-rollup.test.ts` | FINANCIAL_INTEGRITY | 20 | owner, accountant, manager, superadmin, customer, supplier |
+| `server/tests/invoice-workshop-day.test.ts` | FINANCIAL_INTEGRITY | 7 | owner |
 | `server/tests/isolation.test.ts` | SECURITY | 21 | owner, accountant, manager, superadmin, advisor, technician, qc, parts, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `server/tests/job-assignment-response.test.ts` | UNIT_OR_API | 20 | technician, manager, advisor, owner, qc, accountant, frontdesk, hr |
 | `server/tests/job-card-assigned-tech-name.test.ts` | UNIT_OR_API | 6 | accountant |
@@ -1102,6 +1104,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/ledger-invariants.test.ts` | UNIT_OR_API | 19 | accountant |
 | `server/tests/ledger-posting.test.ts` | UNIT_OR_API | 7 | accountant, procurement |
 | `server/tests/ledger-reports.test.ts` | UNIT_OR_API | 12 | accountant, owner, frontdesk, advisor, manager |
+| `server/tests/ledger-workshop-day.test.ts` | UNIT_OR_API | 11 | owner, accountant, procurement |
 | `server/tests/ledger.test.ts` | UNIT_OR_API | 11 | accountant, technician, owner |
 | `server/tests/lifecycle-transitions.test.ts` | UNIT_OR_API | 27 | owner, accountant |
 | `server/tests/line-quantity.test.ts` | UNIT_OR_API | 22 | advisor, accountant, owner |
@@ -1289,7 +1292,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/writes.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/year-end-close.test.ts` | UNIT_OR_API | 16 | accountant, manager |
 | `server/tests/zatca-chain-migration.test.ts` | UNIT_OR_API | 9 | — |
-| `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 35 | owner, manager, accountant, advisor |
+| `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 36 | owner, manager, accountant, advisor |
 | `server/tests/zatca-fatoora-client.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/zatca-qr.test.ts` | UNIT_OR_API | 6 | accountant |
 | `server/tests/zatca-seller-identity.test.ts` | UNIT_OR_API | 8 | owner |

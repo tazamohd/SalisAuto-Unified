@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1252,
-    "cases": 11942,
+    "suites": 1255,
+    "cases": 11966,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 744,
+      "FINANCIAL_INTEGRITY": 751,
       "SECURITY": 352,
-      "UNIT_OR_API": 8622,
+      "UNIT_OR_API": 8639,
       "CONTRACT": 713,
       "DATA_FIDELITY": 23
     }
@@ -8628,6 +8628,29 @@
         "reports the sales the records carry",
         "opens on the report builder and names the collections it can report on",
         "each name the source they are missing rather than showing a zero"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ACCOUNTSRECEIVABLEOVERDUE-TEST-TSX",
+      "file": "app/tests/component/accounting/AccountsReceivableOverdue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Receivables — which invoices are listed",
+        "Receivables — which invoices are overdue",
+        "Receivables — the day is the workshop’s"
+      ],
+      "cases": [
+        "lists only the invoices that can still be paid",
+        "counts whole days past the due date; due today is not overdue",
+        "keeps an invoice the server marked overdue under Overdue, even with no due date to count from",
+        "calls an invoice due on the UTC day one day overdue once Riyadh’s day has turned",
+        "counts in the zone the workshop has set"
       ],
       "caseCount": 5,
       "touches": [],
@@ -43063,6 +43086,93 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+      "file": "server/tests/invoice-workshop-day.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "an invoice issued between midnight and 03:00 in Riyadh",
+        "money taken or returned with no date given",
+        "the period lock follows the workshop’s month",
+        "an organization outside Riyadh"
+      ],
+      "cases": [
+        "is posted on the workshop’s day, and its payment term counts from it",
+        "is posted on the day ZATCA’s IssueDate names, and its tax point stays the instant",
+        "dates a payment, its receipt and its entry on the workshop’s day",
+        "keeps the date the caller gave",
+        "dates a refund on the workshop’s day",
+        "issues into the new month when the old one is closed, and refuses once the new one is",
+        "dates the invoice and the payment by its own zone"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${monthEnd.slice(0, 7)}/lock",
+          "norm": "accounting/periods/*/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${day.slice(0, 7)}/unlock",
+          "norm": "accounting/periods/*/unlock"
+        },
+        {
+          "method": "PATCH",
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ISOLATION-TEST-TS",
       "file": "server/tests/isolation.test.ts",
       "kind": "SECURITY",
@@ -44245,6 +44355,175 @@
         "frontdesk",
         "advisor",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
+      "file": "server/tests/ledger-workshop-day.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "credit and debit notes",
+        "the accounting desk",
+        "stock",
+        "the period lock follows the workshop’s month",
+        "an organization outside Riyadh"
+      ],
+      "cases": [
+        "posts a credit note on its invoice’s day, which is the day ZATCA’s IssueDate names",
+        "posts a debit note, its payment, its reversal and the refund on the workshop’s day",
+        "dates a registered payment with no date on the workshop’s day",
+        "dates a reversal with no date on the workshop’s day",
+        "dates the void of a posted supplier bill on the workshop’s day",
+        "dates an expense’s payment on the workshop’s day",
+        "dates an insurance claim’s recognition and settlement on the workshop’s day",
+        "dates a goods receipt on the workshop’s day",
+        "dates a stock movement on the workshop’s day",
+        "credits an invoice in the new month when the old one is closed, and refuses once the new one is",
+        "dates a credit note and a stock movement by its own zone"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${_id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/debit-notes",
+          "norm": "invoices/*/debit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${_id}/issue",
+          "norm": "debit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${debitNoteId}/payments",
+          "norm": "debit-notes/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${debitNoteId}/credit-notes",
+          "norm": "debit-notes/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${reversalId}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${_id}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${_id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${_id}/void",
+          "norm": "accounting/supplier-bills/*/void"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/EXP-0044/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims/${id}/pay",
+          "norm": "insurance-claims/*/pay"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${order.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${order.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part._id}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${monthEnd.slice(0, 7)}/lock",
+          "norm": "accounting/periods/*/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${day.slice(0, 7)}/unlock",
+          "norm": "accounting/periods/*/unlock"
+        },
+        {
+          "method": "PATCH",
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "procurement"
       ]
     },
     {
@@ -59568,6 +59847,7 @@
         "refuses a B2B invoice with no buyer address, before touching the chain",
         "clears synchronously, continuing the v1 chain",
         "posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point",
+        "a clearance after midnight in Riyadh posts on the day the document’s IssueDate names",
         "the cleared document is downloadable, and takes a payment",
         "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted, not on the VAT return",
         "a dropped connection is a retry too",
@@ -59592,7 +59872,7 @@
         "the database refuses to rewrite a signed document or its chain position",
         "an edit made around the guard (as the table owner) still breaks the chain report"
       ],
-      "caseCount": 35,
+      "caseCount": 36,
       "touches": [
         {
           "method": "POST",
