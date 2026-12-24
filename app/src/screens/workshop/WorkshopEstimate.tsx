@@ -134,7 +134,7 @@ export function WorkshopEstimate() {
    * and wears the Recommended mark there instead. Read straight off the
    * findings — nothing here is priced, because nothing has been. */
   const openFindings = ((jobFindings.data ?? []) as readonly RowOf<'inspectionFindings'>[]).filter(
-    (finding) => finding.severity !== 'ok' && !finding.estimateLineId,
+    (finding) => finding.severity !== 'ok' && finding.severity !== 'na' && !finding.estimateLineId,
   )
 
   const cannedJobs = useCollection('cannedJobs')

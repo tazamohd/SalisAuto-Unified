@@ -147,6 +147,7 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
+import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -1556,6 +1557,7 @@ const RAW_WRITERS: Record<string, Writer> = {
           throw conflict('This finding has been released to the customer; its customer wording, severity, readings and estimate line are fixed.')
         }
       }
+      assertNotApplicableIsBare({ ...existing, ...input } as Parameters<typeof assertNotApplicableIsBare>[0])
       return { ...input }
     },
   },

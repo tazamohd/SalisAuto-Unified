@@ -254,7 +254,9 @@ export const inspectionFindings = pgTable(
     categoryAr: varchar('category_ar', { length: 64 }),
     item: varchar('item', { length: 120 }).notNull(),
     itemAr: varchar('item_ar', { length: 120 }),
-    /** The DVHC ladder: ok, monitor, attention, urgent, unsafe. */
+    /** The DVHC ladder: ok, monitor, attention, urgent, unsafe. Or `na`: the
+     *  point does not apply to this vehicle, and then the row carries no
+     *  reading, price or review (CHECK in `drizzle/0197`). */
     severity: varchar('severity', { length: 16 }).notNull().default('ok'),
     internalNote: text('internal_note'),
     customerNote: text('customer_note'),

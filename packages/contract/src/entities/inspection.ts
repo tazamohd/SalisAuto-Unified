@@ -29,6 +29,13 @@ import { appRow } from './common'
 export const inspectionSeverity = z.enum(['ok', 'monitor', 'attention', 'urgent', 'unsafe'])
 export type InspectionSeverity = z.infer<typeof inspectionSeverity>
 
+/** What a finding records about its point: a rung of the ladder, or `na`, the
+ *  point does not apply to this vehicle. `na` is an answer and not a verdict on
+ *  the car, so it is kept off the ladder: nothing ranks it, counts it as a pass
+ *  or a failure, prices it or shows it to the customer. */
+export const inspectionVerdict = z.enum([...inspectionSeverity.options, 'na'])
+export type InspectionVerdict = z.infer<typeof inspectionVerdict>
+
 /** FIX-008 · the readings a technician can measure at an inspection point,
  *  each with the one unit it is measured in and the largest value accepted.
  *
@@ -121,7 +128,7 @@ export const inspectionFindingCreateBody = z.object({
   categoryAr: z.string().max(64).optional(),
   item: nonEmpty.max(120),
   itemAr: z.string().max(120).optional(),
-  severity: inspectionSeverity.default('ok'),
+  severity: inspectionVerdict.default('ok'),
   internalNote: z.string().max(2000).optional(),
   customerNote: z.string().max(2000).optional(),
   estimateLineId: ulid.optional(),
@@ -160,12 +167,30 @@ export function isPlainArrivalWalkaround(input: InspectionFindingCreateBody): bo
   )
 }
 
+/** What stops a finding from being "not applicable", as the field at fault, or
+ *  `null` when nothing does. A point that does not apply was not measured, is
+ *  not priced and is not put to the customer; the CHECK in
+ *  `server/drizzle/0197_inspection_finding_not_applicable.sql` holds the same
+ *  three facts for every writer. */
+export function notApplicableConflict(finding: {
+  severity: unknown
+  measurements?: unknown
+  estimateLineId?: unknown
+  reviewStatus?: unknown
+}): 'measurements' | 'estimateLineId' | 'reviewStatus' | null {
+  if (finding.severity !== 'na') return null
+  if (Array.isArray(finding.measurements) && finding.measurements.length > 0) return 'measurements'
+  if (finding.estimateLineId) return 'estimateLineId'
+  if (finding.reviewStatus !== undefined && finding.reviewStatus !== 'recorded') return 'reviewStatus'
+  return null
+}
+
 /** What the generic collection router accepts on `PATCH` — everything about a
  *  finding may be revised as the inspection continues (a technician upgrades
  *  "monitor" to "attention" after a second look, or links it to the estimate
  *  line once one exists) except which job card it belongs to. */
 export const inspectionFindingUpdate = z.object({
-  severity: inspectionSeverity.optional(),
+  severity: inspectionVerdict.optional(),
   internalNote: z.string().max(2000).nullable().optional(),
   customerNote: z.string().max(2000).nullable().optional(),
   estimateLineId: ulid.nullable().optional(),
@@ -270,7 +295,7 @@ export const inspectionFindingRow = appRow({
   categoryAr: z.string().nullable(),
   item: nonEmpty,
   itemAr: z.string().nullable(),
-  severity: inspectionSeverity,
+  severity: inspectionVerdict,
   internalNote: z.string().nullable(),
   customerNote: z.string().nullable(),
   estimateLineId: ulid.nullable(),
@@ -369,7 +394,8 @@ export const healthCheckReport = z.object({
 export type HealthCheckReport = z.infer<typeof healthCheckReport>
 
 /** `GET /inspection-findings/summary` — what a count of rows cannot say: how
- *  many distinct vehicles the live findings log covers. A finding belongs to a
+ *  many distinct vehicles the live findings log covers. A point marked not
+ *  applicable is not a finding and is in none of these. A finding belongs to a
  *  job card; a job card carries a `vehicle_id` (null for a walk-in recorded by
  *  label only, which then counts by its label). */
 export const inspectionFindingsSummary = z.object({

@@ -23,7 +23,7 @@ import { StageTrail } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { useJobVehicle } from './jobLinks'
 import { transitionFailureMessage } from './api'
-import { createInspectionFinding, type InspectionSeverity } from './inspection-api'
+import { createInspectionFinding, type InspectionSeverity, type InspectionVerdict } from './inspection-api'
 import { INSPECTION_CATEGORIES, INSPECTION_POINT_COUNT } from './inspection-points'
 import {
   CategoryCard,
@@ -106,7 +106,6 @@ export function WorkshopInspection() {
     return next
   }
 
-  const [naKeys, setNaKeys] = useState<ReadonlySet<string>>(new Set())
   const [pendingKeys, setPendingKeys] = useState<ReadonlySet<string>>(new Set())
 
   const findingByKey = useMemo(() => new Map(findings.map((f) => [keyOf(f.category, f.item), f])), [findings])
@@ -127,14 +126,17 @@ export function WorkshopInspection() {
   const others = useMemo(() => inspected.filter((f) => !CHECKLIST_KEYS.has(keyOf(f.category, f.item))), [inspected])
   const counts = useMemo(() => {
     const tally: OutcomeCounts = { ok: 0, monitor: 0, repair: 0 }
-    for (const f of inspected) tally[outcomeOf(f.severity)] += 1
+    for (const f of inspected) {
+      const outcome = outcomeOf(f.severity)
+      if (outcome) tally[outcome] += 1
+    }
     return tally
   }, [inspected])
-  const checked = [...CHECKLIST_KEYS].filter((key) => findingByKey.has(key) || naKeys.has(key)).length
+  const checked = [...CHECKLIST_KEYS].filter((key) => findingByKey.has(key)).length
   const total = INSPECTION_POINT_COUNT
 
-  function mark(set: typeof setNaKeys, key: string, on: boolean) {
-    set((prev) => {
+  function markPending(key: string, on: boolean) {
+    setPendingKeys((prev) => {
       if (prev.has(key) === on) return prev
       const next = new Set(prev)
       if (on) next.add(key)
@@ -143,21 +145,23 @@ export function WorkshopInspection() {
     })
   }
 
-  async function setVerdict(category: string, item: string, result: InspectionResult, severity?: InspectionSeverity) {
-    const key = keyOf(category, item)
-    const existing = findingByKey.get(key)
+  function setVerdict(category: string, item: string, result: InspectionResult, severity?: InspectionSeverity) {
+    const existing = findingByKey.get(keyOf(category, item))
     /* Pressing "Needs repair" on a point already marked urgent or unsafe is
      * not a request to lower it. */
     if (existing && !severity && outcomeOf(existing.severity) === result) return
-    mark(setNaKeys, key, false)
+    void saveVerdict(category, item, severity ?? (result === 'repair' ? 'attention' : result))
+  }
 
-    const resolved = severity ?? (result === 'repair' ? 'attention' : result)
-    mark(setPendingKeys, key, true)
+  async function saveVerdict(category: string, item: string, severity: InspectionVerdict) {
+    const key = keyOf(category, item)
+    const existing = findingByKey.get(key)
+    markPending(key, true)
     try {
       if (existing?._id) {
-        await patchFinding(existing._id, { severity: resolved })
+        await patchFinding(existing._id, { severity })
       } else {
-        await createInspectionFinding(jobRef, { category, item, severity: resolved })
+        await createInspectionFinding(jobRef, { category, item, severity })
         await client.invalidateQueries({ queryKey: queryKeys.all('inspectionFindings') })
       }
     } catch (cause) {
@@ -167,7 +171,7 @@ export function WorkshopInspection() {
         error: true,
       })
     } finally {
-      mark(setPendingKeys, key, false)
+      markPending(key, false)
     }
   }
 
@@ -218,18 +222,14 @@ export function WorkshopInspection() {
   const model: ChecklistModel = {
     findingByKey,
     mediaByFinding,
-    naKeys,
     pendingKeys,
     mayInspect,
     /* Not before the card and its saved findings have loaded: a verdict needs
      * the card's id to be saved against, and the saved finding to update
      * rather than duplicate. */
     locked: !stage.mayAdvance || !jobRef || findingsQuery.isLoading,
-    onVerdict: (category, item, result, severity) => void setVerdict(category, item, result, severity),
-    onToggleNa: (category, item) => {
-      const key = keyOf(category, item)
-      mark(setNaKeys, key, !naKeys.has(key))
-    },
+    onVerdict: (category, item, result, severity) => setVerdict(category, item, result, severity),
+    onNotApplicable: (category, item) => void saveVerdict(category, item, 'na'),
     onSaveNotes: (finding, patch) => void saveNotes(finding, patch),
     onSaveReadings: (finding, measurements) => void saveReadings(finding, measurements),
   }

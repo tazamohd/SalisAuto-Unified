@@ -266,7 +266,10 @@ export function SuggestionCallout({ findings, job }: { findings: readonly Findin
 export function openSuggestions(findings: readonly FindingRow[]): FindingRow[] {
   return findings.filter(
     (finding) =>
-      finding.severity !== 'ok' && !finding.estimateLineId && finding.reviewStatus !== 'supervisor_declined',
+      finding.severity !== 'ok' &&
+      finding.severity !== 'na' &&
+      !finding.estimateLineId &&
+      finding.reviewStatus !== 'supervisor_declined',
   )
 }
 

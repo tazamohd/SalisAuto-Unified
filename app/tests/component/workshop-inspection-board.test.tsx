@@ -132,16 +132,38 @@ describe('what counts', () => {
     expect(screen.getByText('0/21 checks recorded')).toBeInTheDocument()
   })
 
-  it('marks an unanswered check as not applicable, and takes it back', async () => {
+  it('saves a check as not applicable as soon as it is marked', async () => {
     await open()
     const na = screen.getByRole('button', { name: 'N/A — Oil Level' })
     await waitFor(() => expect(na).toBeEnabled())
     fireEvent.click(na)
-    expect(na).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(createFinding).toHaveBeenCalledTimes(1))
+    expect(createFinding).toHaveBeenCalledWith(JOB, {
+      category: 'Engine & Transmission',
+      item: 'Oil Level',
+      severity: 'na',
+    })
+  })
+
+  it('shows a saved N/A on reopening: answered, counted in no result, and replaced by choosing one', async () => {
+    seed('Brakes & Suspension', 'Brake Pads', 'na')
+    await open()
+    const na = await screen.findByRole('button', { name: 'N/A — Brake Pads' })
+    await waitFor(() => expect(na).toHaveAttribute('aria-pressed', 'true'))
     expect(screen.getByText('1/21 checks recorded')).toBeInTheDocument()
     expect(counts()).toEqual(['0', '0', '0'])
+    for (const name of ['OK', 'Monitor', 'Needs repair']) {
+      expect(choice('Brake Pads', name)).toHaveAttribute('aria-checked', 'false')
+    }
+    /* There is nothing to note, measure or photograph on it. */
+    expect(screen.queryByRole('button', { name: 'Notes and evidence' })).toBeNull()
+
     fireEvent.click(na)
-    expect(screen.getByText('0/21 checks recorded')).toBeInTheDocument()
+    expect(patchFinding).not.toHaveBeenCalled()
+
+    fireEvent.click(choice('Brake Pads', 'OK'))
+    await waitFor(() => expect(patchFinding).toHaveBeenCalledTimes(1))
+    expect(patchFinding).toHaveBeenCalledWith({ id: expect.any(String), patch: { severity: 'ok' } })
     expect(createFinding).not.toHaveBeenCalled()
   })
 

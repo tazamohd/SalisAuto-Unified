@@ -34,7 +34,9 @@ export interface InspectionFindingRow extends EntityMeta {
   categoryAr: string | null
   item: string
   itemAr: string | null
-  severity: 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe'
+  /** `na`: the point does not apply to this vehicle. Not a verdict on it, so
+   *  it is in no count, on no estimate and never shown to the customer. */
+  severity: 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe' | 'na'
   /** Shop-only. Server-redacted to `null` for a customer-scoped principal —
    *  see `server/src/registry.ts`'s `REDACTIONS` — so this can genuinely be
    *  `null` here even on a row the caller may otherwise fully read. */

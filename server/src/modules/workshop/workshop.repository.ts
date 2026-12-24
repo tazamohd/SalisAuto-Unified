@@ -7,7 +7,7 @@
  *  the caller's own RLS context, so nothing here can reach another
  *  organization's rows by id.
  */
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
 import { ARRIVAL_WALKAROUND, type ArrivalCondition, type ExpectedSource } from '@salis/contract'
 import {
   appointments,
@@ -127,7 +127,8 @@ export async function findTechnicianUserId(tx: Tx, id: string): Promise<{ userId
 /* ─────────────────────────────────────────────────────────── walkaround */
 
 /** Walkaround findings on a job and the live photos hanging off them, counted
- *  across every walkaround finding rather than whichever came back first. */
+ *  across every walkaround finding rather than whichever came back first. One
+ *  marked not applicable logged no condition, so it is not counted. */
 export async function countWalkaround(
   tx: Tx,
   jobCardId: string,
@@ -151,6 +152,7 @@ export async function countWalkaround(
       and(
         eq(inspectionFindings.jobCardId, jobCardId),
         eq(inspectionFindings.category, ARRIVAL_WALKAROUND.category),
+        ne(inspectionFindings.severity, 'na'),
         isNull(inspectionFindings.deletedAt),
       ),
     )

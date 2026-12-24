@@ -1378,6 +1378,13 @@
       "when": 1795709562160,
       "tag": "0196_job_card_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1795709622160,
+      "tag": "0197_inspection_finding_not_applicable",
+      "breakpoints": true
     }
   ]
 }

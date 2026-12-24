@@ -528,7 +528,8 @@ Evidence (2026-12-24, A015; ready to close):
   - The screen read only the first 25 findings and photos of a card.
   - In Arabic, "OK" was the word for "all right, agreed" and not for "sound".
 - **Deviations.** Six categories and 21 checks, not the board's four and 12: they are the shop's own list, and saved findings name them. "Needs repair" opens Attention, Urgent and Unsafe, which the record holds and the board does not draw. "N/A" is kept from the older screen. No "OBD codes" line: a scan belongs to a scanner, not to a job card. No "add photo" on the panel or phone bar: a photo is stored against one finding, so it is added from that check. The board says photos are shared with the customer in the estimate; the customer sees one only after its finding is released, so the panel says that.
-- **Open.** "N/A" is not saved, so it is lost when the page is reloaded; saving it needs a migration and the owner's word. A video attached as evidence still does not play, because the security policy has no rule that allows it.
+- **"N/A" is saved (migration 0197, 2026-12-24).** On the owner's word it is stored like any other result, as `severity = 'na'` on the check's finding, and choosing a result replaces it. It carries no reading, estimate line or review (a CHECK holds that) and counts in no result, tile, health score or customer report. The Vehicle Inspections log lists it as "N/A". Pressing it again no longer clears the check: a saved result is replaced, not removed.
+- **Open.** A video attached as evidence still does not play, because the security policy has no rule that allows it.
 
 ### BOARD-009
 

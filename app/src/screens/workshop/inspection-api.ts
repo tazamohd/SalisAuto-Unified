@@ -14,6 +14,8 @@ import { apiCall } from '@/data/api-call'
 import type { InspectionAnnotation, InspectionFindingRow, InspectionMediaRow } from '@/data/repository'
 
 export type InspectionSeverity = 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe'
+/** What a check can be answered with: a severity, or that it does not apply. */
+export type InspectionVerdict = InspectionSeverity | 'na'
 export type InspectionMediaStage = 'before' | 'after'
 
 export interface InspectionFindingInput {
@@ -21,7 +23,7 @@ export interface InspectionFindingInput {
   categoryAr?: string
   item: string
   itemAr?: string
-  severity?: InspectionSeverity
+  severity?: InspectionVerdict
   internalNote?: string
   customerNote?: string
   estimateLineId?: string

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1268 spec files containing 12067 test cases.
+1269 spec files containing 12077 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 929 | 8755 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 930 | 8765 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 69 | 731 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 60 | 718 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 417 | 5324 |
-| app | 645 | 5259 |
+| server | 418 | 5332 |
+| app | 645 | 5261 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -555,7 +555,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/vehicle-cost-report.test.tsx` | UNIT_OR_API | 7 | accountant |
 | `app/tests/component/vehicle-expiry.test.tsx` | UNIT_OR_API | 4 | owner, hr |
 | `app/tests/component/vehicle-health-monitoring.test.tsx` | UNIT_OR_API | 6 | advisor |
-| `app/tests/component/vehicle-inspections.test.tsx` | UNIT_OR_API | 3 | technician |
+| `app/tests/component/vehicle-inspections.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/vehicle-odometer-history.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/vehicle-storage.test.tsx` | UNIT_OR_API | 4 | frontdesk |
 | `app/tests/component/vehicles-board.test.tsx` | UNIT_OR_API | 3 | owner |
@@ -588,7 +588,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-estimate-validity.test.tsx` | UNIT_OR_API | 7 | manager |
 | `app/tests/component/workshop-estimate.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 12 | qc, parts, manager |
-| `app/tests/component/workshop-inspection-board.test.tsx` | UNIT_OR_API | 9 | technician, accountant |
+| `app/tests/component/workshop-inspection-board.test.tsx` | UNIT_OR_API | 10 | technician, accountant |
 | `app/tests/component/workshop-inspection-readings.test.tsx` | UNIT_OR_API | 11 | technician |
 | `app/tests/component/workshop-inspection-result.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |
@@ -1080,6 +1080,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/impersonation.test.ts` | UNIT_OR_API | 44 | owner, superadmin, manager, test, qc, advisor, accountant |
 | `server/tests/import-templates.test.ts` | UNIT_OR_API | 11 | owner, supplier, parts, hr, technician |
 | `server/tests/inspection-finding-measurements.test.ts` | UNIT_OR_API | 5 | test, technician, advisor, manager |
+| `server/tests/inspection-finding-not-applicable.test.ts` | UNIT_OR_API | 8 | test, manager |
 | `server/tests/inspection-finding-review.test.ts` | UNIT_OR_API | 15 | test, technician, advisor, manager, customer |
 | `server/tests/inspection-findings-summary.test.ts` | UNIT_OR_API | 3 | owner, customer, advisor |
 | `server/tests/inspection-findings.test.ts` | UNIT_OR_API | 22 | technician, frontdesk, advisor, callcenter, manager, customer |

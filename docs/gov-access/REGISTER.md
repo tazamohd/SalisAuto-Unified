@@ -1094,3 +1094,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Keyboard access in the app shell (`SkipLink`, `GlobalSearchPalette`), checked, 2026-12-24** — none found, none added, none touched. Focus order and focus rings only; nothing leaves the browser that did not before.
 
 **Sidebar end-to-end spec (`app/e2e/nav-journey.spec.ts`), checked, 2026-12-24** — none found, none added, none touched. Test and CI changes only.
+
+**"Not applicable" saved on an inspection check (migration 0197), checked, 2026-12-24** — none found, none added, none touched. It is the workshop's own checklist; the periodic technical inspection record (G-12) is a separate document and is not affected.

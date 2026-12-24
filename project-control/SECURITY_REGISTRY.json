@@ -12539,7 +12539,8 @@
       "server/drizzle/0193_job_card_promised_time.sql",
       "server/drizzle/0194_arrival_signoffs.sql",
       "server/drizzle/0195_delivery_signature_erasure.sql",
-      "server/drizzle/0196_job_card_notes.sql"
+      "server/drizzle/0196_job_card_notes.sql",
+      "server/drizzle/0197_inspection_finding_not_applicable.sql"
     ]
   },
   "authenticationSurface": [

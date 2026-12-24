@@ -246,7 +246,8 @@ const REVIEW_STATUS: Readonly<Record<InspectionFindingReviewStatus, { label: str
 function RepairFindings({ jobRef }: { jobRef: string }) {
   const { t, rtl } = usePreferences()
   const findings = useWholeCollection('inspectionFindings', { filter: { jobCardId: jobRef } })
-  const rows = findings.data ?? []
+  /* A check that does not apply to the car found nothing to repair. */
+  const rows = (findings.data ?? []).filter((finding) => finding.severity !== 'na')
 
   if (findings.isLoading) return <Loading inline label="Loading..." />
   if (findings.isError) return <p className="m-0 text-sm text-muted">{findings.error?.message}</p>
@@ -269,7 +270,7 @@ function RepairFindings({ jobRef }: { jobRef: string }) {
               </div>
               <span className="text-xs text-muted">
                 {rtl && finding.categoryAr ? finding.categoryAr : t(finding.category)}
-                {finding.severity !== 'ok' ? ` · ${t(SEVERITY_LABEL[finding.severity])}` : ''}
+                {finding.severity !== 'ok' && finding.severity !== 'na' ? ` · ${t(SEVERITY_LABEL[finding.severity])}` : ''}
               </span>
               {pendingReview ? (
                 <span className="text-xs text-muted">{t('Not added to the estimate until a supervisor approves it.')}</span>

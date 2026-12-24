@@ -18,7 +18,7 @@ import {
   RELEASED_REVIEW_STATUSES,
   type InspectionReadingKey,
 } from './inspection-points'
-import type { InspectionSeverity } from './inspection-api'
+import type { InspectionSeverity, InspectionVerdict } from './inspection-api'
 
 /** The pieces of the inspection board (`Inspection{,.Mobile,.Tablet}.dc.html`):
  *  the checklist cards, the result and evidence panels. The screen holds the
@@ -33,14 +33,13 @@ export type OutcomeCounts = Record<InspectionResult, number>
 export interface ChecklistModel {
   findingByKey: ReadonlyMap<string, Finding>
   mediaByFinding: ReadonlyMap<string, MediaRow[]>
-  naKeys: ReadonlySet<string>
   pendingKeys: ReadonlySet<string>
   /** Holds the grant that records findings: without it no control is drawn. */
   mayInspect: boolean
   /** Nothing can be saved now: no card, still loading, or past this stage. */
   locked: boolean
   onVerdict: (category: string, item: string, result: InspectionResult, severity?: InspectionSeverity) => void
-  onToggleNa: (category: string, item: string) => void
+  onNotApplicable: (category: string, item: string) => void
   onSaveNotes: (finding: Finding, patch: { internalNote?: string; customerNote?: string }) => void
   onSaveReadings: (finding: Finding, measurements: InspectionMeasurement[]) => void
 }
@@ -51,8 +50,9 @@ export function keyOf(category: string, item: string): string {
 
 /** The board asks for one of three results; the record holds five severities.
  *  `attention`, `urgent` and `unsafe` are all "needs repair", told apart by the
- *  chips that open under the row. */
-export function outcomeOf(severity: InspectionSeverity): InspectionResult {
+ *  chips that open under the row. A check that does not apply has none. */
+export function outcomeOf(severity: InspectionVerdict): InspectionResult | null {
+  if (severity === 'na') return null
   if (severity === 'ok') return 'ok'
   return severity === 'monitor' ? 'monitor' : 'repair'
 }
@@ -151,6 +151,7 @@ export function ResultPanel({
         key,
         entry: finding?.measurements?.find((measured) => measured.key === key),
         repair: finding ? outcomeOf(finding.severity) === 'repair' : false,
+        na: finding?.severity === 'na',
       }))
     }),
   )
@@ -163,7 +164,7 @@ export function ResultPanel({
       <ResultCounts counts={counts} />
       <ChecksRecorded checked={checked} total={total} />
       <dl className="m-0 flex flex-col gap-2.5 text-sm">
-        {readings.map(({ key, entry, repair }) => (
+        {readings.map(({ key, entry, repair, na }) => (
           <div key={key} className="flex items-baseline justify-between gap-3">
             <dt className="min-w-0 text-body">
               <BiLabel label={INSPECTION_READINGS[key].label} />
@@ -177,7 +178,7 @@ export function ResultPanel({
                   {format(key, entry.hundredths)}
                 </span>
               ) : (
-                <span className="text-muted">{t('Not measured')}</span>
+                <span className="text-muted">{t(na ? 'N/A' : 'Not measured')}</span>
               )}
             </dd>
           </div>
@@ -261,9 +262,16 @@ export function EvidencePanel({
 
 /** A result in words, for a reader who may not change it and for the findings
  *  this page only lists. The severity is added when it says more. */
-function OutcomeChip({ severity }: { severity: InspectionSeverity }) {
+function OutcomeChip({ severity }: { severity: InspectionVerdict }) {
   const { t, rtl } = usePreferences()
   const outcome = outcomeOf(severity)
+  if (!outcome) {
+    return (
+      <span className="inline-flex flex-shrink-0 items-center whitespace-nowrap rounded-full bg-chip px-2.5 py-1 text-xs font-semibold text-heading">
+        {t('N/A')}
+      </span>
+    )
+  }
   const label = INSPECTION_RESULT_LABELS[outcome]
   const raised = severity === 'urgent' || severity === 'unsafe'
   return (
@@ -288,12 +296,12 @@ export function CategoryCard({
   model: ChecklistModel
 }) {
   const { rtl } = usePreferences()
-  const { findingByKey, naKeys } = model
+  const { findingByKey } = model
   const keys = category.items.map((item) => keyOf(category.label, item))
-  const done = keys.filter((key) => findingByKey.has(key) || naKeys.has(key)).length
+  const done = keys.filter((key) => findingByKey.has(key)).length
   const outcomes = keys.flatMap((key) => {
     const finding = findingByKey.get(key)
-    return finding ? [outcomeOf(finding.severity)] : []
+    return (finding && outcomeOf(finding.severity)) ?? []
   })
   const worst = WORST_FIRST.find((entry) => outcomes.includes(entry.key))
 
@@ -339,7 +347,7 @@ function ChecklistRow({ category, item, model }: { category: string; item: strin
   const key = keyOf(category, item)
   const finding = model.findingByKey.get(key)
   const outcome = finding ? outcomeOf(finding.severity) : null
-  const na = !finding && model.naKeys.has(key)
+  const na = finding?.severity === 'na'
   const pending = model.pendingKeys.has(key)
   /* The server refuses a new severity once the customer can see the finding. */
   const released = finding ? RELEASED_REVIEW_STATUSES.has(finding.reviewStatus) : false
@@ -350,7 +358,7 @@ function ChecklistRow({ category, item, model }: { category: string; item: strin
       <div className="flex items-center gap-2">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-heading">
           <BiLabel label={item} />
-          {finding && readingKeys.length > 0 ? (
+          {finding && !na && readingKeys.length > 0 ? (
             <ReadingSummary keys={readingKeys} measurements={finding.measurements ?? []} />
           ) : null}
         </span>
@@ -366,7 +374,7 @@ function ChecklistRow({ category, item, model }: { category: string; item: strin
         ) : finding ? (
           <OutcomeChip severity={finding.severity} />
         ) : null}
-        {finding ? (
+        {finding && !na ? (
           <button
             type="button"
             onClick={() => setExpanded((was) => !was)}
@@ -378,18 +386,22 @@ function ChecklistRow({ category, item, model }: { category: string; item: strin
             <Icon name={expanded ? 'ChevronUp' : 'Camera'} size={16} />
           </button>
         ) : model.mayInspect ? (
-          /* An unanswered point can be marked as not applying to this car. The
-           * record has no such value, so it counts here and is not saved. */
+          /* An unanswered point can be marked as not applying to this car. Like
+           * every result it is saved at once, and choosing a result replaces it. */
           <button
             type="button"
             aria-pressed={na}
             aria-label={`${t('N/A')} — ${t(item)}`}
             title={t('Not applicable to this vehicle')}
-            disabled={model.locked || pending}
-            onClick={() => model.onToggleNa(category, item)}
+            disabled={model.locked}
+            aria-disabled={pending || undefined}
+            onClick={() => {
+              if (!pending && !na) model.onNotApplicable(category, item)
+            }}
             className={cn(
               SQUARE,
               'text-xs font-semibold',
+              pending && 'cursor-progress opacity-60',
               na ? 'border-border-strong bg-chip text-heading' : 'border-border bg-card text-muted hover:bg-row-hover',
             )}
           >
@@ -435,7 +447,7 @@ function ChecklistRow({ category, item, model }: { category: string; item: strin
         </div>
       ) : null}
 
-      {expanded && finding ? (
+      {expanded && finding && !na ? (
         <FindingDetails
           finding={finding}
           media={finding._id ? (model.mediaByFinding.get(finding._id) ?? []) : []}

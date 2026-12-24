@@ -38,6 +38,7 @@ import { hasPermission, requireDifferentApprover } from '../../security/permissi
 import type { MediaStore } from '../../storage/media'
 import { assertTransition } from '../../writers/writers'
 import * as repo from './inspection.repository'
+import { assertNotApplicableIsBare } from './not-applicable'
 import type { EstimateRow, FindingRow } from './inspection.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
@@ -104,6 +105,7 @@ export async function createFinding(
    * 404s here rather than at the insert's foreign key. */
   const job = await findOne(tx, jobsDef(), jobCardIdParam)
   assertIntakeOnly(principal, job, isPlainArrivalWalkaround(input))
+  assertNotApplicableIsBare(input)
 
   const row = await repo.insertFinding(tx, {
     id: ulid(),
@@ -222,6 +224,7 @@ export async function requestCheck(
 ): Promise<Record<string, unknown>> {
   const before = await lockFinding(tx, id)
   gate(before.reviewStatus, 'check_requested')
+  if (before.severity === 'na') throw ruleViolated('A check marked not applicable has nothing to review.', 'severity')
 
   const photo = await repo.findLivePhotoOf(tx, before.id)
   if (!photo) throw ruleViolated('Attach at least one photo before asking for a check.', 'media')

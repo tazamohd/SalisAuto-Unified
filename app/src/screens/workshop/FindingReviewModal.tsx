@@ -95,7 +95,8 @@ export function FindingReviewModal({ finding, onClose }: { finding: InspectionFi
 
   const stage = finding.reviewStatus
   let body: ReactNode
-  if (stage === 'recorded' && can('jobcards', 'e', role)) {
+  /* A check that does not apply to the car has nothing to review. */
+  if (stage === 'recorded' && finding.severity !== 'na' && can('jobcards', 'e', role)) {
     body = <RequestCheckForm findingId={ref} busy={busy} run={run} />
   } else if (stage === 'check_requested' && can('jobcards', 'a', role)) {
     body = <SupervisorForm findingId={ref} busy={busy} run={run} />

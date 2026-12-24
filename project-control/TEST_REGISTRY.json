@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1268,
-    "cases": 12067,
+    "suites": 1269,
+    "cases": 12077,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 731,
       "SECURITY": 347,
-      "UNIT_OR_API": 8755,
+      "UNIT_OR_API": 8765,
       "CONTRACT": 718,
       "DATA_FIDELITY": 23
     }
@@ -17005,9 +17005,10 @@
       "cases": [
         "lists a real finding against the real vehicle its job belongs to",
         "counts failed and unsafe findings in the KPIs",
+        "lists a check marked not applicable, counts it in no tile and offers it no review",
         "counts a vehicle once however many findings it has, across the whole log"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -17974,13 +17975,14 @@
         "does not lower an unsafe finding when Needs repair is pressed again",
         "locks the result and the customer wording once the customer can see the finding",
         "leaves the arrival walkaround out and lists findings that are not on the checklist",
-        "marks an unanswered check as not applicable, and takes it back",
+        "saves a check as not applicable as soon as it is marked",
+        "shows a saved N/A on reopening: answered, counted in no result, and replaced by choosing one",
         "will not build an estimate on a checklist that is not finished",
         "shows a reader without the grant each result in words",
         "lists every figure the checklist takes, in orange where it is behind a repair",
         "names the results in the workshop’s Arabic, not the dictionary’s acknowledgement"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -42176,6 +42178,69 @@
         "test",
         "technician",
         "advisor",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INSPECTION-FINDING-NOT-APPLICABLE-TEST-TS",
+      "file": "server/tests/inspection-finding-not-applicable.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "saving a check as not applicable",
+        "what it may not carry",
+        "where it is left out"
+      ],
+      "cases": [
+        "stores it, serves it back, and lets a result replace it",
+        "takes a plain result back to not applicable",
+        "refuses a reading on create, on marking a measured check, and on a check already marked",
+        "refuses an estimate line",
+        "never enters the review, photo or not",
+        "counts in no tile of the inspections summary",
+        "is not in the health-check report",
+        "is no sign of a vehicle’s health: a later card of nothing but N/A does not hide the last real inspection"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": "GET",
+          "path": "/inspection-findings",
+          "norm": "inspection-findings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/inspection-findings/${id}",
+          "norm": "inspection-findings/*"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${id}/request-check",
+          "norm": "inspection-findings/*/request-check"
+        },
+        {
+          "method": "GET",
+          "path": "/inspection-findings/summary",
+          "norm": "inspection-findings/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/health-check-report",
+          "norm": "jobs/*/health-check-report"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicle-health",
+          "norm": "vehicle-health"
+        }
+      ],
+      "touchesRoles": [
+        "test",
         "manager"
       ]
     },
