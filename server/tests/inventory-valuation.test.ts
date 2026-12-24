@@ -203,6 +203,29 @@ describe('the valuation covers the whole stock, not the first page', () => {
     expect((after.retailValueHalalas as number) - (before.retailValueHalalas as number)).toBe(23634)
   })
 
+  it('values the stock at cost even where a part carries no cost, and says how many', async () => {
+    const before = await valuation('owner')
+    /* A part nobody priced: what it cost is what the books say, which is
+     * nothing. The stock is still stock. */
+    await createPart({
+      sku: 'VAL-NO-COST-1',
+      openingStock: 5,
+      priceHalalas: 500,
+      reorderLevel: 1,
+    })
+    const after = await valuation('owner')
+
+    /* The basis does not move off the cost because one part has no cost: the
+     * sell price is a different answer to a different question. */
+    expect(after.basis).toBe('cost')
+    /* Five units at no cost add nothing to the value — they count as zero. */
+    expect((after.costValueHalalas as number) - (before.costValueHalalas as number)).toBe(0)
+    /* And the reply says how many parts are like that, so the screen can
+     * warn that the figure is a lower bound. */
+    expect(after.partsWithoutCost - before.partsWithoutCost).toBe(1)
+    expect(after.unitsOnHand - before.unitsOnHand).toBe(5)
+  })
+
   it('counts reserved units as on hand but not as available', async () => {
     const before = await valuation('owner')
     const part = await createPart({
@@ -309,8 +332,10 @@ describe('the field rules decide what the wire carries', () => {
     const parts = await valuation('parts')
     expect(parts.costValueHalalas).not.toBeNull()
     expect(parts.costValueHalalas).toBeGreaterThan(0)
-    /* The basis and the parts-without-cost count cannot disagree. */
-    if (parts.basis === 'cost') expect(parts.partsWithoutCost).toBe(0)
+    /* The stock is valued at cost, and the count of the parts nobody priced
+     * is reported beside the figure: when that count is above zero the
+     * figure is a lower bound, not a different basis. */
+    expect(parts.basis).toBe('cost')
     expect(parts.basis).not.toBe('units')
   })
 
