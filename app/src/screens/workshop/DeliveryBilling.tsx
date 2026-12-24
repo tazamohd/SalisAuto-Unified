@@ -55,6 +55,12 @@ const DESK_METHODS: readonly { value: PaymentMethod; label: string }[] = [
  *  the same one the Register Payment route applies). */
 const PAYABLE: ReadonlySet<string> = new Set(INVOICE_PAYABLE_STATUSES)
 
+/** Whether an invoice's balance is an amount the customer can be told. The
+ *  server works a balance out whatever the status, so a cancelled or rejected
+ *  invoice carries its whole total; only one that can take money is owed, and
+ *  a paid one says nothing is left. */
+const statesAmountDue = (status: string): boolean => PAYABLE.has(status) || status === 'paid'
+
 /** How the desk settles (finance F1-09, H3): the whole balance now, part of
  *  it now, or nothing now with the invoice left open on the customer's
  *  account (F1-07 D1; the gate pass decides whether the car may leave). */
@@ -439,7 +445,7 @@ export function DeliveryBilling({
                     <MonoId id={row.id} />
                     <StatusChip tone={statusTone(row.status)}>{t(row.status.replace(/_/g, ' '))}</StatusChip>
                   </span>
-                  {row.balanceHalalas != null && row.status !== 'draft' ? (
+                  {row.balanceHalalas != null && statesAmountDue(row.status) ? (
                     <span className="text-sm text-muted">
                       {t('Amount due')}{' '}
                       <Money
@@ -580,8 +586,9 @@ export function InvoicePreview({
       </div>
 
       {/* `Delivery.dc.html` leads with what the customer owes. The balance is the
-       * server's, and a draft owes nothing yet, so it shows its total alone. */}
-      {invoice.status !== 'draft' && invoice.balanceHalalas != null ? (
+       * server's. A draft, a cancelled or a rejected invoice owes nothing
+       * (`statesAmountDue`), so it shows its total alone. */}
+      {statesAmountDue(invoice.status) && invoice.balanceHalalas != null ? (
         <div className="flex flex-col gap-1 rounded-lg bg-inset p-3 desktop:p-5">
           <BiLabel label="Amount due incl. VAT" inline size="sm" />
           <Money
