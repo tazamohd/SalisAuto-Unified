@@ -42,6 +42,11 @@ export default defineConfig({
       '@contract/rules/procurement': fileURLToPath(
         new URL('../packages/contract/src/rules/procurement', import.meta.url),
       ),
+      /* The permission-matrix entity alone, for the two route-split admin
+       * screens that ask which modules a tenant may not override. */
+      '@contract/rbac-matrix': fileURLToPath(
+        new URL('../packages/contract/src/entities/rbac-matrix', import.meta.url),
+      ),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },

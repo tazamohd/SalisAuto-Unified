@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-23 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-24 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 | DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | token | — | — | 3 | `server/src/routes/rbac-matrix.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:module/:role` | admin:v | token | — | — | 2 | `server/src/routes/rbac-matrix.ts` |
 | PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | admin:e | token | — | — | 3 | `server/src/routes/rbac-matrix.ts` |
-| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e | token | — | — | 2 | `server/src/routes/rbac-matrix.ts` |
 | DELETE | `/api/v1/admin/sso` | admin:e | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/admin/sso` | admin:v | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | PUT | `/api/v1/admin/sso` | admin:e | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
