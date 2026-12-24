@@ -1916,8 +1916,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 105930,
-      "lines": 1280,
+      "bytes": 106467,
+      "lines": 1286,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4182,8 +4182,8 @@
     {
       "path": "data-import/README.md",
       "section": "data-import",
-      "bytes": 15725,
-      "lines": 171,
+      "bytes": 15878,
+      "lines": 172,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
