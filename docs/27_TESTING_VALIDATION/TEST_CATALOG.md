@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1242 spec files containing 11809 test cases.
+1243 spec files containing 11820 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 906 | 8506 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 907 | 8517 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 70 | 738 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 58 | 707 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 411 | 5257 |
+| server | 412 | 5268 |
 | app | 629 | 5084 |
 | browser | 160 | 1099 |
 
@@ -1092,6 +1092,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/ledger-invariants.test.ts` | UNIT_OR_API | 19 | accountant |
 | `server/tests/ledger-posting.test.ts` | UNIT_OR_API | 7 | accountant, procurement |
 | `server/tests/ledger-reports.test.ts` | UNIT_OR_API | 12 | accountant, owner, frontdesk, advisor, manager |
+| `server/tests/ledger-workshop-day.test.ts` | UNIT_OR_API | 11 | owner, accountant, procurement |
 | `server/tests/ledger.test.ts` | UNIT_OR_API | 11 | accountant, technician, owner |
 | `server/tests/lifecycle-transitions.test.ts` | UNIT_OR_API | 27 | owner, accountant |
 | `server/tests/line-quantity.test.ts` | UNIT_OR_API | 22 | advisor, accountant, owner |
