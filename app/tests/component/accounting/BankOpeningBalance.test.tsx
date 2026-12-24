@@ -10,6 +10,7 @@ import { BankAccountManagement } from '@/screens/accounting/BankAccountManagemen
 import {
   defaultOpeningAsOf,
   openingBalanceHalalas,
+  openingBalanceInput,
 } from '@/screens/accounting/BankOpeningBalanceForm'
 
 /** FI6 — a bank account takes an opening balance, on the Bank Account
@@ -150,10 +151,20 @@ describe('The balance as typed, and the day it is meant for', () => {
     expect(defaultOpeningAsOf({ firstStatementDate: '2027-01-01' })).toBe('2026-12-31')
   })
 
+  it('opens on the recorded day for an account that has one, whatever its first line', () => {
+    expect(defaultOpeningAsOf({ firstStatementDate: '2026-11-03', openingAsOf: '2026-08-31' })).toBe('2026-08-31')
+    expect(defaultOpeningAsOf({ firstStatementDate: null, openingAsOf: '2026-08-31' })).toBe('2026-08-31')
+    expect(defaultOpeningAsOf({ firstStatementDate: '2026-11-03', openingAsOf: null })).toBe('2026-11-02')
+  })
+
   it('reads today in the workshop’s own zone', () => {
     const now = new Date('2026-12-17T23:30:00Z')
     expect(defaultOpeningAsOf({ firstStatementDate: null }, now, 'America/New_York')).toBe('2026-12-17')
     expect(defaultOpeningAsOf({ firstStatementDate: null }, now, 'Asia/Riyadh')).toBe('2026-12-18')
+  })
+
+  it.each([0, 5, 99, 100, 150_075, 2_000_000, -5, -20_050, -50_000, 999_999_999_999])('puts %i halalas back in the field as the same halalas', (halalas) => {
+    expect(openingBalanceHalalas(openingBalanceInput(halalas))).toBe(halalas)
   })
 
   it('opens on today in Riyadh for an account with no line yet', () => {
@@ -276,6 +287,35 @@ describe('BankAccountManagement — Set opening balance', () => {
     await waitFor(() => expect(state.api!.bankAccounts).toHaveBeenCalledTimes(2))
     expect(await screen.findByText('Opening balance recorded')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('changes a recorded balance from what is recorded: correcting the amount leaves the day where it was', async () => {
+    const { dialog, field } = await openForm('ANB Operating', 'Change opening balance')
+    expect(within(dialog).getByText('Change opening balance')).toBeInTheDocument()
+    expect(within(dialog).queryByText('Set opening balance')).not.toBeInTheDocument()
+    /* Recorded at the close of 1 November; the day before the first line, the
+     * default for an account with none recorded, would be 31 October. */
+    expect(field(/^As of/).value).toBe('2026-11-01')
+    expect(field(/^Opening balance \(SAR\)/).value).toBe('20000.00')
+
+    fireEvent.change(field(/^Opening balance \(SAR\)/), { target: { value: '20,000.50' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(state.set).toHaveBeenCalledTimes(1))
+    expect(state.set).toHaveBeenCalledWith({ account: 'ANB Operating', openingBalanceHalalas: 2_000_050, asOf: '2026-11-01' })
+  })
+
+  it('and correcting the day leaves the amount where it was', async () => {
+    const { dialog, field } = await openForm('ANB Operating', 'Change opening balance')
+    fireEvent.change(field(/^As of/), { target: { value: '2026-10-31' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(state.set).toHaveBeenCalledTimes(1))
+    expect(state.set).toHaveBeenCalledWith({ account: 'ANB Operating', openingBalanceHalalas: 2_000_000, asOf: '2026-10-31' })
+  })
+
+  it('opens empty on the amount for an account with none recorded', async () => {
+    const { dialog, field } = await openForm('Al Rajhi Reserve')
+    expect(within(dialog).getByText('Set opening balance')).toBeInTheDocument()
+    expect(field(/^Opening balance \(SAR\)/).value).toBe('')
   })
 
   it('opens on today in the workshop’s own zone for an account with no line yet', async () => {
