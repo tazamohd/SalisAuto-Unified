@@ -241,14 +241,6 @@ cd app && npm run port-design
 
 ## Deployment
 
-### GitHub Pages
-
-Automatic deployment on push to `main` via `.github/workflows/deploy-pages.yml`.
-
-- Sets `VITE_BASE_PATH` to the repository name
-- Builds from `app/` directory
-- Deploys via `actions/deploy-pages@v4`
-
 ### Vercel
 
 Configuration in `vercel.json`:

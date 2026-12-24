@@ -8,7 +8,7 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-22
+**Sources as of:** 2026-12-24
 
 ## Coverage
 
@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 293 tables |
 | Relationship catalogue | `server/src/db/schema/` | 897 relationships |
-| API reference | the route files | 1586 endpoints |
+| API reference | the route files | 1591 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 615 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 157 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
