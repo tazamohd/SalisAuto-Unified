@@ -458,6 +458,10 @@ export const jobCardRow = appRow({
    *  only: the plate belongs to the vehicle. The customer's phone is not here on
    *  purpose; it is contact data and stays behind the customer register. */
   plate: z.string().nullable(),
+  /** The service bay the car is in, by the names the bay carries now. Null when
+   *  it is in none, or the card is past the stages that hold a bay. */
+  bayName: z.string().nullable(),
+  bayNameAr: z.string().nullable(),
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),
@@ -505,6 +509,26 @@ export const jobWorkLine = z.object({
   note: z.string().nullable(),
 })
 export type JobWorkLine = z.infer<typeof jobWorkLine>
+
+/** Work the customer said no to on this card, named so nobody fits it. */
+export const jobDeclinedWork = z.object({
+  id: ulid,
+  description: z.string(),
+  descriptionAr: z.string().nullable(),
+})
+export type JobDeclinedWork = z.infer<typeof jobDeclinedWork>
+
+/** `GET /jobs/:id/work-lines`. `loggedMinutes` is the net time of the timers
+ *  already stopped on the card, as far as the reader may see them: a
+ *  technician's own, everybody's for a manager. A live timer is not in it. */
+export const jobWorkLines = z.object({
+  jobCardId: ulid,
+  stage: z.string(),
+  rows: z.array(jobWorkLine),
+  declined: z.array(jobDeclinedWork),
+  loggedMinutes: z.number().int(),
+})
+export type JobWorkLines = z.infer<typeof jobWorkLines>
 
 /** `POST /jobs/:id/work-lines/:lineId/done` — optional note ("pads 4mm, discs ok"). */
 export const jobWorkLineDone = z.object({ note: z.string().trim().max(500).optional() }).strict()

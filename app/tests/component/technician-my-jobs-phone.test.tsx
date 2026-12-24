@@ -4,18 +4,12 @@ import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 import { TechnicianPortalMyJobs } from '@/screens/portals/technician/TechnicianPortalMyJobs'
 
-/** Section 2 — My Jobs on a phone (390x844).
- *
- *  The board is the same board: the same jobs, the same stages, the same
- *  destinations. What changes is what a technician sees first. The job in
- *  hand and its «Open the job» control stay at the top of the page; the
- *  counts become a three-up row of tiles rather than a line that wraps; and
- *  the note about pausing with a reason — which offers nothing to press —
- *  drops to the end of the content instead of heading the queue.
+/** My Jobs on a phone (390x844), as `TechMyJobs.Mobile.dc.html` orders it: the
+ *  vehicle in hand, its timer, its tasks, then what comes next.
  *
  *  The jobs are mocked here rather than read from the fixture build, because
  *  this board's composition depends on a card being in the repair stage:
- *  that is what puts a job "in hand" and draws the primary action at all. */
+ *  that is what puts a job "in hand" and draws the tasks at all. */
 const h = vi.hoisted(() => ({
   state: { jobs: [] as Record<string, unknown>[], error: null as unknown },
 }))
@@ -96,16 +90,17 @@ const precedes = (first: Element, second: Element) =>
   (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
 describe('TechnicianPortalMyJobs — the phone composition', () => {
-  it('keeps the job in hand and its action above the queue', async () => {
+  it('keeps the job in hand and its way in above the queue', async () => {
     setViewportWidth(390)
     renderWithProviders(<TechnicianPortalMyJobs />, { role: 'technician' })
     await screen.findByText('A3F8B2C1')
 
     const open = screen.getByText('Open the job')
-    const next = screen.getByText('Next')
-    expect(precedes(open, next)).toBe(true)
-    /* A 56px target, not a row the glove has to hit precisely. */
-    expect(open.className).toMatch(/min-h-14/)
+    expect(precedes(open, screen.getByText('Up next'))).toBe(true)
+    /* In repair the bar's 52px send is the main action, and this is the
+     * board's 44px secondary; before repair it is the main one, at 56px. */
+    expect(open.className).toMatch(/\bh-11\b/)
+    expect(open.className).not.toMatch(/min-h-14/)
     /* The same job, the same destination as on the wide board. */
     expect(screen.getByRole('link', { name: /Fatima Al-Zahrani/ })).toHaveAttribute(
       'href',
@@ -113,29 +108,21 @@ describe('TechnicianPortalMyJobs — the phone composition', () => {
     )
   })
 
-  it('stacks the counts as tiles and sends the «not offered» note to the end', async () => {
+  it('reads vehicle, timer, tasks, up next on a phone, and tasks before the timer on a desk', async () => {
     setViewportWidth(390)
-    const { container } = renderWithProviders(<TechnicianPortalMyJobs />, { role: 'technician' })
+    const phone = renderWithProviders(<TechnicianPortalMyJobs />, { role: 'technician' })
     await screen.findByText('A3F8B2C1')
+    const region = (name: string) => screen.getByRole('region', { name })
+    expect(precedes(region('Now'), region('Job Timer'))).toBe(true)
+    expect(precedes(region('Job Timer'), region('Tasks'))).toBe(true)
+    expect(precedes(region('Tasks'), region('Up next'))).toBe(true)
+    expect(precedes(region('Up next'), region('Waiting'))).toBe(true)
+    phone.unmount()
 
-    const figures = container.querySelector('dl[aria-label]')!
-    expect(figures.className).toMatch(/grid-cols-3/)
-
-    const note = screen.getByText('Pause with a reason')
-    const waiting = screen.getByText('Waiting')
-    expect(precedes(waiting, note)).toBe(true)
-  })
-
-  it('keeps the wide board on a desktop: a wrapping figure line, the note first', async () => {
-    const { container } = renderWithProviders(<TechnicianPortalMyJobs />, { role: 'technician' })
+    setViewportWidth(1280)
+    renderWithProviders(<TechnicianPortalMyJobs />, { role: 'technician' })
     await screen.findByText('A3F8B2C1')
-
-    const figures = container.querySelector('dl[aria-label]')!
-    expect(figures.className).not.toMatch(/grid-cols-3/)
-
-    const note = screen.getByText('Pause with a reason')
-    const waiting = screen.getByText('Waiting')
-    expect(precedes(note, waiting)).toBe(true)
+    expect(precedes(region('Tasks'), region('Job Timer'))).toBe(true)
   })
 
   it('keeps the empty and error states on a phone', async () => {

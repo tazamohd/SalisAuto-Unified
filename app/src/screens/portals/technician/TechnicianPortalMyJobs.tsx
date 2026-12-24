@@ -1,28 +1,20 @@
 // Design: project/workshop-flow/TechMyJobs.dc.html
-import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { StatusChip } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { Bilingual } from '@/components/ui/Bilingual'
 import { BoardPage } from '@/components/shell/BoardPage'
-import { NotAvailable } from '@/components/shell/NotAvailable'
-import { TechnicianRepairPanel } from '../TechnicianRepairPanel'
-import { isLive } from '@/data/repository'
+import { isLive, jobTimerApi } from '@/data/repository'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
-import { jobTimerApi } from '@/data/repository'
-import { cn } from '@/lib/cn'
+import { formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import type { JobRow } from '@/screens/workshop/stages'
 import { isDone } from '../portal-data'
-import { formatHm, useServerClock } from './time-clock-parts'
-
-type Job = JobRow
+import { useRepairWork } from '../repair-work'
+import { JobList, SendAction, SentCard, TasksCard, TimerCard, VehicleCard, type SentJob } from './my-jobs-parts'
 
 /** Stages a technician is working in. A job that is booked, awaiting delivery
  *  or closed is assigned to them but not "active". */
@@ -37,13 +29,10 @@ const WAITING_LABEL: Readonly<Record<string, string>> = {
   qc: 'With quality control',
 }
 
-/** Position on the six-stage workshop rail, as a percentage — the job's own
- *  stage, not an estimate. */
-const progressOf = (job: Job) => Math.round(((railIndexFor(job.stage) + 1) / WORKSHOP_STAGES.length) * 100)
-
-/** My Jobs — a technician's own work queue, laid out as the workshop-floor
- *  tablet's «مهامي» board (`TechMyJobs.dc.html`): a navy header with the
- *  technician and their counts, then Now · Next · Waiting as large touch cards.
+/** My Jobs — the technician's own work, laid out as the workshop floor's
+ *  «مهامي» board (`TechMyJobs.dc.html`): the vehicle in hand, the timer on it,
+ *  its approved work ticked off, the hand-over to quality control, and what
+ *  comes next.
  *
  *  `useCollection('jobs')` needs no client-side filter to "my" jobs: the
  *  server's row-level security narrows a `technician`-scoped principal
@@ -51,21 +40,22 @@ const progressOf = (job: Job) => Math.round(((railIndexFor(job.stage) + 1) / WOR
  *  `assigned_tech_id` is theirs before the row ever reaches this screen
  *  (`0002_own_scope_tech.sql`).
  *
- *  The sections are drawn from the card's own stage, nothing inferred:
- *  inspection and repair are Now, check-in is Next, and estimate (the customer
- *  is deciding) and QC (the inspector has it) are Waiting. The timer line on a
- *  Now card is the live `GET /job-timer/current` entry, only on the job it
- *  names. What the artboard shows and the API does not carry — the bay, the
- *  branch, hours worked today, the rework count, a parts arrival time and an
- *  insurer hold — is left out rather than simulated.
+ *  Which job is where comes from the card's own stage, nothing inferred:
+ *  inspection and repair are in the technician's hands, estimate (the customer
+ *  is deciding) and QC (the inspector has it) wait on somebody else, and the
+ *  rest are up next. The board draws one job; a technician with several sees
+ *  the others behind it, and the one their timer is on is always the one in
+ *  hand.
  *
  *  This is the technician's one job list. `/technician-app-jobs` and
- *  `/technician-mobile` were retired into it and redirect here; the Active and
- *  Assigned counts and the per-job stage progress are what those offered. */
+ *  `/technician-mobile` were retired into it and redirect here; the counts at
+ *  the end are what those offered. */
 export function TechnicianPortalMyJobs() {
-  const { t } = usePreferences()
-  const { userName, roleMeta, can } = useSession()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
+  const { userName } = useSession()
+  const [sent, setSent] = useState<SentJob | null>(null)
+  const [movedOn, setMovedOn] = useState(false)
   /* RLS (`r_own`) narrows this to the caller's jobs; the page ceiling keeps
    * open jobs from being pushed off a 25-row default page by finished ones. */
   const { data, isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
@@ -76,64 +66,54 @@ export function TechnicianPortalMyJobs() {
     enabled: jobTimerApi !== null,
   })
   const entry = timer.data?.entry ?? null
-  const nowMs = useServerClock(timer.data?.serverNow)
-  const timerMinutes = entry ? Math.max(0, Math.floor((nowMs - Date.parse(entry.startedAt)) / 60_000) - entry.pausedMinutes) : 0
+  const today = formatDualDate(new Date())
 
   const open = jobs.filter((j) => !isDone(j) && j.st !== 'cancelled')
-  const active = jobs.filter((j) => ACTIVE_STAGES.has(j.stage ?? ''))
-  const now = open.filter((j) => NOW_STAGES.has(j.stage ?? ''))
+  const inHand = open.filter((j) => NOW_STAGES.has(j.stage ?? ''))
   const waiting = open.filter((j) => WAITING_LABEL[j.stage ?? ''])
-  const next = open.filter((j) => !NOW_STAGES.has(j.stage ?? '') && !WAITING_LABEL[j.stage ?? ''])
-  const done = jobs.filter(isDone)
+  const upcoming = open.filter((j) => !NOW_STAGES.has(j.stage ?? '') && !WAITING_LABEL[j.stage ?? ''])
 
-  const counts = [
-    { label: 'Active Jobs', value: active.length },
-    { label: 'Assigned Jobs', value: jobs.length },
-    { label: 'Completed', value: done.length },
-  ]
+  const focus =
+    inHand.find((job) => entry !== null && (entry.jobCardId === job._id || entry.jobCode === job.id)) ??
+    inHand.find((job) => job.stage === 'repair') ??
+    inHand[0] ??
+    null
 
-  const timerOn = (job: Job) =>
-    entry !== null && (entry.jobCardId === job._id || entry.jobCode === job.id) ? entry : null
-
-  /* The job in hand: the one with the timer on it if there is one, else the
-   * first on the car. Everything the board draws for "my job" — the approved
-   * work ticked off, the hand-over to quality control — is the repair panel the
-   * job screen already uses, so the two cannot disagree. */
-  const focus = now.find((job) => timerOn(job)) ?? now[0] ?? null
-  const others = now.filter((job) => job !== focus)
-  const focusTimer = focus ? timerOn(focus) : null
-  const mayEdit = can('jobcards', 'e') && isLive
+  /* The sent job may still read as in hand until the list is read again. */
+  const behind = sent ? inHand.filter((job) => job.id !== sent.job.id) : inHand.filter((job) => job !== focus)
+  const queue = (
+    <>
+      <JobList
+        title="Up next"
+        jobs={[...behind, ...upcoming]}
+        chip={(job) =>
+          NOW_STAGES.has(job.stage ?? '') ? <StatusChip tone="progress">{t('Also in hand')}</StatusChip> : null
+        }
+        empty={
+          <>
+            <span className="text-sm font-semibold text-heading">{t('No other jobs assigned')}</span>
+            <span className="text-xs text-muted">{t('A job shows up here as soon as it is assigned to you.')}</span>
+          </>
+        }
+      />
+      {waiting.length > 0 ? (
+        <JobList
+          title="Waiting"
+          jobs={waiting}
+          chip={(job) => <StatusChip tone="attention">{t(WAITING_LABEL[job.stage ?? ''] ?? '')}</StatusChip>}
+        />
+      ) : null}
+    </>
+  )
 
   return (
     <BoardPage
       crumbs={[{ label: 'Technicians & bays', to: '/service-bay-dashboard' }]}
       title="My jobs"
-      subtitle={`${userName} · ${t(roleMeta.label)}`}
+      subtitle={isMobile || !today ? userName : `${userName} · ${rtl ? today.hijri : today.gregorian}`}
       backTo="/service-bay-dashboard"
       ownsChrome={false}
     >
-      {!isError && !isLoading ? (
-        <dl
-          className={cn('m-0', isMobile ? 'grid grid-cols-3 gap-2' : 'flex flex-wrap gap-6')}
-          aria-label={t('Key figures')}
-        >
-          {counts.map((c) => (
-            <div
-              key={c.label}
-              className={cn(
-                'flex flex-col-reverse items-start',
-                isMobile && 'min-w-0 rounded-lg border border-border bg-card px-3 py-2',
-              )}
-            >
-              <dt className={cn('text-muted', isMobile ? 'text-[11px] leading-tight' : 'text-xs')}>{t(c.label)}</dt>
-              <dd dir="ltr" className="m-0 font-mono text-2xl font-bold text-heading">
-                {c.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
       {isError ? (
         <Card>
           <ErrorState title={t("Couldn't load this")} description={error?.message} onRetry={() => void refetch()} />
@@ -142,168 +122,117 @@ export function TechnicianPortalMyJobs() {
         <Card>
           <Loading label="Loading job cards..." />
         </Card>
-      ) : jobs.length === 0 ? (
-        <Card>
-          <EmptyState
-            icon="Clipboard"
-            title={t('No jobs assigned')}
-            description={t('Work assigned to you shows up here as soon as an advisor hands it to your bay.')}
-          />
-        </Card>
       ) : (
-        <div className="flex flex-col gap-6">
-          {focus ? (
-            <div
-              className={cn(
-                'grid grid-cols-1 items-start gap-6',
-                !isMobile && 'lg:grid-cols-[minmax(0,1fr)_320px]',
-              )}
-            >
-              <div className="flex min-w-0 flex-col gap-4">
-                <JobSection title="Now" jobs={[focus]} emphasis>
-                  {() =>
-                    focusTimer ? (
-                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-blue-ink">
-                        <Icon name="Clock" size={16} />
-                        {t(focusTimer.status === 'paused' ? 'Timer paused on this job' : 'Timer running on this job')}
-                        {' · '}
-                        <span dir="ltr" role="timer" aria-label={t('Time on job')} className="font-mono">
-                          {formatHm(timerMinutes)}
-                        </span>
-                      </span>
-                    ) : null
-                  }
-                </JobSection>
-                {focus.stage === 'repair' ? <TechnicianRepairPanel job={focus} mayEdit={mayEdit} /> : null}
-              </div>
-              <div className="flex min-w-0 flex-col gap-4">
-                {isMobile ? null : (
-                  <NotAvailable
-                    title="Pause with a reason"
-                    reason="Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen."
-                  />
-                )}
-                <JobSection title="Next" jobs={next} />
-                <JobSection title="Waiting" jobs={waiting} />
-                {isMobile ? (
-                  <NotAvailable
-                    title="Pause with a reason"
-                    reason="Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen."
-                  />
-                ) : null}
-              </div>
-            </div>
+        <div className="flex flex-col gap-3 pb-6 desktop:gap-6 desktop:pb-0">
+          {sent ? (
+            <>
+              <SentCard
+                sent={sent}
+                onNext={
+                  behind.length > 0
+                    ? () => {
+                        setSent(null)
+                        setMovedOn(true)
+                      }
+                    : null
+                }
+              />
+              {queue}
+            </>
+          ) : jobs.length === 0 ? (
+            <Card>
+              <EmptyState
+                icon="Clipboard"
+                title={t('No jobs assigned')}
+                description={t('Work assigned to you shows up here as soon as an advisor hands it to your bay.')}
+              />
+            </Card>
+          ) : focus ? (
+            <JobInHand
+              key={focus._id ?? focus.id}
+              job={focus}
+              queue={queue}
+              takeFocus={movedOn}
+              onSent={(minutes) => setSent({ job: focus, minutes })}
+            />
           ) : (
-            <div
-              className={cn('grid grid-cols-1 items-start gap-6', !isMobile && 'md:grid-cols-2')}
-            >
-              <JobSection title="Next" jobs={next} />
-              <JobSection title="Waiting" jobs={waiting} />
-            </div>
+            <div className="grid grid-cols-1 items-start gap-3 desktop:grid-cols-2 desktop:gap-6">{queue}</div>
           )}
-          {others.length > 0 ? <JobSection title="Also in hand" jobs={others} /> : null}
+          {jobs.length > 0 ? <Counts jobs={jobs} /> : null}
         </div>
       )}
     </BoardPage>
   )
 }
 
-/** One of the board's three columns: a bilingual heading and its job cards,
- *  or a quiet line when it has none. */
-function JobSection({
-  title,
-  jobs,
-  emphasis = false,
-  className,
-  children,
+/** The job in hand and everything the board draws for it. A phone reads the
+ *  timer before the tasks; a desk has it in the column beside them. */
+function JobInHand({
+  job,
+  queue,
+  takeFocus,
+  onSent,
 }: {
-  title: string
-  jobs: readonly Job[]
-  emphasis?: boolean
-  className?: string
-  /** Extra line under a card's work — the live timer on a Now card. */
-  children?: (job: Job) => ReactNode
+  job: JobRow
+  queue: ReactNode
+  takeFocus: boolean
+  onSent: (minutes: number) => void
 }) {
-  const { t } = usePreferences()
-  return (
-    <section aria-label={t(title)} className={cn('flex min-w-0 flex-col gap-3', className)}>
-      <h2 className="m-0 font-display text-xl font-bold text-heading">
-        <Bilingual en={title} inline subClassName="text-sm" />
-      </h2>
-      {jobs.length === 0 ? (
-        <p className="m-0 rounded-xl border border-dashed border-border p-4 text-sm text-muted">
-          {t('No jobs here right now.')}
-        </p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {jobs.map((job) => (
-            <li key={job.id}>
-              <JobCardLink job={job} emphasis={emphasis} extra={children?.(job)} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-/** A whole job card as one link to the technician's job screen — a 60 px+
- *  touch target (MASTER §11), never a row the glove has to hit precisely. */
-function JobCardLink({ job, emphasis, extra }: { job: Job; emphasis: boolean; extra: ReactNode }) {
-  const { t } = usePreferences()
-  const waiting = WAITING_LABEL[job.stage ?? '']
-  return (
-    <Link
-      to={`/technician-portal/job-detail?id=${encodeURIComponent(job.id)}`}
-      className={cn(
-        'flex min-h-[60px] flex-col gap-2 rounded-xl border bg-card p-4 text-body no-underline hover:no-underline',
-        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
-        emphasis ? 'border-2 border-salis-blue p-5' : waiting ? 'border-orange-tint-border' : 'border-border',
-      )}
-    >
-      <span className="flex flex-wrap items-center justify-between gap-2">
-        <span dir="ltr" className="font-mono text-base font-bold text-heading">
-          {job.id}
-        </span>
-        {waiting ? (
-          <StatusChip tone="attention">{t(waiting)}</StatusChip>
-        ) : (
-          <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>
-        )}
-      </span>
-      <span className={cn('font-semibold text-heading', emphasis ? 'text-xl' : 'text-base')}>{job.veh}</span>
-      <span className="text-sm text-muted">
-        {job.cust}
-        {job.svc ? ` · ${t(job.svc.replace(/_/g, ' '))}` : ''}
-      </span>
-      {extra}
-      <span className="flex items-center justify-between gap-3">
-        <span className="text-xs text-muted">{t('Progress')}</span>
-        <Progress pct={progressOf(job)} />
-      </span>
-      {emphasis ? (
-        <span className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-salis-blue px-5 font-action text-base font-bold text-white">
-          {t('Open the job')}
-        </span>
-      ) : null}
-    </Link>
-  )
-}
-
-/** Position on the six-stage rail as a short bar and its figure. The rail is
- *  a fixed 96px on a wide card; on a phone it takes the room the row has, so
- *  the figure keeps its end edge instead of being pushed off it. */
-function Progress({ pct }: { pct: number }) {
   const isMobile = useIsMobile()
+  const { can } = useSession()
+  const mayEdit = can('jobcards', 'e') && isLive
+  const work = useRepairWork(job, mayEdit, onSent)
+  const repairing = job.stage === 'repair'
+
+  const vehicle = <VehicleCard job={job} declined={work.lines.data?.declined ?? []} takeFocus={takeFocus} />
+  const timer = <TimerCard job={job} work={work} />
+  const tasks = repairing ? <TasksCard job={job} work={work} mayEdit={mayEdit} /> : null
+  const send = repairing ? <SendAction work={work} mayEdit={mayEdit} /> : null
+
+  if (isMobile) {
+    return (
+      <>
+        {vehicle}
+        {timer}
+        {tasks}
+        {queue}
+        {send}
+      </>
+    )
+  }
   return (
-    <span className={cn('inline-flex items-center gap-2', isMobile && 'min-w-0 flex-1')}>
-      <span
-        aria-hidden="true"
-        className={cn('block h-1.5 overflow-hidden rounded-full bg-chip', isMobile ? 'min-w-0 flex-1' : 'w-24')}
-      >
-        <span className="block h-full rounded-full bg-salis-blue" style={{ width: `${pct}%` }} />
-      </span>
-      <span dir="ltr" className="font-mono text-xs font-semibold text-heading">{`${pct}%`}</span>
-    </span>
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
+        {vehicle}
+        {tasks}
+        {send}
+      </div>
+      <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-4">
+        {timer}
+        {queue}
+      </div>
+    </div>
+  )
+}
+
+/** The three totals the retired job lists showed, as a quiet line. */
+function Counts({ jobs }: { jobs: readonly JobRow[] }) {
+  const { t } = usePreferences()
+  const counts = [
+    { label: 'Active Jobs', value: jobs.filter((j) => ACTIVE_STAGES.has(j.stage ?? '')).length },
+    { label: 'Assigned Jobs', value: jobs.length },
+    { label: 'Completed', value: jobs.filter(isDone).length },
+  ]
+  return (
+    <dl className="m-0 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted" aria-label={t('Key figures')}>
+      {counts.map((c) => (
+        <div key={c.label} className="flex items-baseline gap-1.5">
+          <dt>{t(c.label)}</dt>
+          <dd dir="ltr" className="m-0 font-mono font-semibold text-heading">
+            {c.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }

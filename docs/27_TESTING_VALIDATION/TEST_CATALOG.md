@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1294 spec files containing 12389 test cases.
+1296 spec files containing 12406 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 945 | 8958 | Handler behaviour, repository seam, presentation |
-| E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 946 | 8974 | Handler behaviour, repository seam, presentation |
+| E2E | 144 | 973 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 76 | 799 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 747 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 431 | 5481 |
-| app | 656 | 5414 |
-| browser | 162 | 1104 |
+| server | 431 | 5483 |
+| app | 657 | 5428 |
+| browser | 163 | 1105 |
 
 ## Suites
 
@@ -90,6 +90,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/rt6-technician-clock-job-timer.spec.ts` | E2E | 2 | technician |
 | `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
+| `app/e2e/live/technician-my-jobs.spec.ts` | E2E | 1 | owner, advisor, technician, qc |
 | `app/e2e/live/two-factor.spec.ts` | E2E | 5 | — |
 | `app/e2e/live/w7-inspection-photos.spec.ts` | E2E | 2 | owner |
 | `app/e2e/live/wf10-declined-work-follow-up.spec.ts` | E2E | 2 | — |
@@ -536,7 +537,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/technician-kb-search.test.tsx` | UNIT_OR_API | 6 | technician |
 | `app/tests/component/technician-leaderboards.test.tsx` | UNIT_OR_API | 9 | owner |
 | `app/tests/component/technician-management.test.tsx` | UNIT_OR_API | 7 | owner |
-| `app/tests/component/technician-my-jobs-phone.test.tsx` | UNIT_OR_API | 4 | qc, technician |
+| `app/tests/component/technician-my-jobs-phone.test.tsx` | UNIT_OR_API | 3 | qc, technician |
+| `app/tests/component/technician-my-jobs-work.test.tsx` | UNIT_OR_API | 15 | technician, qc |
 | `app/tests/component/technician-my-jobs.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/technician-part-requests.test.tsx` | UNIT_OR_API | 13 | technician, manager, parts |
 | `app/tests/component/technician-portal-dashboard.test.tsx` | UNIT_OR_API | 3 | technician |
@@ -1277,7 +1279,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/sso-ssrf.test.ts` | UNIT_OR_API | 11 | owner |
 | `server/tests/staff-duplicate-name.test.ts` | UNIT_OR_API | 4 | customer, owner, advisor |
 | `server/tests/staff-scheduling.test.ts` | UNIT_OR_API | 18 | owner, hr, manager, accountant, parts, customer, technician |
-| `server/tests/stage-gates.test.ts` | UNIT_OR_API | 18 | qc, owner, manager, parts, technician |
+| `server/tests/stage-gates.test.ts` | UNIT_OR_API | 20 | qc, owner, manager, parts, technician |
 | `server/tests/stock-posting.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/storage-s3.test.ts` | UNIT_OR_API | 8 | technician, manager |
 | `server/tests/subscription.test.ts` | UNIT_OR_API | 9 | owner, manager, technician |

@@ -18,6 +18,7 @@ import { useMobileChrome } from './MobileAppBar'
 export function BottomActionBar({
   secondary,
   children,
+  note,
   className,
 }: {
   secondary?: {
@@ -28,10 +29,14 @@ export function BottomActionBar({
     disabled?: boolean
   }
   children: ReactNode
+  /** Already translated: one line saying what the action waits for or what it
+   *  will do: above it on a phone, before it on a desk. */
+  note?: ReactNode
   className?: string
 }) {
   const isMobile = useIsMobile()
   const setActionBars = useMobileChrome()?.setActionBars
+  const hasNote = Boolean(note)
   useEffect(() => {
     if (!isMobile) return
     if (setActionBars) {
@@ -41,18 +46,19 @@ export function BottomActionBar({
       return () => setActionBars((n) => n - 1)
     }
     // Outside it (a portal screen) nothing else owns the variable.
-    return publishBottomBarHeight(ACTION_BAR_HEIGHT)
-  }, [setActionBars, isMobile])
+    return publishBottomBarHeight(hasNote ? NOTED_ACTION_BAR_HEIGHT : ACTION_BAR_HEIGHT)
+  }, [setActionBars, isMobile, hasNote])
 
   return (
     <div
       className={cn(
         isMobile
           ? 'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pt-3 pb-[calc(0.75rem+var(--safe-bottom))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]'
-          : 'flex justify-end',
+          : 'flex flex-wrap items-center justify-end gap-x-3 gap-y-2',
         className
       )}
     >
+      {note ? <div className={isMobile ? 'pb-2 text-center text-xs leading-4' : 'text-[13px]'}>{note}</div> : null}
       <div className={cn('flex items-center gap-3', isMobile ? 'w-full' : '')}>
         {secondary ? (
           <button
@@ -78,6 +84,9 @@ export function BottomActionBar({
 /** The bar's own height: 52px control, 12px above and below, and the line —
  *  without the home-indicator inset. */
 export const ACTION_BAR_HEIGHT = 'calc(4.75rem + 1px)'
+
+/** The same bar with its one-line `note`: 16px of text and 8px under it. */
+export const NOTED_ACTION_BAR_HEIGHT = 'calc(6.25rem + 1px)'
 
 /** Room the bar takes at the bottom of the page, inset included. */
 export const ACTION_BAR_CLEARANCE = `calc(${ACTION_BAR_HEIGHT} + var(--safe-bottom))`

@@ -187,4 +187,7 @@ export const CHROME_PAIRS: Readonly<Record<string, string>> = {
   "Week": "الأسبوع",
   "Bays": "مسارات الخدمة",
   "Today": "اليوم",
+  "Tasks": "البنود",
+  "Up next": "التالي لك",
+  "Waiting": "بانتظار",
 }

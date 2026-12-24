@@ -28931,6 +28931,7 @@
       "tests": [
         "TS-APP-E2E-ESTIMATES-SPEC-TS",
         "TS-APP-E2E-LIVE-RA6-ESTIMATE-CREATE-SEND-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
@@ -28978,6 +28979,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-ESTIMATES-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
@@ -29056,6 +29058,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -29103,6 +29106,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
@@ -29234,6 +29238,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
@@ -29461,6 +29466,7 @@
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS"
       ]
     },
@@ -29502,7 +29508,8 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS"
       ]
     },
     {
@@ -29609,11 +29616,13 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-EDIT-RULES-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -29719,6 +29728,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-ESTIMATE-EDIT-RULES-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
@@ -29877,6 +29887,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -37772,6 +37783,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS"
       ]
     },
@@ -38069,6 +38081,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
       ]
@@ -38104,6 +38117,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
       ]
@@ -38392,6 +38406,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
@@ -38455,6 +38470,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
@@ -38479,6 +38495,7 @@
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
@@ -38534,6 +38551,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -38582,6 +38600,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-ASSIGNMENT-RESPONSE-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
@@ -39130,11 +39149,14 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "jobCard.JobWorkLine"
+        "jobCard.JobDeclinedWork",
+        "jobCard.JobWorkLines",
+        "jobCard.jobWorkLines"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -39167,8 +39189,10 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "jobCard.JobWorkLine",
-        "jobCard.jobWorkLineDone"
+        "jobCard.JobDeclinedWork",
+        "jobCard.JobWorkLines",
+        "jobCard.jobWorkLineDone",
+        "jobCard.jobWorkLines"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -39203,8 +39227,10 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "jobCard.JobWorkLine",
-        "jobCard.jobWorkLineDone"
+        "jobCard.JobDeclinedWork",
+        "jobCard.JobWorkLines",
+        "jobCard.jobWorkLineDone",
+        "jobCard.jobWorkLines"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -39262,6 +39288,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
@@ -39324,6 +39351,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
@@ -39386,6 +39414,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
@@ -39410,6 +39439,7 @@
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-SIGNATURE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
@@ -58812,6 +58842,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-ATTENDANCE-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
@@ -58850,6 +58881,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
       ]
     },

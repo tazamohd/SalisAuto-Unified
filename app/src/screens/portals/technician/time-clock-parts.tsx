@@ -107,16 +107,16 @@ export type ClockFormat = ReturnType<typeof useClockFormat>
 /** The server's clock, ticking locally for display only. The offset between
  *  `serverNow` and this device's clock is taken once per read, so a device
  *  clock that is wrong by an hour still shows the right elapsed time. */
-export function useServerClock(serverNow: string | undefined): number {
+export function useServerClock(serverNow: string | undefined, everyMs = 30_000): number {
   const [tick, setTick] = useState(() => Date.now())
   const [offset, setOffset] = useState(0)
   useEffect(() => {
     if (serverNow) setOffset(Date.parse(serverNow) - Date.now())
   }, [serverNow])
   useEffect(() => {
-    const id = window.setInterval(() => setTick(Date.now()), 30_000)
+    const id = window.setInterval(() => setTick(Date.now()), everyMs)
     return () => window.clearInterval(id)
-  }, [])
+  }, [everyMs])
   return tick + offset
 }
 

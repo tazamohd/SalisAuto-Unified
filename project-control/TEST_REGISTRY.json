@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1294,
-    "cases": 12389,
+    "suites": 1296,
+    "cases": 12406,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 972,
+      "E2E": 973,
       "FINANCIAL_INTEGRITY": 799,
       "SECURITY": 364,
-      "UNIT_OR_API": 8958,
+      "UNIT_OR_API": 8974,
       "CONTRACT": 747,
       "DATA_FIDELITY": 23
     }
@@ -2147,6 +2147,95 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
+      "file": "app/e2e/live/technician-my-jobs.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a technician times, ticks, photographs and hands over a job from My jobs"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jobs/${job._id}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${job._id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${made._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${refused}/reject",
+          "norm": "estimates/*/reject"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${agreed}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${agreed}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-in",
+          "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/start",
+          "norm": "job-timer/start"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${job._id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-timer/current",
+          "norm": "job-timer/current"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-out",
+          "norm": "time-clock/clock-out"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
@@ -5423,7 +5512,7 @@
         "TechMyJobs — phone",
         "shows the title inside the portal shell, no sideways overflow",
         "TechMyJobs — board regions",
-        "lists the technician’s jobs under «Next» and «Waiting», each card opening its job",
+        "lists the technician’s jobs under «Up next», each row opening its job, and no empty «Waiting»",
         "on a phone, sits under the portal’s own single header (outside AppShell), with one h1"
       ],
       "caseCount": 9,
@@ -16565,12 +16654,11 @@
         "TechnicianPortalMyJobs — the phone composition"
       ],
       "cases": [
-        "keeps the job in hand and its action above the queue",
-        "stacks the counts as tiles and sends the «not offered» note to the end",
-        "keeps the wide board on a desktop: a wrapping figure line, the note first",
+        "keeps the job in hand and its way in above the queue",
+        "reads vehicle, timer, tasks, up next on a phone, and tasks before the timer on a desk",
         "keeps the empty and error states on a phone"
       ],
-      "caseCount": 4,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -16581,6 +16669,47 @@
       "touchesRoles": [
         "qc",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-WORK-TEST-TSX",
+      "file": "app/tests/component/technician-my-jobs-work.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "My jobs — the vehicle in hand",
+        "My jobs — the timer",
+        "My jobs — the tasks",
+        "My jobs — the hand-over"
+      ],
+      "cases": [
+        "names the car, the plate, the bay, the promised time and the work not to fit",
+        "draws no chip and no warning when nothing was promised or declined",
+        "puts the job the timer is on in hand, ahead of an earlier one",
+        "adds the time already logged to the live timer, against the estimate",
+        "pauses at once on a reason that needs no note",
+        "asks for the note a reason requires before pausing",
+        "holds the figure still while paused, says why, and resumes",
+        "starts one when none runs",
+        "ticks a task and asks for a part on this job",
+        "keeps every photo of the work on one entry",
+        "says how many tasks are left and sends nothing",
+        "stops the timer, sends the job, and states its time",
+        "keeps the sent card until the technician goes on to the next job",
+        "says the timer was stopped when the job could not be sent after it",
+        "leaves a timer on another job alone"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "qc"
       ]
     },
     {
@@ -45123,6 +45252,11 @@
         },
         {
           "method": "GET",
+          "path": "/jobs/${AJob.id}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "GET",
           "path": "/job-timer/pauses/pending",
           "norm": "job-timer/pauses/pending"
         },
@@ -57678,6 +57812,8 @@
         "refuses while a finding waits on a supervisor check",
         "refuses while a hold is open, and moves once it is released",
         "refuses quality check until every approved line is marked done",
+        "names the work the customer declined, and drops it once it is quoted again and approved",
+        "keeps a refusal the same estimate also has approved work for",
         "lets a line be taken back, and only marks lines while the card is at repair",
         "allows supplementary work to go back to the estimate, and holds repair while it is open",
         "refuses invoiced with no issued invoice, then moves by itself when one is issued",
@@ -57690,7 +57826,7 @@
         "hides a card from a technician it is not assigned to",
         "lets repair start without a signed estimate"
       ],
-      "caseCount": 18,
+      "caseCount": 20,
       "touches": [
         {
           "method": "POST",
@@ -57771,6 +57907,21 @@
           "method": "POST",
           "path": "/job-holds/${holdId}/release",
           "norm": "job-holds/*/release"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${refusedId}/reject",
+          "norm": "estimates/*/reject"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/lines/${rear.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
         },
         {
           "method": "POST",
@@ -60825,6 +60976,11 @@
           "method": "GET",
           "path": "/workshop/bays/board",
           "norm": "workshop/bays/board"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${job.id}",
+          "norm": "jobs/*"
         },
         {
           "method": "PATCH",

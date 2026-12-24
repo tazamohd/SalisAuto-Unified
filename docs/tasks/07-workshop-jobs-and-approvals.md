@@ -619,6 +619,20 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-24, A015, in review; not closed).
+- **Identity confirmed.** `TechMyJobs{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Technician-Portal-My-Jobs` at `/technician-portal-my-jobs`.
+- **What was missing.** The screen listed jobs and linked away. The work itself was on other screens: the timer could not be paused here, the tasks and the hand-over were on the job page, and nothing said what the customer had declined.
+- **Built.**
+  - The vehicle in hand, with plate, card number, bay, promised time and an orange "do not fit" line for declined work.
+  - The timer: time on the job against the estimate, pause with the garage's own reasons (with a note where one is required), resume, and start.
+  - The approved work as a checklist with progress, a photo of the work, and a part request that carries the job.
+  - "Done · Send to quality check", which waits for every task, stops the technician's own timer first, and leaves a card with the time against the estimate.
+- **Server.** `GET /jobs/:id/work-lines` also returns `declined` and `loggedMinutes`; a job row carries `bayName`; resuming a timer now takes the break off the running time at once, not only at the stop. No migration.
+- **Defects found and fixed on the way.** The job timer's Stop button read "station" in Arabic, and "Paused for" read "paused since". `PUT /jobs/:id/bay` now names the bay it answers with.
+- **Open, for the owner.** A line that staff decline (`POST /estimates/:id/lines/:lineId/decline`) stays on the estimate and in its total, so approving the estimate makes it approved work. My jobs shows both the task and the "do not fit" line in that case. Taking the line off would change the estimate's total.
+- **Tests.** `server/tests/{stage-gates,job-timer,workshop-ops}.test.ts`, `app/tests/component/technician-my-jobs{,-phone,-work}.test.tsx`, `app/e2e/quadrants/TechMyJobs.spec.ts`, and `app/e2e/live/technician-my-jobs.spec.ts`, which works a job from the timer to quality control on the real server and scans it for accessibility in both themes and both directions.
+- **Deviations.** Listed in WAVE-0, *Screens — TechMyJobs*. They wait for the owner's acceptance.
+
 ### BOARD-042
 
 **Port and verify BookAppointment**

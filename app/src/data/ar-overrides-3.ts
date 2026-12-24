@@ -2240,7 +2240,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Jobs assigned to you appear here.": "تظهر هنا مهام العمل المسندة إليك.",
   "No assigned jobs": "لا توجد مهام مسندة",
   "Pause reason": "سبب الإيقاف المؤقت",
-  "Paused for": "متوقف منذ",
+  "Paused for": "سبب التوقف",
   "Reject pause": "رفض الإيقاف المؤقت",
   "Track time on an assigned job": "سجّل الوقت على مهمة عمل مسندة",
 

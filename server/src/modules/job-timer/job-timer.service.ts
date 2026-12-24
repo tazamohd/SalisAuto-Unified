@@ -320,7 +320,9 @@ export async function pauseTimer(
   return { entry: after, pause, event: serviceMoveForPauseReason(reason.code) }
 }
 
-/** Resume the caller's paused timer, ending its open pause. */
+/** Resume the caller's paused timer, ending its open pause. The paused total is
+ *  re-counted here, not only at the stop, so the running time a screen shows
+ *  does not take a counted pause for work. */
 export async function resumeTimer(tx: Tx, principal: Principal, meta: AuditMeta = {}) {
   const technician = await requireTechnician(tx, principal)
   const entry = await repo.lockLiveTimer(tx, technician.id)
@@ -334,11 +336,12 @@ export async function resumeTimer(tx: Tx, principal: Principal, meta: AuditMeta 
   const endedPause = await repo.endPauseAtVersion(tx, pause.id, pause.version, principal.userId)
   if (!endedPause) throw conflict('This pause changed since it was loaded.')
 
-  const after = await repo.updateEntryAtVersion(tx, entry.id, entry.version, {
+  const running = await repo.updateEntryAtVersion(tx, entry.id, entry.version, {
     status: 'running',
     updatedBy: principal.userId,
   })
-  if (!after) throw conflict('This job timer changed since it was loaded.')
+  if (!running) throw conflict('This job timer changed since it was loaded.')
+  const after = await recomputeEntry(tx, running, principal)
 
   await transitionAudit(tx, principal, meta, ENTITY, entry, after)
   await refreshJobEta(tx, entry.jobCardId)

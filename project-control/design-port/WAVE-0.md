@@ -3148,6 +3148,31 @@ email alongside WhatsApp and SMS; `Last visit` and `Lifetime` were already in th
 
 The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
 
+## Screens — TechMyJobs, 2026-12-24 (BOARD-015)
+
+`TechMyJobs{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Technician-Portal-My-Jobs` at
+`/technician-portal-my-jobs`. Region order, sizes and states follow the boards. What differs:
+
+- **Shell.** The screen sits in the technician portal's own shell, with its header and rail, not under
+  a navy app bar. On a phone the send bar covers the portal's tabs while a repair is in hand, as it
+  does on the job page, and there is no back arrow. The menu entry keeps its older Arabic name.
+- **More than one job.** The board draws one. The job the timer is on is in hand; the others are under
+  "Up next", and "Waiting" lists the ones with the customer or quality control. The totals of the two
+  retired job lists stay as a line at the end. After sending, "Go to the next job" opens the next one,
+  so its send button does not appear under the same thumb.
+- **Nobody is notified.** Neither an assignment nor a hand-over sends a notification, so "you'll be
+  notified" and "Majed was notified" are not said.
+- **Pause reasons** are the garage's own list, as buttons and not radios: one tap pauses. A reason the
+  garage wants explained opens a note first. A pause awaiting approval says it counts as work.
+- **Sending stops the timer,** and the bar says so, because the server refuses a card with a live one.
+- **Tasks** are native checkboxes. The second line is the kind and quantity: a line has no spec field.
+- **Added:** the customer and service, "Open the job", "Open the job timer", and why a job is paused.
+- **Removed:** the six-stage progress bar the earlier port had. The board has none.
+- **One language per control.** Headings are paired; buttons, chips and the timer state are not.
+  "Running" keeps the app's Arabic wording, and corners, chips and headings are the shared components'.
+- **Dates.** Hijri in Arabic, Gregorian in English; a phone shows the name only, as its board does.
+- **Dark timer.** Both dark boards write the running time in navy on navy. It uses the text token.
+
 ## Correction — main's parallel port won, 2026-11-22
 
 The three entries above (InspectionTemplates, SettingsRoles and Inbox, all dated 2026-11-21) were

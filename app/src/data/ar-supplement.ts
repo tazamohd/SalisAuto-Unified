@@ -4927,8 +4927,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "My jobs": "مهامي",
   "Also in hand": "قيد التنفيذ أيضاً",
   "Time on job": "الوقت على المهمة",
-  "Pause with a reason": "إيقاف مؤقت بسبب",
-  "Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen.": "إيقاف المؤقت مع ذكر السبب غير متاح في هذه الشاشة بعد. استخدم شاشة مؤقت المهمة.",
   "On shift, utilisation and billing efficiency": "على رأس العمل والإشغال وكفاءة الفوترة",
   "Nothing records who is on shift today or the hours clocked and billed per day, so these figures are not shown.": "لا شيء يسجّل من هو على رأس العمل اليوم ولا الساعات المسجّلة والمفوترة يومياً، لذا لا تُعرض هذه الأرقام.",
   "This week: hours, efficiency and comebacks": "هذا الأسبوع: الساعات والكفاءة وإعادة العمل",

@@ -437,6 +437,11 @@ export interface JobWorkLines {
   jobCardId: string
   stage: string
   rows: JobWorkLine[]
+  /** Work the customer said no to on this card, and has not approved since. */
+  declined: { id: string; description: string; descriptionAr: string | null }[]
+  /** Net minutes of the timers already stopped on the card that this reader
+   *  may see. A timer still live is not in it. */
+  loggedMinutes: number
 }
 
 /** `GET /jobs/:id/work-lines` — the live lines of the card's approved estimates. */

@@ -1,6 +1,7 @@
 /** Derivations the collection presenters and `augment` hooks share: partner
  *  resolution (finance F1-05) and the time & attendance value normalisers. */
 import { and, inArray, isNull, or } from 'drizzle-orm'
+import { BAY_OCCUPYING_STAGES } from '@salis/contract'
 import * as s from '../db/schema'
 import type { Tx } from '../db/tenant'
 import type { DbRow } from './types'
@@ -110,6 +111,27 @@ export async function withVehiclePlates(tx: Tx, rows: DbRow[]): Promise<DbRow[]>
 
 export const vehiclePlateOfRow = (row: object): string | null =>
   (row as { vehiclePlate?: string | null }).vehiclePlate ?? null
+
+/** Each card's service bay, by name, while the card is at a stage that holds
+ *  one (`BAY_OCCUPYING_STAGES`, the bay board's own rule). Read once for the
+ *  whole page inside the caller's transaction. */
+export async function withBayNames(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {
+  const bayIdOf = (row: DbRow) => {
+    const { bayId, stage } = row as { bayId?: string | null; stage?: string | null }
+    return bayId && (BAY_OCCUPYING_STAGES as readonly string[]).includes(stage ?? '') ? bayId : null
+  }
+  const ids = [...new Set(rows.map(bayIdOf).filter((id): id is string => id !== null))]
+  if (ids.length === 0) return rows
+  const found = await tx
+    .select({ id: s.serviceBays.id, name: s.serviceBays.name, nameAr: s.serviceBays.nameAr })
+    .from(s.serviceBays)
+    .where(and(inArray(s.serviceBays.id, ids), isNull(s.serviceBays.deletedAt)))
+  const byId = new Map(found.map((bay) => [bay.id, bay]))
+  return rows.map((row) => ({ ...row, serviceBay: byId.get(bayIdOf(row) ?? '') ?? null }))
+}
+
+export const serviceBayOfRow = (row: object): { name: string; nameAr: string | null } | null =>
+  (row as { serviceBay?: { name: string; nameAr: string | null } | null }).serviceBay ?? null
 
 /* ── BLK-013 pack T: time & attendance ── */
 /** A `timestamptz` as ISO-8601. The driver hands back a `Date` from a drizzle

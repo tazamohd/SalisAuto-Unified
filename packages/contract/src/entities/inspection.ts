@@ -150,6 +150,20 @@ export function isArrivalWalkaround(finding: { category: unknown; item: unknown 
   return finding.category === ARRIVAL_WALKAROUND.category && finding.item === ARRIVAL_WALKAROUND.item
 }
 
+/** The finding a technician's photos of the work are recorded as: one per card,
+ *  so they go through the one route that takes a file's bytes. It reports
+ *  nothing wrong, so it is never part of the findings a customer decides on. */
+export const REPAIR_PHOTOS = {
+  category: 'Repair',
+  categoryAr: 'الإصلاح',
+  item: 'Photos of the work',
+  itemAr: 'صور العمل',
+} as const
+
+export function isRepairPhotos(finding: { category: unknown; item: unknown }): boolean {
+  return finding.category === REPAIR_PHOTOS.category && finding.item === REPAIR_PHOTOS.item
+}
+
 /** Whether a new finding is the arrival walkaround and nothing more: no
  *  verdict, note, price link or reading. It is all that someone who may take a
  *  vehicle in (`jobcards:c`) but not edit the work (`jobcards:e`) may record,

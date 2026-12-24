@@ -52,6 +52,9 @@ export type JobRow = RowOf<'jobs'> & {
   /** The linked vehicle's plate. Null with no linked vehicle, absent on a
    *  fixture row. */
   plate?: string | null
+  /** The service bay the car is in now. Null in none, absent on a fixture row. */
+  bayName?: string | null
+  bayNameAr?: string | null
   /** The linked customer and vehicle records — null on a card opened with a
    *  name and label only, absent on a fixture row. */
   customerId?: string | null
