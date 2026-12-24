@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 506936,
-      "lines": 8689,
+      "bytes": 507211,
+      "lines": 8691,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1443,8 +1443,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 61102,
-      "lines": 824,
+      "bytes": 61158,
+      "lines": 825,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1916,8 +1916,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 106725,
-      "lines": 1288,
+      "bytes": 106813,
+      "lines": 1289,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

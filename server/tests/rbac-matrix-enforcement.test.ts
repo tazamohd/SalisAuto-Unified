@@ -13,8 +13,9 @@
  *    hand-copied.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { DEFAULT_PERMS, PERMS } from '@salis/contract'
+import { createDb } from '../src/db/client'
 import { auditLog, rbacMatrix } from '../src/db/schema'
 import { systemPrincipal, withTenant, type Principal } from '../src/db/tenant'
 import {
@@ -287,9 +288,9 @@ describe('cache invalidation and soft-delete', () => {
 })
 
 describe('cross-branch consistency within one org', () => {
-  /** The matrix is org-level policy: `0077`'s unique index is
+  /** The matrix is org-level policy: `0079`'s unique index is
    *  (org_id, module, role) with no branch_id, so only one cell per
-   *  org/module/role can exist. But `0077`'s `r_branch` policy is RESTRICTIVE
+   *  org/module/role can exist. But `0079`'s `r_branch` policy is RESTRICTIVE
    *  and hides a row whose `branch_id` is neither NULL nor `app_branch()`.
    *
    *  So if a write stamped the writer's branch, the same saved cell would be
@@ -405,6 +406,112 @@ describe('cross-branch consistency within one org', () => {
       principal({ role: 'manager', branchId: SEED.secondBranchId, scope: 'branch' }),
     )
     expect(inBranch2.customers?.manager).toBe('')
+  })
+
+  it('does not cache one branch\'s blind read for the branch that can see the row', async () => {
+    /* A row only branch 1 can see cannot be stored any more (0192), so the
+     * constraint is lifted to stage one. The cache must stay right even then:
+     * a load that could not see an override never answers for one that can. */
+    const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+    try {
+      await admin.db.execute(sql`alter table rbac_matrix drop constraint rbac_matrix_org_level_check`)
+      await admin.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        await tx.execute(sql`
+          insert into rbac_matrix (id, org_id, branch_id, module, role, actions, updated_by)
+          values ('01JRBACBRANCHSTAMPED000001', ${SEED.orgId}, ${SEED.mainBranchId}, 'customers', 'manager', '',
+                  '01JTESTUSER00000000000000')`)
+      })
+      clearPermissionMatrixCacheForTests()
+      const load = (branchId: string) =>
+        loadPermissionMatrix(harness.handle.db, principal({ role: 'manager', branchId, scope: 'branch' }))
+
+      expect((await load(SEED.secondBranchId)).customers?.manager).toBe(PERMS.customers.manager)
+      expect((await load(SEED.mainBranchId)).customers?.manager).toBe('')
+    } finally {
+      await admin.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        await tx.execute(sql`delete from rbac_matrix where branch_id is not null`)
+      })
+      await admin.db.execute(
+        sql`alter table rbac_matrix add constraint rbac_matrix_org_level_check check (branch_id is null)`,
+      )
+      await admin.close()
+    }
+  })
+})
+
+/** `POST /admin/rbac-matrix/bulk` replaces the whole matrix. No row means "the
+ *  shipped default applies", so an empty cell has to be stored to revoke. */
+describe('bulk save', () => {
+  const bulk = async (matrix: Record<string, Record<string, string>>) =>
+    harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix/bulk',
+      headers: await authHeaders('owner', { branchId: SEED.mainBranchId }),
+      payload: { matrix },
+    })
+
+  const listCustomers = async (
+    role: Parameters<Harness['token']>[0],
+    overrides?: Parameters<Harness['token']>[1],
+  ) =>
+    (
+      await harness.app.inject({
+        method: 'GET',
+        url: '/api/v1/customers?pageSize=1',
+        headers: await authHeaders(role, overrides),
+      })
+    ).statusCode
+
+  it('keeps a full revocation, in every branch and in no other organization', async () => {
+    expect(await listCustomers('manager', { branchId: SEED.secondBranchId })).toBe(200)
+
+    const saved = await bulk({ customers: { manager: '', accountant: 'v' } })
+    expect(saved.statusCode, saved.body).toBe(200)
+    expect(saved.json()).toEqual({ cellCount: 2 })
+
+    /* The other branch loads first, straight after the write. */
+    expect(await listCustomers('manager', { branchId: SEED.secondBranchId })).toBe(403)
+    expect(await listCustomers('manager', { branchId: SEED.mainBranchId })).toBe(403)
+    expect(await listCustomers('accountant')).toBe(200)
+
+    const other = await loadPermissionMatrix(
+      harness.handle.db,
+      principal({ orgId: SEED.otherOrgId, branchId: null, role: 'manager', scope: 'branch' }),
+    )
+    expect(other).toEqual(PERMS)
+  })
+
+  it('does not undo a revocation saved earlier through the cell editor', async () => {
+    const cell = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix',
+      headers: await authHeaders('owner'),
+      payload: { module: 'customers', role: 'manager', actions: '' },
+    })
+    expect(cell.statusCode, cell.body).toBe(201)
+
+    expect((await bulk({ customers: { manager: '' } })).statusCode).toBe(200)
+    expect(await listCustomers('manager')).toBe(403)
+  })
+
+  it('returns a cell the body leaves out to the default', async () => {
+    expect((await bulk({ customers: { manager: '' } })).statusCode).toBe(200)
+    expect(await listCustomers('manager')).toBe(403)
+
+    expect((await bulk({ customers: { accountant: 'v' } })).statusCode).toBe(200)
+    expect(await listCustomers('manager')).toBe(200)
+  })
+
+  it('stores no branch on any cell', async () => {
+    expect((await bulk({ customers: { manager: '', accountant: 'v' } })).statusCode).toBe(200)
+    const rows = await withTenant(
+      harness.handle.db,
+      systemPrincipal(SEED.orgId, '01JTESTUSER00000000000000'),
+      (tx) => tx.select().from(rbacMatrix).where(eq(rbacMatrix.orgId, SEED.orgId)),
+    )
+    expect(rows.map((row) => row.branchId)).toEqual([null, null])
   })
 })
 

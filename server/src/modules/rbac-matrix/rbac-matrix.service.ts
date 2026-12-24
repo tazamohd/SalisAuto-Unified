@@ -131,7 +131,12 @@ export async function deleteCell(
 }
 
 /** Replaces the entire matrix in one atomic transaction. Returns the number
- *  of cells written; a cell with no actions is not stored. */
+ *  of cells written.
+ *
+ *  Every cell in the body is stored, an empty one included. No row means "the
+ *  shipped default applies", so an empty cell left out would hand the role
+ *  back exactly the access the body took away; stored as `''` it is a
+ *  revocation. A cell the body does not name returns to the default. */
 export async function replaceMatrix(
   tx: Tx,
   principal: Principal,
@@ -146,18 +151,16 @@ export async function replaceMatrix(
   const values = [] as { id: string; orgId: string; branchId: string | null; module: string; role: string; actions: string; updatedBy: string }[]
   for (const [mod, roles] of Object.entries(matrix)) {
     for (const [role, actions] of Object.entries(roles)) {
-      if (actions && actions.length > 0) {
-        values.push({
-          id: ulid(),
-          orgId: principal.orgId,
-          /* Org-level policy: NULL, for the reason given in createCell. */
-          branchId: null,
-          module: mod,
-          role,
-          actions,
-          updatedBy: principal.userId,
-        })
-      }
+      values.push({
+        id: ulid(),
+        orgId: principal.orgId,
+        /* Org-level policy: NULL, for the reason given in createCell. */
+        branchId: null,
+        module: mod,
+        role,
+        actions,
+        updatedBy: principal.userId,
+      })
     }
   }
 

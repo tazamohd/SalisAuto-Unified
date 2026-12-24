@@ -5,9 +5,11 @@
  *  written through the admin Roles & Permissions screen. Authorization reads
  *  the merged result: static defaults, overlaid by that org's active cells.
  *
- *  Soft-deleted cells do not authorize. Cache is keyed by org, scope and
- *  branch, and invalidated per org after every matrix write, so Org A's overrides never affect
- *  Org B and a write takes effect on the next request.
+ *  Soft-deleted cells do not authorize. An override applies to every branch
+ *  (`branch_id` is always NULL, migration 0192). The cache is keyed by org,
+ *  scope and branch and invalidated per org after every matrix write, so Org
+ *  A's overrides never affect Org B and a write takes effect on the next
+ *  request.
  *
  *  A read that fails does not fall back to the static table: it refuses the
  *  request. See `loadPermissionMatrix` for why the baseline is not a policy.
