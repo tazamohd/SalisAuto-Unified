@@ -959,6 +959,42 @@ export function createAuthService(deps: AuthDeps) {
     return { tokens, user }
   }
 
+  /** Where every one-factor sign-in ends, a password or a texted code alike. A
+   *  confirmed TOTP enrolment makes that factor one of two: no session is
+   *  opened, only a short ticket naming the user, which `redeemSecondFactor`
+   *  turns into one after the code checks out. Kept in one place so that
+   *  turning on an authenticator cannot be sidestepped by choosing a
+   *  different first factor. */
+  async function finishFirstFactor(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: Extract<SignInMethod, 'password' | 'otp'>,
+    rememberMe = false,
+  ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
+    const [enrolled] = await withAuthPlane(db, (tx) =>
+      tx
+        .select({ id: userMfa.id })
+        .from(userMfa)
+        .where(
+          and(
+            eq(userMfa.userId, user.id),
+            eq(userMfa.orgId, user.orgId),
+            isNotNull(userMfa.totpConfirmedAt),
+            isNull(userMfa.deletedAt),
+          ),
+        )
+        .limit(1),
+    )
+    if (enrolled) {
+      return {
+        mfaRequired: true,
+        mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId, rememberMe }),
+        methods: ['totp', 'recovery_code'],
+      }
+    }
+    return startSession(user, facts, method, rememberMe)
+  }
+
   return {
     /** `POST /auth/login`. */
     async login(
@@ -1038,32 +1074,7 @@ export function createAuthService(deps: AuthDeps) {
         })
       }
 
-      /* A confirmed TOTP enrolment makes the password step one of two. No
-       * session is opened here — only a short ticket naming the user, which
-       * `redeemSecondFactor` turns into one after the code checks out. */
-      const [enrolled] = await withAuthPlane(db, (tx) =>
-        tx
-          .select({ id: userMfa.id })
-          .from(userMfa)
-          .where(
-            and(
-              eq(userMfa.userId, user.id),
-              eq(userMfa.orgId, user.orgId),
-              isNotNull(userMfa.totpConfirmedAt),
-              isNull(userMfa.deletedAt),
-            ),
-          )
-          .limit(1),
-      )
-      if (enrolled) {
-        return {
-          mfaRequired: true,
-          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId, rememberMe }),
-          methods: ['totp', 'recovery_code'],
-        }
-      }
-
-      return startSession(user, facts, 'password', rememberMe)
+      return finishFirstFactor(user, facts, 'password', rememberMe)
     },
 
     /** Opens a session for a user whose identity another factor has already
@@ -3004,11 +3015,13 @@ export function createAuthService(deps: AuthDeps) {
 
     /** Exchange a fresh SMS code for an ordinary session. The code, account
      * status, account expiry, tenant status, administrator allowlist and device
-     * audit all pass through the same guards as every other sign-in method. */
+     * audit all pass through the same guards as every other sign-in method.
+     * The code is one factor, like a password: an account with a confirmed
+     * authenticator gets the same second-factor ticket `login` returns. */
     async loginWithOtp(
       input: { destination: string; code: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const destination = normalizeLoginPhone(input.destination)
       if (!destination) {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
@@ -3042,7 +3055,7 @@ export function createAuthService(deps: AuthDeps) {
       assertAccountNotExpired(row)
       const user = toUser(row)
       await throttle.succeed(throttleKeys)
-      return startSession(user, facts, 'otp')
+      return finishFirstFactor(user, facts, 'otp')
     },
 
     /* ── OC-07: support impersonation ── */
