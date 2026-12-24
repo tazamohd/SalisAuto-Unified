@@ -30,6 +30,7 @@ import { moveFactsOf } from '../../accounting/document-postings'
 import { postedEntryIdOf } from '../../accounting/posting'
 import { matchLineAgainstEntries } from '../../accounting/reconcile'
 import { writeAudit } from '../../audit/audit'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { ApiError, notFound } from '../../http/errors'
@@ -170,7 +171,7 @@ async function openBills(
 async function register(tx: Tx, principal: Principal, input: RegisterPaymentBody) {
   const named = input.partnerId ? await partnerFor(tx, { orgId: principal.orgId, partnerId: input.partnerId }) : null
   if (input.partnerId && !named) throw notFound('Partner')
-  const paymentDate = input.paymentDate ?? new Date().toISOString().slice(0, 10)
+  const paymentDate = input.paymentDate ?? (await orgDay(tx, principal.orgId))
   const invoiceIds = [...new Set(input.invoiceIds ?? [])]
   const billIds = [...new Set(input.billIds ?? [])]
 

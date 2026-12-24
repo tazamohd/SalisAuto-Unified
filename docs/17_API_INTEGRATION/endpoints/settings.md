@@ -10,7 +10,7 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-12-20 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-24 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -42,7 +42,7 @@
 | GET | `/api/v1/org-settings` | settings:v | token | — | — | 3 | `server/src/routes/org-settings.ts` |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | token | — | — | 2 | `server/src/routes/org-settings.ts` |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | token | — | — | 2 | `server/src/routes/org-settings.ts` |
-| PATCH | `/api/v1/org-settings/org` | settings:e | token | — | — | 5 | `server/src/routes/org-settings.ts` |
+| PATCH | `/api/v1/org-settings/org` | settings:e | token | — | — | 7 | `server/src/routes/org-settings.ts` |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | token | — | — | 2 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/subscription` | settings:v | token | — | — | 3 | `server/src/routes/subscription.ts` |
 | POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 2 | `server/src/routes/subscription.ts` |
