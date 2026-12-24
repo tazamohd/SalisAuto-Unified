@@ -64,7 +64,7 @@ export function SignaturePad({
         style={{ height }}
       >
         <canvas
-          ref={pad.canvasRef}
+          ref={pad.attachCanvas}
           id={id}
           aria-label={t('Signature pad')}
           /* The pad is a control, not a picture: it takes focus and the arrow

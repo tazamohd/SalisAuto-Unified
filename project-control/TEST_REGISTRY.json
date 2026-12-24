@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1294,
-    "cases": 12386,
+    "cases": 12388,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 799,
       "SECURITY": 364,
-      "UNIT_OR_API": 8955,
+      "UNIT_OR_API": 8957,
       "CONTRACT": 747,
       "DATA_FIDELITY": 23
     }
@@ -17960,6 +17960,7 @@
       ],
       "cases": [
         "saves what was drawn against this card",
+        "sizes the pad to its box when the pad appears only after the card has loaded",
         "takes no signature for a car that has not reached delivery",
         "says an earlier signature is the one kept",
         "shows a refusal in the reader’s language and keeps the ink",
@@ -17970,10 +17971,11 @@
         "offers no second invoice for a card one already bills, though it names no estimate",
         "names an approved estimate the invoice may not cover",
         "leads each invoice with what is owed, and a draft with nothing",
+        "says a paid invoice owes nothing",
         "shows the reminder that is due before one that is pending",
         "claims nothing is missing while the card is still loading"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,

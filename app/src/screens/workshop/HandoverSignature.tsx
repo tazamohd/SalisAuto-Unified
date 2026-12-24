@@ -57,7 +57,7 @@ export function useHandoverSignature(stage: JobStageValue, onCaptured: (jobId: s
 
   function canvasToPng(): Promise<Blob | null> {
     return new Promise((resolve) => {
-      const canvas = pad.canvasRef.current
+      const canvas = pad.getCanvas()
       if (!canvas) resolve(null)
       else canvas.toBlob((blob) => resolve(blob), 'image/png')
     })
@@ -123,7 +123,7 @@ export function SignatureField({
     <div className="flex flex-col gap-3">
       <div className="relative">
         <canvas
-          ref={pad.canvasRef}
+          ref={pad.attachCanvas}
           aria-label={name.both}
           /* The pad takes focus and the arrow keys, so it is a control and
            * not a picture; the text it is described by says what they do. */

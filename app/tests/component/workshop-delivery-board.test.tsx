@@ -1,5 +1,6 @@
+import { useReducer } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 
@@ -130,6 +131,30 @@ describe('signing on the desk', () => {
     expect(await screen.findByText('Signature captured')).toBeInTheDocument()
   })
 
+  it('sizes the pad to its box when the pad appears only after the card has loaded', () => {
+    const box = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 480, bottom: 120, width: 480, height: 120 } as DOMRect)
+    try {
+      state.loading = true
+      let refresh = () => {}
+      const Desk = () => {
+        refresh = useReducer((n: number) => n + 1, 0)[1]
+        return <WorkshopDelivery />
+      }
+      renderWithProviders(<Desk />, { role: 'advisor', route: `/workshop-delivery?id=${JOB.id}` })
+      expect(screen.queryByRole('application')).not.toBeInTheDocument()
+      state.loading = false
+      act(() => refresh())
+      const canvas = pad() as HTMLCanvasElement
+      /* A canvas nobody sized keeps the browser's 300 × 150 store, which
+       * stretches the signature and drops what is drawn past its edge. */
+      expect([canvas.width, canvas.height]).toEqual([480, 120])
+    } finally {
+      box.mockRestore()
+    }
+  })
+
   it('takes no signature for a car that has not reached delivery', () => {
     state.job = { ...JOB, stage: 'repair' }
     open()
@@ -253,6 +278,20 @@ describe('the money and the next service', () => {
     expect(screen.getAllByText('Amount due incl. VAT')).toHaveLength(2)
     expect(screen.getAllByText('What the ledger does')).toHaveLength(1)
     expect(screen.getAllByText('INV-2').length).toBeGreaterThan(0)
+  })
+
+  it.each(['cancelled', 'rejected', 'pending_clearance', 'credited'])('asks for no money on an invoice that is %s', (status) => {
+    state.rows.invoices = [invoice('INV-1', { status })]
+    open()
+    expect(screen.getAllByText('INV-1').length).toBeGreaterThan(0)
+    /* Neither the preview's headline nor the billing list's own line. */
+    expect(screen.queryByText(/Amount due/)).not.toBeInTheDocument()
+  })
+
+  it('says a paid invoice owes nothing', () => {
+    state.rows.invoices = [invoice('INV-1', { status: 'paid', balanceHalalas: 0 })]
+    open()
+    expect(screen.getByText('Amount due incl. VAT')).toBeInTheDocument()
   })
 
   it('shows the reminder that is due before one that is pending', async () => {
