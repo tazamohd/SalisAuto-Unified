@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1234,
-    "cases": 11723,
+    "suites": 1236,
+    "cases": 11745,
     "byKind": {
-      "INVENTORY_INTEGRITY": 499,
+      "INVENTORY_INTEGRITY": 502,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 707,
       "SECURITY": 347,
-      "UNIT_OR_API": 8451,
-      "CONTRACT": 707,
+      "UNIT_OR_API": 8467,
+      "CONTRACT": 710,
       "DATA_FIDELITY": 23
     }
   },
@@ -19672,6 +19672,7 @@
         "recording a movement",
         "reservations hold stock without moving it",
         "adding a part",
+        "the parts that carry no cost",
         "permissions are explained, never merely hidden",
         "Arabic",
         "at 390px, the designed mobile layout",
@@ -19714,6 +19715,9 @@
         "lets a consumption draw on the reservation, bounded by the hold",
         "validates the opening quantity as whole units before anything is sent",
         "sends the price in halalas and creates the part",
+        "refuses a new part with no cost typed, before anything is sent",
+        "shows how many parts are unpriced, narrows to them, and saves a typed cost",
+        "offers the way to type a cost on the Pricing tab too",
         "gives a technician the stock figures and no way to move them",
         "drops the price column for a role that may not see purchase price",
         "refuses the whole Pricing tab to a role that may see neither price nor cost",
@@ -19724,7 +19728,7 @@
         "opens the movement form as a full-screen sheet a thumb can reach",
         "shows the load failure with a retry rather than an empty table"
       ],
-      "caseCount": 45,
+      "caseCount": 48,
       "touches": [
         {
           "method": null,
@@ -19739,6 +19743,7 @@
       ],
       "touchesRoles": [
         "parts",
+        "owner",
         "technician"
       ]
     },
@@ -23511,7 +23516,8 @@
         "vehicleCreate schema",
         "customerCreate schema",
         "movementCreate schema",
-        "partCreate schema"
+        "partCreate schema",
+        "partUpdate schema"
       ],
       "cases": [
         "computes subtotal + 15% VAT for a simple invoice",
@@ -23627,9 +23633,12 @@
         "refuses a part with no cost on record",
         "defaults reorderLevel and openingStock to 0",
         "rejects a negative price",
-        "rejects a non-integer price"
+        "rejects a non-integer price",
+        "lets an edit omit the cost — the stored one stays",
+        "refuses an edit that clears the cost to null",
+        "refuses a negative cost on an edit"
       ],
-      "caseCount": 114,
+      "caseCount": 117,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -28170,7 +28179,7 @@
         "assigns an unassigned job card to the recommended technician",
         "drafts a requisition on low stock — a draft, never a purchase",
         "files the notification in the branch of the job, not the trigger’s",
-        "skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0",
+        "values the low-stock draft at the part\\'s own cost, never at a number of its own making",
         "stops running a rule whose author no longer holds aiadmin",
         "stops the moment the kill switch is thrown again",
         "dry-runs a rule without acting, and records the dry run",
@@ -37201,7 +37210,7 @@
       "cases": [
         "rejects a negative part price",
         "rejects a negative part cost",
-        "still accepts an unrecorded cost, because NULL means unknown",
+        "rejects an unrecorded cost, because every part carries one",
         "rejects a payment of zero, which is not a payment",
         "rejects a negative estimate line price",
         "rejects a zero-quantity estimate line",
@@ -46295,24 +46304,55 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-PART-COST-BACKFILL-TEST-TS",
+      "file": "server/tests/part-cost-backfill.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the part-cost backfill (3.3.3)"
+      ],
+      "cases": [
+        "prices a part from the organization\\'s own purchase history, and writes nothing on a dry run",
+        "writes the price when it is told to, and only that price",
+        "reports a part it cannot price and leaves it without one",
+        "does not touch another organization\\'s parts"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
       "file": "server/tests/part-cost-required.test.ts",
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "POST /inventory — a new part must be priced"
+        "POST /inventory — a new part must be priced",
+        "PATCH /inventory/:id — an edit cannot leave a part without a cost"
       ],
       "cases": [
         "refuses a part with no cost on record",
         "accepts a part with a cost, and keeps it",
-        "accepts a cost of zero — a part priced at nothing is a fact, not a missing one"
+        "accepts a cost of zero — a part priced at nothing is a fact, not a missing one",
+        "refuses a part whose cost is explicitly null",
+        "refuses to clear a part\\'s cost",
+        "refuses a negative cost",
+        "keeps the cost when an edit does not name it",
+        "stores a cost a person types, including zero"
       ],
-      "caseCount": 3,
+      "caseCount": 8,
       "touches": [
         {
           "method": "POST",
           "path": "/api/v1/inventory",
           "norm": "inventory"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/inventory/${id}",
+          "norm": "inventory/*"
         },
         {
           "method": "GET",
@@ -57016,6 +57056,48 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
+      "file": "server/tests/vehicle-presence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the vehicles in the workshop (3.8.1)"
+      ],
+      "cases": [
+        "counts a vehicle that has an open job card",
+        "takes the vehicle out again when its card is closed",
+        "counts a vehicle once, however many open cards it has",
+        "does not count a vehicle with no job card at all",
+        "does not count another organization's vehicles",
+        "refuses a role that may not read the vehicles",
+        "gives the customer only what the customer's own scope shows"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-presence",
+          "norm": "vehicle-presence"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "customer",
+        "parts"
       ]
     },
     {
