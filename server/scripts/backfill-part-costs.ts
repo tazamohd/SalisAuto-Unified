@@ -14,7 +14,7 @@
  *
  *  **A dry run is the default.** The script prints what it would write and
  *  writes nothing until `--write` is given, because the next step (the
- *  `parts.cost_halalas` NOT NULL migration, 0196) refuses to run while any
+ *  `parts.cost_halalas` NOT NULL migration, task 3.3.4) refuses to run while any
  *  part still has no cost. The parts this script cannot price therefore have
  *  to be set by a person first, and the report names them.
  *

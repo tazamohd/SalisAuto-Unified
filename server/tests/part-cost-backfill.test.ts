@@ -4,7 +4,7 @@
  *  backfill will write is one the organization itself has on record: the unit
  *  price of a purchase-order line that was actually received. A part with no
  *  purchase history is reported and left alone — the NOT NULL migration that
- *  follows (0196) refuses to run until a person has priced it, and a number
+ *  follows (3.3.4) refuses to run until a person has priced it, and a number
  *  the codebase invented would be a number nobody chose.
  *
  *  These tests pin that: the price comes from the organization's own orders,
@@ -23,15 +23,21 @@ let harness: Harness
 /** The admin connection: the tables belong to the role that migrated them,
  *  so only it may change a constraint. */
 let admin: ReturnType<typeof postgres> | null = null
+/** Whether the migrated schema already requires a cost on every part. */
+let costRequired = false
 
 beforeAll(async () => {
   harness = await startHarness()
-  /* The backfill runs *before* the NOT NULL migration (0196), so this test
-   * reproduces the catalogue as it was then: a part's cost was optional. The
-   * constraint goes back at the end, so the schema the migration leaves
-   * behind is the one whoever runs next sees. */
+  /* The backfill runs *before* the NOT NULL migration (3.3.4), so this test
+   * needs the catalogue as it is then: a part's cost is optional. Where the
+   * migrated schema already requires one, the rule is lifted here and put
+   * back at the end, so whoever runs next sees the schema unchanged. */
   admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1 })
-  await admin.unsafe('alter table parts alter column cost_halalas drop not null')
+  const [column] = await admin`
+    select is_nullable from information_schema.columns
+     where table_schema = 'public' and table_name = 'parts' and column_name = 'cost_halalas'`
+  costRequired = column?.is_nullable === 'NO'
+  if (costRequired) await admin.unsafe('alter table parts alter column cost_halalas drop not null')
 }, 120_000)
 
 afterAll(async () => {
@@ -43,7 +49,7 @@ afterAll(async () => {
       await tx.execute(sql`delete from parts where sku like 'TEST-BF-%'`)
     })
   }
-  await admin?.unsafe('alter table parts alter column cost_halalas set not null')
+  if (costRequired) await admin?.unsafe('alter table parts alter column cost_halalas set not null')
   await admin?.end({ timeout: 5 })
   await harness?.close()
 })
