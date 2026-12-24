@@ -308,13 +308,32 @@ describe('issue → sign → clear (standard, B2B)', () => {
   it('posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point', async () => {
     expect(await journalCount(invoiceId)).toBe(1)
     const [je] = await rows<{ branch_id: string | null; entry_date: string; issued_on: string; invoice_branch: string | null }>(
-      sql`select je.branch_id, je.entry_date::text, (i.issued_at at time zone 'UTC')::date::text as issued_on, i.branch_id as invoice_branch
+      sql`select je.branch_id, je.entry_date::text, (i.issued_at at time zone 'Asia/Riyadh')::date::text as issued_on, i.branch_id as invoice_branch
             from journal_entries je join invoices i on i.id = je.source_id
            where je.source = 'invoice' and je.source_id = ${invoiceId}`,
     )
     expect(je!.branch_id).toBe(je!.invoice_branch)
     expect(je!.branch_id).not.toBeNull()
     expect(je!.entry_date).toBe(je!.issued_on)
+  })
+
+  it('a clearance after midnight in Riyadh posts on the day the document’s IssueDate names', async () => {
+    /* 22:00 UTC: already the next day in the workshop. */
+    const utcDay = new Date().toISOString().slice(0, 10)
+    const riyadhDay = new Date(Date.parse(`${utcDay}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${utcDay}T22:00:00Z`) })
+    try {
+      const inv = await draft({ b2b: true })
+      const res = await issue(inv._id)
+      expect(res.json(), res.body).toMatchObject({ status: 'unpaid', zatcaStatus: 'cleared' })
+      expect((await invoiceDb(inv._id)).signed_xml).toContain(`<cbc:IssueDate>${riyadhDay}</cbc:IssueDate>`)
+      const [je] = await rows<{ entry_date: string }>(
+        sql`select entry_date::text from journal_entries where source = 'invoice' and source_id = ${inv._id}`,
+      )
+      expect(je!.entry_date).toBe(riyadhDay)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('the cleared document is downloadable, and takes a payment', async () => {

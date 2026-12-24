@@ -16,6 +16,7 @@ import { expenseSummary, type ExpenseCreate } from '@salis/contract'
 import { postOnce } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound } from '../../http/errors'
@@ -227,11 +228,12 @@ export async function payExpense(
   if (!after) throw conflict('This expense changed since you loaded it.')
 
   /* Settle the bill: Dr 2000 / Cr 1000, for the amount on the row. */
+  const paidOn = await orgDay(tx, after.orgId)
   /* An expense records no tender, so its payment is a miscellaneous
    * operation against the cash role, as it always posted (finance F1-03). */
   await postOnce(tx, principal, {
     journal: 'MISC',
-    entryDate: new Date().toISOString().slice(0, 10),
+    entryDate: paidOn,
     ref: after.code,
     narration: `Expense ${after.code} paid`,
     source: 'expense_payment',
@@ -243,7 +245,7 @@ export async function payExpense(
         role: 'payable',
         debitHalalas: after.amountHalalas,
         name: `Expense ${after.code}`,
-        dateMaturity: new Date().toISOString().slice(0, 10),
+        dateMaturity: paidOn,
       },
       { role: 'cash', creditHalalas: after.amountHalalas, name: `Expense ${after.code}` },
     ],
