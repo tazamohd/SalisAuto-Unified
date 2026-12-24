@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
 Every column of every table, 5371 in total.
 
@@ -769,7 +769,7 @@ One band of a version's price list. Bands are half-open (`from_units` inclusive,
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `version_id` | varchar(ULID_LENGTH) | NOT NULL | FK → fleetContractVersions | — | — |
+| `version_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `code` | varchar(40) | NOT NULL | — | — | — |
 | `label` | varchar(120) | NOT NULL | — | — | — |
 | `basis` | varchar(24) | NOT NULL | — | — | — |
@@ -2926,7 +2926,7 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `code` | varchar(32) | NOT NULL | — | — | — |
-| `invoice_id` | varchar(ULID_LENGTH) | nullable | FK → invoices | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `invoice_code` | varchar(32) | nullable | — | — | — |
 | `invoice_issued_at` | timestamptz | nullable | — | — | — |
 | `debit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
@@ -2985,8 +2985,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
-| `invoice_line_id` | varchar(ULID_LENGTH) | nullable | FK → invoiceLines | — | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `invoice_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `debit_note_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
@@ -3019,7 +3019,7 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `invoice_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `debit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `paid_on` | date | NOT NULL | — | — | — |
@@ -3048,7 +3048,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `code` | varchar(32) | NOT NULL | — | — | — |
-| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoices | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `invoice_code` | varchar(32) | NOT NULL | — | — | — |
 | `invoice_issued_at` | timestamptz | NOT NULL | — | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
@@ -3102,7 +3102,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `debit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → debitNotes | — | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
@@ -3132,7 +3132,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `debit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → debitNotes | — | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `paid_on` | date | NOT NULL | — | — | — |
 | `method` | varchar(40) | NOT NULL | — | — | — |
 | `reference` | varchar(64) | nullable | — | — | — |
@@ -4736,13 +4736,13 @@ A supplier's tax invoice, recorded as a payable (`drizzle/0038`). Draft, then po
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `code` | varchar(32) | NOT NULL | — | — | — |
-| `supplier_id` | varchar(ULID_LENGTH) | NOT NULL | FK → suppliers | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `supplier_name` | varchar(200) | NOT NULL | — | — | — |
 | `supplier_vat_number` | varchar(20) | nullable | — | — | — |
 | `supplier_bill_number` | varchar(64) | NOT NULL | — | — | — |
 | `bill_date` | date | NOT NULL | — | — | — |
 | `due_date` | date | NOT NULL | — | — | — |
-| `purchase_order_id` | varchar(ULID_LENGTH) | nullable | FK → purchaseOrders | — | — |
+| `purchase_order_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `purchase_order_code` | varchar(32) | nullable | — | — | — |
 | `expense_account_code` | varchar(16) | NOT NULL | — | '6000' | — |
 | `status` | varchar(16) | NOT NULL | — | 'draft' | — |
@@ -4781,7 +4781,7 @@ Money out against one supplier bill. Posted Dr 2000 / Cr 1000 with this row's id
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `supplier_bill_id` | varchar(ULID_LENGTH) | NOT NULL | FK → supplierBills | — | — |
+| `supplier_bill_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `paid_on` | date | NOT NULL | — | — | — |
 | `method` | varchar(40) | NOT NULL | — | — | — |
 | `reference` | varchar(64) | nullable | — | — | — |
@@ -6597,7 +6597,7 @@ An advisory damage draft. Never an estimate; never money totals.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `authorization_number` | varchar(40) | NOT NULL | — | — | — |
-| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceClaims | — | — |
+| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `authorized_repairer` | varchar(200) | nullable | — | — | — |
 | `scope_summary` | text | NOT NULL | — | — | — |
@@ -6629,7 +6629,7 @@ An advisory damage draft. Never an estimate; never money totals.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `supplement_number` | varchar(40) | NOT NULL | — | — | — |
-| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceClaims | — | — |
+| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `authorization_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `description` | text | NOT NULL | — | — | — |
 | `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
