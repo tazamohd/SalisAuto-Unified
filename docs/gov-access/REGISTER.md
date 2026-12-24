@@ -1092,3 +1092,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Multi-point inspection (`WorkshopInspection`, BOARD-008), checked, 2026-12-24** — none found, none added, none touched. Findings, readings and photos are the workshop's own records; nothing is sent to an inspection authority or read from one.
 
 **Keyboard access in the app shell (`SkipLink`, `GlobalSearchPalette`), checked, 2026-12-24** — none found, none added, none touched. Focus order and focus rings only; nothing leaves the browser that did not before.
+
+**Sidebar end-to-end spec (`app/e2e/nav-journey.spec.ts`), checked, 2026-12-24** — none found, none added, none touched. Test and CI changes only.

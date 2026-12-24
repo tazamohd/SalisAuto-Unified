@@ -2723,14 +2723,14 @@
       "kind": "E2E",
       "surface": "browser",
       "describes": [
-        "journey sidebar"
+        "sidebar"
       ],
       "cases": [
-        "journey sidebar",
-        "owner sees the groups in journey order",
-        "technician has no accounting group and no Accounting text",
-        "a folded group stays folded across navigation and unfolds when its route is opened",
-        "the filter narrows the tree to matching items"
+        "sidebar",
+        "owner sees every group and link in the design order, all open",
+        "technician has the Workshop group, and no Finance group or link",
+        "a folded group stays folded while the user moves around, its own page included",
+        "the menu search narrows the tree, opens a folded group and gives it back"
       ],
       "caseCount": 5,
       "touches": [
@@ -2746,7 +2746,6 @@
         }
       ],
       "touchesRoles": [
-        "parts",
         "owner",
         "technician"
       ]

@@ -697,10 +697,11 @@ jobs:
       # on: the walk from the job board through every stage screen, in English
       # and Arabic, and the SAL-07 to SAL-12 regressions (final invoices, one
       # status per job card, counts that are not money, estimate approval), and
-      # the keyboard walk through the shell (skip link, menu, palette, dialogs).
+      # the keyboard walk through the shell (skip link, menu, palette, dialogs),
+      # and the sidebar (order, folding, search, what a role may not see).
       # Both viewports, one build. playwright.config.ts owns the webServer.
-      - name: Stage screens, finding regressions and the keyboard walk
-        run: npx playwright test --project=desktop --project=mobile e2e/workshop-full-flow.spec.ts e2e/sal-batch-2.spec.ts e2e/keyboard.spec.ts
+      - name: Stage screens, finding regressions, the keyboard walk and the sidebar
+        run: npx playwright test --project=desktop --project=mobile e2e/workshop-full-flow.spec.ts e2e/sal-batch-2.spec.ts e2e/keyboard.spec.ts e2e/nav-journey.spec.ts
 
   a11y-inventory:
     # The same axe rules as the job above, over every registered capability at

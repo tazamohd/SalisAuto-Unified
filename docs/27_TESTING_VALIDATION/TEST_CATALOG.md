@@ -102,7 +102,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/loan-workflow.spec.ts` | E2E | 6 | customer, owner |
 | `app/e2e/mobile-customer-booking.spec.ts` | E2E | 5 | customer |
 | `app/e2e/native-capture.spec.ts` | E2E | 6 | owner |
-| `app/e2e/nav-journey.spec.ts` | E2E | 5 | parts, owner, technician |
+| `app/e2e/nav-journey.spec.ts` | E2E | 5 | owner, technician |
 | `app/e2e/navigation.spec.ts` | E2E | 16 | owner, technician |
 | `app/e2e/new-customer-to-paid-invoice.spec.ts` | FINANCIAL_INTEGRITY | 10 | owner, accountant |
 | `app/e2e/offline.spec.ts` | E2E | 5 | owner |
