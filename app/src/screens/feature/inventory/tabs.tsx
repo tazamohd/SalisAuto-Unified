@@ -1,5 +1,6 @@
 import { SearchField, Section } from '@/components/shell/FeatureScreen'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Money } from '@/components/ui/Money'
 import { EmptyState, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
@@ -16,6 +17,7 @@ export function PricingTab({
   hideCost,
   query,
   onQuery,
+  onSetCost,
 }: {
   parts: readonly Part[]
   loading: boolean
@@ -23,6 +25,8 @@ export function PricingTab({
   hideCost: boolean
   query: string
   onQuery: (next: string) => void
+  /** Present when the caller may edit the catalogue and may see cost. */
+  onSetCost?: (part: Part) => void
 }) {
   const { t } = usePreferences()
 
@@ -37,6 +41,8 @@ export function PricingTab({
   }
 
   const knownCost = parts.some((part) => costHalalasOf(part) !== null)
+  const unpriced = hideCost ? 0 : parts.filter((part) => costHalalasOf(part) === null).length
+  const canSetCost = !hideCost && onSetCost !== undefined
 
   const columns: Column<Part>[] = [
     { header: 'Part Name', cell: (part) => part.name },
@@ -82,6 +88,24 @@ export function PricingTab({
             },
           },
         ]),
+    ...(canSetCost
+      ? [
+          {
+            header: 'Action',
+            cell: (part: Part) =>
+              costHalalasOf(part) === null ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={`${t('Set cost')} ${part.name}`}
+                  onClick={() => onSetCost!(part)}
+                >
+                  {t('Set cost')}
+                </Button>
+              ) : null,
+          },
+        ]
+      : []),
     {
       header: 'Stock Value',
       cell: (part) => <Money sar={(priceHalalasOf(part) * part.stock) / 100} />,
@@ -113,6 +137,19 @@ export function PricingTab({
           message={t('This dataset carries no cost figures, so margin cannot be worked out. Sell price and stock value are shown.')}
         />
       )}
+      {canSetCost && unpriced > 0 ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded border border-border bg-chip px-3 py-2 text-[13px] text-body"
+        >
+          <span>
+            {t('Parts with no cost on record')}:{' '}
+            <span dir="ltr" className="font-mono">
+              {unpriced}
+            </span>
+          </span>
+        </div>
+      ) : null}
       <DataTable
         caption="Part pricing and margin"
         className="border-0 shadow-none"
@@ -135,9 +172,22 @@ export function PricingTab({
                   {part.sku}
                 </span>
               </MobileCardRow>
-              {hideCost || !knownCost ? null : (
+              {hideCost || (!knownCost && !(canSetCost && cost === null)) ? null : (
                 <MobileCardRow label={t('Cost')}>
-                  {cost === null ? <Unknown /> : <Money sar={cost / 100} />}
+                  {cost !== null ? (
+                    <Money sar={cost / 100} />
+                  ) : canSetCost ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={`${t('Set cost')} ${part.name}`}
+                      onClick={() => onSetCost!(part)}
+                    >
+                      {t('Set cost')}
+                    </Button>
+                  ) : (
+                    <Unknown />
+                  )}
                 </MobileCardRow>
               )}
               <MobileCardRow label={t('Stock Value')}>

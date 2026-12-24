@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import { asciiDigits } from '@contract'
 import { Button } from '@/components/ui/Button'
 import {
   Field,
@@ -18,9 +19,10 @@ import { Modal } from '@/components/ui/Modal'
 import { parseSar } from '@/components/ui/Money'
 import { ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { useCreate } from '@/data/useCollection'
+import { useCreate, useUpdate } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { type Part, partRef, reservedOf, availableOf } from './part-row'
+import { asPatch } from '@/screens/registry/writes'
+import { type Part, partRef, reservedOf, availableOf, costHalalasOf } from './part-row'
 import { checkReservation, checkReservationRelease } from './ledger'
 import { type ReservationInput, type MovementApi } from './transport'
 import { MovementHistory } from './ledger-views'
@@ -321,6 +323,27 @@ function ReservationModal({
 
 /* ────────────────────────────────────────────────────────────── adding a part */
 
+/** A typed cost in halalas, or `null` when the text is not an amount.
+ *
+ *  `parseSar` reads display text and answers zero for anything it cannot read.
+ *  Here that would record "abc" as a cost of zero: free stock, and a part that
+ *  no longer counts as unpriced. Arabic digits and separators are the same
+ *  number, so they are read rather than refused. */
+function typedCostHalalas(value: string): number | null {
+  const text = asciiDigits(value.trim()).replace(/٫/g, '.').replace(/٬/g, ',')
+  if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(text)) return null
+  return Math.round(Number(text.replace(/,/g, '')) * 100)
+}
+
+const costSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter the cost price.')
+  .refine(
+    (value) => value === '' || typedCostHalalas(value) !== null,
+    'Enter the cost as a number of zero or more, such as 25.50.',
+  )
+
 const partSchema = z.object({
   name: z.string().trim().min(1, 'Enter the part name.').max(160),
   sku: z
@@ -333,14 +356,7 @@ const partSchema = z.object({
     .trim()
     .min(1, 'Enter the sell price.')
     .refine((value) => parseSar(value) >= 0, 'A price cannot be negative.'),
-  cost: z
-    .string()
-    .trim()
-    .min(1, 'Enter the cost price.')
-    .refine(
-      (value) => !Number.isNaN(parseSar(value)) && parseSar(value) >= 0,
-      'Enter a cost of zero or more.',
-    ),
+  cost: costSchema,
   reorder: z
     .string()
     .trim()
@@ -375,7 +391,7 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
              * cannot be valued when it moves, so its stock never reaches the
              * chart of accounts — the cost is recorded here, once, for the
              * movements that follow. */
-            costHalalas: Math.round(parseSar(values.cost) * 100),
+            costHalalas: typedCostHalalas(values.cost) ?? undefined,
             reorderLevel: Number(values.reorder),
             openingStock: Number(values.opening),
             backorderable: false,
@@ -435,6 +451,81 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
             {t('Cancel')}
           </Button>
           <SubmitButton label="Add Part" />
+        </FormActions>
+      </Form>
+    </Modal>
+  )
+}
+
+/* ──────────────────────────────────────────────────────────── pricing a part */
+
+const partCostSchema = z.object({ cost: costSchema })
+
+/** Sets (or corrects) a part's cost.
+ *
+ *  Parts already in the catalogue may predate the rule that every part carries
+ *  a cost. Their stock cannot be valued until a person types the cost here, and
+ *  the migration that makes the column NOT NULL cannot run while any part is
+ *  still unpriced. A saved part always has a cost, so an empty field is
+ *  refused; zero is a fact a person may state. */
+export function SetPartCostModal({ part, onClose }: { part: Part; onClose: () => void }) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const client = useQueryClient()
+  const update = useUpdate('parts')
+  const existing = costHalalasOf(part)
+
+  const form = useZodForm({
+    schema: partCostSchema,
+    initial: { cost: existing === null ? '' : String(existing / 100) },
+    async onSubmit(values) {
+      try {
+        await update.mutateAsync({
+          id: part._id ?? part.sku,
+          patch: asPatch<Part>({ costHalalas: typedCostHalalas(values.cost) ?? undefined }),
+          options: part._version !== undefined ? { version: part._version } : undefined,
+        })
+      } catch (error) {
+        throw asFormError(error)
+      }
+      /* The stock value and its count of unpriced parts are the server's
+       * figures, on a query of their own, and this cost changes both. */
+      void client.invalidateQueries({ queryKey: ['inventory', 'valuation'] })
+      toast.show({ title: t('Cost saved'), description: `${part.name} · ${values.cost} SAR` })
+      onClose()
+    },
+  })
+
+  const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
+  const close = useCallback(() => {
+    void confirmDiscard().then((ok) => {
+      if (ok) onClose()
+    })
+  }, [confirmDiscard, onClose])
+
+  return (
+    <Modal
+      open
+      onClose={close}
+      variant="crud"
+      icon="Coins"
+      title={t('Set Part Cost')}
+      description={`${part.name} · ${part.sku}`}
+    >
+      <Form form={form}>
+        <FormErrorSummary />
+        <Field
+          name="cost"
+          label="Cost Price"
+          kind="currency"
+          required
+          hint="What the books value a unit at. A part cannot be saved without a cost: the stock it holds is valued at this amount and reaches the chart of accounts at this amount."
+        />
+        <FormActions note>
+          <Button variant="subtle" size="lg" onClick={close} disabled={form.pending}>
+            {t('Cancel')}
+          </Button>
+          <SubmitButton label="Save Cost" />
         </FormActions>
       </Form>
     </Modal>
