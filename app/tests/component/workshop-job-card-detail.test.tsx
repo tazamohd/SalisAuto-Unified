@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router'
@@ -179,7 +179,17 @@ describe('JobCardDetail — finish estimate', () => {
     SEEDED.push(...seedFixtureRows(repository.jobs, [row as JobRow]))
   }
 
+  /* A seeded row is stamped with the clock's "now" as its creation date, and
+   * the screen prints that date too. Left on the real clock, the run on the
+   * estimate's own day finds the date twice. Pin "now" to a day the estimate
+   * never falls on; only `Date` is faked, so timers and `findBy*` still run. */
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-06-10T09:00:00.000Z'))
+  })
+
   afterEach(() => {
+    vi.useRealTimers()
     removeFixtureRows(repository.jobs, (row) => SEEDED.some((s) => s.id === row.id))
     SEEDED.length = 0
   })
@@ -201,8 +211,8 @@ describe('JobCardDetail — finish estimate', () => {
     await screen.findByRole('heading', { level: 1, name: 'JC-ETA-01' })
 
     expect(screen.getByText('Est. Completion')).toBeInTheDocument()
-    // en-US, `DATE_TIME`; a day the row's own creation stamp can never show, so
-    // the match can only be the estimate. Timezone-stable at 12:00Z.
+    // en-US, `DATE_TIME`; the pinned clock stamps the row's creation on Jun 10,
+    // so the match can only be the estimate. Timezone-stable at 12:00Z.
     expect(screen.getByText(/Dec 24, 2026/)).toBeInTheDocument()
   })
 
