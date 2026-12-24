@@ -11,10 +11,10 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-24 08:42 UTC. Main is at `fdd381173` (#582) and holds migrations up to
+Status as checked on 2026-12-24 17:30 UTC. Main is at `2c41394ac` (#588) and holds migrations up to
 0194. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
-**Lanes 1 and 2 are merged, and so are #510 of lane 3, #509, #516, #517 and #582 of lane 4, #566 of lane 5a and
+**Lanes 1 and 2 are merged, and so are #510 of lane 3, #509, #516, #517, #582 and #588 of lane 4, #566 of lane 5a and
 #511 of lane 6.** Merged on 24 Dec:
 
 | PR | What it did |
@@ -28,6 +28,9 @@ Status as checked on 2026-12-24 08:42 UTC. Main is at `fdd381173` (#582) and hol
 | #585 | invoices and ledger postings are dated by the workshop's own day, and Receivables lists only what can be paid (other session) |
 | #517 | supplier bills, expenses and bank opening balances, with six review findings fixed before the merge |
 | #582 | the due date starts from the customer's own payment term when there is one |
+| #588 | the payment, refund and journal forms open on the workshop's day; the receivables screen covers the whole register; a typed due date wins in the books; an invoice from an estimate takes its due date from the customer the estimate bills; an expense retry cannot record twice |
+| #587 | this file |
+| #589 | signing in by phone asks for the authenticator code when the account has one (other session) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -43,14 +46,14 @@ requests and say in the pull request which audit ID it covers.
 | 1 | ZATCA seller identity | #495 | | merged 22 Dec | none |
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
-| 3 | Part cost, cost backfill, vehicles in the workshop (3.3.1, 3.3.3, 3.3.4, 3.8.1; other session) | #559 | `3e1575053` | draft; conflicts with main in generated files and the migration journal. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | one, carried as 0192; becomes 0196 if #586 takes 0195 |
+| 3 | Part cost, cost backfill, vehicles in the workshop (3.3.1, 3.3.3, 3.3.4, 3.8.1; other session) | #559 | `3e1575053` | draft; conflicts with main in generated files and the migration journal. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | one, carried as 0192; becomes 0196 once #586 has merged with 0195 |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
 | 4 | Default due date and the customer's own term (1.5.2) | #581, #582 | | merged 24 Dec | none |
 | 4 | Money dates on the workshop's day (1.5.2) | #585 | | merged 24 Dec | none |
-| 4 | Follow-up: the payment, refund and journal forms open on the workshop's day; the whole receivables register; a typed due date wins in the books; an expense retry cannot record twice | to be opened | | being built | none |
-| 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft; conflicts with main in Create Invoice and the invoice routes, plus generated files. Its 1.5.2 part overlaps #581, #582 and #585 | none |
+| 4 | Workshop-day forms, the whole receivables register, due dates from the billed customer (1.5.2) | #588 | | merged 24 Dec | none |
+| 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft; conflicts with main in Create Invoice and the invoice routes, plus generated files. Its 1.5.2 part overlaps #581, #582, #585 and #588 | none |
 | 5a | Job card screens (other session) | #566, #560 | `674165d3a` | #566 merged 22 Dec; #560 draft, conflicts with main in documentation and generated files only | none |
 | 5b | Payroll and HR (other session) | #556, #555 | `12e2decd3`, `7445a2381` | drafts; #556 conflicts in documentation and generated files only, #555 also in `server/src/auth/routes.ts` and `service.ts` | none |
 | 6 | Small screens | #511 | | merged 23 Dec | none |
@@ -61,7 +64,8 @@ requests and say in the pull request which audit ID it covers.
 | — | Re-label six hand-kept data files as authored | #539 | | merged 23 Dec | none |
 | — | Composite tenant keys, ADR-009 (other session) | #568, #570, #573, #578 | | merged 23 and 24 Dec | 0188 to 0191 on main |
 | — | Date-dependent job card tests | #572 | | merged 24 Dec | none |
-| — | Permission limits that did not apply (other session) | #586, #569 | `161b2e5e2` | #586 is a draft and fixes both faults described below; its session reports that it contains #569 | one, carried as 0192; to become 0195 |
+| — | Permission limits that did not apply (other session) | #586 | `24e4ac6e9` | ready for review, not merged; fixes both faults described below. Since #588 it conflicts with main in generated files only. #569 was closed without merging; #586 replaces it | 0195 |
+| — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec | none |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
 
 **Two older permission faults, confirmed on main and being fixed in #586:** a role limit saved by someone
@@ -76,6 +80,8 @@ bulk editor puts the default back instead of removing it. Until #586 is merged, 
 - Staging could not be read from here: two GitHub secrets holding its database addresses are cut short (DEF-092),
   and staging deploys stop when the server's host key is checked. Both need the owner.
 - Existing ledger entries keep the dates they were posted with; #585 changes new ones only.
+- Since #588 a due date saved on an invoice is the one used in the books. Draft invoices that were already open for
+  customers on a payment term will post with the due date they were saved with, so review them before the release.
 
 The daily documentation job failed on 23 and 24 Dec on one toolchain test, a stale module count. #574 fixes that count and
 the toolchain tests pass on the merged code; the job itself has not run since.
@@ -91,7 +97,8 @@ the toolchain tests pass on the merged code; the job itself has not run since.
 - 2026-12-24: a part's cost is required when parts are imported (#516).
 - 2026-12-24: #582 is cut down to the customer's own payment term, because #581 had already merged the rest.
 - 2026-12-24: when someone types a due date, that date is used in the books too, ahead of the customer's payment
-  term. In the follow-up to #585, not yet merged.
+  term (#588).
+- 2026-12-24: an invoice raised from an estimate takes its due date from the customer the estimate bills (#588).
 
 ## Migration numbers
 
@@ -107,9 +114,9 @@ every existing part has a cost; the steps are in that pull request's description
 
 1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
-2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582.
-3. #586 (permission limits), then close #569 once it is in. Then the lane 4 follow-up.
-4. #557, after its owner removes what #581, #582 and #585 already cover.
+2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588.
+3. #586 (permission limits), after main is merged into it again.
+4. #557, after its owner removes what #581, #582, #585 and #588 already cover.
 5. Lanes 5a (#560), 5b (#555, #556), the lane 6 follow-up and lane 7 (#558).
 6. #559, only after the part costs are filled in on every real database.
 7. Lane 9 final audit.
