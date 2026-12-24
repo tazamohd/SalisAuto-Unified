@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -10170,7 +10170,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
       },
       {
         "name": "r_branch",
@@ -10179,7 +10179,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
       },
       {
         "name": "r_self",
@@ -10188,7 +10188,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
       },
       {
         "name": "r_external",
@@ -10197,7 +10197,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
       }
     ],
     "triggers": [
@@ -12264,7 +12264,7 @@
         "name": "bank_accounts_bump_version",
         "table": "bank_accounts",
         "function": "bump_version",
-        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
       }
     ],
     "contextFunctions": [
@@ -12472,8 +12472,9 @@
       "server/drizzle/0188_tier1_composite_reference_integrity.sql",
       "server/drizzle/0189_tier2_ownership_reference_integrity.sql",
       "server/drizzle/0190_tier3_remaining_reference_integrity.sql",
-      "server/drizzle/0191_expense_document_sequence.sql",
-      "server/drizzle/0192_bank_account_opening_balance.sql"
+      "server/drizzle/0191_undeclared_reference_integrity.sql",
+      "server/drizzle/0192_expense_document_sequence.sql",
+      "server/drizzle/0193_bank_account_opening_balance.sql"
     ]
   },
   "authenticationSurface": [

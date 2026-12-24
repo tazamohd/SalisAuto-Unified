@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1235 spec files containing 11782 test cases.
+1235 spec files containing 11783 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 906 | 8528 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 906 | 8529 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 698 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 57 | 698 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 410 | 5262 |
+| server | 410 | 5263 |
 | app | 625 | 5062 |
 | browser | 160 | 1099 |
 
@@ -1033,7 +1033,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/finance-statements.test.ts` | FINANCIAL_INTEGRITY | 14 | owner, test, accountant, technician, advisor, customer, manager |
 | `server/tests/finance-template.test.ts` | FINANCIAL_INTEGRITY | 11 | — |
 | `server/tests/fk-no-cascade.test.ts` | UNIT_OR_API | 2 | advisor |
-| `server/tests/fk-tenant-references.test.ts` | UNIT_OR_API | 16 | parts |
+| `server/tests/fk-tenant-references.test.ts` | UNIT_OR_API | 17 | parts |
 | `server/tests/fleet-contract-eligibility.test.ts` | CONTRACT | 5 | manager, frontdesk, accountant, advisor |
 | `server/tests/fleet-contract-versions.test.ts` | CONTRACT | 12 | owner, manager |
 | `server/tests/fleet-portal-budget.test.ts` | UNIT_OR_API | 11 | — |

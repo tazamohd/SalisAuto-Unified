@@ -10590,32 +10590,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "credit_note_lines_credit_note_id_credit_notes_id_fk": {
-          "name": "credit_note_lines_credit_note_id_credit_notes_id_fk",
-          "tableFrom": "credit_note_lines",
-          "tableTo": "credit_notes",
-          "columnsFrom": [
-            "credit_note_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "credit_note_lines_invoice_line_id_invoice_lines_id_fk": {
-          "name": "credit_note_lines_invoice_line_id_invoice_lines_id_fk",
-          "tableFrom": "credit_note_lines",
-          "tableTo": "invoice_lines",
-          "columnsFrom": [
-            "invoice_line_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "credit_note_lines_credit_note_fk": {
           "name": "credit_note_lines_credit_note_fk",
           "tableFrom": "credit_note_lines",
@@ -10838,19 +10812,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "credit_note_refunds_credit_note_id_credit_notes_id_fk": {
-          "name": "credit_note_refunds_credit_note_id_credit_notes_id_fk",
-          "tableFrom": "credit_note_refunds",
-          "tableTo": "credit_notes",
-          "columnsFrom": [
-            "credit_note_id"
           ],
           "columnsTo": [
             "id"
@@ -11326,19 +11287,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "credit_notes_invoice_id_invoices_id_fk": {
-          "name": "credit_notes_invoice_id_invoices_id_fk",
-          "tableFrom": "credit_notes",
-          "tableTo": "invoices",
-          "columnsFrom": [
-            "invoice_id"
           ],
           "columnsTo": [
             "id"
@@ -13834,19 +13782,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "debit_note_lines_debit_note_id_debit_notes_id_fk": {
-          "name": "debit_note_lines_debit_note_id_debit_notes_id_fk",
-          "tableFrom": "debit_note_lines",
-          "tableTo": "debit_notes",
-          "columnsFrom": [
-            "debit_note_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "debit_note_lines_debit_note_fk": {
           "name": "debit_note_lines_debit_note_fk",
           "tableFrom": "debit_note_lines",
@@ -14027,19 +13962,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "debit_note_payments_debit_note_id_debit_notes_id_fk": {
-          "name": "debit_note_payments_debit_note_id_debit_notes_id_fk",
-          "tableFrom": "debit_note_payments",
-          "tableTo": "debit_notes",
-          "columnsFrom": [
-            "debit_note_id"
           ],
           "columnsTo": [
             "id"
@@ -14453,19 +14375,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "debit_notes_invoice_id_invoices_id_fk": {
-          "name": "debit_notes_invoice_id_invoices_id_fk",
-          "tableFrom": "debit_notes",
-          "tableTo": "invoices",
-          "columnsFrom": [
-            "invoice_id"
           ],
           "columnsTo": [
             "id"
@@ -20592,19 +20501,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "fleet_contract_version_tiers_version_id_fleet_contract_versions_id_fk": {
-          "name": "fleet_contract_version_tiers_version_id_fleet_contract_versions_id_fk",
-          "tableFrom": "fleet_contract_version_tiers",
-          "tableTo": "fleet_contract_versions",
-          "columnsFrom": [
-            "version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "fleet_contract_version_tiers_version_fk": {
           "name": "fleet_contract_version_tiers_version_fk",
           "tableFrom": "fleet_contract_version_tiers",
@@ -23971,19 +23867,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "insurance_claim_supplements_claim_id_insurance_claims_id_fk": {
-          "name": "insurance_claim_supplements_claim_id_insurance_claims_id_fk",
-          "tableFrom": "insurance_claim_supplements",
-          "tableTo": "insurance_claims",
-          "columnsFrom": [
-            "claim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "insurance_claim_supplements_claim_fk": {
           "name": "insurance_claim_supplements_claim_fk",
           "tableFrom": "insurance_claim_supplements",
@@ -25440,19 +25323,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "insurance_repair_authorizations_claim_id_insurance_claims_id_fk": {
-          "name": "insurance_repair_authorizations_claim_id_insurance_claims_id_fk",
-          "tableFrom": "insurance_repair_authorizations",
-          "tableTo": "insurance_claims",
-          "columnsFrom": [
-            "claim_id"
           ],
           "columnsTo": [
             "id"
@@ -48538,19 +48408,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "supplier_bill_payments_supplier_bill_id_supplier_bills_id_fk": {
-          "name": "supplier_bill_payments_supplier_bill_id_supplier_bills_id_fk",
-          "tableFrom": "supplier_bill_payments",
-          "tableTo": "supplier_bills",
-          "columnsFrom": [
-            "supplier_bill_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "supplier_bill_payments_supplier_bill_fk": {
           "name": "supplier_bill_payments_supplier_bill_fk",
           "tableFrom": "supplier_bill_payments",
@@ -48895,32 +48752,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "supplier_bills_supplier_id_suppliers_id_fk": {
-          "name": "supplier_bills_supplier_id_suppliers_id_fk",
-          "tableFrom": "supplier_bills",
-          "tableTo": "suppliers",
-          "columnsFrom": [
-            "supplier_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "supplier_bills_purchase_order_id_purchase_orders_id_fk": {
-          "name": "supplier_bills_purchase_order_id_purchase_orders_id_fk",
-          "tableFrom": "supplier_bills",
-          "tableTo": "purchase_orders",
-          "columnsFrom": [
-            "purchase_order_id"
           ],
           "columnsTo": [
             "id"
@@ -58703,6 +58534,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "925e2af3-5dd5-40b6-b9b6-656ddb359a60",
+  "id": "4d5009ce-911a-4c88-85e4-7394d88b3bef",
   "prevId": "de48e30c-def9-4171-8855-bdd38510a83c"
 }

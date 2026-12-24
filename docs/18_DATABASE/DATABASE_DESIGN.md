@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
-PostgreSQL, accessed through Drizzle ORM. 293 tables, 5383 columns, 193 migrations.
+PostgreSQL, accessed through Drizzle ORM. 293 tables, 5383 columns, 194 migrations.
 
 ## Migrations
 
@@ -207,8 +207,9 @@ PostgreSQL, accessed through Drizzle ORM. 293 tables, 5383 columns, 193 migratio
 | `server/drizzle/0188_tier1_composite_reference_integrity.sql` | — |
 | `server/drizzle/0189_tier2_ownership_reference_integrity.sql` | — |
 | `server/drizzle/0190_tier3_remaining_reference_integrity.sql` | — |
-| `server/drizzle/0191_expense_document_sequence.sql` | — |
-| `server/drizzle/0192_bank_account_opening_balance.sql` | — |
+| `server/drizzle/0191_undeclared_reference_integrity.sql` | — |
+| `server/drizzle/0192_expense_document_sequence.sql` | — |
+| `server/drizzle/0193_bank_account_opening_balance.sql` | — |
 
 ## Structural guarantees
 

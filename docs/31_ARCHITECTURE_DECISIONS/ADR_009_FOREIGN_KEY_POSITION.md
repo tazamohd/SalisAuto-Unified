@@ -309,6 +309,51 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
    created. They still need the schema-versus-database check follow-up 6 described, which
    `check-migrations` cannot provide.
 
+8. **Reconcile the schema's claims with the database.** — **Done (2026-12-24):**
+   [`0191`](../../server/drizzle/0191_undeclared_reference_integrity.sql) closes the gap the
+   drift guard could never see. That guard counts single-column keys the database **has**, so a
+   reference the schema claims and the database **lacks** is invisible to it — a baseline of 0
+   says nothing about a key that was never created.
+
+   Checked one by one against a database migrated from `0000`, the 28 turned out to be three
+   different things, and the headline count in follow-ups 6 and 7 — "keys the schema declares
+   that no migration ever created" — was too coarse. Only one of them was a hole:
+
+   * **14 existed under another name.** They were written as an inline
+     `org_id: varchar(...).references(() => organizations.id)`, whose DDL Postgres named by its
+     own default, `<table>_org_id_fkey`, while `drizzle-kit` recorded the name it would have
+     given, `<table>_org_id_organizations_id_fk`. Same column, same target, same
+     `ON DELETE RESTRICT` — only the name differed, so there was never an integrity gap here.
+     `0191` renames them, which changes no behaviour and lets the new guard run without an
+     exception list.
+   * **13 were already enforced by the composite key beside them.** `0137`–`0190` had given
+     these tables proper tenant-scoped keys (`credit_note_lines_credit_note_fk` and so on), and
+     `schema.ts` additionally carried a redundant single-column `.references()` for the same
+     column — the same "declared both keys" fault follow-up 6 fixed for twelve columns of its
+     own batch. These thirteen sit in tables no tier touched, so nothing had corrected them. The
+     stale declarations come out of `schema.ts` here; no DDL, because the database was already
+     right and a single-column key here is the shape the three tiers existed to remove.
+   * **1 was genuinely missing.** `journal_lines` carried composite keys to `journal_entries`,
+     `chart_of_accounts` and `account_taxes`, but had no `org_id` → `organizations` key at all,
+     where 317 other tables do — a posting line could name an organization that does not exist.
+     `0191` creates it.
+
+   **The check both earlier follow-ups asked for now exists.** A test in
+   `fk-tenant-references.test.ts` reads the tip snapshot and asserts that every foreign key it
+   declares is present in the database a migration run actually produces. Only that direction is
+   asserted: a key the database has and the snapshot does not name is normal, because `0188`–
+   `0191` give their constraints this ADR's own names. The fault guarded is the other way round —
+   the schema promising a reference that nothing enforces. Verified by negative control: pointed
+   at the pre-`0191` snapshot it fails and names exactly the 13 stale declarations.
+
+   **Phantom claims are now 0**, down from 33 before `0189`. With the drift baseline also at 0,
+   both directions of ADR-009's position are enforced: no tenant-scoped reference carries a
+   single-column key, and no reference is claimed that the database does not have.
+
+   `journal_lines.org_id` is `NOT VALID` like the rest, and it is the likeliest of the four
+   migrations to surface a row in the operator's `VALIDATE CONSTRAINT` pass, because that table
+   has never had the key. The migration header carries the orphan query.
+
 ## Evidence
 
 - [`RELATIONSHIP_REGISTRY.json`](../../project-control/RELATIONSHIP_REGISTRY.json) — the per-reference enforcement column; `docs:check` warning `relationships-without-fk`.
