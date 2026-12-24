@@ -4056,6 +4056,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── OC-07 console and account-expiry controls (2026-10) ──
   "Support Impersonation": "انتحال هوية للدعم",
+  "Read-only — this permission is set by the platform.": "للقراءة فقط — هذه الصلاحية تحددها المنصة.",
   "Goods Receiving": "استلام البضائع",
   "Sign for the Customer": "التوقيع نيابةً عن العميل",
   "No platform API in this build": "لا توجد واجهة منصة في هذه النسخة",

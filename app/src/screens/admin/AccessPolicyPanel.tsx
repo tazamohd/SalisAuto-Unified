@@ -10,6 +10,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { isLive } from '@/data/repository'
 import { PERMS, can as staticCan } from '@/data/rbac'
+import { RBAC_MODULES_NOT_OVERRIDABLE } from '@contract/rbac-matrix'
 import {
   actionFailureMessage,
   deleteUserAccessGrant,
@@ -90,7 +91,11 @@ const CONFINEMENT_COPY: Record<BranchConfinement, { title: string; blurb: string
   },
 }
 
-const MODULES = Object.keys(PERMS).sort()
+/** The modules a grant may name: every enforced one, less those the contract
+ *  says an organization may not override. The server refuses a grant on them. */
+const MODULES = Object.keys(PERMS)
+  .filter((module) => !(module in RBAC_MODULES_NOT_OVERRIDABLE))
+  .sort()
 
 /** The grant alphabet, in the order the matrix documents it. */
 const ACTION_LETTERS: readonly [string, string][] = [
