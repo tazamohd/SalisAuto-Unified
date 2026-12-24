@@ -13,6 +13,7 @@ import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, type RowOf } from '@/data/useCollection'
+import { useInvoiceDueDate } from '@/data/useInvoiceDueDate'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
@@ -60,12 +61,6 @@ type Settle = 'now' | 'partial' | 'account'
 
 /** Statuses that leave nothing to collect on an invoice. */
 const SETTLED = new Set(['paid', 'credited', 'cancelled'])
-
-/** Today as the `YYYY-MM-DD` the due-date field holds. The advisor may change
- *  it; payment terms are the garage's call, so the field is shown, not hidden. */
-function today(): string {
-  return new Date().toLocaleDateString('en-CA')
-}
 
 /** What the delivery desk still has to do about money on this card, read from
  *  the rows the server sent — the same split the panel below acts on, shared
@@ -130,17 +125,19 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
 export function DeliveryBilling({
   invoices,
   estimates,
+  customerId,
   onChanged,
 }: {
   invoices: readonly InvoiceRow[]
   estimates: readonly EstimateRow[]
+  /** The job card's customer, whose own payment term sets the due date. */
+  customerId?: string | null
   onChanged?: () => void
 }) {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  const [dueDate, setDueDate] = useState(today)
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [method, setMethod] = useState<PaymentMethod>('Mada')
@@ -161,6 +158,16 @@ export function DeliveryBilling({
   const mayRegister = isLive && can('accounting', 'c')
 
   const { toInvoice, payable } = billingState(invoices, estimates)
+  /* The due date starts from the payment term (D-002), or today when none is
+   * set. The advisor may change it, so the field is shown, not hidden; a date
+   * they typed is kept whatever answers later. */
+  const startingDue = useInvoiceDueDate({
+    customerId,
+    fallbackDays: 0,
+    enabled: mayRaise && mayIssue && toInvoice.length > 0,
+  })
+  const [typedDue, setTypedDue] = useState<string | null>(null)
+  const dueUnread = startingDue.failed && typedDue === null
   const refOf = (row: InvoiceRow) => row._id ?? row.id
   const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
   /* Partial pay goes through Register Payment, so it is offered only with
@@ -196,12 +203,13 @@ export function DeliveryBilling({
   }
 
   async function raise() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+    if (typedDue !== null && !/^\d{4}-\d{2}-\d{2}$/.test(typedDue)) {
       toast.show({ title: t('Enter the due date'), error: true })
       return
     }
     setBusy(true)
     try {
+      const dueDate = typedDue ?? (await startingDue.settle())
       for (const estimate of toInvoice) {
         let created: Awaited<ReturnType<typeof invoiceFromEstimate>>
         try {
@@ -294,8 +302,9 @@ export function DeliveryBilling({
                 <Input
                   id="delivery-invoice-due"
                   type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
+                  value={typedDue ?? startingDue.date}
+                  onChange={(e) => setTypedDue(e.target.value)}
+                  aria-describedby={dueUnread ? 'delivery-invoice-due-note' : undefined}
                   dir="ltr"
                   className="font-mono"
                 />
@@ -304,6 +313,11 @@ export function DeliveryBilling({
                 <Icon name="Receipt" size={16} />
                 {t('Raise invoice')}
               </Button>
+              {dueUnread ? (
+                <p id="delivery-invoice-due-note" className="m-0 basis-full text-xs text-muted">
+                  {t('The default payment terms could not be read. Check the due date before saving.')}
+                </p>
+              ) : null}
             </div>
           ) : (
             <p className="m-0 text-xs text-muted">

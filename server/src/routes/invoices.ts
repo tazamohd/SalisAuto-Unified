@@ -31,6 +31,7 @@ import {
   creditNoteStatus,
   idempotencyKey as idempotencyKeySchema,
   invoiceCreate,
+  invoiceDueDateDefaultQuery,
   invoiceUpdate,
   paymentCreate,
   paymentMethod,
@@ -168,8 +169,9 @@ function parse<T>(schema: z.ZodType<T>, body: unknown, what: string): T {
 
 /** What raising an invoice from an estimate still needs from the caller. Every
  *  figure comes from the estimate; these are the facts the estimate does not
- *  carry. `dueDate` is required rather than defaulted — payment terms are a
- *  commercial decision this codebase does not model. */
+ *  carry. `dueDate` is required rather than defaulted: the date the
+ *  organization's payment terms give is suggested by
+ *  `GET /invoices/default-due-date`, and the caller confirms it. */
 const estimateInvoiceBody = z.object({
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected an ISO date (YYYY-MM-DD)'),
   buyerVatNumber: z.string().max(20).optional(),
@@ -271,6 +273,22 @@ export async function once<T>(
 }
 
 export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): void {
+  /* ----------------------------------------------------- default due date */
+
+  /** `GET /invoices/default-due-date?customerId=` — the date a new invoice's
+   *  due date starts from. Guarded by `invoices:c` on purpose: a service
+   *  advisor and the front desk raise invoices and hold neither `settings` nor
+   *  `accounting`, so they can read this date and still not the setting or the
+   *  terms behind it. See `invoicesService.defaultDueDate`. */
+  app.get('/invoices/default-due-date', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'invoices', 'c')
+    const { customerId } = parse(invoiceDueDateDefaultQuery, request.query ?? {}, 'query')
+    return withTenant(deps.db, principal, (tx) =>
+      invoicesService.defaultDueDate(tx, principal.orgId, customerId ?? null),
+    )
+  })
+
   /* --------------------------------------------------------------- create */
   app.post('/invoices', async (request, reply) => {
     const principal = principalOf(request)

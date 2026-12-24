@@ -3571,6 +3571,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Could not issue the invoice": "تعذّر إصدار الفاتورة",
   "The invoice could not be issued.": "تعذّر إصدار الفاتورة.",
   "Enter the due date": "أدخل تاريخ الاستحقاق",
+  "The default payment terms could not be read. Check the due date before saving.": "تعذّرت قراءة شروط الدفع الافتراضية. تحقّق من تاريخ الاستحقاق قبل الحفظ.",
   "Could not raise the invoice": "تعذّر إنشاء الفاتورة",
   "The invoice could not be raised.": "تعذّر إنشاء الفاتورة.",
   "No approved estimate on this job card to invoice yet.": "لا يوجد عرض سعر معتمد على بطاقة العمل هذه لفوترته بعد.",

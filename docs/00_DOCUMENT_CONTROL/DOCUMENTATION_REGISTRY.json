@@ -1256,8 +1256,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5527,
-      "lines": 63,
+      "bytes": 5641,
+      "lines": 64,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1630,8 +1630,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11457,
-      "lines": 236,
+      "bytes": 11536,
+      "lines": 237,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 107199,
-      "lines": 1293,
+      "bytes": 107498,
+      "lines": 1295,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 476218,
-      "lines": 1049,
+      "bytes": 476827,
+      "lines": 1051,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

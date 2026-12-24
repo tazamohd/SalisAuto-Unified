@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1247,
-    "cases": 11889,
+    "suites": 1249,
+    "cases": 11910,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 732,
+      "FINANCIAL_INTEGRITY": 753,
       "SECURITY": 347,
       "UNIT_OR_API": 8589,
       "CONTRACT": 710,
@@ -12144,6 +12144,38 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICE-DUE-DATE-TEST-TSX",
+      "file": "app/tests/component/finance-invoice-due-date.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Create invoice: the due date it starts from",
+        "the workshop's own day",
+        "Delivery desk: the due date of an invoice raised from an estimate"
+      ],
+      "cases": [
+        "keeps thirty days when the organization has set no default",
+        "never overwrites a typed date when the setting answers late",
+        "saves on the term when the draft is saved before the setting answers",
+        "moves to the chosen customer's own term, and leaves a typed date alone",
+        "is not an unsaved edit: leaving an untouched form asks nothing",
+        "counts thirty days from Riyadh's day when no zone is set, not from UTC's",
+        "counts from the workshop's day in another zone",
+        "starts from the term the job card's customer is on",
+        "stays due today when no term is set, as it was",
+        "never overwrites a typed date, and raises on the term when it answers late"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "advisor",
+        "frontdesk",
+        "accountant",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
@@ -42518,6 +42550,109 @@
         "parts",
         "hr",
         "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
+      "file": "server/tests/invoice-due-date-default.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "who may read the default due date",
+        "which term sets the date",
+        "the organization's own day",
+        "tenant isolation"
+      ],
+      "cases": [
+        "serves every role that may create an invoice, and only those",
+        "reaches advisor and frontdesk, who can open neither the setting nor the terms",
+        "suggests no date when the organization has set no default",
+        "follows an end-of-month term through the same calculation",
+        "uses the customer's own term over the organization's, as posting does",
+        "keeps a retired default in force, as the settings screen shows it, and drops a deleted one",
+        "refuses a customer id that is not one",
+        "counts from Riyadh's day when no zone is set and from the organization's when one is",
+        "never answers with another organization's default",
+        "ignores another organization's term id stored in this organization's setting",
+        "does not read another organization's customer, and says nothing that confirms it exists"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${row.partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/${TERMS_KEY}",
+          "norm": "org-decisions/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/default-due-date${query}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/default-due-date",
+          "norm": "invoices/default-due-date"
+        },
+        {
+          "method": "GET",
+          "path": "/org-decisions",
+          "norm": "org-decisions"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "PATCH",
+          "path": "/accounting/payment-terms/${termId}",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/accounting/payment-terms/${termId}",
+          "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "callcenter",
+        "customer"
       ]
     },
     {
