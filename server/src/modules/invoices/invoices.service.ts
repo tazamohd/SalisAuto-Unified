@@ -20,9 +20,7 @@ import {
   INVOICE_CREDITABLE_STATUSES,
   INVOICE_JOB_RELEASED_STATUSES,
   QTY_SCALE,
-  computeDueDate,
   type CreditNoteRefundCreate,
-  type InvoiceDueDateDefault,
 } from '@salis/contract'
 import type { BuyerAddress, InvoiceCreate, InvoiceUpdate, CreditNoteCreate } from '@salis/contract'
 import {
@@ -47,11 +45,10 @@ import {
   type MoveFacts,
 } from '../../accounting/document-postings'
 import { inheritedLineTaxIds, prepareDocumentLines, resolveLineTaxIds } from '../../accounting/taxes'
-import { customerDocumentPosting, documentReceivable, partnerFor, termLines } from '../../accounting/accounts'
+import { customerDocumentPosting, documentReceivable, partnerFor } from '../../accounting/accounts'
 import { applyCreditNoteEffects } from '../../accounting/credit-effects'
 import { writeAudit } from '../../audit/audit'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../../db/document-sequences'
-import { orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -61,8 +58,6 @@ import { assertTransition } from '../../writers/writers'
 import { resolvePayerForBilling } from '../../vehicle-parties'
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { accrueForInvoice } from '../commissions/commissions.service'
-import { calendarDay } from '../maintenance-schedules/maintenance-schedules.service'
-import { readOrgDecision } from '../../services/org-decisions'
 import { pihOf, v1Hash } from '../../zatca/chain'
 import { ZatcaService, creditNoteDocument, invoiceDocument, profileFor } from '../../zatca/service'
 import { ZatcaTotalsError } from '../../zatca/ubl'
@@ -216,29 +211,6 @@ function invoiceLineRows(principal: Principal, invoiceId: string, lines: readonl
     createdBy: principal.userId,
     updatedBy: principal.userId,
   }))
-}
-
-/** The due date a new invoice starts from: today, the organization's own day,
- *  under the customer's payment term, else the organization's default one
- *  (D-002, `finance.defaultPaymentTermId`), else none. The customer's term
- *  comes first because `customerDocumentPosting` applies it at issue whatever
- *  date the invoice carries.
- *
- *  Only a suggestion: the invoice still carries the date it is raised with. */
-export async function defaultDueDate(
-  tx: Tx,
-  orgId: string,
-  customerId: string | null,
-  now: Date = new Date(),
-): Promise<InvoiceDueDateDefault> {
-  const today = calendarDay(await orgTimeZone(tx, orgId), now)
-  const partner = await partnerFor(tx, { orgId, customerId })
-  if (partner?.paymentTerm) {
-    return { source: 'customer', today, dueDate: computeDueDate(today, partner.paymentTerm) }
-  }
-  const term = await termLines(tx, orgId, await readOrgDecision(tx, orgId, 'finance.defaultPaymentTermId'))
-  if (term) return { source: 'organization', today, dueDate: computeDueDate(today, term) }
-  return { source: 'none', today, dueDate: null }
 }
 
 /** A draft invoice from the caller's lines; every figure is computed here. */

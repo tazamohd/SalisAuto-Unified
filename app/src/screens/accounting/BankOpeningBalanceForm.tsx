@@ -4,8 +4,8 @@
  *  The form sends what the contract accepts (`bankAccountOpeningBalance`):
  *  the account label exactly as the statement lines carry it, the balance in
  *  whole signed halalas, and the day it holds at the close of. The balance
- *  the screen shows afterwards is this figure plus the lines dated on or
- *  after that day.
+ *  the screen shows afterwards is this figure plus the lines dated after that
+ *  day.
  *
  *  Money is exact: the balance is read as decimal text and sent as an integer
  *  count of halalas, never through a float. A third decimal is refused rather
@@ -29,10 +29,12 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
-import { financeTotalsApi, RepositoryError } from '@/data/repository'
+import { financeTotalsApi, RepositoryError, type BankAccountView } from '@/data/repository'
+import { workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { typedHalalas } from '@/screens/finance/money'
 import { refuseDemoWrite, repositoryMessage } from '@/screens/registry/writes'
+import { useWorkshopDayDefault } from './useWorkshopDayDefault'
 
 /** The balance of one bank account as typed — `1,500.75`, `-500`, `(1,200)`
  *  — to whole signed halalas, or `null` when it is not an amount with at most
@@ -41,9 +43,14 @@ export function openingBalanceHalalas(text: string): number | null {
   return typedHalalas(text, { signed: true })
 }
 
-/** Today on the workshop's calendar (Asia/Riyadh, no daylight saving). */
-const today = (now: Date = new Date()) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+/** A recorded balance as the form shows it, two decimals and no thousands
+ *  separator, so it reads back to the same halalas: `-20050` is `-200.50`.
+ *  Whole-number arithmetic only. */
+export function openingBalanceInput(halalas: number): string {
+  const magnitude = Math.abs(halalas)
+  const fraction = magnitude % 100
+  return `${halalas < 0 ? '-' : ''}${(magnitude - fraction) / 100}.${String(fraction).padStart(2, '0')}`
+}
 
 /** The day before `day`, read and written as a calendar day in UTC so no zone
  *  shifts the answer. */
@@ -53,12 +60,24 @@ const dayBefore = (day: string): string | null => {
   return new Date(parsed - 86_400_000).toISOString().slice(0, 10)
 }
 
-/** The day an opening balance is most likely meant for: the day before the
- *  account's first statement line, so that the balance is the opening balance
- *  plus everything ever imported for the account; today for an account with
- *  no line yet. Either can be changed on the form. */
-export function defaultOpeningAsOf(account: { firstStatementDate: string | null }, now: Date = new Date()): string {
-  return (account.firstStatementDate ? dayBefore(account.firstStatementDate) : null) ?? today(now)
+/** The day the form opens on. For an account that has an opening balance it is
+ *  the day recorded with it: somebody correcting the amount must not move the
+ *  day without noticing, because the day decides which lines are added. For
+ *  one that has none it is the day the balance is most likely meant for: the
+ *  day before the account's first statement line, so that the balance is the
+ *  opening balance plus everything ever imported for the account; today, on
+ *  the workshop's calendar, for an account with no line yet. Any of them can
+ *  be changed on the form. */
+export function defaultOpeningAsOf(
+  account: { firstStatementDate: string | null; openingAsOf?: string | null },
+  now: Date = new Date(),
+  timeZone?: string,
+): string {
+  return (
+    account.openingAsOf ??
+    (account.firstStatementDate ? dayBefore(account.firstStatementDate) : null) ??
+    workshopToday(timeZone, now)
+  )
 }
 
 /** A real calendar day, as the contract's `calendarDay` judges one. */
@@ -88,41 +107,41 @@ const openingBalanceForm = z
 type OpeningBalanceFormValues = z.input<typeof openingBalanceForm>
 type OpeningBalancePayload = z.output<typeof openingBalanceForm>
 
-export function OpeningBalanceFormModal({
-  open,
-  onClose,
-  account,
-  defaultAsOf,
-}: {
-  open: boolean
-  onClose: () => void
-  /** The account label exactly as the statement lines carry it. */
+/** What the form needs of the account's summary row. `account` is the label
+ *  exactly as the statement lines carry it. */
+type OpeningBalanceAccount = Pick<BankAccountView, 'firstStatementDate' | 'openingAsOf' | 'openingBalanceHalalas'> & {
   account: string
-  /** The as-of day the form opens on (`defaultOpeningAsOf`). */
-  defaultAsOf: string
-}) {
-  if (!open) return null
-  /* The form is mounted only while the modal is open, so every opening starts
-   * from the account's own default rather than the balance entered before. */
-  return <OpeningBalanceForm onClose={onClose} account={account} defaultAsOf={defaultAsOf} />
 }
 
-function OpeningBalanceForm({
-  onClose,
-  account,
-  defaultAsOf,
-}: {
+interface OpeningBalanceFormProps {
   onClose: () => void
-  account: string
-  defaultAsOf: string
-}) {
+  account: OpeningBalanceAccount
+  /** The workshop's own zone, for the day an account with no line opens on. */
+  timeZone: string
+}
+
+export function OpeningBalanceFormModal({ open, ...props }: OpeningBalanceFormProps & { open: boolean }) {
+  if (!open) return null
+  /* The form is mounted only while the modal is open, so every opening starts
+   * from what the account holds rather than the balance entered before. */
+  return <OpeningBalanceForm {...props} />
+}
+
+function OpeningBalanceForm({ onClose, account: row, timeZone }: OpeningBalanceFormProps) {
+  const { account } = row
+  /* Changing a recorded balance starts from the whole of it, the amount and
+   * its day, so that correcting one leaves the other as it was. */
+  const recorded = row.openingBalanceHalalas
   const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
 
   const form = useZodForm({
     schema: openingBalanceForm,
-    initial: { openingBalance: '', asOf: defaultAsOf } satisfies OpeningBalanceFormValues,
+    initial: {
+      openingBalance: recorded === null ? '' : openingBalanceInput(recorded),
+      asOf: defaultOpeningAsOf(row, undefined, timeZone),
+    } satisfies OpeningBalanceFormValues,
     async onSubmit(values: OpeningBalancePayload) {
       refuseDemoWrite(t)
       try {
@@ -138,6 +157,8 @@ function OpeningBalanceForm({
     },
   })
 
+  useWorkshopDayDefault(form, 'asOf', timeZone, (zone) => defaultOpeningAsOf(row, undefined, zone))
+
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
 
   const close = async () => {
@@ -152,7 +173,7 @@ function OpeningBalanceForm({
       onClose={() => void close()}
       variant="crud"
       icon="Landmark"
-      title={t('Set opening balance')}
+      title={recorded === null ? t('Set opening balance') : t('Change opening balance')}
       dismissible={!form.pending}
       footer={
         <>

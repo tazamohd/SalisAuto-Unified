@@ -1832,7 +1832,7 @@
       "key": "expenses",
       "path": "accounting/expenses",
       "table": "expenses",
-      "module": "accounting",
+      "module": "expenses",
       "entity": "expense",
       "search": [
         "code",
@@ -4420,6 +4420,7 @@
       "tests": [
         "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS"
       ]
     },
@@ -4460,7 +4461,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -4847,6 +4849,8 @@
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-SIGNUP-FINANCE-E2E-TEST-TS",
         "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
@@ -4898,6 +4902,8 @@
         "TS-SERVER-TESTS-COA-ODOO-MODEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
@@ -5227,11 +5233,11 @@
       "path": "/api/v1/accounting/expenses",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
-      "domain": "accounting",
+      "domain": "expenses",
       "contracts": [],
       "purpose": "List the collection with search, sort, filter and pagination — expense.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": null,
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -5262,7 +5268,9 @@
       "tests": [
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS"
       ]
     },
     {
@@ -5298,6 +5306,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS"
       ]
@@ -5308,11 +5318,11 @@
       "path": "/api/v1/accounting/expenses/:id",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
-      "domain": "accounting",
+      "domain": "expenses",
       "contracts": [],
       "purpose": "Read one row by ULID or business code — expense.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": null,
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -5342,6 +5352,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
@@ -5396,10 +5407,10 @@
       "path": "/api/v1/accounting/expenses/:id/history",
       "source": "server/src/routes/history.ts",
       "kind": "EXPLICIT",
-      "domain": "accounting",
+      "domain": "expenses",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": "v",
       "guards": [
         {
@@ -5418,6 +5429,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -5462,11 +5474,11 @@
       "path": "/api/v1/accounting/expenses/export",
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
-      "domain": "accounting",
+      "domain": "expenses",
       "contracts": [],
       "purpose": "Export the filtered collection as a file — expense.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "accounting",
+      "permissionModule": "expenses",
       "permissionAction": null,
       "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -5496,6 +5508,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -5530,6 +5543,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
@@ -5581,6 +5595,7 @@
         "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ENTRY-SEARCH-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
@@ -5623,6 +5638,7 @@
         "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
@@ -5910,6 +5926,7 @@
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS"
       ]
     },
@@ -5954,6 +5971,7 @@
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS"
       ]
     },
@@ -6189,7 +6207,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -6226,7 +6245,8 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNTING-OPENING-AND-COMMISSIONS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -6306,6 +6326,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6351,6 +6372,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-METHOD-LINES-TEST-TS"
       ]
     },
@@ -6687,7 +6709,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -6727,7 +6749,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
@@ -6768,7 +6791,6 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -6846,7 +6868,6 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]
     },
@@ -7038,7 +7059,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS"
+        "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS"
       ]
     },
     {
@@ -7076,6 +7098,7 @@
       "tests": [
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
@@ -7270,6 +7293,7 @@
       "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS"
       ]
     },
@@ -7719,6 +7743,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -7756,6 +7781,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -7802,6 +7828,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
     },
@@ -7834,6 +7861,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-AGING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
@@ -8241,6 +8269,7 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8434,6 +8463,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-TEST-TS"
       ]
     },
@@ -8480,6 +8510,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-TAXES-EDGE-CASES-TEST-TS",
@@ -8827,6 +8858,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
@@ -8862,6 +8894,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
     },
@@ -21928,7 +21961,6 @@
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-KEYS-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
@@ -36168,7 +36200,6 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
@@ -36267,7 +36298,7 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -36711,7 +36742,6 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-JOURNAL-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
@@ -36914,10 +36944,9 @@
       "idempotent": false,
       "audited": false,
       "transactional": false,
-      "validates": true,
+      "validates": false,
       "contracts": [
-        "invoice.InvoiceDueDateDefault",
-        "invoice.invoiceDueDateDefaultQuery",
+        "invoice.InvoiceDueDefault",
         "payment-term.computeDueDate"
       ],
       "capability": "CAP-BILLING",
@@ -36932,7 +36961,7 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -37001,7 +37030,6 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -37057,7 +37085,6 @@
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
@@ -41781,7 +41808,6 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS"
       ]
     },
@@ -41822,7 +41848,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
-        "TS-SERVER-TESTS-BI-REPORTS-TEST-TS"
+        "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS"
       ]
     },
     {
@@ -41868,7 +41895,7 @@
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
         "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
@@ -42050,7 +42077,6 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
@@ -43056,7 +43082,6 @@
         "TS-SERVER-TESTS-BANK-RECONCILIATION-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
-        "TS-SERVER-TESTS-INVOICE-DUE-DATE-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS"
       ]

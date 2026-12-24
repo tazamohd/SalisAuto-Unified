@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
@@ -25,24 +25,68 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
-import { useInvoiceDueDate } from '@/data/useInvoiceDueDate'
 import { isLive } from '@/data/repository'
 import { InvoiceFromJob, type JobPrefill } from './InvoiceCreateJob'
+import { useInvoiceDueDate, type InvoiceDueDate } from './useInvoiceDueDate'
 import {
   createInvoice,
   issueInvoice,
   newIdempotencyKey,
   writeFailureMessage,
+  type InvoiceLineInput,
   type InvoiceResult,
 } from './api'
-import { blankLine, customerIdFor, lineSchema, toLineInput, type DraftLine } from './invoice-draft'
 import { computeInvoiceTotals, fromHalalas, toHalalas } from './money'
+
+/** A line as the editor holds it: money as the user typed it, converted to
+ *  halalas only at the boundary. */
+export interface DraftLine {
+  key: number
+  desc: string
+  kind: InvoiceLineInput['kind']
+  qty: string
+  unit: string
+  partSku: string
+  /** An `account_taxes` id; empty means the organization's default sale tax. */
+  taxId: string
+  /** An income account overriding the line kind's default; empty means the default. */
+  incomeAccountId: string
+}
 
 const KINDS: readonly { value: DraftLine['kind']; label: string }[] = [
   { value: 'part', label: 'Part' },
   { value: 'labour', label: 'Labour' },
   { value: 'fee', label: 'Fee' },
 ]
+
+function blankLine(key: number): DraftLine {
+  return { key, desc: '', kind: 'part', qty: '1', unit: '', partSku: '', taxId: '', incomeAccountId: '' }
+}
+
+const lineSchema = z
+  .object({
+    key: z.number(),
+    desc: z.string(),
+    kind: z.enum(['part', 'labour', 'fee']),
+    qty: z.string(),
+    unit: z.string(),
+    partSku: z.string(),
+    taxId: z.string(),
+    incomeAccountId: z.string(),
+  })
+  .superRefine((line, ctx) => {
+    if (!line.desc.trim()) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Every line needs a description.' })
+    }
+    const qty = Number(line.qty)
+    if (!Number.isFinite(qty) || qty <= 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Every line needs a quantity above zero.' })
+    }
+    const unit = toHalalas(line.unit)
+    if (unit === null || unit < 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Every line needs a unit price of zero or more.' })
+    }
+  })
 
 /** Raise a ZATCA tax invoice.
  *
@@ -72,7 +116,22 @@ export function InvoiceCreate() {
   return <InvoiceCreateForm />
 }
 
+/** Days until a new invoice falls due when the organization has set no term. */
+const DAYS_WITHOUT_A_TERM = 30
+
+/** Waits for the default due date, because the form captures its initial
+ *  values once: filling it in later could overwrite what the user typed. The
+ *  first answer is kept, so a later refetch never unmounts a form in use. */
 export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
+  const { t } = usePreferences()
+  const due = useInvoiceDueDate(DAYS_WITHOUT_A_TERM)
+  const [opened, setOpened] = useState<InvoiceDueDate | null>(null)
+  if (!opened && !due.loading) setOpened(due)
+  if (!opened) return <Loading label={t('Loading…')} />
+  return <InvoiceDraftForm prefill={prefill} due={opened} />
+}
+
+function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: InvoiceDueDate }) {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -125,24 +184,11 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
    * one with the same lines. */
   const [draftKey] = useState(() => newIdempotencyKey('inv'))
 
-  /* The due date starts from the payment term (D-002) until the user types
-   * one; from then on it is theirs, whatever answers later. The customer is
-   * known only once the form is filled in, so their id is kept beside it. */
-  const [billedCustomerId, setBilledCustomerId] = useState<string | undefined>(prefill?.customerId ?? undefined)
-  const startingDue = useInvoiceDueDate({
-    customerId: billedCustomerId,
-    fallbackDays: DEFAULT_DUE_DAYS,
-    enabled: can('invoices', 'c'),
-  })
-  const [dueTyped, setDueTyped] = useState(false)
-  /** The due date the saved draft carries, once there is one. */
-  const [savedDue, setSavedDue] = useState<string | null>(null)
-
   /** Which button started this submit. `useZodForm.submit` carries no payload,
    *  and both buttons validate the same form, so the intent rides beside it. */
   const intent = useRef<'draft' | 'issue'>('draft')
 
-  const zodForm = useZodForm({
+  const form = useZodForm({
     schema: useMemo(
       () =>
         z
@@ -185,7 +231,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     ),
     initial: {
       customerName: prefill?.customerName ?? '',
-      dueDate: startingDue.date,
+      dueDate: due.value,
       discount: prefill?.discount ?? '',
       discountPercent: '',
       buyerVatNumber: '',
@@ -194,7 +240,6 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     },
     async onSubmit(values) {
       try {
-        const dueDate = dueTyped ? values.dueDate : await startingDue.settle()
         const created = await createInvoice(
           {
             customerName: values.customerName.trim(),
@@ -203,7 +248,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
              * delivery (DF-002), which is the refusal worth surfacing. */
             ...(prefill?.jobCardId ? { jobCardId: prefill.jobCardId } : {}),
             ...customerIdFor(pickedCustomer, customers, values.customerName),
-            dueDate,
+            dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
             ...(values.discount.trim()
               ? { discountHalalas: Math.max(0, toHalalas(values.discount) ?? 0) }
@@ -218,7 +263,6 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
           },
           { idempotencyKey: draftKey }
         )
-        setSavedDue(dueDate)
         setSaved(created)
         toast.show({
           title: t('Draft saved'),
@@ -239,33 +283,6 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
       }
     },
   })
-
-  /* Only the user's own edits come through this `setValue`, so a due date set
-   * here is one they typed. */
-  const form: typeof zodForm = {
-    ...zodForm,
-    setValue: (name, value) => {
-      if (name === 'dueDate') setDueTyped(true)
-      zodForm.setValue(name, value)
-    },
-  }
-
-  const customerId = customerIdFor(pickedCustomer, customers, form.values.customerName).customerId
-  useEffect(() => setBilledCustomerId(customerId), [customerId])
-
-  /* Moves an untyped due date to where it should start. On an untouched form
-   * it becomes the form's baseline, so it is not an edit to warn about. */
-  const dueTarget = zodForm.pending
-    ? null
-    : (savedDue ?? (dueTyped || startingDue.loading ? null : startingDue.date))
-  useEffect(() => {
-    if (dueTarget === null || dueTarget === zodForm.values.dueDate) return
-    if (savedDue !== null || (!zodForm.dirty && !zodForm.submitted)) {
-      zodForm.reset({ ...zodForm.values, dueDate: dueTarget })
-    } else {
-      zodForm.setValue('dueDate', dueTarget)
-    }
-  }, [dueTarget, savedDue, zodForm])
 
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !saved)
 
@@ -410,11 +427,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                   label="Due date"
                   kind="date"
                   required
-                  hint={
-                    startingDue.failed && !dueTyped
-                      ? 'The default payment terms could not be read. Check the due date before saving.'
-                      : undefined
-                  }
+                  hint={due.failed ? 'The default due date could not be read. Enter the due date.' : undefined}
                   readOnly={Boolean(saved)}
                 />
                 <Field
@@ -936,8 +949,34 @@ function LineAccounting({
   )
 }
 
-/** How far out an invoice falls due when no payment term says otherwise. */
-const DEFAULT_DUE_DAYS = 30
+function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
+  const taxId = line.taxId || defaultTaxId
+  return {
+    description: line.desc.trim(),
+    kind: line.kind,
+    qty: Number(line.qty),
+    unitPriceHalalas: Math.max(0, toHalalas(line.unit) ?? 0),
+    ...(line.partSku.trim() ? { partSku: line.partSku.trim() } : {}),
+    ...(taxId ? { taxId } : {}),
+    ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),
+  }
+}
+
+/** The customer's server id, when the register knows one. Without it the API
+ *  still takes the name — an invoice to a walk-in is a real invoice.
+ *
+ *  The suggestion the user chose wins, as long as the field still carries that
+ *  customer's name; otherwise an exact name match among the server's current
+ *  matches for the typed name. */
+function customerIdFor(
+  picked: { name: string; id: string } | null,
+  customers: readonly { name: string; _id?: string }[],
+  name: string
+): { customerId?: string } {
+  if (picked && picked.name === name.trim()) return { customerId: picked.id }
+  const match = customers.find((customer) => customer.name === name.trim())
+  return match?._id ? { customerId: match._id } : {}
+}
 
 /** True when the server's pricing differs from the preview's. */
 function drift(

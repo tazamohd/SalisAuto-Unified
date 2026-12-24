@@ -254,9 +254,7 @@ export interface ResolvedPartner {
   supplierPaymentTerm: PaymentTermLike | null
 }
 
-/** A payment term's lines, or null when the organization keeps no such term. A
- *  retired term (`active: false`) still answers: retiring stops it being
- *  chosen, not being applied where it already is. */
+/** One payment term's lines, or null when there is no term to read. */
 export async function termLines(tx: Tx, orgId: string, termId: string | null): Promise<PaymentTermLike | null> {
   if (!termId) return null
   const [term] = await tx

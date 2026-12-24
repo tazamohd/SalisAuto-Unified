@@ -639,15 +639,26 @@ function asMatchConflict(error: unknown): unknown {
 }
 /* ============================================================ use cases */
 
+/** Whether row-level security shows this principal every statement line of the
+ *  organization. The scopes named are the ones `r_branch` lets through
+ *  (`drizzle/0005`); any other is confined to a branch, and a scope added
+ *  later is taken for confined until somebody says otherwise here. */
+function seesEveryLine(principal: Principal): boolean {
+  return principal.scope === 'all' || principal.scope === 'org' || principal.scope === 'platform'
+}
+
 /** Per-account figures and their totals, summed in SQL over every statement
  *  line the tenant holds. An account's **balance** is reported only once it
  *  has an opening balance (`setOpeningBalance`): before that the three
  *  balance fields are null, because an imported statement says how an
- *  account moved and never what it held. The totals cover lines only — a sum
- *  of balances would leave out every account without an opening balance and
- *  read low by exactly those. */
-export async function accountSummary(tx: Tx, orgId: string) {
-  const accounts: AccountSummaryRow[] = await repo.summariseAccounts(tx, orgId)
+ *  account moved and never what it held. A reader who does not see every
+ *  branch is told the balance is withheld (`seesEveryLine`). The totals cover
+ *  lines only — a sum of balances would leave out every account without an
+ *  opening balance and read low by exactly those. */
+export async function accountSummary(tx: Tx, principal: Principal) {
+  const accounts: AccountSummaryRow[] = await repo.summariseAccounts(tx, principal.orgId, {
+    everyLine: seesEveryLine(principal),
+  })
   const total = (pick: (row: AccountSummaryRow) => number) => accounts.reduce((sum, row) => sum + pick(row), 0)
   return {
     accounts,
@@ -675,7 +686,9 @@ export async function accountSummary(tx: Tx, orgId: string) {
  *  statement is imported — and recording again replaces the figure and the
  *  day. The audit trail keeps the figure that was replaced: a balance that
  *  moves after a reconciliation was run against it is the first thing an
- *  auditor asks about.
+ *  auditor asks about. So the row is read and written under one lock on the
+ *  account: two people changing it at once go one after the other, and each
+ *  entry names the figure it really replaced.
  *
  *  Nothing is posted. This is the bank's own figure, entered by the
  *  accountant from the bank statement; the ledger has its own opening
@@ -690,6 +703,9 @@ export async function setOpeningBalance(
   meta: AuditMeta = {},
 ): Promise<AccountSummaryRow> {
   const { account, openingBalanceHalalas, asOf } = input
+  /* Before the read: a figure read ahead of the lock can be replaced while
+   * this transaction waits, and the audit entry would name the wrong one. */
+  await repo.lockOpeningBalance(tx, principal.orgId, account)
   const existing = await repo.findBankAccount(tx, principal.orgId, account)
 
   const written = await repo.upsertOpeningBalance(tx, {
@@ -719,8 +735,9 @@ export async function setOpeningBalance(
   })
 
   /* Read back through the same query the screen reads, so what the route
-   * returns is what the screen will show — balance included. */
-  const summary = await repo.summariseAccounts(tx, principal.orgId)
+   * returns is what the screen will show — balance included, or withheld
+   * from a writer who does not see every branch. */
+  const summary = await repo.summariseAccounts(tx, principal.orgId, { everyLine: seesEveryLine(principal) })
   const row = summary.find((candidate) => candidate.account === account)
   if (!row) throw new Error(`bank account ${account}: not in its own organization's summary after recording`)
   return row

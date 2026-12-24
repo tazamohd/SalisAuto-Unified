@@ -205,14 +205,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/bulk-update` | dashboard:? | generated | — | 3 |
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
 | GET | `/api/v1/notifications/export` | dashboard:? | generated | — | 5 |
-| GET | `/api/v1/org-decisions` | settings:v | explicit | — | 3 |
-| DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 2 |
+| GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
+| DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
 | PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 14 |
 | GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 6 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 5 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |

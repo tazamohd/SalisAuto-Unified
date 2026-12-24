@@ -30,12 +30,15 @@ export interface AccountSummaryRow {
   /** Null when the account has no statement line. */
   firstStatementDate: string | null
   lastStatementDate: string | null
-  /** The balance side (FI6): all three present once an opening balance is
-   *  recorded for the account, all three null until then. */
+  /** The balance side (FI6): all four present once an opening balance is
+   *  recorded for the account, all four null until then. A reader who does
+   *  not see every branch gets the first two and `balanceWithheld`. */
   openingBalanceHalalas: number | null
   openingAsOf: string | null
   movementSinceOpeningHalalas: number | null
   balanceHalalas: number | null
+  /** Present only where a balance exists and this reader may not have it. */
+  balanceWithheld?: 'branch_scope'
 }
 
 /** The row as PostgreSQL returns it: every money figure is the text of a
@@ -74,13 +77,25 @@ const whole = (value: MoneyText | null): number | null => (value === null ? null
  *  which a busy account reaches in a few years. Nothing is rounded and
  *  nothing is divided.
  *
- *  The balance is the opening balance plus the movement of the lines dated on
- *  or after the opening day, added in the database as two `bigint`s.
+ *  The balance is the opening balance plus the movement of the lines dated
+ *  after the opening day, added in the database as two `bigint`s.
+ *
+ *  `everyLine` says whether the caller's row-level security shows them every
+ *  line of the organization. The opening balance belongs to the organization
+ *  and the lines may belong to a branch, so for a reader confined to one the
+ *  two do not add up to anything: neither the movement since the opening nor
+ *  the balance is computed, and the row says it was withheld. It says so for
+ *  every opened account alike, whether or not a line is hidden, so the answer
+ *  tells nobody that one is.
  *
  *  Lines imported without an account label group under null. The joins are
  *  null-safe (`is not distinct from`), so that group keeps its figures — it
  *  is the one account that can never take an opening balance. */
-export async function summariseAccounts(tx: Tx, orgId: string): Promise<AccountSummaryRow[]> {
+export async function summariseAccounts(
+  tx: Tx,
+  orgId: string,
+  { everyLine }: { everyLine: boolean },
+): Promise<AccountSummaryRow[]> {
   const records = await tx.execute<AccountSummaryRecord & Record<string, unknown>>(sql`
     with movement as (
       select
@@ -152,9 +167,9 @@ export async function summariseAccounts(tx: Tx, orgId: string): Promise<AccountS
       m."lastStatementDate",
       o."openingBalanceHalalas",
       o."openingAsOf",
-      case when o.account is null then null
+      case when o.account is null or not ${everyLine}::boolean then null
            else coalesce(m."movementSinceOpeningHalalas", '0') end as "movementSinceOpeningHalalas",
-      case when o.account is null then null
+      case when o.account is null or not ${everyLine}::boolean then null
            else (o."openingBalanceHalalas"::bigint
                  + coalesce(m."movementSinceOpeningHalalas", '0')::bigint)::text end as "balanceHalalas"
     from names n
@@ -178,6 +193,7 @@ export async function summariseAccounts(tx: Tx, orgId: string): Promise<AccountS
     openingAsOf: row.openingAsOf,
     movementSinceOpeningHalalas: whole(row.movementSinceOpeningHalalas),
     balanceHalalas: whole(row.balanceHalalas),
+    ...(row.openingAsOf !== null && !everyLine ? { balanceWithheld: 'branch_scope' as const } : {}),
   }))
 }
 
@@ -193,10 +209,19 @@ export async function findBankAccount(tx: Tx, orgId: string, account: string): P
   return row
 }
 
+/** Transaction-scoped advisory lock on one account label's opening balance,
+ *  per organization. An advisory lock and not a row lock, because the first
+ *  recording has no row to lock. */
+export async function lockOpeningBalance(tx: Tx, orgId: string, account: string): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${`bank-opening-balance:${orgId}:${account}`}, 0))`,
+  )
+}
+
 /** Records an account's opening balance, or replaces the one it holds.
  *
- *  One statement, so two people recording the same new account at once both
- *  succeed and the later figure stands; `created` says which happened, read
+ *  The caller holds `lockOpeningBalance`, so nobody else is writing this
+ *  account's row; `created` says which happened, read
  *  off `xmax = 0` the way `auth/devices.ts` reads it — a row this statement
  *  inserted has no updating transaction stamped on it, an updated one has.
  *  The database bumps the version and stamps the update on the update path

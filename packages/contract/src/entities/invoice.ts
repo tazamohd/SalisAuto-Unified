@@ -249,24 +249,14 @@ export const invoiceUpdate = invoiceCreate.partial().extend({
 export type InvoiceCreate = z.infer<typeof invoiceCreate>
 export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
 
-/** `GET /invoices/default-due-date`: the customer being billed, when known. */
-export const invoiceDueDateDefaultQuery = z.object({ customerId: ulid.optional() })
-export type InvoiceDueDateDefaultQuery = z.infer<typeof invoiceDueDateDefaultQuery>
-
-/** The due date a new invoice starts from (D-002, `finance.defaultPaymentTermId`).
- *
- *  `customer` is the customer's own payment term, which posting applies over
- *  the invoice's date; `organization` is the organization's default term;
- *  `none` means neither is set, and then `dueDate` is null rather than a date
- *  the server chose. It carries the date and never the term, so it can be read
- *  with `invoices:c` alone by a role that may open neither the setting nor the
- *  payment terms. `today` is the organization's own calendar day. */
-export const invoiceDueDateDefault = z.object({
-  source: z.enum(['customer', 'organization', 'none']),
-  today: isoDate,
+/** What `GET /invoices/default-due-date` answers: today on the organization's
+ *  calendar, and the due date its default payment term (D-002) gives an
+ *  invoice raised today. Null when no term is set. */
+export const invoiceDueDefault = z.object({
+  invoiceDate: isoDate,
   dueDate: isoDate.nullable(),
 })
-export type InvoiceDueDateDefault = z.infer<typeof invoiceDueDateDefault>
+export type InvoiceDueDefault = z.infer<typeof invoiceDueDefault>
 
 export const invoiceRow = appRow({
   id: z.string(),

@@ -7,8 +7,7 @@ import { fetchEstimateLines, type EstimateLineRow } from '@/screens/workshop/api
 import type { JobRow } from '@/screens/workshop/stages'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas } from './money'
-import { InvoiceCreateForm } from './InvoiceCreate'
-import type { DraftLine } from './invoice-draft'
+import { InvoiceCreateForm, type DraftLine } from './InvoiceCreate'
 
 /** The job-card half of `/invoice-create` (P0-3/C1), split from the form file
  *  the same way the form's other helpers are one file each: this half owns

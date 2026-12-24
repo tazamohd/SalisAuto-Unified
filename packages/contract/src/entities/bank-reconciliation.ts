@@ -104,19 +104,31 @@ export type BankStatementImportRequest = z.infer<typeof bankStatementImportReque
 
 const statementCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 
+/** Why an account with an opening balance is reported without a balance.
+ *  `branch_scope`: the reader does not see every branch's lines. */
+export const BANK_BALANCE_WITHHELD_REASONS = ['branch_scope'] as const
+
 /** One bank account's statement totals: the lines grouped by the account
  *  label the import gave them (`account` is null for lines imported without
  *  one). Movement is signed: credits add and debits subtract.
  *
- *  The balance side is all three of `openingBalanceHalalas`, `openingAsOf` and
+ *  The balance side is all of `openingBalanceHalalas`, `openingAsOf` and
  *  `balanceHalalas`, or none of them. An account takes an opening balance
  *  (FI6, `bankAccountOpeningBalance`), and the balance is then the opening
- *  balance plus the movement of the lines dated **on or after** `openingAsOf`
+ *  balance plus the movement of the lines dated **after** `openingAsOf`
  *  — `movementSinceOpeningHalalas`, shown beside it so the figure can be
  *  checked rather than trusted. Until an opening balance is recorded all
  *  three are null, because an imported statement says how an account moved
  *  and never what it held: the screen reads that as "no opening balance".
  *  A negative balance is an overdrawn account.
+ *
+ *  The opening balance is the organization's and a statement line can belong
+ *  to a branch, so a reader confined to a branch cannot be given a balance:
+ *  the opening figure plus the lines they see is a wrong number. For them an
+ *  opened account carries `openingBalanceHalalas` and `openingAsOf`, the other
+ *  two null, and `balanceWithheld: 'branch_scope'` saying why. It depends on
+ *  the reader alone, never on whether a line was hidden from them, and it is
+ *  absent for an account with no opening balance: nothing is withheld there.
  *
  *  An account with an opening balance and no lines yet is listed, with every
  *  count 0 and both statement days null. */
@@ -138,11 +150,27 @@ export const bankAccountSummaryRow = z
     openingAsOf: calendarDay.nullable(),
     movementSinceOpeningHalalas: signedHalalas.nullable(),
     balanceHalalas: signedHalalas.nullable(),
+    /** Why an opened account comes without its balance; absent otherwise. */
+    balanceWithheld: z.enum(BANK_BALANCE_WITHHELD_REASONS).optional(),
   })
   .strict()
   .superRefine((row, ctx) => {
-    /* The balance side is all four fields or none: an opening figure with no
-     * balance beside it is a half-truth a screen would draw as a number. */
+    /* A withheld balance is exactly this: the opening figure and its day,
+     * and neither the movement since nor the balance. */
+    if (row.balanceWithheld !== undefined) {
+      if (
+        row.openingBalanceHalalas === null ||
+        row.openingAsOf === null ||
+        row.movementSinceOpeningHalalas !== null ||
+        row.balanceHalalas !== null
+      ) {
+        ctx.addIssue({ code: 'custom', path: ['balanceWithheld'], message: 'a withheld balance carries the opening balance and its day, and nothing derived from them' })
+      }
+      return
+    }
+    /* Otherwise the balance side is all four fields or none: an opening figure
+     * with no balance beside it, and no reason given, is a half-truth a screen
+     * would draw as a number. */
     const side = [row.openingBalanceHalalas, row.openingAsOf, row.movementSinceOpeningHalalas, row.balanceHalalas]
     const present = side.filter((value) => value !== null).length
     if (present !== 0 && present !== side.length) {
@@ -187,7 +215,7 @@ export type BankAccountSummary = z.infer<typeof bankAccountSummary>
 
 /** What `PUT /accounting/bank-accounts/opening-balance` records (FI6): the
  *  balance one bank account held at the close of a day, before any statement
- *  line dated on or after it.
+ *  line dated after it.
  *
  *  `account` is the label exactly as the statement lines carry it
  *  (`bankAccount` on the import), so the balance joins the right lines. An

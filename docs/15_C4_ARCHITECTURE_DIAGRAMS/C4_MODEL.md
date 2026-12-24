@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
-| accounting | 147 | CAP-ACCOUNTING |
+| accounting | 143 | CAP-ACCOUNTING |
 | admin | 85 | CAP-PLATFORM |
 | ai | 35 | CAP-AI |
 | aiadmin | 16 | CAP-AI |
@@ -137,7 +137,7 @@ sequenceDiagram
 | departments | 9 | CAP-PLATFORM |
 | estimates | 50 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
-| expenses | 4 | CAP-ACCOUNTING |
+| expenses | 8 | CAP-ACCOUNTING |
 | hr | 84 | CAP-HR |
 | insurance | 102 | CAP-ACCOUNTING |
 | inventory | 75 | CAP-INVENTORY |

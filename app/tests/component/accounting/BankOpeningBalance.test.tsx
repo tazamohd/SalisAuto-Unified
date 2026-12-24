@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { BankAccountView, FinanceTotalsApi } from '@/data/repository/apis-finance'
-import { RepositoryError } from '@/data/repository'
+import { RepositoryError, type EffectiveOrgSettings } from '@/data/repository'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../../helpers/render'
 /* Static named imports so the registry's component-test detector credits
@@ -10,6 +10,7 @@ import { BankAccountManagement } from '@/screens/accounting/BankAccountManagemen
 import {
   defaultOpeningAsOf,
   openingBalanceHalalas,
+  openingBalanceInput,
 } from '@/screens/accounting/BankOpeningBalanceForm'
 
 /** FI6 — a bank account takes an opening balance, on the Bank Account
@@ -21,7 +22,7 @@ import {
  *  else, "overdrawn" on a negative balance — and what the form sends through
  *  `PUT /accounting/bank-accounts/opening-balance`, to the halala. */
 
-const state = vi.hoisted(() => ({ live: false, api: null as FinanceTotalsApi | null, set: vi.fn() }))
+const state = vi.hoisted(() => ({ live: false, api: null as FinanceTotalsApi | null, set: vi.fn(), settings: null as { effective: () => Promise<EffectiveOrgSettings> } | null }))
 
 vi.mock('@/data/repository', async (original) => {
   const actual = await original<typeof import('@/data/repository')>()
@@ -32,6 +33,9 @@ vi.mock('@/data/repository', async (original) => {
     },
     get financeTotalsApi() {
       return state.api
+    },
+    get orgSettingsApi() {
+      return state.settings
     },
   }
 })
@@ -76,6 +80,7 @@ beforeEach(() => {
   setViewportWidth(1280)
   state.live = false
   state.api = null
+  state.settings = null
   state.set.mockReset()
 })
 
@@ -146,6 +151,22 @@ describe('The balance as typed, and the day it is meant for', () => {
     expect(defaultOpeningAsOf({ firstStatementDate: '2027-01-01' })).toBe('2026-12-31')
   })
 
+  it('opens on the recorded day for an account that has one, whatever its first line', () => {
+    expect(defaultOpeningAsOf({ firstStatementDate: '2026-11-03', openingAsOf: '2026-08-31' })).toBe('2026-08-31')
+    expect(defaultOpeningAsOf({ firstStatementDate: null, openingAsOf: '2026-08-31' })).toBe('2026-08-31')
+    expect(defaultOpeningAsOf({ firstStatementDate: '2026-11-03', openingAsOf: null })).toBe('2026-11-02')
+  })
+
+  it('reads today in the workshop’s own zone', () => {
+    const now = new Date('2026-12-17T23:30:00Z')
+    expect(defaultOpeningAsOf({ firstStatementDate: null }, now, 'America/New_York')).toBe('2026-12-17')
+    expect(defaultOpeningAsOf({ firstStatementDate: null }, now, 'Asia/Riyadh')).toBe('2026-12-18')
+  })
+
+  it.each([0, 5, 99, 100, 150_075, 2_000_000, -5, -20_050, -50_000, 999_999_999_999])('puts %i halalas back in the field as the same halalas', (halalas) => {
+    expect(openingBalanceHalalas(openingBalanceInput(halalas))).toBe(halalas)
+  })
+
   it('opens on today in Riyadh for an account with no line yet', () => {
     /* 23:30 UTC on the 17th is 02:30 on the 18th in Riyadh. */
     expect(defaultOpeningAsOf({ firstStatementDate: null }, new Date('2026-12-17T23:30:00Z'))).toBe('2026-12-18')
@@ -193,6 +214,40 @@ describe('BankAccountManagement — the balance column', () => {
     expect(within(row).queryByRole('button', { name: /opening balance/ })).not.toBeInTheDocument()
   })
 
+  /** What the server answers a reader who does not see every branch. */
+  const WITHHELD = 'Balance available only to those who see every branch'
+  const withheld = (): BankAccountView[] =>
+    accounts().map((a) => (a.openingAsOf === null ? a : { ...a, movementSinceOpeningHalalas: null, balanceHalalas: null, balanceWithheld: 'branch_scope' }))
+
+  it('says a withheld balance is for those who see every branch, which is not "no opening balance"', async () => {
+    live(withheld())
+    renderWithProviders(<BankAccountManagement />, { role: 'manager', route: '/bank-accounts' })
+    await screen.findByText('Al Rajhi Reserve')
+
+    const row = rowOf('ANB Operating')
+    expect(within(row).getByText(WITHHELD)).toBeInTheDocument()
+    expect(within(row).queryByText('No opening balance')).not.toBeInTheDocument()
+    expect(within(row).queryByText('28,000.00 SAR')).not.toBeInTheDocument()
+    /* The opening balance and its day are the organization's record, shown. */
+    expect(within(row).getByText('20,000.00 SAR')).toBeInTheDocument()
+    expect(within(row).getByText('2026-11-01')).toBeInTheDocument()
+    expect(within(rowOf('RiyadPay Payroll')).queryByText('Overdrawn')).not.toBeInTheDocument()
+
+    const unopened = rowOf('Al Rajhi Reserve')
+    expect(within(unopened).getByText('No opening balance')).toBeInTheDocument()
+    expect(within(unopened).queryByText(WITHHELD)).not.toBeInTheDocument()
+  })
+
+  it('says it in Arabic, and still lets a branch’s accountant change what is recorded', async () => {
+    live(withheld())
+    renderWithProviders(<BankAccountManagement />, { role: 'accountant', language: 'ar', route: '/bank-accounts' })
+    await screen.findByText('Al Rajhi Reserve')
+    expect(arabic(WITHHELD)).not.toBe(WITHHELD)
+    const row = rowOf('ANB Operating')
+    expect(within(row).getByText(arabic(WITHHELD))).toBeInTheDocument()
+    expect(within(row).getByRole('button', { name: arabic('Change opening balance') })).toBeInTheDocument()
+  })
+
   it('offers the form only to a role that holds accounting:e', async () => {
     await mount('accountant')
     expect(within(rowOf('Al Rajhi Reserve')).getByRole('button', { name: 'Set opening balance' })).toBeInTheDocument()
@@ -232,6 +287,49 @@ describe('BankAccountManagement — Set opening balance', () => {
     await waitFor(() => expect(state.api!.bankAccounts).toHaveBeenCalledTimes(2))
     expect(await screen.findByText('Opening balance recorded')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('changes a recorded balance from what is recorded: correcting the amount leaves the day where it was', async () => {
+    const { dialog, field } = await openForm('ANB Operating', 'Change opening balance')
+    expect(within(dialog).getByText('Change opening balance')).toBeInTheDocument()
+    expect(within(dialog).queryByText('Set opening balance')).not.toBeInTheDocument()
+    /* Recorded at the close of 1 November; the day before the first line, the
+     * default for an account with none recorded, would be 31 October. */
+    expect(field(/^As of/).value).toBe('2026-11-01')
+    expect(field(/^Opening balance \(SAR\)/).value).toBe('20000.00')
+
+    fireEvent.change(field(/^Opening balance \(SAR\)/), { target: { value: '20,000.50' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(state.set).toHaveBeenCalledTimes(1))
+    expect(state.set).toHaveBeenCalledWith({ account: 'ANB Operating', openingBalanceHalalas: 2_000_050, asOf: '2026-11-01' })
+  })
+
+  it('and correcting the day leaves the amount where it was', async () => {
+    const { dialog, field } = await openForm('ANB Operating', 'Change opening balance')
+    fireEvent.change(field(/^As of/), { target: { value: '2026-10-31' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(state.set).toHaveBeenCalledTimes(1))
+    expect(state.set).toHaveBeenCalledWith({ account: 'ANB Operating', openingBalanceHalalas: 2_000_000, asOf: '2026-10-31' })
+  })
+
+  it('opens empty on the amount for an account with none recorded', async () => {
+    const { dialog, field } = await openForm('Al Rajhi Reserve')
+    expect(within(dialog).getByText('Set opening balance')).toBeInTheDocument()
+    expect(field(/^Opening balance \(SAR\)/).value).toBe('')
+  })
+
+  it('opens on today in the workshop’s own zone for an account with no line yet', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-17T23:30:00Z'))
+    live(accounts().filter((a) => a.account === 'Al Rajhi Reserve').map((a) => ({ ...a, firstStatementDate: null, lastStatementDate: null, lineCount: 0 })))
+    state.settings = {
+      effective: vi.fn().mockResolvedValue({ settings: { timezone: 'America/New_York' }, sources: {}, branchId: null } as unknown as EffectiveOrgSettings),
+    }
+    renderWithProviders(<BankAccountManagement />, { role: 'accountant', route: '/bank-accounts' })
+    await screen.findByText('Al Rajhi Reserve')
+    fireEvent.click(within(rowOf('Al Rajhi Reserve')).getByRole('button', { name: 'Set opening balance' }))
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect((within(dialog).getByLabelText(/^As of/) as HTMLInputElement).value).toBe('2026-12-17'))
   })
 
   it('sends a negative balance for an account that opens overdrawn', async () => {

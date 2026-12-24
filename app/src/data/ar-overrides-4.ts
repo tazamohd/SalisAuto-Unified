@@ -1151,6 +1151,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Net Movement": "صافي الحركة",
   "A balance is shown only for an account with a recorded opening balance. Imported movement alone is not a bank balance.": "يظهر الرصيد فقط للحساب الذي سُجّل له رصيد افتتاحي. الحركة المستوردة وحدها ليست رصيدًا مصرفيًا.",
   "No opening balance": "لا يوجد رصيد افتتاحي",
+  "Balance available only to those who see every branch": "الرصيد متاح فقط لمن يطّلع على جميع الفروع",
   "Overdrawn": "سحب على المكشوف",
   "Set opening balance": "تسجيل الرصيد الافتتاحي",
   "Change opening balance": "تغيير الرصيد الافتتاحي",

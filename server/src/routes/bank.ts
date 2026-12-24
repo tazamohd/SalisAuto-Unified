@@ -63,11 +63,13 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
    *  (FI6, the route below) and is null for one that has none: an imported
    *  statement says how an account moved and never what it held, and the
    *  screen names that — "no opening balance" — rather than showing a figure
-   *  nobody verified. */
+   *  nobody verified. A caller confined to a branch sees only its lines, and
+   *  the opening balance is the organization's, so for them the balance is
+   *  null with `balanceWithheld: 'branch_scope'` beside it. */
   app.get('/accounting/bank-accounts/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
-    const summary = await withTenant(deps.db, principal, (tx) => bank.accountSummary(tx, principal.orgId))
+    const summary = await withTenant(deps.db, principal, (tx) => bank.accountSummary(tx, principal))
     return bankAccountSummary.parse(summary)
   })
 
@@ -92,7 +94,7 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
    *  Needs `accounting:e`, like recording a match: it is a bookkeeping write
    *  that changes what every later reconciliation is compared against. The
    *  reply is the account's row of the summary — the same shape, balance
-   *  included — so a screen can show it without a second read. */
+   *  included or withheld as the summary has it — so a screen can show it without a second read. */
   app.put('/accounting/bank-accounts/opening-balance', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
