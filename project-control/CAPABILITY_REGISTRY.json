@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1584,
-    "endpointsTotal": 1584
+    "endpointsMapped": 1589,
+    "endpointsTotal": 1589
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 287,
+      "endpointCount": 292,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -229,6 +229,11 @@
         "API-INSPECTIONMEDIA-POSTBULK-UPDATE",
         "API-INSPECTIONMEDIA-GETEXPORT",
         "API-POST-JOB-CARDS-ID-DELIVERY-SIGNOFF",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-COPIES",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-FINDINGS",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-LABOUR",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-PARTS",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-STAGES",
         "API-POST-JOB-CARDS-ID-GATE-PASS",
         "API-POST-JOB-CARDS-ID-INSPECTION-FINDINGS",
         "API-POST-JOB-CARDS-ID-PART-WARRANTIES",

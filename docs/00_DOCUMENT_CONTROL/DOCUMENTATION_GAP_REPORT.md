@@ -22,8 +22,8 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 292 of 292 |
 | Relationships documented | 895 (491 FK-backed, 404 convention only) |
-| Endpoints documented | 1584 of 1584 |
-| Endpoints with a linked test | 1584 of 1584 |
+| Endpoints documented | 1589 of 1589 |
+| Endpoints with a linked test | 1589 of 1589 |
 | Business rules documented | 162, each naming its enforcing function |
 | Lifecycles with a declared transition table | 76 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |

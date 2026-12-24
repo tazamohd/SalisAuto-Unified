@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 67941,
-      "lines": 423,
+      "bytes": 68918,
+      "lines": 428,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1256,8 +1256,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 34533,
-      "lines": 256,
+      "bytes": 35149,
+      "lines": 261,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1817,8 +1817,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 37500,
-      "lines": 644,
+      "bytes": 37926,
+      "lines": 649,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
