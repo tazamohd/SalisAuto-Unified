@@ -125,20 +125,23 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
 export function DeliveryBilling({
   invoices,
   estimates,
+  customerId,
   onChanged,
 }: {
   invoices: readonly InvoiceRow[]
   estimates: readonly EstimateRow[]
+  /** The job card's customer, whose own payment term sets the due date. */
+  customerId?: string | null
   onChanged?: () => void
 }) {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  /* The garage's default payment term sets the date; with none, the desk
-   * collects today. The field is shown so the advisor may change it, and what
+  /* The customer's own payment term sets the date, else the garage's default
+   * one; with neither, the desk collects today. The field is shown so the advisor may change it, and what
    * they type wins over the default. */
-  const due = useInvoiceDueDate(0)
+  const due = useInvoiceDueDate(0, customerId)
   const [typedDueDate, setTypedDueDate] = useState<string | null>(null)
   const dueDate = typedDueDate ?? due.value
   const [busy, setBusy] = useState(false)

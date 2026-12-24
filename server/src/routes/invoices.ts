@@ -31,6 +31,7 @@ import {
   creditNoteStatus,
   idempotencyKey as idempotencyKeySchema,
   invoiceCreate,
+  invoiceDueDefaultQuery,
   invoiceUpdate,
   paymentCreate,
   paymentMethod,
@@ -274,12 +275,14 @@ export async function once<T>(
 
 export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): void {
   /** `GET /invoices/default-due-date` — the due date a new invoice starts with,
-   *  from the organization's default payment term (D-002). For whoever raises
-   *  invoices, who need not hold the grants that read the setting itself. */
+   *  from the payment term of the customer named by `?customerId=`, else the
+   *  organization's default one (D-002). For whoever raises invoices, who need
+   *  not hold the grants that read the setting or the terms. */
   app.get('/invoices/default-due-date', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'c')
-    return withTenant(deps.db, principal, (tx) => defaultDueDate(tx, principal.orgId))
+    const { customerId } = parse(invoiceDueDefaultQuery, request.query, 'query')
+    return withTenant(deps.db, principal, (tx) => defaultDueDate(tx, principal.orgId, new Date(), customerId))
   })
 
   /* --------------------------------------------------------------- create */
