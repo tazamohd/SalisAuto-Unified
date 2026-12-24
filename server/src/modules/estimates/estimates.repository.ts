@@ -6,12 +6,13 @@
  *  edited, approved or declined, and the errors a refusal is — are in
  *  `estimates.service.ts`.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { declinedJobs, estimateLines, estimates, jobCards } from '../../db/schema'
+import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
+import { declinedJobs, estimateLines, estimates, inspectionFindings, jobCards } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type EstimateRow = typeof estimates.$inferSelect
 export type EstimateLineRow = typeof estimateLines.$inferSelect
+export type FindingRow = typeof inspectionFindings.$inferSelect
 export type DeclinedJobRow = typeof declinedJobs.$inferSelect
 
 /* ──────────────────────────────────────────────────────────── estimates */
@@ -84,8 +85,31 @@ export async function insertLines(tx: Tx, values: (typeof estimateLines.$inferIn
   await tx.insert(estimateLines).values(values)
 }
 
-export async function deleteLines(tx: Tx, estimateId: string): Promise<void> {
-  await tx.delete(estimateLines).where(eq(estimateLines.estimateId, estimateId))
+/** Takes lines off the estimate. The rows stay, marked deleted: a declined
+ *  job or an answered finding still names the line it was about. */
+export async function retireLines(
+  tx: Tx,
+  estimateId: string,
+  lineIds: readonly string[],
+  updatedBy: string,
+): Promise<void> {
+  await tx
+    .update(estimateLines)
+    .set({ deletedAt: new Date(), updatedBy })
+    .where(and(eq(estimateLines.estimateId, estimateId), inArray(estimateLines.id, [...lineIds])))
+}
+
+/** Rewrites one line in place, keeping its id. */
+export async function updateLine(
+  tx: Tx,
+  estimateId: string,
+  lineId: string,
+  patch: Partial<typeof estimateLines.$inferInsert>,
+): Promise<void> {
+  await tx
+    .update(estimateLines)
+    .set(patch)
+    .where(and(eq(estimateLines.id, lineId), eq(estimateLines.estimateId, estimateId)))
 }
 
 /** The live lines of an estimate, in their stored order. */
@@ -118,6 +142,77 @@ export async function findLine(tx: Tx, estimateId: string, lineId: string): Prom
     )
     .limit(1)
   return line
+}
+
+/* ───────────────────────────────────────────────── inspection findings */
+
+/** A live finding on this job card, locked. */
+export async function lockFindingOnJob(
+  tx: Tx,
+  findingId: string,
+  jobCardId: string,
+): Promise<FindingRow | undefined> {
+  const [row] = await tx
+    .select()
+    .from(inspectionFindings)
+    .where(
+      and(
+        eq(inspectionFindings.id, findingId),
+        eq(inspectionFindings.jobCardId, jobCardId),
+        isNull(inspectionFindings.deletedAt),
+      ),
+    )
+    .limit(1)
+    .for('update')
+  return row
+}
+
+/** Locks every finding an edit may touch — those behind the stored lines and
+ *  those it names — in id order, so two edits cannot each hold the finding the
+ *  other wants. */
+export async function lockFindingsInOrder(
+  tx: Tx,
+  lineIds: readonly string[],
+  findingIds: readonly string[],
+): Promise<void> {
+  await tx
+    .select({ id: inspectionFindings.id })
+    .from(inspectionFindings)
+    .where(
+      or(inArray(inspectionFindings.estimateLineId, [...lineIds]), inArray(inspectionFindings.id, [...findingIds])),
+    )
+    .orderBy(asc(inspectionFindings.id))
+    .for('update')
+}
+
+/** Whether a line still stands on some estimate. Older saves replaced every
+ *  line, so a finding can name one that is gone. */
+export async function isLiveLine(tx: Tx, lineId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: estimateLines.id })
+    .from(estimateLines)
+    .where(and(eq(estimateLines.id, lineId), isNull(estimateLines.deletedAt)))
+    .limit(1)
+  return row !== undefined
+}
+
+/** The live findings raised on any of these lines, locked. */
+export function lockFindingsOnLines(tx: Tx, lineIds: readonly string[]): Promise<FindingRow[]> {
+  return tx
+    .select()
+    .from(inspectionFindings)
+    .where(and(inArray(inspectionFindings.estimateLineId, [...lineIds]), isNull(inspectionFindings.deletedAt)))
+    .orderBy(asc(inspectionFindings.id))
+    .for('update')
+}
+
+/** Writes to a finding the caller already holds the lock on. */
+export async function updateFinding(
+  tx: Tx,
+  id: string,
+  patch: Partial<typeof inspectionFindings.$inferInsert>,
+): Promise<void> {
+  await tx.update(inspectionFindings).set(patch).where(eq(inspectionFindings.id, id))
 }
 
 /* ─────────────────────────────────────────────────────────── job cards */

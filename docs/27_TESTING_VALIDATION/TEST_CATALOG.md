@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1291 spec files containing 12326 test cases.
+1293 spec files containing 12363 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 943 | 8923 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 944 | 8940 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 76 | 799 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 60 | 724 | The shared rule functions both sides depend on |
+| CONTRACT | 61 | 744 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 499 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 429 | 5447 |
-| app | 655 | 5385 |
+| server | 430 | 5467 |
+| app | 656 | 5402 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -592,6 +592,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-diagnostic-report.test.tsx` | UNIT_OR_API | 7 | advisor |
 | `app/tests/component/workshop-diagnostic-write.test.tsx` | UNIT_OR_API | 9 | advisor |
 | `app/tests/component/workshop-draft-lines.test.tsx` | UNIT_OR_API | 4 | advisor |
+| `app/tests/component/workshop-estimate-board.test.tsx` | UNIT_OR_API | 16 | manager |
 | `app/tests/component/workshop-estimate-detail.test.tsx` | UNIT_OR_API | 7 | owner, advisor |
 | `app/tests/component/workshop-estimate-header.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-estimate-validity.test.tsx` | UNIT_OR_API | 7 | manager |
@@ -792,7 +793,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/derivations.test.ts` | UNIT_OR_API | 14 | owner, advisor, technician, accountant |
 | `app/tests/unit/design-nav-role-matrix.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/design-nav.test.ts` | UNIT_OR_API | 15 | parts, owner, technician, customer, manager, advisor, accountant, callcenter, frontdesk |
-| `app/tests/unit/estimate-eligibility.test.ts` | UNIT_OR_API | 7 | — |
+| `app/tests/unit/estimate-eligibility.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/unit/estimate-otp-api.test.ts` | UNIT_OR_API | 10 | — |
 | `app/tests/unit/estimate-validity.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/unit/feature-definitions.test.ts` | UNIT_OR_API | 6 | — |
@@ -1050,6 +1051,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/erasure-requests.test.ts` | UNIT_OR_API | 27 | owner, manager, frontdesk, technician, customer |
 | `server/tests/errors.test.ts` | UNIT_OR_API | 8 | owner, parts |
 | `server/tests/estimate-approval-link-send.test.ts` | UNIT_OR_API | 8 | test, advisor |
+| `server/tests/estimate-edit-rules.test.ts` | CONTRACT | 20 | test, advisor, manager, owner |
 | `server/tests/estimate-invoice-stage.test.ts` | FINANCIAL_INTEGRITY | 4 | advisor, owner, accountant, qc |
 | `server/tests/estimate-lifecycle.test.ts` | UNIT_OR_API | 14 | advisor, accountant, owner, technician, manager |
 | `server/tests/estimate-money.test.ts` | FINANCIAL_INTEGRITY | 5 | manager, advisor |

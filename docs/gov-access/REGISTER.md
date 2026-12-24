@@ -1097,6 +1097,8 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Sidebar end-to-end spec (`app/e2e/nav-journey.spec.ts`), checked, 2026-12-24** — none found, none added, none touched. Test and CI changes only.
 
+**Workshop estimate (`WorkshopEstimate`, BOARD-010), checked, 2026-12-24** — none found, none added, none touched. An estimate is the workshop's own quote and is sent to the customer only; it is not an e-invoicing document (G-06).
+
 **"Not applicable" saved on an inspection check (migration 0201), checked, 2026-12-24** — none found, none added, none touched. It is the workshop's own checklist; the periodic technical inspection record (G-12) is a separate document and is not affected.
 
 **A new invoice's due date starts from the customer's own payment term (audit 1.5.2), checked, 2026-12-24** — none found, none added, none touched; no row in the table above changed, and no port, adapter, credential, endpoint of an authority, migration or `gov_integrations` row was added or read. The change adds an optional `customerId` to `GET /invoices/default-due-date` (`server/src/routes/invoices.ts`, rule in `server/src/modules/invoices/invoice-due-default.service.ts`). How an invoice is signed or sent to ZATCA (row **G-06**) is unchanged.

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   ESTIMATE_STATUS_TRANSITIONS,
   estimateMayApprove as contractMayApprove,
+  estimateMayEdit as contractMayEdit,
   estimateMayReject as contractMayReject,
   estimateStatus,
 } from '@contract'
 import {
   estimateMayApprove,
+  estimateMayEdit,
   estimateMayReject,
 } from '@/screens/workshop/estimate-eligibility'
 import { ESTIMATES } from '@/data/generated/tables'
@@ -35,6 +37,19 @@ describe('the app copy agrees with the contract (SAL-D2)', () => {
     for (const status of ['not-a-status', '', 'SENT']) {
       expect(estimateMayApprove(status), status).toBe(contractMayApprove(status))
       expect(estimateMayReject(status), status).toBe(contractMayReject(status))
+    }
+  })
+})
+
+describe('editing an estimate (BOARD-010)', () => {
+  it('is over once it is settled or the customer has signed, in the app as in the contract', () => {
+    for (const status of EVERY_STATUS) {
+      const open = status !== 'approved' && status !== 'rejected'
+      expect(estimateMayEdit({ status, customerSignedAt: null }), status).toBe(open)
+      expect(contractMayEdit({ status, customerSignedAt: null }), status).toBe(open)
+      for (const mayEdit of [estimateMayEdit, contractMayEdit]) {
+        expect(mayEdit({ status, customerSignedAt: '2026-10-30T08:00:00Z' }), `signed ${status}`).toBe(false)
+      }
     }
   })
 })

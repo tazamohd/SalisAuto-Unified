@@ -1664,7 +1664,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "This estimate has already been declined.": "تم رفض عرض السعر هذا بالفعل.",
   "This estimate has expired": "انتهت صلاحية عرض السعر هذا",
   "This estimate's details could not be loaded, so no total is shown here. The subtotal, VAT and total due are computed by the estimate the server issues — never in the browser.": "تعذّر تحميل تفاصيل عرض السعر هذا، لذا لا يُعرض إجمالي هنا. المجموع الفرعي وضريبة القيمة المضافة والإجمالي المستحق تُحسب بواسطة عرض السعر الذي يصدره الخادم — لا في المتصفح أبدًا.",
-  "Valid until": "ساري حتى",
+  "Valid until": "سارٍ حتى",
   "Preview Customer Approval": "معاينة اعتماد العميل",
 
   // Declined Job Tracking & Follow-Up (Sprint 1, P0) — DeclinedJobs.tsx

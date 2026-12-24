@@ -935,6 +935,27 @@ board.
 
 ### Screens — Estimate
 
+> **Reworked 2026-12-24 (BOARD-010). Where the text below differs, this note is right.**
+>
+> - **Shown.** The newest estimate that was not rejected; the card's others are linked. A rejected
+>   or signed estimate is read-only, and the changed quote or extra work is a new estimate.
+> - **Parts and Labour** are drawn with their subtotals, summed for display from the lines read;
+>   subtotal, VAT and total stay the server's. A total that was not read is a dash, never zero.
+> - **"+ Add line"** is built, in one draft editor rather than one per group. A finding is put on
+>   the estimate there (`findingId` on the line). `FindingReviewModal` is not on this screen.
+> - **No "Incl." box and no "Required" tag.** The customer may leave out any line on the approval
+>   page, so the choice is theirs and "Required" would be untrue.
+> - **Validity** is shown and can be edited. A lapsed quote is not sent until it has a new date.
+> - **Send** is the orange action, in the phone's bottom bar with an icon-only PDF button beside
+>   it. The shop's Approve is outlined until the customer has signed. The shell draws the phone
+>   header, so `MobileSubHeader` and `MobileActionBar` are not used here.
+> - **WhatsApp and SMS** are the two channel choices. Print is the Preview PDF button.
+> - **"Grand Total"** is kept over the board's "Total": the wording is pinned by
+>   `tests/unit/derivations.test.ts`. The approval panel keeps the title "Customer approval".
+> - **Smaller than the board:** the page title and group headings follow the other stage screens.
+>   On a phone a line is a card, not a divided row. The status chip and summary rows are in the
+>   reader's language only. The labour rate has no "/hr"; its column is "Rate" beside "Hours".
+
 **Estimate — DONE, both compositions.** Stage 3, against `Estimate.dc.html` and
 `Estimate.Mobile.dc.html`. Registered as **`WorkshopEstimate`** at `/workshop-estimate`, module
 `estimates` rather than `jobcards`; `Estimate ↔ WorkshopEstimate` added to both alias maps in the

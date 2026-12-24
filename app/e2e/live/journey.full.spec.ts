@@ -215,7 +215,7 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
 
       /* ---- Sent to the customer: issuing the approval link marks the
        *      estimate sent (SAL-11), and the link is one screen away. */
-      await advisor.getByRole('combobox', { name: 'Send by' }).selectOption('sms')
+      await advisor.getByRole('radio', { name: 'SMS' }).click()
       await advisor.getByRole('button', { name: 'Send approval link' }).click()
       const linkField = advisor.getByRole('textbox', { name: 'Approval link' })
       await expect(linkField).toHaveValue(/token=/)

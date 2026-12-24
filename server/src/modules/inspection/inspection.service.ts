@@ -26,7 +26,7 @@ import type {
   inspectionFindingRequestCheckBody,
   inspectionFindingSupervisorDecisionBody,
 } from '@salis/contract'
-import { isArrivalWalkaround, isPlainArrivalWalkaround } from '@salis/contract'
+import { estimateMayEdit, isArrivalWalkaround, isPlainArrivalWalkaround } from '@salis/contract'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
@@ -37,6 +37,8 @@ import { collectionByKey } from '../../registry'
 import { hasPermission, requireDifferentApprover } from '../../security/permissions'
 import type { MediaStore } from '../../storage/media'
 import { assertTransition } from '../../writers/writers'
+import { isLiveLine } from '../estimates/estimates.repository'
+import { ESTIMATE_SIGNED, FINDING_ON_LINE } from '../estimates/refusals'
 import * as repo from './inspection.repository'
 import { assertNotApplicableIsBare } from './not-applicable'
 import type { EstimateRow, FindingRow } from './inspection.repository'
@@ -280,10 +282,18 @@ export async function advisorRelease(
   body: AdvisorReleaseBody,
   meta: AuditMeta = {},
 ): Promise<Record<string, unknown>> {
+  /* The estimate first, then the finding: the order an estimate edit and the
+   * customer's answer take them in, so none of them can wait on another in a
+   * circle. */
+  const found = await repo.lockEstimate(tx, body.estimateId)
   const before = await lockFinding(tx, id)
   gate(before.reviewStatus, 'advisor_released')
+  /* Releasing appends a line, so one already on a line would be charged twice. */
+  if (before.estimateLineId && (await isLiveLine(tx, before.estimateLineId))) {
+    throw conflict(FINDING_ON_LINE.en, FINDING_ON_LINE)
+  }
 
-  const estimate = await lockOpenEstimateFor(tx, body.estimateId, before.jobCardId)
+  const estimate = openEstimateFor(found, before.jobCardId)
   const { lineId, estimateAfter } = await appendFindingLine(tx, principal, estimate, body)
 
   const after = await moveFinding(tx, before, {
@@ -400,16 +410,18 @@ async function moveFinding(
   return after as Record<string, unknown>
 }
 
-/** The estimate a released finding is priced onto, locked: it must belong to
- *  the finding's own job card and still take lines (`draft` or `sent`). */
-async function lockOpenEstimateFor(tx: Tx, estimateId: string, jobCardId: string): Promise<EstimateRow> {
-  const estimate = await repo.lockEstimate(tx, estimateId)
+/** The estimate a released finding is priced onto: it must belong to the
+ *  finding's own job card and still take lines (`draft` or `sent`). */
+function openEstimateFor(estimate: EstimateRow | undefined, jobCardId: string): EstimateRow {
   if (!estimate) throw notFound('Estimate')
   if (estimate.jobCardId !== jobCardId) {
     throw ruleViolated('The estimate belongs to a different job card than this finding.', 'estimateId')
   }
   if (estimate.status !== 'draft' && estimate.status !== 'sent') {
     throw ruleViolated(`A finding cannot be added to an estimate that is ${estimate.status}.`, 'estimateId')
+  }
+  if (!estimateMayEdit(estimate)) {
+    throw conflict(ESTIMATE_SIGNED.en, ESTIMATE_SIGNED)
   }
   return estimate
 }

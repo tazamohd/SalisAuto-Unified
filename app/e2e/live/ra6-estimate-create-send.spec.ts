@@ -62,7 +62,7 @@ test.describe('RA6 — an estimate is created and sent to the customer', () => {
     await expect(page.getByText('Waiting', { exact: true }).first()).toBeVisible()
 
     /* ── Send it to the customer: the approval link. */
-    await page.getByLabel('Send by').selectOption('sms')
+    await page.getByRole('radio', { name: 'SMS' }).click()
     await page.getByRole('button', { name: 'Send approval link' }).click()
 
     // The single-use link the server issued, shown once in the panel.

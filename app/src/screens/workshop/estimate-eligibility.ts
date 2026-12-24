@@ -7,7 +7,7 @@
  *  approved. **Approved** and **rejected** are final.
  *
  *  The client's copy of the contract's `estimateMayApprove` /
- *  `estimateMayReject` (`packages/contract/src/entities/estimate.ts`) is
+ *  `estimateMayReject` / `estimateMayEdit` (`packages/contract/src/entities/estimate.ts`) is
  *  transcribed rather than imported, because `@salis/contract` is not one of
  *  the app's dependencies — the same decision, and the same reasoning, as
  *  `screens/finance/eligibility.ts`. `tests/unit/estimate-eligibility.test.ts`
@@ -24,4 +24,11 @@ export function estimateMayApprove(status: string): boolean {
 /** Whether an estimate in this state may be **rejected**. */
 export function estimateMayReject(status: string): boolean {
   return status === 'draft' || status === 'sent' || status === 'expired'
+}
+
+/** Whether an estimate can still be edited. Not once it is settled, and not
+ *  once the customer has signed it: their signature is for the lines and total
+ *  they were shown, so a changed quote is a new estimate. */
+export function estimateMayEdit(estimate: { status: string; customerSignedAt?: unknown }): boolean {
+  return estimate.status !== 'approved' && estimate.status !== 'rejected' && !estimate.customerSignedAt
 }

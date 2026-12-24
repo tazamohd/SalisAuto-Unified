@@ -71,6 +71,17 @@ export function estimateMayReject(status: string): boolean {
   return estimateTargets(status).includes('rejected')
 }
 
+/** Whether an estimate can still be edited: its lines, its validity, its
+ *  status, or a finding priced onto it.
+ *
+ *  Not once the shop has approved it or it was rejected; both are final. Not
+ *  once the customer has signed it either: the signature is for the lines and
+ *  the total they were shown, so a later change would leave their name on a
+ *  price they never saw. A changed quote is then a new estimate. */
+export function estimateMayEdit(estimate: { status: string; customerSignedAt?: unknown }): boolean {
+  return estimate.status !== 'approved' && estimate.status !== 'rejected' && !estimate.customerSignedAt
+}
+
 export const estimateLine = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),
@@ -96,8 +107,24 @@ export const estimateCreate = z.object({
   notes: z.string().max(2000).optional(),
 })
 
+/** A line in an edit. The set sent replaces the set stored, and `id` says
+ *  which stored line this one still is, so what points at the line (the
+ *  inspection finding behind it, a recorded decline) keeps pointing at it. */
+export const estimateLineEdit = estimateLine.extend({
+  id: ulid.optional(),
+  /** The inspection finding this line was raised for. The finding is linked to
+   *  the line in the same write. It must be on the estimate's own job card and
+   *  on no other line. */
+  findingId: ulid.optional(),
+})
+
+export type EstimateLineEdit = z.infer<typeof estimateLineEdit>
+
 export const estimateUpdate = estimateCreate.partial().extend({
   status: estimateStatus.optional(),
+  lines: z.array(estimateLineEdit).min(1).max(200).optional(),
+  /** Null takes the date off: the quote then has no set validity. */
+  validUntil: isoDateTime.nullable().optional(),
 })
 
 /** The shop's approval of the spend. It takes no line selection: the

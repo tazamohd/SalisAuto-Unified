@@ -238,6 +238,9 @@ export const INSPECTION_FINDING_REVIEW_TRANSITIONS: Readonly<
   check_requested: ['supervisor_approved', 'supervisor_declined'],
   supervisor_approved: ['advisor_released'],
   supervisor_declined: [],
+  /* Taking its line off the estimate before the customer answers also puts a
+   * released finding back to `supervisor_approved`. That is not listed: it is
+   * the server undoing the release, never a step a person can ask for. */
   advisor_released: ['customer_approved', 'customer_declined'],
   customer_approved: [],
   customer_declined: [],

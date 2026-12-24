@@ -82,8 +82,8 @@ export const conflict = (message: string, messages?: { en: string; ar: string })
 export const versionConflict = (message = 'This record changed since you loaded it.') =>
   new ApiError('version_conflict', message)
 
-export const ruleViolated = (message: string, field?: string) =>
-  new ApiError('rule_violated', message, { field })
+export const ruleViolated = (message: string, field?: string, messages?: { en: string; ar: string }) =>
+  new ApiError('rule_violated', message, { field, ...(messages ? { messages } : {}) })
 
 export const approvalRequired = (message: string) => new ApiError('approval_required', message)
 

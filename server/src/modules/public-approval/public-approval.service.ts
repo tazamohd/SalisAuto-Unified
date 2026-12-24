@@ -30,6 +30,7 @@ import {
   publicPrincipal,
   type LoadedLink,
 } from '../../services/approval-link-service'
+import { unlinkFindings } from '../estimates/estimates.service'
 import * as repo from './public-approval.repository'
 import type { EstimateLineRow, EstimatePatch, EstimateRow } from './public-approval.repository'
 
@@ -497,6 +498,9 @@ export async function sign(
       scope: 'branch',
     })
     await settleFindings(tx, { acceptedLineIds: acceptedIds, declinedLineIds: declinedIds })
+    /* What was on those lines without having been put to the customer as a
+     * finding is open again, for the next estimate. */
+    await unlinkFindings(tx, principal, declinedIds, meta)
     await applyTenantContext(tx, principal)
   }
 

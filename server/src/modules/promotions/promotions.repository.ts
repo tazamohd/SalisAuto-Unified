@@ -186,19 +186,14 @@ export async function lockDocument(
   return row
 }
 
-/** The document's status, unlocked: release checks it before locking. */
-export async function findDocumentStatus(
-  tx: Tx,
-  orgId: string,
-  kind: DocumentKind,
-  id: string,
-): Promise<{ status: string } | undefined> {
-  const table = headerOf(kind)
+/** Whether the customer has signed this estimate. Read after `lockDocument`,
+ *  which a signature waits for. */
+export async function estimateIsSigned(tx: Tx, orgId: string, id: string): Promise<boolean> {
   const [row] = await tx
-    .select({ status: table.status })
-    .from(table)
-    .where(and(eq(table.orgId, orgId), eq(table.id, id)))
-  return row
+    .select({ customerSignedAt: estimates.customerSignedAt })
+    .from(estimates)
+    .where(and(eq(estimates.orgId, orgId), eq(estimates.id, id)))
+  return row?.customerSignedAt != null
 }
 
 /** The stored lines of one document — the truth its header caches. */
@@ -207,7 +202,7 @@ export function documentLines(tx: Tx, kind: DocumentKind, id: string): Promise<{
     return tx
       .select({ qty: estimateLines.qty, unitPriceHalalas: estimateLines.unitPriceHalalas })
       .from(estimateLines)
-      .where(eq(estimateLines.estimateId, id))
+      .where(and(eq(estimateLines.estimateId, id), isNull(estimateLines.deletedAt)))
   }
   return tx
     .select({ qty: invoiceLines.qty, unitPriceHalalas: invoiceLines.unitPriceHalalas })

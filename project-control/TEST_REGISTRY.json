@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1291,
-    "cases": 12326,
+    "suites": 1293,
+    "cases": 12363,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 799,
       "SECURITY": 364,
-      "UNIT_OR_API": 8923,
-      "CONTRACT": 724,
+      "UNIT_OR_API": 8940,
+      "CONTRACT": 744,
       "DATA_FIDELITY": 23
     }
   },
@@ -18127,6 +18127,58 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-BOARD-TEST-TSX",
+      "file": "app/tests/component/workshop-estimate-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "which estimate the board shows",
+        "what a failed read says",
+        "writing the lines",
+        "the validity date",
+        "the board’s details"
+      ],
+      "cases": [
+        "shows the estimate raised after a rejection, and links the rejected one",
+        "offers a new estimate when the only one was rejected",
+        "keeps a signed estimate as it is, and quotes extra work on a new one",
+        "creates one with the day its price holds until, at the end of that day in Riyadh",
+        "never offers to create an estimate when the estimates could not be read",
+        "does not call unread findings \"No findings\"",
+        "keeps the editor and the packages away while the stored lines are unread",
+        "names the stored line it keeps and the finding a new line is for",
+        "applies a package beside the stored lines",
+        "reopens an expired quote with a new date, which then is not sendable until saved",
+        "refuses a day that has gone",
+        "sends by a channel choice, shows the number, and opens the printable quote",
+        "names a line in Arabic first for an Arabic reader, with the English under it",
+        "says an unread total and unread lines are unread, with a retry, not zero or none",
+        "offers to read the lines again after a failure",
+        "does not offer work the supervisor declined"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        },
+        {
+          "method": null,
+          "path": "/estimate-print",
+          "norm": "estimate-print"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-DETAIL-TEST-TSX",
       "file": "app/tests/component/workshop-estimate-detail.test.tsx",
       "kind": "UNIT_OR_API",
@@ -25296,19 +25348,21 @@
       "surface": "app",
       "describes": [
         "the app copy agrees with the contract (SAL-D2)",
+        "editing an estimate (BOARD-010)",
         "the eligibility rule",
         "the fixture estimates (SAL-D2)"
       ],
       "cases": [
         "decides approve and reject identically for every status",
         "fails closed on a status the contract does not declare",
+        "is over once it is settled or the customer has signed, in the app as in the contract",
         "approves a draft or a sent estimate, and nothing else",
         "declines a draft, sent or expired estimate, and nothing else",
         "agrees with the lifecycle table it is derived from",
         "carries a draft and a sent estimate to prove the case exists",
         "makes both a draft and a sent estimate actionable"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -39857,6 +39911,109 @@
       "touchesRoles": [
         "test",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-EDIT-RULES-TEST-TS",
+      "file": "server/tests/estimate-edit-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "an estimate that is settled takes no edit",
+        "the validity date",
+        "replacing the lines",
+        "the inspection finding behind a line"
+      ],
+      "cases": [
+        "keeps the lines, total and signature the customer signed",
+        "does not take a released finding, or go out for signature again",
+        "keeps the discount the customer signed for",
+        "refuses an edit to a rejected estimate",
+        "is saved by an edit and can be taken off again",
+        "stops a lapsed quote being sent until it has a new date",
+        "brings an expired estimate back to draft with a new date",
+        "keeps the id of each line named, drops the rest and adds the new ones",
+        "matches lines sent without ids by kind and wording",
+        "refuses a line of another estimate (409) and the same line twice (400)",
+        "still gets the customer’s answer after the lines were saved again",
+        "goes back to the advisor when its line is taken off",
+        "is linked to the line raised for it, once, and let go with it",
+        "must be on the estimate’s own job card, and be something to offer",
+        "cannot be released onto an estimate when a line already stands for it",
+        "is refused when the supervisor declined it",
+        "cannot be decided by a supervisor again once it is with the customer",
+        "is open again for the next estimate when this one is rejected",
+        "may be raised again when the line it names is gone",
+        "does not deadlock when one advisor saves the draft while another releases it"
+      ],
+      "caseCount": 20,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/:id/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/:id/advisor-release",
+          "norm": "inspection-findings/*/advisor-release"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/:id/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/:id/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/discount-codes",
+          "norm": "discount-codes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/:id/apply-discount-code",
+          "norm": "estimates/*/apply-discount-code"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/estimates/:id/apply-discount-code",
+          "norm": "estimates/*/apply-discount-code"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/:id/reject",
+          "norm": "estimates/*/reject"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/:id/lines/:lineId/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/:id/supervisor-decision",
+          "norm": "inspection-findings/*/supervisor-decision"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "advisor",
+        "manager",
+        "owner"
       ]
     },
     {

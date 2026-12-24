@@ -89,7 +89,7 @@
 | GET | `/api/v1/inspection-findings/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | token | — | — | 7 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | token | — | — | 5 | `server/src/routes/inspection.ts` |
-| POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | token | — | — | 4 | `server/src/routes/inspection.ts` |
+| POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | token | — | — | 5 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/inspection-findings/bulk-delete` | jobcards:? | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings/bulk-update` | jobcards:? | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-findings/export` | jobcards:? | token | `inspectionFindings` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

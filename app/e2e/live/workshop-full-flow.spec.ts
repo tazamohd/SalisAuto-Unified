@@ -385,7 +385,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       // The approval link, from the estimate's customer-approval panel.
       await advisor.goto(`/workshop-estimate?id=${encodeURIComponent(code)}`)
       await expect(advisor.getByRole('cell', { name: 'Front brake discs' })).toBeVisible()
-      await advisor.getByRole('combobox', { name: 'Send by' }).selectOption('sms')
+      await advisor.getByRole('radio', { name: 'SMS' }).click()
       await advisor.getByRole('button', { name: 'Send approval link' }).click()
       const linkField = advisor.getByRole('textbox', { name: 'Approval link' })
       await expect(linkField).toHaveValue(/token=/)

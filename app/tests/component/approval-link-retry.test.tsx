@@ -71,7 +71,7 @@ describe('the estimate board’s customer panel (FIX-011)', () => {
       .mockResolvedValueOnce(issued('sms', 'accepted', 'tok_2'))
     render()
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Send by' }), 'sms')
+    await user.click(screen.getByRole('radio', { name: 'SMS' }))
     await user.click(screen.getByRole('button', { name: /Send approval link/ }))
 
     const status = await screen.findByText('The message could not be sent. Try again, or copy the link and send it yourself.')
@@ -82,7 +82,7 @@ describe('the estimate board’s customer panel (FIX-011)', () => {
     expect(screen.getByText('Sending again issues a new link, and the current one stops working.')).toBeInTheDocument()
 
     // Moving the picker does not change what Try again resends.
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Send by' }), 'whatsapp')
+    await user.click(screen.getByRole('radio', { name: 'WhatsApp' }))
     await user.click(screen.getByRole('button', { name: /Try again/ }))
 
     expect(wire.issue).toHaveBeenLastCalledWith('01JEST00000000000000009001', { channel: 'sms' })

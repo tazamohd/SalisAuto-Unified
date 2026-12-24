@@ -253,7 +253,7 @@ Evidence (2026-12-19, A015, in review; not closed):
     - A lapsed quote is no longer offered for approval (the server refused it anyway). The hint under the button now explains the lapse instead of the draft message it used to show for an expired estimate.
   - **Printed estimate** (`EstimatePrint.tsx`). This sheet goes to the customer. It used to print the raw stored instant (`…T20:59:59.000Z`) when a date was set, and "30 days from date of issue" when none was. Its terms list also promised "valid for 30 days" whatever the date said. It now prints the Riyadh day with its Hijri reading, or "Not set", and the 30-day term is gone.
 - **Not built.**
-  - No screen edits an estimate's date after it is created. `estimateUpdate` accepts one, but no form offers it.
+  - ~~No screen edits an estimate's date after it is created.~~ Built with BOARD-010: the estimate screen sets, changes and clears it, and the server now stores it on an edit (it was dropped before).
   - Nothing moves an estimate to `expired` when its date passes. The status changes only by hand, and the date alone already stops an approval.
   - The branded document renderer (`server/src/branding/assemble.ts`, `dateOnly`) reads `estimate.validUntil` as a UTC day. That matches the Riyadh day for every date a form stores (23:59:59 Riyadh is 20:59:59 UTC), but not for an arbitrary instant set through the API.
   - The print view's "All parts carry manufacturer warranty" term is also not backed by any record (see WAVE-0's warranty row). It is left for its own item.
@@ -581,7 +581,25 @@ Candidate: `WorkshopEstimate` + `EstimateDetail`. Identity: counterpart reported
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-24, A015; ready to close):
+- **Identity.** The board `Estimate` is the routed screen `WorkshopEstimate` at `/workshop-estimate`. `EstimateDetail` is the register's own detail page, not this board. Variants: desktop and phone, each light and dark.
+- **Where it stood.** Ported in WAVE-0, with parts of the board left out because the data did not carry them. Several of those reasons no longer held.
+- **Now as the board draws it.** Parts and Labour with subtotals; the Recommended group and mark; validity beside the title, and editable; summary, channel choice and Send in a side column; Send fixed to the bottom of a phone with the PDF button. Line names follow the reader's language with the other under them.
+- **Defects found and fixed.**
+  - A signed or rejected estimate could still be repriced, and a discount code could be added to or taken off a signed one. The server refuses both.
+  - Every save gave all lines new ids. That cut the inspection finding from its line, so the customer's answer never reached it and the work could be charged twice.
+  - `validUntil` was dropped on an edit, and a lapsed or already signed quote could still be sent.
+  - A finding raised as a line from the editor stayed listed as open work.
+  - A finding on a rejected estimate, not yet answered by the customer, could not go on the next one.
+  - Declining a line did not lock the estimate, so it could record a line an edit had just removed.
+  - The oldest estimate on the card was shown, even a rejected one.
+  - When the estimates could not be read, the form to create another was offered, and totals read zero.
+  - A canned job could be applied before the stored lines had been read, which would have replaced them.
+  - Refusals were shown in English to an Arabic reader. The Arabic half of the Send label was unreadable on orange.
+- **Tests.** `server/tests/estimate-edit-rules.test.ts`, `app/tests/component/workshop-estimate-board.test.tsx`, `app/tests/unit/estimate-eligibility.test.ts`, `app/e2e/quadrants/Estimate.spec.ts`, and `app/e2e/live/{ra6-estimate-create-send,workshop-full-flow,journey.full}.spec.ts` against the real server.
+- **Deviations.** Listed in WAVE-0, *Screens — Estimate*: no "Incl." box, "Required" tag or labour-warranty note, and Print is a button. No migration.
 
 ### BOARD-015
 

@@ -43,7 +43,7 @@ describe('EstimateCustomerPanel', () => {
     issue.mockResolvedValueOnce(link('accepted'))
     renderWithProviders(<EstimateCustomerPanel estimate={{ _id: '01EST', id: 'EST-1', status: 'sent', customerSignedAt: null }} />, { role: 'advisor' })
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Send by' }), 'sms')
+    await userEvent.click(screen.getByRole('radio', { name: 'SMS' }))
     await userEvent.click(screen.getByRole('button', { name: /Send approval link/ }))
 
     expect(issue).toHaveBeenCalledWith('01EST', { channel: 'sms' })

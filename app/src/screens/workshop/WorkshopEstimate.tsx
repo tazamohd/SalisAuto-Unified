@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Icon } from '@/components/ui/Icon'
@@ -6,37 +6,33 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/ui/Badge'
 import { useBiLabel } from '@/components/ui/BiLabel'
-import { Select } from '@/components/ui/Select'
-import { Money, SummaryRow } from '@/components/ui/Money'
+import { Money } from '@/components/ui/Money'
+import { MonoId } from '@/components/ui/MonoId'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { EmptyState } from '@/components/ui/DataTable'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { formatDualDate } from '@/lib/format'
-import { estimateValidity, type EstimateValidity } from '@/lib/estimate-validity'
+import { estimateValidity } from '@/lib/estimate-validity'
+import { refusalText } from '@/lib/refusal-text'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
-import { fetchCannedJobLines } from './canned-job-api'
 import { StageTrail } from './StageFrame'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { ApplyCannedJobPanel } from './ApplyCannedJobPanel'
 import { CreateEstimatePanel } from './CreateEstimatePanel'
 import { DraftLinesEditor } from './DraftLinesEditor'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
+import { EstimateLineTables } from './EstimateLineTables'
+import { ValidityEditor, ValidityLine } from './EstimateValidity'
 import { StageNotice } from './StageNotice'
+import { useJobCustomer, useJobVehicle } from './jobLinks'
 import { useJobStage } from './useJobStage'
-import { estimateMayApprove } from './estimate-eligibility'
-import {
-  approveEstimate,
-  fetchEstimateLines,
-  replaceEstimateLines,
-  RepositoryError,
-  type EstimateLineRow,
-} from './api'
+import { estimateMayApprove, estimateMayEdit } from './estimate-eligibility'
+import { approveEstimate, fetchEstimateLines, RepositoryError, type EstimateLineRow } from './api'
 
 /** The live estimate row carries the VAT split the server computed from the
  *  lines (F-029); the fixture row carries only the pre-formatted `amount`, so
@@ -46,6 +42,7 @@ type Estimate = RowOf<'estimates'> & {
   totalHalalas?: number
   subtotalHalalas?: number
   taxHalalas?: number
+  discountHalalas?: number
   /** When the customer signed it (link or SMS code); null until they do. */
   customerSignedAt?: string | null
   /** The last instant the quoted price holds (FIX-010); null when none was set. */
@@ -73,28 +70,36 @@ const SEVERITY_LABEL: Record<string, string> = {
 }
 
 export function WorkshopEstimate() {
-  const { t } = usePreferences()
-  /* The shell's phone app bar names the page; this screen draws no header of
-   * its own above the page's `h1`. */
-  useMobileAppBar({ title: t('Cost Estimate') })
-  const { can, canApprove, roleMeta } = useSession()
+  const { t, rtl } = usePreferences()
+  const { can, canApprove, fieldHidden, roleMeta } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const stage = useJobStage()
   const client = useQueryClient()
-  const [selectedCannedJobId, setSelectedCannedJobId] = useState('')
-  const [applying, setApplying] = useState(false)
   const [approving, setApproving] = useState(false)
+  const [draftDirty, setDraftDirty] = useState(false)
+  const [raisingNew, setRaisingNew] = useState(false)
 
-  const estimates = useCollection('estimates', { filter: { jobCardId: stage.job?._id ?? '' } })
-  const estimateRows = (estimates.data ?? []) as readonly Estimate[]
+  const jobId = stage.job?._id
+  const estimates = useCollection('estimates', { filter: { jobCardId: jobId ?? '' } }, { enabled: Boolean(jobId) })
   /* While "Create the estimate" is in flight, useCreate puts the request body
    * into every estimates list as an `_optimistic` row: no code, no status, no
    * totals — and not filtered to this card. The screen shows only an estimate
    * the server returned, so the create panel stays up until it has one. */
-  const estimate = estimateRows.find((row) => !(row as { _optimistic?: boolean })._optimistic)
+  const estimateRows = ((estimates.data ?? []) as readonly Estimate[]).filter(
+    (row) => !(row as { _optimistic?: boolean })._optimistic,
+  )
+  /* A card can hold several: a rejected quote and the one raised after it, or
+   * extra work quoted once the first was signed. The list is oldest first, and
+   * the one being worked on is the newest that was not rejected. */
+  const estimate = estimateRows.filter((row) => row.status !== 'rejected').at(-1) ?? estimateRows.at(-1)
+  const otherEstimates = estimateRows.filter((row) => row !== estimate)
   const ref = estimate?._id ?? estimate?.id
+  /* The shell's phone app bar names the page and the quote; this screen draws
+   * no header of its own above the page's `h1`. */
+  useMobileAppBar({ title: t('Cost Estimate'), caption: estimate?.id })
+  const { vehicle } = useJobVehicle(stage.job)
 
   /* Line items are a sub-resource, not a collection — fetched directly, same
    * as `EstimateDetail`. In the fixture build the call throws `unsupported`;
@@ -118,9 +123,11 @@ export function WorkshopEstimate() {
    * line raised for it. So the group is not a fourth table here; it is a mark
    * on the lines that have a finding behind them, in whichever table they
    * belong to. */
-  const jobFindings = useCollection('inspectionFindings', {
-    filter: { jobCardId: stage.job?._id ?? stage.job?.id ?? '' },
-  })
+  const jobFindings = useCollection(
+    'inspectionFindings',
+    { filter: { jobCardId: stage.job?._id ?? stage.job?.id ?? '' } },
+    { enabled: Boolean(stage.job) },
+  )
   const recommendedLineIds = useMemo(() => {
     const ids = new Set<string>()
     for (const finding of (jobFindings.data ?? []) as readonly RowOf<'inspectionFindings'>[]) {
@@ -134,54 +141,24 @@ export function WorkshopEstimate() {
    * and wears the Recommended mark there instead. Read straight off the
    * findings — nothing here is priced, because nothing has been. */
   const openFindings = ((jobFindings.data ?? []) as readonly RowOf<'inspectionFindings'>[]).filter(
-    (finding) => finding.severity !== 'ok' && finding.severity !== 'na' && !finding.estimateLineId,
+    (finding) => finding.severity !== 'ok' && finding.severity !== 'na' &&
+      finding.reviewStatus !== 'supervisor_declined' &&
+      !finding.estimateLineId,
   )
 
-  const cannedJobs = useCollection('cannedJobs')
-  const activeCannedJobs = ((cannedJobs.data ?? []) as readonly RowOf<'cannedJobs'>[]).filter((j) => j.active)
-  const mayEditEstimate = can('estimates', 'e') && Boolean(estimate)
+  /* The lines are edited while the estimate is a draft, and not at all once it
+   * is settled or signed. The server holds the same rule. */
+  const mayEdit = Boolean(estimate) && estimateMayEdit(estimate as Estimate) && can('estimates', 'e') && isLive
+  const editingLines = mayEdit && estimate?.status === 'draft'
+  /* After a rejection the changed quote is a new estimate, so the form is
+   * there. After a signature or an approval it is one button away, for work
+   * found since. */
+  const rejected = estimate?.status === 'rejected'
+  const settled = Boolean(estimate) && !estimateMayEdit(estimate as Estimate)
+  const mayCreate = Boolean(stage.job) && stage.chosen && isLive && can('estimates', 'c') && estimates.isSuccess
+  const pricesHidden = fieldHidden('Estimate prices')
+  const { customer } = useJobCustomer(stage.job)
 
-  /** Applies a canned job's lines onto this estimate, through the same
-   *  full-replace `PATCH /estimates/:id` the estimate's own edit flow uses
-   *  (`server/src/routes/estimates.ts`) — the existing lines travel with it,
-   *  since the route replaces the whole set rather than appending. */
-  async function applyCannedJob() {
-    if (!selectedCannedJobId || !estimate || !ref) return
-    setApplying(true)
-    try {
-      const { rows: cannedLines } = await fetchCannedJobLines(selectedCannedJobId)
-      const merged = [
-        ...lineRows.map((row) => ({
-          description: row.description,
-          descriptionAr: row.descriptionAr ?? undefined,
-          kind: row.kind === 'labour' ? ('labour' as const) : ('part' as const),
-          qty: row.qty,
-          unitPriceHalalas: row.unitPriceHalalas,
-          partSku: row.partSku ?? undefined,
-        })),
-        ...cannedLines.map((row) => ({
-          description: row.description,
-          descriptionAr: row.descriptionAr ?? undefined,
-          kind: row.kind === 'labour' ? ('labour' as const) : ('part' as const),
-          qty: row.qty,
-          unitPriceHalalas: row.unitPriceHalalas,
-          partSku: row.partSku ?? undefined,
-        })),
-      ]
-      await replaceEstimateLines(ref, merged)
-      await client.invalidateQueries({ queryKey: ['estimate-lines', ref] })
-      setSelectedCannedJobId('')
-      toast.show({ title: t('Package applied'), description: t('Estimate updated') })
-    } catch (cause) {
-      toast.show({
-        title: t('Could not apply package'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
-        error: true,
-      })
-    } finally {
-      setApplying(false)
-    }
-  }
   const parts = lineRows.filter((row) => row.kind !== 'labour')
   const labour = lineRows.filter((row) => row.kind === 'labour')
 
@@ -197,6 +174,7 @@ export function WorkshopEstimate() {
 
   const subtotal = estimate?.subtotalHalalas != null ? estimate.subtotalHalalas / 100 : 0
   const vat = estimate?.taxHalalas != null ? estimate.taxHalalas / 100 : 0
+  const discount = estimate?.discountHalalas != null ? estimate.discountHalalas / 100 : 0
   const grandTotal = estimate?.totalHalalas != null ? estimate.totalHalalas / 100 : 0
 
   const mayApprove = canApprove(grandTotal)
@@ -207,21 +185,30 @@ export function WorkshopEstimate() {
   const lapsed = validity?.kind === 'lapsed'
   const limit = roleMeta.limit
   const linesLoading = estimates.isLoading || (Boolean(ref) && lines.isLoading)
-  const lineItemsEmpty = (
-    <EmptyState
-      icon="ReceiptText"
-      title={t('No line items to show')}
-      description={
-        !ref
-          ? t('No estimate is linked to this job card yet.')
-          : lines.isError
-            ? lines.error?.code === 'unsupported'
-              ? t("Line items are read from the workshop's server, which this build is not connected to.")
-              : t("Line items load from the workshop's server. They could not be read just now.")
-            : t('This estimate has no line items yet.')
-      }
-    />
-  )
+  /* What an empty group says. A read that failed is an error with a retry,
+   * never "no lines". */
+  const emptyGroup = (none: string) =>
+    lines.isError && lines.error?.code !== 'unsupported' ? (
+      <ErrorState
+        title={t("Line items load from the workshop's server. They could not be read just now.")}
+        description={refusalText(lines.error, t, rtl)}
+        onRetry={() => void lines.refetch()}
+      />
+    ) : (
+      <EmptyState
+        icon="ReceiptText"
+        title={t('No line items to show')}
+        description={
+          estimates.isError
+            ? t('The estimate could not be loaded.')
+            : !ref
+              ? t('No estimate is linked to this job card yet.')
+              : lines.isError
+                ? t("Line items are read from the workshop's server, which this build is not connected to.")
+                : none
+        }
+      />
+    )
 
   async function approve() {
     if (!estimate) {
@@ -267,8 +254,7 @@ export function WorkshopEstimate() {
     } catch (cause) {
       toast.show({
         title: t("Couldn't approve"),
-        description:
-          cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -277,40 +263,16 @@ export function WorkshopEstimate() {
   }
 
   const pageName = useBiLabel('Cost Estimate')
-  const pageParts = useBiLabel('Parts').both
-  const pageLabour = useBiLabel('Labor').both
   const pageRecommended = useBiLabel('Recommended from inspection').both
   const pageSummary = useBiLabel('Summary').both
 
-  const partsColumns: Column<EstimateLineRow>[] = [
-    {
-      header: 'Description',
-      cell: (row) => (
-        <LineDescription
-          description={row.description}
-          recommended={recommendedLineIds.has(row.id)}
-        />
-      ),
-    },
-    { header: 'Quantity', cell: (row) => String(row.qty) },
-    { header: 'Unit Price', cell: (row) => <Money sar={row.unitPriceHalalas / 100} /> },
-    { header: 'Total', cell: (row) => <Money sar={(row.qty * row.unitPriceHalalas) / 100} className="font-semibold" /> },
-  ]
-
-  const labourColumns: Column<EstimateLineRow>[] = [
-    {
-      header: 'Description',
-      cell: (row) => (
-        <LineDescription
-          description={row.description}
-          recommended={recommendedLineIds.has(row.id)}
-        />
-      ),
-    },
-    { header: 'Hours', cell: (row) => row.qty.toFixed(1) },
-    { header: 'Rate', cell: (row) => <span dir="ltr" className="font-mono">{`SAR ${(row.unitPriceHalalas / 100).toFixed(2)}/hr`}</span> },
-    { header: 'Total', cell: (row) => <Money sar={(row.qty * row.unitPriceHalalas) / 100} className="font-semibold" /> },
-  ]
+  /* A total that has not been read is not a zero. */
+  const totalsUnread = estimates.isLoading || estimates.isError
+  const money = (sar: number, className?: string) =>
+    pricesHidden || totalsUnread ? '—' : <Money sar={sar} className={className} />
+  const previewPdf = estimate
+    ? () => window.open(`/estimate-print?id=${encodeURIComponent(estimate.id)}`, '_blank')
+    : undefined
 
   return (
     <div className="flex max-w-[1200px] flex-col gap-6">
@@ -342,9 +304,12 @@ export function WorkshopEstimate() {
               </>
             ) : null}
           </div>
-          <p className="mt-0.5 text-sm text-muted" dir="ltr">
-            {stage.job ? `${stage.job.id} · ${stage.job.veh}` : '—'}
+          <p className="mt-0.5 text-sm text-muted">
+            <span dir="ltr">
+            {stage.job ? [stage.job.id, stage.job.veh, vehicle?.plate].filter(Boolean).join(' · ') : '—'}
+            </span>
           </p>
+          {validity ? <ValidityLine validity={validity} /> : null}
         </div>
       </div>
 
@@ -353,70 +318,79 @@ export function WorkshopEstimate() {
 
       <StageNotice stage={stage} />
 
-      {/* No estimate yet: the first line is typed at the counter or taken
-        * from a canned job, and the server opens the estimate from the card. */}
-      {!estimate && !estimates.isLoading && stage.job && stage.chosen && isLive && can('estimates', 'c') ? (
-        <CreateEstimatePanel job={stage.job} />
+      {/* A failed read is said as one. It is not "no estimate", and offering
+        * the create form then would raise a second one. */}
+      {estimates.isError ? (
+        <Card>
+          <ErrorState
+            title={t('The estimate could not be loaded.')}
+            description={refusalText(estimates.error, t, rtl)}
+            onRetry={() => void estimates.refetch()}
+          />
+        </Card>
       ) : null}
 
-      <Panel icon="Package" title={pageParts}>
-        <DataTable
-          caption="Parts line items"
-          columns={partsColumns}
-          rows={parts}
-          rowKey={(row) => row.id}
-          loading={linesLoading}
-          empty={lineItemsEmpty}
-          mobileCard={(row) => (
-            <>
-              <MobileCardHeader
-                leading={<span className="text-[13px] text-body">{row.description}</span>}
-                trailing={<span className="text-[13px] font-semibold text-heading"><Money sar={(row.qty * row.unitPriceHalalas) / 100} /></span>}
-              />
-              <MobileCardRow label={t('Quantity')} value={String(row.qty)} />
-              <MobileCardRow label={t('Unit Price')}><Money sar={row.unitPriceHalalas / 100} /></MobileCardRow>
-            </>
-          )}
-        />
-      </Panel>
+      {rejected ? (
+        <p className="m-0 flex items-start gap-1.5 text-sm text-body">
+          <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-link" />
+          {t('This estimate was rejected and cannot be changed. A changed quote is a new estimate.')}
+        </p>
+      ) : null}
 
-      <Panel icon="Wrench" title={pageLabour}>
-        <DataTable
-          caption="Labour line items"
-          columns={labourColumns}
-          rows={labour}
-          rowKey={(row) => row.id}
-          loading={linesLoading}
-          empty={lineItemsEmpty}
-          mobileCard={(row) => (
-            <>
-              <MobileCardHeader
-                leading={<span className="text-[13px] text-body">{row.description}</span>}
-                trailing={<span className="text-[13px] font-semibold text-heading"><Money sar={(row.qty * row.unitPriceHalalas) / 100} /></span>}
-              />
-              <MobileCardRow label={t('Hours')} value={row.qty.toFixed(1)} />
-              <MobileCardRow label={t('Rate')}><span dir="ltr">{`SAR ${(row.unitPriceHalalas / 100).toFixed(2)}/hr`}</span></MobileCardRow>
-            </>
-          )}
-        />
-      </Panel>
+      {/* No estimate yet: the first line is typed at the counter or taken
+        * from a canned job, and the server opens the estimate from the card. */}
+      {mayCreate && stage.job && (!estimate || rejected || (settled && raisingNew)) ? (
+        <CreateEstimatePanel job={stage.job} onCreated={() => setRaisingNew(false)} />
+      ) : mayCreate && settled ? (
+        <Button variant="outline" onClick={() => setRaisingNew(true)} className="self-start">
+          <Icon name="FilePlus" size={16} />
+          {t('New estimate for extra work')}
+        </Button>
+      ) : null}
+
+      {otherEstimates.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-body">
+          <span className="font-semibold text-heading">{t('Other estimates on this job card')}</span>
+          {otherEstimates.map((row) => (
+            <span key={row._id ?? row.id} className="inline-flex items-center gap-2">
+              <MonoId id={row.id} to={`/estimate-detail?id=${encodeURIComponent(row.id)}`} />
+              <StatusBadge value={row.status} label={t(row.status)} />
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-6">
+      <EstimateLineTables
+        parts={parts}
+        labour={labour}
+        recommendedLineIds={recommendedLineIds}
+        pricesHidden={pricesHidden}
+        loading={linesLoading}
+        emptyParts={emptyGroup(t('No parts on this estimate.'))}
+        emptyLabour={emptyGroup(t('No labour on this estimate.'))}
+      />
 
       {/* P1-1 (C2): while the estimate is a DRAFT the line editor stays live —
         *  add, edit and remove labour and parts lines, parts picked from
         *  inventory, failed inspection items raised as lines. The moment it is
         *  sent or approved the tables above are the read-only record, and the
-        *  server holds the same line. */}
-      {estimate && estimate.status === 'draft' && isLive && can('estimates', 'e') ? (
+        *  server holds the same line. Only once the stored lines are here: a
+        *  save replaces the whole set, so an editor opened on a failed read
+        *  would wipe them. */}
+      {editingLines && lines.isSuccess ? (
         <Panel icon="ListChecks" title={t('Edit draft lines')}>
           <DraftLinesEditor
+            key={ref}
             estimateRef={ref as string}
             serverRows={lineRows}
-            openFindings={openFindings.map((finding) => ({
-              id: finding._id ?? finding.item,
-              item: finding.item,
-              severity: SEVERITY_LABEL[finding.severity] ?? finding.severity,
-            }))}
-            onSaved={() => undefined}
+            openFindings={openFindings.flatMap((finding) =>
+              finding._id
+                ? [{ id: finding._id, item: finding.item, itemAr: finding.itemAr, severity: SEVERITY_LABEL[finding.severity] ?? finding.severity }]
+                : [],
+            )}
+            onDirtyChange={setDraftDirty}
           />
         </Panel>
       ) : null}
@@ -432,8 +406,18 @@ export function WorkshopEstimate() {
       >
         {jobFindings.isLoading ? (
           <Loading inline label="Loading saved findings..." />
+        ) : jobFindings.isError ? (
+          <ErrorState
+            title={t('The findings could not be loaded.')}
+            description={refusalText(jobFindings.error, t, rtl)}
+            onRetry={() => void jobFindings.refetch()}
+          />
         ) : openFindings.length === 0 ? (
-          <EmptyState icon="SearchCheck" title="No findings" />
+          <EmptyState
+            icon="SearchCheck"
+            title="No findings"
+            description={t('The inspection left nothing more to offer the customer.')}
+          />
         ) : (
           <ul className="m-0 flex list-none flex-col p-0">
             {openFindings.map((finding) => (
@@ -441,7 +425,7 @@ export function WorkshopEstimate() {
                 key={finding._id ?? `${finding.category}-${finding.item}`}
                 className="flex min-h-11 flex-wrap items-center gap-3 border-0 border-t border-solid border-border py-2 first:border-t-0"
               >
-                <span className="min-w-0 flex-1 truncate text-[13px] text-body">{t(finding.item)}</span>
+                <span className="min-w-0 flex-1 break-words text-[13px] text-body">{(rtl && finding.itemAr) || t(finding.item)}</span>
                 <span className="inline-flex h-6 items-center whitespace-nowrap rounded bg-orange-tint px-2 font-action text-xs font-semibold text-salis-orange-ink">
                   {t(SEVERITY_LABEL[finding.severity] ?? finding.severity)}
                 </span>
@@ -451,63 +435,49 @@ export function WorkshopEstimate() {
         )}
       </Panel>
 
-      {mayEditEstimate ? (
-        <Panel icon="PackagePlus" title={t('Apply a Canned Job')}>
-          {cannedJobs.isLoading ? (
-            <p className="text-[13px] text-muted">{t('Loading packages...')}</p>
-          ) : activeCannedJobs.length === 0 ? (
-            <p className="text-[13px] text-muted">
-              {t('No canned jobs yet. Add one from the Canned Jobs catalog.')}
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Select
-                value={selectedCannedJobId}
-                onChange={(e) => setSelectedCannedJobId(e.target.value)}
-                aria-label={t('Canned job')}
-                className="min-w-[220px] flex-1"
-              >
-                <option value="">{t('Choose a package...')}</option>
-                {activeCannedJobs.map((job) => (
-                  <option key={job._id} value={job._id}>
-                    {job.name} · SAR {(job.priceHalalas / 100).toFixed(2)}
-                  </option>
-                ))}
-              </Select>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => void applyCannedJob()}
-                disabled={!selectedCannedJobId || applying}
-              >
-                <Icon name="Plus" size={14} />
-                {applying ? t('Applying...') : t('Apply to Estimate')}
-              </Button>
-            </div>
-          )}
-        </Panel>
+      {editingLines && lines.isSuccess ? (
+        <ApplyCannedJobPanel estimateRef={ref as string} lines={lineRows} unsavedEdits={draftDirty} />
       ) : null}
+      </div>
 
-      <Card className={`flex flex-col gap-2.5 p-6 ${isMobile ? 'w-full' : 'self-end sm:min-w-[360px]'}`}>
-        <h2 className="m-0 text-sm font-bold text-heading">{pageSummary}</h2>
-        {lineRows.length > 0 ? (
-          <>
-            <SummaryRow label={t('Parts')} sar={partsSar} />
-            <SummaryRow label={t('Labor')} sar={labourSar} />
-          </>
+      <div className="flex min-w-0 flex-col gap-6">
+        <Card className="flex flex-col gap-2.5 p-6">
+          <h2 className="m-0 text-sm font-bold text-heading">{pageSummary}</h2>
+          {lineRows.length > 0 ? (
+            <>
+              <SumLine label={t('Parts')}>{money(partsSar, 'font-semibold')}</SumLine>
+              <SumLine label={t('Labor')}>{money(labourSar, 'font-semibold')}</SumLine>
+            </>
+          ) : null}
+          <SumLine label={t('Subtotal')}>{money(subtotal, 'font-semibold')}</SumLine>
+          {discount > 0 ? <SumLine label={t('Discount')}>{money(-discount, 'font-semibold')}</SumLine> : null}
+          <SumLine label={t('VAT (15%)')}>{money(vat, 'font-semibold')}</SumLine>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-border pt-2.5 text-xl font-extrabold text-heading">
+            <span>{t('Grand Total')}</span>
+            {money(grandTotal, 'font-extrabold')}
+          </div>
+          {estimate && mayEdit && (estimate.status === 'draft' || lapsed) ? <ValidityEditor key={ref} estimate={estimate} /> : null}
+        </Card>
+
+        {/* The customer's half of the approval: the approval link, and the
+          * signature state the server reports back. */}
+        {estimate ? (
+          <EstimateCustomerPanel
+            key={ref}
+            estimate={estimate}
+            customerPhone={customer?.phone}
+            onPreviewPdf={previewPdf}
+            sendBlocked={
+              draftDirty
+                ? t('Save the lines first.')
+                : lapsed
+                  ? t('Set a new validity date before sending it.')
+                  : null
+            }
+          />
         ) : null}
-        <SummaryRow label={t('Subtotal')} sar={subtotal} />
-        <SummaryRow label={t('VAT (15%)')} sar={vat} />
-        <div className="flex justify-between border-t border-border pt-2.5 text-lg font-extrabold text-heading">
-          <span>{t('Grand Total')}</span>
-          <Money sar={grandTotal} className="font-extrabold" />
-        </div>
-        {validity ? <ValidityLine validity={validity} /> : null}
-      </Card>
-
-      {/* The customer's half of the approval: the approval link, and the
-        * signature state the server reports back. */}
-      {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
+      </div>
+      </div>
 
       <div className={`flex gap-3 ${isMobile ? 'flex-col' : 'flex-wrap justify-end'}`}>
         {/* Named "Preview", not "Send": the send is the customer-approval
@@ -527,6 +497,9 @@ export function WorkshopEstimate() {
         </Button>
         <Button
           size="lg"
+          /* Sending is the screen's one orange action until the customer has
+           * signed; then approving is. */
+          variant={estimate && !estimate.customerSignedAt ? 'outline' : 'primary'}
           onClick={() => void approve()}
           disabled={
             !estimate ||
@@ -534,6 +507,7 @@ export function WorkshopEstimate() {
              *  refuses any other state (422), so the button does too. */
             !estimateMayApprove(estimate.status) ||
             lapsed ||
+            draftDirty ||
             approving ||
             !stage.chosen
           }
@@ -571,88 +545,11 @@ export function WorkshopEstimate() {
   )
 }
 
-/** The quote's validity under the summary (FIX-010).
- *
- *  The board draws "Valid until 31 Oct 2026" with its Hijri reading; both come
- *  from `formatDualDate`, read in Riyadh time. A lapsed quote says so in orange
- *  with an icon and words, never colour alone. An estimate with no date says
- *  that rather than assuming a period, and a row that does not carry the field
- *  at all (the fixture build) shows nothing — it is not known to have none. */
-function ValidityLine({ validity }: { validity: EstimateValidity }) {
-  const { t } = usePreferences()
-  if (validity.kind === 'unknown') return null
-  if (validity.kind === 'none') {
-    return (
-      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-        <Icon name="Info" size={14} className="text-salis-blue" />
-        {t('No validity date was set on this estimate.')}
-      </p>
-    )
-  }
-  const pair = validity.until ? formatDualDate(validity.until) : null
-  const dates = pair ? (
-    <>
-      <span dir="ltr" lang="en">{pair.gregorian}</span>
-      <span aria-hidden="true"> · </span>
-      <span lang="ar" dir="rtl">{pair.hijri}</span>
-    </>
-  ) : null
-  if (validity.kind === 'lapsed') {
-    return (
-      <div className="mt-1 flex items-start gap-1.5 text-xs">
-        <Icon name="Clock" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
-        <p className="m-0">
-          <span className="font-bold text-salis-orange-ink">{t('This estimate has expired')}</span>
-          {dates ? (
-            <span className="block text-body">
-              {t('It was valid until')} {dates}
-            </span>
-          ) : null}
-        </p>
-      </div>
-    )
-  }
+function SumLine({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <p className="mt-1 flex items-start gap-1.5 text-xs text-body">
-      <Icon name="CalendarClock" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-      <span>
-        {t('Valid until')} {dates}
-      </span>
-    </p>
-  )
-}
-
-/** A line's description, marked when the inspection is why it is here.
- *
- *  The canvas groups these separately and tags the group "Customer optional",
- *  which is accurate: a recommended line is one the customer opts into, and
- *  that choice is already made — with real persistence — on the customer
- *  approval link, which sends the accepted line ids with the signature
- *  (`approvalLinkSign.acceptedLineIds`, `EstimateApproval.tsx`). So this
- *  marks which lines that choice will be about rather than offering a second
- *  copy of the control here, where unticking a line would change nothing. */
-function LineDescription({
-  description,
-  recommended,
-}: {
-  description: string
-  recommended: boolean
-}) {
-  // `BiLabel` is not used for the chip itself: its sub-label is `text-muted`,
-  // a slate picked for a white card, and on the orange chip it reads as a
-  // different, dimmer word rather than the same word in the other language.
-  // These two spans carry the chip's own ink.
-  const { primary, secondary, otherLang } = useBiLabel('Recommended')
-  if (!recommended) return <>{description}</>
-  return (
-    <span className="flex flex-wrap items-center gap-1.5">
-      {description}
-      <span className="inline-flex items-baseline gap-1 rounded-full bg-chip-orange px-2 py-0.5 font-action text-chip-orange-ink">
-        <span className="text-[10px] font-semibold">{primary}</span>
-        <span aria-hidden="true" lang={otherLang} className="text-[10px] opacity-80">
-          · {secondary}
-        </span>
-      </span>
-    </span>
+    <div className="flex justify-between text-[13px] text-body">
+      <span>{label}</span>
+      {children}
+    </div>
   )
 }

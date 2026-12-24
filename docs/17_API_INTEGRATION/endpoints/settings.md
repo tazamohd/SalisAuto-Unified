@@ -16,7 +16,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | token | — | — | 1 | `server/src/routes/loyalty.ts` |
 | GET | `/api/v1/diagnostics/observability` | settings:v | token | — | — | 1 | `server/src/routes/observability.ts` |
-| POST | `/api/v1/discount-codes` | settings:e | token | — | — | 3 | `server/src/routes/promotions.ts` |
+| POST | `/api/v1/discount-codes` | settings:e | token | — | — | 4 | `server/src/routes/promotions.ts` |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/integration-center` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
 | GET | `/api/v1/integration-center/:key` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
