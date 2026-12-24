@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router'
@@ -174,26 +174,37 @@ describe('JobCardDetail — mobile at 390', () => {
 describe('JobCardDetail — finish estimate', () => {
   /* The mock refuses every write (D1), so the rows arrive through
    * `seedFixtureRows`, the test-only arrange path. */
-  /* The estimate's own day, mid-June of next year at 12:00Z.
-   *
-   *  It is derived from the current year rather than hardcoded because
-   *  `applyMeta` stamps every seeded row's `_createdAt` with `now`, and both
-   *  cells render through the same `CreatedAt` formatter. A fixed literal is
-   *  therefore a date bomb: these two assertions were written against
+  /* Both cells that can show a date here — Check-In Time and Est. Completion —
+   *  render through the same `CreatedAt` formatter, and `applyMeta` stamps the
+   *  seeded row's `_createdAt` from the system clock. A text query therefore
+   *  cannot tell the two apart whenever they fall on the same day, which is how
+   *  these assertions broke: they were written against a hardcoded estimate of
    *  `2026-12-24` as "a day the row's own creation stamp can never show", and
-   *  on 2026-12-24 the creation stamp showed exactly that day, so the queries
-   *  matched both cells and threw. Mid-June of next year is always six to
-   *  eighteen months from any run date, so the two can never collide again.
-   *  Noon UTC keeps the rendered day stable across the timezones the suite
-   *  runs in, which is what the original literal was also doing. */
-  const ETA_DATE = new Date(Date.UTC(new Date().getUTCFullYear() + 1, 5, 15, 12, 0, 0))
-  const ETA_AT = ETA_DATE.toISOString()
+   *  on 2026-12-24 it showed exactly that day.
+   *
+   *  Deriving the estimate from the run date is not enough on its own, because
+   *  the no-year form of the absence check still matches the check-in stamp on
+   *  one day a year. So the clock is pinned while the row is seeded: both dates
+   *  are fixed literals in different months, and neither depends on when the
+   *  suite runs. Noon UTC on the estimate keeps its rendered day stable across
+   *  the timezones the suite runs in, which the original literal also relied on.
+   */
+  const CHECK_IN_AT = '2030-01-15T09:00:00.000Z'
+  const ETA_AT = '2030-06-15T12:00:00.000Z'
   const ETA_MONTH_DAY = 'Jun 15'
-  const ETA_WITH_YEAR = `Jun 15, ${ETA_DATE.getUTCFullYear()}`
+  const ETA_WITH_YEAR = 'Jun 15, 2030'
 
   const SEEDED: JobRow[] = []
   const seedJob = (row: Record<string, unknown>): void => {
-    SEEDED.push(...seedFixtureRows(repository.jobs, [row as JobRow]))
+    /* Pinned only across the synchronous seed, so the row's check-in stamp is
+     *  `CHECK_IN_AT` rather than today; rendering runs on the real clock. */
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(CHECK_IN_AT))
+    try {
+      SEEDED.push(...seedFixtureRows(repository.jobs, [row as JobRow]))
+    } finally {
+      vi.useRealTimers()
+    }
   }
 
   afterEach(() => {
