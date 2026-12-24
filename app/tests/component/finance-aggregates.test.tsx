@@ -104,6 +104,20 @@ describe('ExpensesManagement (live aggregate)', () => {
     expect(screen.queryByRole('button', { name: /^pay$/i })).not.toBeInTheDocument()
   })
 
+  it('offers the owner Add Expense and Approve, but not Pay', async () => {
+    /* The owner's own grant on `expenses` is `vcax`: it records an expense and
+     * it approves one, and it does not operate — paying is the accountant's.
+     * The gate is the `expenses` module and not `accounting`, so the owner is
+     * offered the button even though it holds no `c` on `accounting`. */
+    state.api = liveApi()
+    renderWithProviders(<ExpensesManagement />, { role: 'owner' })
+
+    await screen.findByText('31')
+    expect(screen.getByRole('button', { name: /add expense/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /approve/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^pay$/i })).not.toBeInTheDocument()
+  })
+
   it('reports a refused transition through the error toast, not a silent drop', async () => {
     state.api = liveApi()
     state.approve.mockRejectedValue(new Error('This expense is already approved.'))

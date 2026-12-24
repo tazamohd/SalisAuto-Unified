@@ -59,11 +59,12 @@ describe('matrix shape', () => {
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
    * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`
    * + `receiving` (goods receipts, split from `procurement:e`)
+   * + `expenses` (FI11, split from `accounting`, task 1.8.2)
    * + `signonbehalf` (staff recording the customer's signature with a reason).
    * MERGE HOTSPOT: sum with any other pack's new module. */
-  it('is the documented 15 roles × 40 modules × 6 actions', () => {
+  it('is the documented 15 roles × 41 modules × 6 actions', () => {
     expect(ROLE_IDS).toHaveLength(15)
-    expect(MODULES).toHaveLength(40)
+    expect(MODULES).toHaveLength(41)
     expect(ACTIONS).toHaveLength(6)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })
