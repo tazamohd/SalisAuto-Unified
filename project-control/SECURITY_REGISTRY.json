@@ -12428,7 +12428,8 @@
       "server/drizzle/0188_tier1_composite_reference_integrity.sql",
       "server/drizzle/0189_tier2_ownership_reference_integrity.sql",
       "server/drizzle/0190_tier3_remaining_reference_integrity.sql",
-      "server/drizzle/0191_undeclared_reference_integrity.sql"
+      "server/drizzle/0191_undeclared_reference_integrity.sql",
+      "server/drizzle/0192_parts_cost_not_null.sql"
     ]
   },
   "authenticationSurface": [
