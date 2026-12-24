@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-22
 
-291 tables. 280 are tenant-scoped (carry `org_id`) and 289 have row-level security enabled and forced.
+293 tables. 282 are tenant-scoped (carry `org_id`) and 291 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -41,6 +41,8 @@
 | ENT-OTP-CHALLENGES | `otp_challenges` | 10 | no | no | no | no | no | yes | — | 0 |
 | ENT-USER-MFA | `user_mfa` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WEBAUTHN-CREDENTIALS | `webauthn_credentials` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-PINS | `customer_pins` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-PIN-DEVICES | `customer_pin_devices` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AUTH-CHALLENGES | `auth_challenges` | 8 | no | no | no | no | no | yes | — | 0 |
 | ENT-ORG-IDENTITY-PROVIDERS | `org_identity_providers` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-IDENTITIES | `user_identities` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -110,7 +112,7 @@
 | ENT-APPOINTMENT-SERIES | `appointment_series` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-REMINDERS | `appointment_reminders` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-ESTIMATES | `estimates` | 29 | yes | yes | yes | yes | yes | yes | 4 | 3 |
+| ENT-ESTIMATES | `estimates` | 33 | yes | yes | yes | yes | yes | yes | 4 | 3 |
 | ENT-ESTIMATE-LINES | `estimate_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-APPROVAL-LINES | `approval_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-APPROVAL-LINKS | `approval_links` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |

@@ -1313,14 +1313,42 @@
       "idx": 187,
       "version": "7",
       "when": 1795709022160,
-      "tag": "0187_expense_document_sequence",
+      "tag": "0187_customer_signing_alternatives",
       "breakpoints": true
     },
     {
       "idx": 188,
       "version": "7",
-      "when": 1795709023160,
-      "tag": "0188_bank_account_opening_balance",
+      "when": 1795709082160,
+      "tag": "0188_tier1_composite_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1795709142160,
+      "tag": "0189_tier2_ownership_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1795709202160,
+      "tag": "0190_tier3_remaining_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1795709262160,
+      "tag": "0191_expense_document_sequence",
+      "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1795709322160,
+      "tag": "0192_bank_account_opening_balance",
       "breakpoints": true
     }
   ]

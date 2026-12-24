@@ -134,13 +134,13 @@ function tooSoon(reply: FastifyReply, request: FastifyRequest, error: ResendTooS
  *  service's ownership check keep those to the customer's own estimate. Keyed on the scope rather than the role
  *  name, so the rule follows ROLE_META instead of a string compare that could
  *  drift. */
-function signsAsCustomer(principal: Principal): boolean {
+export function signsAsCustomer(principal: Principal): boolean {
   return principal.scope === 'self' && hasPermission(principal, 'estimates', 'v')
 }
 
 /** GL-06: the signature settles the released findings on every live line,
  *  stamped by who recorded it, with this request on their audit. */
-function settleFindingsFor(principal: Principal, request: FastifyRequest, asCustomer: boolean): SettleFindings {
+export function settleFindingsFor(principal: Principal, request: FastifyRequest, asCustomer: boolean): SettleFindings {
   return (tx, acceptedLineIds) =>
     settleFindingsForLines(tx, {
       acceptedLineIds,

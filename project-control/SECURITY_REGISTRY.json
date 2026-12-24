@@ -78,6 +78,8 @@
       "customer_notification_preferences",
       "customer_notifications",
       "customer_part_warranties",
+      "customer_pin_devices",
+      "customer_pins",
       "customers",
       "daily_closes",
       "damage_assessments",
@@ -401,6 +403,8 @@
       "customer_notification_preferences",
       "customer_notifications",
       "customer_part_warranties",
+      "customer_pin_devices",
+      "customer_pins",
       "customers",
       "daily_closes",
       "damage_assessments",
@@ -10089,12 +10093,84 @@
       },
       {
         "name": "p_tenant",
+        "appliesTo": "customer_pins",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "customer_pins",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "customer_pins",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "customer_pins",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "customer_pin_devices",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "customer_pin_devices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "customer_pin_devices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "customer_pin_devices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "p_tenant",
         "appliesTo": "bank_accounts",
         "type": "PERMISSIVE",
         "command": "ALL",
         "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
-        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
       },
       {
         "name": "r_branch",
@@ -10103,7 +10179,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
         "purpose": null,
-        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
       },
       {
         "name": "r_self",
@@ -10112,7 +10188,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
       },
       {
         "name": "r_external",
@@ -10121,7 +10197,7 @@
         "command": "ALL",
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
       }
     ],
     "triggers": [
@@ -12173,10 +12249,22 @@
         "file": "server/drizzle/0185_identity_keys_vehicle_links.sql"
       },
       {
+        "name": "customer_pins_bump_version",
+        "table": "customer_pins",
+        "function": "bump_version",
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "customer_pin_devices_bump_version",
+        "table": "customer_pin_devices",
+        "function": "bump_version",
+        "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
         "name": "bank_accounts_bump_version",
         "table": "bank_accounts",
         "function": "bump_version",
-        "file": "server/drizzle/0188_bank_account_opening_balance.sql"
+        "file": "server/drizzle/0192_bank_account_opening_balance.sql"
       }
     ],
     "contextFunctions": [
@@ -12186,9 +12274,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 280,
-      "rlsEnabled": 321,
-      "forced": 321,
+      "tenantScopedTables": 282,
+      "rlsEnabled": 323,
+      "forced": 323,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12380,8 +12468,12 @@
       "server/drizzle/0184_invoice_one_live_per_job_card.sql",
       "server/drizzle/0185_identity_keys_vehicle_links.sql",
       "server/drizzle/0186_job_card_stage_clock.sql",
-      "server/drizzle/0187_expense_document_sequence.sql",
-      "server/drizzle/0188_bank_account_opening_balance.sql"
+      "server/drizzle/0187_customer_signing_alternatives.sql",
+      "server/drizzle/0188_tier1_composite_reference_integrity.sql",
+      "server/drizzle/0189_tier2_ownership_reference_integrity.sql",
+      "server/drizzle/0190_tier3_remaining_reference_integrity.sql",
+      "server/drizzle/0191_expense_document_sequence.sql",
+      "server/drizzle/0192_bank_account_opening_balance.sql"
     ]
   },
   "authenticationSurface": [
@@ -12409,6 +12501,11 @@
       "method": "POST",
       "path": "/api/v1/auth/biometric/verify",
       "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/sign-in",
+      "source": "server/src/auth/routes.ts"
     },
     {
       "method": "POST",

@@ -35,6 +35,38 @@ still returns the honest 503 above and the screen opens no session. Component an
 tests cover the flow; live SMS delivery remains unverified until the owner actions below
 are completed.
 
+### Alternatives to a texted code (owner request 2026-12-05)
+
+The OTP flows above are unchanged and always available. Three additions let a customer
+receive fewer codes, and none of them sends one more than it saves:
+
+- **Passkey.** A customer enrols one through the existing `/auth/biometric/enrol` (staff
+  and customers share it) — a customer only with a fresh `customer_pin` code, so a stolen
+  session cannot add its own authenticator — and signs in with `/auth/biometric/challenge` + `/verify`. A
+  passkey also signs an estimate in the signed-in portal
+  (`/estimates/:id/passkey-sign/options` → `/passkey-sign`), against a challenge bound to
+  that estimate, its version and its total. Needs `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN`;
+  unset, every passkey route answers 503 naming them.
+- **PIN.** 4–6 digits, argon2id-hashed. Set at sign-up beside the code
+  (`/public/customers/verify-otp` with `pin`), or later with a fresh code
+  (`/auth/customer/pin/request-otp` → `PUT /auth/customer/pin`). Signs an estimate while
+  signed in (`/estimates/:id/sign-with-pin`). Signs in **only on a device that has already
+  answered a code** (`/auth/customer/pin/sign-in` needs the device token as well as the
+  PIN). Five wrong tries lock it for fifteen minutes; the third lock revokes every device
+  and the PIN needs setting again with a code. Trivial PINs (`1111`, `1234`) are refused.
+- **Staff on the customer's behalf.** Owner, manager or advisor records the customer's
+  consent with a written reason (`/estimates/:id/sign-on-behalf`), never on a draft, and
+  never the same person who approves it. No message is sent.
+
+The PIN-change code is one more consumer of the same transport, bound to its own purpose
+(`customer_pin`), so it cannot sign an estimate or log anyone in. It also authorizes a
+customer's passkey enrolment. The public approval link
+stays OTP-only. The endpoint contract is `docs/gov-access/otp-alternatives-api.md`.
+
+Twilio (`MESSAGING_TRANSPORT=twilio`, `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` /
+`TWILIO_FROM`, with `OTP_TRANSPORT=live`) needs no code change to carry these codes: it is
+a deployment configuration step, and the owner actions below still apply to it.
+
 ### Webhook and security
 
 - Signature: HMAC-SHA256 of the **raw** request body, hex digest, constant-time

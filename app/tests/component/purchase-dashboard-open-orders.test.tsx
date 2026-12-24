@@ -94,9 +94,12 @@ function tileValue(label: string): string {
 }
 
 const SAR_1_000 = 100_000
-/** What the no-server fallback counts as open: one status per read. The
- *  server's own report also counts `received`; this is the fallback hook's
- *  narrower list (`useCollectionOpenOrders`), asserted as it is. */
+/** The open purchase orders — the ones whose goods have not all arrived.
+ *
+ *  One list, in the contract, and the server's report and the no-server
+ *  fallback hook (`useCollectionOpenOrders`) now count the same orders: the
+ *  server's report used to count `received` as well, so the same tile showed
+ *  two different numbers depending on whether the build had a server. */
 const OPEN_STATUSES = ['approved', 'sent', 'receiving'] as const
 /** How many of each open status the register holds: 12 + 20 + 8 = 40. */
 const OPEN_COUNTS = [12, 20, 8]
@@ -152,6 +155,10 @@ describe("the purchase dashboard's open-order figures", () => {
         totalHalalas: 40 * SAR_1_000,
         truncated: true,
       },
+      /* The open purchase orders — the same 40, and the same value: the
+       * report's two blocks answer two different questions, and on this
+       * register the settled orders are not among the open ones. */
+      openPurchaseOrders: { count: 40, totalHalalas: 40 * SAR_1_000 },
       capturedPayments: { count: 0, totalHalalas: 0 },
       capture: { available: false, blockedBy: 'no_permission', ceilingHalalas: null },
       orders: { page: { page: 1, pageSize: 25, total: 40, totalPages: 2 } },
@@ -159,17 +166,17 @@ describe("the purchase dashboard's open-order figures", () => {
 
     renderWithProviders(<PurchaseAgentDashboard />, { route: '/purchase-agent-dashboard', role: 'procurement' })
 
-    await waitFor(() => expect(tileValue('Open Orders')).toBe('40'))
+    await waitFor(() => expect(tileValue('Open purchase orders')).toBe('40'))
     expect(tileValue('Open Order Value')).toBe('40,000.00 SAR')
 
     /* The server's count is exact even though its list is truncated: no
      * lower-bound marker. */
-    expect(tileValue('Open Orders')).not.toContain('+')
+    expect(tileValue('Open purchase orders')).not.toContain('+')
 
     /* Page 1's own arithmetic — 25 orders, 25,000.00 SAR — is nowhere on screen,
      * and neither is the count of the page's open rows. */
     expect(screen.queryByText('25,000.00 SAR')).toBeNull()
-    expect(tileValue('Open Orders')).not.toBe('25')
+    expect(tileValue('Open purchase orders')).not.toBe('25')
 
     /* A live build never makes the fallback read: no status-filtered page of
      * the register was asked for. Only the recent list's page was. */
@@ -186,7 +193,7 @@ describe("the purchase dashboard's open-order figures", () => {
      * Asked of the two tiles under test only: the tiles beside them read
      * other collections and settle on their own clock. A number nobody
      * counted is worse than no number. */
-    await waitFor(() => expect(tileValue('Open Orders')).toBe('—'))
+    await waitFor(() => expect(tileValue('Open purchase orders')).toBe('—'))
     expect(tileValue('Open Order Value')).toBe('—')
     expect(screen.queryByText('25,000.00 SAR')).toBeNull()
   })
@@ -199,7 +206,7 @@ describe("the purchase dashboard's open-order figures", () => {
     /* Every open order the fallback counts — 12 approved, 20 sent, 8
      * receiving — not the 25 a default page would have held, and none of the
      * draft or closed orders. */
-    await waitFor(() => expect(tileValue('Open Orders')).toBe('40'))
+    await waitFor(() => expect(tileValue('Open purchase orders')).toBe('40'))
     expect(tileValue('Open Order Value')).toBe('40,000.00 SAR')
 
     /* Each open status was asked for on its own, at the page-size ceiling. */
@@ -216,7 +223,7 @@ describe("the purchase dashboard's open-order figures", () => {
 
     /* The count is what the API could count, marked as a floor; a sum over
      * an incomplete register is not the commitment, so there is no value. */
-    await waitFor(() => expect(tileValue('Open Orders')).toBe('40+'))
+    await waitFor(() => expect(tileValue('Open purchase orders')).toBe('40+'))
     expect(tileValue('Open Order Value')).toBe('—')
   })
 })

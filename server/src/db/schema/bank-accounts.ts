@@ -1,5 +1,5 @@
 /** Bank accounts: the opening balance of each account the bank statements
- *  name (FI6, `drizzle/0188`).
+ *  name (FI6, `drizzle/0192`).
  *
  *  There was no bank-account table before this. The statements carry a free
  *  `bank_account` label (`bank_statements`), and the summary grouped by it;

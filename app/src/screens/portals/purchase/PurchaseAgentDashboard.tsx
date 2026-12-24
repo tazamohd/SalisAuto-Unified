@@ -69,9 +69,9 @@ export function PurchaseAgentDashboard() {
    * then it is shown as one, the way the inventory board shows it. */
   const openOrders = openPayables.data
     ? {
-        count: openPayables.data.openOrders.count,
+        count: openPayables.data.openPurchaseOrders.count,
         countIsLowerBound: false,
-        totalHalalas: openPayables.data.openOrders.totalHalalas,
+        totalHalalas: openPayables.data.openPurchaseOrders.totalHalalas,
         isError: false,
       }
     : reports === null
@@ -90,7 +90,10 @@ export function PurchaseAgentDashboard() {
 
   const kpis = [
     {
-      label: t('Open Orders'),
+      /* The open purchase orders — the ones whose goods have not all arrived.
+       * The server's own figures, on the one list in the contract, so this
+       * tile counts the same orders the procurement portal does. */
+      label: t('Open purchase orders'),
       value: openFiguresPending
         ? '…'
         : openOrders.count === null

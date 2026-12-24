@@ -103,6 +103,8 @@ export const insuranceClaims = pgTable(
     byPolicy: index('insurance_claims_policy_idx').on(t.orgId, t.policyId),
     byOrg: index('insurance_claims_org_idx').on(t.orgId, t.branchId, t.status),
     byIncident: index('insurance_claims_incident_idx').on(t.orgId, t.incidentId),
+    /* ADR-009 (`drizzle/0188`): a legal target for the supplements and repair authorizations that name a claim. */
+    orgScopedId: uniqueIndex('insurance_claims_org_id_key').on(t.orgId, t.id),
     /* ADR-009 Tier 1 (`drizzle/0137`): a claim with no contract behind it is
      *  money owed by nobody. */
     policy: foreignKey({
@@ -155,6 +157,10 @@ export const insuranceIncidents = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('insurance_incidents_org_id_key').on(t.orgId, t.id),
     numberPerOrg: uniqueIndex('insurance_incidents_org_number_idx').on(t.orgId, t.incidentNumber),
     byOrg: index('insurance_incidents_org_idx').on(t.orgId, t.branchId, t.occurredAt),
   }),
@@ -164,9 +170,12 @@ export const insuranceIncidentParties = pgTable(
   'insurance_incident_parties',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     incidentId: varchar('incident_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => insuranceIncidents.id, { onDelete: 'restrict' }),
+      ,
     /** `insured_vehicle` · `other_vehicle` · `claimant` · `driver` ·
      *  `witness` · `beneficiary`. */
     partyRole: varchar('party_role', { length: 24 }).notNull(),
@@ -181,6 +190,13 @@ export const insuranceIncidentParties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `incident_id`. */
+    incident: foreignKey({
+      name: 'insurance_incident_parties_incident_fk',
+      columns: [t.orgId, t.incidentId],
+      foreignColumns: [insuranceIncidents.orgId, insuranceIncidents.id],
+    }).onDelete('restrict'),
     byIncident: index('insurance_incident_parties_incident_idx').on(t.orgId, t.incidentId),
   }),
 )
@@ -232,6 +248,12 @@ export const insuranceRepairAuthorizations = pgTable(
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_repair_auth_org_number_idx').on(t.orgId, t.authorizationNumber),
     byClaim: index('insurance_repair_auth_claim_idx').on(t.orgId, t.claimId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the authorized amount and the customer contribution belong to the claim. A single-column key until `0188`. */
+    claim: foreignKey({
+      name: 'insurance_repair_authorizations_claim_fk',
+      columns: [t.orgId, t.claimId],
+      foreignColumns: [insuranceClaims.orgId, insuranceClaims.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -259,6 +281,12 @@ export const insuranceClaimSupplements = pgTable(
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_claim_suppl_org_number_idx').on(t.orgId, t.supplementNumber),
     byClaim: index('insurance_claim_suppl_claim_idx').on(t.orgId, t.claimId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a supplement's amount belongs to its claim. A single-column key until `0188`. */
+    claim: foreignKey({
+      name: 'insurance_claim_supplements_claim_fk',
+      columns: [t.orgId, t.claimId],
+      foreignColumns: [insuranceClaims.orgId, insuranceClaims.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -376,6 +404,9 @@ export const repairCases = pgTable(
   },
   (t) => ({
     numberPerOrg: uniqueIndex('repair_cases_org_number_idx').on(t.orgId, t.caseNumber),
+    /* ADR-009 (`drizzle/0188`): a legal target for the decisions and lines
+     *  that name a case. */
+    orgScopedId: uniqueIndex('repair_cases_org_id_key').on(t.orgId, t.id),
     /** One *open* case per insurer claim reference: a second intake with the
      *  same reference from the same insurer is a duplicate, but two insurers
      *  may legitimately coin the same CLM number, and a closed file does not
@@ -400,9 +431,11 @@ export const repairCaseLines = pgTable(
   'repair_case_lines',
   {
     ...tenant,
-    caseId: varchar('case_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, case_id)` key in the table
+     *  config below. `drizzle/0188` converted it but left this
+     *  single-column `.references()` behind, so the schema claimed a key the
+     *  database no longer had; `0189` removes the claim. */
+    caseId: varchar('case_id', { length: ULID_LENGTH }).notNull(),
     lineNo: integer('line_no').notNull(),
     description: varchar('description', { length: 200 }).notNull(),
     /** `part` · `labour` · `paint`. */
@@ -413,16 +446,29 @@ export const repairCaseLines = pgTable(
      *  submitted revision's figures are the figures the insurer decided on. */
     amountHalalas: money('amount_halalas').notNull().default(0),
   },
-  (t) => ({ byCase: index('repair_case_lines_case_idx').on(t.orgId, t.caseId) }),
+  (t) => ({
+    byCase: index('repair_case_lines_case_idx').on(t.orgId, t.caseId),
+    /* ADR-009 Tier 1 (`drizzle/0188`): a case's total is the sum of its lines;
+     *  an orphan line is money in no document. A single-column key until
+     *  `0188`. */
+    case: foreignKey({
+      name: 'repair_case_lines_case_fk',
+      columns: [t.orgId, t.caseId],
+      foreignColumns: [repairCases.orgId, repairCases.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 export const repairCasePhotos = pgTable(
   'repair_case_photos',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     caseId: varchar('case_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => repairCases.id, { onDelete: 'restrict' }),
+      ,
     /** `damage` (before work) · `after` (completion evidence). */
     phase: varchar('phase', { length: 16 }).notNull(),
     caption: varchar('caption', { length: 200 }),
@@ -433,16 +479,25 @@ export const repairCasePhotos = pgTable(
     sizeBytes: integer('size_bytes').notNull(),
     uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
   },
-  (t) => ({ byCase: index('repair_case_photos_case_idx').on(t.orgId, t.caseId, t.phase) }),
+  (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `case_id`. */
+    case: foreignKey({
+      name: 'repair_case_photos_case_fk',
+      columns: [t.orgId, t.caseId],
+      foreignColumns: [repairCases.orgId, repairCases.id],
+    }).onDelete('restrict'), byCase: index('repair_case_photos_case_idx').on(t.orgId, t.caseId, t.phase) }),
 )
 
 export const repairCaseDecisions = pgTable(
   'repair_case_decisions',
   {
     ...tenant,
-    caseId: varchar('case_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => repairCases.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, case_id)` key in the table
+     *  config below. `drizzle/0188` converted it but left this
+     *  single-column `.references()` behind, so the schema claimed a key the
+     *  database no longer had; `0189` removes the claim. */
+    caseId: varchar('case_id', { length: ULID_LENGTH }).notNull(),
     /** `approve` · `amend` · `reject` · `supplement`. */
     decisionType: varchar('decision_type', { length: 16 }).notNull(),
     amountHalalas: money('amount_halalas'),
@@ -452,6 +507,15 @@ export const repairCaseDecisions = pgTable(
     /** Which estimate revision the decision answered. */
     rev: integer('rev').notNull().default(1),
   },
-  (t) => ({ byCase: index('repair_case_decisions_case_idx').on(t.orgId, t.caseId, t.createdAt) }),
+  (t) => ({
+    byCase: index('repair_case_decisions_case_idx').on(t.orgId, t.caseId, t.createdAt),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the decided amount belongs to its case.
+     *  A single-column key until `0188`. */
+    case: foreignKey({
+      name: 'repair_case_decisions_case_fk',
+      columns: [t.orgId, t.caseId],
+      foreignColumns: [repairCases.orgId, repairCases.id],
+    }).onDelete('restrict'),
+  }),
 )
 /* ── end repair authorization workspace ── */

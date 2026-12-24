@@ -1,10 +1,10 @@
 /** Authorization data, in the one place both sides read it from.
  *
- *  The frontend copy in `app/src/data/generated/rbac.ts` is generated from the
- *  design bundle; this copy is what the **server** enforces with. They are
- *  asserted identical by `server/tests/rbac-parity.test.ts` — if the design
- *  bundle changes the matrix and this file is not regenerated, that test fails
- *  rather than the API quietly granting more than the sidebar shows.
+ *  The frontend copy in `app/src/data/generated/rbac.ts` is an authored file;
+ *  this copy is what the **server** enforces with. They are asserted identical
+ *  by `server/tests/rbac-parity.test.ts` — if one is edited and the other is
+ *  not, that test fails rather than the API quietly granting more than the
+ *  sidebar shows.
  *
  *  Frontend RBAC is not a security boundary. It hides and disables; every
  *  request is re-checked here. */
@@ -168,6 +168,21 @@ export const moduleId = z.enum([
    * `procurement:e`, so the roles that already received keep doing so. */
   'receiving',
   /* ── end receiving ── */
+  /* ── Customer signature recorded on the customer's behalf ── */
+  /* `POST /estimates/:id/sign-on-behalf`: a staff member records that the
+   * customer accepted an estimate (in person, by phone, in writing) with a
+   * written reason, instead of the customer typing an OTP, a PIN or using a
+   * passkey. Its own module rather than a letter on `estimates`, because the
+   * authority is different in kind from editing an estimate: it writes the
+   * customer's signature, which `estimates:e` deliberately cannot. One
+   * letter is read: `c` = record a signature on the customer's behalf. `v`
+   * comes with it only because no write is granted without its read
+   * (app/tests/unit/rbac.test.ts); no route reads it. Owner, manager and
+   * service advisor hold `vc`. It never sets the shop's
+   * approval — `/estimates/:id/approve` still runs `estimates:a`, the SAR
+   * ceiling and segregation of duties unchanged. */
+  'signonbehalf',
+  /* ── end signonbehalf ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -324,6 +339,11 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * manager approves purchase orders and does not receive them, as before. */
   'receiving': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': 've', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* ── end receiving ── */
+  /* ── Customer signature recorded on the customer's behalf ── */
+  /* Owner, manager and service advisor record it (`vc`); `test` carries the
+   * full set like every other column. See the module's note above. */
+  'signonbehalf': { 'owner': 'vc', 'superadmin': '', 'manager': 'vc', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* ── end signonbehalf ── */
 }
 
 export interface RoleMeta {
@@ -353,6 +373,47 @@ export const ROLE_META: Readonly<Record<RoleId, RoleMeta>> = {
    * in. Unlimited ceiling, because approving is one of the things it tests. */
   'test': { scope: 'all', limitSar: null },
 }
+
+/* ── staff accounts ── */
+/** The roles that are the organization's own employees — a staff account.
+ *
+ *  The `users` table holds three kinds of account, and only one of them is
+ *  a member of the garage:
+ *
+ *  - the roles below — the employees, whose account is the identity that
+ *    signs in to do the work;
+ *  - `customer` and `supplier` — portal logins. The customer row is a
+ *    person the garage bills; the supplier row is a partner's portal.
+ *    Neither is on the staff board, and a customer who happens to share a
+ *    name with an employee says nothing about the workshop's payroll;
+ *  - `superadmin` — a platform operator, who is nobody's colleague — and
+ *    `test`, a provisioning account.
+ *
+ *  So "a name this organization already uses" means a name one of its
+ *  *employees* already uses. The duplicate-name warning compares against
+ *  this list, not against every row in `users`: a garage with a thousand
+ *  customer portal logins must not be told that every new employee
+ *  collides with somebody.
+ *
+ *  `owner` is here: the owner is the garage's own head, and a board that
+ *  cannot tell the owner from a new hire is the board this warning exists
+ *  to protect. `ROLE_IDS` is the full role list; this is the staff subset
+ *  of it, written out because a role's scope says what it may *see*, and
+ *  this says what it *is*.
+ */
+export const STAFF_ACCOUNT_ROLES: readonly RoleId[] = [
+  'owner',
+  'manager',
+  'advisor',
+  'technician',
+  'qc',
+  'parts',
+  'accountant',
+  'hr',
+  'frontdesk',
+  'callcenter',
+  'procurement',
+]
 
 /** Field-level redaction: named fields hidden from named roles. */
 export const FIELD_RULES: readonly { field: string; ar: string; hidden: readonly RoleId[] }[] = [

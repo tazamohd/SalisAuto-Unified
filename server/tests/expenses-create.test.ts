@@ -15,7 +15,7 @@
  *   - who may: `accounting:c` to record, never the recorder to approve;
  *   - a retry with the same key is not a second expense;
  *   - a tenant that held expenses before the counter existed is numbered past
- *     them (the 0187 resync).
+ *     them (the 0191 resync).
  *
  *  The seeded organization is the tenant: it holds EXP-0041…0045, which is
  *  exactly the case a fresh counter would collide with. */
@@ -195,7 +195,7 @@ describe('POST /accounting/expenses · the contract', () => {
       expect(res.statusCode, `${role}: ${res.body}`).toBe(403)
     }
     /* The first expense recorded in this file. The tenant holds EXP-0041…0045
-     * from the seed and its counter learned them (0187), so this is 46 and
+     * from the seed and its counter learned them (0191), so this is 46 and
      * not 1 — the 46th from a fresh counter would have collided on
      * expenses_org_code_idx. */
     const next = await call('POST', '/accounting/expenses', await recorder(), EXPENSE)
@@ -387,7 +387,7 @@ describe('POST /accounting/expenses · a tenant numbered before the counter exis
     await admin`insert into expenses (id, org_id, branch_id, code, expense_date, category, amount_halalas, status)
       values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, 'EXP-0100', '2026-11-30', 'Fuel', 30_000, 'pending')`
 
-    /* What 0187 runs, with the scope it runs under. */
+    /* What 0191 runs, with the scope it runs under. */
     await admin.begin(async (tx) => {
       await tx`select set_config('app.scope', 'platform', true)`
       await tx`select document_sequences_resync()`

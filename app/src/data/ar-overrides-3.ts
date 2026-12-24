@@ -5189,6 +5189,10 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Send the order": "إرسال الأمر",
   "Purchase order sent": "تم إرسال أمر الشراء",
   "The order was not sent": "لم يتم إرسال الأمر",
+  "Change expected date": "تغيير التاريخ المتوقع",
+  "Only the expected delivery date of an approved order can change.": "لا يمكن تغيير سوى تاريخ التسليم المتوقع للطلب المعتمد.",
+  "Expected date updated": "تم تحديث التاريخ المتوقع",
+  "Save date": "حفظ التاريخ",
   "Opens the card at Check-In. The stage moves as the work does.":
     "تُفتح البطاقة عند الاستلام. تتقدّم المرحلة مع سير العمل.",
   "Stage and status are not editable here — they move through the workflow.":

@@ -7,6 +7,7 @@
  *  `procurement-reports.service.ts`. Money comes back as the driver returns
  *  it (bigint sums as strings); the service turns it into numbers. */
 import { sql, type SQL } from 'drizzle-orm'
+import { OPEN_PURCHASE_ORDER_STATUSES } from '@salis/contract'
 import type { Tx } from '../../db/tenant'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
@@ -39,12 +40,21 @@ function dateRange(column: SQL, range: DateRange): SQL {
 /** Purchase-order statuses that commit money: approved onwards. A draft is a
  *  proposal, and is reported separately rather than counted as spend. */
 const COMMITTED_PO = sql`('approved','sent','receiving','received','closed')`
-/** Purchase-order statuses still waiting on goods. */
-const INBOUND_PO = sql`('approved','sent','receiving')`
+/** The open purchase orders — the ones whose goods have not all arrived —
+ *  from the one list in the contract, so this report cannot disagree with
+ *  the procurement portal or the role dashboards about which orders are
+ *  open. A received order is not open: its goods have arrived. */
+const INBOUND_PO = inList(OPEN_PURCHASE_ORDER_STATUSES)
 /** Purchase-order statuses that are committed but not settled: the money is
  *  owed and the order or its bill is still open. A draft is a proposal and a
- *  closed order is done, so neither is in it. */
-const OPEN_PO = sql`('approved','sent','receiving','received')`
+ *  closed order is done, so neither is in it.
+ *
+ *  This is deliberately **not** the open-order list above. The two answer
+ *  different questions: "are the goods still to come?" (open orders) and
+ *  "is the money still owed?" (unsettled orders). A received order has had
+ *  its goods and may still owe its money, so it stays on the list a capture
+ *  is made from — it is simply no longer an open order. */
+const UNSETTLED_PO = sql`('approved','sent','receiving','received')`
 
 /* ------------------------------------------------------------------ tasks */
 
@@ -513,7 +523,13 @@ export async function listPendingOffersForSkus(tx: Tx, skus: readonly string[]):
 
 /* ---------------------------------------------------------- open payables */
 
-/** The committed totals over every open order, never over a page. */
+/** The committed totals over every order the organization still owes money
+ *  on, never over a page.
+ *
+ *  The set is the unsettled one, not the open-order list: a received order
+ *  has had its goods and may still owe its money, so it stays here. The
+ *  open-order figures — the goods still to come — are
+ *  `openPurchaseOrderTotals` below. */
 export async function openOrderTotals(tx: Tx): Promise<Totals | undefined> {
   const [totals] = await rows<Totals>(
     tx,
@@ -522,7 +538,24 @@ export async function openOrderTotals(tx: Tx): Promise<Totals | undefined> {
                coalesce(sum(po.tax_halalas), 0)::bigint           as tax,
                coalesce(sum(po.total_halalas), 0)::bigint         as total
           from purchase_orders po
-         where po.deleted_at is null and po.status in ${OPEN_PO}`,
+         where po.deleted_at is null and po.status in ${UNSETTLED_PO}`,
+  )
+  return totals
+}
+
+/** The **open** purchase orders — the ones whose goods have not all arrived —
+ *  counted and summed over every one of them, never over a page.
+ *
+ *  The set is the one list in the contract, so a received order is not
+ *  counted: its goods are in. This is the figure the procurement portal and
+ *  the role dashboards show. */
+export async function openPurchaseOrderTotals(tx: Tx): Promise<Totals | undefined> {
+  const [totals] = await rows<Totals>(
+    tx,
+    sql`select count(*)::int                             as orders,
+               coalesce(sum(po.total_halalas), 0)::bigint as total
+          from purchase_orders po
+         where po.deleted_at is null and po.status in ${INBOUND_PO}`,
   )
   return totals
 }
@@ -541,7 +574,7 @@ export async function capturedOnOpenOrders(tx: Tx): Promise<Totals | undefined> 
            and sb.purchase_order_id is not null
            and sb.purchase_order_id in (
                  select po.id from purchase_orders po
-                  where po.deleted_at is null and po.status in ${OPEN_PO})`,
+                  where po.deleted_at is null and po.status in ${UNSETTLED_PO})`,
   )
   return captured
 }
@@ -589,7 +622,7 @@ export async function listOpenOrdersWithBill(tx: Tx, page: number, pageSize: num
                       sb.bill_date asc, sb.id asc
              limit 1
           ) b on true
-         where po.deleted_at is null and po.status in ${OPEN_PO}
+         where po.deleted_at is null and po.status in ${UNSETTLED_PO}
          order by po.created_at desc, po.id desc
          limit ${pageSize} offset ${(page - 1) * pageSize}`,
   )

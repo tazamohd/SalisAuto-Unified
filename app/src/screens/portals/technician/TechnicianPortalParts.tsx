@@ -17,7 +17,8 @@ import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useWholeCollection } from '@/data/useCollection'
 import { portalApi, type PartRequest, type TechnicianParts } from '@/data/repository'
-import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
+import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
+import { errorText } from '@/lib/errorMessage'
 import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from './part-request-status'
 
 /* Technician Portal — Parts (BLK-013 wave 2, pack AE; GL-05).
@@ -67,6 +68,11 @@ export function TechnicianPortalParts() {
    * reads the whole set, so the job it links here may sit past row 25, and
    * the row-level scope keeps this to the technician's own jobs. */
   const jobs = useWholeCollection('jobs')
+  /* The parts this organization carries. The technician picks the part from
+   * the catalogue rather than typing a SKU — the whole collection, not one
+   * page, because a part past row 25 is still a part they work with, and
+   * the server resolves what they pick. */
+  const catalogue = useWholeCollection('parts')
   const openJobs = useMemo(() => {
     const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; veh: string; st: string }>
     return rows.filter((row) => row.st === 'pending' || row.st === 'in_progress')
@@ -133,7 +139,12 @@ export function TechnicianPortalParts() {
       {openJobs.length === 0 ? (
         <EmptyState icon="Package" title={t('No open jobs to request parts for')} description={t('Parts can be requested on your jobs that are pending or in progress.')} />
       ) : (
-        <PartRequestForm jobs={openJobs} selected={preselected} stacked={isMobile} />
+        <PartRequestForm
+          jobs={openJobs}
+          selected={preselected}
+          stacked={isMobile}
+          catalogue={catalogue.data ?? []}
+        />
       )}
     </Card>
   )
@@ -255,14 +266,17 @@ function PartRequestForm({
   jobs,
   selected,
   stacked,
+  catalogue,
 }: {
   jobs: Array<{ _id: string; id: string; veh: string }>
   /** The job to open the picker on, when the technician arrived from one. */
   selected?: string | null
   /** One field per row — a phone has no room for two. */
   stacked?: boolean
+  /** The parts this organization carries, for the picker. */
+  catalogue: readonly { sku: string; name: string }[]
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const queryClient = useQueryClient()
   const [jobCardId, setJobCardId] = useState(selected ?? '')
   const [description, setDescription] = useState('')
@@ -327,8 +341,15 @@ function PartRequestForm({
       <FormRow id="pr-description" label={t('Part needed')}>
         <Input id="pr-description" inputSize="md" maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
       </FormRow>
-      <FormRow id="pr-sku" label={t('SKU (if known)')}>
-        <Input id="pr-sku" inputSize="md" dir="ltr" maxLength={64} value={partSku} onChange={(e) => setPartSku(e.target.value)} />
+      <FormRow id="pr-part" label={t('Part')}>
+        <Select id="pr-part" size="md" className="w-full" value={partSku} onChange={(e) => setPartSku(e.target.value)}>
+          <option value="">{t('Choose a part')}</option>
+          {catalogue.map((part) => (
+            <option key={part.sku} value={part.sku}>
+              {part.sku} · {t(part.name)}
+            </option>
+          ))}
+        </Select>
       </FormRow>
       <FormRow id="pr-qty" label={t('Qty')}>
         <Input id="pr-qty" inputSize="md" type="number" inputMode="numeric" min={1} max={999} step={1} value={qty} onChange={(e) => setQty(e.target.value)} />
@@ -347,7 +368,11 @@ function PartRequestForm({
         </div>
         {create.isError ? (
           <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
-            {writeErrorMessage(create.error, t('The request could not be sent.'))}
+            {/* The server's refusal, in the reader's language: the sentences the
+             * server writes about a part request are known, so they are said in
+             * Arabic rather than shown in English. */}
+            {errorText(create.error instanceof Error ? create.error.message : '', t, language) ??
+              t('The request could not be sent.')}
           </p>
         ) : null}
         {sent ? (

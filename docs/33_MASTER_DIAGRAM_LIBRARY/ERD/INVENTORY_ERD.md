@@ -8,7 +8,7 @@
 
 # INVENTORY ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 2 tables
 
 ### INVENTORY
 
@@ -41,7 +41,6 @@ erDiagram
     varchar transfer_id FK
     varchar stock_branch_id FK
   }
-  parts ||--o{ inventory_movements : "org_id"
   parts ||--o{ inventory_movements : "part_id"
 ```
 
