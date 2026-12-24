@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-This document covers the build, deployment, and operations practices for SALIS AUTO. The frontend is a Vite-built React SPA deployed to Vercel (`vercel.json`, production) with a GitHub Pages mirror published by `.github/workflows/deploy-pages.yml`. The backend is a Fastify 5/TypeScript server running on Node.js 20, backed by PostgreSQL. No production API or database environment is provisioned yet (`docs/29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md`).
+This document covers the build, deployment, and operations practices for SALIS AUTO. The frontend is a Vite-built React SPA deployed to Vercel (`vercel.json`, production). The backend is a Fastify 5/TypeScript server running on Node.js 20, backed by PostgreSQL. No production API or database environment is provisioned yet (`docs/29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md`).
 
 ## 2. Repository Structure
 
@@ -96,24 +96,9 @@ See [Environment Setup](./environment-setup.md) for the complete variable refere
 
 ## 5. CI/CD Pipeline
 
-### 5.1 Frontend Deployment (Vercel, with a GitHub Pages mirror)
+### 5.1 Frontend Deployment (Vercel)
 
-Production frontend hosting is Vercel, which builds from `vercel.json` on every push to `main`. The `.github/workflows/deploy-pages.yml` workflow additionally publishes the same build to GitHub Pages as a static mirror:
-
-**Trigger**: Push to `main` branch or manual `workflow_dispatch`
-
-**Steps**:
-
-1. Checkout code
-2. Setup Node.js 20 with npm cache
-3. Install dependencies (`npm ci` in `app/`)
-4. Build with `VITE_BASE_PATH` set to `/<repository-name>/`
-5. Upload `app/dist/` as Pages artifact
-6. Deploy to GitHub Pages
-
-**Concurrency**: The `pages` group with `cancel-in-progress: true` ensures only one deployment runs at a time. A new push cancels any in-progress deployment.
-
-**Permissions**: `contents: read`, `pages: write`, `id-token: write`
+Production frontend hosting is Vercel, which builds from `vercel.json` on every push to `main`. The GitHub Pages mirror was retired on 2026-12-24.
 
 ### 5.2 Backend Deployment
 

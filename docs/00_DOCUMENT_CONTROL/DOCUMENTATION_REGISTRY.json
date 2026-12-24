@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -2235,7 +2235,7 @@
     {
       "path": "28_ITIL_SERVICE_MANAGEMENT/SERVICE_CATALOG.md",
       "section": "28_ITIL_SERVICE_MANAGEMENT",
-      "bytes": 22761,
+      "bytes": 22723,
       "lines": 344,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2246,7 +2246,7 @@
     {
       "path": "28_ITIL_SERVICE_MANAGEMENT/SERVICE_MANAGEMENT_MODEL.md",
       "section": "28_ITIL_SERVICE_MANAGEMENT",
-      "bytes": 18489,
+      "bytes": 18428,
       "lines": 221,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2268,7 +2268,7 @@
     {
       "path": "29_OPERATIONS_DEVOPS/BRANCH_PROTECTION.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 4736,
+      "bytes": 4704,
       "lines": 81,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2290,8 +2290,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 21705,
-      "lines": 223,
+      "bytes": 21157,
+      "lines": 221,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2422,7 +2422,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/CUTOVER_EXECUTION_PACK.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 35750,
+      "bytes": 35700,
       "lines": 421,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3687,8 +3687,8 @@
     {
       "path": "DEPLOYMENT.md",
       "section": "(root)",
-      "bytes": 7351,
-      "lines": 178,
+      "bytes": 7190,
+      "lines": 177,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4061,8 +4061,8 @@
     {
       "path": "architecture.md",
       "section": "(root)",
-      "bytes": 14458,
-      "lines": 279,
+      "bytes": 14207,
+      "lines": 273,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4270,7 +4270,7 @@
     {
       "path": "developer/contributing-guide.md",
       "section": "developer",
-      "bytes": 13262,
+      "bytes": 13197,
       "lines": 350,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4303,7 +4303,7 @@
     {
       "path": "developer/onboarding-guide.md",
       "section": "developer",
-      "bytes": 12518,
+      "bytes": 12496,
       "lines": 287,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4314,7 +4314,7 @@
     {
       "path": "developer/release-process.md",
       "section": "developer",
-      "bytes": 15498,
+      "bytes": 15412,
       "lines": 461,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4325,8 +4325,8 @@
     {
       "path": "development.md",
       "section": "(root)",
-      "bytes": 10267,
-      "lines": 301,
+      "bytes": 10048,
+      "lines": 293,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -6041,8 +6041,8 @@
     {
       "path": "management/vendor-management-plan.md",
       "section": "management",
-      "bytes": 31814,
-      "lines": 530,
+      "bytes": 31631,
+      "lines": 528,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -6569,7 +6569,7 @@
     {
       "path": "mermaid/project/README.md",
       "section": "mermaid",
-      "bytes": 2649,
+      "bytes": 2630,
       "lines": 22,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -6591,8 +6591,8 @@
     {
       "path": "mermaid/project/ci-cd-pipeline.md",
       "section": "mermaid",
-      "bytes": 4076,
-      "lines": 70,
+      "bytes": 3374,
+      "lines": 60,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -6613,7 +6613,7 @@
     {
       "path": "mermaid/project/deployment-architecture.md",
       "section": "mermaid",
-      "bytes": 3264,
+      "bytes": 3195,
       "lines": 82,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9055,7 +9055,7 @@
     {
       "path": "requirements/prd.md",
       "section": "requirements",
-      "bytes": 51642,
+      "bytes": 51598,
       "lines": 872,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9143,8 +9143,8 @@
     {
       "path": "salis/DEPLOYMENT_PROCEDURE.md",
       "section": "salis",
-      "bytes": 3426,
-      "lines": 69,
+      "bytes": 3366,
+      "lines": 68,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9286,8 +9286,8 @@
     {
       "path": "system/adr/adr-001-react-spa.md",
       "section": "system",
-      "bytes": 14476,
-      "lines": 159,
+      "bytes": 14614,
+      "lines": 160,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9429,7 +9429,7 @@
     {
       "path": "system/architecture/frontend-architecture.md",
       "section": "system",
-      "bytes": 10070,
+      "bytes": 10082,
       "lines": 232,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9451,8 +9451,8 @@
     {
       "path": "system/business-continuity.md",
       "section": "system",
-      "bytes": 17237,
-      "lines": 294,
+      "bytes": 16904,
+      "lines": 291,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9528,8 +9528,8 @@
     {
       "path": "system/operations/devops-guide.md",
       "section": "system",
-      "bytes": 8987,
-      "lines": 226,
+      "bytes": 8278,
+      "lines": 211,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9561,7 +9561,7 @@
     {
       "path": "system/runbooks/certificate-renewal.md",
       "section": "system",
-      "bytes": 12149,
+      "bytes": 12119,
       "lines": 311,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9594,8 +9594,8 @@
     {
       "path": "system/runbooks/deployment-rollback.md",
       "section": "system",
-      "bytes": 15157,
-      "lines": 393,
+      "bytes": 14861,
+      "lines": 380,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
