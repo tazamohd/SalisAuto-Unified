@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1251,
-    "cases": 11934,
+    "suites": 1252,
+    "cases": 11942,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 744,
-      "SECURITY": 347,
-      "UNIT_OR_API": 8619,
+      "SECURITY": 352,
+      "UNIT_OR_API": 8622,
       "CONTRACT": 713,
       "DATA_FIDELITY": 23
     }
@@ -7333,9 +7333,11 @@
         "keeps the gate static: a role that may read may not edit",
         "saves a changed cell through the server editor",
         "creates the cell when the organization has no override for it yet",
-        "refuses a save that would take the owner\\u2019s edit grant away"
+        "refuses a save that would take the owner\\u2019s edit grant away",
+        "shows Support Impersonation read-only, and says why",
+        "does not offer Support Impersonation in the new-grant form"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -8528,12 +8530,13 @@
         "reports a refusal in the server’s own words",
         "lists a grant and withdraws it",
         "saves a grant with the letters that were picked, once a grant-bearing model is active",
+        "does not offer a module the organization may not override",
         "refuses to save without a person, and does not call the API",
         "on a build with no API, says so instead of offering switches",
         "still renders when the server reports the strictest model as active",
         "renders nothing for a role the matrix keeps out of admin"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "advisor",
@@ -27211,6 +27214,27 @@
       "caseCount": 22,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-RBAC-MATRIX-MODULES-TEST-TS",
+      "file": "packages/contract/test/rbac-matrix-modules.test.ts",
+      "kind": "SECURITY",
+      "surface": "contract",
+      "describes": [
+        "rbacModule covers the permission matrix"
+      ],
+      "cases": [
+        "names no module the matrix does not enforce",
+        "gives a reason for every exclusion",
+        "excludes impersonation and nothing else",
+        "refuses a role cell and a personal grant on impersonation"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "owner"
+      ]
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-STAGE-GATES-TEST-TS",
@@ -53520,6 +53544,7 @@
       "describes": [
         "static PERMS remains the canonical fallback",
         "DB cells override static PERMS in both directions",
+        "which modules a cell may name",
         "cache invalidation and soft-delete",
         "cross-tenant isolation",
         "the matrix editor stays on static PERMS",
@@ -53535,6 +53560,7 @@
         "denies over HTTP an action static PERMS would have allowed",
         "grants over HTTP an action static PERMS would have denied",
         "applies a cell only to the module/role it names",
+        "refuses every write on impersonation, which is not a tenant\\u2019s to grant",
         "applies a create on the next request (cache invalidated)",
         "applies an update on the next request",
         "does not authorize a soft-deleted cell",
@@ -53563,7 +53589,7 @@
         "refuses a self-scoped update and leaves the cell as it was",
         "applies a cell written for the customer role when the customer principal loads the matrix"
       ],
-      "caseCount": 33,
+      "caseCount": 34,
       "touches": [
         {
           "method": "GET",
@@ -53574,6 +53600,21 @@
           "method": "POST",
           "path": "/api/v1/admin/rbac-matrix",
           "norm": "admin/rbac-matrix"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/${module}/${role}",
+          "norm": "admin/rbac-matrix/*/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/impersonation/owner",
+          "norm": "admin/rbac-matrix/impersonation/owner"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
         },
         {
           "method": "PATCH",
@@ -53616,6 +53657,7 @@
         "accountant",
         "supplier",
         "manager",
+        "advisor",
         "technician",
         "customer"
       ]
