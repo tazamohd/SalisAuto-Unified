@@ -59,7 +59,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 12,
       "dataBacked": 12,
-      "endpoints": 60
+      "endpoints": 61
     },
     {
       "capability": "CAP-BILLING",
@@ -301,8 +301,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1591,
-      "attributed": 1591,
+      "total": 1592,
+      "attributed": 1592,
       "ok": true
     },
     "surfaces": [

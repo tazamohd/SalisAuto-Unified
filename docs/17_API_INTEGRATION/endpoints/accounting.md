@@ -62,7 +62,7 @@
 | POST | `/api/v1/accounting/payment-method-lines/bulk-update` | accounting:? | token | `paymentMethodLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/payment-method-lines/export` | accounting:? | token | `paymentMethodLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/payment-terms` | accounting:? | token | `paymentTerms` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/payment-terms` | accounting:? | token | `paymentTerms` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/payment-terms` | accounting:? | token | `paymentTerms` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/accounting/payment-terms/:id` | accounting:? | token | `paymentTerms` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/payment-terms/:id` | accounting:? | token | `paymentTerms` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/accounting/payment-terms/:id` | accounting:? | token | `paymentTerms` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
