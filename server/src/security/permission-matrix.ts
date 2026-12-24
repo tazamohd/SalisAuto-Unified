@@ -6,7 +6,7 @@
  *  the merged result: static defaults, overlaid by that org's active cells.
  *
  *  Soft-deleted cells do not authorize. An override applies to every branch
- *  (`branch_id` is always NULL, migration 0192). The cache is keyed by org,
+ *  (`branch_id` is always NULL, migration 0195). The cache is keyed by org,
  *  scope and branch and invalidated per org after every matrix write, so Org
  *  A's overrides never affect Org B and a write takes effect on the next
  *  request.

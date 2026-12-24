@@ -1,4 +1,4 @@
-/** `drizzle/0192` lifts permission overrides off the branch they were written
+/** `drizzle/0195` lifts permission overrides off the branch they were written
  *  from.
  *
  *  A scratch database is built to the migration before it and given what the
@@ -41,6 +41,8 @@ const cells = [
   { id: 'A3', org: ORG_A, branch: null, module: 'hr', role: 'manager', actions: 'v', deleted: false },
   /* An older A1, replaced: same organization, module and role. */
   { id: 'A4', org: ORG_A, branch: BRANCH_2, module: 'accounting', role: 'manager', actions: 'vx', deleted: true },
+  /* What 0194 copied from a stamped `accounting` cell, branch included. */
+  { id: 'A6', org: ORG_A, branch: BRANCH_1, module: 'expenses', role: 'manager', actions: '', deleted: false },
   { id: 'B1', org: ORG_B, branch: BRANCH_1, module: 'accounting', role: 'manager', actions: 'v', deleted: false },
 ]
 
@@ -100,12 +102,12 @@ afterAll(async () => {
   await maintenance.end({ timeout: 5 })
 })
 
-describe('0192 — permission overrides become organization-level', () => {
+describe('0195 — permission overrides become organization-level', () => {
   it('clears the branch of every row, soft-deleted ones included', async () => {
     const [row] = await client`
       select count(*)::int as total, count(branch_id)::int as stamped from rbac_matrix
-       where id in ('A1', 'A2', 'A3', 'A4', 'B1')`
-    expect(row).toEqual({ total: 5, stamped: 0 })
+       where id in ('A1', 'A2', 'A3', 'A4', 'A6', 'B1')`
+    expect(row).toEqual({ total: 6, stamped: 0 })
   })
 
   it('changes nothing else about them', async () => {

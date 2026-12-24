@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 292,
-    "tenantScoped": 281,
-    "branchScoped": 274,
-    "softDelete": 272,
-    "versioned": 274,
-    "audited": 270,
-    "withMoneyColumns": 85,
-    "rlsEnabled": 290,
-    "columns": 5371
+    "entities": 293,
+    "tenantScoped": 282,
+    "branchScoped": 275,
+    "softDelete": 273,
+    "versioned": 275,
+    "audited": 271,
+    "withMoneyColumns": 86,
+    "rlsEnabled": 291,
+    "columns": 5383
   },
   "entities": [
     {
@@ -451,6 +451,7 @@
         "REL-LOAN-REPAYMENTS-ORG-ID",
         "REL-EQUIPMENT-WARRANTIES-ORG-ID",
         "REL-CONTRACTS-ORG-ID",
+        "REL-BANK-ACCOUNTS-ORG-ID",
         "REL-PARTS-ORG-ID",
         "REL-INVENTORY-MOVEMENTS-ORG-ID",
         "REL-PART-BRANCH-STOCK-ORG-ID",
@@ -1887,6 +1888,7 @@
         "REL-LOAN-REPAYMENTS-BRANCH-ID",
         "REL-EQUIPMENT-WARRANTIES-BRANCH-ID",
         "REL-CONTRACTS-BRANCH-ID",
+        "REL-BANK-ACCOUNTS-BRANCH-ID",
         "REL-PARTS-BRANCH-ID",
         "REL-INVENTORY-MOVEMENTS-BRANCH-ID",
         "REL-INVENTORY-MOVEMENTS-STOCK-BRANCH-ID",
@@ -7895,7 +7897,7 @@
       "id": "ENT-RBAC-MATRIX",
       "property": "rbacMatrix",
       "table": "rbac_matrix",
-      "description": "One organization's override of a shipped `PERMS` cell. It applies to every branch, so `branch_id` is always NULL here: 0192 enforces that with `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row from the other branches and hand them the default back.",
+      "description": "One organization's override of a shipped `PERMS` cell. It applies to every branch, so `branch_id` is always NULL here: 0195 enforces that with `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row from the other branches and hand them the default back.",
       "columns": [
         {
           "property": "id",
@@ -34895,6 +34897,7 @@
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-SUMMARY-ROLLUP-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
@@ -51362,6 +51365,8 @@
         "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
         "TS-APP-TESTS-FINANCE-REPORT-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+        "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -53611,6 +53616,240 @@
       ]
     },
     {
+      "id": "ENT-BANK-ACCOUNTS",
+      "property": "bankAccounts",
+      "table": "bank_accounts",
+      "description": null,
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "account",
+          "column": "account",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "openingBalanceHalalas",
+          "column": "opening_balance_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "openingAsOf",
+          "column": "opening_as_of",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "bank_accounts_org_account_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "account"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "opening_balance_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-BANK-ACCOUNTS-ORG-ID",
+        "REL-BANK-ACCOUNTS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-PARTS",
       "property": "parts",
       "table": "parts",
@@ -54052,6 +54291,7 @@
         "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-PARTSREQUEST-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-BANKOPENINGBALANCE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-INVENTORY-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-INVENTORY-PROCUREMENT-SCREENS-TEST-TSX",

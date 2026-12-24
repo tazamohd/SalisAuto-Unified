@@ -1,5 +1,5 @@
-/** Expenses: every query behind the status summary and the approve and pay
- *  actions.
+/** Expenses: every query behind the status summary and the record, approve
+ *  and pay actions.
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and
  *  returns rows, or `undefined` when nothing matched. The row lock and the
@@ -11,6 +11,15 @@ import { expenses } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type ExpenseRow = typeof expenses.$inferSelect
+export type ExpenseInsert = typeof expenses.$inferInsert
+
+/** Records an expense. Every column is the service's to set — the code, the
+ *  status and the tenant columns included — and the row comes back as the
+ *  caller will read it. */
+export async function insertExpense(tx: Tx, values: ExpenseInsert): Promise<ExpenseRow | undefined> {
+  const [row] = await tx.insert(expenses).values(values).returning()
+  return row
+}
 
 /** By id or by code (`EXP-0044`), live rows only, in the caller's tenant.
  *  `forUpdate` takes the row lock. */

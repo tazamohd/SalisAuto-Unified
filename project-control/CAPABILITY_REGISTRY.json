@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1590,
-    "endpointsTotal": 1590
+    "endpointsMapped": 1592,
+    "endpointsTotal": 1592
   },
   "capabilities": [
     {
@@ -1099,11 +1099,12 @@
       "name": "Accounting and finance",
       "modules": [
         "accounting",
-        "insurance"
+        "insurance",
+        "expenses"
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 251,
+      "endpointCount": 253,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1114,6 +1115,7 @@
         "API-ACCOUNTGROUPS-POSTBULK-DELETE",
         "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
         "API-ACCOUNTGROUPS-GETEXPORT",
+        "API-PUT-ACCOUNTING-BANK-ACCOUNTS-OPENING-BALANCE",
         "API-GET-ACCOUNTING-BANK-ACCOUNTS-SUMMARY",
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-POST-LIST",
@@ -1125,6 +1127,7 @@
         "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
         "API-CHARTOFACCOUNTS-GETEXPORT",
         "API-EXPENSES-GET-LIST",
+        "API-POST-ACCOUNTING-EXPENSES",
         "API-EXPENSES-GETID",
         "API-POST-ACCOUNTING-EXPENSES-ID-APPROVE",
         "API-GET-ACCOUNTING-EXPENSES-ID-HISTORY",

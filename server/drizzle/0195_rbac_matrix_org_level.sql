@@ -1,4 +1,4 @@
--- 0192 — a permission override belongs to the organization, never to a branch.
+-- 0195 — a permission override belongs to the organization, never to a branch.
 --
 -- `rbac_matrix` holds one live cell per organization, module and role: its
 -- unique index (0079) has no branch in it. The matrix editor nevertheless

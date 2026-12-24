@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
-Every column of every table, 5371 in total.
+Every column of every table, 5383 in total.
 
 ## `organizations`
 
@@ -671,7 +671,7 @@ One allowed network per row. Inert until `org_access_policy.admin_ip_allowlist_e
 
 ## `rbac_matrix`
 
-One organization's override of a shipped `PERMS` cell. It applies to every branch, so `branch_id` is always NULL here: 0192 enforces that with `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row from the other branches and hand them the default back.
+One organization's override of a shipped `PERMS` cell. It applies to every branch, so `branch_id` is always NULL here: 0195 enforces that with `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row from the other branches and hand them the default back.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -4295,6 +4295,27 @@ Contracts — Contract Management's register, for every agreement that is not al
 | --- | --- | --- |
 | `contracts_org_code_idx` | yes | orgId, code |
 | `contracts_org_idx` | no | orgId, branchId, status, endDate |
+
+## `bank_accounts`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `account` | varchar(120) | NOT NULL | — | — | — |
+| `opening_balance_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `opening_as_of` | date | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `bank_accounts_org_account_idx` | yes | orgId, account |
 
 ## `parts`
 

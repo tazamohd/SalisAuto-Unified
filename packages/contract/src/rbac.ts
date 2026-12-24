@@ -59,6 +59,21 @@ export const moduleId = z.enum([
    * granted, on its own column so the two can diverge without touching
    * ledger access. */
   'insurance',
+  /* Expenses — recording an operating expense, and its approval and payment.
+   * Split from `accounting` the same way `insurance` was split (F-034): the
+   * expense lifecycle (record → approve → pay) is not ledger authority, and
+   * gating it on `accounting` conflated "may record what the workshop spends"
+   * with "may post journal entries, open supplier bills and register
+   * payments". The owner's decision of 17 December is that the owner records
+   * expenses and nothing more: every cell below is copied verbatim from what
+   * `accounting` granted, except the owner's, which gains `c` — create an
+   * expense — and keeps everything else it had on `accounting` untouched. The
+   * owner therefore still holds no `c` on `accounting` itself, so it still
+   * cannot post a journal entry, create a supplier bill or register a
+   * payment.
+   *
+   * On its own column so the two can diverge without touching ledger access. */
+  'expenses',
   'ai',
   /* AI platform administration — model/provider config, agent registry,
    * automation rules, workflow builder, cross-org conversation history — kept
@@ -273,6 +288,12 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
   'portalsupplier': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'v', 'supplier': 'vx', 'customer': '', 'test': 'vcedax' },
   'portalprocure': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'insurance': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* Expenses — every cell copied verbatim from `accounting`, except the
+   * owner's, which gains `c` so the owner may record an expense (the owner's
+   * decision of 17 December). The owner holds no `c` on `accounting` itself,
+   * so it still cannot post a journal entry, create a supplier bill or
+   * register a payment. */
+  'expenses': { 'owner': 'vcax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'ai': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'vce', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'aiadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'admin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },

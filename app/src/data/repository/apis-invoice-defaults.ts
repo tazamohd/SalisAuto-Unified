@@ -4,16 +4,19 @@ import { request } from './http'
 
 /** The due date a new invoice starts with, read from
  *  `GET /invoices/default-due-date` (`server/src/routes/invoices.ts`). Live
- *  only, with no fixture mock: the date comes from the organization's own
- *  default payment term. */
+ *  only, with no fixture mock: the date comes from the customer's own payment
+ *  term, else the organization's default one. */
 export interface InvoiceDueDefaultApi {
-  read(): Promise<InvoiceDueDefault>
+  read(customerId?: string): Promise<InvoiceDueDefault>
 }
 
 export function createInvoiceDueDefaultApi(baseUrl: string): InvoiceDueDefaultApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
-    read: () => request<InvoiceDueDefault>(`${root}/invoices/default-due-date`),
+    read: (customerId) =>
+      request<InvoiceDueDefault>(
+        `${root}/invoices/default-due-date${customerId ? `?customerId=${encodeURIComponent(customerId)}` : ''}`,
+      ),
   }
 }
 

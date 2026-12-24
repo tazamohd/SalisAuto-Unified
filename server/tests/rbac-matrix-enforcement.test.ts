@@ -470,7 +470,7 @@ describe('cross-branch consistency within one org', () => {
   })
 
   it('does not cache one branch\'s blind read for the branch that can see the row', async () => {
-    /* A row only branch 1 can see cannot be stored any more (0192), so the
+    /* A row only branch 1 can see cannot be stored any more (0195), so the
      * constraint is lifted to stage one. The cache must stay right even then:
      * a load that could not see an override never answers for one that can. */
     const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
