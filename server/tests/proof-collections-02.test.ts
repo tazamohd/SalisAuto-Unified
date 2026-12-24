@@ -305,7 +305,7 @@ describe('collection proof: delivery-signoffs', () => {
 })
 
 const partsBody = (n: number) => {
-  const v: Record<string, unknown> = withParents({"name":"Proof-009","sku":"Proof-010","priceHalalas":0,"reorderLevel":0,"backorderable":false,"openingStock":0})
+  const v: Record<string, unknown> = withParents({"name":"Proof-009","sku":"Proof-010","priceHalalas":0,"costHalalas":0,"reorderLevel":0,"backorderable":false,"openingStock":0})
   for (const k of Object.keys(v)) {
     if (k === 'bay') v[k] = BAYS[n % BAYS.length]
     else if (k === 'timeLabel') v[k] = n % 2 === 0 ? '9:00 AM' : '10:30 AM'

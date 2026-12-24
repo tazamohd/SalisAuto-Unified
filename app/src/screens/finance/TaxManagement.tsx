@@ -10,11 +10,13 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Badge } from '@/components/ui/Badge'
+import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { TAX_TREATMENTS, TAX_TYPE_USES, taxLabel } from '@contract'
 import { TaxFormModal, rateToText } from './TaxFormModal'
+import { invoiceStatusLabel } from './invoice-status'
 import { isLive } from '@/data/repository'
 import {
   AggregateGapNotice,
@@ -23,9 +25,10 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '@/screens/accounting/ReportControls'
-import { AGGREGATE_GAP, inDateRange, rowDateIso } from '@/screens/accounting/reporting'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
+import { downloadCsv } from '@/lib/csv'
 import { useTaxReturn } from '@/screens/accounting/useFinanceReports'
+import { issuedDay, outputVatRows, vatReturnCsv } from './output-vat'
 import { VAT_RATE_BPS } from './money'
 import { fromHalalas, invoiceMoney } from './money'
 
@@ -42,9 +45,16 @@ import { fromHalalas, invoiceMoney } from './money'
  *  15 %, so a different rate becomes possible only when the header rate follows.
  *
  *  **Every VAT figure is the server's.** Each row shows the `taxHalalas` the API
- *  computed for that one invoice. There is deliberately no "total output VAT" —
- *  that is a period aggregate the server owns and does not expose, and a browser
- *  summing the invoices it happens to hold would be filing one page as the return.
+ *  computed for that one invoice, and the period's figures — output VAT, input
+ *  VAT and the net payable — are what `GET /accounting/tax/return` computed.
+ *  Nothing here adds a money column up: the list holds sale invoices alone —
+ *  no supplier bill, and no debit or credit note — while the return counts
+ *  all three.
+ *
+ *  **The list is the return's own population (RAC11).** It lists issued sale
+ *  invoices and nothing else, dated by the day each was issued, so the rows and
+ *  the figures `GET /accounting/tax/return` reports for the same period agree.
+ *  The rule lives in `./output-vat.ts`.
  */
 
 type Invoice = RowOf<'invoices'>
@@ -52,16 +62,14 @@ type Tax = RowOf<'accountTaxes'>
 
 const VAT_PERCENT = (VAT_RATE_BPS / 100).toFixed(2)
 
-/** Output VAT is charged on an issued invoice; a draft has not committed a tax
- *  figure to anyone. */
-function carriesOutputVat(status: string): boolean {
-  return status !== 'draft'
-}
-
 export function TaxManagement() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
+  /* Every invoice the API serves, not its first page: the list and the export
+   * both read these. With page 1 alone (25 rows on a live API) an export would
+   * carry 25 rows under a total that counts them all. */
+  const { data: loadedInvoices, isLoading, error, refetch } = useWholeCollection('invoices')
+  const invoices = useMemo(() => loadedInvoices ?? [], [loadedInvoices])
   const { can } = useSession()
   const taxes = useCollection('accountTaxes')
   const [taxForm, setTaxForm] = useState<{ record?: Tax } | null>(null)
@@ -70,33 +78,33 @@ export function TaxManagement() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
 
-  const rows = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return invoices
-      .filter((invoice) => carriesOutputVat(invoice.status))
-      .filter((invoice) =>
-        needle ? [invoice.id, invoice.cust].some((v) => String(v).toLowerCase().includes(needle)) : true,
-      )
-      .filter((invoice) => inDateRange(rowDateIso(invoice as unknown as Record<string, unknown>, 'issuedAt'), from, to))
-  }, [invoices, query, from, to])
+  const rows = useMemo(() => outputVatRows(invoices, { query, from, to }), [invoices, query, from, to])
 
+  /* The period's figures, read once here and shown by the panel below and
+   * copied into the export — one read, so the two can never disagree. */
+  const taxReturn = useTaxReturn({ from: from || undefined, to: to || undefined })
+
+  /* An export on a live build always carries the server's figures for the
+   * period, so the button waits until the return has answered; a period with
+   * no issued invoice still has a return to file (supplier bills alone put it
+   * in a repayment position). It waits for the invoices too: while they load,
+   * or after they fail, the file would carry the period's totals over no
+   * detail, which reads as a period without a single invoice. On a build with no API there are no server
+   * figures to carry, and the rows export on their own as they always did. */
+  const invoicesReady = loadedInvoices !== undefined && !error
+  const exportReady = isLive ? invoicesReady && Boolean(taxReturn.data) : rows.length > 0
+
+  /* The export ignores the search box. It carries every issued invoice of the
+   * chosen period — the invoices the period's figures were computed over — so
+   * its rows add up to the totals. The search narrows what is on screen, never
+   * what is filed. */
   const exportRows = () => {
-    const csv = toCsv(
-      ['Invoice', 'Customer', 'Issued', 'Net (SAR)', `VAT ${VAT_PERCENT}% (SAR)`, 'Total (SAR)'],
-      rows.map((invoice) => {
-        const money = invoiceMoney(invoice)
-        const net = money.subtotalHalalas - money.discountHalalas
-        return [
-          invoice.id,
-          invoice.cust,
-          (invoice as { issuedAt?: string | null }).issuedAt?.slice(0, 10) ?? invoice.due,
-          money.fromServer ? fromHalalas(net).toFixed(2) : '',
-          money.fromServer ? fromHalalas(money.taxHalalas).toFixed(2) : '',
-          fromHalalas(money.totalHalalas).toFixed(2),
-        ]
-      }),
-    )
-    downloadCsv('output-vat.csv', csv)
+    const csv = vatReturnCsv({
+      rows: outputVatRows(invoices, { query: '', from, to }),
+      vatPercent: VAT_PERCENT,
+      taxReturn: isLive ? (taxReturn.data ?? null) : null,
+    })
+    downloadCsv('vat-return.csv', csv)
   }
 
   const taxColumns: Column<Tax>[] = [
@@ -112,10 +120,10 @@ export function TaxManagement() {
   const columns: Column<Invoice>[] = [
     { header: 'Invoice', cell: (i) => i.id, code: true },
     { header: 'Customer', cell: (i) => i.cust },
-    {
-      header: 'Issued',
-      cell: (i) => (i as { issuedAt?: string | null }).issuedAt?.slice(0, 10) ?? i.due,
-    },
+    /* The issue date and only the issue date. An issued invoice that carries
+     * none shows an em dash; the due date is not a stand-in for it (RAC11). */
+    { header: 'Issued', cell: (i) => <IssuedCell invoice={i} /> },
+    { header: 'Status', cell: (i) => <InvoiceStatusChip status={i.status} /> },
     { header: 'Net', cell: (i) => <NetCell invoice={i} /> },
     { header: `${t('VAT')} ${VAT_PERCENT}%`, cell: (i) => <VatCell invoice={i} /> },
     {
@@ -130,7 +138,7 @@ export function TaxManagement() {
         icon="Percent"
         title={t('Tax Management')}
         subtitle={t('VAT (ZATCA) configuration and output tax')}
-        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
+        actions={<ExportPrintActions onExport={exportRows} exportDisabled={!exportReady} />}
       />
 
       <Section
@@ -234,11 +242,7 @@ export function TaxManagement() {
           </div>
         }
       >
-        {isLive ? (
-          <TaxReturnPanel from={from} to={to} />
-        ) : (
-          <AggregateGapNotice endpoint={AGGREGATE_GAP.tax} />
-        )}
+        {isLive ? <TaxReturnPanel query={taxReturn} /> : <AggregateGapNotice endpoint={AGGREGATE_GAP.tax} />}
 
         {error ? (
           <ErrorState description={error.message} onRetry={() => void refetch()} />
@@ -255,6 +259,12 @@ export function TaxManagement() {
                 <>
                   <MobileCardHeader title={String(i.id)} code />
                   <MobileCardRow>{i.cust}</MobileCardRow>
+                  <MobileCardRow label={t('Issued')}>
+                    <IssuedCell invoice={i} />
+                  </MobileCardRow>
+                  <MobileCardRow label={t('Status')}>
+                    <InvoiceStatusChip status={i.status} />
+                  </MobileCardRow>
                   <MobileCardRow label={`${t('VAT')} ${VAT_PERCENT}%`}>
                     <VatCell invoice={i} />
                   </MobileCardRow>
@@ -281,15 +291,16 @@ export function TaxManagement() {
 
 /** The VAT return figure, live only. On a build with an API this replaces the
  *  gap notice with what `GET /accounting/tax/return` computed: output VAT for
- *  the period at the configured rate. Input VAT arrives `inputVatModelled:false`
- *  — expense-side VAT is not tracked yet — so this deliberately shows **no net
- *  payable**: a net that subtracts an input VAT of nothing would read as
+ *  the period at the configured rate. `query` is the screen's own read of the
+ *  return, handed in so the panel and the CSV export show and copy the same
+ *  figures. Input VAT arrives `inputVatModelled:false` from an older server —
+ *  expense-side VAT is not tracked there — so that case deliberately shows **no
+ *  net payable**: a net that subtracts an input VAT of nothing would read as
  *  reconciled when it is simply not modelled. `financeReports` is null on the
  *  fixtures, so this never mounts there. */
-function TaxReturnPanel({ from, to }: { from: string; to: string }) {
+function TaxReturnPanel({ query }: { query: ReturnType<typeof useTaxReturn> }) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const query = useTaxReturn({ from: from || undefined, to: to || undefined })
 
   if (query.isLoading) return <Loading label={t('Computing the return…')} />
   if (query.error || !query.data) {
@@ -383,6 +394,27 @@ function NetCell({ invoice }: { invoice: Invoice }) {
   const money = invoiceMoney(invoice)
   if (!money.fromServer) return <span className="text-muted">—</span>
   return <Money sar={fromHalalas(money.subtotalHalalas - money.discountHalalas)} className="text-body" />
+}
+
+/** The issue date in the workshop's calendar, or an em dash when the row has
+ *  none. Never another date in its place. */
+function IssuedCell({ invoice }: { invoice: Invoice }) {
+  const day = issuedDay(invoice)
+  return day ? (
+    <span dir="ltr" className="font-mono">
+      {day}
+    </span>
+  ) : (
+    <span className="text-muted">—</span>
+  )
+}
+
+/** The invoice's status as a chip: the word is always on it, so the tone is
+ *  never the only cue. The label comes from the contract's whole lifecycle
+ *  (`invoice-status.ts`), so a raw server value never reaches `t()`. */
+function InvoiceStatusChip({ status }: { status: string }) {
+  const { t } = usePreferences()
+  return <StatusChip tone={statusTone(status)}>{t(invoiceStatusLabel(status))}</StatusChip>
 }
 
 function VatCell({ invoice }: { invoice: Invoice }) {

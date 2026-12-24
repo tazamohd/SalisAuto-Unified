@@ -9,8 +9,8 @@
 --
 -- This is that somewhere: one row per (organization, account label), holding
 -- the balance the account had at the close of one day. Nothing is stored as
--- "the balance" — it is the opening balance plus the lines dated on or after
--- that day, summed when the summary is read, so it can never disagree with
+-- "the balance" — it is the opening balance plus the lines dated after that
+-- day, summed when the summary is read, so it can never disagree with
 -- the lines beside it.
 --
 -- Decisions:
@@ -26,8 +26,8 @@
 --   - The day is part of the balance ("as at the close of"). Without it an
 --     opening balance could only mean "before every line ever imported", a
 --     figure nobody can read off a bank statement; with it, the accountant
---     enters the balance the bank shows for a day, and lines before that day
---     are left out of the balance.
+--     enters the balance the bank shows for a day, and lines dated on or
+--     before that day are left out of the balance.
 --   - It is the bank's figure and posts nothing. The ledger has its own
 --     opening balances (`opening_balances`, `POST /accounting/opening-balances`);
 --     this is the bank side the reconciliation compares against.

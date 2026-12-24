@@ -93,7 +93,7 @@ describe('unique violations carry the offending field', () => {
       method: 'POST',
       url: '/api/v1/inventory',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      payload: { name: 'Duplicate SKU', sku: existing!.sku, priceHalalas: 1000 },
+      payload: { name: 'Duplicate SKU', sku: existing!.sku, priceHalalas: 1000, costHalalas: 500 },
     })
     expect(duplicate.statusCode, duplicate.body).toBe(409)
     expect(duplicate.json().error.field).toBe('sku')

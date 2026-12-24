@@ -813,6 +813,7 @@ describe('adding a part', () => {
     await user.type(within(dialog).getByLabelText(/part name/i), 'Cabin Filter')
     await user.type(within(dialog).getByLabelText(/sku/i), 'CF-UN-001')
     await user.type(within(dialog).getByLabelText(/sell price/i), '75')
+    await user.type(within(dialog).getByLabelText(/cost price/i), '50')
     await user.type(within(dialog).getByLabelText(/reorder at/i), '5')
     await user.type(within(dialog).getByLabelText(/opening quantity/i), '10.5')
     await user.click(within(dialog).getByRole('button', { name: /add part/i }))
@@ -835,6 +836,7 @@ describe('adding a part', () => {
     await user.type(within(dialog).getByLabelText(/part name/i), 'Cabin Filter')
     await user.type(within(dialog).getByLabelText(/sku/i), 'CF-UN-001')
     await user.type(within(dialog).getByLabelText(/sell price/i), '75')
+    await user.type(within(dialog).getByLabelText(/cost price/i), '50')
     await user.type(within(dialog).getByLabelText(/reorder at/i), '5')
     await user.type(within(dialog).getByLabelText(/opening quantity/i), '12')
     await user.click(within(dialog).getByRole('button', { name: /add part/i }))
@@ -844,6 +846,7 @@ describe('adding a part', () => {
       name: 'Cabin Filter',
       sku: 'CF-UN-001',
       priceHalalas: 7500,
+      costHalalas: 5000,
       reorderLevel: 5,
       openingStock: 12,
     })

@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -84,7 +84,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/expenses/export` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/expenses/summary` | expenses:v | explicit | — | 5 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 7 |
-| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 7 |
+| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 8 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journal-entries/:id/lines` | accounting:v | explicit | — | 1 |
@@ -111,7 +111,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/payment-method-lines/bulk-update` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-method-lines/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 2 |
-| POST | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 2 |
+| POST | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 3 |
 | DELETE | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 1 |
 | PATCH | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 2 |
@@ -126,34 +126,34 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/payments/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/payments/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/periods` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/accounting/periods/:period/lock` | accounting:a | explicit | — | 2 |
+| POST | `/api/v1/accounting/periods/:period/lock` | accounting:a | explicit | — | 3 |
 | POST | `/api/v1/accounting/periods/:period/unlock` | accounting:a | explicit | — | 2 |
-| GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | 4 |
-| GET | `/api/v1/accounting/reports/aging` | accounting:v | explicit | — | 3 |
-| GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | explicit | — | 3 |
-| GET | `/api/v1/accounting/reports/general-ledger` | accounting:v | explicit | — | 2 |
-| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 4 |
-| GET | `/api/v1/accounting/reports/partner-ledger` | accounting:v | explicit | — | 3 |
-| GET | `/api/v1/accounting/reports/statements` | accounting:v | explicit | — | 6 |
-| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 5 |
-| GET | `/api/v1/accounting/reports/trial-balance-by-period` | accounting:v | explicit | — | 2 |
+| GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | 5 |
+| GET | `/api/v1/accounting/reports/aging` | accounting:v | explicit | — | 4 |
+| GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | explicit | — | 4 |
+| GET | `/api/v1/accounting/reports/general-ledger` | accounting:v | explicit | — | 3 |
+| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 5 |
+| GET | `/api/v1/accounting/reports/partner-ledger` | accounting:v | explicit | — | 4 |
+| GET | `/api/v1/accounting/reports/statements` | accounting:v | explicit | — | 7 |
+| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 6 |
+| GET | `/api/v1/accounting/reports/trial-balance-by-period` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/settings` | accounting:v | explicit | — | 2 |
 | PATCH | `/api/v1/accounting/settings` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/accounting/supplier-bills` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 11 |
+| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 12 |
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | generated | — | 2 |
 | PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/lines` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
-| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 10 |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 11 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 5 |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/export` | accounting:? | generated | — | 1 |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 5 |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 6 |
 | GET | `/api/v1/accounting/taxes` | accounting:? | generated | — | 2 |
 | POST | `/api/v1/accounting/taxes` | accounting:? | generated | — | 5 |
 | DELETE | `/api/v1/accounting/taxes/:id` | accounting:? | generated | — | 2 |
@@ -163,7 +163,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/taxes/bulk-delete` | accounting:? | generated | — | 1 |
 | POST | `/api/v1/accounting/taxes/bulk-update` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/taxes/export` | accounting:? | generated | — | 2 |
-| POST | `/api/v1/accounting/year-end-close` | accounting:a | explicit | — | 1 |
+| POST | `/api/v1/accounting/year-end-close` | accounting:a | explicit | — | 2 |
 | GET | `/api/v1/accounting/year-end-closes` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/bank-statements` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/bank-statements/:id` | accounting:? | generated | — | 4 |

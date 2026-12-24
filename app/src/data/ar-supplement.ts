@@ -524,7 +524,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pair an AR-capable device to project live data onto the workshop view.": "اربط جهازًا يدعم الواقع المعزز لعرض البيانات الحية على مشهد الورشة.",
   "Real-time augmented reality data overlaid on the workshop view": "بيانات واقع معزز لحظية معروضة فوق مشهد الورشة",
   "Streaming": "قيد البث",
-  "The balance sheet is summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع الميزانية العمومية على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
   "Bank accounts, derived from imported statement lines": "الحسابات البنكية، مستخلصة من بنود كشوف الحساب المستوردة",
   "Awaiting clearance": "بانتظار التسوية",
   "Cash": "نقدًا",
@@ -2533,7 +2532,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "These movements reached the chart of accounts.": "وصلت هذه الحركات إلى دليل الحسابات.",
   "No movement of this part has reached the chart of accounts yet. A transfer moves stock between branches of the same organization, and a part with no recorded cost cannot be valued.": "لم تصل أي حركة لهذه القطعة إلى دليل الحسابات بعد. النقل يحرّك المخزون بين فروع المؤسسة نفسها، والقطعة التي لا تُسجَّل لها تكلفة لا يمكن تقييمها.",
   "Cost Price": "سعر التكلفة",
-  "What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. Leave it empty and the movements cannot be valued.": "القيمة التي تقيّد بها الدفاتر الوحدة. تُقيَّم حركات المخزون بهذه التكلفة وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا لا يمكن تقييم الحركات.",
+  "What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. A part cannot be added without one: an unpriced part's stock never reaches the accounts.": "القيمة التي تقيّد بها الدفاتر الوحدة. تُقيَّم حركات المخزون بهذه التكلفة وتصل إلى دليل الحسابات بهذا المبلغ. لا يمكن إضافة قطعة دون تكلفة: مخزون القطعة غير المسعّرة لا يصل إلى الحسابات.",
+  "Enter the cost price.": "أدخل سعر التكلفة.",
   "What one unit is worth. The movement is valued at this, and reaches the chart of accounts at this amount. Left empty, the part's recorded cost is used.": "قيمة الوحدة الواحدة. تُقيَّم الحركة بهذا المبلغ وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا، تُستخدم تكلفة القطعة المسجّلة.",
   "Enter a cost of zero or more.": "أدخل تكلفة لا تقل عن صفر.",
   /* ── end stock movements and the chart of accounts ── */

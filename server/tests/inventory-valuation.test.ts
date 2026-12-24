@@ -18,6 +18,9 @@
  *  - another tenant's stock is another tenant's.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
+import { withAuthPlane } from '../src/auth/context'
+import { parts } from '../src/db/schema'
 import { startHarness, SEED, type Harness } from './harness'
 
 let harness: Harness
@@ -101,7 +104,10 @@ async function createPart(input: {
       name: `Valuation ${input.sku}`,
       sku: input.sku,
       priceHalalas: input.priceHalalas ?? 1000,
-      ...(input.costHalalas === undefined ? {} : { costHalalas: input.costHalalas }),
+      /* A part cannot be added without a cost, so every part this suite
+       * creates carries one. The parts that have none are the ones already
+       * in the catalogue — those predate the rule. */
+      costHalalas: input.costHalalas ?? 250,
       openingStock: input.openingStock ?? 0,
       reorderLevel: input.reorderLevel ?? 0,
     },
@@ -207,12 +213,17 @@ describe('the valuation covers the whole stock, not the first page', () => {
     const before = await valuation('owner')
     /* A part nobody priced: what it cost is what the books say, which is
      * nothing. The stock is still stock. */
-    await createPart({
+    const unpriced = await createPart({
       sku: 'VAL-NO-COST-1',
       openingStock: 5,
       priceHalalas: 500,
       reorderLevel: 1,
     })
+    /* A part can no longer be added without a cost, so the unpriced one is a
+     * legacy row: created, then its cost cleared in the database. */
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.update(parts).set({ costHalalas: null }).where(eq(parts.id, unpriced._id)),
+    )
     const after = await valuation('owner')
 
     /* The basis does not move off the cost because one part has no cost: the
