@@ -11,8 +11,12 @@
  */
 import { z } from 'zod'
 import { appRow } from './common'
-import { PERMS } from '../rbac'
+import { PERMS, type ModuleId } from '../rbac'
 
+/** The modules a tenant may override, for a role (`rbac_matrix`) or for one
+ *  person (`user_access_grants`). A module `PERMS` enforces that is not here
+ *  must be in `RBAC_MODULES_NOT_OVERRIDABLE` below, with its reason;
+ *  `test/rbac-matrix-modules.test.ts` fails when it is in neither. */
 export const rbacModule = z.enum([
   'dashboard', 'jobcards', 'appointments', 'estimates', 'customers',
   'vehicles', 'inventory', 'procurement', 'invoices', 'payments',
@@ -22,8 +26,21 @@ export const rbacModule = z.enum([
   'admin', 'departments', 'settings', 'superadmin', 'audit', 'network',
   'compliance', 'quality', 'safety',
   'timeclock', 'performance',
+  'receiving', 'signonbehalf',
 ])
 export type RbacModule = z.infer<typeof rbacModule>
+
+/** Modules `PERMS` enforces that a tenant may not override, and why. A write
+ *  that names one is refused as an unknown module. */
+export const RBAC_MODULES_NOT_OVERRIDABLE: Readonly<Partial<Record<ModuleId, string>>> = {
+  /* Acting as a named person belongs to the platform operator, and `PERMS`
+   * withholds it from `owner` on purpose (see `impersonation` in `rbac.ts`).
+   * `canImpersonate` reads the static table and requires the `platform`
+   * scope, so a tenant's cell could not grant it today; it would only show a
+   * permission the server refuses, and would become a real grant if that
+   * check ever read the effective matrix. */
+  impersonation: 'Platform operator only: a tenant may not grant anyone the authority to act as its users.',
+}
 
 export const rbacRole = z.enum([
   'owner', 'superadmin', 'manager', 'advisor', 'technician', 'qc',
