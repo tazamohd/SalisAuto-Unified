@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1271,
-    "cases": 12089,
+    "suites": 1272,
+    "cases": 12101,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 743,
       "SECURITY": 347,
-      "UNIT_OR_API": 8765,
+      "UNIT_OR_API": 8777,
       "CONTRACT": 718,
       "DATA_FIDELITY": 23
     }
@@ -17712,6 +17712,42 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DELIVERY-BOARD-TEST-TSX",
+      "file": "app/tests/component/workshop-delivery-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "signing on the desk",
+        "the handover checks",
+        "the money and the next service"
+      ],
+      "cases": [
+        "saves what was drawn against this card",
+        "takes no signature for a car that has not reached delivery",
+        "says an earlier signature is the one kept",
+        "shows a refusal in the reader’s language and keeps the ink",
+        "offers no pad to a role that may not deliver",
+        "saves the six on the signature, then moves the card on",
+        "keeps the ticks when the signature arrives, and refuses delivery until it is confirmed",
+        "names what the customer left in the car beside returning it",
+        "leads each invoice with what is owed, and a draft with nothing",
+        "shows the reminder that is due before one that is pending",
+        "claims nothing is missing while the card is still loading"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DELIVERY-RECORD-ISOLATION-TEST-TSX",
       "file": "app/tests/component/workshop-delivery-record-isolation.test.tsx",
       "kind": "SECURITY",
@@ -17745,7 +17781,7 @@
       "cases": [
         "renders the real seeded job and every checklist item",
         "carries both languages on the heading and on every checklist row",
-        "states honestly that no signature has been captured yet, with a real link to go capture one",
+        "has the customer sign on the desk itself, under the sentence they confirm",
         "draws the board’s odometer strip: the reading it arrived at beside the one it leaves at",
         "takes a real odometer reading",
         "will not claim a delivery it cannot persist"
@@ -26645,8 +26681,8 @@
         },
         {
           "method": null,
-          "path": "/workshop-signature",
-          "norm": "workshop-signature"
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
         },
         {
           "method": null,
@@ -26681,8 +26717,8 @@
       "touches": [
         {
           "method": null,
-          "path": "/workshop-signature",
-          "norm": "workshop-signature"
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
         }
       ],
       "touchesRoles": [
@@ -38380,10 +38416,11 @@
         "refuses a technician the sign-off for a job that is not theirs",
         "cannot be created directly through the generic collection route",
         "moves the checklist and odometer through the generic PATCH",
+        "changes the checks a patch names and keeps the ones it does not",
         "shows a customer their own vehicle's sign-off",
         "refuses a technician the sign-off for a job that is not theirs"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,

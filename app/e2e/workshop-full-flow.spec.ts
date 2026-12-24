@@ -34,8 +34,8 @@ const STAGE_SCREENS = [
   { stage: 'inspection', route: '/workshop-inspection', heading: 'Multi-point inspection', action: null },
   { stage: 'estimate', route: '/workshop-estimate', heading: 'Cost Estimate', action: 'Approve Estimate' },
   { stage: 'qc', route: '/workshop-qc', heading: 'Quality Check', action: 'Approve QC' },
-  { stage: 'delivery', route: '/workshop-signature', heading: 'Customer Signature', action: 'Confirm Signature' },
-  { stage: 'handover', route: '/workshop-delivery', heading: 'Vehicle Delivery', action: 'Complete Delivery' },
+  { stage: 'signature', route: '/workshop-signature', heading: 'Customer Signature', action: 'Confirm Signature' },
+  { stage: 'delivery', route: '/workshop-delivery', heading: 'Vehicle Delivery', action: 'Complete Delivery' },
 ] as const
 
 for (const lang of ['en', 'ar'] as const) {

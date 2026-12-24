@@ -83,16 +83,16 @@ Navigate to **Workshop > Delivery** (`/workshop-delivery`).
 
 After QC passes, you coordinate the vehicle handover:
 
-1. Complete the **Delivery Checklist**:
-   - Customer Notified
-   - Keys Returned
-   - Documents Ready
-   - Invoice Attached
-   - Cleaned
-   - Quality Check
-2. All items must be checked before the **Complete Delivery** button becomes active.
-3. The customer signs for receipt of the vehicle.
-4. The job card moves to Invoiced/Closed status.
+1. Raise and issue the invoice if it is not issued yet, and collect the payment.
+2. Complete the **Handover checklist**:
+   - Customer notified
+   - Work explained to customer
+   - Old parts handed over
+   - Belongings returned
+   - Final walk-around
+   - Keys handed over
+3. The customer signs on the same screen under "I confirm I received the vehicle in good condition". Select **Confirm Signature**.
+4. Select **Complete Delivery**. It is refused, with the reason, until all six checks are ticked and the signature is confirmed.
 
 ---
 

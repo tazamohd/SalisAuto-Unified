@@ -260,18 +260,18 @@ The job transitions to `delivery`. The vehicle is ready for customer handover.
    - Grand total (SAR)
    - Odometer readings (in and out, showing workshop mileage)
 
-3. Complete the **Delivery Checklist**:
+3. Complete the **Handover checklist**:
 
-| Check | Icon | Description |
-|---|---|---|
-| Customer Notified | Bell | Customer has been contacted about pickup |
-| Keys Returned | Key | Vehicle keys are with the customer |
-| Documents Ready | FileText | Service report and paperwork prepared |
-| Invoice Attached | Receipt | Invoice is generated and attached |
-| Cleaned | Sparkles | Vehicle has been cleaned |
-| Quality Check | Eye | QC has been verified as passed |
+| Check | Description |
+|---|---|
+| Customer notified | The customer has been told the vehicle is ready |
+| Work explained to customer | The work done has been explained |
+| Old parts handed over | Replaced parts have been given back |
+| Belongings returned | Items recorded on arrival are listed here |
+| Final walk-around | The vehicle has been walked around with the customer |
+| Keys handed over | The keys are with the customer |
 
-4. All six items must be checked before the **Complete Delivery** button activates.
+4. The customer signs on the same screen under "I confirm I received the vehicle in good condition". Click **Confirm Signature**. Complete Delivery is refused, with the reason, until all six checks are ticked and the signature is confirmed.
 
 5. Click **Complete Delivery**.
 

@@ -1587,6 +1587,15 @@ const RAW_WRITERS: Record<string, Writer> = {
         | null
         | undefined
       delete value.odometerOverride
+      /* A patch changes the checks it names and no others: the column is one
+       * JSON value, so without this a save would drop every check it left out,
+       * the ones only older sign-offs carry included. */
+      if (value.checklist) {
+        value.checklist = {
+          ...((existing?.checklist as Record<string, unknown> | null) ?? {}),
+          ...(value.checklist as Record<string, unknown>),
+        }
+      }
       /* Delivery is the third odometer capture point. The reading is on the
        * sign-off's `odometerOut`; the vehicle is the job card's. Re-saving the
        * same figure (the checklist is patched alongside it) is not a new

@@ -15960,7 +15960,6 @@
         "deliverySignoffs",
         "estimates",
         "gatePasses",
-        "invoiceLines",
         "invoices"
       ],
       "crud": {

@@ -223,7 +223,7 @@ export function WorkshopQC() {
     }
     await stage.advance('delivery', {
       reason: `qc ${done}/${qcItems.length} passed`,
-      then: '/workshop-signature',
+      then: '/workshop-delivery',
     })
   }
 

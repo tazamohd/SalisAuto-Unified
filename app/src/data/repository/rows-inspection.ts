@@ -101,16 +101,21 @@ export interface InspectionMediaRow extends EntityMeta {
   url: string
 }
 
-/** The six items `WorkshopDelivery.tsx`'s checklist walks. Mirrors
+/** The six handover checks `WorkshopDelivery.tsx` walks, and the four only an
+ *  older sign-off carries. Mirrors
  *  `packages/contract/src/entities/deliverySignoff.ts`'s
  *  `deliverySignoffChecklist`. */
 export interface DeliverySignoffChecklist {
   customerNotified: boolean
+  workExplained: boolean
+  oldPartsReturned: boolean
+  belongingsReturned: boolean
+  finalWalkAround: boolean
   keysReturned: boolean
-  documentsReady: boolean
-  invoiceAttached: boolean
-  cleaned: boolean
-  qualityCheck: boolean
+  documentsReady?: boolean
+  invoiceAttached?: boolean
+  cleaned?: boolean
+  qualityCheck?: boolean
 }
 
 /** The customer's signature on arrival, as `GET /arrival-signoffs` presents it

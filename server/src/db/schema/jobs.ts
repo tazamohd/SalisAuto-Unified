@@ -361,8 +361,9 @@ export const deliverySignoffs = pgTable(
      *  the staff principal making the call. */
     signedByName: varchar('signed_by_name', { length: 200 }).notNull(),
     agreedAt: timestamp('agreed_at', { withTimezone: true }).notNull(),
-    /** `customerNotified`/`keysReturned`/`documentsReady`/`invoiceAttached`/
-     *  `cleaned`/`qualityCheck` — filled in once the advisor has walked it. */
+    /** The handover checks by key (the contract's `deliverySignoffChecklist`),
+     *  filled in once the advisor has walked them. Older rows also carry
+     *  `documentsReady`/`invoiceAttached`/`cleaned`/`qualityCheck`. */
     checklist: jsonb('checklist').notNull().default(sql`'{}'::jsonb`),
     odometerOut: integer('odometer_out'),
     /** Null once the signature is erased (0195). */

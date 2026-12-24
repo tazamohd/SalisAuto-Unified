@@ -1351,18 +1351,16 @@ updated).
   the board names that are (Mada, Cash, Bank transfer) and only when an issued invoice has a
   balance and the role may record a payment; the choice pre-fills `RecordPaymentModal`'s method.
   *Owner question: should Apple Pay at the terminal be recorded as Mada/Visa, or become a method?*
-- **Four of the six handover checks.** The board draws notified, work explained, old parts handed
-  over, belongings returned, final walk-around, keys handed over. `DeliverySignoffChecklist`
-  stores notified, keys, documents ready, invoice attached, cleaned, QC. The stored six stay, in
-  the board's layout: a ticked box that saves nothing is a false record on a hand-off document.
-  *Owner question: replace the stored set with the board's (a contract + migration change), or
-  keep it?*
+- **Four of the six handover checks.** *Answered 2026-12-24 (BOARD-009):* the board's six replace the
+  stored set. The checklist is JSON, so there is no migration; the four older keys stay readable on
+  records that have them.
 - **"WhatsApp reminder 2 weeks before"** toggle. No scheduler exists and a reminder is only sent
   by its send route when someone acts, so a timed-message promise would be false. Omitted.
 - **"E-invoice with QR"** line. The invoice row exposes no clearance fact to the desk and G-06
   forbids a new invoice field. Omitted.
-- **Signature pad in place.** The pad and its upload live on `/workshop-signature`; the card shows
-  the captured signature or links there.
+- **Signature pad in place.** *Built 2026-12-24 (BOARD-009):* the customer signs on the delivery
+  screen. `/workshop-signature` stays for existing links and shares the same pieces
+  (`HandoverSignature.tsx`).
 - **"Take payment & close"** as one control. Payment is recorded in the invoice card; the primary
   is **Complete Delivery** (save checklist + reading on the signed sign-off, move the card on),
   named for what it does. Not an online charge (G-16 has no provider).
@@ -1378,6 +1376,13 @@ updated).
   `MASTER_REGISTRY.json`). The fixture build has no such route, so the card is not rendered there.
 - **Kept, not on either board:** the odometer-out reading with its rollback override (CC-04) and
   the QR gate pass (MM-09), in the aside under the signature.
+
+#### Since then (BOARD-009, 2026-12-24)
+
+The finance build (#243) replaced `delivery-parts.tsx` with `DeliveryBilling.tsx` and dropped the
+next-service card. The card is back in `NextServicePanel.tsx`; the checks are in
+`HandoverChecklist.tsx` and each invoice in `DeliveryInvoice.tsx`. The evidence is under BOARD-009 in
+`docs/tasks/07-workshop-jobs-and-approvals.md`.
 
 #### Added to the Arabic catalog (Delivery)
 

@@ -19,19 +19,52 @@ import { ulid } from '../primitives'
 import { appRow } from './common'
 import { odometerOverride } from './odometer'
 
-/** The six items `WorkshopDelivery.tsx`'s checklist already walks. A plain
- *  boolean map rather than an array of `{label, checked}` rows — there is
- *  exactly one of each, always, so the shape that can't represent a
- *  duplicate or a missing item is the honest one. */
+/** The six handover checks, in the order `Delivery.dc.html` walks them. */
+export const DELIVERY_HANDOVER_CHECKS = [
+  'customerNotified',
+  'workExplained',
+  'oldPartsReturned',
+  'belongingsReturned',
+  'finalWalkAround',
+  'keysReturned',
+] as const
+export type DeliveryHandoverCheck = (typeof DELIVERY_HANDOVER_CHECKS)[number]
+
+/** A plain boolean map rather than an array of `{label, checked}` rows —
+ *  there is exactly one of each, always, so the shape that can't represent a
+ *  duplicate or a missing item is the honest one.
+ *
+ *  The last four are the checks the desk walked before BOARD-009. They are no
+ *  longer asked, and a sign-off that recorded them keeps what it recorded. */
 export const deliverySignoffChecklist = z.object({
   customerNotified: z.boolean().default(false),
+  workExplained: z.boolean().default(false),
+  oldPartsReturned: z.boolean().default(false),
+  belongingsReturned: z.boolean().default(false),
+  finalWalkAround: z.boolean().default(false),
   keysReturned: z.boolean().default(false),
-  documentsReady: z.boolean().default(false),
-  invoiceAttached: z.boolean().default(false),
-  cleaned: z.boolean().default(false),
-  qualityCheck: z.boolean().default(false),
+  documentsReady: z.boolean().optional(),
+  invoiceAttached: z.boolean().optional(),
+  cleaned: z.boolean().optional(),
+  qualityCheck: z.boolean().optional(),
 })
 export type DeliverySignoffChecklist = z.infer<typeof deliverySignoffChecklist>
+
+/** What a `PATCH` may say about the checks: any of them, and only the ones it
+ *  names change. No defaults here — a default would record an unmentioned
+ *  check as "not done". */
+export const deliverySignoffChecklistPatch = z.object({
+  customerNotified: z.boolean().optional(),
+  workExplained: z.boolean().optional(),
+  oldPartsReturned: z.boolean().optional(),
+  belongingsReturned: z.boolean().optional(),
+  finalWalkAround: z.boolean().optional(),
+  keysReturned: z.boolean().optional(),
+  documentsReady: z.boolean().optional(),
+  invoiceAttached: z.boolean().optional(),
+  cleaned: z.boolean().optional(),
+  qualityCheck: z.boolean().optional(),
+})
 
 /* No generic create — every row is born from the multipart signature-upload
  * route, which derives `jobCardId` from the URL and `signedByName` from the
@@ -43,7 +76,7 @@ export const deliverySignoffCreate = z.never()
  *  known once the advisor has actually walked the hand-off. The signature
  *  image, who signed and when are fixed at creation time. */
 export const deliverySignoffUpdate = z.object({
-  checklist: deliverySignoffChecklist.optional(),
+  checklist: deliverySignoffChecklistPatch.optional(),
   odometerOut: z.number().int().nonnegative().max(9_999_999).nullable().optional(),
   /** Carried when the delivery reading is a rollback; recorded on
    *  `odometer_readings` by the writer and stripped from this row. */

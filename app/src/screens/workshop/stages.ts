@@ -281,7 +281,7 @@ export const STAGE_SCREEN: Readonly<Record<JobStage, { route: string; action: st
   estimate: { route: '/workshop-estimate', action: 'Open the estimate' },
   repair: { route: '/workshop-qc', action: 'Hand over to quality check' },
   qc: { route: '/workshop-qc', action: 'Open quality check' },
-  delivery: { route: '/workshop-signature', action: 'Start the handover' },
+  delivery: { route: '/workshop-delivery', action: 'Start the handover' },
   invoiced: null,
   closed: null,
 }

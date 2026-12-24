@@ -13,6 +13,14 @@
 import { RepositoryError, isLive } from '@/data/repository'
 import { apiCall } from '@/data/api-call'
 import type { DeliverySignoffRow } from '@/data/repository'
+import type { Language } from '@/data/types'
+
+/** What to tell the reader about a refused write: the server's own wording in
+ *  their language when it sent both, else its message, else `fallback`. */
+export function serverMessage(cause: unknown, language: Language, fallback: string): string {
+  if (!(cause instanceof RepositoryError)) return fallback
+  return (cause.messages ? cause.messages[language] : cause.message) || fallback
+}
 
 function unsupportedError(action: string): RepositoryError {
   return new RepositoryError(

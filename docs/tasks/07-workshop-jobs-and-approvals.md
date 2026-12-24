@@ -545,7 +545,26 @@ Candidate: `WorkshopDelivery` `/workshop-delivery`. Identity: counterpart report
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-24, A015; ready to close):
+- **Identity.** The board `Delivery` is the routed screen `WorkshopDelivery` at `/workshop-delivery`. Variants: desktop, tablet and phone, each light and dark.
+- **Where it stood.** WAVE-0 records a first port. The finance build (#243) then rebuilt the screen on purpose around invoicing and payment at the desk. That money path is kept as it is, and the board's remaining parts are built on it.
+- **Now as the board draws it.** The amount due leads the invoice; Collect payment follows it; the six handover checks are the board's, with their count; next service shows the vehicle's own reminder by km and date; the customer signs on this screen; Complete Delivery is fixed to the bottom of a phone. Tests: `app/tests/component/workshop-delivery-board.test.tsx`, `workshop-delivery.test.tsx`, `workshop-signature.test.tsx`, `app/e2e/quadrants/Delivery.spec.ts`, and `app/e2e/live/workshop-full-flow.spec.ts`, which signs in place against the real server.
+- **Owner decisions (2026-12-24).**
+  - The board's six checks replace the older set: customer notified, work explained, old parts handed over, belongings returned, final walk-around, keys handed over. No migration. Records already saved keep the ticks they had.
+  - The customer signs under "I confirm I received the vehicle in good condition" (أقر باستلام المركبة بحالة سليمة). `/workshop-signature` stays for existing links, with the same words. The passed quality check now leads to the delivery screen.
+- **Defects found and fixed.**
+  - Leaving for the signature screen lost the ticks and the odometer reading already entered.
+  - A signature drawn on `/workshop-signature` stayed on the pad when another job card was opened.
+  - When the card already had a signature, the refusal read as if the new one had been saved.
+  - Only the first of several invoices on a card was shown.
+  - "Nothing yet" was shown while the invoice, estimate and gate pass were still being read.
+  - Server refusals were shown in English to an Arabic reader.
+  - A change to one check overwrote the whole stored checklist; the server now changes only the checks it is sent.
+  - The screen let a signature be confirmed before the car reached delivery. This is checked on the screen only; the server has no such rule.
+- **Deviations.** No Apple Pay, which is not a payment method here. No "WhatsApp reminder 2 weeks before" switch: nothing sends a message at a set time. No "E-invoice with QR" line. Payment is separate from Complete Delivery, which saves the handover. The odometer reading and the gate pass are kept from the older screen.
+- **Open.** An invoice raised from the job card (`/invoice-create`) copies the approved estimate's lines but does not record which estimate it bills. This screen then still lists that estimate as not invoiced, even when the card is paid, and offers to raise an invoice for it. It was so before this work, and the remedy is a change to how invoices are written, so it needs its own task.
 
 ### BOARD-010
 

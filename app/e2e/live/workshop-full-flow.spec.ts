@@ -461,7 +461,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       }
       await expect(qc.getByText('6/6', { exact: true })).toBeVisible()
       await qc.getByRole('button', { name: 'Approve QC' }).click()
-      await expect(qc).toHaveURL(/\/workshop-signature\?id=/)
+      await expect(qc).toHaveURL(/\/workshop-delivery\?id=/)
       await expectCardAt(manager, managerToken, code, 'delivery')
 
       /* ---- Accountant: the invoice raised and issued at the delivery desk;
@@ -495,18 +495,18 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
 
       /* ---- Advisor: the customer signs for the car; paid and signed off, the
        *      card closes by itself. */
-      await advisor.getByRole('button', { name: 'Capture Signature' }).click()
-      await expect(advisor).toHaveURL(/\/workshop-signature\?id=/)
-      const pad = advisor.locator('canvas[aria-label="Sign Below"]')
+      const pad = advisor.getByRole('application', { name: /Sign here/ })
+      await pad.scrollIntoViewIfNeeded()
       const box = (await pad.boundingBox())!
       await advisor.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.6)
       await advisor.mouse.down()
       await advisor.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.3, { steps: 8 })
       await advisor.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.65, { steps: 8 })
       await advisor.mouse.up()
-      await advisor.getByText('I authorize the work described above and accept the total amount.').click()
+      await expect(advisor.getByText('I confirm I received the vehicle in good condition')).toBeVisible()
       await advisor.getByRole('button', { name: 'Confirm Signature' }).click()
-      await expect(advisor).toHaveURL(/\/workshop-delivery\?id=/)
+      // Signed in place: the pad gives way to the signature it saved.
+      await expect(advisor.getByRole('img', { name: 'Customer signature' })).toBeVisible()
       await expectCardAt(advisor, managerToken, code, 'closed')
 
       /* ---- Arabic: the closed card reads closed, right to left. Its own

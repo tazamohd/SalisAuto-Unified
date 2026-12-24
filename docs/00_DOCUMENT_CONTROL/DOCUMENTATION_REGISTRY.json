@@ -1916,8 +1916,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 109441,
-      "lines": 1317,
+      "bytes": 109540,
+      "lines": 1318,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4875,8 +4875,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 485688,
-      "lines": 1099,
+      "bytes": 485955,
+      "lines": 1101,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -8956,7 +8956,7 @@
     {
       "path": "requirements/functional/workshop-operations.md",
       "section": "requirements",
-      "bytes": 14507,
+      "bytes": 14602,
       "lines": 266,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9770,8 +9770,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 103993,
-      "lines": 1114,
+      "bytes": 107003,
+      "lines": 1133,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -10320,7 +10320,7 @@
     {
       "path": "user-documentation/guides/workshop-staff-guide.md",
       "section": "user-documentation",
-      "bytes": 10675,
+      "bytes": 10867,
       "lines": 256,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -10397,7 +10397,7 @@
     {
       "path": "user-documentation/workflows/job-lifecycle.md",
       "section": "user-documentation",
-      "bytes": 12169,
+      "bytes": 12338,
       "lines": 347,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

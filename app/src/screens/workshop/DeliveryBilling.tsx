@@ -1,6 +1,7 @@
 /* Design: project/finance-flow/JobBilling.dc.html */
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { BiLabel } from '@/components/ui/BiLabel'
 import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -485,9 +486,13 @@ const KIND_LABEL: Record<string, string> = { labour: 'Labour', part: 'Parts', fe
 export function InvoicePreview({
   invoice,
   lines,
+  ledgerNote = true,
 }: {
   invoice: InvoiceRow & { zatcaStatus?: string | null }
   lines: readonly InvoiceLine[]
+  /** The posting rule under the totals. A card with several invoices says it
+   *  once, under the last. */
+  ledgerNote?: boolean
 }) {
   const { t, rtl } = usePreferences()
   const money = invoiceMoney(invoice)
@@ -501,6 +506,18 @@ export function InvoicePreview({
           {t(zatcaLabel(invoice.status, invoice.zatcaStatus))}
         </StatusChip>
       </div>
+
+      {/* `Delivery.dc.html` leads with what the customer owes. The balance is the
+       * server's, and a draft owes nothing yet, so it shows its total alone. */}
+      {invoice.status !== 'draft' && invoice.balanceHalalas != null ? (
+        <div className="flex flex-col gap-1 rounded-lg bg-inset p-3 desktop:p-5">
+          <BiLabel label="Amount due incl. VAT" inline size="sm" />
+          <Money
+            sar={fromHalalas(invoice.balanceHalalas)}
+            className="self-start font-mono text-[30px] font-semibold leading-tight text-heading desktop:text-[34px]"
+          />
+        </div>
+      ) : null}
 
       {lines.length === 0 ? (
         <p className="m-0 text-sm text-muted">{t('This invoice carries no priced lines.')}</p>
@@ -591,14 +608,16 @@ export function InvoicePreview({
 
       {/* What issuing does to the books — the posting `POST /invoices/:id/issue`
        * makes (routes/invoices.ts, DF-001), stated as the server writes it. */}
-      <div className="rounded-lg bg-page px-3.5 py-3 text-[13px] leading-5 text-muted">
-        <p className="m-0 font-semibold text-heading">{t('What the ledger does')}</p>
-        <p className="m-0">
-          {t(
-            'On issue, the invoice is posted to the sales journal: receivables are debited with the total; revenue is credited with the net and VAT payable with the tax. A standard (B2B) invoice is posted once ZATCA clears it.'
-          )}
-        </p>
-      </div>
+      {ledgerNote ? (
+        <div className="rounded-lg bg-page px-3.5 py-3 text-[13px] leading-5 text-muted">
+          <p className="m-0 font-semibold text-heading">{t('What the ledger does')}</p>
+          <p className="m-0">
+            {t(
+              'On issue, the invoice is posted to the sales journal: receivables are debited with the total; revenue is credited with the net and VAT payable with the tax. A standard (B2B) invoice is posted once ZATCA clears it.'
+            )}
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -90,7 +90,7 @@ describe('WorkshopQC recorded', () => {
         { key: 'cleaned', passed: true },
       ],
     })
-    expect(advance).toHaveBeenCalledWith('delivery', expect.objectContaining({ then: '/workshop-signature' }))
+    expect(advance).toHaveBeenCalledWith('delivery', expect.objectContaining({ then: '/workshop-delivery' }))
     expect(recordQcResult.mock.invocationCallOrder[0]!).toBeLessThan(advance.mock.invocationCallOrder[0]!)
   })
 
