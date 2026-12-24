@@ -118,6 +118,9 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
   await expect(review).toBeVisible()
   await review.getByLabel('Write a message').fill('Thanks — please remind me next time.')
   await review.getByRole('button', { name: 'Send message' }).click()
+  /* The box empties only once the server has accepted the message. Its text
+   * alone proves nothing: `getByText` also matches what is typed in the box. */
+  await expect(review.getByLabel('Write a message')).toHaveValue('')
   await expect(page.getByText('Thanks — please remind me next time.')).toBeVisible()
 
   const reviews = await apiGet<{ reviews: Array<{ id: string; rating: number; jobCardId: string; comment: string }> }>(
