@@ -1,7 +1,7 @@
 /** A keyboard-only walk through the operational shell.
  *
- *  Skip link → sidebar group → table row → detail; a modal traps focus and
- *  gives it back on Escape; ⌘K opens and closes the palette. Every step is
+ *  Skip link → sidebar group → table row → detail; a modal and the search
+ *  palette (⌘K) each trap focus and give it back on Escape. Every step is
  *  something the static gate cannot verify because it depends on what the
  *  browser actually focuses. */
 import { test, expect } from '@playwright/test'
@@ -18,23 +18,30 @@ test.describe('keyboard', () => {
   test('skip link is the first tab stop and lands in main', async ({ page }) => {
     await gotoReady(page, '/job-cards')
     await page.keyboard.press('Tab')
-    const skip = page.getByTestId('skip-link')
+    const skip = page.getByRole('link', { name: 'Skip to main content' })
     await expect(skip).toBeFocused()
-    await expect(skip).toBeVisible()
+    // It floats over the page: a link-sized box, and the sidebar stays put.
+    const box = await skip.boundingBox()
+    expect(box!.height).toBeGreaterThanOrEqual(44)
+    expect(box!.height).toBeLessThan(60)
+    expect((await page.locator('[data-shell-nav="sidebar"]').boundingBox())!.x).toBe(0)
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/#main-content$/)
+    await expect(page.locator('#main-content')).toBeFocused()
   })
 
   test('sidebar groups fold and unfold from the keyboard', async ({ page }) => {
     await gotoReady(page, '/dashboard')
-    const group = page.getByTestId('nav-group-workshop')
+    const group = page.locator('button[aria-controls="nav-group-workshop"]')
+    const jobCards = page.locator('#nav-group-workshop').getByRole('link', { name: /Job cards/i })
     await group.focus()
     await expect(group).toHaveAttribute('aria-expanded', 'true')
     await page.keyboard.press('Enter')
     await expect(group).toHaveAttribute('aria-expanded', 'false')
+    await expect(jobCards).toHaveCount(0)
     await page.keyboard.press('Enter')
     await expect(group).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.getByTestId('nav-item-job-cards')).toBeVisible()
+    await expect(jobCards).toBeVisible()
   })
 
   test('a table row is reachable and Enter opens the record', async ({ page }) => {
@@ -55,17 +62,30 @@ test.describe('keyboard', () => {
     await expect(th).toHaveAttribute('aria-sort', /ascending|descending/)
   })
 
-  test('the command palette opens on Ctrl+K, traps focus and closes on Escape', async ({ page }) => {
+  test('the search palette opens on Ctrl+K, traps focus and gives it back on Escape', async ({ page }) => {
     await gotoReady(page, '/dashboard')
-    const trigger = page.getByRole('button', { name: /Quick Actions/i })
+    const trigger = page.getByRole('button', { name: /Search job, plate, VIN, customer/ })
     await trigger.focus()
     await page.keyboard.press('Control+k')
-    const palette = page.getByTestId('command-palette')
-    await expect(palette).toBeVisible()
-    await expect(page.getByPlaceholder(/Search or type an action/)).toBeFocused()
-    await page.keyboard.press('ArrowDown')
+    const palette = page.getByRole('dialog', { name: 'Global Search' })
+    const field = palette.getByRole('textbox')
+    await expect(field).toBeFocused()
+
+    // Tab walks the results and comes round to the field; it never leaves.
+    await field.fill('toyota')
+    const results = palette.getByRole('option')
+    await expect(results.first()).toBeVisible()
+    const count = await results.count()
+    await page.keyboard.press('Tab')
+    await expect(results.first()).toBeFocused()
+    for (let i = 0; i < count; i++) await page.keyboard.press('Tab')
+    await expect(field).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(results.last()).toBeFocused()
+
     await page.keyboard.press('Escape')
     await expect(palette).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 
   test('a dialog returns focus to the control that opened it', async ({ page }) => {
@@ -92,8 +112,18 @@ test.describe('keyboard', () => {
       const visible = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null
         if (!el || el === document.body) return true
-        const style = getComputedStyle(el)
-        return style.outlineStyle !== 'none' || style.boxShadow !== 'none'
+        // A field inside a drawn frame puts the ring on the frame
+        // (`focus-within`), so its label counts as well. A transparent
+        // outline is not a ring.
+        return [el, el.closest('label')].some((node) => {
+          if (!node) return false
+          const style = getComputedStyle(node)
+          const outlined =
+            style.outlineStyle !== 'none' &&
+            parseFloat(style.outlineWidth) > 0 &&
+            !/^(transparent|rgba\(.*, 0\))$/.test(style.outlineColor)
+          return outlined || style.boxShadow !== 'none'
+        })
       })
       expect(visible).toBe(true)
     }

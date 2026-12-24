@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { BrandWordmark } from './BrandLogo'
 import { DemoBadge } from './DemoBadge'
+import { SkipLink } from './SkipLink'
 
 /** The customer-facing phone app.
  *
@@ -34,12 +35,7 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
   return (
     <div data-shell="customer-app" className="flex min-h-viewport justify-center bg-page-alt font-ui">
       <div data-shell-frame className="flex h-viewport w-full max-w-[430px] flex-col border-x border-border bg-page">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
-        >
-          {t('Skip to main content')}
-        </a>
+        <SkipLink />
         <header className="flex flex-shrink-0 items-center gap-2 bg-salis-navy text-white py-2 pt-[calc(0.5rem+var(--safe-top))] ps-[calc(1rem+var(--safe-start))] pe-[calc(0.5rem+var(--safe-end))]">
           <BrandWordmark size="md" className="flex-1" />
           <DemoBadge compact />

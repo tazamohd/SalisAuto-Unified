@@ -495,7 +495,7 @@
       "title": "agency-accessibility-auditor",
       "desc": "Keep WCAG 2.2 AA and the keyboard-only golden journeys passing as screens change.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -795,7 +795,7 @@
       "title": "agency-technical-writer",
       "desc": "Keep the hand-written docs true while the generated ones regenerate themselves.",
       "owner": "",
-      "status": "active",
+      "status": "done",
       "up": [
         "D7"
       ]

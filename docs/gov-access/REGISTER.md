@@ -1090,3 +1090,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Notes on a job card (`job_card_notes`, migration 0196), checked, 2026-12-24** — none found, none added, none touched. A note is the workshop's own words, stored and read here; nothing is sent to an authority or a provider.
 
 **Multi-point inspection (`WorkshopInspection`, BOARD-008), checked, 2026-12-24** — none found, none added, none touched. Findings, readings and photos are the workshop's own records; nothing is sent to an inspection authority or read from one.
+
+**Keyboard access in the app shell (`SkipLink`, `GlobalSearchPalette`), checked, 2026-12-24** — none found, none added, none touched. Focus order and focus rings only; nothing leaves the browser that did not before.

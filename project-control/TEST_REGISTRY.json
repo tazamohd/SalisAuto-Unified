@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1256,
-    "cases": 11959,
+    "cases": 11961,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8693,
+      "UNIT_OR_API": 8695,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -1310,7 +1310,7 @@
         "sidebar groups fold and unfold from the keyboard",
         "a table row is reachable and Enter opens the record",
         "a sortable header is a button and announces its sort state",
-        "the command palette opens on Ctrl+K, traps focus and closes on Escape",
+        "the search palette opens on Ctrl+K, traps focus and gives it back on Escape",
         "a dialog returns focus to the control that opened it",
         "every focused control shows a visible ring"
       ],
@@ -19626,9 +19626,11 @@
       ],
       "cases": [
         "renders nothing until the shortcut first opens it",
-        "closes and reopens on the shortcut once loaded"
+        "closes and reopens on the shortcut once loaded",
+        "keeps Tab inside, and gives focus back to what opened it",
+        "runs a recent search with Enter on its button"
       ],
-      "caseCount": 2,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "owner"

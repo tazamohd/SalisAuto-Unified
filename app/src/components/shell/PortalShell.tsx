@@ -9,6 +9,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import type { RoleId } from '@/data/types'
 import { DemoBadge } from './DemoBadge'
+import { SkipLink } from './SkipLink'
 
 /** The chrome for a single-audience portal — technician, customer, and later
  *  supplier and procurement.
@@ -659,12 +660,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
 
   return (
     <div data-shell="portal" className="flex min-h-viewport flex-col bg-page-alt font-ui">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
-      >
-        {t('Skip to main content')}
-      </a>
+      <SkipLink />
       <header className="sticky top-0 z-20 border-b border-border bg-card pt-safe-top">
         <div className="mx-auto flex w-full max-w-[1240px] items-center gap-1 px-4 py-3 sm:gap-2.5">
           <NavLink
