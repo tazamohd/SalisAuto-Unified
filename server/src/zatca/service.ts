@@ -47,6 +47,7 @@ import {
   zatcaEgsUnits,
   zatcaSubmissions,
 } from '../db/schema'
+import { orgDay } from '../db/org-timezone'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { zatcaBaseUrl, type IntegrationConfig } from '../integrations/config'
 import { assertTransition } from '../writers/writers'
@@ -563,7 +564,7 @@ export class ZatcaService {
         /* On the invoice's branch (branch reports would otherwise lose B2B
          * revenue) and dated at its tax point, as a B2C invoice's is. */
         const issuedOn = invoice.issuedAt ? new Date(invoice.issuedAt) : settledAt
-        const invoiceDate = issuedOn.toISOString().slice(0, 10)
+        const invoiceDate = await orgDay(tx, invoice.orgId, issuedOn)
         /* F1-05: as on issue — the partner's term, kind and own receivable. */
         const counterparty = await customerDocumentPosting(
           tx,

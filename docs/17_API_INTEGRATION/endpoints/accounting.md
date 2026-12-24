@@ -67,7 +67,7 @@
 | POST | `/api/v1/accounting/payment-method-lines/bulk-delete` | accounting:? | token | `paymentMethodLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/payment-method-lines/bulk-update` | accounting:? | token | `paymentMethodLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/payment-method-lines/export` | accounting:? | token | `paymentMethodLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/payment-terms` | accounting:? | token | `paymentTerms` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/payment-terms` | accounting:? | token | `paymentTerms` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/payment-terms` | accounting:? | token | `paymentTerms` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/accounting/payment-terms/:id` | accounting:? | token | `paymentTerms` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/payment-terms/:id` | accounting:? | token | `paymentTerms` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -83,8 +83,8 @@
 | GET | `/api/v1/accounting/payments/:id/history` | accounting:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/payments/export` | accounting:? | token | `accountPayments` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/periods` | accounting:v | token | — | — | 1 | `server/src/routes/ledger.ts` |
-| POST | `/api/v1/accounting/periods/:period/lock` | accounting:a | token | — | — | 3 | `server/src/routes/ledger.ts` |
-| POST | `/api/v1/accounting/periods/:period/unlock` | accounting:a | token | — | — | 2 | `server/src/routes/ledger.ts` |
+| POST | `/api/v1/accounting/periods/:period/lock` | accounting:a | token | — | — | 4 | `server/src/routes/ledger.ts` |
+| POST | `/api/v1/accounting/periods/:period/unlock` | accounting:a | token | — | — | 3 | `server/src/routes/ledger.ts` |
 | GET | `/api/v1/accounting/reports/account-activity` | accounting:v | token | — | — | 5 | `server/src/routes/finance-statements.ts` |
 | GET | `/api/v1/accounting/reports/aging` | accounting:v | token | — | — | 4 | `server/src/routes/receivables.ts` |
 | GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | token | — | — | 4 | `server/src/routes/finance-statements.ts` |
