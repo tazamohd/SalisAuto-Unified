@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1246,
-    "cases": 11840,
+    "suites": 1248,
+    "cases": 11845,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 750,
+      "FINANCIAL_INTEGRITY": 754,
       "SECURITY": 352,
-      "UNIT_OR_API": 8520,
+      "UNIT_OR_API": 8521,
       "CONTRACT": 707,
       "DATA_FIDELITY": 23
     }
@@ -8806,6 +8806,21 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-RECEIVABLES-WHOLE-REGISTER-TEST-TSX",
+      "file": "app/tests/component/accounting/receivables-whole-register.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "lists every open invoice, as many as the Open Invoices tile counts"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-SECTION4-PHONE-TEST-TSX",
       "file": "app/tests/component/accounting/section4-phone.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13648,6 +13663,26 @@
       "caseCount": 6,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PAYMENT-DATE-DEFAULT-TEST-TSX",
+      "file": "app/tests/component/payment-date-default.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "opens on Riyadh's day after midnight there, and sends it",
+        "moves to the workshop's own day when its zone is read after the form opened",
+        "keeps a date the user chose",
+        "dates a journal entry by the day its form opened, not the day the screen did"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "accountant",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-PAYMENTSTATECHIP-TEST-TSX",
