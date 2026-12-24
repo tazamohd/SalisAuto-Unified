@@ -286,6 +286,128 @@ describe('cache invalidation and soft-delete', () => {
   })
 })
 
+describe('cross-branch consistency within one org', () => {
+  /** The matrix is org-level policy: `0077`'s unique index is
+   *  (org_id, module, role) with no branch_id, so only one cell per
+   *  org/module/role can exist. But `0077`'s `r_branch` policy is RESTRICTIVE
+   *  and hides a row whose `branch_id` is neither NULL nor `app_branch()`.
+   *
+   *  So if a write stamped the writer's branch, the same saved cell would be
+   *  visible to principals in that branch and invisible to everyone else —
+   *  and because the provider caches per org, whichever principal happened to
+   *  load first after an invalidation would decide authorization for the whole
+   *  org. These tests pin the invariant that makes that impossible: a cell
+   *  written through the route is branch-agnostic, and every principal in the
+   *  org reads the same answer regardless of load order.
+   *
+   *  The older suite missed this because its `insertCell` helper wrote
+   *  `branchId: null` directly, bypassing the route that did the stamping. */
+
+  it('writes org-level cells with no branch stamp', async () => {
+    const res = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix',
+      headers: await authHeaders('owner', { branchId: SEED.mainBranchId }),
+      payload: { module: 'customers', role: 'accountant', actions: '' },
+    })
+    expect(res.statusCode, res.body).toBe(201)
+
+    const rows = await withTenant(
+      harness.handle.db,
+      systemPrincipal(SEED.orgId, '01JTESTUSER00000000000000'),
+      async (tx) =>
+        tx
+          .select()
+          .from(rbacMatrix)
+          .where(and(eq(rbacMatrix.orgId, SEED.orgId), eq(rbacMatrix.module, 'customers'))),
+    )
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.branchId).toBeNull()
+  })
+
+  it('applies a deny written in branch 1 to a principal in branch 2', async () => {
+    /* `manager` is `scope: 'branch'` in ROLE_META, so `r_branch` actually
+     * narrows its reads — an `accountant` (scope `all`) would satisfy the
+     * policy's first disjunct and never exercise this. */
+    const written = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix',
+      headers: await authHeaders('owner', { branchId: SEED.mainBranchId }),
+      payload: { module: 'customers', role: 'manager', actions: '' },
+    })
+    expect(written.statusCode, written.body).toBe(201)
+
+    /* Branch 2 reads first after the write: the deny must still apply. A cell
+     * stamped with branch 1 would be invisible here and this would be 200. */
+    clearPermissionMatrixCacheForTests()
+    const secondBranch = await harness.app.inject({
+      method: 'GET',
+      url: '/api/v1/customers?pageSize=1',
+      headers: await authHeaders('manager', { branchId: SEED.secondBranchId }),
+    })
+    expect(secondBranch.statusCode, secondBranch.body).toBe(403)
+
+    /* And branch 1 agrees — the saved change is not branch-local. */
+    const mainBranch = await harness.app.inject({
+      method: 'GET',
+      url: '/api/v1/customers?pageSize=1',
+      headers: await authHeaders('manager', { branchId: SEED.mainBranchId }),
+    })
+    expect(mainBranch.statusCode, mainBranch.body).toBe(403)
+  })
+
+  it('reads the same matrix whichever branch loads it first', async () => {
+    /* Written through the route, so the row carries whatever the route stamps. */
+    const written = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix',
+      headers: await authHeaders('owner', { branchId: SEED.mainBranchId }),
+      payload: { module: 'customers', role: 'manager', actions: '' },
+    })
+    expect(written.statusCode, written.body).toBe(201)
+
+    for (const first of [SEED.secondBranchId, SEED.mainBranchId]) {
+      const second = first === SEED.mainBranchId ? SEED.secondBranchId : SEED.mainBranchId
+      clearPermissionMatrixCacheForTests()
+      const a = await loadPermissionMatrix(
+        harness.handle.db,
+        principal({ role: 'manager', branchId: first, scope: 'branch' }),
+      )
+      const b = await loadPermissionMatrix(
+        harness.handle.db,
+        principal({ role: 'manager', branchId: second, scope: 'branch' }),
+      )
+      expect(a.customers?.manager, `loaded first from ${first}`).toBe('')
+      expect(b.customers?.manager, `loaded second from ${second}`).toBe('')
+    }
+  })
+
+  it("does not let one branch's cached matrix answer for another", async () => {
+    const written = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix',
+      headers: await authHeaders('owner', { branchId: SEED.mainBranchId }),
+      payload: { module: 'customers', role: 'manager', actions: '' },
+    })
+    expect(written.statusCode, written.body).toBe(201)
+
+    /* Branch 1 loads and caches. Under an org-only key its entry would then
+     * answer for branch 2 as well, whatever RLS would have shown branch 2. */
+    clearPermissionMatrixCacheForTests()
+    const inBranch1 = await loadPermissionMatrix(
+      harness.handle.db,
+      principal({ role: 'manager', branchId: SEED.mainBranchId, scope: 'branch' }),
+    )
+    expect(inBranch1.customers?.manager).toBe('')
+
+    const inBranch2 = await loadPermissionMatrix(
+      harness.handle.db,
+      principal({ role: 'manager', branchId: SEED.secondBranchId, scope: 'branch' }),
+    )
+    expect(inBranch2.customers?.manager).toBe('')
+  })
+})
+
 describe('cross-tenant isolation', () => {
   it('does not apply another org\'s matrix cells', async () => {
     /* Deny accountant on the seed org only. */

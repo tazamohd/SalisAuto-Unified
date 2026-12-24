@@ -57,7 +57,12 @@ export async function createCell(
   const row = await repo.insertCell(tx, {
     id: ulid(),
     orgId: principal.orgId,
-    branchId: principal.branchId,
+    /* Org-level policy, so this must stay NULL. The unique index is
+     * (org_id, module, role) with no branch_id, so only one cell per
+     * org/module/role can exist. Stamping the writer's branch would let
+     * 0079's RESTRICTIVE r_branch policy hide the cell from principals in
+     * other branches, making authorization depend on who loaded it first. */
+    branchId: null,
     module: input.module,
     role: input.role,
     actions: input.actions,
@@ -145,7 +150,8 @@ export async function replaceMatrix(
         values.push({
           id: ulid(),
           orgId: principal.orgId,
-          branchId: principal.branchId,
+          /* Org-level policy: NULL, for the reason given in createCell. */
+          branchId: null,
           module: mod,
           role,
           actions,
