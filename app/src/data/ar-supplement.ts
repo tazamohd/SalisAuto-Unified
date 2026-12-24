@@ -4656,7 +4656,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Design port · technician floor tablet (2026-11) ─────────────────────────
   // TechJobs / TechJob / TechQC artboards. «فتح المهمة» and the supervisor
   // note are the artboards' own Arabic.
-  "No jobs here right now.": "لا مهام هنا الآن.",
   "Open the job": "فتح المهمة",
   "Back to My Jobs": "رجوع إلى مهامي",
   "No findings recorded on this job card.": "لا ملاحظات مسجّلة على هذه البطاقة.",

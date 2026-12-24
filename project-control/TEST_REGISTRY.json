@@ -24225,7 +24225,7 @@
       ],
       "cases": [
         "are no longer registered as screens",
-        "the kept list renders real job cards with counts and stage progress"
+        "the kept list renders real job cards with counts, the open ones up next"
       ],
       "caseCount": 2,
       "touches": [
