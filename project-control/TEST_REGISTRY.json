@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1234,
-    "cases": 11722,
+    "cases": 11723,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 707,
       "SECURITY": 347,
-      "UNIT_OR_API": 8450,
+      "UNIT_OR_API": 8451,
       "CONTRACT": 707,
       "DATA_FIDELITY": 23
     }
@@ -39724,7 +39724,8 @@
         "a write that names something that is not there",
         "a write that names another organization's real row",
         "a forbidden operation leaves no partial write behind",
-        "ADR-009 drift: single-column keys on tenant-scoped targets"
+        "ADR-009 drift: single-column keys on tenant-scoped targets",
+        "ADR-009 drift: references the schema claims but the database lacks"
       ],
       "cases": [
         "holds every Tier 1 and Tier 2 reference as a composite, tenant-scoped key",
@@ -39742,9 +39743,10 @@
         "refuses timesheets for the neighbour employee and a bank line matched to the neighbour receipt",
         "rolls the whole transaction back when one row of several is refused",
         "still writes the ordinary case: a payment against this org’s own invoice",
-        "gains no new single-column key, and keeps this record true"
+        "gains no new single-column key, and keeps this record true",
+        "every foreign key the tip snapshot declares exists in the migrated database"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": [
         "parts"
