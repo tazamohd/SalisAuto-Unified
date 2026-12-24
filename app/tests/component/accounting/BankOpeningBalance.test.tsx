@@ -203,6 +203,40 @@ describe('BankAccountManagement — the balance column', () => {
     expect(within(row).queryByRole('button', { name: /opening balance/ })).not.toBeInTheDocument()
   })
 
+  /** What the server answers a reader who does not see every branch. */
+  const WITHHELD = 'Balance available only to those who see every branch'
+  const withheld = (): BankAccountView[] =>
+    accounts().map((a) => (a.openingAsOf === null ? a : { ...a, movementSinceOpeningHalalas: null, balanceHalalas: null, balanceWithheld: 'branch_scope' }))
+
+  it('says a withheld balance is for those who see every branch, which is not "no opening balance"', async () => {
+    live(withheld())
+    renderWithProviders(<BankAccountManagement />, { role: 'manager', route: '/bank-accounts' })
+    await screen.findByText('Al Rajhi Reserve')
+
+    const row = rowOf('ANB Operating')
+    expect(within(row).getByText(WITHHELD)).toBeInTheDocument()
+    expect(within(row).queryByText('No opening balance')).not.toBeInTheDocument()
+    expect(within(row).queryByText('28,000.00 SAR')).not.toBeInTheDocument()
+    /* The opening balance and its day are the organization's record, shown. */
+    expect(within(row).getByText('20,000.00 SAR')).toBeInTheDocument()
+    expect(within(row).getByText('2026-11-01')).toBeInTheDocument()
+    expect(within(rowOf('RiyadPay Payroll')).queryByText('Overdrawn')).not.toBeInTheDocument()
+
+    const unopened = rowOf('Al Rajhi Reserve')
+    expect(within(unopened).getByText('No opening balance')).toBeInTheDocument()
+    expect(within(unopened).queryByText(WITHHELD)).not.toBeInTheDocument()
+  })
+
+  it('says it in Arabic, and still lets a branch’s accountant change what is recorded', async () => {
+    live(withheld())
+    renderWithProviders(<BankAccountManagement />, { role: 'accountant', language: 'ar', route: '/bank-accounts' })
+    await screen.findByText('Al Rajhi Reserve')
+    expect(arabic(WITHHELD)).not.toBe(WITHHELD)
+    const row = rowOf('ANB Operating')
+    expect(within(row).getByText(arabic(WITHHELD))).toBeInTheDocument()
+    expect(within(row).getByRole('button', { name: arabic('Change opening balance') })).toBeInTheDocument()
+  })
+
   it('offers the form only to a role that holds accounting:e', async () => {
     await mount('accountant')
     expect(within(rowOf('Al Rajhi Reserve')).getByRole('button', { name: 'Set opening balance' })).toBeInTheDocument()

@@ -39,7 +39,9 @@ export interface ExpenseRecordInput {
  *  `openingBalanceHalalas`, `openingAsOf`, `movementSinceOpeningHalalas` and
  *  `balanceHalalas`, or none of them: an account reports a balance only once
  *  an opening balance is recorded for it (FI6), and a negative one is an
- *  overdrawn account. `account` is null for lines imported with no label;
+ *  overdrawn account. A reader confined to a branch gets the opening balance
+ *  and its day only, with `balanceWithheld` saying why the rest is null.
+ *  `account` is null for lines imported with no label;
  *  that account can never take an opening balance. */
 export interface BankAccountView {
   account: string | null
@@ -56,10 +58,13 @@ export interface BankAccountView {
   lastStatementDate: string | null
   openingBalanceHalalas: number | null
   openingAsOf: string | null
-  /** The movement of the lines dated on or after `openingAsOf`. */
+  /** The movement of the lines dated after `openingAsOf`. */
   movementSinceOpeningHalalas: number | null
   /** The opening balance plus that movement. */
   balanceHalalas: number | null
+  /** Why an account with an opening balance has no balance here: the reader
+   *  does not see every branch's lines. Absent otherwise. */
+  balanceWithheld?: 'branch_scope'
 }
 
 export interface BankAccountSummaryView {

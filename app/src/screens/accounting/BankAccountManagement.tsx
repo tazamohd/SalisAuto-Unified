@@ -28,9 +28,14 @@ import { OpeningBalanceFormModal } from './BankOpeningBalanceForm'
  *  records an opening balance for an account (`PUT
  *  /accounting/bank-accounts/opening-balance`, the form beside the account),
  *  the screen says "no opening balance" and shows no figure. Once one is
- *  recorded, the balance is it plus the lines dated on or after its as-of
- *  day, and a negative balance is labelled overdrawn — orange, with an icon,
- *  never a colour alone.
+ *  recorded, the balance is it plus the lines dated after its as-of day, and
+ *  a negative balance is labelled overdrawn — orange, with an icon, never a
+ *  colour alone.
+ *
+ *  **And a reader who sees every branch.** The opening balance is the
+ *  organization's and a line can belong to a branch, so to a reader confined
+ *  to one the server sends the opening balance with the balance withheld, and
+ *  the screen says that — which is not "no opening balance".
  *
  *  There is still no bank-account master table: an account is a label on the
  *  statement lines, plus — where one is recorded — its opening balance.
@@ -172,14 +177,16 @@ export function BankAccountManagement() {
 /** An account's balance column. With no opening balance recorded, the label
  *  says so and no figure is drawn. With one, the balance, an "overdrawn"
  *  label when it is negative, and the two parts it is made of — the opening
- *  balance and the day — so the figure can be checked rather than trusted. */
+ *  balance and the day — so the figure can be checked rather than trusted.
+ *  With one recorded and the balance withheld (`balanceWithheld`), the two
+ *  parts and the reason, and still no figure called a balance. */
 function BalanceCell({ account, maySet, onSet }: { account: BankAccountView; maySet: boolean; onSet: () => void }) {
   const { t } = usePreferences()
   /* Lines imported with no account label have no account to record a
    * balance for. */
   const labelled = account.account !== null
 
-  if (account.balanceHalalas === null) {
+  if (account.balanceHalalas === null && !account.balanceWithheld) {
     return (
       <div className="flex flex-wrap items-center justify-end gap-2">
         <span className="inline-flex items-center gap-1.5 text-muted">
@@ -196,11 +203,19 @@ function BalanceCell({ account, maySet, onSet }: { account: BankAccountView; may
     )
   }
 
-  const overdrawn = account.balanceHalalas < 0
+  const balance = account.balanceHalalas
+  const overdrawn = balance !== null && balance < 0
   return (
     <div className="flex flex-col items-end gap-1">
       <span className="inline-flex flex-wrap items-center justify-end gap-2">
-        <Money halalas={account.balanceHalalas} className="font-semibold" />
+        {balance === null ? (
+          <span className="inline-flex items-center gap-1.5 text-start text-muted">
+            <Icon name="Info" size={13} className="flex-shrink-0" />
+            {t('Balance available only to those who see every branch')}
+          </span>
+        ) : (
+          <Money halalas={balance} className="font-semibold" />
+        )}
         {overdrawn ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-semibold text-salis-orange">
             <Icon name="AlertTriangle" size={12} />

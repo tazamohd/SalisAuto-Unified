@@ -11,7 +11,7 @@
  *   - who may: `accounting:e` — the accountant, not the owner, the manager or
  *     the front desk, and not a request with no token;
  *   - the balance, to the halala, read back out of PostgreSQL: the opening
- *     balance plus the lines dated on or after the as-of day, and only those;
+ *     balance plus the lines dated after the as-of day, and only those;
  *   - an overdrawn account, opened overdrawn and driven overdrawn;
  *   - an account with no opening balance reports none; a new account with an
  *     opening balance and no lines is listed;
@@ -19,7 +19,9 @@
  *     audit trail;
  *   - it posts nothing to the ledger;
  *   - a neighbouring organization records its own and never sees this one;
- *   - the table is tenant-isolated by policy, forced on every role. */
+ *   - the table is tenant-isolated by policy, forced on every role;
+ *   - a reader confined to a branch gets the opening balance and no balance,
+ *     and the reason, never a sum over the lines they happen to see. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { sql } from 'drizzle-orm'
@@ -27,6 +29,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import type { RoleId } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
+import { clearAccessCachesForTests } from '../src/security/user-access'
 import { SEED, startHarness, type Harness } from './harness'
 
 let h: Harness
@@ -510,5 +513,104 @@ describe('tenant isolation', () => {
     /* Through the API, a tenant's summary carries its own accounts only. */
     const theirs = (await allAccounts(NEIGHBOUR)).find((a) => a.account === 'FI6 Main')
     expect(theirs).toBeUndefined()
+  })
+})
+
+describe('a reader who sees one branch', () => {
+  const LABEL = 'FI6 Two Branches'
+  const BRANCH_ONLY = 'FI6 One Branch'
+  const UNOPENED = 'FI6 Branch Unopened'
+
+  async function branchLine(account: string, branchId: string, amountHalalas: number): Promise<void> {
+    await admin`insert into bank_statements
+        (id, org_id, branch_id, statement_date, description, reference, bank_account, amount_halalas, direction)
+      values
+        (${ulid()}, ${SEED.orgId}, ${branchId}, '2026-11-02', 'FI6 fixture', 'FI6', ${account}, ${amountHalalas}, 'credit')`
+  }
+
+  async function accountAs(role: RoleId, label: string): Promise<SummaryAccount & { balanceWithheld?: string }> {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/v1/accounting/bank-accounts/summary',
+      headers: { authorization: `Bearer ${await token(role)}` },
+    })
+    expect(res.statusCode, res.body).toBe(200)
+    const found = (res.json() as { accounts: SummaryAccount[] }).accounts.find((a) => a.account === label)
+    expect(found, `"${label}" is on the ${role}'s summary`).toBeDefined()
+    return found as SummaryAccount
+  }
+
+  beforeAll(async () => {
+    const elsewhere = ulid()
+    await admin`insert into branches (id, org_id, name) values (${elsewhere}, ${SEED.orgId}, 'FI6 second branch')`
+    await branchLine(LABEL, SEED.mainBranchId, 100_000)
+    await branchLine(LABEL, elsewhere, 700_000)
+    await branchLine(BRANCH_ONLY, SEED.mainBranchId, 100_000)
+    await branchLine(UNOPENED, SEED.mainBranchId, 100_000)
+    for (const label of [LABEL, BRANCH_ONLY]) {
+      expect((await record(opening(label, 1_000_000, '2026-11-01'))).statusCode).toBe(200)
+    }
+  })
+
+  it('gets the opening balance and no balance, while the accountant and the owner get the whole sum', async () => {
+    const manager = await accountAs('manager', LABEL)
+    /* 1,100,000 is the wrong figure this used to report: the organization's
+     * opening balance plus one branch's lines. */
+    expect(manager).toMatchObject({
+      openingBalanceHalalas: 1_000_000,
+      openingAsOf: '2026-11-01',
+      movementSinceOpeningHalalas: null,
+      balanceHalalas: null,
+      balanceWithheld: 'branch_scope',
+      /* Their own branch's movement is theirs to read. */
+      lineCount: 1,
+      netMovementHalalas: 100_000,
+    })
+    for (const role of ['accountant', 'owner'] as RoleId[]) {
+      const whole = await accountAs(role, LABEL)
+      expect(whole).toMatchObject({ lineCount: 2, movementSinceOpeningHalalas: 800_000, balanceHalalas: 1_800_000 })
+      expect(whole).not.toHaveProperty('balanceWithheld')
+    }
+  })
+
+  it('is told the same thing when no line is hidden, so the answer does not say whether one is', async () => {
+    const { account: _a, ...hidden } = await accountAs('manager', LABEL)
+    const { account: _b, ...none } = await accountAs('manager', BRANCH_ONLY)
+    expect(none).toEqual(hidden)
+  })
+
+  it('still reads "no opening balance" where none is recorded: that is not a withheld one', async () => {
+    const row = await accountAs('manager', UNOPENED)
+    expect(row).toMatchObject({ openingBalanceHalalas: null, openingAsOf: null, movementSinceOpeningHalalas: null, balanceHalalas: null })
+    expect(row).not.toHaveProperty('balanceWithheld')
+  })
+
+  it('records an opening balance when it may, and is answered without a balance', async () => {
+    /* An accountant the organization confines to their branch: `accounting:e`
+     * with a branch's sight. */
+    const policy = ulid()
+    await admin`insert into org_access_policy (id, org_id, branch_confinement, updated_by)
+      values (${policy}, ${SEED.orgId}, 'staff', ${subjectOf('owner')})`
+    clearAccessCachesForTests()
+    try {
+      const res = await record(opening(LABEL, 1_000_050, '2026-11-01'))
+      expect(res.statusCode, res.body).toBe(200)
+      expect(res.json()).toMatchObject({
+        account: LABEL,
+        openingBalanceHalalas: 1_000_050,
+        openingAsOf: '2026-11-01',
+        movementSinceOpeningHalalas: null,
+        balanceHalalas: null,
+        balanceWithheld: 'branch_scope',
+      })
+      const fresh = await record(opening('FI6 Confined New', 5_000, '2026-11-01'))
+      expect(fresh.statusCode, fresh.body).toBe(200)
+      expect(fresh.json()).toMatchObject({ openingBalanceHalalas: 5_000, balanceHalalas: null, balanceWithheld: 'branch_scope' })
+    } finally {
+      await admin`delete from org_access_policy where id = ${policy}`
+      clearAccessCachesForTests()
+    }
+    /* The write is the organization's: the owner reads the whole balance. */
+    expect(await accountAs('owner', LABEL)).toMatchObject({ balanceHalalas: 1_800_050 })
   })
 })

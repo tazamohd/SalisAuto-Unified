@@ -639,15 +639,26 @@ function asMatchConflict(error: unknown): unknown {
 }
 /* ============================================================ use cases */
 
+/** Whether row-level security shows this principal every statement line of the
+ *  organization. The scopes named are the ones `r_branch` lets through
+ *  (`drizzle/0005`); any other is confined to a branch, and a scope added
+ *  later is taken for confined until somebody says otherwise here. */
+function seesEveryLine(principal: Principal): boolean {
+  return principal.scope === 'all' || principal.scope === 'org' || principal.scope === 'platform'
+}
+
 /** Per-account figures and their totals, summed in SQL over every statement
  *  line the tenant holds. An account's **balance** is reported only once it
  *  has an opening balance (`setOpeningBalance`): before that the three
  *  balance fields are null, because an imported statement says how an
- *  account moved and never what it held. The totals cover lines only — a sum
- *  of balances would leave out every account without an opening balance and
- *  read low by exactly those. */
-export async function accountSummary(tx: Tx, orgId: string) {
-  const accounts: AccountSummaryRow[] = await repo.summariseAccounts(tx, orgId)
+ *  account moved and never what it held. A reader who does not see every
+ *  branch is told the balance is withheld (`seesEveryLine`). The totals cover
+ *  lines only — a sum of balances would leave out every account without an
+ *  opening balance and read low by exactly those. */
+export async function accountSummary(tx: Tx, principal: Principal) {
+  const accounts: AccountSummaryRow[] = await repo.summariseAccounts(tx, principal.orgId, {
+    everyLine: seesEveryLine(principal),
+  })
   const total = (pick: (row: AccountSummaryRow) => number) => accounts.reduce((sum, row) => sum + pick(row), 0)
   return {
     accounts,
@@ -719,8 +730,9 @@ export async function setOpeningBalance(
   })
 
   /* Read back through the same query the screen reads, so what the route
-   * returns is what the screen will show — balance included. */
-  const summary = await repo.summariseAccounts(tx, principal.orgId)
+   * returns is what the screen will show — balance included, or withheld
+   * from a writer who does not see every branch. */
+  const summary = await repo.summariseAccounts(tx, principal.orgId, { everyLine: seesEveryLine(principal) })
   const row = summary.find((candidate) => candidate.account === account)
   if (!row) throw new Error(`bank account ${account}: not in its own organization's summary after recording`)
   return row
