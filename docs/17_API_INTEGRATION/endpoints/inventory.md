@@ -10,7 +10,7 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 75 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-20 · 75 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 | POST | `/api/v1/inventory` | inventory:? | token | `parts` | — | 31 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/inventory/:id/movement` | inventory:e | token | — | yes | 12 | `server/src/routes/inventory.ts` |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | token | — | — | 5 | `server/src/routes/inventory.ts` |

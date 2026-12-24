@@ -136,7 +136,7 @@ export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisi
       /* D-002 names one of the organization's existing payment terms: the id
        * must be an active term this organization keeps, not an arbitrary
        * ULID and not a term another organization owns. */
-      if (key === 'finance.defaultPaymentTermsDays') {
+      if (key === 'finance.defaultPaymentTermId') {
         const exists = await orgDecisions.paymentTermExists(tx, principal.orgId, value as string)
         if (!exists) throw badRequest('Choose one of the payment terms this organization keeps.', 'value')
       }

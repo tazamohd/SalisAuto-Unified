@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 136 API endpoints and 3 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 135 API endpoints and 3 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -52,13 +52,13 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `drivers` | `org_id` | `organizations` | mandatory | FK |
 | `drivers` | `branch_id` | `branches` | optional | **convention only** |
 | `drivers` | `vehicle_id` | `vehicles` | optional | **convention only** |
-| `vehicles` | `org_id` | `customers` | mandatory | FK |
+| `vehicles` | `org_id` | `organizations` | mandatory | FK |
 | `vehicles` | `branch_id` | `branches` | optional | **convention only** |
 | `vehicles` | `customer_id` | `customers` | optional | FK |
 | `tyres` | `org_id` | `organizations` | mandatory | FK |
 | `tyres` | `branch_id` | `branches` | optional | **convention only** |
 | `tyres` | `tyre_set_id` | `tyre_sets` | mandatory | **convention only** |
-| `tyres` | `vehicle_id` | `vehicles` | mandatory | **convention only** |
+| `tyres` | `vehicle_id` | `vehicles` | mandatory | FK |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -175,12 +175,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-parties/bulk-delete` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/vehicle-parties/bulk-update` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/vehicle-parties/export` | vehicles:? | generated | — | 1 |
-| GET | `/api/v1/vehicle-presence` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:? | generated | — | 25 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 36 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 35 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |
@@ -324,7 +323,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `loanerStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **6 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 of 19 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

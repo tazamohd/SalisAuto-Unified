@@ -17,6 +17,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { jobCards } from './jobs'
 import { organizations } from './organizations'
 import { branches } from './tenancy'
 import { vehicles } from './customers-vehicles'
@@ -128,9 +129,10 @@ export const partBranchStock = pgTable(
     orgId: varchar('org_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => organizations.id, { onDelete: 'restrict' }),
-    partId: varchar('part_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => parts.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, part_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
     branchId: varchar('branch_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => branches.id, { onDelete: 'restrict' }),
@@ -138,6 +140,13 @@ export const partBranchStock = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
+    /** ADR-009 Tier 1 straggler (`drizzle/0189`): the part whose on-hand stock this row IS (missed in 0188).
+     *  A single-column key until `0189`. */
+    part: foreignKey({
+      name: 'part_branch_stock_part_fk',
+      columns: [t.orgId, t.partId],
+      foreignColumns: [parts.orgId, parts.id],
+    }).onDelete('restrict'),
     pk: primaryKey({ name: 'part_branch_stock_pk', columns: [t.orgId, t.partId, t.branchId] }),
     byBranch: index('part_branch_stock_branch_idx').on(t.orgId, t.branchId),
   }),
@@ -154,9 +163,11 @@ export const reorderRules = pgTable(
   'reorder_rules',
   {
     ...tenant,
-    partId: varchar('part_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => parts.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, part_id)` key in the table
+     *  config below. `drizzle/0188` converted it but left this
+     *  single-column `.references()` behind, so the schema claimed a key the
+     *  database no longer had; `0189` removes the claim. */
+    partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
     reorderPoint: integer('reorder_point').notNull(),
     reorderQty: integer('reorder_qty').notNull(),
     preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }).references(
@@ -178,6 +189,13 @@ export const reorderRules = pgTable(
       .on(t.orgId, t.partId)
       .where(sql`${t.deletedAt} is null`),
     byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the part whose stock the reorder
+     *  quantity replenishes. A single-column key until `0188`. */
+    part: foreignKey({
+      name: 'reorder_rules_part_fk',
+      columns: [t.orgId, t.partId],
+      foreignColumns: [parts.orgId, parts.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -352,9 +370,19 @@ export const customerPartWarranties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): the job that fitted the warranted part.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'customer_part_warranties_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     byVehicle: index('customer_part_warranties_vehicle_idx').on(t.orgId, t.vehicleId, t.warrantyEnd),
     byJob: index('customer_part_warranties_job_idx').on(t.orgId, t.jobCardId),
     byOrg: index('customer_part_warranties_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 (`drizzle/0188`): a legal target for the claims made against a
+     *  warranty. */
+    orgScopedId: uniqueIndex('customer_part_warranties_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -387,5 +415,18 @@ export const partWarrantyClaims = pgTable(
     numberPerOrg: uniqueIndex('part_warranty_claims_org_number_idx').on(t.orgId, t.claimNumber),
     byWarranty: index('part_warranty_claims_warranty_idx').on(t.orgId, t.partWarrantyId),
     byOrg: index('part_warranty_claims_org_idx').on(t.orgId, t.branchId, t.status),
+    /* ADR-009 Tier 1 (`drizzle/0188`): the warranty the claimed and recovered
+     *  amounts are taken against, and the supplier the recovery is claimed
+     *  from. Both were single-column keys until `0188`. */
+    warranty: foreignKey({
+      name: 'part_warranty_claims_part_warranty_fk',
+      columns: [t.orgId, t.partWarrantyId],
+      foreignColumns: [customerPartWarranties.orgId, customerPartWarranties.id],
+    }).onDelete('restrict'),
+    supplier: foreignKey({
+      name: 'part_warranty_claims_supplier_fk',
+      columns: [t.orgId, t.supplierId],
+      foreignColumns: [suppliers.orgId, suppliers.id],
+    }).onDelete('restrict'),
   }),
 )

@@ -29,7 +29,7 @@ export async function storedDecisionsByKey(tx: Tx, principal: Principal): Promis
 }
 
 /** Whether `id` names an active payment term of the organization; the route
- *  checks it before storing D-002 (`finance.defaultPaymentTermsDays`). */
+ *  checks it before storing D-002 (`finance.defaultPaymentTermId`). */
 export function paymentTermExists(tx: Tx, orgId: string, id: string): Promise<boolean> {
   return repo.paymentTermExists(tx, orgId, id)
 }

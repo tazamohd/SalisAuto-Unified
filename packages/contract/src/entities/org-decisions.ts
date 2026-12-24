@@ -70,7 +70,7 @@ export const ORG_DECISIONS = {
    *  accountant who keeps the books and holds `accounting`. A role that
    *  holds neither can neither see it nor change it. The route also checks
    *  that the id names an active payment term of this organization. */
-  'finance.defaultPaymentTermsDays': {
+  'finance.defaultPaymentTermId': {
     schema: ulid,
     module: 'settings',
     /* The accountant's module as well: this is the organization's standing

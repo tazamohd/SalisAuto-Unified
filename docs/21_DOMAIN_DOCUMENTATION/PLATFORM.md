@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-20
 
 ## Purpose and scope
 
@@ -97,7 +97,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/admin/sso` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/admin/sso` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 3 |
-| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 10 |
+| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 11 |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | explicit | — | 3 |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | explicit | — | 1 |
@@ -105,8 +105,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/admin/user-access-grants/:id` | admin:d | explicit | — | 2 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
-| GET | `/api/v1/branches` | dashboard:? | generated | — | 8 |
-| POST | `/api/v1/branches` | admin:c | explicit | — | 7 |
+| GET | `/api/v1/branches` | dashboard:? | generated | — | 9 |
+| POST | `/api/v1/branches` | admin:c | explicit | — | 8 |
 | GET | `/api/v1/branches/:id` | dashboard:? | generated | — | 4 |
 | PATCH | `/api/v1/branches/:id` | dashboard:? | generated | — | 4 |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | 1 |
@@ -212,7 +212,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 5 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |

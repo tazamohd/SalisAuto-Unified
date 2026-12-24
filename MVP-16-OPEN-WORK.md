@@ -245,6 +245,12 @@ guard is the right layer.
 Note `port-design` is **not** part of `npm run gates`, which is how this
 happened without CI noticing.
 
+**Superseded (2026-12-20):** the guards described in this section were removed.
+`nav.ts`, `rbac.ts`, `screens.ts`, `tables.ts`, `spec-screens.ts` and
+`spec-screen-details.ts` are now labelled authored files and `port-design` no
+longer reads or writes them; `app/tests/port-design-authored.test.ts` replaces
+`port-design-guards.test.ts`.
+
 ---
 
 ## 5. Optional work — designed, never written

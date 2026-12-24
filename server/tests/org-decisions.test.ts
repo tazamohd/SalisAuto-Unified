@@ -91,7 +91,7 @@ describe('org settings', () => {
  *  and the accountant — who holds no `settings` grant at all — can neither see
  *  nor change it. */
 describe('the default payment terms setting (D-002)', () => {
-  const TERMS_KEY = 'finance.defaultPaymentTermsDays'
+  const TERMS_KEY = 'finance.defaultPaymentTermId'
   let termId = ''
 
   beforeAll(async () => {

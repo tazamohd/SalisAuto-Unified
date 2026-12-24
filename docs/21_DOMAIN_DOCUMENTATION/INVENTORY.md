@@ -45,6 +45,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
+| `parts` | `org_id` | `organizations` | mandatory | FK |
 | `parts` | `branch_id` | `branches` | optional | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
@@ -221,7 +222,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 lifecycle (`toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **1 of 1 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence
 

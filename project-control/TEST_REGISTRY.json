@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1215,
-    "cases": 11556,
+    "suites": 1234,
+    "cases": 11722,
     "byKind": {
-      "INVENTORY_INTEGRITY": 465,
+      "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 705,
+      "FINANCIAL_INTEGRITY": 707,
       "SECURITY": 347,
-      "UNIT_OR_API": 8317,
-      "CONTRACT": 710,
+      "UNIT_OR_API": 8450,
+      "CONTRACT": 707,
       "DATA_FIDELITY": 23
     }
   },
@@ -7224,6 +7224,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-ADMIN-ADD-STAFF-WARNING-TEST-TSX",
+      "file": "app/tests/admin-add-staff-warning.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Add Staff - the warning the server sent"
+      ],
+      "cases": [
+        "shows the warning, and the account that was still created",
+        "says nothing when the server sent no warning",
+        "shows the warning in Arabic"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ADMIN-BRANCHES-CREATE-TEST-TSX",
       "file": "app/tests/admin-branches-create.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8999,6 +9019,11 @@
           "method": null,
           "path": "/branches",
           "norm": "branches"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
         },
         {
           "method": null,
@@ -12982,6 +13007,37 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-OPEN-PURCHASE-ORDERS-TEST-TSX",
+      "file": "app/tests/component/open-purchase-orders.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the open purchase orders"
+      ],
+      "cases": [
+        "counts the three open statuses and nothing else, in the portal",
+        "counts the same orders on the parts dashboard",
+        "counts the same orders on the procurement dashboard"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/procurement-portal",
+          "norm": "procurement-portal"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-OPERATIONAL-LISTS-SCALE-TEST-TSX",
       "file": "app/tests/component/operational-lists-scale.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13034,6 +13090,228 @@
         "superadmin",
         "owner",
         "test"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-APPROVER-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-approver.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SignOnBehalfAction — the approver"
+      ],
+      "cases": [
+        "is hidden from the user who approved the estimate",
+        "is offered to a different user"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-PROFILE-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-profile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SigningSecurityCard — PIN",
+        "SigningSecurityCard — passkeys"
+      ],
+      "cases": [
+        "asks for a fresh code before it shows the PIN form",
+        "keeps Save PIN disabled until the code is in and the PIN is 4 to 6 digits typed twice",
+        "saves with the code and challenge, and keeps the trusted-device token",
+        "shows the server’s refusal of a wrong code and keeps the form",
+        "lists each trusted device and revokes one after a confirmation",
+        "points to a reset when the PIN was switched off",
+        "offers to forget the device token held here, locally",
+        "lists the saved passkeys and removes one after a confirmation",
+        "says so when there are none",
+        "asks for a fresh code before the device step"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-PUBLIC-LINK-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-public-link.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateApproval — the public link signs with a one-time code only"
+      ],
+      "cases": [
+        "offers the code and no passkey, PIN or method choice"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — passkey",
+        "Login — PIN"
+      ],
+      "cases": [
+        "offers a passkey beside the code and password forms",
+        "does not offer a passkey in a browser that cannot run one",
+        "signs in with the server’s challenge and assertion and lands on the role’s page",
+        "says the check was cancelled and signs nobody in",
+        "says passkeys are unavailable when the deployment has no relying party",
+        "is not offered on a device that was never trusted",
+        "is offered on a trusted device, validates the PIN and sends the device token with it",
+        "refuses with one sentence and clears the PIN",
+        "forgets the device on request, which hides the PIN option"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/providers",
+          "norm": "auth/providers"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/challenge",
+          "norm": "auth/biometric/challenge"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/verify",
+          "norm": "auth/biometric/verify"
+        },
+        {
+          "method": null,
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": null,
+          "path": "/auth/customer/pin/sign-in",
+          "norm": "auth/customer/pin/sign-in"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNING-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signing.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerApproval — choosing how to sign",
+        "CustomerApproval — how it was signed",
+        "Sign on the customer’s behalf"
+      ],
+      "cases": [
+        "offers a code, a passkey and a PIN to a signed-in customer, and the code stays the default",
+        "offers the code only to staff, who are not the customer",
+        "shows shop approval and customer signature as separate states and keeps signing open",
+        "keeps Sign with PIN disabled until the PIN is 4 to 6 digits, then signs against the shown total",
+        "keeps only digits and at most six of them in the PIN field",
+        "says the attempts left after a wrong PIN, and clears the field",
+        "treats a 422 wrong PIN as a refusal, not a sign-out, and sends the estimate version",
+        "points to a reset when the PIN has been switched off",
+        "says when the PIN is locked, in minutes",
+        "signs with a passkey against the version and total the customer is shown",
+        "asks for a refresh when the estimate changed before the passkey signed it (409)",
+        "shows a refused passkey as a plain sentence and signs nothing",
+        "shows the note and the way the customer agreed for a signature a staff member recorded",
+        "needs a note of 10 to 500 characters, counts live, and says it is not shop approval",
+        "refuses a note over 500 characters",
+        "sends the trimmed note and the chosen method, then closes",
+        "leaves the method out when none is chosen",
+        "keeps the dialog open and shows the server’s refusal"
+      ],
+      "caseCount": 18,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "advisor",
+        "technician",
+        "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNUP-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signup.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Customer sign-up — the optional PIN",
+        "Customer sign-up — the optional passkey"
+      ],
+      "cases": [
+        "is optional: the code alone verifies, with the session asked for and no PIN sent",
+        "refuses a trivial PIN, a repeated digit or a run, before sending anything",
+        "refuses a PIN that is not 4 to 6 digits, or not typed twice the same, before sending anything",
+        "sends the PIN with the code and keeps the device token it is given",
+        "falls back to the old hand-over to sign-in when the server opens no session",
+        "can be skipped, and skipping lands on the portal with nothing enrolled",
+        "can be completed: the passkey is saved, then Continue lands on the portal",
+        "stays on the step with a plain sentence when the device step fails",
+        "offers a new code after a short wait, and uses the new one",
+        "says passkeys are unavailable when the server refuses with 503",
+        "is not offered when the browser has no WebAuthn",
+        "is not offered when the server says no relying party is configured"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-register",
+          "norm": "customer-register"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
       ]
     },
     {
@@ -15600,6 +15878,7 @@
       ],
       "cases": [
         "sends the chosen job, the part, the quantity and the reason",
+        "picks the part from the catalogue rather than typing a SKU",
         "shows the server’s refusal instead of a success",
         "lists requested, approved, declined and issued parts with the decision note, and no prices",
         "names the open decision and offers no approval while D-096 is unset",
@@ -15612,7 +15891,7 @@
         "keeps the loading, empty and no-API states on a phone",
         "says so on a phone when the read fails"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -17282,6 +17561,7 @@
         "shows the per-device DTC readings from diagnostics.readings",
         "handles the SMS 503 as the honest not-connected state",
         "completes the sign-off when the code verifies and a signature is captured",
+        "keeps the confirmation after the refetch shows the estimate signed",
         "a wrong code keeps the input and says how many attempts remain",
         "an expired challenge says so and offers a new code",
         "keeps Verify code disabled for a code shorter than the server accepts",
@@ -17294,7 +17574,7 @@
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason"
       ],
-      "caseCount": 25,
+      "caseCount": 26,
       "touches": [
         {
           "method": null,
@@ -19227,6 +19507,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-INVENTORY-BRANCH-SCOPE-TEST-TSX",
+      "file": "app/tests/inventory-branch-scope.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "The inventory scope line"
+      ],
+      "cases": [
+        "names the branch instead of printing its id",
+        "names the branch in Arabic when the session is in Arabic",
+        "names a branch that is not on the first page of the directory",
+        "says the name needs the server when there is no server to read it from",
+        "says the same in Arabic"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
       "file": "app/tests/inventory-branch-stock.test.tsx",
       "kind": "INVENTORY_INTEGRITY",
@@ -19320,7 +19621,7 @@
         "draws none either when the server says the role cannot see orders",
         "reads every page, chips the parts on order, filters to them, and stops offering Reorder",
         "narrows the list to one warehouse zone",
-        "says the fixture stock is valued at sell price, because it carries no cost",
+        "says the fixture stock is valued at cost, and names the parts nobody priced",
         "shows units on hand instead of a value to a role that may see neither price nor cost",
         "draws the breadcrumb and the board’s title",
         "heads the screen with the low and out counts, and keeps the cards tappable"
@@ -19371,7 +19672,6 @@
         "recording a movement",
         "reservations hold stock without moving it",
         "adding a part",
-        "the parts that carry no cost",
         "permissions are explained, never merely hidden",
         "Arabic",
         "at 390px, the designed mobile layout",
@@ -19414,9 +19714,6 @@
         "lets a consumption draw on the reservation, bounded by the hold",
         "validates the opening quantity as whole units before anything is sent",
         "sends the price in halalas and creates the part",
-        "refuses a new part with no cost typed, before anything is sent",
-        "shows how many parts are unpriced, narrows to them, and saves a typed cost",
-        "offers the way to type a cost on the Pricing tab too",
         "gives a technician the stock figures and no way to move them",
         "drops the price column for a role that may not see purchase price",
         "refuses the whole Pricing tab to a role that may see neither price nor cost",
@@ -19427,7 +19724,7 @@
         "opens the movement form as a full-screen sheet a thumb can reach",
         "shows the load failure with a retry rather than an empty table"
       ],
-      "caseCount": 48,
+      "caseCount": 45,
       "touches": [
         {
           "method": null,
@@ -19442,7 +19739,6 @@
       ],
       "touchesRoles": [
         "parts",
-        "owner",
         "technician"
       ]
     },
@@ -19472,6 +19768,27 @@
         "parts",
         "technician"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-INVENTORY-STOCK-COST-TEST-TSX",
+      "file": "app/tests/inventory-stock-cost.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the stock valuation",
+        "the count of parts with no cost"
+      ],
+      "cases": [
+        "values the stock at cost, counting a part with no cost as zero",
+        "still keeps the cost away from a role that may not see it",
+        "warns on the stock tile when a part carries no cost",
+        "says nothing extra when every part carries a cost",
+        "says one and many in English",
+        "says one, two, few, many and other in Arabic"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-INVENTORY-TRANSPORT-TEST-TS",
@@ -20473,9 +20790,11 @@
       ],
       "cases": [
         "prefills what is outstanding and books it under an idempotency key",
+        "sends the reader back to the purchase-order list, not to the order form",
         "asks for over-receipt approval before sending overReceiptApproved",
         "tells a role that may view but not receive why it cannot",
         "issues an approved part request waiting on one of the order SKUs",
+        "says the server's refusal of an issue in the reader's language",
         "shows the empty state for an order with no lines",
         "shows a load error with Retry when the order cannot be read",
         "keeps the barcode scan, short-delivery choice and invoice photo as not-available regions",
@@ -20506,7 +20825,7 @@
         "reads the part from ?id=",
         "with no part offers the parts to choose from rather than the first one"
       ],
-      "caseCount": 33,
+      "caseCount": 35,
       "touches": [
         {
           "method": null,
@@ -20517,6 +20836,11 @@
           "method": null,
           "path": "/goods-receipt/:poId",
           "norm": "goods-receipt/*"
+        },
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
         },
         {
           "method": null,
@@ -20551,21 +20875,17 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-PORT-DESIGN-GUARDS-TEST-TS",
-      "file": "app/tests/port-design-guards.test.ts",
+      "id": "TS-APP-TESTS-PORT-DESIGN-AUTHORED-TEST-TS",
+      "file": "app/tests/port-design-authored.test.ts",
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "the generator refuses to drop curated navigation"
+        "port-design owns only the files that derive from the design bundle"
       ],
       "cases": [
-        "reports the nav entry it would lose instead of writing the file",
-        "reports the spec screens it would lose",
-        "reports the spec details it would lose",
-        "leaves the guarded files exactly as they were",
-        "names the missing design source, so the fix is actionable"
+        "the generator has no overwrite escape hatch or skip bookkeeping left"
       ],
-      "caseCount": 5,
+      "caseCount": 1,
       "touches": [],
       "touchesRoles": []
     },
@@ -21123,15 +21443,19 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "app",
       "describes": [
-        "the purchase-order board — sending an order to the supplier"
+        "the purchase-order board — sending an order to the supplier",
+        "the purchase-order board — moving the expected date of an approved order"
       ],
       "cases": [
         "offers the send on an approved order and calls the server when it is confirmed",
         "does not send when the confirmation is dismissed",
         "offers no send on a draft order — it is not approved yet",
-        "offers no send to a role that may not edit procurement orders"
+        "offers no send to a role that may not edit procurement orders",
+        "says the server's refusal of a passed delivery date in the reader's language",
+        "saves the new date and nothing else",
+        "refuses a date that has passed without asking the server"
       ],
-      "caseCount": 4,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "procurement",
@@ -21561,6 +21885,7 @@
         "draws the breadcrumb, the title and the parts-flow stepper",
         "an empty order shows its empty state until a line is added",
         "the stepper moves a line’s quantity, its amount and the total, and stops at one",
+        "refuses an expected delivery date before the order date",
         "preselects the supplier the Suppliers screen linked with, and shows its contact",
         "a linked supplier past the list’s first page is read by id and named on the order",
         "a linked supplier that cannot be read blocks the order instead of saving its id as the name",
@@ -21569,7 +21894,7 @@
         "a role that may not raise orders sees the notice and the approvals panel, no form",
         "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -21585,6 +21910,34 @@
           "method": null,
           "path": "/parts-network/requests",
           "norm": "parts-network/requests"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PURCHASE-ORDERS-LIST-TEST-TSX",
+      "file": "app/tests/purchase-orders-list.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the purchase-order list"
+      ],
+      "cases": [
+        "writes the dates with the app\\'s date formatter, not as API instants",
+        "writes the expected date as the day it names, for a reader west of Greenwich",
+        "offers a role that may raise an order the button to raise one",
+        "offers no button to a role that may not raise an order",
+        "flags an order that is late, and only an order that is late"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
         }
       ],
       "touchesRoles": [
@@ -21654,7 +22007,7 @@
       ],
       "cases": [
         "defines exactly 15 roles",
-        "defines exactly 39 modules",
+        "defines exactly 40 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -21977,6 +22330,48 @@
         "accountant",
         "owner",
         "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-REGISTRY-APPOINTMENTS-DATE-TEST-TSX",
+      "file": "app/tests/registry-appointments-date.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The appointment list - the day column"
+      ],
+      "cases": [
+        "shows the booking day in its own column, formatted for the session language",
+        "pins the day as a Latin run, so an Arabic page does not reorder it",
+        "says nothing rather than inventing a day for a booking that carries none",
+        "shows the day in Arabic when the session is in Arabic"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-REGISTRY-APPOINTMENTS-TECHNICIAN-TEST-TSX",
+      "file": "app/tests/registry-appointments-technician.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The appointment list - the technician picker"
+      ],
+      "cases": [
+        "offers the technicians who are still here, and not the ones who have left",
+        "writes the chosen technician to the booking, by id and by name",
+        "takes the technician off the booking when Unassigned is chosen",
+        "shows the typed name for a booking that carries no roster id",
+        "reads the name instead of a control for a role that may not edit bookings"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "technician"
       ]
     },
     {
@@ -22315,6 +22710,36 @@
       ],
       "caseCount": 5,
       "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SETTINGS-HUB-BAYS-TEST-TSX",
+      "file": "app/tests/settings-hub-bays.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The settings hub cards"
+      ],
+      "cases": [
+        "links the bays card to the bay board",
+        "keeps the branch card on the branch directory",
+        "links to the path the app really serves for the bay screen"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
+        },
+        {
+          "method": null,
+          "path": "/branches",
+          "norm": "branches"
+        }
+      ],
       "touchesRoles": [
         "owner"
       ]
@@ -23086,8 +23511,7 @@
         "vehicleCreate schema",
         "customerCreate schema",
         "movementCreate schema",
-        "partCreate schema",
-        "partUpdate schema"
+        "partCreate schema"
       ],
       "cases": [
         "computes subtotal + 15% VAT for a simple invoice",
@@ -23203,12 +23627,9 @@
         "refuses a part with no cost on record",
         "defaults reorderLevel and openingStock to 0",
         "rejects a negative price",
-        "rejects a non-integer price",
-        "lets an edit omit the cost — the stored one stays",
-        "refuses an edit that clears the cost to null",
-        "refuses a negative cost on an edit"
+        "rejects a non-integer price"
       ],
-      "caseCount": 117,
+      "caseCount": 114,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -24524,7 +24945,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 15 roles × 39 modules × 6 actions",
+        "is the documented 15 roles × 40 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -25237,6 +25658,24 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-WORKSHOP-CALENDAR-DAY-TEST-TS",
+      "file": "app/tests/workshop-calendar-day.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the workshop's calendar day"
+      ],
+      "cases": [
+        "reads an evening instant as the next day, where UTC would still be on this one",
+        "reads an instant before the Riyadh midnight as the day before",
+        "reads a date column at UTC midnight as the day it was written for",
+        "has no day for a value that is not a date"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
       "file": "app/tests/workshop-delivery-close.test.tsx",
       "kind": "UNIT_OR_API",
@@ -25492,6 +25931,26 @@
         "isJobStage accepts precisely the contract stages"
       ],
       "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-TIME-ZONE-TEST-TSX",
+      "file": "app/tests/workshop-time-zone.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the workshop's time zone"
+      ],
+      "cases": [
+        "uses Asia/Riyadh only as the default",
+        "reads the day in the organization's zone when one is given",
+        "reads a stored date column as the day it was written, whatever the zone",
+        "uses the organization's recorded zone where the app knows it",
+        "falls back to Asia/Riyadh when the organization has not set a zone",
+        "falls back to Asia/Riyadh on a fixture build with no settings read"
+      ],
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },
@@ -26378,6 +26837,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PAYMENT-TERM-KEY-TEST-TS",
+      "file": "packages/contract/test/payment-term-key.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "the default payment-term setting key (D-002)"
+      ],
+      "cases": [
+        "exists under the name that says it holds a payment-term id",
+        "no longer answers to the old name that read like a number of days"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-PROCUREMENT-TEST-TS",
       "file": "packages/contract/test/procurement.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -26385,7 +26860,11 @@
       "describes": [
         "purchaseOrderSendBody",
         "checkPurchaseOrderSendable",
-        "PURCHASE_ORDER_STATUS_TRANSITIONS"
+        "checkPurchaseOrderExpectedDate",
+        "checkPurchaseOrderSendDate",
+        "checkPurchaseOrderAmendment",
+        "PURCHASE_ORDER_STATUS_TRANSITIONS",
+        "OPEN_PURCHASE_ORDER_STATUSES"
       ],
       "cases": [
         "takes an empty body — sending is an ordinary step, not an exception",
@@ -26395,10 +26874,23 @@
         "refuses an unapproved order — the approval is the control",
         "names an order that has already been sent",
         "refuses an order that is already receiving or received",
+        "lets an expected date on or after the order date through",
+        "refuses an expected date before the order date",
+        "checks nothing when there is no expected date, or no order date",
+        "says the same thing every time, so the screen can translate it",
+        "lets an expected date on or after the day the order is placed through",
+        "refuses an expected date that has passed, with the send step\\'s own sentence",
+        "lets a draft change anything",
+        "lets an approved order change its expected date and nothing else",
         "sends an approved order, and never a draft one",
-        "names every state the enum knows"
+        "names every state the enum knows",
+        "is exactly the orders whose goods have not all arrived",
+        "does not count a received order as open",
+        "does not count a draft or a closed order as open",
+        "names only statuses the purchase-order enum knows",
+        "leaves every status it does not name outside the open set"
       ],
-      "caseCount": 9,
+      "caseCount": 22,
       "touches": [],
       "touchesRoles": []
     },
@@ -27678,7 +28170,7 @@
         "assigns an unassigned job card to the recommended technician",
         "drafts a requisition on low stock — a draft, never a purchase",
         "files the notification in the branch of the job, not the trigger’s",
-        "values the low-stock draft at the part\\'s own cost, never at a number of its own making",
+        "skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0",
         "stops running a rule whose author no longer holds aiadmin",
         "stops the moment the kill switch is thrown again",
         "dry-runs a rule without acting, and records the dry run",
@@ -35944,6 +36436,202 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+      "file": "server/tests/customer-pin-passkey.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "setting a PIN",
+        "signing an estimate with the PIN",
+        "PIN sign-in",
+        "the trusted-device list",
+        "the PIN lockout",
+        "a customer passkey",
+        "sign-up",
+        "the credential-change code"
+      ],
+      "cases": [
+        "is for customers only",
+        "needs the fresh code: a wrong code and a missing challenge are refused, the right one sets it",
+        "is invisible to staff — the owner included — in both tables",
+        "refuses a trivial PIN — one digit repeated or a plain run — before the code is spent",
+        "refuses a PIN that is not 4–6 digits",
+        "a PIN-change code cannot sign an estimate (the bindings differ)",
+        "signs with the `_version` and `totalHalalas` the customer’s own estimate read returns",
+        "signs at the total the customer saw — channel pin, no challenge, status untouched",
+        "refuses a total or version that moved (409), no version (400), another customer’s estimate (404), a signed one (409) and staff (403)",
+        "needs the device token and the PIN together",
+        "trusts another device only with a fresh code",
+        "changing the PIN revokes every old device and trusts the one that changed it",
+        "lists the caller’s own active devices — label, dates — and never the token or its digest",
+        "revokes one of the caller’s own devices; that token then signs in to nothing",
+        "is the account’s own: another customer sees none and cannot revoke one (404); staff get 403",
+        "locks after five wrong tries for fifteen minutes, refuses the right PIN while locked, and audits each failure",
+        "holds across every device token, and counts and audits each try made while locked",
+        "after the lock runs out: the right PIN works, and a wrong one starts a fresh count of five",
+        "the third lock ends the PIN: devices revoked, every use refused, until it is set again with a code",
+        "is removed by its owner alone, and takes every trusted device and signature with it",
+        "cannot be enrolled from a session alone — so a stolen session cannot passkey-sign",
+        "is enrolled by the signed-in customer with a fresh code, and signs them in, username-less",
+        "signs an estimate against a challenge bound to it — channel passkey, challenge recorded",
+        "refuses a challenge issued for another estimate, and that challenge is spent",
+        "refuses another customer’s challenge without spending it",
+        "refuses a replayed assertion",
+        "refuses when the estimate changed after the challenge was issued (409)",
+        "is the customer’s own: staff get 403, another customer’s estimate 404",
+        "binds the challenge to the version and total the customer was shown: a mismatch is 409, a missing one 400",
+        "an edit between the customer’s read and “Sign with passkey” is refused before any challenge is issued",
+        "answers 503 naming WebAuthn when it is not configured, and writes nothing",
+        "sets the PIN beside the code, opens the session, and the PIN signs in on that device",
+        "opens the session on request, without a PIN",
+        "answers exactly as before without either flag",
+        "refuses a trivial PIN at sign-up before the code is checked",
+        "stores no PIN when the code is wrong",
+        "never sends or accepts the code on a staff-edited contact phone instead of the account's own",
+        "goes to the verified sign-in number, not the profile number the session just changed",
+        "is refused with no_phone to an account that has no sign-in number, for a PIN and for a passkey"
+      ],
+      "caseCount": 39,
+      "touches": [
+        {
+          "method": null,
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": null,
+          "path": "/sign-with-pin",
+          "norm": "sign-with-pin"
+        },
+        {
+          "method": null,
+          "path": "/passkey-sign",
+          "norm": "passkey-sign"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/customer/pin",
+          "norm": "auth/customer/pin"
+        },
+        {
+          "method": "PUT",
+          "path": "/auth/customer/pin",
+          "norm": "auth/customer/pin"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/verify-approval-otp",
+          "norm": "estimates/*/verify-approval-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimate.code}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/sign-with-pin",
+          "norm": "estimates/*/sign-with-pin"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/sign-in",
+          "norm": "auth/customer/pin/sign-in"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/devices",
+          "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/customer/pin/devices",
+          "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/${target.id}",
+          "norm": "auth/customer/pin/devices/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/not-a-ulid",
+          "norm": "auth/customer/pin/devices/not-a-ulid"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin",
+          "norm": "auth/customer/pin"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/passkey-sign/options",
+          "norm": "estimates/*/passkey-sign/options"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/enrol",
+          "norm": "auth/biometric/enrol"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/enrol/verify",
+          "norm": "auth/biometric/enrol/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/challenge",
+          "norm": "auth/biometric/challenge"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/verify",
+          "norm": "auth/biometric/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/passkey-sign",
+          "norm": "estimates/*/passkey-sign"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${estimate.id}/passkey-sign/options",
+          "norm": "estimates/*/passkey-sign/options"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/resend-otp",
+          "norm": "public/customers/resend-otp"
+        },
+        {
+          "method": "PATCH",
+          "path": "/portal/customer/profile",
+          "norm": "portal/customer/profile"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "advisor",
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
       "file": "server/tests/customer-registration.test.ts",
       "kind": "UNIT_OR_API",
@@ -38110,6 +38798,62 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
+      "file": "server/tests/estimate-sign-on-behalf.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may sign on the customer’s behalf",
+        "the note",
+        "which estimates may be signed",
+        "the repair gate",
+        "segregation of duties between signing for the customer and approving",
+        "the database"
+      ],
+      "cases": [
+        "refuses the customer themselves — they sign with a code, a PIN or a passkey",
+        "audits the note as the reason, with the signer and their role",
+        "refuses one the customer has already signed (409), and keeps the first signature",
+        "refuses an estimate past its valid-until date (422)",
+        "refuses a draft (422) — nobody has put that price to the customer yet",
+        "answers 404 to an advisor of another branch, and writes nothing",
+        "answers 404 for an estimate in another tenant",
+        "passes on an approved estimate signed on the customer’s behalf, and not before approval",
+        "refuses an approved estimate that carries no signature at all",
+        "still answers the shop approval with its own permission — an advisor who signed cannot approve",
+        "a manager who signed for the customer cannot approve; another manager can",
+        "a manager who approved cannot sign for the customer; another manager can",
+        "refuses an on-behalf signature with no note or no signer, and a note on any other channel"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate.code}",
+          "norm": "estimates/*"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "advisor",
+        "owner",
+        "technician",
+        "frontdesk",
+        "accountant",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
       "file": "server/tests/estimate-status-patch-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -38979,7 +39723,8 @@
         "the ADR-009 constraint inventory",
         "a write that names something that is not there",
         "a write that names another organization's real row",
-        "a forbidden operation leaves no partial write behind"
+        "a forbidden operation leaves no partial write behind",
+        "ADR-009 drift: single-column keys on tenant-scoped targets"
       ],
       "cases": [
         "holds every Tier 1 and Tier 2 reference as a composite, tenant-scoped key",
@@ -38996,9 +39741,10 @@
         "refuses a stock movement for the neighbour part",
         "refuses timesheets for the neighbour employee and a bank line matched to the neighbour receipt",
         "rolls the whole transaction back when one row of several is refused",
-        "still writes the ordinary case: a payment against this org’s own invoice"
+        "still writes the ordinary case: a payment against this org’s own invoice",
+        "gains no new single-column key, and keeps this record true"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [],
       "touchesRoles": [
         "parts"
@@ -41218,6 +41964,7 @@
       "cases": [
         "counts every part, so more than 25 records cannot hide behind the page size",
         "sums the money in exact integer halalas",
+        "values the stock at cost even where a part carries no cost, and says how many",
         "counts reserved units as on hand but not as available",
         "counts a part at or below its reorder level, and one with nothing on hand",
         "lists the same parts the count names, worst shortfall first",
@@ -41232,7 +41979,7 @@
         "does not count the other organization\\'s parts",
         "does not list the other organization\\'s low-stock parts"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [
         {
           "method": "GET",
@@ -45546,55 +46293,24 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-SERVER-TESTS-PART-COST-BACKFILL-TEST-TS",
-      "file": "server/tests/part-cost-backfill.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "the part-cost backfill (3.3.3)"
-      ],
-      "cases": [
-        "prices a part from the organization\\'s own purchase history, and writes nothing on a dry run",
-        "writes the price when it is told to, and only that price",
-        "reports a part it cannot price and leaves it without one",
-        "does not touch another organization\\'s parts"
-      ],
-      "caseCount": 4,
-      "touches": [],
-      "touchesRoles": [
-        "owner"
-      ]
-    },
-    {
       "id": "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
       "file": "server/tests/part-cost-required.test.ts",
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "POST /inventory — a new part must be priced",
-        "PATCH /inventory/:id — an edit cannot leave a part without a cost"
+        "POST /inventory — a new part must be priced"
       ],
       "cases": [
         "refuses a part with no cost on record",
         "accepts a part with a cost, and keeps it",
-        "accepts a cost of zero — a part priced at nothing is a fact, not a missing one",
-        "refuses a part whose cost is explicitly null",
-        "refuses to clear a part\\'s cost",
-        "refuses a negative cost",
-        "keeps the cost when an edit does not name it",
-        "stores a cost a person types, including zero"
+        "accepts a cost of zero — a part priced at nothing is a fact, not a missing one"
       ],
-      "caseCount": 8,
+      "caseCount": 3,
       "touches": [
         {
           "method": "POST",
           "path": "/api/v1/inventory",
           "norm": "inventory"
-        },
-        {
-          "method": "PATCH",
-          "path": "/api/v1/inventory/${id}",
-          "norm": "inventory/*"
         },
         {
           "method": "GET",
@@ -45621,6 +46337,7 @@
       "cases": [
         "records a request on the technician’s own job, with the job and technician read from the records",
         "refuses another technician’s job as not found, and a delivered job as a rule",
+        "refuses a SKU that is not a part this organization carries",
         "needs a quantity and a reason",
         "is a technician’s act: a manager is not a technician here",
         "refuses every decision while D-096 is unset, and names the open decision",
@@ -45629,6 +46346,8 @@
         "declines with a note, and a declined request is final",
         "cannot issue an unapproved request, and books nothing trying",
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
+        "refuses to issue a part the request does not name, and books nothing",
+        "refuses an issue when the part the request names has left the catalogue, and books nothing",
         "obeys the stock rule: more than is on hand is refused and the request stays approved",
         "needs inventory:e — a manager-approved request is not issued by a technician",
         "asks for the part when the request names no SKU, and issues the one chosen",
@@ -45637,7 +46356,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 17,
+      "caseCount": 20,
       "touches": [
         {
           "method": "POST",
@@ -48221,11 +48940,12 @@
         "refuses a role with no procurement grant",
         "refuses a portal login, which holds procurement:v but not staff standing",
         "counts a draft as nothing and a received order as still open",
+        "does not count a received order as an open purchase order",
         "counts a closed order as nothing",
         "follows a requisition to a paid bill and reports both sums",
         "does not count them and does not list them"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": "GET",
@@ -48584,6 +49304,7 @@
       "describes": [
         "the seed carries a coherent golden path",
         "the requisition → PO lifecycle",
+        "an expected delivery date cannot be before the order date",
         "invariant: a purchase order cannot exceed the approval ceiling",
         "invariant: receiving quantity ≤ ordered quantity",
         "the send step — publishing an order to the supplier",
@@ -48593,6 +49314,10 @@
         "serves an ordered requisition, the PO raised from it, and a partial receipt",
         "creates, submits and approves a requisition, then raises a PO from it",
         "refuses to raise a PO from a requisition that is not approved",
+        "refuses a purchase order whose expected date has already passed",
+        "accepts an expected date that has not passed",
+        "refuses an edit that moves the expected date before the order",
+        "reads today in the organization's own time zone, not a fixed one",
         "refuses approval above the role ceiling and allows it below",
         "refuses the raiser approving their own order (segregation of duties)",
         "receives up to ordered, then refuses an over-receipt that is not approved",
@@ -48603,11 +49328,15 @@
         "refuses to send an order that is not approved",
         "refuses to send an order that names no supplier in the directory",
         "refuses to send the same order twice",
+        "refuses to send an order whose expected delivery date has passed, in words the sender can act on",
+        "lets the passed date of an approved order be moved, after which it can be sent",
+        "refuses an amended date that has already passed",
+        "answers 404 to another organization amending the date",
         "refuses a send from a role that may not edit procurement orders",
         "hides another organization’s requisition, PO and suppliers",
         "refuses a role without procurement access and serves one with it"
       ],
-      "caseCount": 16,
+      "caseCount": 24,
       "touches": [
         {
           "method": null,
@@ -48643,6 +49372,11 @@
           "method": null,
           "path": "/api/v1/procurement/requisitions/${id}/approve",
           "norm": "procurement/requisitions/*/approve"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/org-settings/org",
+          "norm": "org-settings/org"
         },
         {
           "method": null,
@@ -54110,6 +54844,34 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-STAFF-DUPLICATE-NAME-TEST-TS",
+      "file": "server/tests/staff-duplicate-name.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /admin/staff - a name already in use"
+      ],
+      "cases": [
+        "warns, and still creates the account",
+        "says nothing when the name is new",
+        "does not warn about a name a customer portal login uses",
+        "does not warn about a name another organization uses"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS",
       "file": "server/tests/staff-scheduling.test.ts",
       "kind": "UNIT_OR_API",
@@ -54887,6 +55649,32 @@
         "owner",
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-ACTIVE-TEST-TS",
+      "file": "server/tests/technician-active.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /technicians - who is still here"
+      ],
+      "cases": [
+        "marks the roster by the state of the account behind each row",
+        "reads the expiry beside the status, which stays active after it passes",
+        "never leaves the flag off, so a client can rely on it"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
       ]
     },
     {
@@ -56226,48 +57014,6 @@
       "touchesRoles": [
         "owner",
         "customer"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-VEHICLE-PRESENCE-TEST-TS",
-      "file": "server/tests/vehicle-presence.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "the vehicles in the workshop (3.8.1)"
-      ],
-      "cases": [
-        "counts a vehicle that has an open job card",
-        "takes the vehicle out again when its card is closed",
-        "counts a vehicle once, however many open cards it has",
-        "does not count a vehicle with no job card at all",
-        "does not count another organization's vehicles",
-        "refuses a role that may not read the vehicles",
-        "gives the customer only what the customer's own scope shows"
-      ],
-      "caseCount": 7,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/api/v1/vehicle-presence",
-          "norm": "vehicle-presence"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/vehicles",
-          "norm": "vehicles"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/jobs",
-          "norm": "jobs"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "advisor",
-        "customer",
-        "parts"
       ]
     },
     {

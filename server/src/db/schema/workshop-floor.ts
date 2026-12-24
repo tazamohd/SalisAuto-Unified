@@ -13,9 +13,11 @@ import {
   timestamp,
   uniqueIndex,
   varchar,
+  foreignKey,
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { customers, vehicles} from './customers-vehicles'
 import { jobCards } from './jobs'
 import { appointments } from './appointments'
 
@@ -49,11 +51,19 @@ export const receptionQueueEntries = pgTable(
     calledAt: timestamp('called_at', { withTimezone: true }),
     servedAt: timestamp('served_at', { withTimezone: true }),
     leftAt: timestamp('left_at', { withTimezone: true }),
-    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).references(() => jobCards.id, {
-      onDelete: 'restrict',
-    }),
+    /* The reference itself is the composite `(org_id, job_card_id)` key below,
+     *  declared in the table config because a single-column `.references()`
+     *  cannot carry the tenant column. */
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car is in the queue.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'reception_queue_entries_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     ticketPerDay: uniqueIndex('reception_queue_entries_ticket_idx').on(
       t.orgId,
       t.branchId,
@@ -256,6 +266,13 @@ export const workshopPhotos = pgTable(
     uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car is photographed.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'workshop_photos_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     byJob: index('workshop_photos_job_idx').on(t.orgId, t.jobCardId),
     byWalkaround: index('workshop_photos_walkaround_idx').on(t.orgId, t.walkaroundId),
     byPartWarranty: index('workshop_photos_part_warranty_idx').on(t.orgId, t.partWarrantyId),
@@ -299,6 +316,20 @@ export const vehicleChecklists = pgTable(
     completedBy: varchar('completed_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car's checklist.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'vehicle_checklists_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle was checked.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'vehicle_checklists_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     byOrg: index('vehicle_checklists_org_idx').on(t.orgId, t.branchId, t.status),
     byJob: index('vehicle_checklists_job_idx').on(t.orgId, t.jobCardId),
   }),
@@ -322,6 +353,20 @@ export const vehicleWalkarounds = pgTable(
     recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car was walked around.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'vehicle_walkarounds_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle was walked around.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'vehicle_walkarounds_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     byOrg: index('vehicle_walkarounds_org_idx').on(t.orgId, t.branchId, t.createdAt),
     byJob: index('vehicle_walkarounds_job_idx').on(t.orgId, t.jobCardId),
   }),
@@ -367,6 +412,20 @@ export const storedItems = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose property is stored.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'stored_items_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): which vehicle the stored item belongs to.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'stored_items_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     bySlot: index('stored_items_slot_idx').on(t.orgId, t.slotId, t.status),
   }),
 )
@@ -416,6 +475,20 @@ export const loanerAgreements = pgTable(
     returnedBy: varchar('returned_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): who signed for the loaner.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'loaner_agreements_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): which job the loaner stands in for.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'loaner_agreements_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     byLoaner: index('loaner_agreements_loaner_idx').on(t.orgId, t.loanerId, t.status),
   }),
 )

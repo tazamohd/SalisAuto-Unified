@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-13 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 5 tables
 
 ### CUSTOMER
 
@@ -86,9 +86,7 @@ erDiagram
     varchar customer_name
     varchar source
   }
-  fleets ||--o{ customers : "org_id"
   fleets |o--o{ customers : "fleet_id"
-  customers ||--o{ vehicles : "org_id"
   customers |o--o{ vehicles : "customer_id"
   customers |o--o{ customer_feedback : "customer_id"
 ```
