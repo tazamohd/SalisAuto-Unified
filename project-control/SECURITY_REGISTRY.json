@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -79,6 +79,7 @@
       "customer_part_warranties",
       "customer_pin_devices",
       "customer_pins",
+      "customer_wallets",
       "customers",
       "daily_closes",
       "damage_assessments",
@@ -317,6 +318,7 @@
       "vehicles",
       "vin_decodes",
       "waiting_room_displays",
+      "wallet_movements",
       "warehouse_zones",
       "waste_disposals",
       "webauthn_credentials",
@@ -403,6 +405,7 @@
       "customer_part_warranties",
       "customer_pin_devices",
       "customer_pins",
+      "customer_wallets",
       "customers",
       "daily_closes",
       "damage_assessments",
@@ -641,6 +644,7 @@
       "vehicles",
       "vin_decodes",
       "waiting_room_displays",
+      "wallet_movements",
       "warehouse_zones",
       "waste_disposals",
       "webauthn_credentials",
@@ -10160,6 +10164,78 @@
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
         "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "customer_wallets",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "customer_wallets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "customer_wallets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "customer_wallets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "wallet_movements",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "wallet_movements",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "wallet_movements",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "wallet_movements",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0190_customer_wallets.sql"
       }
     ],
     "triggers": [
@@ -12221,6 +12297,36 @@
         "table": "customer_pin_devices",
         "function": "bump_version",
         "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "customer_wallets_bump_version",
+        "table": "customer_wallets",
+        "function": "bump_version",
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "customer_wallets_no_delete",
+        "table": "customer_wallets",
+        "function": "reject_append_only_mutation",
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "customer_wallets_no_truncate",
+        "table": "customer_wallets",
+        "function": "reject_append_only_mutation",
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "wallet_movements_append_only",
+        "table": "wallet_movements",
+        "function": "reject_append_only_mutation",
+        "file": "server/drizzle/0190_customer_wallets.sql"
+      },
+      {
+        "name": "wallet_movements_no_truncate",
+        "table": "wallet_movements",
+        "function": "reject_append_only_mutation",
+        "file": "server/drizzle/0190_customer_wallets.sql"
       }
     ],
     "contextFunctions": [
@@ -12230,9 +12336,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 281,
-      "rlsEnabled": 322,
-      "forced": 322,
+      "tenantScopedTables": 283,
+      "rlsEnabled": 324,
+      "forced": 324,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12426,7 +12532,8 @@
       "server/drizzle/0186_job_card_stage_clock.sql",
       "server/drizzle/0187_customer_signing_alternatives.sql",
       "server/drizzle/0188_tier1_composite_reference_integrity.sql",
-      "server/drizzle/0189_tier2_ownership_reference_integrity.sql"
+      "server/drizzle/0189_tier2_ownership_reference_integrity.sql",
+      "server/drizzle/0190_customer_wallets.sql"
     ]
   },
   "authenticationSurface": [

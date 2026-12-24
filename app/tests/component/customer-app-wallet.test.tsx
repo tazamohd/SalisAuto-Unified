@@ -6,7 +6,7 @@ import { renderWithProviders } from '../helpers/render'
 
 /** Customer app · Wallet (BLK-013, pack AH1). Saved payment methods as the
  *  provider's opaque token reference (`GET /customer-app/wallet`). The cases
- *  that matter: no balance is ever shown (not even a zero), no card-number
+ *  that matter: no balance is shown without store credit (not even a zero), no card-number
  *  field exists, a method's brand/last four appear only when the tokeniser
  *  reported them, and the unconfigured tokeniser is named with its settings. */
 
@@ -38,7 +38,7 @@ const TOKENISER_UNCONFIGURED = {
 }
 
 function overview(methods: unknown[], tokeniser = TOKENISER_UNCONFIGURED) {
-  return { methods, tokeniser, balanceTracked: false }
+  return { methods, tokeniser, balanceTracked: false, credit: null }
 }
 
 const VISA = {
@@ -62,6 +62,42 @@ async function mount() {
 }
 
 describe('CustomerAppWallet', () => {
+  it('shows the store credit and its history when the customer has some', async () => {
+    live.api = {
+      overview: vi.fn().mockResolvedValue({
+        ...overview([]),
+        balanceTracked: true,
+        credit: {
+          enabled: true,
+          status: 'active',
+          balanceHalalas: 12_500,
+          movements: [
+            { id: '01JX0000000000000000000021', kind: 'refund_credit', amountHalalas: 12_500, balanceAfterHalalas: 12_500, documentCode: 'CN-0004', createdAt: '2026-12-20T09:00:00.000Z' },
+          ],
+        },
+      }),
+      attach: vi.fn(),
+      remove: vi.fn(),
+    }
+    await mount()
+    expect(await screen.findByText('Refund kept as credit')).toBeInTheDocument()
+    expect(screen.getAllByText(/125\.00/).length).toBe(2)
+    expect(screen.queryByText(/No wallet balance is shown/)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [{ enabled: false, balanceHalalas: 12_500 }, 'It cannot be used on an invoice at the moment. Ask the workshop to pay it out.'],
+    [{ enabled: true, balanceHalalas: 0 }, 'You have no credit left at this workshop.'],
+  ])('does not tell the customer to use credit they cannot use (%o)', async (facts, advice) => {
+    live.api = {
+      overview: vi.fn().mockResolvedValue({ ...overview([]), balanceTracked: true, credit: { status: 'active', movements: [], ...facts } }),
+      attach: vi.fn(),
+      remove: vi.fn(),
+    }
+    await mount()
+    expect(await screen.findByText(advice)).toBeInTheDocument()
+  })
+
   it('fixture build: names the endpoint it needs and shows no balance', async () => {
     const { container } = await mount()
     expect(screen.getByText('customer-app/wallet')).toBeInTheDocument()

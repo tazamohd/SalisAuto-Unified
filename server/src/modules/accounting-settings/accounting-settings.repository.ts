@@ -12,12 +12,14 @@ import type { Tx } from '../../db/tenant'
 
 export type AccountingSettingsRow = typeof companyAccountingSettings.$inferSelect
 
-export async function findLiveSettings(tx: Tx, orgId: string): Promise<AccountingSettingsRow | undefined> {
-  const [row] = await tx
+/** The organization's row; `lock` takes it FOR UPDATE. */
+export async function findLiveSettings(tx: Tx, orgId: string, lock = false): Promise<AccountingSettingsRow | undefined> {
+  const query = tx
     .select()
     .from(companyAccountingSettings)
     .where(and(eq(companyAccountingSettings.orgId, orgId), isNull(companyAccountingSettings.deletedAt)))
     .limit(1)
+  const [row] = lock ? await query.for('update') : await query
   return row
 }
 

@@ -149,6 +149,10 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       for (const table of ['loyalty_entries', 'chat_messages', 'marketing_automation_runs']) {
         await db.execute(sql.raw(`revoke update, delete on ${table} from "${role}"`))
       }
+      /* Store credit (`drizzle/0190`): a movement is corrected by a reversal,
+       * never edited, and a wallet is never deleted. Triggers refuse both. */
+      await db.execute(sql.raw(`revoke update, delete on wallet_movements from "${role}"`))
+      await db.execute(sql.raw(`revoke delete on customer_wallets from "${role}"`))
       /* MM-08: the marketing-consent record is PDPL evidence, so it is
        * append-only on the same footing as the audit log — a consent that could
        * be rewritten evidences nothing. Statement-level triggers in

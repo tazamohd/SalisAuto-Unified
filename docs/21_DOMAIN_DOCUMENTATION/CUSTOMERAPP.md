@@ -12,7 +12,7 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -54,7 +54,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 3 |
+| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | explicit | — | 4 |
 | POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | explicit | — | 1 |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/work` | portalcustomer:v | explicit | — | 1 |

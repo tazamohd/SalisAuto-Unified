@@ -15,6 +15,7 @@ import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
+import { STORE_CREDIT_METHOD } from '@contract'
 import { isLive } from '@/data/repository'
 import { cn } from '@/lib/cn'
 import {
@@ -132,8 +133,11 @@ export function BankReconciliation() {
 
   const rows = useMemo(
     () =>
-      (receipts as readonly Receipt[]).filter((receipt) =>
-        inDateRange(rowDateIso(receipt as unknown as Record<string, unknown>, 'receiptDate'), from, to),
+      /* Store credit brings no money in, so there is nothing for a bank line. */
+      (receipts as readonly Receipt[]).filter(
+        (receipt) =>
+          (receipt as { method?: string }).method !== STORE_CREDIT_METHOD &&
+          inDateRange(rowDateIso(receipt as unknown as Record<string, unknown>, 'receiptDate'), from, to),
       ),
     [receipts, from, to],
   )

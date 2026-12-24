@@ -616,6 +616,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             invoiceCode: note.invoiceCode,
             debitNoteId: note.debitNoteId ?? null,
             debitNoteCode: note.debitNoteCode ?? null,
+            /* Whose store credit a refund could be kept in; null for a walk-in. */
+            customerId: note.customerId ?? null,
             customerName: note.customerName,
             status: note.status,
             reasonCode: note.reasonCode,

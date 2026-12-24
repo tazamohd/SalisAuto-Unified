@@ -13,7 +13,7 @@
  *  negative is a shortfall). */
 import { z } from 'zod'
 import { halalas, isoDate, isoDateTime } from '../primitives'
-import { paymentMethod, type PaymentMethod } from './payment'
+import { settlementMethod, type SettlementMethod } from './payment'
 
 export const dailyCloseStatus = z.enum(['open', 'closed'])
 export type DailyCloseStatus = z.infer<typeof dailyCloseStatus>
@@ -25,12 +25,13 @@ export const DAILY_CLOSE_STATUS_TRANSITIONS: Readonly<Record<DailyCloseStatus, r
   closed: [],
 }
 
-/** Which drawer a tender lands in. Cheques and store credit are neither cash
- *  in the till nor a card or transfer settlement, so they are reported apart
- *  and never folded into the counted cash. */
-export type DailyCloseBucket = 'cash' | 'card' | 'transfer' | 'other'
+/** Which drawer a tender lands in. A cheque is neither cash in the till nor a
+ *  card or transfer settlement, so it is reported apart; store credit is not
+ *  money received at all and has a line of its own. Neither is ever folded
+ *  into the counted cash. */
+export type DailyCloseBucket = 'cash' | 'card' | 'transfer' | 'storeCredit' | 'other'
 
-export const DAILY_CLOSE_BUCKET: Readonly<Record<PaymentMethod, DailyCloseBucket>> = {
+export const DAILY_CLOSE_BUCKET: Readonly<Record<SettlementMethod, DailyCloseBucket>> = {
   Cash: 'cash',
   Mada: 'card',
   Visa: 'card',
@@ -39,13 +40,14 @@ export const DAILY_CLOSE_BUCKET: Readonly<Record<PaymentMethod, DailyCloseBucket
   'Bank Transfer': 'transfer',
   Cheque: 'other',
   Credit: 'other',
+  'Store credit': 'storeCredit',
 }
 
 /** The bucket for a stored `payments.method`. The column is free text in the
  *  database (older rows predate the enum), so an unknown tender is `other`
  *  rather than being guessed into the cash drawer. */
 export function dailyCloseBucketOf(method: string): DailyCloseBucket {
-  const parsed = paymentMethod.safeParse(method)
+  const parsed = settlementMethod.safeParse(method)
   return parsed.success ? DAILY_CLOSE_BUCKET[parsed.data] : 'other'
 }
 
@@ -55,6 +57,10 @@ export const dailyCloseExpected = z.object({
   cardHalalas: z.number().int(),
   transferHalalas: z.number().int(),
   otherHalalas: z.number().int(),
+  /** Store credit used on the day less refunds kept as credit. No money moved,
+   *  so it is in none of the figures above. A cash-out of credit is money, and
+   *  is taken off the tender it was paid in. */
+  storeCreditHalalas: z.number().int(),
   /** Distinct invoices that took a payment on the day at this branch. */
   invoiceCount: z.number().int().min(0),
   paymentCount: z.number().int().min(0),

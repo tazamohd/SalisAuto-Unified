@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
 ## The one thing to read first
 
-Of 880 relationships in the model, **467 are backed by a database foreign key** and **413 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 889 relationships in the model, **474 are backed by a database foreign key** and **415 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -376,6 +376,14 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-PAYMENT-TOKENS-ORG-ID | `payment_tokens` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PAYMENT-TOKENS-BRANCH-ID | `payment_tokens` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-PAYMENT-TOKENS-CUSTOMER-ID | `payment_tokens` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-CUSTOMER-WALLETS-ORG-ID | `customer_wallets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CUSTOMER-WALLETS-BRANCH-ID | `customer_wallets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-WALLETS-CUSTOMER-ID | `customer_wallets` | `customer_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WALLET-MOVEMENTS-ORG-ID | `wallet_movements` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WALLET-MOVEMENTS-BRANCH-ID | `wallet_movements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-WALLET-MOVEMENTS-WALLET-ID | `wallet_movements` | `wallet_id` | `customer_wallets` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WALLET-MOVEMENTS-CUSTOMER-ID | `wallet_movements` | `customer_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-WALLET-MOVEMENTS-JOURNAL-ENTRY-ID | `wallet_movements` | `journal_entry_id` | `journal_entries` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-CHART-OF-ACCOUNTS-ORG-ID | `chart_of_accounts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CHART-OF-ACCOUNTS-BRANCH-ID | `chart_of_accounts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ACCOUNT-GROUPS-ORG-ID | `account_groups` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -403,6 +411,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-COMPANY-ACCOUNTING-SETTINGS-OUTPUT-VAT-ACCOUNT-ID | `company_accounting_settings` | `output_vat_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-COMPANY-ACCOUNTING-SETTINGS-INPUT-VAT-ACCOUNT-ID | `company_accounting_settings` | `input_vat_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-REFUNDS-ACCOUNT-ID | `company_accounting_settings` | `customer_refunds_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
+| REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-CREDIT-ACCOUNT-ID | `company_accounting_settings` | `customer_credit_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-COMPANY-ACCOUNTING-SETTINGS-GOODS-RECEIVED-NOT-BILLED-ACCOUNT-ID | `company_accounting_settings` | `goods_received_not_billed_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-COMPANY-ACCOUNTING-SETTINGS-INVENTORY-ACCOUNT-ID | `company_accounting_settings` | `inventory_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
 | REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-CLAIMS-RECEIVABLE-ACCOUNT-ID | `company_accounting_settings` | `insurance_claims_receivable_account_id` | `chart_of_accounts` | many-to-one | optional | DECLARED (FK) | no |
@@ -947,6 +956,8 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `zatca_egs_units` | `compliance_request_id` |
 | `gateway_payments` | `provider_payment_id` |
 | `webhook_events` | `event_id` |
+| `wallet_movements` | `source_id` |
+| `wallet_movements` | `at_branch_id` |
 | `chart_of_accounts` | `parent_id` |
 | `chart_of_accounts` | `odoo_external_id` |
 | `chart_of_accounts` | `group_id` |

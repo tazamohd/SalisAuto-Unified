@@ -1,3 +1,4 @@
+import type { CustomerCreditView } from '@contract'
 import { RepositoryError } from './types'
 import { accessToken, type ErrorBody, request } from './http'
 import { API_URL } from './active'
@@ -211,9 +212,9 @@ export interface BackupDrillInput {
 }
 
 
-/** `GET /customer-app/wallet`. `balanceTracked` is false because no stored
- *  value, top-up or ledger exists anywhere in this schema — a screen names the
- *  balance as absent rather than showing a zero. */
+/** `GET /customer-app/wallet`. `credit` is the customer's store credit at this
+ *  workshop; a customer who never had any gets `balanceTracked: false`, and a
+ *  screen names the balance as absent rather than showing a zero. */
 export interface WalletOverview {
   methods: PaymentMethodView[]
   tokeniser: {
@@ -224,7 +225,8 @@ export interface WalletOverview {
     dependency: string
     transport: string
   }
-  balanceTracked: false
+  balanceTracked: boolean
+  credit: CustomerCreditView | null
 }
 
 export interface CustomerWalletApi {

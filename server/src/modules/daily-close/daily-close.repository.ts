@@ -6,8 +6,8 @@
  *  already narrows the caller to the rows they may see) and returns rows, or
  *  `undefined` when nothing matched.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
-import { branches, creditNoteRefunds, dailyCloses, payments } from '../../db/schema'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { branches, creditNoteRefunds, dailyCloses, payments, walletMovements } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type DailyCloseRecord = typeof dailyCloses.$inferSelect
@@ -66,6 +66,25 @@ export function refundsByMethod(tx: Tx, branchId: string, businessDate: string) 
       ),
     )
     .groupBy(creditNoteRefunds.method)
+}
+
+/** Store credit paid out at the branch on the day, per method, less what was
+ *  reversed: signed as the till sees it (negative is money out). */
+export function creditPaidOutByMethod(tx: Tx, branchId: string, businessDate: string) {
+  return tx
+    .select({
+      method: walletMovements.method,
+      total: sql<string>`coalesce(sum(${walletMovements.amountHalalas}), 0)`,
+    })
+    .from(walletMovements)
+    .where(
+      and(
+        eq(walletMovements.atBranchId, branchId),
+        eq(walletMovements.businessDate, businessDate),
+        inArray(walletMovements.kind, ['cash_out', 'reversal']),
+      ),
+    )
+    .groupBy(walletMovements.method)
 }
 
 /* ────────────────────────────────────────────────────────── daily closes */

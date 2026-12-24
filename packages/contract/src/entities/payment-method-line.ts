@@ -13,7 +13,7 @@
  */
 import { z } from 'zod'
 import { nonEmpty } from '../primitives'
-import { paymentMethod } from './payment'
+import { STORE_CREDIT_METHOD, paymentMethod } from './payment'
 
 const id = z.string().min(1).max(26)
 
@@ -80,8 +80,11 @@ export type PaymentMethodLineUpdate = z.infer<typeof paymentMethodLineUpdate>
 /** The tender a counter route records (free text: a gateway records
  *  `Card (<gateway>)`) as a method-line code: an exact code as is, a card
  *  gateway as a credit card, anything else as cash — where every payment
- *  posted before journals existed went. */
+ *  posted before journals existed went. Store credit has no method line (no
+ *  setting may point it at another account), so asking for its code is a bug
+ *  and throws rather than recording cash that never arrived. */
 export function methodCodeOf(method: string): PaymentMethodCode {
+  if (method === STORE_CREDIT_METHOD) throw new Error('store credit has no payment method line')
   if ((PAYMENT_METHOD_CODES as readonly string[]).includes(method)) return method as PaymentMethodCode
   return /^card\b/i.test(method) ? 'Credit' : 'Cash'
 }

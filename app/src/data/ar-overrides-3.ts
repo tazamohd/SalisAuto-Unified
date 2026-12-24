@@ -471,7 +471,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Development mode: the payment tokeniser is a mock. Methods saved here are test references, not cards, and each is labelled Mock.": "وضع التطوير: خدمة ترميز الدفع تجريبية. الوسائل المحفوظة هنا مراجع اختبار وليست بطاقات، وكلٌّ منها موسوم بأنه تجريبي.",
   "Save a test method (mock)": "حفظ وسيلة اختبار (تجريبية)",
   "Saving a card needs a payment tokeniser, and none is configured in this deployment. Card numbers are never entered in this app — they go to the provider directly. Missing settings:": "يتطلب حفظ البطاقة خدمة ترميز دفع، ولا توجد خدمة مهيأة في هذا النشر. لا تُدخل أرقام البطاقات في هذا التطبيق أبدًا — بل تذهب إلى المزوّد مباشرة. الإعدادات الناقصة:",
-  "No wallet balance is shown: this system holds no stored value, top-up or balance ledger, so there is no figure to report.": "لا يُعرض رصيد للمحفظة: لا يحتفظ هذا النظام بقيمة مخزنة أو شحن أو سجل أرصدة، فلا يوجد رقم يُعرض.",
+  "No wallet balance is shown: there is no store credit recorded for you here.": "لا يُعرض رصيد للمحفظة: لا يوجد رصيد مسجَّل لك لدى هذه الورشة.",
   "Saved payment methods": "وسائل الدفع المحفوظة",
   "No saved payment methods": "لا توجد وسائل دفع محفوظة",
   "A card you save with the payment provider appears here as a reference, never as a card number.": "تظهر البطاقة التي تحفظها لدى مزوّد الدفع هنا كمرجع، ولا تظهر كرقم بطاقة أبدًا.",

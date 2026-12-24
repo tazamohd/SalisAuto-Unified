@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-20
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-24
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**322 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 281 tenant-scoped tables, **0 lack a policy**.
+**324 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 283 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1091,6 +1091,14 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `customer_pin_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
 | `r_own` | `customer_pin_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
 | `r_external` | `customer_pin_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
+| `p_tenant` | `customer_wallets` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `customer_wallets` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `customer_wallets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())` |
+| `r_external` | `customer_wallets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `wallet_movements` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `wallet_movements` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `wallet_movements` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())` |
+| `r_external` | `wallet_movements` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1439,6 +1447,11 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `customers_phone_e164` | `customers` | `public` | `server/drizzle/0185_identity_keys_vehicle_links.sql` |
 | `customer_pins_bump_version` | `customer_pins` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
 | `customer_pin_devices_bump_version` | `customer_pin_devices` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
+| `customer_wallets_bump_version` | `customer_wallets` | `bump_version` | `server/drizzle/0190_customer_wallets.sql` |
+| `customer_wallets_no_delete` | `customer_wallets` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
+| `customer_wallets_no_truncate` | `customer_wallets` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
+| `wallet_movements_append_only` | `wallet_movements` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
+| `wallet_movements_no_truncate` | `wallet_movements` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
 
 ## Sequence: a request that reads tenant data
 

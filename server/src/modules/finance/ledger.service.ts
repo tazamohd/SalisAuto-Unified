@@ -24,6 +24,7 @@ import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { count } from '../../present'
 import { assertTransition } from '../../writers/writers'
+import { assertNoCreditAccountLine, assertNotWalletEntry } from '../customer-wallet/customer-wallet.service'
 import * as repo from './ledger.repository'
 import type { EntryRow, LineRow } from './ledger.repository'
 
@@ -122,6 +123,7 @@ async function readBack(tx: Tx, entryId: string) {
 /* ────────────────────────────────────────────────────────── entries */
 
 export async function postManualEntry(tx: Tx, principal: Principal, input: JournalEntryCreate, meta: AuditMeta = {}) {
+  await assertNoCreditAccountLine(tx, principal.orgId, input.lines.map((line) => line.accountCode))
   /* The gateway does all of it: the balance rule, the period lock, the
    * account locks, the entry code, the lines and the balances. There is no
    * second path. An account code no live account holds is refused there,
@@ -225,6 +227,7 @@ export async function reverseEntry(
       `${original.code} is a year-end close and cannot be reversed here: the mirror would be dated in a later fiscal year and would read as that year's trading. Reopening a closed year is not something this product does yet.`,
     )
   }
+  await assertNotWalletEntry(tx, principal.orgId, original)
   const lines = await repo.listLines(tx, original.id)
   if (lines.length === 0) {
     /* An entry with no lines predates `journal_lines` (the header-only

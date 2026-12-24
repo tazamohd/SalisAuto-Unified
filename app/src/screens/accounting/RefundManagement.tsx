@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { INVOICE_CREDITABLE_STATUSES } from '@contract'
+import { INVOICE_CREDITABLE_STATUSES, STORE_CREDIT_METHOD } from '@contract'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
@@ -22,6 +22,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection } from '@/data/useCollection'
+import { useCustomerCredit } from '@/data/useCustomerCredit'
+import { customerCreditKey } from '@/data/repository/apis-customer-wallet'
 import { JournalItemsPanel } from './journal-items-panel'
 import {
   creditNotesApi,
@@ -561,6 +563,11 @@ function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () 
   const [key] = useState(() => newIdempotencyKey('refund'))
   const [amount, setAmount] = useState(formatSar(note.refundBalanceHalalas / 100, { bare: true }))
   const [method, setMethod] = useState<string>('Bank transfer')
+  const client = useQueryClient()
+  /* Offered only where the workshop switched store credit on and the note
+   * belongs to a customer record. */
+  const mayKeepAsCredit = useCustomerCredit(note.customerId).data?.enabled === true
+  const asCredit = method === STORE_CREDIT_METHOD
   const [paidOn, setPaidOn] = useState(today())
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
@@ -578,7 +585,8 @@ function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () 
         { amountHalalas, method, paidOn, ...(reference.trim() ? { reference: reference.trim() } : {}) },
         key,
       )
-      outcome.succeeded('Refund paid', `${note.code} · ${sar(amountHalalas)}`)
+      if (asCredit && note.customerId) void client.invalidateQueries({ queryKey: customerCreditKey(note.customerId) })
+      outcome.succeeded(asCredit ? 'Refund kept as store credit' : 'Refund paid', `${note.code} · ${sar(amountHalalas)}`)
     } catch (cause) {
       outcome.failed(cause, 'Could not pay the refund')
     } finally {
@@ -601,7 +609,7 @@ function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () 
             {t('Cancel')}
           </Button>
           <Button type="button" size="lg" onClick={() => void submit()} disabled={!valid || busy}>
-            {t(busy ? 'Saving...' : 'Pay refund')}
+            {t(busy ? 'Saving...' : asCredit ? 'Keep as credit' : 'Pay refund')}
           </Button>
         </>
       }
@@ -620,9 +628,15 @@ function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () 
               {t(m)}
             </option>
           ))}
+          {mayKeepAsCredit ? <option value={STORE_CREDIT_METHOD}>{t('Store credit')}</option> : null}
         </Select>
       </Field>
-      <Field id="refund-date" label={t('Paid on')}>
+      {asCredit ? (
+        <p className="m-0 text-[12px] text-muted">
+          {t('No money is paid out now. The customer can use it on a later invoice here, or ask for it to be paid out.')}
+        </p>
+      ) : null}
+      <Field id="refund-date" label={t(asCredit ? 'Date' : 'Paid on')}>
         <Input id="refund-date" type="date" inputSize="md" dir="ltr" value={paidOn} disabled={busy} onChange={(e) => setPaidOn(e.target.value)} />
       </Field>
       <Field id="refund-reference" label={t('Reference')}>

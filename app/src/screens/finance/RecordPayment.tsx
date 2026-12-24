@@ -46,8 +46,9 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *
  *  Board regions with no capability behind them keep their place as
  *  `NotAvailable`: a split across several methods at once (the API records one
- *  method per payment), customer credit (the payment methods have none;
- *  `Credit` is a credit card), the cash tendered / change helper (the API
+ *  method per payment), customer credit while the customer has none to spend
+ *  (when they do, «Store credit» is one of the methods; `Credit` is a credit
+ *  card), the cash tendered / change helper (the API
  *  records the amount received, and change would be this page's arithmetic),
  *  and «Send receipt» (no messaging provider is configured). Card methods are
  *  recorded, not charged, so G-16 is not involved. */
@@ -144,7 +145,7 @@ function PaymentFrame({ children, isMobile }: { children: ReactNode; isMobile: b
 function PaymentPage({ invoice, isMobile }: { invoice: PayableInvoice; isMobile: boolean }) {
   const { t, rtl } = usePreferences()
   const navigate = useNavigate()
-  const { form, settled, blocked, money } = useRecordPayment(invoice)
+  const { form, settled, blocked, money, credit, creditReason } = useRecordPayment(invoice)
   const back = `/invoice-detail?id=${encodeURIComponent(invoice.id)}`
 
   return (
@@ -248,7 +249,7 @@ function PaymentPage({ invoice, isMobile }: { invoice: PayableInvoice; isMobile:
               kind="select"
               required
               placeholder={t('Select a method')}
-              options={paymentMethodOptions(rtl)}
+              options={paymentMethodOptions(rtl, credit)}
             />
             <Field name="reference" label="Reference" />
             <Field name="paidOn" label="Received on" kind="date" />
@@ -275,10 +276,7 @@ function PaymentPage({ invoice, isMobile }: { invoice: PayableInvoice; isMobile:
             title="Split payment"
             reason="One payment is recorded per method. Save this one, then record the next method from the invoice."
           />
-          <NotAvailable
-            title="Customer credit"
-            reason="The payment methods have no customer-credit balance to draw on."
-          />
+          {creditReason ? <NotAvailable title="Customer credit" reason={creditReason} /> : null}
           <NotAvailable
             title="Tendered and change"
             reason="The payment records the amount received. Cash tendered and change are not recorded."

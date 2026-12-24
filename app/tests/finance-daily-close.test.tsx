@@ -33,7 +33,7 @@ function view(close: Record<string, unknown> | null = null) {
       cashHalalas: 354259,
       cardHalalas: 1200131,
       transferHalalas: 185935,
-      otherHalalas: 0,
+      otherHalalas: 0, storeCreditHalalas: 0,
       invoiceCount: 9,
       paymentCount: 14,
     },

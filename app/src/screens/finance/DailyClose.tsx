@@ -481,8 +481,16 @@ export function DailyCloseBody({ view, header, picker }: { view: DailyCloseView;
       {view.expected.otherHalalas > 0 ? (
         <p className="m-0 flex items-center gap-2 text-sm text-body">
           <Icon name="Info" size={16} className="text-muted" />
-          {t('Cheques and store credit, not counted in the drawer:')}{' '}
+          {t('Cheques and credit cards, not counted in the drawer:')}{' '}
           <Money halalas={view.expected.otherHalalas} className="font-semibold text-heading" />
+        </p>
+      ) : null}
+
+      {view.expected.storeCreditHalalas !== 0 ? (
+        <p className="m-0 flex items-center gap-2 text-sm text-body">
+          <Icon name="Info" size={16} className="text-muted" />
+          {t('Store credit used today, less refunds kept as credit:')}{' '}
+          <Money halalas={view.expected.storeCreditHalalas} className="font-semibold text-heading" />
         </p>
       ) : null}
 

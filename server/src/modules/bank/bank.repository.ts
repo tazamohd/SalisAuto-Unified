@@ -5,7 +5,8 @@
  *  and row locks are whatever the caller opened with `withTenant`. Nothing here
  *  decides anything; the rules (and why each query asks what it asks) live in
  *  `bank.service.ts`. */
-import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import { STORE_CREDIT_METHOD } from '@salis/contract'
 import { accountPayments, bankStatements, journalEntries, receipts } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -116,7 +117,8 @@ export async function listOpenLines(tx: Tx, limit: number): Promise<StatementRow
     .limit(limit)
 }
 
-/** Live receipts no statement line is matched to, oldest first. */
+/** Live receipts no statement line is matched to, oldest first. One settled
+ *  with store credit is left out: no money arrived for a bank to report. */
 export async function listUnmatchedReceipts(tx: Tx, limit: number) {
   return tx
     .select({
@@ -131,6 +133,7 @@ export async function listUnmatchedReceipts(tx: Tx, limit: number) {
     .where(
       and(
         isNull(receipts.deletedAt),
+        ne(receipts.method, STORE_CREDIT_METHOD),
         sql`not exists (
           select 1 from bank_statements bs
            where bs.deleted_at is null
@@ -247,13 +250,13 @@ export async function findLine(tx: Tx, id: string, forUpdate = false): Promise<S
   return rows[0]
 }
 
-export async function receiptExists(tx: Tx, id: string): Promise<boolean> {
+export async function findReceipt(tx: Tx, id: string): Promise<{ method: string } | undefined> {
   const [row] = await tx
-    .select({ id: receipts.id })
+    .select({ method: receipts.method })
     .from(receipts)
     .where(and(eq(receipts.id, id), isNull(receipts.deletedAt)))
     .limit(1)
-  return row !== undefined
+  return row
 }
 
 export async function findPayment(

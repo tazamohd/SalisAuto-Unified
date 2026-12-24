@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { Money } from '@/components/ui/Money'
+import { formatSar, Money } from '@/components/ui/Money'
 import {
   Field,
   Form,
@@ -19,9 +19,11 @@ import { NotAvailable } from '@/components/shell/NotAvailable'
 import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys } from '@/data/useCollection'
-import { PAYMENT_METHOD_LABELS } from '@contract'
+import { PAYMENT_METHOD_LABELS, STORE_CREDIT_LABEL, STORE_CREDIT_METHOD } from '@contract'
+import { creditUnavailableReason, refreshCredit, spendableCredit, useCustomerCredit } from '@/data/useCustomerCredit'
+import { useSession } from '@/providers/SessionProvider'
 import { isLive, RepositoryError } from '@/data/repository'
-import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, type PaymentMethod } from './api'
+import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, type SettlementMethod } from './api'
 import { fromHalalas, invoiceMoney, toHalalas } from './money'
 import { invoiceEligibility, type PayableInvoice } from './eligibility'
 
@@ -65,7 +67,7 @@ export function paymentBlockedReason(invoice: PayableInvoice): string | null {
 /** The payment form for one invoice: its schema, the idempotent submit and the
  *  server's settled balance. Shared by the dialog and by the routed
  *  `RecordPayment` page, so the two can never take a payment differently. */
-export function useRecordPayment(invoice: PayableInvoice, initialMethod: PaymentMethod = 'Mada') {
+export function useRecordPayment(invoice: PayableInvoice, initialMethod: SettlementMethod = 'Mada') {
   const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
@@ -77,6 +79,12 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
   const money = invoiceMoney(invoice)
   const blocked = paymentBlockedReason(invoice)
   const reference = invoice._id ?? invoice.id
+  const { can } = useSession()
+  const maySeeCredit = can('payments', 'v')
+  const creditRead = useCustomerCredit(invoice.customerId, maySeeCredit && !blocked)
+  const credit = spendableCredit(creditRead.data)
+  const creditReason = creditUnavailableReason(creditRead, invoice.customerId, maySeeCredit)
+  const opening = initialMethod === STORE_CREDIT_METHOD ? Math.min(money.balanceHalalas, credit) : money.balanceHalalas
 
   /** The balance is the server's figure. A fixture build has no balance column
    *  at all, so the ceiling check is skipped rather than guessed — the API
@@ -116,6 +124,13 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
               message: 'A payment cannot exceed the outstanding balance.',
             })
           }
+          if (values.method === STORE_CREDIT_METHOD && halalas > credit) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['amount'],
+              message: "This is more than the customer's store credit.",
+            })
+          }
           if (!values.method) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
@@ -126,12 +141,12 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
         })
         .transform((values) => ({
           amountHalalas: toHalalas(values.amount) ?? 0,
-          method: values.method as PaymentMethod,
+          method: values.method as SettlementMethod,
           reference: values.reference.trim(),
           paidOn: values.paidOn,
           note: values.note.trim(),
         })),
-    [money.fromServer, money.balanceHalalas]
+    [money.fromServer, money.balanceHalalas, credit]
   )
 
   const form = useZodForm({
@@ -139,7 +154,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
     initial: {
       amount:
         money.fromServer && money.balanceHalalas > 0
-          ? fromHalalas(money.balanceHalalas).toFixed(2)
+          ? fromHalalas(opening).toFixed(2)
           : '',
       method: initialMethod,
       reference: '',
@@ -186,11 +201,14 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
         for (const key of ['invoices', 'invoicePayments', 'receipts'] as const) {
           void client.invalidateQueries({ queryKey: queryKeys.all(key) })
         }
+        if (values.method === STORE_CREDIT_METHOD && invoice.customerId) refreshCredit(client, invoice.customerId)
         toast.show({
           title: t('Payment recorded'),
           description: t('The receipt has been raised against this invoice.'),
         })
       } catch (error) {
+        /* The balance shown is what was refused, or the reply was lost. */
+        if (values.method === STORE_CREDIT_METHOD && invoice.customerId) refreshCredit(client, invoice.customerId)
         const message = paymentRefusal(error, t, rtl)
         /* A rule the server names a field for belongs on that field. Anything
          * else is a form-level failure — never a success toast. */
@@ -203,7 +221,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
     },
   })
 
-  return { form, settled, setSettled, blocked, money }
+  return { form, settled, setSettled, blocked, money, credit, creditReason }
 }
 
 /** A refused payment in the reader's language. The server's reason is used
@@ -217,9 +235,16 @@ function paymentRefusal(error: unknown, t: (source: string) => string, rtl: bool
 }
 
 /** The method choices, named in the reader's language from the contract's
- *  labels (`Credit` is a credit card, not customer credit). */
-export function paymentMethodOptions(rtl: boolean) {
-  return PAYMENT_METHODS.map((method) => ({ value: method, label: PAYMENT_METHOD_LABELS[method][rtl ? 'ar' : 'en'] }))
+ *  labels (`Credit` is a credit card, not customer credit). Store credit is
+ *  offered, with what is left, only to a customer who has some to spend. */
+export function paymentMethodOptions(rtl: boolean, creditHalalas = 0) {
+  const tenders: { value: string; label: string }[] = PAYMENT_METHODS.map((method) => ({
+    value: method,
+    label: PAYMENT_METHOD_LABELS[method][rtl ? 'ar' : 'en'],
+  }))
+  if (creditHalalas <= 0) return tenders
+  const name = STORE_CREDIT_LABEL[rtl ? 'ar' : 'en']
+  return [...tenders, { value: STORE_CREDIT_METHOD, label: `${name} (${formatSar(fromHalalas(creditHalalas))})` }]
 }
 
 /** The balance row when the server is not there to report it: the modal and
@@ -251,10 +276,10 @@ export function RecordPaymentModal({
   onClose: () => void
   /** The method the form opens on. The delivery desk passes the one the
    *  advisor already picked beside the amount due, so it is not asked twice. */
-  initialMethod?: PaymentMethod
+  initialMethod?: SettlementMethod
 }) {
   const { t, rtl } = usePreferences()
-  const { form, settled, setSettled, blocked, money } = useRecordPayment(invoice, initialMethod)
+  const { form, settled, setSettled, blocked, money, credit } = useRecordPayment(invoice, initialMethod)
 
   function close() {
     setSettled(null)
@@ -347,7 +372,7 @@ export function RecordPaymentModal({
             kind="select"
             required
             placeholder={t('Select a method')}
-            options={paymentMethodOptions(rtl)}
+            options={paymentMethodOptions(rtl, credit)}
           />
           <Field name="reference" label="Reference" hint="The transfer or card terminal reference, if there is one." />
           <Field name="paidOn" label="Received on" kind="date" />

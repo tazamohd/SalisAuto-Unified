@@ -144,6 +144,7 @@ import {
   workflowBuilder as workflowBuilderTable,
 } from '../db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { assertNoCreditOwed } from '../modules/customer-wallet/customer-wallet.service'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
@@ -314,6 +315,9 @@ const RAW_WRITERS: Record<string, Writer> = {
        * from its fleet on every rename or bulk note. */
       if (existing && !('fleetId' in input)) return rest
       return { ...rest, fleetId: fleetId ?? null }
+    },
+    async beforeDelete(ctx, existing) {
+      await assertNoCreditOwed(ctx.tx, String(existing.orgId), String(existing.id))
     },
   },
 

@@ -96,6 +96,7 @@ import {
   CsvParseError,
   IMPORT_MAX_CHARS,
   IMPORT_MAX_ROWS,
+  STORE_CREDIT_METHOD,
   checkImportHeaders,
   formatSar,
   parseCsv,
@@ -521,7 +522,11 @@ type MatchTarget = { receiptId?: string; accountPaymentId?: string; journalEntry
  */
 async function assertMatchTarget(tx: Tx, input: MatchTarget): Promise<void> {
   if (input.receiptId) {
-    if (!(await repo.receiptExists(tx, input.receiptId))) throw notFound('Receipt')
+    const receipt = await repo.findReceipt(tx, input.receiptId)
+    if (!receipt) throw notFound('Receipt')
+    if (receipt.method === STORE_CREDIT_METHOD) {
+      throw ruleViolated('That invoice was settled with store credit, so no money reached the bank for it.', 'receiptId')
+    }
   }
   if (input.accountPaymentId) {
     const row = await repo.findPayment(tx, input.accountPaymentId)

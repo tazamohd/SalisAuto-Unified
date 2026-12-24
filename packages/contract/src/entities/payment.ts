@@ -19,11 +19,23 @@ export const paymentMethod = z.enum([
 ])
 export type PaymentMethod = z.infer<typeof paymentMethod>
 
+/** The workshop's own store credit (`customer-wallet.ts`): value it already
+ *  owes the customer. No money moves when it is used, so it is not a
+ *  `paymentMethod` — a supplier bill, a debit note or the accounting wizard
+ *  must not accept it — and it never lands in the cash box. */
+export const STORE_CREDIT_METHOD = 'Store credit' as const
+export const STORE_CREDIT_LABEL = { en: 'Store credit', ar: 'رصيد لدى الورشة' } as const
+
+/** How a customer's invoice is settled, or a credit note paid back: any
+ *  tender, or store credit. */
+export const settlementMethod = z.enum([...paymentMethod.options, STORE_CREDIT_METHOD])
+export type SettlementMethod = z.infer<typeof settlementMethod>
+
 export const paymentCreate = z.object({
   /** Halalas. The client sends what the customer handed over, not a total it
    *  computed from a page it may have stale. */
   amountHalalas: halalas.refine((v) => v > 0, 'a payment must be greater than zero'),
-  method: paymentMethod,
+  method: settlementMethod,
   reference: z.string().max(64).optional(),
   paidOn: isoDate.optional(),
   note: z.string().max(500).optional(),

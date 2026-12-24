@@ -20,9 +20,13 @@
  *  its direction — or, on a cash journal, to the journal's own account — with
  *  no method line. No account code appears here: accounts come from the line,
  *  the journal, or a role.
+ *
+ *  Store credit is not money moving: it always posts in the general journal
+ *  against the `customerCredit` role, never through a configurable line, so
+ *  that account and the customers' wallets cannot drift apart by a setting.
  */
 import { and, asc, eq, isNull, or } from 'drizzle-orm'
-import { methodCodeOf, type PaymentType } from '@salis/contract'
+import { STORE_CREDIT_METHOD, methodCodeOf, type PaymentType } from '@salis/contract'
 import { paymentMethodLines } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ApiError } from '../http/errors'
@@ -36,8 +40,11 @@ import {
 } from './accounts'
 import { seedPaymentMethodLines } from './templates/seed-finance-setup'
 
+/** The template's general journal ("Miscellaneous Operations"). */
+export const GENERAL_JOURNAL = 'MISC'
+
 /** The liquidity side of a payment's entry. */
-export type LiquidityTarget = { accountId: string } | { role: 'outstandingReceipts' | 'outstandingPayments' | 'cash' }
+export type LiquidityTarget = { accountId: string } | { role: 'outstandingReceipts' | 'outstandingPayments' | 'cash' | 'customerCredit' }
 
 export interface ResolvedPaymentMethod {
   journal: ResolvedJournal
@@ -114,6 +121,15 @@ export async function paymentMethodLineFor(
   },
 ): Promise<ResolvedPaymentMethod> {
   const resolved = args.resolved ?? (await resolveAccounts(tx, principal))
+  if (args.method === STORE_CREDIT_METHOD) {
+    return {
+      journal: journalFor(resolved, GENERAL_JOURNAL, null),
+      methodLineId: null,
+      methodCode: STORE_CREDIT_METHOD,
+      target: { role: 'customerCredit' },
+      immediate: true,
+    }
+  }
   const activeJournals = Object.values(resolved.journals).filter((j) => j.active)
   const methodCode = methodCodeOf(args.method)
   const legacy = (args.partnerType ?? 'customer') === 'supplier' ? supplierPaymentJournal(args.method) : customerPaymentJournal(args.method)

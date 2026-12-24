@@ -15,7 +15,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
-import { INVOICE_PAYABLE_STATUSES } from '@contract'
+import { INVOICE_PAYABLE_STATUSES, STORE_CREDIT_METHOD } from '@contract'
+import { spendableCredit, useCustomerCredit } from '@/data/useCustomerCredit'
 import {
   invoiceFromEstimate,
   issueInvoice,
@@ -115,6 +116,8 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
  *  account. With `accounting:c` the desk registers the payment through the
  *  F1-07 Register Payment route (`POST /accounting/payments`), which matches
  *  it against the invoice; a cashier without it keeps the counter dialog.
+ *  Store credit is not money the wizard takes, so a customer who has some gets
+ *  it through that dialog whichever permission is held.
  *
  *  While raising or issuing is outstanding, that button is the screen's one
  *  orange action (the board's «إصدار الفاتورة · Issue invoice»); the screen
@@ -143,6 +146,7 @@ export function DeliveryBilling({
   const [dueDate, setDueDate] = useState(today)
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const [withCredit, setWithCredit] = useState(false)
   const [method, setMethod] = useState<PaymentMethod>('Mada')
   /* Each open invoice is settled on its own: its choice and its partial
    * amount are kept per invoice, keyed by the invoice's id. */
@@ -161,6 +165,8 @@ export function DeliveryBilling({
   const mayRegister = isLive && can('accounting', 'c')
 
   const { toInvoice, payable } = billingState(invoices, estimates)
+  const customerId = (payable[0] as PayableInvoice | undefined)?.customerId
+  const credit = spendableCredit(useCustomerCredit(customerId, mayPay && can('payments', 'v')).data)
   const refOf = (row: InvoiceRow) => row._id ?? row.id
   const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
   /* Partial pay goes through Register Payment, so it is offered only with
@@ -383,8 +389,30 @@ export function DeliveryBilling({
                       {settle === 'partial' ? term('partialPayment') : term('payNow')}
                     </Button>
                   ) : null}
+                  {settles && credit > 0 && (row as PayableInvoice).customerId === customerId ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setWithCredit(true)
+                        setPaying(row as PayableInvoice)
+                      }}
+                      disabled={busy}
+                    >
+                      <Icon name="Wallet" size={14} />
+                      {t('Use store credit')}
+                    </Button>
+                  ) : null}
                   {settles && settle !== 'account' && !mayRegister ? (
-                    <Button size="sm" variant="secondary" onClick={() => setPaying(row as PayableInvoice)} disabled={busy}>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setWithCredit(false)
+                        setPaying(row as PayableInvoice)
+                      }}
+                      disabled={busy}
+                    >
                       <Icon name="CreditCard" size={14} />
                       {t('Record payment')}
                     </Button>
@@ -455,7 +483,7 @@ export function DeliveryBilling({
         <RecordPaymentModal
           invoice={paying}
           open
-          initialMethod={method}
+          initialMethod={withCredit ? STORE_CREDIT_METHOD : method}
           onClose={() => {
             setPaying(null)
             void refresh()

@@ -2,7 +2,7 @@
  *
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
-import { isCorporateCustomerKind } from '@salis/contract'
+import { STORE_CREDIT_LABEL, STORE_CREDIT_METHOD, isCorporateCustomerKind } from '@salis/contract'
 import { inArray } from 'drizzle-orm'
 import * as s from '../../db/schema'
 import { zatcaShareable as zatcaQrVisible } from '../../zatca/share'
@@ -166,7 +166,7 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
       ...meta(row),
       date: dateGB(row.paidOn),
       method: row.method,
-      ar_method: row.methodAr ?? '',
+      ar_method: row.methodAr ?? (row.method === STORE_CREDIT_METHOD ? STORE_CREDIT_LABEL.ar : ''),
       ref: row.reference ?? '',
       amount: sarNumber(row.amountHalalas),
       amountHalalas: count(row.amountHalalas),

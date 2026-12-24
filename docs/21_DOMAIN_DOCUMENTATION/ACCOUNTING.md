@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -82,11 +82,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/expenses/export` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/expenses/summary` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:? | generated | — | 7 |
-| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 6 |
+| POST | `/api/v1/accounting/journal-entries` | accounting:c | explicit | — | 7 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journal-entries/:id/lines` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | explicit | — | 3 |
+| POST | `/api/v1/accounting/journal-entries/:id/reverse` | accounting:a | explicit | — | 4 |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:? | generated | — | 4 |
 | GET | `/api/v1/accounting/journal-items/:kind/:id` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/journals` | accounting:? | generated | — | 3 |
@@ -136,7 +136,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 5 |
 | GET | `/api/v1/accounting/reports/trial-balance-by-period` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/settings` | accounting:v | explicit | — | 2 |
-| PATCH | `/api/v1/accounting/settings` | accounting:e | explicit | — | 2 |
+| PATCH | `/api/v1/accounting/settings` | accounting:e | explicit | — | 3 |
 | GET | `/api/v1/accounting/supplier-bills` | accounting:? | generated | — | 1 |
 | POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 10 |
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | generated | — | 2 |

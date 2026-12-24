@@ -35,7 +35,7 @@ const DAY: DailyCloseView = {
     cashHalalas: 354_259,
     cardHalalas: 1_200_131,
     transferHalalas: 185_935,
-    otherHalalas: 0,
+    otherHalalas: 0, storeCreditHalalas: 0,
     invoiceCount: 5,
     paymentCount: 6,
   },

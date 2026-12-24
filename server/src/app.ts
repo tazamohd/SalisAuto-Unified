@@ -206,6 +206,7 @@ import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integr
 import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
+import { registerCustomerWalletRoutes } from './routes/customer-wallet'
 import { mediaStoreFor, storageStatus } from './storage/media'
 import { pushTransportFor, type PushTransport } from './notifications/push'
 import { registerPushRoutes } from './routes/push'
@@ -224,6 +225,7 @@ import {
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
 import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
+import { startWalletCheckScheduler, type WalletCheckScheduler } from './jobs/wallet-check'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -1084,6 +1086,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
       // ── Workshop Flow · finance ──
       registerDailyCloseRoutes(api, { db: deps.db })
+      registerCustomerWalletRoutes(api, { db: deps.db })
       const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
       registerMessagingRoutes(api, messagingDeps)
       /* Webhooks in their own encapsulated scope: the raw-body parser they
@@ -1327,6 +1330,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const stuckJobs: StuckJobScheduler = startStuckJobScheduler({ db: deps.db, log: app.log, notifier })
   app.addHook('onClose', async () => {
     stuckJobs.stop()
+  })
+
+  /* The store-credit check: customers' balances against the ledger, told at
+   * most once a day and never corrected here (`jobs/wallet-check.ts`). */
+  const walletCheck: WalletCheckScheduler = startWalletCheckScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    walletCheck.stop()
   })
 
   /* The automation outbox recovery tick (AI3 durability, 0178). Started

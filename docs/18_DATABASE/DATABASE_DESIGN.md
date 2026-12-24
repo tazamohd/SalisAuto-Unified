@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
-PostgreSQL, accessed through Drizzle ORM. 292 tables, 5371 columns, 190 migrations.
+PostgreSQL, accessed through Drizzle ORM. 294 tables, 5407 columns, 191 migrations.
 
 ## Migrations
 
@@ -206,24 +206,25 @@ PostgreSQL, accessed through Drizzle ORM. 292 tables, 5371 columns, 190 migratio
 | `server/drizzle/0187_customer_signing_alternatives.sql` | — |
 | `server/drizzle/0188_tier1_composite_reference_integrity.sql` | — |
 | `server/drizzle/0189_tier2_ownership_reference_integrity.sql` | — |
+| `server/drizzle/0190_customer_wallets.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 322 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 322 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 324 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 324 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 40 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 322 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 324 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 272 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 85 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 274 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 87 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **467 of 880** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 413 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **474 of 889** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 415 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -464,6 +465,13 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `webhook_events` | `webhook_events_provider_event_idx` | yes | provider, eventId |
 | `payment_tokens` | `payment_tokens_org_ref_idx` | yes | orgId, provider, tokenRef |
 | `payment_tokens` | `payment_tokens_customer_idx` | no | orgId, customerId, status |
+| `customer_wallets` | `customer_wallets_org_id_key` | yes | orgId, id |
+| `customer_wallets` | `customer_wallets_org_customer_idx` | yes | orgId, customerId |
+| `wallet_movements` | `wallet_movements_org_id_key` | yes | orgId, id |
+| `wallet_movements` | `wallet_movements_org_source_idx` | yes | orgId, source, sourceId |
+| `wallet_movements` | `wallet_movements_one_reversal_idx` | yes | orgId, reversedMovementId |
+| `wallet_movements` | `wallet_movements_wallet_idx` | no | orgId, walletId, createdAt |
+| `wallet_movements` | `wallet_movements_day_idx` | no | orgId, atBranchId, businessDate |
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |
 | `chart_of_accounts` | `coa_org_group_idx` | no | orgId, groupId |
 | `chart_of_accounts` | `chart_of_accounts_org_id_key` | yes | orgId, id |

@@ -13,6 +13,7 @@
  */
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { accountJournalCreate, accountJournalUpdate } from '@salis/contract'
+import { assertNotCreditAccount } from '../accounting/customer-credit'
 import { branches, chartOfAccounts, journalSequences } from '../db/schema'
 import type { Tx } from '../db/tenant'
 import { badRequest, conflict } from '../http/errors'
@@ -93,6 +94,7 @@ export const JOURNAL_WRITERS: Record<string, Writer> = {
         if (!branch) throw badRequest('No such branch in this organization.', 'cashBranchId')
       }
       await assertLiveAccounts(ctx.tx, ctx.principal.orgId, value, ACCOUNT_FIELDS)
+      await assertNotCreditAccount(ctx.tx, ctx.principal.orgId, value, ACCOUNT_FIELDS)
 
       if (existing && typeof value.code === 'string' && value.code !== existing.code) {
         if (await hasNumberedEntries(ctx.tx, String(existing.id))) {

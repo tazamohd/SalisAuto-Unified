@@ -93,7 +93,7 @@ beforeEach(() => {
       cashHalalas: 274_550,
       cardHalalas: 624_000,
       transferHalalas: 0,
-      otherHalalas: 0,
+      otherHalalas: 0, storeCreditHalalas: 0,
       invoiceCount: 4,
       paymentCount: 6,
     },

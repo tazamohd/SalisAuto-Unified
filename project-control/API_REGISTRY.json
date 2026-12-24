@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1584,
+    "endpoints": 1589,
     "generated": 757,
-    "explicit": 827,
+    "explicit": 832,
     "unauthenticated": 36,
-    "withPermissionGuard": 1473,
+    "withPermissionGuard": 1478,
     "withOtherNamedGuard": 23,
-    "idempotent": 20,
-    "withTests": 1584
+    "idempotent": 22,
+    "withTests": 1589
   },
   "collections": [
     {
@@ -119,7 +119,8 @@
       "bespoke": false,
       "deletable": true,
       "contracts": [
-        "journal.journalCode"
+        "journal.journalCode",
+        "payment.STORE_CREDIT_METHOD"
       ]
     },
     {
@@ -1226,7 +1227,10 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "payment.STORE_CREDIT_LABEL",
+        "payment.STORE_CREDIT_METHOD"
+      ]
     },
     {
       "key": "receipts",
@@ -5542,6 +5546,7 @@
         "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
@@ -5699,6 +5704,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-TEST-TS",
         "TS-SERVER-TESTS-YEAR-END-CLOSE-TEST-TS"
       ]
@@ -6915,7 +6921,8 @@
       "kind": "GENERATED",
       "domain": "accounting",
       "contracts": [
-        "journal.journalCode"
+        "journal.journalCode",
+        "payment.STORE_CREDIT_METHOD"
       ],
       "purpose": "List the collection with search, sort, filter and pagination — account_payment.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -7003,7 +7010,8 @@
       "kind": "GENERATED",
       "domain": "accounting",
       "contracts": [
-        "journal.journalCode"
+        "journal.journalCode",
+        "payment.STORE_CREDIT_METHOD"
       ],
       "purpose": "Read one row by ULID or business code — account_payment.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -7100,7 +7108,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "journal.journalCode"
+        "journal.journalCode",
+        "payment.STORE_CREDIT_METHOD"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -7115,7 +7124,8 @@
       "kind": "GENERATED",
       "domain": "accounting",
       "contracts": [
-        "journal.journalCode"
+        "journal.journalCode",
+        "payment.STORE_CREDIT_METHOD"
       ],
       "purpose": "Export the filtered collection as a file — account_payment.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -7657,6 +7667,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNTING-SETTINGS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS"
       ]
     },
@@ -14005,7 +14016,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "bankStatement.bankStatementMatch"
+        "bankStatement.bankStatementMatch",
+        "payment.STORE_CREDIT_METHOD"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -17445,6 +17457,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
@@ -17490,12 +17503,14 @@
         "creditNote.creditNoteRefundCreate",
         "invoice.InvoiceRow",
         "invoice.zatcaProfile",
-        "invoice.zatcaStatus"
+        "invoice.zatcaStatus",
+        "payment.STORE_CREDIT_METHOD"
       ],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -21127,13 +21142,17 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "customer-wallet.CustomerCreditView",
+        "customer-wallet.WALLET_MOVEMENTS_SHOWN",
+        "customer-wallet.WalletStatus",
         "payment-token.PaymentMethodView"
       ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-PROFILE-TEST-TSX",
-        "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS"
       ]
     },
     {
@@ -21886,6 +21905,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-MATRIX-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
@@ -22070,6 +22090,200 @@
       ]
     },
     {
+      "id": "API-GET-CUSTOMERS-ID-WALLET",
+      "method": "GET",
+      "path": "/api/v1/customers/:id/wallet",
+      "source": "server/src/routes/customer-wallet.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-wallet.CustomerWalletView",
+        "customer-wallet.WALLET_MOVEMENTS_SHOWN",
+        "customer-wallet.WalletMovementKind",
+        "customer-wallet.WalletMovementView",
+        "customer-wallet.WalletStatus"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMERS-ID-WALLET-CASH-OUT",
+      "method": "POST",
+      "path": "/api/v1/customers/:id/wallet/cash-out",
+      "source": "server/src/routes/customer-wallet.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "c"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireApproval"
+        }
+      ],
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-wallet.CustomerWalletView",
+        "customer-wallet.WALLET_MOVEMENTS_SHOWN",
+        "customer-wallet.WalletCashOutCreate",
+        "customer-wallet.WalletMovementKind",
+        "customer-wallet.WalletMovementView",
+        "customer-wallet.WalletStatus",
+        "customer-wallet.walletCashOutCreate"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMERS-ID-WALLET-FREEZE",
+      "method": "POST",
+      "path": "/api/v1/customers/:id/wallet/freeze",
+      "source": "server/src/routes/customer-wallet.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "a"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-wallet.CustomerWalletView",
+        "customer-wallet.WALLET_MOVEMENTS_SHOWN",
+        "customer-wallet.WalletMovementKind",
+        "customer-wallet.WalletMovementView",
+        "customer-wallet.WalletStatus",
+        "customer-wallet.walletReason"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMERS-ID-WALLET-MOVEMENTS-MOVEMENTID-REVERSE",
+      "method": "POST",
+      "path": "/api/v1/customers/:id/wallet/movements/:movementId/reverse",
+      "source": "server/src/routes/customer-wallet.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "a"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-wallet.CustomerWalletView",
+        "customer-wallet.WALLET_MOVEMENTS_SHOWN",
+        "customer-wallet.WalletMovementKind",
+        "customer-wallet.WalletMovementView",
+        "customer-wallet.WalletStatus",
+        "customer-wallet.walletReason"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CUSTOMERS-ID-WALLET-UNFREEZE",
+      "method": "POST",
+      "path": "/api/v1/customers/:id/wallet/unfreeze",
+      "source": "server/src/routes/customer-wallet.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "a",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "payments",
+          "action": "a"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-wallet.CustomerWalletView",
+        "customer-wallet.WALLET_MOVEMENTS_SHOWN",
+        "customer-wallet.WalletMovementKind",
+        "customer-wallet.WalletMovementView",
+        "customer-wallet.WalletStatus",
+        "customer-wallet.walletReason"
+      ],
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CUSTOMERS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/customers/bulk-delete",
@@ -22251,6 +22465,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-WF14-DAY-CLOSE-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-DAILYCLOSE-SPEC-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS"
       ]
     },
@@ -36053,6 +36268,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
@@ -36395,6 +36611,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-MOVES-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-IMMUTABILITY-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
@@ -36595,6 +36812,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
@@ -36736,6 +36954,7 @@
       "contracts": [
         "invoice.InvoiceRow",
         "invoice.invoiceStatus",
+        "payment.STORE_CREDIT_METHOD",
         "payment.paymentCreate"
       ],
       "capability": "CAP-BILLING",
@@ -36749,6 +36968,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-PAYMENT-TEST-TS",
         "TS-SERVER-TESTS-GOLDEN-PATH-1-MONEY-TEST-TS",
@@ -44957,7 +45177,10 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "payments",
-      "contracts": [],
+      "contracts": [
+        "payment.STORE_CREDIT_LABEL",
+        "payment.STORE_CREDIT_METHOD"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — payment.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "payments",
@@ -45002,7 +45225,10 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "payments",
-      "contracts": [],
+      "contracts": [
+        "payment.STORE_CREDIT_LABEL",
+        "payment.STORE_CREDIT_METHOD"
+      ],
       "purpose": "Read one row by ULID or business code — payment.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "payments",
@@ -45063,7 +45289,10 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "payment.STORE_CREDIT_LABEL",
+        "payment.STORE_CREDIT_METHOD"
+      ],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
@@ -45076,7 +45305,10 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "payments",
-      "contracts": [],
+      "contracts": [
+        "payment.STORE_CREDIT_LABEL",
+        "payment.STORE_CREDIT_METHOD"
+      ],
       "purpose": "Export the filtered collection as a file — payment.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "payments",
@@ -51639,7 +51871,8 @@
       "validates": true,
       "contracts": [
         "invoice.InvoiceRow",
-        "invoice.invoiceStatus"
+        "invoice.invoiceStatus",
+        "payment.STORE_CREDIT_METHOD"
       ],
       "capability": "CAP-BILLING",
       "tests": [

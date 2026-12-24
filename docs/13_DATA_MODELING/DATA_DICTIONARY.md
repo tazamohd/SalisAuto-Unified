@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
-Every column of every table, 5371 in total.
+Every column of every table, 5407 in total.
 
 ## `organizations`
 
@@ -3410,6 +3410,68 @@ Saved payment methods (customer app wallet) — the payment provider's opaque to
 | `payment_tokens_org_ref_idx` | yes | orgId, provider, tokenRef |
 | `payment_tokens_customer_idx` | no | orgId, customerId, status |
 
+## `customer_wallets`
+
+One row per customer per workshop, never deleted. `branchId` is always NULL: credit is the same at every branch. `balanceHalalas` changes only beside a new movement, under the row's lock.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `balance_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `status` | varchar(16) | NOT NULL | — | 'active' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `customer_wallets_org_id_key` | yes | orgId, id |
+| `customer_wallets_org_customer_idx` | yes | orgId, customerId |
+
+## `wallet_movements`
+
+Append-only. `source` / `sourceId` name the business event, once each.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `wallet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `balance_after_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `journal_entry_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `source` | varchar(32) | NOT NULL | — | — | — |
+| `source_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `reversed_movement_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `business_date` | date | NOT NULL | — | — | — |
+| `at_branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `document_code` | varchar(64) | nullable | — | — | — |
+| `method` | varchar(40) | nullable | — | — | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `wallet_movements_org_id_key` | yes | orgId, id |
+| `wallet_movements_org_source_idx` | yes | orgId, source, sourceId |
+| `wallet_movements_one_reversal_idx` | yes | orgId, reversedMovementId |
+| `wallet_movements_wallet_idx` | no | orgId, walletId, createdAt |
+| `wallet_movements_day_idx` | no | orgId, atBranchId, businessDate |
+
 ## `chart_of_accounts`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -3533,6 +3595,7 @@ The organization's default accounts, by the role the posting rules give them (`A
 | `output_vat_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `input_vat_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_refunds_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_credit_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `goods_received_not_billed_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `inventory_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `insurance_claims_receivable_account_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |

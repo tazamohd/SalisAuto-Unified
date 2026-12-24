@@ -323,6 +323,15 @@ export const ORG_DECISIONS = {
     decision: 'D-229',
     description: 'How many minutes a job card may stay at invoiced (billed, not settled) before managers are told it is stuck. Unset, 2880; 0 switches it off.',
   },
+  /** Store credit (`customer-wallet.ts`). Unset or false: a refund cannot be
+   *  kept as credit and credit cannot pay an invoice. Credit already granted
+   *  stays visible and can still be paid out, whatever this says. */
+  'payments.storeCreditEnabled': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-230',
+    description: 'Whether a customer may keep a refund as store credit and spend it on a later invoice at this workshop. Unset, off.',
+  },
   'workshop.gatePassRequiresPayment': {
     schema: z.boolean(),
     module: 'settings',

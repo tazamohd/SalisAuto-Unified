@@ -14,6 +14,10 @@ describe('dailyCloseBucketOf', () => {
     expect(dailyCloseBucketOf('Cheque')).toBe('other')
   })
 
+  it('keeps store credit out of the cash drawer and out of the cheques', () => {
+    expect(dailyCloseBucketOf('Store credit')).toBe('storeCredit')
+  })
+
   it('never guesses an unknown stored tender into the cash drawer', () => {
     expect(dailyCloseBucketOf('cash')).toBe('other')
     expect(dailyCloseBucketOf('Apple Pay')).toBe('other')

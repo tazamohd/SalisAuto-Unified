@@ -7,6 +7,9 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { customerWalletApi, type PaymentMethodView, type WalletOverview } from '@/data/repository'
 import { AppNotice, LiveOnlyNotice, failureText } from './bits'
+import { WALLET_MOVEMENT_KINDS, type CustomerCreditView } from '@contract'
+import { Money } from '@/components/ui/Money'
+import { formatDate } from '@/lib/format'
 
 /** Customer app · Wallet (BLK-013).
  *
@@ -23,9 +26,11 @@ import { AppNotice, LiveOnlyNotice, failureText } from './bits'
  *  brand and last four shown on a method are whatever the tokeniser reported —
  *  when it reported none, the screen says so rather than inventing "•••• 0000".
  *
- *  **What is absent, and named.** A wallet *balance*: there is no stored value,
- *  top-up or ledger anywhere in this schema, and loyalty points are a separate
- *  capability, so no balance is shown — not even a zero. **The tokeniser**: none
+ *  **The balance is store credit**: refunds the customer kept at this workshop
+ *  (`credit`). A customer who never had any sees that said, not a zero, and
+ *  loyalty points are a separate capability.
+ *
+ *  **What is absent, and named.** **The tokeniser**: none
  *  is deployed, so saving a method refuses with the settings it needs; the
  *  development mock is labelled a mock on every method it produced. */
 
@@ -114,6 +119,53 @@ function TokeniserStatus({ overview, onMockSave, saving }: { overview: WalletOve
   )
 }
 
+/** What the customer can do with the credit right now, as a catalogue key. */
+function creditAdvice(credit: CustomerCreditView): string {
+  if (credit.balanceHalalas <= 0) return 'You have no credit left at this workshop.'
+  if (credit.status === 'frozen') return 'Your credit is on hold. Ask the workshop about it.'
+  if (!credit.enabled) return 'It cannot be used on an invoice at the moment. Ask the workshop to pay it out.'
+  return 'Ask the workshop to use it on your next invoice, or to pay it out.'
+}
+
+/** The customer's store credit at this workshop, as the server reports it.
+ *  Read only: staff apply it to an invoice or pay it out. */
+function StoreCredit({ credit }: { credit: CustomerCreditView }) {
+  const { t, rtl, language } = usePreferences()
+  return (
+    <>
+      <div className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3.5">
+        <span className="text-xs text-muted">{t('Store credit balance')}</span>
+        <Money halalas={credit.balanceHalalas} className="text-xl font-semibold text-heading" />
+        <span className="text-xs text-muted">
+          {t(creditAdvice(credit))}
+        </span>
+      </div>
+      {credit.movements.map((movement) => {
+        const kind = WALLET_MOVEMENT_KINDS.find((entry) => entry.value === movement.kind)
+        return (
+          <AppListRow
+            key={movement.id}
+            icon="Wallet"
+            title={kind ? (rtl ? kind.ar : kind.en) : movement.kind}
+            subtitle={
+              <>
+                {formatDate(movement.createdAt, language)}
+                {movement.documentCode ? (
+                  <>
+                    {' · '}
+                    <span dir="ltr">{movement.documentCode}</span>
+                  </>
+                ) : null}
+              </>
+            }
+            trailing={<Money halalas={movement.amountHalalas} className="flex-shrink-0 font-semibold text-heading" />}
+          />
+        )
+      })}
+    </>
+  )
+}
+
 export function CustomerAppWallet() {
   const { t } = usePreferences()
   const queryClient = useQueryClient()
@@ -134,7 +186,7 @@ export function CustomerAppWallet() {
 
   const balance = (
     <AppNotice icon="Wallet">
-      {t('No wallet balance is shown: this system holds no stored value, top-up or balance ledger, so there is no figure to report.')}
+      {t('No wallet balance is shown: there is no store credit recorded for you here.')}
     </AppNotice>
   )
 
@@ -153,13 +205,13 @@ export function CustomerAppWallet() {
     return <ErrorState description={failureText(wallet.error, t)} onRetry={() => void wallet.refetch()} />
   }
 
-  const { methods } = wallet.data
+  const { methods, credit } = wallet.data
   const failure = save.error ?? remove.error
 
   return (
     <>
       <AppSection title={t('Wallet')} />
-      {balance}
+      {credit ? <StoreCredit credit={credit} /> : balance}
 
       <AppSection title={t('Saved payment methods')} />
       {methods.length === 0 ? (

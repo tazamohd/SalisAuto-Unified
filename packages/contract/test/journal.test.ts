@@ -40,7 +40,7 @@ describe('accountJournalCreate', () => {
 
 describe('ACCOUNT_ROLES', () => {
   it('labels every role in English and Arabic', () => {
-    expect(ACCOUNT_ROLES).toHaveLength(25)
+    expect(ACCOUNT_ROLES).toHaveLength(26)
     for (const role of ACCOUNT_ROLES) {
       expect(role.en.length, role.role).toBeGreaterThan(0)
       expect(role.ar, role.role).toMatch(/[؀-ۿ]/)

@@ -25,6 +25,11 @@ const rows = vi.hoisted(() => ({
   accountPayments: [] as Record<string, unknown>[],
 }))
 const { registerPayment } = vi.hoisted(() => ({ registerPayment: vi.fn() }))
+const { creditApi } = vi.hoisted(() => ({ creditApi: { get: vi.fn() } }))
+vi.mock('@/data/repository/apis-customer-wallet', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data/repository/apis-customer-wallet')>()),
+  customerCreditApi: creditApi,
+}))
 
 vi.mock('@/data/useCollection', async () => {
   const actual = await vi.importActual<typeof import('@/data/useCollection')>('@/data/useCollection')
@@ -64,6 +69,7 @@ const invoice = (over: Record<string, unknown>) => ({
 })
 
 beforeEach(() => {
+  creditApi.get.mockResolvedValue({ enabled: true, status: 'active', balanceHalalas: 0, movements: [] })
   rows.partners = [
     { _id: 'P1', kind: 'customer', name: 'Fleet Co', nameAr: 'شركة الأسطول', customerId: 'C1', active: true },
     { _id: 'P2', kind: 'customer', name: 'Other Co', nameAr: null, customerId: 'C2', active: true },
@@ -243,6 +249,17 @@ describe('the delivery desk settles through Register Payment', () => {
     await userEvent.click(screen.getByRole('button', { name: /Partial payment/ }))
     expect(registerPayment).toHaveBeenCalledTimes(1)
     expect(registerPayment.mock.calls[0]![0]).toMatchObject({ invoiceIds: ['I1'], amountHalalas: 4_000 })
+  })
+
+  it('offers store credit through the counter dialog, up to what the customer has', async () => {
+    creditApi.get.mockResolvedValue({ enabled: true, status: 'active', balanceHalalas: 5_000, movements: [] })
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[invoice({}) as unknown as InvoiceRow]} estimates={[]} />, { role: 'accountant' })
+    await userEvent.click(await screen.findByRole('button', { name: /Use store credit/ }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByLabelText(/Method/)).toHaveValue('Store credit')
+    expect(within(dialog).getByLabelText(/Amount received/)).toHaveValue('50.00')
+    expect(registerPayment).not.toHaveBeenCalled()
   })
 
   it('takes no money on account: the invoice stays open on the customer', async () => {

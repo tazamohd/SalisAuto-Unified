@@ -16,6 +16,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict } from '../../http/errors'
+import { assertNoCreditAccountLine } from '../customer-wallet/customer-wallet.service'
 import * as repo from './opening-balances.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
@@ -111,6 +112,8 @@ export async function openBooks(
       `The books are already open: entry ${existing.code} carries this tenant's opening balances. A correction is a new journal entry, not a second opening.`,
     )
   }
+
+  await assertNoCreditAccountLine(tx, principal.orgId, body.lines.map((line) => line.accountCode))
 
   const entryId = await postJournalEntry(tx, principal, {
     entryDate: body.entryDate,

@@ -12,11 +12,11 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 65 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -71,9 +71,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 3 |
-| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 12 |
-| POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
-| GET | `/api/v1/daily-close` | payments:v | explicit | — | 3 |
+| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 13 |
+| POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 5 |
+| GET | `/api/v1/customers/:id/wallet` | payments:v | explicit | — | 1 |
+| POST | `/api/v1/customers/:id/wallet/cash-out` | payments:c | explicit | yes | 1 |
+| POST | `/api/v1/customers/:id/wallet/freeze` | payments:a | explicit | — | 1 |
+| POST | `/api/v1/customers/:id/wallet/movements/:movementId/reverse` | payments:a | explicit | yes | 1 |
+| POST | `/api/v1/customers/:id/wallet/unfreeze` | payments:a | explicit | — | 1 |
+| GET | `/api/v1/daily-close` | payments:v | explicit | — | 4 |
 | POST | `/api/v1/daily-close` | payments:a | explicit | yes | 3 |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | 1 |
@@ -89,22 +94,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 71 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 72 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 11 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 11 |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 12 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 46 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 47 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 35 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 36 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
 | GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
@@ -229,7 +234,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/payments.ts`, `server/src/routes/daily-close.ts` |
+| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/payments.ts`, `server/src/routes/customer-wallet.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

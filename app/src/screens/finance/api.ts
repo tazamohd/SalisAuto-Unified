@@ -27,6 +27,7 @@
  *  with `apiCall` (`data/api-call.ts`), through the same `request()`, bearer
  *  token and error envelope the collections use.
  */
+import { STORE_CREDIT_METHOD } from '@contract'
 import { apiCall } from '@/data/api-call'
 import {
   API_URL,
@@ -88,6 +89,9 @@ export type PaymentMethod =
   | 'Cheque'
   | 'Credit'
 
+/** How an invoice is settled: a tender, or the customer's store credit. */
+export type SettlementMethod = PaymentMethod | typeof STORE_CREDIT_METHOD
+
 /** The methods offered in the UI, in the order the design lists them. */
 export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'Mada',
@@ -103,7 +107,7 @@ export interface PaymentInput {
   /** What the customer actually handed over, in halalas. Never a total this
    *  page computed from a balance it may be holding stale. */
   amountHalalas: number
-  method: PaymentMethod
+  method: SettlementMethod
   reference?: string
   /** `YYYY-MM-DD`. Defaults server-side to today. */
   paidOn?: string

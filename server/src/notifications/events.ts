@@ -63,6 +63,8 @@ export const EVENT_TITLES = {
   serviceReminderDue: 'A vehicle service reminder is due',
   /** A job card has stayed at one stage past the garage's threshold. */
   jobStuck: 'A job is stuck at its stage',
+  /** The daily check found store credit and the ledger apart. */
+  storeCreditMismatch: 'Store credit does not match the ledger',
 } as const
 
 export interface EventTarget {
@@ -162,6 +164,17 @@ export const events = {
     message: jobCode,
     link: '/blocked-work',
     recipientRoles: ['owner', 'manager', 'advisor'],
+  }),
+  /** Customers' store credit and its ledger account disagree
+   *  (`jobs/wallet-check.ts`). The message is the account's own code; whoever
+   *  keeps the books looks into it, and nothing is corrected automatically. */
+  storeCreditMismatch: (accountCode: string): NotificationEvent => ({
+    category: 'invoice',
+    severity: 'warning',
+    title: EVENT_TITLES.storeCreditMismatch,
+    message: accountCode,
+    link: '/general-ledger',
+    recipientRoles: ['owner', 'accountant'],
   }),
   /** The customer signed the estimate (OTP), so the work can start. */
   estimateSigned: (estimateCode: string): NotificationEvent => ({

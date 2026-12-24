@@ -26,4 +26,6 @@ export const NOTIFICATION_EVENT_TITLES = [
   /* ── end service reminders ── */
   /* ── stuck-job escalation ── */
   'A job is stuck at its stage',
+  /* ── the daily store-credit check ── */
+  'Store credit does not match the ledger',
 ] as const

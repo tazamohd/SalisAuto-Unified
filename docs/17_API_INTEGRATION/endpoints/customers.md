@@ -10,13 +10,13 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-24 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customers` | customers:? | token | `customers` | — | 42 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customers` | customers:? | token | `customers` | — | 49 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/customers/:id` | customers:? | token | `customers` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers/:id/history` | customers:v | token | — | — | 1 | `server/src/routes/history.ts` |

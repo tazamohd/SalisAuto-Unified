@@ -10,11 +10,13 @@
  */
 import type { z } from 'zod'
 import { ACCOUNT_ROLES, accountRoleSettingKey, type companyAccountingSettingsUpdate } from '@salis/contract'
+import { assertCanHoldCredit, assertNotCreditAccount } from '../../accounting/customer-credit'
 import { seedFinanceSetup } from '../../accounting/templates/seed-finance-setup'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { assertLiveAccounts } from '../../writers/journal-writers'
+import { assertCreditAccountMovable } from '../customer-wallet/customer-wallet.service'
 import * as repo from './accounting-settings.repository'
 import type { AccountingSettingsRow } from './accounting-settings.repository'
 
@@ -79,16 +81,27 @@ export async function updateAccountingDefaults(
   input: z.infer<typeof companyAccountingSettingsUpdate>,
   meta: AuditMeta = {},
 ) {
-  const before = await loadSettingsRow(tx, principal)
+  await loadSettingsRow(tx, principal)
+  /* Locked, so a refund being kept as credit cannot post to the old account
+   * while the role moves to another. */
+  const before = await repo.findLiveSettings(tx, principal.orgId, true)
+  if (!before) throw new Error('company_accounting_settings: the row vanished before update')
   const changes = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) as Record<
     string,
     string | null
   >
   await assertLiveAccounts(tx, principal.orgId, changes, Object.keys(changes))
   if (Object.keys(changes).length === 0) return settingsView(tx, before)
+  const creditMoves =
+    'customerCreditAccountId' in changes && changes.customerCreditAccountId !== before.customerCreditAccountId
+  if (creditMoves && before.customerCreditAccountId) await assertCreditAccountMovable(tx, principal.orgId)
 
   const after = await repo.updateSettings(tx, before.id, changes, principal.userId)
   if (!after) throw new Error('company_accounting_settings: the row vanished under update')
+  /* Judged on the row as it now stands, so mapping two roles to one account in
+   * a single request is caught as well. */
+  if (creditMoves && after.customerCreditAccountId) await assertCanHoldCredit(tx, principal.orgId, after.customerCreditAccountId)
+  await assertNotCreditAccount(tx, principal.orgId, changes, Object.keys(changes).filter((key) => key !== 'customerCreditAccountId'))
 
   await writeAudit(tx, {
     actor: principal,

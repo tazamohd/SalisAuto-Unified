@@ -13,7 +13,7 @@ import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { RegisterPaymentModal } from './RegisterPaymentModal'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
-import { PAYMENT_METHOD_LABELS, type PaymentMethodCode } from '@contract'
+import { PAYMENT_METHOD_LABELS, STORE_CREDIT_LABEL, STORE_CREDIT_METHOD, type PaymentMethodCode } from '@contract'
 import { fromHalalas, invoiceMoney } from './money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -284,8 +284,10 @@ function AccountPaymentsCard() {
   const { t, rtl } = usePreferences()
   const { data: payments = [], isLoading, error, refetch } = useCollection('accountPayments')
 
-  const methodLabel = (code: string | null) =>
-    code && code in PAYMENT_METHOD_LABELS ? PAYMENT_METHOD_LABELS[code as PaymentMethodCode][rtl ? 'ar' : 'en'] : '—'
+  const methodLabel = (code: string | null) => {
+    if (code === STORE_CREDIT_METHOD) return STORE_CREDIT_LABEL[rtl ? 'ar' : 'en']
+    return code && code in PAYMENT_METHOD_LABELS ? PAYMENT_METHOD_LABELS[code as PaymentMethodCode][rtl ? 'ar' : 'en'] : '—'
+  }
 
   const columns: Column<AccountPayment>[] = [
     { header: 'Date', cell: (p) => <span dir="ltr">{p.paymentDate}</span> },

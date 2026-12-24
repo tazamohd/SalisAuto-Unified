@@ -14,6 +14,7 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import { paymentMethodLineCreate, paymentMethodLineUpdate } from '@salis/contract'
 import { accountJournals, accountPayments, branches, chartOfAccounts, paymentMethodLines } from '../db/schema'
+import { assertNotCreditAccount } from '../accounting/customer-credit'
 import { conflict } from '../http/errors'
 import { bilingualBadRequest } from '../accounting/taxes'
 import type { Writer } from './writers'
@@ -60,6 +61,7 @@ export const PAYMENT_WRITERS: Record<string, Writer> = {
             'paymentAccountId',
           )
         }
+        await assertNotCreditAccount(tx, principal.orgId, value, ['paymentAccountId'])
       }
       if (!existing && typeof value.branchId === 'string') {
         const [branch] = await tx

@@ -34,6 +34,8 @@ export interface PayableInvoice {
   cust: string
   status: string
   _id?: string
+  /** The customer record, when there is one: whose store credit may be used. */
+  customerId?: string | null
   subtotalHalalas?: number
   taxHalalas?: number
   discountHalalas?: number

@@ -18,6 +18,7 @@
 import { and, asc, eq, gt, inArray, isNull, sql } from 'drizzle-orm'
 import {
   ACCOUNT_ROLES,
+  STORE_CREDIT_METHOD,
   accountRoleSettingKey,
   computeDueDate,
   isCorporateCustomerKind,
@@ -227,6 +228,8 @@ const CUSTOMER_PAYMENT_JOURNALS: Readonly<Record<PaymentMethod, PaymentJournal>>
  *  Anything else is taken as cash, which is where every payment posted before
  *  journals existed. */
 export function customerPaymentJournal(method: string): PaymentJournal {
+  /* No money moves: `paymentMethodLineFor` answers for it before this is asked. */
+  if (method === STORE_CREDIT_METHOD) throw new Error('store credit has no payment journal')
   const known = (CUSTOMER_PAYMENT_JOURNALS as Readonly<Record<string, PaymentJournal | undefined>>)[method]
   if (known) return known
   return /^card\b/i.test(method) ? CARDS : CASH

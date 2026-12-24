@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 292,
-    "tenantScoped": 281,
-    "branchScoped": 274,
-    "softDelete": 272,
-    "versioned": 274,
-    "audited": 270,
-    "withMoneyColumns": 85,
-    "rlsEnabled": 290,
-    "columns": 5371
+    "entities": 294,
+    "tenantScoped": 283,
+    "branchScoped": 276,
+    "softDelete": 274,
+    "versioned": 276,
+    "audited": 272,
+    "withMoneyColumns": 87,
+    "rlsEnabled": 292,
+    "columns": 5407
   },
   "entities": [
     {
@@ -423,6 +423,8 @@
         "REL-GATEWAY-PAYMENTS-ORG-ID",
         "REL-GATEWAY-REFUNDS-ORG-ID",
         "REL-PAYMENT-TOKENS-ORG-ID",
+        "REL-CUSTOMER-WALLETS-ORG-ID",
+        "REL-WALLET-MOVEMENTS-ORG-ID",
         "REL-CHART-OF-ACCOUNTS-ORG-ID",
         "REL-ACCOUNT-GROUPS-ORG-ID",
         "REL-ACCOUNT-JOURNALS-ORG-ID",
@@ -1860,6 +1862,8 @@
         "REL-GATEWAY-PAYMENTS-BRANCH-ID",
         "REL-GATEWAY-REFUNDS-BRANCH-ID",
         "REL-PAYMENT-TOKENS-BRANCH-ID",
+        "REL-CUSTOMER-WALLETS-BRANCH-ID",
+        "REL-WALLET-MOVEMENTS-BRANCH-ID",
         "REL-CHART-OF-ACCOUNTS-BRANCH-ID",
         "REL-ACCOUNT-GROUPS-BRANCH-ID",
         "REL-ACCOUNT-JOURNALS-BRANCH-ID",
@@ -12497,6 +12501,8 @@
         "REL-CREDIT-NOTES-CUSTOMER-ID",
         "REL-DEBIT-NOTES-CUSTOMER-ID",
         "REL-PAYMENT-TOKENS-CUSTOMER-ID",
+        "REL-CUSTOMER-WALLETS-CUSTOMER-ID",
+        "REL-WALLET-MOVEMENTS-CUSTOMER-ID",
         "REL-PARTNERS-CUSTOMER-ID",
         "REL-LOAN-CONTRACTS-CUSTOMER-ID",
         "REL-CONTRACTS-CUSTOMER-ID",
@@ -39698,6 +39704,7 @@
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
         "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-CALLBACKS-TEST-TS",
@@ -41641,6 +41648,811 @@
       "tests": []
     },
     {
+      "id": "ENT-CUSTOMER-WALLETS",
+      "property": "customerWallets",
+      "table": "customer_wallets",
+      "description": "One row per customer per workshop, never deleted. `branchId` is always NULL: credit is the same at every branch. `balanceHalalas` changes only beside a new movement, under the row's lock.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "balanceHalalas",
+          "column": "balance_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'active'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "customer_wallets_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "customer_wallets_org_customer_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "customerId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "customer_wallets_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "balance_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CUSTOMER-WALLETS-ORG-ID",
+        "REL-CUSTOMER-WALLETS-BRANCH-ID",
+        "REL-CUSTOMER-WALLETS-CUSTOMER-ID"
+      ],
+      "relationshipsIn": [
+        "REL-WALLET-MOVEMENTS-WALLET-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-WALLET-MOVEMENTS",
+      "property": "walletMovements",
+      "table": "wallet_movements",
+      "description": "Append-only. `source` / `sourceId` name the business event, once each.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "walletId",
+          "column": "wallet_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "kind",
+          "column": "kind",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "amountHalalas",
+          "column": "amount_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "balanceAfterHalalas",
+          "column": "balance_after_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "journalEntryId",
+          "column": "journal_entry_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sourceId",
+          "column": "source_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reversedMovementId",
+          "column": "reversed_movement_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "businessDate",
+          "column": "business_date",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "atBranchId",
+          "column": "at_branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "documentCode",
+          "column": "document_code",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "method",
+          "column": "method",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "note",
+          "column": "note",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "wallet_movements_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
+          "name": "wallet_movements_org_source_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "source",
+            "sourceId"
+          ]
+        },
+        {
+          "name": "wallet_movements_one_reversal_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "reversedMovementId"
+          ]
+        },
+        {
+          "name": "wallet_movements_wallet_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "walletId",
+            "createdAt"
+          ]
+        },
+        {
+          "name": "wallet_movements_day_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "atBranchId",
+            "businessDate"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "wallet_movements_wallet_fk",
+          "columns": [
+            "orgId",
+            "walletId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customerWallets",
+              "column": "orgId"
+            },
+            {
+              "table": "customerWallets",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "wallet_id"
+          ],
+          "referencesTable": "customer_wallets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "wallet_movements_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "wallet_movements_journal_entry_fk",
+          "columns": [
+            "orgId",
+            "journalEntryId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "journalEntries",
+              "column": "orgId"
+            },
+            {
+              "table": "journalEntries",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "journal_entry_id"
+          ],
+          "referencesTable": "journal_entries",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "wallet_movements_reversed_fk",
+          "columns": [
+            "orgId",
+            "reversedMovementId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "t",
+              "column": "orgId"
+            },
+            {
+              "table": "t",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "reversed_movement_id"
+          ],
+          "referencesTable": "t",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "amount_halalas",
+        "balance_after_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-WALLET-MOVEMENTS-ORG-ID",
+        "REL-WALLET-MOVEMENTS-BRANCH-ID",
+        "REL-WALLET-MOVEMENTS-WALLET-ID",
+        "REL-WALLET-MOVEMENTS-CUSTOMER-ID",
+        "REL-WALLET-MOVEMENTS-JOURNAL-ENTRY-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-CHART-OF-ACCOUNTS",
       "property": "chartOfAccounts",
       "table": "chart_of_accounts",
@@ -42074,6 +42886,7 @@
         "REL-COMPANY-ACCOUNTING-SETTINGS-OUTPUT-VAT-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-INPUT-VAT-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-REFUNDS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-CREDIT-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-GOODS-RECEIVED-NOT-BILLED-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-INVENTORY-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-CLAIMS-RECEIVABLE-ACCOUNT-ID",
@@ -43220,6 +44033,21 @@
           "presentational": false
         },
         {
+          "property": "customerCreditAccountId",
+          "column": "customer_credit_account_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "goodsReceivedNotBilledAccountId",
           "column": "goods_received_not_billed_account_id",
           "type": "varchar",
@@ -43768,6 +44596,30 @@
           "referencesColumn": "id"
         },
         {
+          "name": "cas_customer_credit_account_fk",
+          "columns": [
+            "orgId",
+            "customerCreditAccountId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "chartOfAccounts",
+              "column": "orgId"
+            },
+            {
+              "table": "chartOfAccounts",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_credit_account_id"
+          ],
+          "referencesTable": "chart_of_accounts",
+          "referencesColumn": "id"
+        },
+        {
           "name": "cas_goods_received_not_billed_account_fk",
           "columns": [
             "orgId",
@@ -44036,6 +44888,7 @@
         "REL-COMPANY-ACCOUNTING-SETTINGS-OUTPUT-VAT-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-INPUT-VAT-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-REFUNDS-ACCOUNT-ID",
+        "REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-CREDIT-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-GOODS-RECEIVED-NOT-BILLED-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-INVENTORY-ACCOUNT-ID",
         "REL-COMPANY-ACCOUNTING-SETTINGS-INSURANCE-CLAIMS-RECEIVABLE-ACCOUNT-ID",
@@ -45044,6 +45897,7 @@
         "REL-JOURNAL-ENTRIES-PARTNER-ID"
       ],
       "relationshipsIn": [
+        "REL-WALLET-MOVEMENTS-JOURNAL-ENTRY-ID",
         "REL-JOURNAL-LINES-JOURNAL-ENTRY-ID",
         "REL-YEAR-END-CLOSES-JOURNAL-ENTRY-ID",
         "REL-ACCOUNT-PAYMENTS-MOVE-ID",

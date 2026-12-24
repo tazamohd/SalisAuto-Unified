@@ -12,6 +12,8 @@
  *  is still open (on account).
  */
 import { and, eq, inArray, isNull, or } from 'drizzle-orm'
+import { STORE_CREDIT_METHOD } from '@salis/contract'
+import { GENERAL_JOURNAL } from '../../accounting/payment-methods'
 import * as s from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import { count, meta } from '../../present'
@@ -189,7 +191,11 @@ export const PAYMENT_COLLECTIONS: readonly CollectionDef[] = [
         paymentMethodLineId: row.paymentMethodLineId ?? null,
         methodLineName: facts?.methodLineName ?? null,
         methodLineNameAr: facts?.methodLineNameAr ?? null,
-        methodCode: facts?.methodCode ?? null,
+        /* Store credit has no method line: it is the one payment posted in the
+         * general journal without one. */
+        methodCode:
+          facts?.methodCode ??
+          (!row.paymentMethodLineId && facts?.journalCode === GENERAL_JOURNAL ? STORE_CREDIT_METHOD : null),
         amountHalalas: count(row.amountHalalas),
         matchedHalalas: facts?.matchedHalalas ?? 0,
         residualHalalas: facts?.residualHalalas ?? 0,

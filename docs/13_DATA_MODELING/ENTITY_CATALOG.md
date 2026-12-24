@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-20
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
-292 tables. 281 are tenant-scoped (carry `org_id`) and 290 have row-level security enabled and forced.
+294 tables. 283 are tenant-scoped (carry `org_id`) and 292 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -137,10 +137,12 @@
 | ENT-GATEWAY-REFUNDS | `gateway_refunds` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WEBHOOK-EVENTS | `webhook_events` | 6 | no | no | no | no | no | **no** | — | 0 |
 | ENT-PAYMENT-TOKENS | `payment_tokens` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-WALLETS | `customer_wallets` | 12 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-WALLET-MOVEMENTS | `wallet_movements` | 23 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-CHART-OF-ACCOUNTS | `chart_of_accounts` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-ACCOUNT-GROUPS | `account_groups` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ACCOUNT-JOURNALS | `account_journals` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-COMPANY-ACCOUNTING-SETTINGS | `company_accounting_settings` | 35 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-COMPANY-ACCOUNTING-SETTINGS | `company_accounting_settings` | 36 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOURNAL-SEQUENCES | `journal_sequences` | 5 | yes | no | no | no | no | yes | — | 0 |
 | ENT-FISCAL-PERIODS | `fiscal_periods` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOURNAL-ENTRIES | `journal_entries` | 25 | yes | yes | yes | yes | yes | yes | 2 | 0 |

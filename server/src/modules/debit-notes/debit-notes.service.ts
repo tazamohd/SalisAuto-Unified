@@ -22,6 +22,7 @@ import { ulid } from 'ulid'
 import {
   INVOICE_CREDITABLE_STATUSES,
   QTY_SCALE,
+  STORE_CREDIT_METHOD,
   type CreditNoteRefundCreate,
   type DebitNoteCreate,
   type DebitNotePaymentCreate,
@@ -42,6 +43,7 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { count, sarString } from '../../present'
 import { requireApproval } from '../../security/permissions'
+import { keepRefundAsCredit, lockForGrant } from '../customer-wallet/customer-wallet.service'
 import { assertTransition } from '../../writers/writers'
 import { pihOf } from '../../zatca/chain'
 import { creditNoteDocument, debitNoteDocument, postDebitNote, profileFor, ZatcaService } from '../../zatca/service'
@@ -794,6 +796,7 @@ export async function refundReversal(
   const failure = checkRefund({ refundHalalas: amount, collectedHalalas: dn.paidHalalas - refundedOnDebit })
   if (failure) throw ruleViolated(failure.message, 'amountHalalas')
   requireApproval(principal, refundedOnDebit + amount)
+  const wallet = input.method === STORE_CREDIT_METHOD ? await lockForGrant(tx, principal, cn.customerId) : null
 
   const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
   const refund = await repo.insertCreditNoteRefund(tx, {
@@ -842,6 +845,7 @@ export async function refundReversal(
     source: 'credit_note_refund',
     sourceId: refund.id,
   })
+  if (wallet) await keepRefundAsCredit(tx, principal, wallet, cn, refund, refundPayment.moveId)
   const noteEntryId = await postedEntryIdOf(tx, 'credit_note', cn.id)
   if (noteEntryId) await matchLineAgainstEntries(tx, refundPrincipal, refundPayment.counterpartLineId, [noteEntryId])
   await syncPaymentState(tx, 'credit_note', cn.id, {
@@ -855,7 +859,7 @@ export async function refundReversal(
     entity: 'credit_note',
     entityId: cn.id,
     before: { refundedHalalas: cn.refundedHalalas },
-    after: { refundId: refund.id, refundedHalalas: after.refundedHalalas },
+    after: { refundId: refund.id, refundedHalalas: after.refundedHalalas, method: input.method },
     reason: input.note ?? 'refund',
     ...meta,
   })

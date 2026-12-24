@@ -74,6 +74,7 @@ export const ACCOUNT_ROLES = [
   { role: 'outputVat', column: 'output_vat_account_id', en: 'Output VAT', ar: 'ضريبة المخرجات' },
   { role: 'inputVat', column: 'input_vat_account_id', en: 'Input VAT', ar: 'ضريبة المدخلات' },
   { role: 'customerRefunds', column: 'customer_refunds_account_id', en: 'Customer refunds payable', ar: 'مبالغ مستردة للعملاء' },
+  { role: 'customerCredit', column: 'customer_credit_account_id', en: 'Customer store credit', ar: 'رصيد العملاء لدى الورشة' },
   { role: 'goodsReceivedNotBilled', column: 'goods_received_not_billed_account_id', en: 'Goods received not billed', ar: 'بضائع مستلمة غير مفوترة' },
   { role: 'inventory', column: 'inventory_account_id', en: 'Inventory', ar: 'المخزون' },
   { role: 'insuranceClaimsReceivable', column: 'insurance_claims_receivable_account_id', en: 'Insurance claims receivable', ar: 'مطالبات التأمين المستحقة' },

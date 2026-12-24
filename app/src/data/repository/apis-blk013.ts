@@ -499,6 +499,8 @@ export interface CreditNoteListRow extends EntityMeta {
   invoiceCode: string | null
   debitNoteId: string | null
   debitNoteCode: string | null
+  /** The customer record a refund could be kept with; null for a walk-in. */
+  customerId?: string | null
   customerName: string
   status: CreditNoteStatus
   reasonCode: CreditNoteReasonCode

@@ -10,7 +10,7 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09 · 31 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-24 · 31 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@
 | GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | token | — | — | 1 | `server/src/routes/pdpl.ts` |
 | POST | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | token | — | — | 1 | `server/src/routes/pdpl.ts` |
 | POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | portalcustomer:v | token | — | — | 1 | `server/src/routes/pdpl.ts` |
-| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | token | — | — | 3 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/wallet` | portalcustomer:v | token | — | — | 4 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/wallet/tokens` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/work` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-work.ts` |

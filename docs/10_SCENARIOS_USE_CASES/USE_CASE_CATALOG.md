@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-387 behavioural use cases.
+391 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -152,6 +152,10 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID | DELETE /customer-app/wallet/tokens/:id | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-WORK-ID-APPROVAL-LINK | POST /customer-app/work/:id/approval-link | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-work.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
+| UC-POST-CUSTOMERS-ID-WALLET-CASH-OUT | POST /customers/:id/wallet/cash-out | owner, manager, advisor, accountant, frontdesk +1 | payments:c | yes | yes | — | yes | `server/src/routes/customer-wallet.ts` |
+| UC-POST-CUSTOMERS-ID-WALLET-FREEZE | POST /customers/:id/wallet/freeze | owner, manager, accountant, test | payments:a | — | — | — | yes | `server/src/routes/customer-wallet.ts` |
+| UC-POST-CUSTOMERS-ID-WALLET-MOVEMENTS-MOVEMENTID-REVERSE | POST /customers/:id/wallet/movements/:movementId/reverse | owner, manager, accountant, test | payments:a | — | yes | — | yes | `server/src/routes/customer-wallet.ts` |
+| UC-POST-CUSTOMERS-ID-WALLET-UNFREEZE | POST /customers/:id/wallet/unfreeze | owner, manager, accountant, test | payments:a | — | — | — | yes | `server/src/routes/customer-wallet.ts` |
 | UC-POST-DAILY-CLOSE | POST /daily-close | owner, manager, accountant, test | payments:a | — | yes | — | yes | `server/src/routes/daily-close.ts` |
 | UC-POST-DATA-IMPORT-ENTITY | POST /data-import/:entity | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/data-import.ts` |
 | UC-POST-DEBIT-NOTES-ID-CANCEL | POST /debit-notes/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/debit-notes.ts` |

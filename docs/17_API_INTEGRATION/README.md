@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-12-10
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
 The API surface, per domain, generated from the routers.
 
@@ -107,6 +107,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/pdpl-retention.md`](../gov-access/pdpl-retention.md) | PDPL data retention — open questions | `KEEP` |
 | [`docs/gov-access/platform-integration-health.md`](../gov-access/platform-integration-health.md) | Platform integration health (Control Room · health group) | `KEEP` |
 | [`docs/gov-access/REGISTER.md`](../gov-access/REGISTER.md) | Government access register | `KEEP` |
+| [`docs/gov-access/store-credit.md`](../gov-access/store-credit.md) | Store credit — what must be asked before it is switched on | `KEEP` |
 | [`docs/gov-access/store-tax-invoices.md`](../gov-access/store-tax-invoices.md) | Tax invoices for store orders — ZATCA, and the Salla order link | `KEEP` |
 | [`docs/gov-access/supplier-order-notification.md`](../gov-access/supplier-order-notification.md) | Supplier order notification — open questions | `KEEP` |
 | [`docs/gov-access/supplier-payment-capture.md`](../gov-access/supplier-payment-capture.md) | Supplier payment capture — what the boundary is and what is still open | `KEEP` |

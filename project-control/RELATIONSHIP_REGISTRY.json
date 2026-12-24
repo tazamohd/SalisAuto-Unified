@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 880,
-    "declared": 467,
-    "inferred": 413,
-    "orphanReferenceColumns": 121
+    "relationships": 889,
+    "declared": 474,
+    "inferred": 415,
+    "orphanReferenceColumns": 123
   },
   "orphanReferences": [
     {
@@ -173,6 +173,14 @@
     {
       "table": "webhook_events",
       "column": "event_id"
+    },
+    {
+      "table": "wallet_movements",
+      "column": "source_id"
+    },
+    {
+      "table": "wallet_movements",
+      "column": "at_branch_id"
     },
     {
       "table": "chart_of_accounts",
@@ -5841,6 +5849,126 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-CUSTOMER-WALLETS-ORG-ID",
+      "from": "customer_wallets",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-CUSTOMER-WALLETS-BRANCH-ID",
+      "from": "customer_wallets",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-CUSTOMER-WALLETS-CUSTOMER-ID",
+      "from": "customer_wallets",
+      "fromColumn": "customer_id",
+      "to": "customers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_id) → customers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WALLET-MOVEMENTS-ORG-ID",
+      "from": "wallet_movements",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WALLET-MOVEMENTS-BRANCH-ID",
+      "from": "wallet_movements",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WALLET-MOVEMENTS-WALLET-ID",
+      "from": "wallet_movements",
+      "fromColumn": "wallet_id",
+      "to": "customer_wallets",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, wallet_id) → customer_wallets (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WALLET-MOVEMENTS-CUSTOMER-ID",
+      "from": "wallet_movements",
+      "fromColumn": "customer_id",
+      "to": "customers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_id) → customers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WALLET-MOVEMENTS-JOURNAL-ENTRY-ID",
+      "from": "wallet_movements",
+      "fromColumn": "journal_entry_id",
+      "to": "journal_entries",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, journal_entry_id) → journal_entries (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-CHART-OF-ACCOUNTS-ORG-ID",
       "from": "chart_of_accounts",
       "fromColumn": "org_id",
@@ -6240,6 +6368,21 @@
       "optionality": "optional",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_refunds_account_id) → chart_of_accounts (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-COMPANY-ACCOUNTING-SETTINGS-CUSTOMER-CREDIT-ACCOUNT-ID",
+      "from": "company_accounting_settings",
+      "fromColumn": "customer_credit_account_id",
+      "to": "chart_of_accounts",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, customer_credit_account_id) → chart_of_accounts (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,

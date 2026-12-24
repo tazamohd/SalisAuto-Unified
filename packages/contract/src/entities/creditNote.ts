@@ -21,7 +21,7 @@
 import { z } from 'zod'
 import { halalas, isMilliQuantity, isoDate, isoDateTime, nonEmpty, ulid } from '../primitives'
 import { appRow } from './common'
-import { paymentMethod } from './payment'
+import { settlementMethod } from './payment'
 
 /** ZATCA UBL `InvoiceTypeCode` for a credit note. A tax invoice is 388 and a
  *  debit note 383; this module only ever produces 381. */
@@ -114,7 +114,7 @@ export type CreditNoteCreate = z.infer<typeof creditNoteCreate>
 export const creditNoteRefundCreate = z.object({
   /** Omitted means the whole remaining refundable amount. */
   amountHalalas: halalas.refine((v) => v > 0, 'a refund must be greater than zero').optional(),
-  method: paymentMethod,
+  method: settlementMethod,
   paidOn: isoDate.optional(),
   reference: z.string().max(64).optional(),
   note: z.string().max(500).optional(),

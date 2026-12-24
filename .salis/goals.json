@@ -405,7 +405,7 @@
       "title": "agency-payments-billing-engineer",
       "desc": "Build payment up to the boundary and no further — never a real endpoint, never a guessed signing scheme, an explicit GovAccessNotConfigured beyond it.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]

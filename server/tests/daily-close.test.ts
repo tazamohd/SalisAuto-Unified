@@ -111,6 +111,7 @@ describe('GET /daily-close', () => {
       cardHalalas: 100000,
       transferHalalas: 250000,
       otherHalalas: 10000,
+      storeCreditHalalas: 0,
       invoiceCount: 0,
       paymentCount: 6,
     })

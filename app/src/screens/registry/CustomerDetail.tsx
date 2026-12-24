@@ -30,6 +30,8 @@ import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { VehicleStatusBadge } from './badges'
 import { rowId } from './writes'
 import { PartnerAccountingCard } from './PartnerAccountingCard'
+import { StoreCreditCard } from './StoreCreditCard'
+import { customerCreditApi } from '@/data/repository/apis-customer-wallet'
 
 /** Customer profile — the staff side, drawn to
  *  `CustomerProfile{,.Mobile}.dc.html` (the canvas's name; the registry's is
@@ -259,6 +261,7 @@ export function CustomerDetail() {
   const canBook = can('appointments', 'c')
   const canJobCard = can('jobcards', 'c')
   const canAddVehicle = can('vehicles', 'c')
+  const seesCredit = Boolean(customerCreditApi && id && can('payments', 'v'))
   const typeLabel = t(customer.type === 'fleet' ? 'Fleet Account' : 'Individual')
   const since = customer._createdAt ? formatDate(customer._createdAt, language, { month: 'short', year: 'numeric' }) : null
   const date = (value?: string) => (value ? formatDate(value, language) : null)
@@ -466,6 +469,7 @@ export function CustomerDetail() {
           <Tab id="invoices">{t('Invoices')}</Tab>
           <Tab id="bookings">{t('Bookings')}</Tab>
           <Tab id="accounting">{t('Accounting')}</Tab>
+          {seesCredit ? <Tab id="credit">{t('Store credit')}</Tab> : null}
         </TabList>
         <TabPanel id="activity">{activityPanel}</TabPanel>
         <TabPanel id="invoices">{invoicePanel}</TabPanel>
@@ -475,6 +479,11 @@ export function CustomerDetail() {
         <TabPanel id="accounting">
           <PartnerAccountingCard partnerId={customer.partnerId} side="customer" />
         </TabPanel>
+        {seesCredit ? (
+          <TabPanel id="credit">
+            <StoreCreditCard customerId={id!} />
+          </TabPanel>
+        ) : null}
       </Tabs>
     </Card>
   )

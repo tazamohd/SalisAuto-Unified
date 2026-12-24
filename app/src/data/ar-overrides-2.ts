@@ -3240,7 +3240,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Accepted, of the quotes decided": "المقبولة من العروض التي حُسمت",
   "Before VAT": "قبل الضريبة",
   "Business day": "يوم العمل",
-  "Cheques and store credit, not counted in the drawer:": "الشيكات والرصيد الدائن، لا تُحسب في الدرج:",
   "Choose at least one column to export.": "اختر عمودًا واحدًا على الأقل للتصدير.",
   "Close the day": "إقفال اليوم",
   "Closed at": "وقت الإقفال",

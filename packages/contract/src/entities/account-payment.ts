@@ -52,6 +52,8 @@ export const ACCOUNT_PAYMENT_SOURCES = [
   'credit_note_refund',
   'supplier_bill_payment',
   'register_payment',
+  'wallet_cash_out',
+  'wallet_cash_out_reversal',
 ] as const
 export type AccountPaymentSource = (typeof ACCOUNT_PAYMENT_SOURCES)[number]
 

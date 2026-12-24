@@ -29,10 +29,12 @@
  *     the module that already owns the item: `inventory:e` for a part,
  *     `estimates:e` for a canned-job package (its own module since item 5).
  *
- *  **What is deliberately absent.** A wallet *balance*: there is no stored
- *  value, top-up or ledger anywhere in this schema (loyalty points belong to a
- *  different capability), so the wallet reports `balanceTracked: false` rather
- *  than a zero. Checkout and payment: the marketplace browses real catalogue
+ *  **The balance is store credit** (`drizzle/0190`): refunds the customer kept
+ *  at this workshop, read from their own wallet. A customer who has never had
+ *  any gets `balanceTracked: false` rather than a zero. They see it here and
+ *  staff apply it; nothing on this surface spends it or pays money in.
+ *
+ *  **What is deliberately absent.** Checkout and payment: the marketplace browses real catalogue
  *  rows, and booking a service goes through the existing, real appointment flow
  *  — there is no cart, order or charge, so none is faked here. Filing an
  *  insurance claim from the portal: the customer role holds no `insurance:c`
@@ -66,6 +68,7 @@ import {
 import { announceFiled } from '../notifications/customer-inbox'
 import { requirePermission } from '../security/permissions'
 import * as customerApp from '../modules/customer-app/customer-app.service'
+import { readOwnCredit } from '../modules/customer-wallet/customer-wallet.service'
 import { presentNotification, presentToken } from '../modules/customer-app/customer-app.service'
 
 export interface CustomerAppDeps {
@@ -118,14 +121,18 @@ export function registerCustomerAppRoutes(app: FastifyInstance, deps: CustomerAp
   app.get('/customer-app/wallet', async (request) => {
     const principal = principalOf(request)
     requireCustomer(principal, 'Saved payment methods')
-    const methods = await withTenant(deps.db, principal, (tx) => customerApp.activePaymentMethods(tx))
+    const { methods, credit } = await withTenant(deps.db, principal, async (tx) => ({
+      methods: await customerApp.activePaymentMethods(tx),
+      credit: principal.customerId ? await readOwnCredit(tx, principal.orgId, principal.customerId) : null,
+    }))
     const status = paymentTokeniserStatus(deps.config, deps.tokeniser)
     return {
       methods,
       tokeniser: { ...status, transport: deps.tokeniser.name },
-      /* No stored value, top-up or ledger exists anywhere in this schema, so
-       * there is no balance to report — named, not zeroed. */
-      balanceTracked: false,
+      /* A customer who never had store credit here has no balance to report —
+       * named, not zeroed. */
+      balanceTracked: credit !== null,
+      credit,
     }
   })
 

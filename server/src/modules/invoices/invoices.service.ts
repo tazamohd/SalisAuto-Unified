@@ -22,6 +22,7 @@ import {
   QTY_SCALE,
   type CreditNoteRefundCreate,
 } from '@salis/contract'
+import { STORE_CREDIT_METHOD } from '@salis/contract'
 import type { BuyerAddress, InvoiceCreate, InvoiceUpdate, CreditNoteCreate } from '@salis/contract'
 import {
   applyCreditToInvoice,
@@ -53,6 +54,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { requireApproval } from '../../security/permissions'
+import { keepRefundAsCredit, lockForGrant, lockForSpend, recordMovement } from '../customer-wallet/customer-wallet.service'
 import { sarString } from '../../present'
 import { assertTransition } from '../../writers/writers'
 import { resolvePayerForBilling } from '../../vehicle-parties'
@@ -709,6 +711,11 @@ export async function settleInvoice(
   const failure = checkPayment({ amountHalalas: amount, balanceHalalas: balance, invoiceStatus: invoice.status })
   if (failure) throw ruleViolated(failure.message, failure.field)
 
+  /* Store credit: the wallet is locked after the invoice and before anything is
+   * written, so two payments cannot spend the same credit. */
+  const wallet =
+    input.method === STORE_CREDIT_METHOD ? await lockForSpend(tx, principal, invoice.customerId, amount) : null
+
   const paid = invoice.paidHalalas + amount
   /* A backstop that legal data cannot trip: checkPayment has already refused
    * the cases with its own words. */
@@ -787,6 +794,19 @@ export async function settleInvoice(
     source: 'payment',
     sourceId: paymentId,
   })
+  if (wallet) {
+    await recordMovement(tx, principal, wallet, {
+      kind: 'spend',
+      amountHalalas: -amount,
+      journalEntryId: recorded.moveId,
+      source: 'payment',
+      sourceId: paymentId,
+      businessDate: paidOn,
+      atBranchId: principal.branchId,
+      documentCode: invoice.code,
+      note: input.note ?? null,
+    })
+  }
   const invoiceEntryId = await postedEntryIdOf(tx, 'invoice', invoice.id)
   if (invoiceEntryId) await matchLineAgainstEntries(tx, principal, recorded.counterpartLineId, [invoiceEntryId])
   await syncPaymentState(tx, 'invoice', invoice.id, {
@@ -805,7 +825,7 @@ export async function settleInvoice(
     entity: 'invoice',
     entityId: invoice.id,
     before: { paidHalalas: invoice.paidHalalas, status: invoice.status },
-    after: { paidHalalas: paid, status: updated?.status, paymentId },
+    after: { paidHalalas: paid, status: updated?.status, paymentId, method: input.method },
     reason: input.note ?? null,
     ...meta,
   })
@@ -1260,6 +1280,7 @@ export async function recordCreditNoteRefund(
   /* Money out, under the approval ceiling, on the RUNNING total refunded
    * against this invoice across all of its notes plus this request. */
   requireApproval(principal, refundedSoFar + amount)
+  const wallet = input.method === STORE_CREDIT_METHOD ? await lockForGrant(tx, principal, invoice.customerId) : null
 
   const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
   const refund = await repo.insertCreditNoteRefund(tx, {
@@ -1307,6 +1328,7 @@ export async function recordCreditNoteRefund(
     source: 'credit_note_refund',
     sourceId: refund.id,
   })
+  if (wallet) await keepRefundAsCredit(tx, principal, wallet, cn, refund, refundPayment.moveId)
   const noteEntryId = await postedEntryIdOf(tx, 'credit_note', cn.id)
   if (noteEntryId) await matchLineAgainstEntries(tx, principal, refundPayment.counterpartLineId, [noteEntryId])
   await syncPaymentState(tx, 'credit_note', cn.id, {
@@ -1321,7 +1343,7 @@ export async function recordCreditNoteRefund(
     entity: 'credit_note',
     entityId: cn.id,
     before: { refundedHalalas: cn.refundedHalalas },
-    after: { refundId: refund.id, refundedHalalas: after.refundedHalalas },
+    after: { refundId: refund.id, refundedHalalas: after.refundedHalalas, method: input.method },
     reason: input.note ?? 'refund',
     ...meta,
   })

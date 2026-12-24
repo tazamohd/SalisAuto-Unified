@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1228,
-    "cases": 11689,
+    "suites": 1232,
+    "cases": 11737,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 697,
+      "FINANCIAL_INTEGRITY": 698,
       "SECURITY": 347,
-      "UNIT_OR_API": 8439,
-      "CONTRACT": 695,
+      "UNIT_OR_API": 8479,
+      "CONTRACT": 702,
       "DATA_FIDELITY": 23
     }
   },
@@ -11030,6 +11030,7 @@
         "CustomerAppWallet"
       ],
       "cases": [
+        "shows the store credit and its history when the customer has some",
         "fixture build: names the endpoint it needs and shows no balance",
         "loading, then the empty state with the unconfigured tokeniser named",
         "lists a saved method with the brand and last four the tokeniser reported",
@@ -11038,7 +11039,7 @@
         "removes a method",
         "error state: a staff session is told the wallet is the customer\\'s own"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "customer"
@@ -15358,6 +15359,33 @@
       "touches": [],
       "touchesRoles": [
         "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-STORE-CREDIT-TEST-TSX",
+      "file": "app/tests/component/store-credit.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "StoreCreditCard",
+        "paying an invoice with store credit"
+      ],
+      "cases": [
+        "shows the balance and history the server returned",
+        "offers no control to a role that may only look",
+        "pays out in halalas under one idempotency key, however often it is retried",
+        "starts a new attempt after a refusal, and says it was refused",
+        "will not send more than the balance",
+        "needs a reason to reverse a pay-out",
+        "names frozen credit and offers no pay-out for it",
+        "is offered only when there is credit to spend, with the amount left",
+        "counts nothing as spendable while frozen, switched off or unread"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "technician"
       ]
     },
     {
@@ -22281,13 +22309,14 @@
         "says nothing of an account for an invoice that is not on one",
         "pays the whole balance now, against the invoice",
         "pays part of the balance, and refuses a part that is the whole",
+        "offers store credit through the counter dialog, up to what the customer has",
         "takes no money on account: the invoice stays open on the customer",
         "registers a second identical partial payment as a new payment, with its own key",
         "retries a failed payment under the same key",
         "keeps each invoice’s choice to itself",
         "offers no partial payment to a role without accounting:c"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": [
         "customer",
@@ -26071,6 +26100,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-CUSTOMER-WALLET-TEST-TS",
+      "file": "packages/contract/test/customer-wallet.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "store credit as a way to settle",
+        "walletCashOutCreate",
+        "walletReason"
+      ],
+      "cases": [
+        "pays an invoice and receives a refund",
+        "is not a tender, so nothing else accepts it",
+        "has no payment method line, and says so rather than falling back to cash",
+        "takes cash or a bank transfer of a positive amount",
+        "refuses a date or a balance sent by the client",
+        "needs words, not spaces"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-DAILY-CLOSE-TEST-TS",
       "file": "packages/contract/test/daily-close.test.ts",
       "kind": "CONTRACT",
@@ -26081,12 +26132,13 @@
       ],
       "cases": [
         "puts every contract tender in exactly one drawer",
+        "keeps store credit out of the cash drawer and out of the cheques",
         "never guesses an unknown stored tender into the cash drawer",
         "requires a count to close the day",
         "opens a day without a count, and refuses a fractional or negative count",
         "refuses a date that is not YYYY-MM-DD"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },
@@ -36868,6 +36920,154 @@
         "customer",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-WALLET-TEST-TS",
+      "file": "server/tests/customer-wallet.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "keeping a refund as store credit",
+        "paying an invoice with store credit",
+        "paying credit out",
+        "freezing",
+        "the switch",
+        "keeping the ledger and the wallets together",
+        "the day-end close",
+        "who can see it",
+        "what the database refuses"
+      ],
+      "cases": [
+        "moves the debt from refunds payable to store credit, and touches no cash",
+        "opens the account as a current liability and maps the role",
+        "refuses a document with no customer record and leaves the note refundable",
+        "grants once for one Idempotency-Key",
+        "settles the invoice against the liability, in the general journal",
+        "refuses more than the balance and records nothing",
+        "never spends one customer's credit on another's invoice",
+        "two payments at once cannot spend the same credit",
+        "is not a tender a supplier or a debit note accepts",
+        "reduces the debt and takes the money from cash",
+        "needs a key, a real balance, a strict body and the grant",
+        "counts the whole day against the approval ceiling, so it cannot be split",
+        "reversing an earlier day's pay-out does not raise today's ceiling",
+        "refuses a branch manager reversing another branch's pay-out, in words",
+        "takes cash from a named drawer, and a bank transfer from none",
+        "is reversed once, by a manager with a reason, back into the same till",
+        "stops spending and paying out, still receives refunds, and is audited",
+        "off: no granting or spending, but credit already owed can be paid out",
+        "refuses to reverse a wallet entry or write to the account by hand",
+        "refuses to move the role to another account while credit is owed",
+        "keeps the account for wallets alone",
+        "never offers a store-credit receipt to a bank line",
+        "refuses credit for a deleted customer",
+        "refuses to delete a customer who is owed credit",
+        "keeps store credit out of cash, and takes a cash pay-out off the drawer",
+        "staff of another workshop get a 404, and a customer without credit reads as zero",
+        "a customer reads their own balance, without staff notes",
+        "a customer sees only their own rows and can write none"
+      ],
+      "caseCount": 28,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "POST",
+          "path": "/customers/${customerId}/wallet/cash-out",
+          "norm": "customers/*/wallet/cash-out"
+        },
+        {
+          "method": "POST",
+          "path": "/customers/${customerId}/wallet/movements/${movementId}/reverse",
+          "norm": "customers/*/wallet/movements/*/reverse"
+        },
+        {
+          "method": null,
+          "path": "/customers/${customerId}/wallet/movements/${movementId}/reverse",
+          "norm": "customers/*/wallet/movements/*/reverse"
+        },
+        {
+          "method": "POST",
+          "path": "/customers/${customerId}/wallet/freeze",
+          "norm": "customers/*/wallet/freeze"
+        },
+        {
+          "method": "POST",
+          "path": "/customers/${customerId}/wallet/unfreeze",
+          "norm": "customers/*/wallet/unfreeze"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/${customerId}/wallet",
+          "norm": "customers/*/wallet"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${entryId}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/accounting/settings",
+          "norm": "accounting/settings"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/customers/${customerId}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/daily-close",
+          "norm": "daily-close"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/wallet",
+          "norm": "customer-app/wallet"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "manager",
+        "advisor",
+        "accountant",
+        "customer"
       ]
     },
     {
@@ -57075,6 +57275,22 @@
         "technician",
         "owner"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WALLET-CHECK-TEST-TS",
+      "file": "server/tests/wallet-check.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the store credit check"
+      ],
+      "cases": [
+        "visits every organization with a wallet and says nothing while the books agree",
+        "alerts once a day on a mismatch, records the figures, and corrects nothing"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS",

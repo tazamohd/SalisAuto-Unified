@@ -57,6 +57,7 @@ async function expectedFor(tx: Tx, branchId: string, businessDate: string): Prom
     cardHalalas: 0,
     transferHalalas: 0,
     otherHalalas: 0,
+    storeCreditHalalas: 0,
     invoiceCount: Number(invoiceRow?.n ?? 0),
     paymentCount: 0,
   }
@@ -71,6 +72,9 @@ async function expectedFor(tx: Tx, branchId: string, businessDate: string): Prom
       case 'transfer':
         expected.transferHalalas += amount
         break
+      case 'storeCredit':
+        expected.storeCreditHalalas += amount
+        break
       case 'other':
         expected.otherHalalas += amount
         break
@@ -81,6 +85,10 @@ async function expectedFor(tx: Tx, branchId: string, businessDate: string): Prom
     add(row.method, Number(row.total))
   }
   for (const row of refundsByMethod) add(row.method, -Number(row.total))
+  /* Store credit paid out in notes leaves the drawer like a cash refund. */
+  for (const row of await repo.creditPaidOutByMethod(tx, branchId, businessDate)) {
+    if (row.method) add(row.method, Number(row.total))
+  }
   return expected
 }
 
