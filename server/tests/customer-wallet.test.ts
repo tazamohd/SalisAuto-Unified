@@ -489,7 +489,7 @@ describe('who can see it', () => {
     const customerId = await customerWithCredit()
     const own = await get('/customer-app/wallet', await harness.token('customer', { customerId }))
     expect(own.statusCode, own.body).toBe(200)
-    expect(own.json()).toMatchObject({ balanceTracked: true, credit: { balanceHalalas: 11_500, status: 'active' } })
+    expect(own.json()).toMatchObject({ balanceTracked: true, credit: { enabled: true, balanceHalalas: 11_500, status: 'active' } })
     expect(own.json().credit.movements[0]).not.toHaveProperty('note')
     const without = await get('/customer-app/wallet', await harness.token('customer', { customerId: await newCustomer() }))
     expect(without.json()).toMatchObject({ balanceTracked: false, credit: null })

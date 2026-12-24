@@ -121,10 +121,8 @@ export function registerCustomerAppRoutes(app: FastifyInstance, deps: CustomerAp
   app.get('/customer-app/wallet', async (request) => {
     const principal = principalOf(request)
     requireCustomer(principal, 'Saved payment methods')
-    const { methods, credit } = await withTenant(deps.db, principal, async (tx) => ({
-      methods: await customerApp.activePaymentMethods(tx),
-      credit: principal.customerId ? await readOwnCredit(tx, principal.orgId, principal.customerId) : null,
-    }))
+    const methods = await withTenant(deps.db, principal, (tx) => customerApp.activePaymentMethods(tx))
+    const credit = principal.customerId ? await readOwnCredit(deps.db, principal, principal.customerId) : null
     const status = paymentTokeniserStatus(deps.config, deps.tokeniser)
     return {
       methods,

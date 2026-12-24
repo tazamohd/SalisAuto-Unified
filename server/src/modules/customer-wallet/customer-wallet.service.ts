@@ -30,7 +30,8 @@ import { partnerFor } from '../../accounting/accounts'
 import { ensureCustomerCreditAccount } from '../../accounting/customer-credit'
 import { writeAudit } from '../../audit/audit'
 import { orgTimeZone } from '../../db/org-timezone'
-import type { Principal, Tx } from '../../db/tenant'
+import type { Database } from '../../db/client'
+import { systemPrincipal, withTenant, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { ApiError, notFound } from '../../http/errors'
 import { requireApproval } from '../../security/permissions'
@@ -86,15 +87,21 @@ export async function readWallet(tx: Tx, principal: Principal, customerId: strin
   }
 }
 
-/** The customer's own view; null when they have never had credit here. */
-export async function readOwnCredit(tx: Tx, orgId: string, customerId: string): Promise<CustomerCreditView | null> {
-  const wallet = await repo.findWallet(tx, orgId, customerId)
-  if (!wallet) return null
+/** The customer's own view; null when they have never had credit here. The
+ *  wallet is read as the customer. The workshop's switch is not: `r_self` hides
+ *  `org_decisions` from customers, so read as them it would always say off. */
+export async function readOwnCredit(db: Database, principal: Principal, customerId: string): Promise<CustomerCreditView | null> {
+  const { orgId } = principal
+  const own = await withTenant(db, principal, async (tx) => {
+    const wallet = await repo.findWallet(tx, orgId, customerId)
+    return wallet ? { wallet, movements: await repo.listMovements(tx, wallet, WALLET_MOVEMENTS_SHOWN) } : null
+  })
+  if (!own) return null
   return {
-    enabled: await isStoreCreditOn(tx, orgId),
-    balanceHalalas: wallet.balanceHalalas,
-    status: wallet.status as WalletStatus,
-    movements: (await repo.listMovements(tx, wallet, WALLET_MOVEMENTS_SHOWN)).map(presentMovement),
+    enabled: await withTenant(db, systemPrincipal(orgId, principal.userId), (tx) => isStoreCreditOn(tx, orgId)),
+    balanceHalalas: own.wallet.balanceHalalas,
+    status: own.wallet.status as WalletStatus,
+    movements: own.movements.map(presentMovement),
   }
 }
 
