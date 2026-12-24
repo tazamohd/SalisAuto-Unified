@@ -227,4 +227,69 @@ describe('backfillStaffEmployees', () => {
     expect(repeat.failed).toBe(0)
     expect(await orgEmployees(fx.orgId)).toEqual(rows)
   })
+
+  it("links the owner's own unlinked record", async () => {
+    const orgId = ulid()
+    const ownerId = ulid()
+    const recordId = ulid()
+    await admin.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      await tx.execute(sql`
+        insert into organizations (id, name, slug, kind, plan, status)
+        values (${orgId}, 'Owner Link Garage', ${'owner-link-' + orgId.toLowerCase()}, 'garage', 'starter', 'active')
+      `)
+      await tx.execute(sql`
+        insert into users (id, org_id, email, name, role, status)
+        values (${ownerId}, ${orgId}, ${`owner-${orgId}@fixture.test`}, 'Owner Linked', 'owner', 'active')
+      `)
+      await tx.execute(sql`
+        insert into employees (id, org_id, employee_number, name, status, salary_halalas)
+        values (${recordId}, ${orgId}, 'EMP-0001', 'Owner Linked', 'active', 0)
+      `)
+    })
+    const applied = await backfillStaffEmployees(admin.db, { apply: true })
+    expect(applied.failed).toBe(0)
+    expect(await orgEmployees(orgId)).toMatchObject([{ id: recordId, user_id: ownerId }])
+  })
+
+  it('gives an active record to a login that accepts its invitation while the backfill runs', async () => {
+    const orgId = ulid()
+    const userId = ulid()
+    await admin.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      await tx.execute(sql`
+        insert into organizations (id, name, slug, kind, plan, status)
+        values (${orgId}, 'Race Garage', ${'race-' + orgId.toLowerCase()}, 'garage', 'starter', 'active')
+      `)
+      await tx.execute(sql`
+        insert into users (id, org_id, email, name, role, status)
+        values (${userId}, ${orgId}, ${`race-${orgId}@fixture.test`}, 'Race Hire', 'advisor', 'pending')
+      `)
+    })
+
+    let running: ReturnType<typeof backfillStaffEmployees> | undefined
+    const acceptance = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
+    try {
+      await acceptance.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        await tx.execute(sql`update users set status = 'active' where id = ${userId}`)
+        running = backfillStaffEmployees(admin.db, { apply: true })
+        /* The backfill has listed the login as pending and now waits for it. */
+        await expect
+          .poll(
+            async () =>
+              ((await admin.db.execute(sql`
+                select count(*)::int as n from pg_stat_activity
+                 where datname = current_database() and wait_event_type = 'Lock'
+              `)) as unknown as { n: number }[])[0]!.n,
+            { timeout: 15_000 },
+          )
+          .toBe(1)
+      })
+      expect((await running!).failed).toBe(0)
+    } finally {
+      await acceptance.close()
+    }
+    expect(await orgEmployees(orgId)).toMatchObject([{ user_id: userId, status: 'active' }])
+  })
 })

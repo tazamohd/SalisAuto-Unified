@@ -17,6 +17,8 @@ import { ulid } from 'ulid'
 import postgres from 'postgres'
 import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport } from '../src/auth/otp'
+import { withTenant } from '../src/db/tenant'
+import { ensureEmployeeRecordForStaff } from '../src/modules/staff-records/staff-records.service'
 import { SEED, startHarness, type Harness } from './harness'
 
 const codes = memoryTransport()
@@ -369,6 +371,43 @@ describe('POST /admin/staff creates the employee record in the same transaction'
       userId: linkedBody.user.id,
       employeeNumber: 'EMP-8091',
     })
+  })
+
+  it('a branch-scoped manager gets a number no other branch holds, and still sees only their branch', async () => {
+    const orgId = ulid()
+    const [branchA, branchB, userId] = [ulid(), ulid(), ulid()]
+    await withAuthPlane(h.handle.db, async (tx) => {
+      await tx.execute(sql`insert into organizations (id, name, slug) values (${orgId}, 'Two Branch Garage', ${'two-branch-' + orgId.toLowerCase()})`)
+      await tx.execute(sql`
+        insert into employees (id, org_id, branch_id, employee_number, name, status, salary_halalas)
+        values (${ulid()}, ${orgId}, ${branchA}, 'EMP-0001', 'Other Branch', 'active', 0)
+      `)
+      await tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role, status)
+        values (${userId}, ${orgId}, ${branchB}, ${`branch-b-${orgId}@fixture.test`}, 'New In Branch B', 'advisor', 'active')
+      `)
+    })
+    const manager = {
+      userId: ulid(),
+      orgId,
+      branchId: branchB,
+      role: 'manager' as const,
+      scope: 'branch' as const,
+      name: 'Branch Manager',
+    }
+    const { outcome, visible } = await withTenant(h.handle.db, manager, async (tx) => ({
+      outcome: await ensureEmployeeRecordForStaff(tx, {
+        orgId,
+        userId,
+        name: 'New In Branch B',
+        branchId: branchB,
+        accountStatus: 'active',
+        actor: manager,
+      }),
+      visible: (await tx.execute(sql`select name from employees`)) as unknown as { name: string }[],
+    }))
+    expect(outcome).toMatchObject({ action: 'created', employeeNumber: 'EMP-0002' })
+    expect(visible.map((row) => row.name)).toEqual(['New In Branch B'])
   })
 
   it('rolls the whole account back when the employee step fails (direct and invite)', async () => {
