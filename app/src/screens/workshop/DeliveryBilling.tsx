@@ -1,5 +1,5 @@
 /* Design: project/finance-flow/JobBilling.dc.html */
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { BiLabel } from '@/components/ui/BiLabel'
 import { Button } from '@/components/ui/Button'
@@ -106,6 +106,75 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
   return { tone: 'neutral', label: 'Not issued' }
 }
 
+/** The estimates to invoice, one group per customer billed: an estimate may name
+ *  another customer than its job card, or than the estimate beside it. */
+function byBilledCustomer(estimates: readonly EstimateRow[]) {
+  const groups = new Map<string | null, EstimateRow[]>()
+  for (const row of estimates) {
+    const customerId = row.customerId ?? null
+    groups.set(customerId, [...(groups.get(customerId) ?? []), row])
+  }
+  return [...groups].map(([customerId, rows]) => ({ customerId, estimates: rows }))
+}
+
+/** The due date and the raise button for one billed customer.
+ *
+ *  The customer's own payment term sets the date, else the garage's default
+ *  one; with neither, the desk collects today. What is typed wins. `name` is
+ *  given when the card bills several customers, to tell their dates apart. */
+function RaiseInvoice({
+  customerId,
+  name,
+  primary,
+  busy,
+  onRaise,
+}: {
+  customerId: string | null
+  name?: string
+  primary: boolean
+  busy: boolean
+  onRaise: (dueDate: string) => void
+}) {
+  const { t } = usePreferences()
+  const id = useId()
+  const due = useInvoiceDueDate(0, customerId)
+  const [typed, setTyped] = useState<string | null>(null)
+  const dueDate = typed ?? due.value
+  const label = (text: string) => (name ? `${text} · ${name}` : text)
+
+  return (
+    <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={id} className="text-sm font-semibold text-heading">
+          {label(t('Due date'))}
+        </label>
+        <Input
+          id={id}
+          type="date"
+          value={dueDate}
+          onChange={(e) => setTyped(e.target.value)}
+          aria-describedby={due.failed ? `${id}-hint` : undefined}
+          dir="ltr"
+          className="font-mono"
+        />
+      </div>
+      <Button
+        variant={primary ? 'primary' : 'secondary'}
+        onClick={() => onRaise(dueDate)}
+        loading={busy || due.loading}
+      >
+        <Icon name="Receipt" size={16} />
+        {label(t('Raise invoice'))}
+      </Button>
+      {due.failed ? (
+        <p id={`${id}-hint`} className="m-0 w-full text-xs text-muted">
+          {t('The default due date could not be read. Enter the due date.')}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 /** The money at the delivery desk (workshop flow, phase 6) — the board's
  *  «التحصيل · Collect payment» card.
  *
@@ -140,25 +209,16 @@ export function collectionChip(invoices: readonly InvoiceRow[]): { tone: StatusT
 export function DeliveryBilling({
   invoices,
   estimates,
-  customerId,
   onChanged,
 }: {
   invoices: readonly InvoiceRow[]
   estimates: readonly EstimateRow[]
-  /** The job card's customer, whose own payment term sets the due date. */
-  customerId?: string | null
   onChanged?: () => void
 }) {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  /* The customer's own payment term sets the date, else the garage's default
-   * one; with neither, the desk collects today. The field is shown so the advisor may change it, and what
-   * they type wins over the default. */
-  const due = useInvoiceDueDate(0, customerId)
-  const [typedDueDate, setTypedDueDate] = useState<string | null>(null)
-  const dueDate = typedDueDate ?? due.value
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [method, setMethod] = useState<PaymentMethod>('Mada')
@@ -179,6 +239,7 @@ export function DeliveryBilling({
   const mayRegister = isLive && can('accounting', 'c')
 
   const { toInvoice, toCompare, holder, payable } = billingState(invoices, estimates)
+  const billed = byBilledCustomer(toInvoice)
   const refOf = (row: InvoiceRow) => row._id ?? row.id
   const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
   /* Partial pay goes through Register Payment, so it is offered only with
@@ -213,14 +274,14 @@ export function DeliveryBilling({
     }
   }
 
-  async function raise() {
+  async function raise(rows: readonly EstimateRow[], dueDate: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
       toast.show({ title: t('Enter the due date'), error: true })
       return
     }
     setBusy(true)
     try {
-      for (const estimate of toInvoice) {
+      for (const estimate of rows) {
         let created: Awaited<ReturnType<typeof invoiceFromEstimate>>
         try {
           created = await invoiceFromEstimate(estimate._id!, { dueDate }, newIdempotencyKey('inv'))
@@ -304,31 +365,16 @@ export function DeliveryBilling({
             <span dir="ltr" className="font-mono">{toInvoice.map((row) => row.id).join(', ')}</span>
           </p>
           {mayRaise && mayIssue ? (
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="delivery-invoice-due" className="text-sm font-semibold text-heading">
-                  {t('Due date')}
-                </label>
-                <Input
-                  id="delivery-invoice-due"
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setTypedDueDate(e.target.value)}
-                  aria-describedby={due.failed ? 'delivery-invoice-due-hint' : undefined}
-                  dir="ltr"
-                  className="font-mono"
-                />
-              </div>
-              <Button onClick={() => void raise()} loading={busy || due.loading}>
-                <Icon name="Receipt" size={16} />
-                {t('Raise invoice')}
-              </Button>
-              {due.failed ? (
-                <p id="delivery-invoice-due-hint" className="m-0 w-full text-xs text-muted">
-                  {t('The default due date could not be read. Enter the due date.')}
-                </p>
-              ) : null}
-            </div>
+            billed.map((group, index) => (
+              <RaiseInvoice
+                key={group.customerId ?? ''}
+                customerId={group.customerId}
+                name={billed.length > 1 ? group.estimates[0]?.cust : undefined}
+                primary={index === 0}
+                busy={busy}
+                onRaise={(dueDate) => void raise(group.estimates, dueDate)}
+              />
+            ))
           ) : (
             <p className="m-0 text-xs text-muted">
               {t('Raising and issuing the invoice needs create and edit on invoices.')}

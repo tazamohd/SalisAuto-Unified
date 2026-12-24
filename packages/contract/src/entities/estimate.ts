@@ -129,6 +129,9 @@ export const estimateRow = appRow({
   discountHalalas: z.number().int().min(0),
   totalHalalas: z.number().int().min(0),
   jobCardId: ulid.nullable(),
+  /** The customer the estimate's invoice bills. It may differ from the job
+   *  card's, so whoever raises the invoice reads the payment term from here. */
+  customerId: ulid.nullable(),
   /** Who raised the estimate, and who approved it once one has — the pair the
    *  segregation-of-duties row check reads (F-004 client half). */
   submittedBy: ulid.nullable(),

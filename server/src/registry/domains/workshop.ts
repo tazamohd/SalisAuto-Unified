@@ -185,6 +185,8 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       discountHalalas: count(row.discountHalalas),
       totalHalalas: count(row.totalHalalas),
       jobCardId: row.jobCardId,
+      /* The customer its invoice bills, who may not be the job card's. */
+      customerId: row.customerId ?? null,
       /* The submitter, for the SOD row check: whoever raised the estimate may
        * not also approve it (F-004 client half). `approvedBy` is exposed beside
        * it so a screen can show who did approve, once one has. */

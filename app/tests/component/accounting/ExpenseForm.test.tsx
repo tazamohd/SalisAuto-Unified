@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { FinanceTotalsApi } from '@/data/repository/apis-finance'
 import { RepositoryError, repository, type Collection, type CollectionKey, type EffectiveOrgSettings } from '@/data/repository'
 import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
@@ -330,6 +330,33 @@ describe('Expenses — Add expense', () => {
     expect(keyOf(2)).not.toBe(keyOf(0))
     expect(keyOf(2)).toMatch(/^expense-/)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('retries a lost reply with the same date and key when the workshop’s zone is read in between', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-17T23:30:00Z') })
+    let answer!: (settings: EffectiveOrgSettings) => void
+    state.settings = { effective: () => new Promise((resolve) => (answer = resolve)) }
+    const dialog = await openForm()
+    state.record.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    fireEvent.change(field(dialog, /^Category/), { target: { value: 'Rent' } })
+    fireEvent.change(field(dialog, /^Amount \(SAR\)/), { target: { value: '450' } })
+    const settled = (attempts: number) =>
+      waitFor(() => {
+        expect(state.record).toHaveBeenCalledTimes(attempts)
+        expect((within(dialog).getByRole('button', { name: 'Add Expense' }) as HTMLButtonElement).disabled).toBe(false)
+      })
+    submit(dialog)
+    await settled(1)
+    expect(state.record.mock.calls[0]![0]).toMatchObject({ expenseDate: '2026-12-18' })
+
+    /* The 17th in New York: an untouched date would move there. */
+    await act(async () => {
+      answer(settingsIn('America/New_York'))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    submit(dialog)
+    await waitFor(() => expect(state.record).toHaveBeenCalledTimes(2))
+    expect(state.record.mock.calls[1]).toEqual(state.record.mock.calls[0])
   })
 
   it('puts a refusal the server attributes to the amount on the amount field, and records nothing', async () => {

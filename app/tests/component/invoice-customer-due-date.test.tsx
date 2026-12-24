@@ -253,11 +253,14 @@ describe('Create invoice: the due date follows the customer', () => {
   })
 })
 
-describe("Delivery and billing: the job card's customer sets the due date", () => {
-  const ESTIMATE = { _id: 'E1', id: 'EST-1', status: 'approved', jobCardId: 'J1' }
-  const desk = () =>
+describe('Delivery and billing: the billed customer sets the due date', () => {
+  const ESTIMATE = { _id: 'E1', id: 'EST-1', cust: NOURA, customerId: 'C1', status: 'approved', jobCardId: 'J1' }
+  const desk = (...estimates: Record<string, unknown>[]) =>
     renderWithProviders(
-      <DeliveryBilling invoices={[]} estimates={[ESTIMATE] as unknown as EstimateRow[]} customerId="C1" />,
+      <DeliveryBilling
+        invoices={[]}
+        estimates={(estimates.length ? estimates : [ESTIMATE]) as unknown as EstimateRow[]}
+      />,
       { role: 'owner' },
     )
 
@@ -289,8 +292,33 @@ describe("Delivery and billing: the job card's customer sets the due date", () =
     expect(h.fromEstimate.mock.calls[0]?.[1]).toEqual({ dueDate: '2027-02-10' })
   })
 
-  it("asks for the job card's own customer from the delivery screen", async () => {
-    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: NOURA, customerId: 'C1', stage: 'delivery' }]
+  it('gives each billed customer their own date when one card bills two', async () => {
+    const user = userEvent.setup()
+    desk(ESTIMATE, { ...ESTIMATE, _id: 'E2', id: 'EST-2', cust: FAHAD, customerId: 'C2' }, { ...ESTIMATE, _id: 'E3', id: 'EST-3' })
+    await waitFor(() => expect(screen.getByLabelText(`Due date · ${NOURA}`)).toHaveValue(DATES.C1!))
+    await waitFor(() => expect(screen.getByLabelText(`Due date · ${FAHAD}`)).toHaveValue(DATES.C2!))
+
+    await user.click(screen.getByRole('button', { name: `Raise invoice · ${FAHAD}` }))
+    await waitFor(() => expect(h.fromEstimate).toHaveBeenCalledTimes(1))
+    expect(h.fromEstimate.mock.calls[0]?.slice(0, 2)).toEqual(['E2', { dueDate: DATES.C2 }])
+
+    await waitFor(() => expect(screen.getByRole('button', { name: `Raise invoice · ${NOURA}` })).toBeEnabled())
+    await user.click(screen.getByRole('button', { name: `Raise invoice · ${NOURA}` }))
+    await waitFor(() => expect(h.fromEstimate).toHaveBeenCalledTimes(3))
+    expect(h.fromEstimate.mock.calls.slice(1).map((call) => call.slice(0, 2))).toEqual([
+      ['E1', { dueDate: DATES.C1 }],
+      ['E3', { dueDate: DATES.C1 }],
+    ])
+  })
+
+  it("asks for the organization's default when the estimate bills nobody on file", async () => {
+    desk({ ...ESTIMATE, customerId: null })
+    await waitFor(() => expect(due()).toHaveValue(DEFAULT))
+    expect(h.read.mock.calls).toEqual([[undefined]])
+  })
+
+  it("asks for the estimate's customer, not the job card's, from the delivery screen", async () => {
+    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: FAHAD, customerId: 'C2', stage: 'delivery' }]
     h.rows.estimates = [ESTIMATE]
     renderWithProviders(<WorkshopDelivery />, { role: 'owner', route: '/workshop-delivery?id=A1B2C3D4' })
     await waitFor(() => expect(screen.getByLabelText('Due date')).toHaveValue(DATES.C1!))

@@ -23,6 +23,7 @@ const base = {
   discountHalalas: 0,
   totalHalalas: 115_000,
   jobCardId: null,
+  customerId: null,
   submittedBy: null,
   approvedBy: null,
   customerSignedAt: null,

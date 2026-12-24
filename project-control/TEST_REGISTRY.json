@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1288,
-    "cases": 12301,
+    "suites": 1290,
+    "cases": 12314,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
-      "FINANCIAL_INTEGRITY": 789,
+      "FINANCIAL_INTEGRITY": 799,
       "SECURITY": 352,
-      "UNIT_OR_API": 8920,
+      "UNIT_OR_API": 8923,
       "CONTRACT": 724,
       "DATA_FIDELITY": 23
     }
@@ -8867,6 +8867,7 @@
         "refuses a form with no category, and one with no day",
         "shows the new expense on the list once the server holds it",
         "carries an Idempotency-Key: the same one for the same expense, a new one when the expense changes",
+        "retries a lost reply with the same date and key when the workshop’s zone is read in between",
         "puts a refusal the server attributes to the amount on the amount field, and records nothing",
         "shows a refusal that names no field at the form, and records nothing",
         "says so, and sends nothing, on a build with no server behind it",
@@ -8874,7 +8875,7 @@
         "offers Add Expense to a role that holds accounting:c, records through the same route, and reads its counts again",
         "offers no Add Expense to a role without accounting:c"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -8975,6 +8976,21 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-RECEIVABLES-WHOLE-REGISTER-TEST-TSX",
+      "file": "app/tests/component/accounting/receivables-whole-register.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "lists every open invoice, as many as the Open Invoices tile counts"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-SECTION4-PHONE-TEST-TSX",
@@ -12882,7 +12898,7 @@
       "surface": "app",
       "describes": [
         "Create invoice: the due date follows the customer",
-        "Delivery and billing: the job card's customer sets the due date",
+        "Delivery and billing: the billed customer sets the due date",
         "the request"
       ],
       "cases": [
@@ -12898,10 +12914,12 @@
         "still asks before a typed date is lost",
         "raises the invoice on the customer's own date",
         "raises nothing while the date is on its way, and keeps a typed one when it arrives",
-        "asks for the job card's own customer from the delivery screen",
+        "gives each billed customer their own date when one card bills two",
+        "asks for the organization's default when the estimate bills nobody on file",
+        "asks for the estimate's customer, not the job card's, from the delivery screen",
         "names the customer only when there is one"
       ],
-      "caseCount": 14,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -14163,6 +14181,27 @@
       "caseCount": 6,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PAYMENT-DATE-DEFAULT-TEST-TSX",
+      "file": "app/tests/component/payment-date-default.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "opens on Riyadh's day after midnight there, and sends it",
+        "moves to the workshop's own day when its zone is read after the form opened",
+        "keeps a date the user chose",
+        "still moves after a submit the form refused, which sent nothing",
+        "dates a journal entry by the day its form opened, not the day the screen did"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "accountant",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-PAYMENTSTATECHIP-TEST-TSX",
@@ -43763,9 +43802,10 @@
         "gives a customer without a term the organization’s default",
         "needs no default for a customer with a term, and invents none for one without",
         "answers 404 alike for an unknown, a deleted and another organization’s customer",
-        "counts the customer’s term from the organization’s own day"
+        "counts the customer’s term from the organization’s own day",
+        "names the billed customer on the estimate, whose term is not the job card’s"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": "GET",
@@ -43801,6 +43841,31 @@
           "method": "DELETE",
           "path": "/customers/${deleted}",
           "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${id}/invoice",
+          "norm": "estimates/*/invoice"
         },
         {
           "method": "POST",
@@ -44298,6 +44363,11 @@
           "method": "PATCH",
           "path": "/partners/${partnerId}",
           "norm": "partners/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/default-due-date",
+          "norm": "invoices/default-due-date"
         },
         {
           "method": "POST",
@@ -49787,7 +49857,7 @@
       "describes": [
         "the template terms",
         "the payment-terms collection",
-        "invoice due dates follow the customer’s term",
+        "the ledger carries the invoice’s own due date",
         "the receivable follows the partner",
         "the vendor side"
       ],
@@ -49796,7 +49866,9 @@
         "refuses invalid lines on POST and PATCH",
         "refuses to delete a term a partner uses, in both languages",
         "refuses an unknown or archived term on a partner",
-        "a customer on 30 Days gets invoice_date_due and the receivable date_maturity 30 days out",
+        "a customer on 30 Days, with no date typed, gets invoice_date_due and date_maturity 30 days out",
+        "a typed date wins over the customer’s term",
+        "a document with no due date of its own takes the term’s, else its own day",
         "with no term, the invoice’s own due date stands",
         "a corporate customer’s invoice debits the corporate receivable and its payment credits the same account",
         "insurer and fleet customers post to the corporate receivable too; an individual stays on 1100",
@@ -49804,7 +49876,7 @@
         "a vendor’s term sets the bill’s due date and its payable override is credited, then debited by the payment",
         "a receipt-accrued bill is paid against the payable the receipt credited, even after the override changed"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": "GET",
@@ -49845,6 +49917,11 @@
           "method": "DELETE",
           "path": "/accounting/payment-terms/${id}",
           "norm": "accounting/payment-terms/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/default-due-date",
+          "norm": "invoices/default-due-date"
         },
         {
           "method": "POST",
@@ -61320,6 +61397,7 @@
         "clears synchronously, continuing the v1 chain",
         "posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point",
         "a clearance after midnight in Riyadh posts on the day the document’s IssueDate names",
+        "posts the due date the invoice carries: a typed one over the customer’s term, else the term’s",
         "the cleared document is downloadable, and takes a payment",
         "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted, not on the VAT return",
         "a dropped connection is a retry too",
@@ -61344,7 +61422,7 @@
         "the database refuses to rewrite a signed document or its chain position",
         "an edit made around the guard (as the table owner) still breaks the chain report"
       ],
-      "caseCount": 36,
+      "caseCount": 37,
       "touches": [
         {
           "method": "POST",
@@ -61380,6 +61458,26 @@
           "method": "POST",
           "path": "/zatca/onboarding/compliance-csid",
           "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/default-due-date",
+          "norm": "invoices/default-due-date"
         },
         {
           "method": "GET",
