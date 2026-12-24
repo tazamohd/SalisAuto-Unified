@@ -32,7 +32,7 @@ export const parts = pgTable(
     priceHalalas: money('price_halalas').notNull().default(0),
     /** Redacted from roles that may not see margin (`FIELD_RULES`).
      *
-     *  **Not null from migration 0184.** A part with no cost on record cannot
+     *  **Not null from migration 0190.** A part with no cost on record cannot
      *  be valued when it moves: its stock never reaches the chart of accounts,
      *  and the stock figure is short by whatever that stock is worth. A part
      *  added from now on must carry one (the contract's `partCreate`), and

@@ -20,6 +20,7 @@ const h = vi.hoisted(() => ({
   reminders: [] as Record<string, unknown>[],
   alerts: [] as Record<string, unknown>[],
   due: 0,
+  inWorkshop: 0,
 }))
 
 vi.mock('@/screens/registry/vehicles-api', () => ({
@@ -30,6 +31,11 @@ vi.mock('@/screens/registry/vehicles-api', () => ({
         limit: 200,
         rows: h.reminders,
       }
+    },
+  },
+  vehiclePresenceApi: {
+    async read() {
+      return { asOf: new Date().toISOString(), totalVehicles: h.vehicles.length, inWorkshop: h.inWorkshop, vehicles: [] }
     },
   },
 }))
@@ -108,6 +114,9 @@ beforeEach(() => {
     { vehicleId: 'V3', serviceType: 'Oil change', dueKm: 20000, dueDate: null, status: 'done' },
   ]
   h.due = 7
+  /* Deliberately not the one vehicle whose stored status says `service`: the
+   * tile is the server's count of open job cards, not the register's flag. */
+  h.inWorkshop = 2
   h.alerts = [
     alert('V1', 'vehicle', 12), // inside the window
     alert('V2', 'vehicle', 45), // outside it
@@ -155,7 +164,7 @@ describe('Vehicles board — live signals', () => {
     const docs = screen.getByRole('group', { name: 'Docs expiring within 30 days' })
     expect(await within(docs).findByText('1')).toBeInTheDocument()
     const inService = screen.getByRole('group', { name: 'In Service' })
-    expect(await within(inService).findByText('1')).toBeInTheDocument()
+    expect(await within(inService).findByText('2')).toBeInTheDocument()
     expect(await screen.findByRole('radio', { name: 'All (3)' })).toBeInTheDocument()
   })
 })

@@ -80,8 +80,8 @@ async function insertParent(statement: ReturnType<typeof sql>): Promise<void> {
 async function realPart(): Promise<string> {
   const partId = id()
   await insertParent(sql`
-    insert into parts (id, org_id, name, sku, price_halalas)
-    values (${partId}, ${org()}, 'invariant fixture', ${'SKU-' + partId}, 100)`)
+    insert into parts (id, org_id, name, sku, price_halalas, cost_halalas)
+    values (${partId}, ${org()}, 'invariant fixture', ${'SKU-' + partId}, 100, 60)`)
   return partId
 }
 
@@ -97,8 +97,8 @@ describe('money invariants live in the database, not only the contract', () => {
   it('rejects a negative part price', async () => {
     expect(
       await rejectedBy(sql`
-        insert into parts (id, org_id, name, sku, price_halalas)
-        values (${id()}, ${org()}, 'bad price', ${'SKU-' + id()}, -1)`),
+        insert into parts (id, org_id, name, sku, price_halalas, cost_halalas)
+        values (${id()}, ${org()}, 'bad price', ${'SKU-' + id()}, -1, 60)`),
     ).toBe('parts_price_non_negative')
   })
 
@@ -110,16 +110,16 @@ describe('money invariants live in the database, not only the contract', () => {
     ).toBe('parts_cost_non_negative')
   })
 
-  /** The distinction the column exists to keep: unknown is not zero. A part may
-   *  be entered before anyone knows what it cost, and the same constraint that
-   *  rejects -1 must still admit NULL — otherwise the fix for a negative cost
-   *  would quietly become "every unrecorded cost is now free". */
-  it('still accepts an unrecorded cost, because NULL means unknown', async () => {
-    expect(
-      await rejectedBy(sql`
+  /** Since 0190 a part cannot be stored without a cost. NOT NULL is refused as
+   *  23502, not as a CHECK, so this reads the code itself. */
+  it('rejects an unrecorded cost, because every part carries one', async () => {
+    await expect(
+      insertParent(sql`
         insert into parts (id, org_id, name, sku, price_halalas, cost_halalas)
-        values (${id()}, ${org()}, 'unknown cost', ${'SKU-' + id()}, 100, null)`),
-    ).toBeNull()
+        values (${id()}, ${org()}, 'unknown cost', ${'SKU-' + id()}, 100, null)`).catch((error) => {
+        throw pgError(error)
+      }),
+    ).rejects.toMatchObject({ code: '23502' })
   })
 
   it('rejects a payment of zero, which is not a payment', async () => {
@@ -180,8 +180,8 @@ describe('quantity invariants live in the database, not only the contract', () =
   it('rejects negative stock on a part', async () => {
     expect(
       await rejectedBy(sql`
-        insert into parts (id, org_id, name, sku, price_halalas, on_hand)
-        values (${id()}, ${org()}, 'negative stock', ${'SKU-' + id()}, 100, -1)`),
+        insert into parts (id, org_id, name, sku, price_halalas, cost_halalas, on_hand)
+        values (${id()}, ${org()}, 'negative stock', ${'SKU-' + id()}, 100, 60, -1)`),
     ).toBe('parts_on_hand_non_negative')
   })
 

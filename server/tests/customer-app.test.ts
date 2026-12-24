@@ -576,8 +576,8 @@ describe('marketplace', () => {
     const foreignId = ulid()
     await withAuthPlane(admin.db, (tx) =>
       tx.execute(sql`
-        insert into parts (id, org_id, name, sku, price_halalas)
-        values (${foreignId}, ${SEED.otherOrgId}, 'Foreign filter', ${`FOREIGN-${foreignId}`}, 100)
+        insert into parts (id, org_id, name, sku, price_halalas, cost_halalas)
+        values (${foreignId}, ${SEED.otherOrgId}, 'Foreign filter', ${`FOREIGN-${foreignId}`}, 100, 80)
       `),
     )
     expect(
