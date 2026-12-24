@@ -957,6 +957,7 @@ board.
 >   reader's language only. The labour rate has no "/hr"; its column is "Hourly rate".
 >   Validity, the channels, Preview PDF and "Customer optional" are also in one language.
 >   The Grand Total is 20px on a desk too: at the board's 24px it wraps in the side column.
+>   The owner accepted this on 2026-12-24, with no "Incl." box, no "Required" tag, no labour-warranty note, "Grand Total" for "Total", and Print as a button.
 > - **Shared components as they are:** the channel choice is the app's pill `Chip`, and each line
 >   table keeps `DataTable`'s own border inside its panel. Send is worded "Send approval link" on
 >   every channel, because a link is what goes out.

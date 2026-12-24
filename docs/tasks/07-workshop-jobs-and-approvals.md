@@ -601,6 +601,7 @@ Evidence (2026-12-24, A015; ready to close):
   - Refusals were shown in English to an Arabic reader. The Arabic half of the Send label was unreadable on orange.
 - **Tests.** `server/tests/estimate-edit-rules.test.ts`, `app/tests/component/workshop-estimate-board.test.tsx`, `app/tests/unit/estimate-eligibility.test.ts`, `app/e2e/quadrants/Estimate.spec.ts`, and `app/e2e/live/{ra6-estimate-create-send,workshop-full-flow,journey.full}.spec.ts` against the real server.
 - **Deviations.** Listed in WAVE-0, *Screens — Estimate*: no "Incl." box, "Required" tag or labour-warranty note, and Print is a button. No migration.
+- **Owner decision (2026-12-24).** Accepted: no "Incl." box, no "Required" tag, no labour-warranty note, "Grand Total" for "Total" at 20px on a desk, and Print as a button.
 
 ### BOARD-015
 
