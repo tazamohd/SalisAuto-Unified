@@ -264,12 +264,11 @@ In mock mode (no `VITE_API_URL`), all roles are accessible through the login scr
 
 ### 5.2 Fixture Data
 
-The generated fixture data in `app/src/data/generated/tables.ts` covers all 31 collections with Saudi-specific sample data. To regenerate after design changes:
+The fixture data in `app/src/data/generated/tables.ts` covers all 31 collections with Saudi-specific sample data. It is authored: edit it directly (`npm run port-design` does not touch it). `npm run port-design` only refreshes `ar.ts`, `badges.ts`, `platform-figures.ts` and the icon registry from `project/gms-data.js`.
 
 ```bash
 cd app
-npm run port-design    # Reads project/gms-data.js, writes to data/generated/
-npm run smoke          # Quick validation of generated data
+npm run smoke          # Quick validation of the data and routes
 ```
 
 ---
@@ -425,11 +424,11 @@ Run this in both `app/` and `server/` if dependency resolution breaks.
 
 ### 9.5 Generated Data Out of Sync
 
-If screens or navigation look wrong, regenerate from the design bundle:
+Screens, navigation, RBAC and fixture tables (`nav.ts`, `screens.ts`, `rbac.ts`, `tables.ts` and the two spec-screen files in `app/src/data/generated/`) are authored files, so a wrong sidebar means a wrong edit in that file, not a stale generation. Only `ar.ts`, `badges.ts`, `platform-figures.ts` and the icon registry come from the design bundle:
 
 ```bash
 cd app
-npm run port-design
+npm run port-design    # leaves git status clean when nothing changed
 npm run smoke
 ```
 

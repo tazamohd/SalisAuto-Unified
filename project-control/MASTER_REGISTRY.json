@@ -657,7 +657,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments"
+        "appointments",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -5372,6 +5373,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "branches",
         "parts",
         "procurement/reports/open-payables"
       ],
@@ -13080,7 +13082,7 @@
       "title": "TechnicianKB",
       "route": "/technician-kb",
       "surface": "app",
-      "shell": "AppShell",
+      "shell": "TechnicianShell",
       "module": "technicians",
       "permissions": [
         "owner:vcedax",
@@ -13377,7 +13379,7 @@
       "title": "TechnicianSchedule",
       "route": "/technician-schedule",
       "surface": "app",
-      "shell": "AppShell",
+      "shell": "TechnicianShell",
       "module": "technicians",
       "permissions": [
         "owner:vcedax",
@@ -16190,6 +16192,7 @@
         "invoiceLines",
         "invoices",
         "jobs/:id/history",
+        "qualityControl",
         "technicians"
       ],
       "crud": {
@@ -24468,6 +24471,7 @@
       "dataBacked": true,
       "dataSource": [
         "jobs",
+        "parts",
         "portal/technician/part-requests",
         "portal/technician/parts"
       ],

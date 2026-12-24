@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-23
 
 ## Purpose and scope
 
@@ -49,10 +49,10 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- |
 | `fleets` | `org_id` | `organizations` | mandatory | FK |
 | `fleets` | `branch_id` | `branches` | optional | **convention only** |
-| `customers` | `org_id` | `fleets` | mandatory | FK |
+| `customers` | `org_id` | `organizations` | mandatory | FK |
 | `customers` | `branch_id` | `branches` | optional | **convention only** |
 | `customers` | `fleet_id` | `fleets` | optional | FK |
-| `partners` | `org_id` | `customers` | mandatory | FK |
+| `partners` | `org_id` | `organizations` | mandatory | FK |
 | `partners` | `branch_id` | `branches` | optional | **convention only** |
 | `partners` | `customer_id` | `customers` | optional | FK |
 | `partners` | `supplier_id` | `suppliers` | optional | FK |

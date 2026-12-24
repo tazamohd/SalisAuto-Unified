@@ -98,6 +98,163 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
 2. **Convert the 0024 single-column keys** (`parts_network_members.supplier_id`, `parts_network_quotations.request_id`) to composite `(org_id, …)` keys. — **Done (2026-10-25, MVP-09):** both are dropped and re-added composite in 0137. The member→supplier key's `ON DELETE SET NULL` could not survive the conversion — a composite SET NULL would null `org_id` too — so it is `RESTRICT` like every key here; with soft delete it fires only on a purge.
 3. **Fix the relationship extractor** (`tools/docs/lib/`) to read foreign keys declared in the SQL migrations as well as in `schema.ts`. Today a key added only in SQL is reported as `INFERRED` or missed entirely — `parts (org_id, zone_code)`, `parts_network_quotations.request_id` and both `training_enrolments` keys are real constraints the registry does not show as declared — so the registry under-states enforcement. — **Partly done (2026-10-25, MVP-09):** the extractor now reads composite `foreignKey({ name, columns, foreignColumns })` declarations from `schema.ts`, so every key this ADR mandated (and the credit-note keys from 0051) reports as `DECLARED` with its shape. Keys that live only in a hand-written SQL migration (0025/0026) are still under-stated; reading `pg_constraint` or the migration SQL remains open.
 
+4. **Stop the weak shape returning.** The Tier 1/Tier 2 list above is enforced exactly, but
+   it is a list, and nothing stopped the schema growing new single-column keys beside it.
+   Re-reading `pg_constraint` on 2026-12-22, against a database migrated through
+   [`0186`](../../server/drizzle/0186_job_card_stage_clock.sql), the schema holds **110**
+   single-column keys against a tenant-scoped target with no composite key covering the
+   column. None is in the inventory above;
+   they are references this ADR's enumerated list never reached. Drizzle's
+   `.references(() => t.id)` emits that shape by default, which is how
+   [`0143_job_line_progress.sql`](../../server/drizzle/0143_job_line_progress.sql) added two
+   more *after* `0141`/`0142` had just converted the enumerated list, and how
+   [`0137`](../../server/drizzle/0137_part_branch_stock.sql) added `part_branch_stock.part_id`
+   in the same migration that converted the `0024` keys. — **Guarded (2026-12-22):**
+   `SINGLE_COLUMN_TENANT_KEYS` in `server/tests/fk-tenant-references.test.ts` records all 110
+   and fails on any name that is not on the list, so a new one is a build failure rather than
+   a discovery years later. It is a ratchet in the sense `AGENTS.md` means: it may fall, never
+   rise — a converted key must be deleted from the list, which the same test enforces, so the
+   record cannot flatter the schema. Converting the 110 is **not** done: each needs
+   `UNIQUE (org_id, id)` on its target and the `NOT VALID` / orphan-report / `VALIDATE` pass
+   above, which on money tables is the owner's decision.
+
+   *(An earlier draft of this item split the 110 as "27 of them on money or stock, 43 on
+   ownership". Those were a reading-by-eye, and the money/stock figure does not survive a
+   written-down test — follow-up 5 states the criterion it used and counts 29. The split is
+   dropped here rather than restated, because the number that matters is whichever a stated
+   criterion yields.)*
+
+   The same re-reading sharpens the Consequences section's claim. With the single-column key a
+   cross-tenant write is not merely *detectable* — it is **accepted**: a `commission_lines` row
+   in one organization takes another organization's `invoice_id` outright, while the composite
+   `invoice_lines_invoice_fk` refuses the identical write, in the same database under the same
+   policies and the same tenant context. RLS then hides the target from every reader in the
+   writing tenant, so the money link dangles instead of being refused. The existence oracle is
+   the narrower half of the problem.
+
+5. **Convert the money and stock keys.** — **Done (2026-12-22):**
+   [`0188_tier1_composite_reference_integrity.sql`](../../server/drizzle/0188_tier1_composite_reference_integrity.sql)
+   converts **29** of the 110, leaving **81**. Each is dropped as a single-column key and
+   re-added as `FOREIGN KEY (org_id, x_id) REFERENCES t (org_id, id) ON DELETE RESTRICT`,
+   `NOT VALID`, with the orphan report and the operator's `VALIDATE` pass in the migration's
+   header exactly as `0141` set out. All 29 were already `ON DELETE RESTRICT`, so no delete
+   behaviour changed; only the tenant column entered the key. Eleven target tables gained
+   `UNIQUE (org_id, id)`; `debit_notes` did not, because `0051` had already left it a unique
+   index on those columns, which Postgres accepts as a foreign-key target.
+
+   **The criterion**, stated so the boundary is reproducible rather than a matter of eye: a
+   reference is in this batch when the referenced row *supplies or receives the amount or the
+   quantity* — the money owed, paid, credited, claimed or earned, or the stock replenished.
+   That is the ADR's own Tier 1 reasoning ("an invoice's total is the sum of its lines", "stock
+   on hand is the sum of movements") applied to the references its enumerated list never
+   reached. It is narrower than "the table has a money column", which catches 44 of the 110 and
+   would sweep in ownership references such as `fuel_logs.vehicle_id` and
+   `stored_items.vehicle_id` that merely sit on a table carrying a fee. Excluded for that
+   reason, and left to a later batch: config and navigational references in the money domain
+   (`commission_rules.canned_job_id`, `reorder_rules.preferred_supplier_id`,
+   `workflow_runs.workflow_id`) and ownership references on money-bearing tables
+   (`contracts.customer_id`, `stored_items.*`). Also excluded, as ADR-exempt:
+   `inventory_movements.stock_branch_id`, a branch scope key under another name.
+
+   **Verified, not assumed.** Before `0188`, as the non-owner role `salis_app` with
+   `app.org_id` set to organization A, inserting a `commission_lines` row naming organization
+   B's invoice was **accepted** (`INSERT 0 1`). After `0188` the identical insert is **refused**
+   — and refused with the message a nonexistent id gets, byte for byte, so the existence oracle
+   closes with the write. The guard's baseline fell from 110 to exactly 81, the 29 that left
+   the set are exactly the 29 this migration names, and no reference entered it.
+
+   The 29 are now asserted by shape in `EXPECTED_FKS` rather than merely recorded in
+   `SINGLE_COLUMN_TENANT_KEYS`, and the test that runs the operator's `VALIDATE` pass over
+   seeded data covers them, so the procedure the migration leaves to the operator is proven to
+   run clean. 28 of the 29 are also declared in `schema.ts`; `loyalty_entries.invoice_id` is
+   enforced in SQL alone, because `invoices` lives in `schema/invoicing.ts`, which imports
+   `schema/estimates-approvals.ts`, which needs `discountCodes` from `schema/marketing.ts` —
+   importing `invoicing` into `marketing` would close that cycle, and Drizzle evaluates a
+   table's config eagerly, so the cycle is a load-time `ReferenceError` rather than a lint. The
+   constraint exists either way; only `schema.ts`'s description of it is short, which is
+   follow-up 3's open gap in miniature.
+
+6. **Convert the ownership and scope keys.** — **Done (2026-12-23):**
+   [`0189_tier2_ownership_reference_integrity.sql`](../../server/drizzle/0189_tier2_ownership_reference_integrity.sql)
+   converts **42** more, leaving **39** of the original 110. Same shape as `0188`:
+   single-column key dropped, composite `(org_id, x_id)` re-added `ON DELETE RESTRICT`,
+   `NOT VALID`, with the orphan report and the operator's `VALIDATE` pass in the migration
+   header. All 42 were already `ON DELETE RESTRICT`, so again no delete behaviour changed.
+
+   **The criterion** is this ADR's own Tier 2 test, applied to the references its enumerated
+   list never reached: the referenced row *decides who may see or act on the row*, so a
+   foreign value is an authorization defect. In practice that means the row names the party
+   (a customer, a fleet, a supplier as counterparty), the person (a user, an employee) or the
+   asset whose custody the row hangs off — a vehicle, or a job card, which this ADR glosses as
+   "whose car is on the ramp". **41** references meet it.
+
+   The 42nd is not a Tier 2 reference but a correction to `0188`:
+   `part_branch_stock.part_id`. That table is `(org_id, part_id, branch_id, on_hand)` — it
+   *is* the per-branch stock row, so follow-up 5's criterion covered it. `0188` converted
+   `reorder_rules.part_id`, a rule *about* stock, and left the row that *holds* the stock.
+   That was an error in applying the criterion, not a judgement about the reference, so it is
+   corrected here and recorded rather than quietly folded in.
+
+   **No new unique targets were needed.** All eight targets (`customers`, `vehicles`,
+   `job_cards`, `users`, `employees`, `fleets`, `suppliers`, `parts`) already carried a unique
+   on `(org_id, id)` from `0141`/`0142` — `job_cards` as a plain unique index rather than a
+   constraint, which Postgres accepts. Each was checked to be a *full, plain-column* index: a
+   partial unique index would not be a legal foreign-key target.
+
+   **Verified, not assumed**, and on this tier the consequence is disclosure rather than a
+   dangling total. Before `0189`, as the non-owner role `salis_app` under organization A's
+   tenant context, this was **accepted** — `INSERT 0 1`:
+
+   ```sql
+   insert into vehicle_history_shares (id, org_id, vehicle_id, token_hash, expires_at)
+     values ('SH1', 'A', '<a vehicle belonging to organization B>', 'hash', now() + interval '7 days');
+   ```
+
+   A share token is a public link. That row hands organization B's vehicle history to whoever
+   holds organization A's link. The same insert naming an id that exists nowhere was refused in
+   the same breath — so the old key caught the typo and allowed the leak. After `0189` both are
+   refused, with the same message. The guard's baseline fell from 81 to exactly 39, the 42 that
+   left are exactly the 42 the migration names, and nothing entered the set. All 42 are also
+   declared in `schema.ts`; unlike `0188`'s `loyalty_entries.invoice_id`, no import cycle forced
+   one to stay SQL-only, which was confirmed by loading all 33 schema modules as entry points.
+
+   **The 39 that remain** are three families, recorded with their reasons in the test and the
+   migration header: structural containment inside one aggregate
+   (`chat_messages.thread_id`, `workflow_run_steps.run_id`, the four
+   `organization_*.application_id`); configuration, catalogue and resource references
+   (`vehicle_checklists.template_id`, `job_cards.bay_id`, `stored_items.slot_id`,
+   `loaner_agreements.loaner_id`); and `inventory_movements.stock_branch_id`, which this ADR
+   exempts outright as a branch scope key under another name. None answers the Tier 2
+   question, which is why they are a separate decision rather than an oversight.
+
+   **Two faults in the schema's own account of itself** surfaced while checking this batch,
+   both fixed here because `0189` would otherwise have widened them:
+
+   * *The tenant column was published as a reference to a composite key's target.* The
+     relationship reader matched a composite `(org_id, <col>)` key by membership, so when the
+     column under consideration *was* `org_id`, every such key on the table matched and the
+     first one won. `commission_lines.org_id` was published as a reference to
+     `commission_rules`, and `vehicles.org_id` to `customers`, instead of to `organizations` —
+     a claim that reads as plausible, because those tables really do reference those tables,
+     just not from `org_id`. The more composite keys a table gained, the more confidently
+     wrong the entry became, which is why `0141`, `0142` and `0188` each made it worse.
+     Matching the key's second column fixes **70** catalogue entries, 35 of which were already
+     wrong on `main`. A test in `tools/docs/tests/fk-enforcement.test.mjs` now holds `org_id`
+     to `organizations`, and fails against the old reader.
+   * *Twelve columns declared both keys.* Of the 42, twelve carried a single-column
+     `.references()` in `schema.ts` as well — so the schema asserted a key the database no
+     longer had. Three more were left behind by `0188` itself
+     (`reorder_rules.part_id`, `repair_case_decisions.case_id`, `repair_case_lines.case_id`);
+     those are corrected here too. `npm run check-migrations` does not catch this, because
+     `generate` compares the schema against a snapshot derived from that same schema, never
+     against a database.
+
+   **Still open, and not this batch's to fix:** the snapshot claims **33** single-column keys
+   that no migration ever created, so the database has never had them. They pre-date the
+   ADR's own work and belong to no conversion here; `0188` and `0189` now leave none of their
+   own behind. Reconciling the rest needs a check that compares the schema against a migrated
+   database rather than against its own snapshot, which is a separate piece of work.
+
 ## Evidence
 
 - [`RELATIONSHIP_REGISTRY.json`](../../project-control/RELATIONSHIP_REGISTRY.json) — the per-reference enforcement column; `docs:check` warning `relationships-without-fk`.

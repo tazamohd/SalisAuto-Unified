@@ -2,6 +2,7 @@
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { OPEN_PURCHASE_ORDER_STATUSES } from '@contract/procurement'
 import { formatSar } from '@/components/ui/Money'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { type InventoryValuation, type ProcurementInsightsApi } from '@/data/repository'
@@ -166,10 +167,11 @@ export function PartCard({ part, onOrderQty }: { part: Part; onOrderQty: number 
 
 /* ──────────────────────────────────────────────────────────── open orders */
 
-/** The statuses that are ordered and not yet fully in: approved and not sent,
- *  sent, and part-received. A draft has not been ordered; received and closed
- *  are done. */
-const OPEN_PO_STATUSES = ['approved', 'sent', 'receiving'] as const
+/** The open purchase orders — the ones whose goods have not all arrived.
+ *
+ *  The list is the contract's, so this board, the procurement portal and the
+ *  role dashboards all count the same orders. A draft has not been ordered;
+ *  received and closed are done. */
 
 export interface OpenOrders {
   /** Null while loading or after a failure. */
@@ -231,15 +233,19 @@ export function figuresFromValuation(valuation: InventoryValuation): StockFigure
  *
  *  The same rule the server uses — `on_hand <= reorder_level` is low, and an
  *  empty shelf is out — so the tile and the list below it are the same
- *  measurement. The value is at cost when every part carries a cost the role
- *  may see, else at the sell price, else there is no value to show.
+ *  measurement. The value is at cost whenever the role may see the cost, the
+ *  same way the server values it: a part with no cost on record counts as
+ *  zero and the count of those parts is reported, so the figure is read as
+ *  the lower bound it is rather than as the whole. The sell price is for a
+ *  role that may not see the cost, and with neither there is no value to
+ *  show.
  */
 export function figuresFromCollection(
   parts: readonly Part[],
   hidePrice: boolean,
   hideCost: boolean,
 ): StockFiguresData {
-  const atCost = !hideCost && parts.length > 0 && parts.every((part) => costHalalasOf(part) !== null)
+  const atCost = !hideCost
   const basis: StockFiguresData['basis'] = atCost ? 'cost' : !hidePrice ? 'retail' : 'units'
   const knowsReserved = parts.some((part) => reservedOf(part) !== null)
   return {
@@ -267,22 +273,13 @@ export function figuresFromCollection(
  *  page, so it is never a partial figure. On a live build the board reads
  *  the open-payables report instead, and this is not used. */
 export function useCollectionOpenOrders(enabled: boolean): OpenOrders {
-  const approved = usePagedCollection(
-    'purchaseOrders',
-    { pageSize: MAX_PAGE_SIZE, filter: { status: OPEN_PO_STATUSES[0] } },
-    { enabled },
+  /* One read per open status, over the list in the contract. The reads are
+   * mapped over it rather than written out one by one, so the open statuses
+   * are named in one place; the list is a module constant, so the number of
+   * reads never changes between renders and the hooks keep their order. */
+  const reads = OPEN_PURCHASE_ORDER_STATUSES.map((status) =>
+    usePagedCollection('purchaseOrders', { pageSize: MAX_PAGE_SIZE, filter: { status } }, { enabled }),
   )
-  const sent = usePagedCollection(
-    'purchaseOrders',
-    { pageSize: MAX_PAGE_SIZE, filter: { status: OPEN_PO_STATUSES[1] } },
-    { enabled },
-  )
-  const receiving = usePagedCollection(
-    'purchaseOrders',
-    { pageSize: MAX_PAGE_SIZE, filter: { status: OPEN_PO_STATUSES[2] } },
-    { enabled },
-  )
-  const reads = [approved, sent, receiving]
   const isError = reads.some((read) => read.isError)
   const pages = reads.map((read) => read.data)
   if (isError || pages.some((page) => !page)) {
@@ -388,6 +385,31 @@ function FilterFigure({
   )
 }
 
+/** How many parts carry no cost, said the way each language counts.
+ *
+ *  English has one and many. Arabic follows the CLDR plural categories
+ *  (`Intl.PluralRules('ar')`): one and two have their own forms (قطعة واحدة,
+ *  قطعتان); "few" (3-10, 103-110, ...) takes the plural (قطع); "many"
+ *  (11-99, 111-199, ...) and "other" (100-102, 1000, ...) take the singular
+ *  (قطعة). Each form is its own dictionary key, so the wording belongs to the
+ *  translation layer, and the numeral sits outside the translated words so no
+ *  language has to reorder around it (the same approach as
+ *  `ValidationSummary`'s count heading). */
+export function PartsWithoutCost({ count }: { count: number }) {
+  const { t, language } = usePreferences()
+  if (count === 1) return <>{t('1 part has no cost on record')}</>
+  if (count === 2) return <>{t('2 parts have no cost on record')}</>
+  const arabicSingular = language === 'ar' && new Intl.PluralRules('ar').select(count) !== 'few'
+  return (
+    <>
+      <span dir="ltr" className="font-mono">
+        {count}
+      </span>{' '}
+      {arabicSingular ? t('parts have no cost on record, in the singular count form') : t('parts have no cost on record')}
+    </>
+  )
+}
+
 /** The board's four figures:
  *
  *  1. Stock value — at cost when the server says the stock is valued at
@@ -436,7 +458,22 @@ export function StockFigures({
       labelEn="Stock Value"
       icon="Coins"
       value={formatSar(figures.valueHalalas / 100, { bare: true })}
-      context={t('At cost')}
+      /* The parts nobody priced. The stock is valued at cost, and a part with
+       * no cost counts as zero — so the figure is short by whatever that
+       * stock is worth, and the tile says so instead of letting the number
+       * stand for the whole. */
+      tone={figures.partsWithoutCost > 0 ? 'attention' : undefined}
+      context={
+        figures.partsWithoutCost > 0 ? (
+          <>
+            {t('At cost')}
+            {' · '}
+            <PartsWithoutCost count={figures.partsWithoutCost} />
+          </>
+        ) : (
+          t('At cost')
+        )
+      }
     />
   ) : figures.basis === 'retail' && figures.valueHalalas !== null ? (
     <KpiCard
@@ -449,10 +486,7 @@ export function StockFigures({
           <>
             {t('On hand at sell price')}
             {' · '}
-            <span dir="ltr" className="font-mono">
-              {figures.partsWithoutCost}
-            </span>{' '}
-            {t('parts have no cost on record')}
+            <PartsWithoutCost count={figures.partsWithoutCost} />
           </>
         ) : (
           t('On hand at sell price')

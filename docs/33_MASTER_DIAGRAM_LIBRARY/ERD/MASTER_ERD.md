@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12
+**Status:** GENERATED · **Sources as of:** 2026-12-23
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -199,14 +199,15 @@ erDiagram
     varchar user_id FK
   }
   organizations ||--o{ branches : "org_id"
-  customers ||--o{ users : "org_id"
+  organizations ||--o{ users : "org_id"
   branches |o--o{ users : "branch_id"
   customers |o--o{ users : "customer_id"
+  organizations ||--o{ customers : "org_id"
   branches |o--o{ customers : "branch_id"
-  customers ||--o{ vehicles : "org_id"
+  organizations ||--o{ vehicles : "org_id"
   branches |o--o{ vehicles : "branch_id"
   customers |o--o{ vehicles : "customer_id"
-  customers ||--o{ job_cards : "org_id"
+  organizations ||--o{ job_cards : "org_id"
   branches |o--o{ job_cards : "branch_id"
   customers |o--o{ job_cards : "customer_id"
   vehicles |o--o{ job_cards : "vehicle_id"
@@ -215,15 +216,17 @@ erDiagram
   job_cards |o--o{ estimates : "job_card_id"
   customers |o--o{ estimates : "customer_id"
   vehicles |o--o{ estimates : "vehicle_id"
-  estimates ||--o{ invoices : "org_id"
+  users |o--o{ estimates : "customer_signed_by_user_id"
+  organizations ||--o{ invoices : "org_id"
   branches |o--o{ invoices : "branch_id"
   customers |o--o{ invoices : "customer_id"
   job_cards |o--o{ invoices : "job_card_id"
   estimates |o--o{ invoices : "estimate_id"
   vehicles |o--o{ invoices : "vehicle_id"
-  invoices ||--o{ payments : "org_id"
+  organizations ||--o{ payments : "org_id"
   branches |o--o{ payments : "branch_id"
   invoices |o--o{ payments : "invoice_id"
+  organizations ||--o{ parts : "org_id"
   branches |o--o{ parts : "branch_id"
   organizations ||--o{ purchase_orders : "org_id"
   branches |o--o{ purchase_orders : "branch_id"
