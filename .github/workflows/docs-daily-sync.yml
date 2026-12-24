@@ -108,9 +108,12 @@ jobs:
           # buildApp refuses to construct without these two, so the parity test
           # skips without them. Neither is dialled: the database handle is lazy
           # and registering routes issues no query, and no token is verified.
-          # The secret is generated per run rather than written down, because a
-          # literal here would be a committed credential shape for no reason.
-          export DATABASE_URL='postgres://salis:unused@127.0.0.1:5432/salis_parity'
+          # loadEnv only checks that DATABASE_URL is a non-empty string, so it
+          # carries no user or password — a `user:password@` segment here would
+          # be a committed credential shape for a connection never opened, and
+          # a config scanner is right to read one as a secret. The JWT secret
+          # is generated per run for the same reason.
+          export DATABASE_URL='postgres://127.0.0.1:5432/salis_parity_never_connected'
           export JWT_SECRET="$(openssl rand -hex 32)"
           node --test tools/docs/tests/*.test.mjs 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
