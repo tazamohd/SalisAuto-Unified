@@ -524,7 +524,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pair an AR-capable device to project live data onto the workshop view.": "اربط جهازًا يدعم الواقع المعزز لعرض البيانات الحية على مشهد الورشة.",
   "Real-time augmented reality data overlaid on the workshop view": "بيانات واقع معزز لحظية معروضة فوق مشهد الورشة",
   "Streaming": "قيد البث",
-  "The balance sheet is summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع الميزانية العمومية على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
   "Bank accounts, derived from imported statement lines": "الحسابات البنكية، مستخلصة من بنود كشوف الحساب المستوردة",
   "Awaiting clearance": "بانتظار التسوية",
   "Cash": "نقدًا",
