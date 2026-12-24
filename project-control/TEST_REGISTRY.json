@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1269,
-    "cases": 12077,
+    "suites": 1271,
+    "cases": 12089,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
-      "FINANCIAL_INTEGRITY": 731,
+      "FINANCIAL_INTEGRITY": 743,
       "SECURITY": 347,
       "UNIT_OR_API": 8765,
       "CONTRACT": 718,
@@ -12744,6 +12744,34 @@
       "caseCount": 53,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-DEFAULT-DUE-DATE-TEST-TSX",
+      "file": "app/tests/component/invoice-default-due-date.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Create invoice — default due date",
+        "Delivery and billing — default due date"
+      ],
+      "cases": [
+        "opens with the date the default payment term sets, and sends it",
+        "lets the person change it",
+        "keeps 30 days, counted from the workshop’s day, when no term is set",
+        "leaves the date for the person to give when the default could not be read",
+        "does not guess 30 days while the browser is offline",
+        "keeps what was typed when the default is read again after a failure",
+        "raises the invoice on the date the default payment term sets",
+        "keeps the date it read when a later read fails",
+        "stays due today when no term is set",
+        "asks for the date, and raises nothing, when the default could not be read"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "frontdesk",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-DETAIL-LIVE-TEST-TSX",
@@ -43129,6 +43157,51 @@
         "parts",
         "hr",
         "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
+      "file": "server/tests/invoice-default-due-date.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the default due date of a new invoice"
+      ],
+      "cases": [
+        "counts from the organization’s own day, not the UTC one",
+        "answers no due date when no term is set"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/invoices/default-due-date",
+          "norm": "invoices/default-due-date"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/${TERMS_KEY}",
+          "norm": "org-decisions/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/org-decisions/${TERMS_KEY}",
+          "norm": "org-decisions/*"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "frontdesk",
+        "advisor",
+        "technician",
+        "callcenter",
+        "customer"
       ]
     },
     {

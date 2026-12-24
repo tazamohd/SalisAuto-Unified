@@ -996,6 +996,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Currency: SAR, fixed. Every amount is stored in halalas, so the currency is not a setting.": "العملة: ريال سعودي، ثابتة. يُخزَّن كل مبلغ بالهللات، لذا فالعملة ليست إعدادًا.",
   "Default language": "اللغة الافتراضية",
   "Default payment terms": "مدة السداد الافتراضية",
+  "The default due date could not be read. Enter the due date.": "تعذّرت قراءة تاريخ الاستحقاق الافتراضي. أدخل تاريخ الاستحقاق.",
   "Kept in Latin script": "مُبقاة بالحروف اللاتينية",
   "Organization locale": "لغة المنشأة ومنطقتها",
   "Screens certified in Arabic": "الشاشات المعتمدة بالعربية",
