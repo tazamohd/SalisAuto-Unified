@@ -245,8 +245,7 @@ export interface InvoiceSummary {
   /** What those invoices still owe, in halalas. */
   payableOutstandingHalalas?: number
   /** How many of them are late, by the one shared overdue rule (the due date
-   *  has passed and the invoice can still be paid) — not by the stored
-   *  `overdue` status, which an ageing job writes and no route does. */
+   *  has passed and the invoice can still be paid), on the organization's day. */
   overdueCount?: number
   /** What the late ones owe, in halalas. */
   overdueHalalas?: number

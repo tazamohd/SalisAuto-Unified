@@ -48,14 +48,8 @@ afterAll(async () => {
   await harness?.close()
 })
 
-/**
- * A day relative to today, counted in the workshop's own calendar.
- *
- *  Not the browser's: Riyadh is three hours ahead of UTC, so between nine in
- *  the evening and midnight here the two calendars name different days, and
- *  that is exactly when a bill is judged a day late or a day early.
- */
-function daysAgo(days: number): string {
+/** A day counted from today in Riyadh, the seeded organization's calendar. */
+function dayFromToday(days: number): string {
   const date = new Date(`${riyadhToday()}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
@@ -121,41 +115,54 @@ describe('GET /invoices/summary — the payable set and the overdue rule (1.1.2,
     expect(s.overdueHalalas).toBeLessThanOrEqual(s.payableOutstandingHalalas)
   })
 
-  it('calls an invoice late when its due date has passed, and not before', async () => {
-    const late = await invoiceWith(daysAgo(-1), 'unpaid', 'Late Customer')
-    const dueToday = await invoiceWith(daysAgo(0), 'unpaid', 'Due Today Customer')
-    const future = await invoiceWith(daysAgo(1), 'unpaid', 'Future Customer')
+  /** What one new invoice adds to the summary. */
+  async function added(dueDate: string, status: string): Promise<Summary & { balance: number }> {
+    const before = await summary()
+    const row = await invoiceWith(dueDate, status, `Summary ${status} ${dueDate}`)
+    const after = await summary()
+    return {
+      payableCount: after.payableCount - before.payableCount,
+      payableOutstandingHalalas: after.payableOutstandingHalalas - before.payableOutstandingHalalas,
+      overdueCount: after.overdueCount - before.overdueCount,
+      overdueHalalas: after.overdueHalalas - before.overdueHalalas,
+      balance: row.balanceHalalas,
+    }
+  }
 
-    const rows = await allInvoices()
-    const { overdue } = expected(rows, riyadhToday())
-    const overdueIds = overdue.map((row) => row._id)
-    expect(overdueIds).toContain(late._id)
-    expect(overdueIds).not.toContain(dueToday._id)
-    expect(overdueIds).not.toContain(future._id)
+  it.each(['unpaid', 'partial'])('counts a %s invoice as late the day after it was due, and not before', async (status) => {
+    const late = await added(dayFromToday(-1), status)
+    expect(late.balance).toBeGreaterThan(0)
+    expect(late).toMatchObject({
+      payableCount: 1,
+      payableOutstandingHalalas: late.balance,
+      overdueCount: 1,
+      overdueHalalas: late.balance,
+    })
+    for (const day of [0, 1]) {
+      expect(await added(dayFromToday(day), status)).toMatchObject({ payableCount: 1, overdueCount: 0, overdueHalalas: 0 })
+    }
   })
 
-  it('takes the ageing job at its word: a row already marked overdue is late', async () => {
-    /* The rule says so: an invoice the ageing job has marked is late whatever
-     * the dates say — the job looked, and the board does not argue with it. */
-    const marked = await invoiceWith(daysAgo(1), 'overdue', 'Ageing Job Customer')
-    const rows = await allInvoices()
-    const { overdue } = expected(rows, riyadhToday())
-    expect(overdue.map((row) => row._id)).toContain(marked._id)
+  it('counts an invoice already marked overdue as late, whatever its due date', async () => {
+    expect(await added(dayFromToday(1), 'overdue')).toMatchObject({ payableCount: 1, overdueCount: 1 })
   })
 
-  it('leaves a draft, a paid invoice and a cancelled invoice out of the payable set', async () => {
-    const draft = await invoiceWith(daysAgo(-5), 'draft', 'Draft Customer')
-    const paid = await invoiceWith(daysAgo(-5), 'paid', 'Paid Customer')
-    const cancelled = await invoiceWith(daysAgo(-5), 'cancelled', 'Cancelled Customer')
+  it.each(['draft', 'paid', 'cancelled'])('leaves a %s invoice out of both figures, however old', async (status) => {
+    expect(await added(dayFromToday(-5), status)).toMatchObject({
+      payableCount: 0,
+      payableOutstandingHalalas: 0,
+      overdueCount: 0,
+      overdueHalalas: 0,
+    })
+  })
 
-    const rows = await allInvoices()
-    const { payable, overdue } = expected(rows, riyadhToday())
-    const payableIds = payable.map((row) => row._id)
-    expect(payableIds).not.toContain(draft._id)
-    expect(payableIds).not.toContain(paid._id)
-    expect(payableIds).not.toContain(cancelled._id)
-    /* And a draft is not late either, however old it is. */
-    expect(overdue.map((row) => row._id)).not.toContain(draft._id)
+  it('narrows both figures to the dates and the status asked for', async () => {
+    await invoiceWith(dayFromToday(-1), 'unpaid', 'Ranged Customer')
+    const ranged = async (query: Record<string, string>) =>
+      expectStatus(await api('accountant').get('/api/v1/invoices/summary', undefined, { query }), 200) as Summary
+    expect(await ranged({ from: '2001-01-01', to: '2001-01-31' })).toMatchObject({ payableCount: 0, overdueCount: 0 })
+    expect(await ranged({ 'filter[status]': 'paid' })).toMatchObject({ payableCount: 0, overdueCount: 0 })
+    expect((await ranged({ 'filter[status]': 'unpaid' })).overdueCount).toBeGreaterThan(0)
   })
 
   it('answers the neighbouring tenant about its own invoices only', async () => {

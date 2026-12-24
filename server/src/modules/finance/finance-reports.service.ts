@@ -9,8 +9,9 @@
  *  Money stays integer halalas throughout: nothing here divides by 100, and
  *  nothing is smoothed — an imbalance is reported, not forced to tie.
  */
-import { INVOICE_NON_SALE_STATUSES } from '@salis/contract'
+import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import { num } from './finance-statements.service'
 import * as repo from './finance-reports.repository'
@@ -48,20 +49,12 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
    * just stops being added into the totals. A caller that asks for one
    * status explicitly gets that status's totals, whatever it is. */
   const excluded: readonly string[] = status ? [] : INVOICE_NON_SALE_STATUSES
-  /* The two figures the headline above cannot give.
-   *
-   *  **Payable** is the contract's `INVOICE_PAYABLE_STATUSES` — the invoices
-   *  that still carry money owed. The headline is what was *billed*, which
-   *  includes the invoices already settled; the receivables figure is what is
-   *  still *owed*, and it is a different set.
-   *
-   *  **Overdue** is the part of that set the one shared rule calls late — the
-   *  due date has passed, or the ageing job has already said so. The rule
-   *  lives in the contract, so the screen's badge and this count ask the same
-   *  question. The ageing job does not exist yet, so a stored `overdue`
-   *  status is the only marker some invoices have; the rule takes its word
-   *  for those, and decides the rest by date. */
-  const payable = await repo.payableAndOverdue(tx, range, status)
+  /* What is still owed, and the late part of it. The headline is what was
+   * billed, settled invoices included; these are the invoices a customer can
+   * still pay. Late is judged on the organization's own day, by the same rule
+   * the invoice list uses. */
+  const payable = byStatus.filter((row) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(row.status))
+  const overdue = await repo.overdueInvoices(tx, range, status, await orgDay(tx, principal.orgId))
   const billed = byStatus.filter((row) => !excluded.includes(row.status))
   const total = (field: keyof (typeof byStatus)[number]) =>
     billed.reduce((sum, row) => sum + num(row[field] as number), 0)
@@ -89,13 +82,13 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
     /** The statuses listed in `byStatus` but left out of the totals above. */
     excludedStatuses: [...excluded],
     /** How many invoices still carry money owed (the payable statuses). */
-    payableCount: num(payable.payable_count),
+    payableCount: payable.reduce((sum, row) => sum + num(row.count), 0),
     /** What those invoices still owe, in halalas. */
-    payableOutstandingHalalas: num(payable.payable_outstanding),
+    payableOutstandingHalalas: payable.reduce((sum, row) => sum + num(row.outstanding), 0),
     /** How many of them are late, by the one shared overdue rule. */
-    overdueCount: num(payable.overdue_count),
+    overdueCount: num(overdue?.count),
     /** What the late ones owe, in halalas. */
-    overdueHalalas: num(payable.overdue_outstanding),
+    overdueHalalas: num(overdue?.outstanding),
     byStatus: byStatus.map((row) => ({
       status: row.status,
       count: num(row.count),

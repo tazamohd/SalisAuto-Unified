@@ -10,6 +10,7 @@ import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
+import { INVOICE_PAYABLE_STATUSES } from '@contract'
 import { MainDashboard } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
@@ -513,17 +514,10 @@ function AccountantDashboard() {
   const invoices = useCollection('invoices', { pageSize: LIST_PAGE })
   const revenue = useRevenueMetric()
 
-  /* The server's own counts of what is still owed and how much of it is late.
-   *
-   *  Both come from `GET /invoices/summary`, which computes them with the one
-   *  shared overdue rule: the due date has passed and the invoice can still be
-   *  paid. Counting the stored `overdue` status instead said an invoice that
-   *  went past its due date last night was not late today — that status is
-   *  written by an ageing job that does not exist, so nothing ever set it.
-   *
-   *  The outstanding figure is the server's payable count, not the sum of two
-   *  status counts: an invoice that is unpaid *and* past its due date is in
-   *  both, and adding the two counted it twice. */
+  /* What is still owed and how much of it is late, as the server counts them.
+   * Late means the due date has passed: nothing writes the stored `overdue`
+   * status when a day goes by, so counting that status misses the invoices
+   * that fell due last night. */
   const summary = useInvoicesSummary({})
   const outstandingCount = summary.data?.payableCount
   const overdueCount = summary.data?.overdueCount
@@ -534,7 +528,9 @@ function AccountantDashboard() {
   }
 
   const invoiceRows = invoices.data ?? []
-  const outstanding = invoiceRows.filter((inv) => inv.status === 'unpaid' || inv.status === 'overdue')
+  const outstanding = invoiceRows.filter((inv) =>
+    (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(inv.status),
+  )
 
   return (
     <>

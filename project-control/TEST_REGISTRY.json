@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1260,
-    "cases": 12034,
+    "suites": 1262,
+    "cases": 12041,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 780,
+      "FINANCIAL_INTEGRITY": 784,
       "SECURITY": 364,
-      "UNIT_OR_API": 8658,
+      "UNIT_OR_API": 8661,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -18687,6 +18687,25 @@
       "touches": [],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-DASHBOARD-ACCOUNTANT-RECEIVABLES-TEST-TSX",
+      "file": "app/tests/dashboard-accountant-receivables.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the accountant dashboard receivables"
+      ],
+      "cases": [
+        "shows the counts the server computed, not a count of the page",
+        "lists a partly paid invoice as outstanding, and not a paid one",
+        "shows no figure when the server gives none, rather than a zero"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
@@ -43044,6 +43063,42 @@
         "owner",
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
+      "file": "server/tests/invoice-overdue-summary.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /invoices/summary — the payable set and the overdue rule (1.1.2, 1.2.1)"
+      ],
+      "cases": [
+        "counts what is still owed, and the late part of it, by the one rule",
+        "counts an invoice already marked overdue as late, whatever its due date",
+        "narrows both figures to the dates and the status asked for",
+        "answers the neighbouring tenant about its own invoices only"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/summary",
+          "norm": "invoices/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
