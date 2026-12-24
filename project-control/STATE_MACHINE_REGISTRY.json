@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1015,13 +1015,22 @@
       "id": "SM-HR-EMPLOYMENT_STATUS_TRANSITIONS",
       "entity": "hr",
       "name": "EMPLOYMENT_STATUS_TRANSITIONS",
-      "statement": "The employment lifecycle (enforced by `checkTransition('employment', …)`). An active employee may go on leave and come back, and either may be terminated. Termination is final: a rehire is a new employee record, so the first engagement's payroll and leave history stay attached to the person they were paid as.",
+      "statement": "The employment lifecycle (enforced by `checkTransition('employment', …)`). A pending employee was invited and has not accepted yet: accepting the invitation makes them active, and HR may do the same by hand, or end the engagement before it starts. Nothing moves back to pending. An active employee may go on leave and come back, and either may be terminated. Termination is final: a rehire is a new employee record, so the first engagement's payroll and leave history stay attached to the person they were paid as.",
       "states": [
+        "pending",
         "active",
-        "on_leave",
-        "terminated"
+        "terminated",
+        "on_leave"
       ],
       "transitions": [
+        {
+          "from": "pending",
+          "to": "active"
+        },
+        {
+          "from": "pending",
+          "to": "terminated"
+        },
         {
           "from": "active",
           "to": "on_leave"

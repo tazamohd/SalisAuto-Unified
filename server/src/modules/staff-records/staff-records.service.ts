@@ -19,7 +19,8 @@
  *     record is created — and when several matched, the result says so, so
  *     payroll can never attach to the wrong person.
  *  2. The record's status matches the account's. An invited login that is
- *     still `pending` gets a `pending` employee record, not an `active` one.
+ *     still `pending` gets a `pending` employee record, not an `active` one,
+ *     and accepting the invitation activates both together.
  *  3. Every link and every create writes an audit row, in the same
  *     transaction as the change it records.
  */
@@ -195,6 +196,37 @@ export async function ensureEmployeeRecordForStaff(
     source,
   })
   return { action: 'created', employeeId, employeeNumber, nameMatches: candidates.length, createdReason, note }
+}
+
+/** Activates the employee record of a login that has just accepted its
+ *  invitation, inside the transaction that activates the login. Payroll and
+ *  the roster read `active` employees only, so a record left `pending` would
+ *  never be paid. Does nothing for a login with no pending record: a customer
+ *  portal account, or an existing employee whose record was linked. */
+export async function activateEmployeeRecordForAcceptedInvite(
+  tx: Tx,
+  input: { orgId: string; userId: string; actor: Principal },
+): Promise<void> {
+  const activated = await repo.activatePendingEmployee(tx, {
+    orgId: input.orgId,
+    userId: input.userId,
+    actorId: input.actor.userId,
+  })
+  if (!activated) return
+  await writeAudit(tx, {
+    actor: input.actor,
+    action: 'update',
+    entity: 'employee',
+    entityId: activated.id,
+    before: { status: 'pending' },
+    after: {
+      event: 'staff_employee_activated',
+      userId: input.userId,
+      employeeNumber: activated.employeeNumber,
+      status: 'active',
+    },
+    source: 'api',
+  })
 }
 
 export type PlannedEmployeeAction = 'create' | 'link' | 'already_linked'

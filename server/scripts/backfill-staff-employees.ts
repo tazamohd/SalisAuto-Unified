@@ -3,8 +3,8 @@
  *      npm run db:backfill-staff-employees            # dry run, writes nothing
  *      npm run db:backfill-staff-employees -- --apply # writes the changes
  *
- *  A staff login (any account that is not a customer, a platform `superadmin`
- *  or a `test` account) with no live employee record gets one: the unlinked
+ *  A staff login (a role in the contract's `STAFF_ACCOUNT_ROLES`, so never a
+ *  customer, a supplier, a platform `superadmin` or a `test` account) with no live employee record gets one: the unlinked
  *  employee record of the same organization with the same name is linked to
  *  the login when it is the only one with that name, otherwise a new employee
  *  record is created with the next `EMP-####` number, in the status that

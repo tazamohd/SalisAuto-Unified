@@ -7,7 +7,8 @@
  *  inside a transaction whose tenant context is the organization being
  *  processed.
  */
-import { and, asc, eq, isNull, notExists, notInArray, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, inArray, notExists, sql } from 'drizzle-orm'
+import { STAFF_ACCOUNT_ROLES } from '@salis/contract'
 import { employees, users } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -79,6 +80,28 @@ export async function linkEmployeeToUser(
   return row ?? null
 }
 
+/** Moves the login's own `pending` employee record to `active`. Any other
+ *  status is left alone, so an existing employee whose record was linked
+ *  (on leave, terminated) is not changed by the login becoming usable. */
+export async function activatePendingEmployee(
+  tx: Tx,
+  input: { orgId: string; userId: string; actorId: string },
+): Promise<EmployeeNumberRow | null> {
+  const [row] = await tx
+    .update(employees)
+    .set({ status: 'active', updatedBy: input.actorId, updatedAt: new Date() })
+    .where(
+      and(
+        eq(employees.orgId, input.orgId),
+        eq(employees.userId, input.userId),
+        eq(employees.status, 'pending'),
+        isNull(employees.deletedAt),
+      ),
+    )
+    .returning({ id: employees.id, employeeNumber: employees.employeeNumber })
+  return row ?? null
+}
+
 /** Every employee number the organization has ever used, soft-deleted rows
  *  included: a deleted record still holds its `(org_id, employee_number)`
  *  unique key, so the next number must clear it too. */
@@ -132,14 +155,10 @@ export interface StaffAccountRow {
   status: string
 }
 
-/** Logins that are never staff and so never get an employee record: portal
- *  customers, platform administrators (`superadmin`, whose scope is the whole
- *  platform rather than one garage) and the all-access `test` account, which
- *  is provisioning-only. */
-export const NON_STAFF_ROLES: readonly string[] = ['customer', 'superadmin', 'test']
-
 /** Staff logins of the organization that have no live employee record linked
- *  to them. The roles in `NON_STAFF_ROLES` are not staff and are left alone. */
+ *  to them. Who counts as staff is the contract's `STAFF_ACCOUNT_ROLES`: portal
+ *  customers, supplier portal logins, platform administrators and the `test`
+ *  account are not employees of the garage and are left alone. */
 export async function listStaffAccountsWithoutEmployee(
   tx: Tx,
   orgId: string,
@@ -156,7 +175,7 @@ export async function listStaffAccountsWithoutEmployee(
     .where(
       and(
         eq(users.orgId, orgId),
-        notInArray(users.role, [...NON_STAFF_ROLES]),
+        inArray(users.role, [...STAFF_ACCOUNT_ROLES]),
         isNull(users.deletedAt),
         notExists(
           tx

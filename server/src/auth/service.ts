@@ -53,7 +53,11 @@ import {
   users,
 } from '../db/schema'
 import { seedFinanceSetup } from '../accounting/templates/seed-finance-setup'
-import { ensureEmployeeRecordForStaff, type EmployeeRecordOutcome } from '../modules/staff-records/staff-records.service'
+import {
+  activateEmployeeRecordForAcceptedInvite,
+  ensureEmployeeRecordForStaff,
+  type EmployeeRecordOutcome,
+} from '../modules/staff-records/staff-records.service'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -2172,6 +2176,11 @@ export function createAuthService(deps: AuthDeps) {
           before: { status: 'pending' },
           after: { event: 'invite_accepted', status: 'active' },
           ...facts,
+        })
+        await activateEmployeeRecordForAcceptedInvite(tx, {
+          orgId: activated.orgId,
+          userId: user.id,
+          actor: principal,
         })
         return {
           organizationName: organization.name,

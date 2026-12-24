@@ -3,7 +3,7 @@
  *  It is a dry run by default: it reports the staff accounts that have no
  *  employee record and what it would create or link, and writes nothing. Only
  *  an explicit `--apply` writes; a second run then finds nothing to do.
- *  Customer portal logins, platform `superadmin` accounts and `test` accounts
+ *  Customer and supplier portal logins, platform `superadmin` accounts and `test` accounts
  *  are not staff and are left alone. A name shared by more than one unlinked
  *  employee record is never linked, and a pending login gets a pending record.
  */
@@ -29,6 +29,7 @@ interface Fixture {
   pendingId: string
   twinId: string
   customerId: string
+  supplierId: string
   superadminId: string
   testId: string
   unlinkedEmployeeId: string
@@ -43,6 +44,7 @@ async function insertOrgFixtures(): Promise<Fixture> {
   const pendingId = ulid()
   const twinId = ulid()
   const customerId = ulid()
+  const supplierId = ulid()
   const superadminId = ulid()
   const testId = ulid()
   const unlinkedEmployeeId = ulid()
@@ -75,6 +77,7 @@ async function insertOrgFixtures(): Promise<Fixture> {
     await insertUser(twinId, 'Twin Name', 'advisor', `twin-${orgId}@fixture.test`, '4 minutes')
     /* Not staff: none of these may appear in the plan or get a record. */
     await insertUser(customerId, 'Portal Customer', 'customer', `customer-${orgId}@fixture.test`, '3 minutes')
+    await insertUser(supplierId, 'Portal Supplier', 'supplier', `supplier-${orgId}@fixture.test`, '3 minutes')
     await insertUser(superadminId, 'Platform Admin', 'superadmin', `superadmin-${orgId}@fixture.test`, '2 minutes')
     await insertUser(testId, 'Test Account', 'test', `test-${orgId}@fixture.test`, '1 minute')
     await tx.execute(sql`
@@ -85,7 +88,7 @@ async function insertOrgFixtures(): Promise<Fixture> {
         (${twinEmployeeIds[1]}, ${orgId}, null, 'EMP-0011', ' twin name ', 'active', 0)
     `)
   })
-  return { orgId, ownerId, advisorId, techId, pendingId, twinId, customerId, superadminId, testId, unlinkedEmployeeId, twinEmployeeIds }
+  return { orgId, ownerId, advisorId, techId, pendingId, twinId, customerId, supplierId, superadminId, testId, unlinkedEmployeeId, twinEmployeeIds }
 }
 
 async function orgEmployees(orgId: string) {
@@ -169,9 +172,9 @@ describe('backfillStaffEmployees', () => {
     expect(line!.changes.filter((change) => change.action === 'link').map((change) => change.nameMatches)).toEqual([1])
     expect(twin!.note).toContain('ambiguous')
 
-    /* Not staff: a customer portal login, a platform administrator and the
+    /* Not staff: a customer or supplier portal login, a platform administrator and the
      *  all-access test account. */
-    for (const id of [fx.customerId, fx.superadminId, fx.testId]) {
+    for (const id of [fx.customerId, fx.supplierId, fx.superadminId, fx.testId]) {
       expect(line!.changes.some((change) => change.userId === id)).toBe(false)
     }
 
@@ -197,7 +200,7 @@ describe('backfillStaffEmployees', () => {
     /* The invited login has not accepted yet: its record is pending too. */
     expect(byUser.get(fx.pendingId)).toMatchObject({ employee_number: 'EMP-0014', status: 'pending' })
     expect(byUser.get(fx.twinId)).toMatchObject({ employee_number: 'EMP-0015', status: 'active' })
-    for (const id of [fx.customerId, fx.superadminId, fx.testId]) {
+    for (const id of [fx.customerId, fx.supplierId, fx.superadminId, fx.testId]) {
       expect(byUser.has(id)).toBe(false)
     }
     /* The two records sharing the twin's name were left exactly as they were. */

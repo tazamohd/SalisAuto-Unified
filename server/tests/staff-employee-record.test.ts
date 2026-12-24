@@ -6,6 +6,7 @@
  *    name is linked instead of duplicated — but only when it is the only one
  *    with that name; two or more mean a new record, and a result that says so;
  *  - an invited account that is still pending gets a pending employee record;
+ *  - accepting the invitation activates that record, and only a pending one;
  *  - every link and every create writes an audit row;
  *  - when the employee step fails, the login (and its technician row, for a
  *    technician) is rolled back with it — no account is left behind.
@@ -18,6 +19,7 @@ import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport } from '../src/auth/otp'
 import { SEED, startHarness, type Harness } from './harness'
 
+const codes = memoryTransport()
 let h: Harness
 let admin: ReturnType<typeof postgres>
 
@@ -121,6 +123,19 @@ async function createStaff(body: { name: string; email: string; role: string; mo
   })
 }
 
+/** Follows the emailed invitation link and sets a password. */
+async function acceptInvite(email: string) {
+  const token = codes.codeFor(email.toLowerCase())
+  expect(token).toBeTypeOf('string')
+  const accepted = await h.app.inject({
+    method: 'POST',
+    url: `/api/v1/auth/invite/${encodeURIComponent(token as string)}/accept`,
+    headers: { 'content-type': 'application/json' },
+    payload: JSON.stringify({ password: 'Accept-Invite-2026!' }),
+  })
+  expect(accepted.statusCode, accepted.body).toBe(200)
+}
+
 function numberValue(number: string): number {
   const match = /^EMP-(\d+)$/.exec(number)
   expect(match, number).not.toBeNull()
@@ -128,7 +143,7 @@ function numberValue(number: string): number {
 }
 
 beforeAll(async () => {
-  h = await startHarness({ otpTransport: memoryTransport() })
+  h = await startHarness({ otpTransport: codes })
   admin = postgres(h.env.DATABASE_ADMIN_URL ?? h.env.DATABASE_URL, { max: 1, onnotice: () => {} })
 }, 120_000)
 
@@ -185,6 +200,66 @@ describe('POST /admin/staff creates the employee record in the same transaction'
     const linked = await employeesOfUser(body.user.id)
     expect(linked).toHaveLength(1)
     expect(linked[0]).toMatchObject({ name: 'Huda Invited', status: 'pending', user_id: body.user.id })
+  })
+
+  it('accepting the invitation activates the pending record, in the audit log too', async () => {
+    const email = `accept-${ulid()}@salisauto.test`
+    const response = await createStaff({ name: 'Reem Accepts', email, role: 'technician', mode: 'invite' })
+    expect(response.statusCode, response.body).toBe(201)
+    const body = response.json() as StaffCreated
+    expect((await employeesOfUser(body.user.id))[0]).toMatchObject({ status: 'pending' })
+
+    await acceptInvite(email)
+    expect(await userByEmail(email)).toMatchObject({ status: 'active' })
+    expect((await employeesOfUser(body.user.id))[0]).toMatchObject({
+      id: body.employeeRecord.employeeId,
+      status: 'active',
+    })
+    const rows = await auditRowsFor(body.employeeRecord.employeeId)
+    expect(rows.map((row) => row.after?.event)).toEqual(['staff_employee_created', 'staff_employee_activated'])
+    expect(rows[1]).toMatchObject({ action: 'update', actor_id: body.user.id, source: 'api' })
+  })
+
+  it('accepting the invitation leaves a linked employee who is on leave on leave', async () => {
+    const existingId = await insertUnlinkedEmployee('EMP-8061', 'Lina Leave')
+    await withAuthPlane(h.handle.db, async (tx) => {
+      await tx.execute(sql`update employees set status = 'on_leave' where id = ${existingId}`)
+    })
+    const email = `leave-${ulid()}@salisauto.test`
+    const response = await createStaff({ name: 'Lina Leave', email, role: 'advisor', mode: 'invite' })
+    expect(response.statusCode, response.body).toBe(201)
+    const body = response.json() as StaffCreated
+    expect(body.employeeRecord).toMatchObject({ action: 'linked', employeeId: existingId })
+
+    await acceptInvite(email)
+    expect((await employeesOfUser(body.user.id))[0]).toMatchObject({ id: existingId, status: 'on_leave' })
+  })
+
+  it('HR can activate a pending record by hand, and nothing moves back to pending', async () => {
+    const email = `byhand-${ulid()}@salisauto.test`
+    const created = await createStaff({ name: 'Maha Byhand', email, role: 'advisor', mode: 'invite' })
+    expect(created.statusCode, created.body).toBe(201)
+    const { employeeId } = (created.json() as StaffCreated).employeeRecord
+    const owner = await h.token('owner')
+    const patch = async (status: string) => {
+      const url = `/api/v1/employees/${employeeId}`
+      const current = await h.app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${owner}` } })
+      expect(current.statusCode, current.body).toBe(200)
+      return h.app.inject({
+        method: 'PATCH',
+        url,
+        headers: {
+          authorization: `Bearer ${owner}`,
+          'content-type': 'application/json',
+          'if-match': String(current.headers.etag ?? ''),
+        },
+        payload: JSON.stringify({ status }),
+      })
+    }
+    const activated = await patch('active')
+    expect(activated.statusCode, activated.body).toBe(200)
+    const back = await patch('pending')
+    expect(back.statusCode, back.body).toBe(422)
   })
 
   it('links an existing unlinked employee record with the same name instead of creating a duplicate', async () => {

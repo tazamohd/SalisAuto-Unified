@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -102647,6 +102647,7 @@
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
         "TS-SERVER-TESTS-IMPORT-TEMPLATES-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
