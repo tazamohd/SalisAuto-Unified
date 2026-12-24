@@ -59,7 +59,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inventory` | inventory:? | generated | — | 32 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
-| PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 3 |
+| PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 4 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 13 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 5 |
