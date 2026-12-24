@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-23
 
 ## Purpose and scope
 
@@ -48,14 +48,14 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | From | Column | To | Optionality | Enforcement |
 | --- | --- | --- | --- | --- |
-| `technicians` | `org_id` | `users` | mandatory | FK |
+| `technicians` | `org_id` | `organizations` | mandatory | FK |
 | `technicians` | `branch_id` | `branches` | optional | **convention only** |
 | `technicians` | `user_id` | `users` | optional | FK |
 | `employees` | `org_id` | `organizations` | mandatory | FK |
 | `employees` | `branch_id` | `branches` | optional | **convention only** |
 | `employees` | `department_id` | `departments` | optional | **convention only** |
 | `employees` | `user_id` | `users` | optional | **convention only** |
-| `timesheets` | `org_id` | `employees` | mandatory | FK |
+| `timesheets` | `org_id` | `organizations` | mandatory | FK |
 | `timesheets` | `branch_id` | `branches` | optional | **convention only** |
 | `timesheets` | `employee_id` | `employees` | mandatory | FK |
 

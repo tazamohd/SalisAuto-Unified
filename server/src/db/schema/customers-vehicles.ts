@@ -17,6 +17,7 @@ import {
 import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { fleets } from './fleet'
+import { jobCards } from './jobs'
 
 export const customers = pgTable(
   'customers',
@@ -155,9 +156,10 @@ export const vehicleParties = pgTable(
   'vehicle_parties',
   {
     ...tenant,
-    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, vehicle_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
     /** One of `VEHICLE_PARTY_ROLES` (contract). 0109's CHECK is the authority:
      *  `legal_owner` · `registered_operator` · `authorized_driver` · `company`
      *  · `responsible_payer` · `beneficiary` · `approval_authority` ·
@@ -179,6 +181,13 @@ export const vehicleParties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): the vehicle an interest is held in.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'vehicle_parties_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     byOrg: index('vehicle_parties_org_idx').on(t.orgId, t.branchId),
     byVehicle: index('vehicle_parties_vehicle_idx').on(t.orgId, t.vehicleId, t.role),
     /** At most one live row per (vehicle, role, party): the same role may go to
@@ -205,9 +214,10 @@ export const vehicleHistoryShares = pgTable(
   'vehicle_history_shares',
   {
     ...tenant,
-    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, vehicle_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
     /** SHA-256 hex of the opaque token. The hash is what the public route
      *  looks up; it cannot be reversed into a working link. */
     tokenHash: varchar('token_hash', { length: 64 }).notNull(),
@@ -226,6 +236,13 @@ export const vehicleHistoryShares = pgTable(
     lastAccessedAt: timestamp('last_accessed_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): what the share discloses.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'vehicle_history_shares_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     /** One hash per organization among live rows — the mint's idempotence
      *  under a retry race. */
     tokenPerOrg: uniqueIndex('vehicle_history_shares_token_idx')
@@ -409,6 +426,13 @@ export const serviceReminders = pgTable(
     sentAt: timestamp('sent_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle is due.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'service_reminders_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     byVehicle: index('service_reminders_vehicle_idx').on(t.orgId, t.vehicleId, t.status),
     byStatus: index('service_reminders_status_idx').on(t.orgId, t.status, t.dueDate),
   }),
@@ -426,7 +450,14 @@ export const tyreSets = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('fitted'),
     notes: text('notes'),
   },
-  (t) => ({ byVehicle: index('tyre_sets_vehicle_idx').on(t.orgId, t.vehicleId) }),
+  (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle the set is fitted to.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'tyre_sets_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'), byVehicle: index('tyre_sets_vehicle_idx').on(t.orgId, t.vehicleId) }),
 )
 
 /** One tyre of a set. `latestTreadTenthsMm` / `lastMeasuredAt` are the latest
@@ -445,7 +476,14 @@ export const tyres = pgTable(
     latestTreadTenthsMm: integer('latest_tread_tenths_mm'),
     lastMeasuredAt: timestamp('last_measured_at', { withTimezone: true }),
   },
-  (t) => ({ bySet: index('tyres_set_idx').on(t.orgId, t.tyreSetId) }),
+  (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle the tyre is on.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'tyres_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'), bySet: index('tyres_set_idx').on(t.orgId, t.tyreSetId) }),
 )
 
 /** Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the
@@ -463,5 +501,12 @@ export const tyreMeasurements = pgTable(
     measuredAt: timestamp('measured_at', { withTimezone: true }).notNull().defaultNow(),
     measuredBy: varchar('measured_by', { length: ULID_LENGTH }),
   },
-  (t) => ({ byTyre: index('tyre_measurements_tyre_idx').on(t.orgId, t.tyreId, t.measuredAt) }),
+  (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car was measured.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'tyre_measurements_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'), byTyre: index('tyre_measurements_tyre_idx').on(t.orgId, t.tyreId, t.measuredAt) }),
 )

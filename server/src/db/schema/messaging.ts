@@ -1,9 +1,13 @@
 /** Notifications and messaging: in-app notifications, push devices and
  *  preferences, portal messages, customer notifications, chat and message
  *  deliveries. */
-import { boolean, index, pgTable, text, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core'
+import { boolean, index, pgTable, text, timestamp, uniqueIndex, varchar,
+  foreignKey,
+} from 'drizzle-orm/pg-core'
 import { ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { jobCards } from './jobs'
+import { customers } from './customers-vehicles'
 import { users } from './tenancy'
 
 /** Notifications (BLK-004) — a per-tenant feed of job, appointment, invoice
@@ -55,9 +59,10 @@ export const deviceTokens = pgTable(
   'device_tokens',
   {
     ...tenant,
-    userId: varchar('user_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => users.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, user_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
     /** `ios` · `android`. */
     platform: varchar('platform', { length: 16 }).notNull(),
     /** `apns` · `fcm` — derived from the platform, never accepted. */
@@ -68,6 +73,13 @@ export const deviceTokens = pgTable(
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose device receives pushes.
+     *  A single-column key until `0189`. */
+    user: foreignKey({
+      name: 'device_tokens_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
     /** One row per device per tenant — a handed-over phone is claimed by its
      *  new user, not duplicated (`drizzle/0071`, `r_user`). */
     orgToken: uniqueIndex('device_tokens_org_token_idx').on(t.orgId, t.token),
@@ -82,13 +94,21 @@ export const notificationPreferences = pgTable(
   'notification_preferences',
   {
     ...tenant,
-    userId: varchar('user_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => users.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, user_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
     category: varchar('category', { length: 16 }).notNull(),
     push: boolean('push').notNull().default(true),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose notification preferences.
+     *  A single-column key until `0189`. */
+    user: foreignKey({
+      name: 'notification_preferences_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
     userCategory: uniqueIndex('notification_preferences_user_category_idx').on(t.orgId, t.userId, t.category),
   }),
 )
@@ -113,6 +133,13 @@ export const portalContactPrefs = pgTable(
     notifyWhatsapp: boolean('notify_whatsapp').notNull().default(false),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose contact preferences.
+     *  A single-column key until `0189`. */
+    user: foreignKey({
+      name: 'portal_contact_prefs_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
     userPerOrg: uniqueIndex('portal_contact_prefs_org_user_idx').on(t.orgId, t.userId),
   }),
 )
@@ -136,6 +163,20 @@ export const portalMessages = pgTable(
     body: text('body').notNull(),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): who the message is to and from.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'portal_messages_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): which job the message concerns.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'portal_messages_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     byCustomer: index('portal_messages_customer_idx').on(t.orgId, t.customerId, t.createdAt),
     byFeedback: index('portal_messages_feedback_idx').on(t.orgId, t.feedbackId),
   }),
@@ -236,6 +277,13 @@ export const customerNotificationPreferences = pgTable(
     enabled: boolean('enabled').notNull(),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose contact preferences.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'customer_notification_preferences_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
     scope: uniqueIndex('customer_notification_preferences_scope_idx').on(
       t.orgId,
       t.customerId,
@@ -256,7 +304,14 @@ export const chatThreads = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('open'),
     lastMessageAt: timestamp('last_message_at', { withTimezone: true }),
   },
-  (t) => ({ byOrg: index('chat_threads_org_idx').on(t.orgId, t.status, t.lastMessageAt) }),
+  (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose conversation the portal shows.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'chat_threads_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'), byOrg: index('chat_threads_org_idx').on(t.orgId, t.status, t.lastMessageAt) }),
 )
 
 /** One chat message. Append-only; the author is the authenticated principal

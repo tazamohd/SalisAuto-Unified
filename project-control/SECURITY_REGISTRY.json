@@ -12425,7 +12425,8 @@
       "server/drizzle/0185_identity_keys_vehicle_links.sql",
       "server/drizzle/0186_job_card_stage_clock.sql",
       "server/drizzle/0187_customer_signing_alternatives.sql",
-      "server/drizzle/0188_tier1_composite_reference_integrity.sql"
+      "server/drizzle/0188_tier1_composite_reference_integrity.sql",
+      "server/drizzle/0189_tier2_ownership_reference_integrity.sql"
     ]
   },
   "authenticationSurface": [
