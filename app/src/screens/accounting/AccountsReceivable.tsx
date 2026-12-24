@@ -23,7 +23,7 @@ import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { useAging, useInvoicesSummary } from './useFinanceReports'
 import { BUCKET_LABEL, isOverdue } from './AgingPanel'
@@ -46,9 +46,10 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *    hold, and there is no statement document), so they are said to be not
  *    available yet — not drawn as zeros or invented figures.
  *
- *  Below, the invoice-level list stays, holding only invoices that can still
- *  be paid (`INVOICE_PAYABLE_STATUSES`) — the statuses «Open invoices»
- *  counts, so a draft, a cancelled or a credited invoice is in neither. The
+ *  Below, the invoice-level list stays, read from the whole register and not
+ *  its first page, holding only invoices that can still be paid
+ *  (`INVOICE_PAYABLE_STATUSES`) — the statuses «Open invoices» counts, so a
+ *  draft, a cancelled or a credited invoice is in neither. The
  *  API names its fields differently from the design-bundle fixture
  *  (`customerName`/`dueDate`/`code` vs. `cust`/`due`/`id`), so each row reads
  *  whichever shape is present. The per-row amount is
@@ -121,7 +122,7 @@ export function AccountsReceivable() {
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
   useMobileAppBar({ title: t('Receivables') })
-  const { data: invoices = [], isLoading, isError, error, refetch } = useCollection('invoices')
+  const { data: invoices = [], isLoading, isError, error, refetch } = useWholeCollection('invoices')
   const summary = useInvoicesSummary({})
   const aging = useAging({ side: 'receivable' })
   const [filter, setFilter] = useState<'all' | 'current' | 'overdue'>('all')
