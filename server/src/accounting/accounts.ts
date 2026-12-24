@@ -254,7 +254,8 @@ export interface ResolvedPartner {
   supplierPaymentTerm: PaymentTermLike | null
 }
 
-async function termLines(tx: Tx, orgId: string, termId: string | null): Promise<PaymentTermLike | null> {
+/** One payment term's lines, or null when there is no term to read. */
+export async function termLines(tx: Tx, orgId: string, termId: string | null): Promise<PaymentTermLike | null> {
   if (!termId) return null
   const [term] = await tx
     .select({ lines: paymentTerms.lines })
@@ -369,11 +370,13 @@ export async function settledAccountOf(
 
 /** The counterparty side of a new customer document (an invoice, a debit
  *  note): the partner's id to write on the entry and its receivable line, the
- *  receivable to debit, and the due date — from the customer's payment term
- *  when it has one (Odoo computes `invoice_date_due` from the term), else the
- *  document's own due date, else the document date (immediate). A customer
- *  with no partner row keeps its `customers` id on the entry, which readers
- *  resolve through `partners.customer_id`. */
+ *  receivable to debit, and the due date: the one the document carries, so
+ *  that a date typed on an invoice wins over the customer's payment term
+ *  (owner's decision, 2026-12-24). The invoice form starts from that term
+ *  (`invoice-due-default.service.ts`), so an untouched date is the term's. A
+ *  document that carries none takes the term's date, else its own date
+ *  (immediate). A customer with no partner row keeps its `customers` id on the
+ *  entry, which readers resolve through `partners.customer_id`. */
 export async function customerDocumentPosting(
   tx: Tx,
   orgId: string,
@@ -389,7 +392,8 @@ export async function customerDocumentPosting(
   return {
     partnerId: partner?.id ?? customerId,
     receivable: receivableTarget(partner),
-    dueDate: partner?.paymentTerm ? computeDueDate(documentDate, partner.paymentTerm) : (ownDueDate ?? documentDate),
+    dueDate:
+      ownDueDate ?? (partner?.paymentTerm ? computeDueDate(documentDate, partner.paymentTerm) : documentDate),
   }
 }
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1585,
-    "endpointsTotal": 1585
+    "endpointsMapped": 1593,
+    "endpointsTotal": 1593
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 287,
+      "endpointCount": 292,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -229,6 +229,11 @@
         "API-INSPECTIONMEDIA-POSTBULK-UPDATE",
         "API-INSPECTIONMEDIA-GETEXPORT",
         "API-POST-JOB-CARDS-ID-DELIVERY-SIGNOFF",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-COPIES",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-FINDINGS",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-LABOUR",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-PARTS",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-STAGES",
         "API-POST-JOB-CARDS-ID-GATE-PASS",
         "API-POST-JOB-CARDS-ID-INSPECTION-FINDINGS",
         "API-POST-JOB-CARDS-ID-PART-WARRANTIES",
@@ -989,7 +994,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 60,
+      "endpointCount": 61,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -1030,6 +1035,7 @@
         "API-GET-INVOICES-ID-LINES",
         "API-GET-INVOICES-ID-PAYMENTS",
         "API-POST-INVOICES-ID-PAYMENTS",
+        "API-GET-INVOICES-DEFAULT-DUE-DATE",
         "API-INVOICES-GETEXPORT",
         "API-GET-INVOICES-SUMMARY",
         "API-INVOICEPAYMENTS-GET-LIST",
@@ -1094,11 +1100,12 @@
       "name": "Accounting and finance",
       "modules": [
         "accounting",
-        "insurance"
+        "insurance",
+        "expenses"
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 251,
+      "endpointCount": 253,
       "endpoints": [
         "API-ACCOUNTGROUPS-GET-LIST",
         "API-ACCOUNTGROUPS-POST-LIST",
@@ -1109,6 +1116,7 @@
         "API-ACCOUNTGROUPS-POSTBULK-DELETE",
         "API-ACCOUNTGROUPS-POSTBULK-UPDATE",
         "API-ACCOUNTGROUPS-GETEXPORT",
+        "API-PUT-ACCOUNTING-BANK-ACCOUNTS-OPENING-BALANCE",
         "API-GET-ACCOUNTING-BANK-ACCOUNTS-SUMMARY",
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-POST-LIST",
@@ -1120,6 +1128,7 @@
         "API-CHARTOFACCOUNTS-POSTBULK-UPDATE",
         "API-CHARTOFACCOUNTS-GETEXPORT",
         "API-EXPENSES-GET-LIST",
+        "API-POST-ACCOUNTING-EXPENSES",
         "API-EXPENSES-GETID",
         "API-POST-ACCOUNTING-EXPENSES-ID-APPROVE",
         "API-GET-ACCOUNTING-EXPENSES-ID-HISTORY",

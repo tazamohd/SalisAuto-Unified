@@ -524,7 +524,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pair an AR-capable device to project live data onto the workshop view.": "اربط جهازًا يدعم الواقع المعزز لعرض البيانات الحية على مشهد الورشة.",
   "Real-time augmented reality data overlaid on the workshop view": "بيانات واقع معزز لحظية معروضة فوق مشهد الورشة",
   "Streaming": "قيد البث",
-  "The balance sheet is summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع الميزانية العمومية على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
   "Bank accounts, derived from imported statement lines": "الحسابات البنكية، مستخلصة من بنود كشوف الحساب المستوردة",
   "Awaiting clearance": "بانتظار التسوية",
   "Cash": "نقدًا",
@@ -963,7 +962,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
-  "Fourteen roles, thirty-nine permission modules": "أربعة عشر دوراً وتسع وثلاثون وحدة صلاحيات",
+  "Fourteen roles, forty-one permission modules": "أربعة عشر دوراً وإحدى وأربعون وحدة صلاحيات",
   "Separation of duties, enforced server-side": "فصل المهام مُطبَّق على مستوى الخادم",
   "Thirteen functional domains": "ثلاثة عشر مجالاً وظيفياً",
   "Al-Olaya District, Riyadh, KSA": "حي العليا، الرياض، المملكة العربية السعودية",
@@ -1401,6 +1400,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Equity accounts": "حسابات حقوق الملكية",
 
   // ── screens/accounting/ExpenseFormModal.tsx ───────────────────────────────────
+  "The day the cost was incurred.": "يوم تحمّل التكلفة.",
+  "Riyals, to the halala. Nothing is posted until the expense is approved.": "بالريالات، حتى الهلالة. لا يُقيَّد شيء في الدفتر قبل اعتماد المصروف.",
+  "Choose the day the expense was incurred.": "اختر يوم تحمّل المصروف.",
+  "Choose a category": "اختر فئة",
+  "Choose a category.": "اختر فئة.",
+  "Keep the vendor to 200 characters.": "أبقِ اسم المورّد في حدود 200 حرف.",
+  "Enter the amount in riyals, with at most two decimals.": "أدخل المبلغ بالريالات بكسر لا يزيد على رقمين عشريين.",
+  "An expense must be for more than SAR 0.00.": "يجب أن يكون المصروف أكثر من 0.00 ريال.",
+  "Salaries": "الرواتب",
 
   // ── screens/accounting/GapReports.tsx ─────────────────────────────────────────
   "Claims by status": "المطالبات حسب الحالة",
@@ -4058,6 +4066,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── OC-07 console and account-expiry controls (2026-10) ──
   "Support Impersonation": "انتحال هوية للدعم",
+  "Read-only — this permission is set by the platform.": "للقراءة فقط — هذه الصلاحية تحددها المنصة.",
   "Goods Receiving": "استلام البضائع",
   "Sign for the Customer": "التوقيع نيابةً عن العميل",
   "No platform API in this build": "لا توجد واجهة منصة في هذه النسخة",

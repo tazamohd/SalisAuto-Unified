@@ -1,5 +1,5 @@
 /** A part with no recorded cost: the state of a catalogue that predates the
- *  required cost. Migration 0192 makes the column NOT NULL and refuses to run
+ *  required cost. Migration 0196 makes the column NOT NULL and refuses to run
  *  while such a part exists, so a suite that exercises that state lifts the
  *  constraint for its own database first. Every test file gets a database of
  *  its own from the harness, so nothing else sees the change.

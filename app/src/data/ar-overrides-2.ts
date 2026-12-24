@@ -742,7 +742,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "That code is not correct.": "هذا الرمز غير صحيح.",
   "That slot was just taken — pick another time.": "حُجز هذا الموعد للتو — اختر وقتًا آخر.",
   "The": "",
-  "The 14 × 40 permission matrix": "مصفوفة الصلاحيات ١٤ × ٤٠",
+  "The 14 × 41 permission matrix": "مصفوفة الصلاحيات ١٤ × ٤١",
   "The AI era": "عصر الذكاء الاصطناعي",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها — اربط واجهة برمجة تطبيقات حية لعرض الأرقام. الشاشات أدناه لا تزال تعمل.",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها.",
@@ -1786,7 +1786,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
     "لا يُقسَّم أبدًا حسب الفئة، لأن نموذج صلاحيات أو مسار امتثال يُباع على أجزاء هو واجهة تسويقية لا حدّ فعلي.",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan.":
     "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين لليسار — مجموعة المكونات نفسها، وسمتان، واتجاها قراءة، في كل باقة.",
-  "No. The fourteen roles and the thirty-nine permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
+  "No. The fourteen roles and the forty-one permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
     "لا. الأدوار الأربعة عشر ووحدات الصلاحيات التسع والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
   "Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call.":
     "تنطلق التذكيرات من سجل صيانة المركبة نفسه، فيتوقف عودة العميل عن كونه رهينًا بمن تذكّر الاتصال.",
@@ -1822,9 +1822,9 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Where to find a human.": "أين تجد إنسانًا.",
 
   // PlatformArchitecture.tsx
-  "14 roles × 40 modules — the matrix": "١٤ دورًا × ٤٠ وحدة — المصفوفة",
-  "A role is not a menu; it is a boundary. Thirty-nine permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
-    "الدور ليس قائمة اختيار؛ إنه حدّ. تسع وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
+  "14 roles × 41 modules — the matrix": "١٤ دورًا × ٤١ وحدة — المصفوفة",
+  "A role is not a menu; it is a boundary. Forty-one permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
+    "الدور ليس قائمة اختيار؛ إنه حدّ. إحدى وأربعون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",
   "Assistant — natural language": "المساعد — لغة طبيعية",
   "Audit log — every change, every refusal": "سجل التدقيق — كل تغيير، كل رفض",
@@ -2592,9 +2592,12 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Approved and closed budgets": "الموازنات المعتمدة والمغلقة",
   "Asset Accounts": "حسابات الأصول",
   "Assets against liabilities, equity and unclosed earnings": "الأصول مقابل الخصوم وحقوق الملكية والأرباح غير المُقفلة",
+  "Assets do not equal liabilities, equity and unclosed earnings.": "لا تساوي الأصول الخصوم وحقوق الملكية والأرباح غير المُقفلة.",
   "Assigned Job Cards": "بطاقات العمل المسندة",
   "Average Invoice": "متوسط الفاتورة",
   "Average of feedback given this month": "متوسط التقييمات المقدمة هذا الشهر",
+  "Balance as at": "الرصيد كما في",
+  "Balance sheet (server-computed)": "الميزانية العمومية (محسوبة بواسطة الخادم)",
   "Balance-sheet check": "فحص الميزانية العمومية",
   "Balances carried on the chart of accounts are organization-wide, and your access covers one branch, so they are left out: the figures below are the journal lines posted in your branch.": "الأرصدة المرحّلة في دليل الحسابات على مستوى المنشأة كلها، وصلاحيتك تشمل فرعًا واحدًا، لذا استُبعدت: الأرقام أدناه هي بنود القيود المرحّلة في فرعك.",
   "Balances that belong to no period": "أرصدة لا تنتمي إلى أي فترة",
@@ -2645,6 +2648,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Every figure on this screen is aggregated by the server. This build has no API configured, so no figure is shown.": "يجمّع الخادم كل رقم في هذه الشاشة. لا توجد واجهة برمجية مهيأة في هذا الإصدار، لذا لا يُعرض أي رقم.",
   "Every posting in this period balances: the change in assets equals the change in liabilities and equity plus net income.": "كل ترحيل في هذه الفترة متوازن: التغير في الأصول يساوي التغير في الخصوم وحقوق الملكية مضافًا إليه صافي الدخل.",
   "Expense accounts": "حسابات المصروفات",
+  "Figures the server computed from the posted ledger": "أرقام حسبها الخادم من دفتر الأستاذ المرحّل",
   "Fiscal year starting in": "سنة مالية تبدأ في",
   "From the posted ledger": "من دفتر الأستاذ المرحّل",
   "Highest-spending tenth of customers": "العُشر الأعلى إنفاقًا من العملاء",
@@ -2669,6 +2673,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Lapsing: no invoice since": "منقطع: لا فاتورة منذ",
   "Ledger lines by the branch they were posted in": "بنود دفتر الأستاذ حسب الفرع الذي رُحّلت فيه",
   "Less drafts and cancellations": "دون المسودات والملغاة",
+  "Liabilities + equity + unclosed earnings": "الخصوم + حقوق الملكية + الأرباح غير المُقفلة",
   "Liabilities, equity and earnings": "الخصوم وحقوق الملكية والأرباح",
   "Liability Accounts": "حسابات الخصوم",
   "Lifetime value here is what each customer has been invoiced. A projected lifetime value needs retention and margin assumptions this system does not record, so none is modelled.": "القيمة الدائمة هنا هي ما فُوتر به كل عميل. القيمة الدائمة المتوقعة تحتاج إلى افتراضات للاحتفاظ بالعملاء والهامش لا يسجلها هذا النظام، لذا لا تُنمذَج.",
@@ -2728,6 +2733,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Profit by account": "الربح حسب الحساب",
   "Profit by account, month and branch, from the posted ledger": "الربح حسب الحساب والشهر والفرع، من دفتر الأستاذ المرحّل",
   "Profit by branch": "الربح حسب الفرع",
+  "Profit is shown beside equity until a year-end close moves it into retained earnings.": "يُعرض الربح بجانب حقوق الملكية حتى ينقله إقفال نهاية السنة إلى الأرباح المحتجزة.",
+  "Profit not yet closed into equity": "أرباح لم تُنقل بعد إلى حقوق الملكية",
   "Put In": "المُودَع",
   "Raised, less drafts and cancellations": "الصادرة، دون المسودات والملغاة",
   "Rated Job Cards": "بطاقات العمل المقيّمة",
@@ -2740,6 +2747,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Revenue and expense for the period, from the posted ledger": "إيرادات ومصروفات الفترة، من دفتر الأستاذ المرحّل",
   "Revenue less expense": "الإيرادات ناقص المصروفات",
   "Revenue less expense, not closed to equity": "الإيرادات ناقص المصروفات، غير مُقفلة في حقوق الملكية",
+  "Revenue less expenses posted in the period": "الإيرادات ناقص المصروفات المرحّلة في الفترة",
   "Scheduled in period": "المجدولة خلال الفترة",
   "Share Of Revenue": "الحصة من الإيرادات",
   "Some targets are not configured": "بعض المستهدفات غير محددة",
@@ -2748,6 +2756,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Technician performance is aggregated by the server from job cards, invoices and customer feedback. This build has no API configured, so no figure is shown.": "يجمّع الخادم أداء الفنيين من بطاقات العمل والفواتير وتقييمات العملاء. لا توجد واجهة برمجية مهيأة في هذا الإصدار، لذا لا يُعرض أي رقم.",
   "The balance sheet balances.": "الميزانية العمومية متوازنة.",
   "The balance sheet does not balance by the difference shown. It is reported as recorded, not adjusted; the trial balance reports the same residual.": "الميزانية العمومية غير متوازنة بمقدار الفرق المعروض. يُعرض كما هو مسجل دون تعديل؛ ويُظهر ميزان المراجعة الفرق نفسه.",
+  "The balance sheet is derived by the server from the posted ledger. This build has no API configured, so no figure is shown.": "يستنتج الخادم الميزانية العمومية من دفتر الأستاذ المرحّل. لا توجد واجهة برمجية مهيأة في هذا الإصدار، لذا لا يُعرض أي رقم.",
   "The budget was not changed": "لم تتغير الموازنة",
   "The business for a period, from the ledger and the records": "الأعمال خلال فترة، من دفتر الأستاذ والسجلات",
   "The cash-flow statement is derived by the server from the posted ledger. This build has no API configured, so no figure is shown.": "يستخرج الخادم قائمة التدفقات النقدية من دفتر الأستاذ المرحّل. لا توجد واجهة برمجية مهيأة في هذا الإصدار، لذا لا يُعرض أي رقم.",

@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 207 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-24 · 212 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -102,6 +102,11 @@
 | POST | `/api/v1/inspection-media/bulk-update` | jobcards:? | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-media/export` | jobcards:? | token | `inspectionMedia` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | token | — | — | 6 | `server/src/routes/delivery.ts` |
+| POST | `/api/v1/job-cards/:id/diagnostic-copies` | jobcards:e | token | — | — | 1 | `server/src/routes/diagnostics.ts` |
+| POST | `/api/v1/job-cards/:id/diagnostic-findings` | jobcards:e | token | — | — | 1 | `server/src/routes/diagnostics.ts` |
+| POST | `/api/v1/job-cards/:id/diagnostic-labour` | jobcards:e | token | — | — | 1 | `server/src/routes/diagnostics.ts` |
+| POST | `/api/v1/job-cards/:id/diagnostic-parts` | jobcards:e | token | — | — | 1 | `server/src/routes/diagnostics.ts` |
+| POST | `/api/v1/job-cards/:id/diagnostic-stages` | jobcards:e | token | — | — | 1 | `server/src/routes/diagnostics.ts` |
 | POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | token | — | — | 7 | `server/src/routes/gate-pass.ts` |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | token | — | — | 7 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | token | — | — | 3 | `server/src/routes/part-warranties.ts` |

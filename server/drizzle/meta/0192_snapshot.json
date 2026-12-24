@@ -37405,7 +37405,7 @@
           "name": "cost_halalas",
           "type": "bigint",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "on_hand": {
           "name": "on_hand",
@@ -58534,6 +58534,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "1b88e4ab-0b35-47f9-8f83-8250bfa08d4e",
+  "id": "b96bc2f7-e835-4f71-ba45-9b19082d3144",
   "prevId": "4d5009ce-911a-4c88-85e4-7394d88b3bef"
 }

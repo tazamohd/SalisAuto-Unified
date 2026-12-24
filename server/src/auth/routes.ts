@@ -568,6 +568,11 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           { destination: body.destination, code: body.otp },
           signInFacts(request, reply, production),
         )
+        if ('mfaRequired' in result) {
+          /* As on `/auth/login`: the code was right, the sign-in is not
+           * finished, and neither tokens nor a session cookie go out until `/auth/2fa/verify`. */
+          return reply.code(200).send(result)
+        }
         return sendTokens(request, reply, 200, result.tokens, result.user)
       } catch (error) {
         return authFailureReply(reply, request, error)

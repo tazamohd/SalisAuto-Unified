@@ -49,6 +49,7 @@ import { customerDocumentPosting, documentReceivable, partnerFor } from '../../a
 import { applyCreditNoteEffects } from '../../accounting/credit-effects'
 import { writeAudit } from '../../audit/audit'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -608,8 +609,10 @@ export async function issueInvoice(
    * Posted in the same transaction as the status change. A standard invoice
    * awaiting clearance is posted by the queue when ZATCA clears it. */
   if (after.status === 'unpaid' && !(await alreadyPosted(tx, 'invoice', after.id))) {
-    const invoiceDate = new Date().toISOString().slice(0, 10)
-    /* F1-05: the customer's partner sets the due date and which receivable is debited. */
+    /* The tax point's day in the workshop's calendar: the day ZATCA's IssueDate
+     * names, and the month whose period lock applies. */
+    const invoiceDate = await orgDay(tx, before.orgId, issuedAt)
+    /* F1-05: the invoice's own due date, and the receivable the customer's partner names. */
     const counterparty = await customerDocumentPosting(tx, before.orgId, before.customerId, invoiceDate, before.dueDate)
     await postJournalEntry(tx, principal, {
       journal: 'INV',
@@ -716,7 +719,7 @@ export async function settleInvoice(
   assertTransition('invoice', invoice.status, next)
 
   const paymentId = ulid()
-  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const paidOn = input.paidOn ?? (await orgDay(tx, invoice.orgId))
   const payment = await repo.insertPayment(tx, {
     id: paymentId,
     orgId: principal.orgId,
@@ -1261,7 +1264,7 @@ export async function recordCreditNoteRefund(
    * against this invoice across all of its notes plus this request. */
   requireApproval(principal, refundedSoFar + amount)
 
-  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const paidOn = input.paidOn ?? (await orgDay(tx, invoice.orgId))
   const refund = await repo.insertCreditNoteRefund(tx, {
     id: ulid(),
     orgId: principal.orgId,

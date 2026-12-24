@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Invoices } from '@/screens/finance/Invoices'
 import { riyadhToday } from '@contract/rules/overdue'
@@ -21,7 +21,10 @@ import { renderWithProviders } from '../helpers/render'
  *  the day it passes, and the test would then pass for the wrong reason.
  */
 
-const h = vi.hoisted(() => ({ rows: {} as Record<string, Record<string, unknown>[]> }))
+const h = vi.hoisted(() => ({
+  rows: {} as Record<string, Record<string, unknown>[]>,
+  timezone: null as string | null,
+}))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
@@ -46,6 +49,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
   return {
     ...actual,
     isLive: true,
+    orgSettingsApi: { effective: async () => ({ settings: { timezone: h.timezone } }) },
     repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
     get financeReports() {
       return {
@@ -88,6 +92,7 @@ const invoice = (over: Record<string, unknown> = {}) => ({
 })
 
 beforeEach(() => {
+  h.timezone = null
   h.rows = {
     invoices: [
       invoice({ _id: 'INV-LATE', id: 'INV-LATE', dueDate: daysFromToday(-1) }),
@@ -139,5 +144,47 @@ describe('The invoice register — which invoices are late', () => {
     expect(within(rowFor('INV-LATE')).getByText('Overdue')).toBeInTheDocument()
     expect(screen.queryByText('INV-DUE-TODAY')).toBeNull()
     expect(screen.queryByText('INV-AHEAD')).toBeNull()
+  })
+})
+
+describe('The invoice register — a workshop outside Riyadh', () => {
+  /* One instant, two calendar days: 22:00 UTC is already the next day in
+   * Riyadh and still the same day in London, summer or winter. The day itself
+   * is counted from the real one, so nothing here expires. */
+  const utcDay = new Date().toISOString().slice(0, 10)
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${utcDay}T22:00:00Z`) })
+    h.rows = {
+      invoices: [
+        invoice({ _id: 'INV-DUE', id: 'INV-DUE', dueDate: utcDay, issuedAt: `${utcDay}T12:00:00.000Z` }),
+      ],
+      jobs: [],
+    }
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('calls an invoice late on the day the workshop is in, not on Riyadh\'s', async () => {
+    h.timezone = 'Europe/London'
+    renderWithProviders(<Invoices />, { role: 'owner' })
+    await screen.findByText('INV-DUE')
+    await waitFor(() => expect(within(rowFor('INV-DUE')).queryByText('Overdue')).toBeNull())
+  })
+
+  it('counts "Today" in the workshop\'s own day too', async () => {
+    h.timezone = 'Europe/London'
+    const user = userEvent.setup()
+    renderWithProviders(<Invoices />, { role: 'owner' })
+    await screen.findByText('INV-DUE')
+    await user.selectOptions(screen.getByDisplayValue('All time'), 'today')
+    expect(await screen.findByText('INV-DUE')).toBeInTheDocument()
+  })
+
+  it('keeps Riyadh\'s day when the workshop has set no zone', async () => {
+    renderWithProviders(<Invoices />, { role: 'owner' })
+    await screen.findByText('INV-DUE')
+    expect(within(rowFor('INV-DUE')).getByText('Overdue')).toBeInTheDocument()
   })
 })

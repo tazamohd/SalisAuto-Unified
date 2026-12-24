@@ -11,6 +11,7 @@ import {
   creditNoteLines,
   creditNoteRefunds,
   creditNotes,
+  customers,
   discountCodeRedemptions,
   estimateLines,
   estimates,
@@ -51,6 +52,16 @@ export async function findInvoice(tx: Tx, ref: string, forUpdate = false): Promi
     .limit(1)
   const rows = forUpdate ? await base.for('update') : await base
   return rows[0]
+}
+
+/** Whether a live customer with this id is visible to the caller. */
+export async function customerExists(tx: Tx, orgId: string, customerId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: customers.id })
+    .from(customers)
+    .where(and(eq(customers.orgId, orgId), eq(customers.id, customerId), isNull(customers.deletedAt)))
+    .limit(1)
+  return Boolean(row)
 }
 
 export async function insertInvoice(tx: Tx, values: InvoiceInsert): Promise<InvoiceRow | undefined> {

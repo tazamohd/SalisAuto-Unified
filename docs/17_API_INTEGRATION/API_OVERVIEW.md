@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-24
 
-1585 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1593 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **757 of them are generated.** `server/src/registry.ts` describes each of the 138 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 138 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**828 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**836 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -79,7 +79,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 149 | 88 | 61 | 148 |
+| accounting | 143 | 85 | 58 | 142 |
 | admin | 85 | 24 | 61 | 85 |
 | ai | 35 | 20 | 15 | 35 |
 | aiadmin | 16 | 6 | 10 | 16 |
@@ -95,11 +95,12 @@ Everything reachable without a token, in full. This list is short on purpose and
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 50 | 17 | 33 | 47 |
 | execreports | 5 | 0 | 5 | 5 |
+| expenses | 8 | 3 | 5 | 8 |
 | hr | 84 | 64 | 20 | 84 |
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
-| invoices | 37 | 6 | 31 | 37 |
-| jobcards | 207 | 120 | 87 | 202 |
+| invoices | 38 | 6 | 32 | 38 |
+| jobcards | 212 | 120 | 92 | 207 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 23 | 6 | 17 | 23 |
 | performance | 12 | 8 | 4 | 10 |

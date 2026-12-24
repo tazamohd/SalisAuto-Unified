@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -56,12 +56,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
 | GET | `/api/v1/inventory` | inventory:? | generated | — | 25 |
-| POST | `/api/v1/inventory` | inventory:? | generated | — | 31 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 32 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 4 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 12 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 13 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 5 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 5 |

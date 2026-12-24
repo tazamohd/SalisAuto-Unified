@@ -1348,7 +1348,35 @@
       "idx": 192,
       "version": "7",
       "when": 1795709322160,
-      "tag": "0192_parts_cost_not_null",
+      "tag": "0192_expense_document_sequence",
+      "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1795709382160,
+      "tag": "0193_bank_account_opening_balance",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1795709442160,
+      "tag": "0194_expense_permission_overrides",
+      "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1795709502160,
+      "tag": "0195_rbac_matrix_org_level",
+      "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1795709562160,
+      "tag": "0196_parts_cost_not_null",
       "breakpoints": true
     }
   ]

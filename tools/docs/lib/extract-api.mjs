@@ -99,6 +99,32 @@ function handlerBodies(source, abs = null) {
       }
       continue
     }
+    /* The same loop over an object's keys rather than an array's elements —
+     * `for (const kind of Object.keys(KINDS) as DiagnosticKind[])` in
+     * diagnostics.ts, five creates written once. The keys are the path
+     * segments, so the object literal's own top-level names expand it.
+     *
+     * Scanned back to the nearest such loop rather than through the 300-char
+     * window above: in diagnostics.ts a comment and two `const` lines sit
+     * between the `for` and the `app.post`, which is already past 300, and a
+     * window wide enough for that file is only a guess about the next one.
+     * The loop variable still has to be this path's placeholder, which is
+     * what actually ties the two together. */
+    const keyLoops = [
+      ...source
+        .slice(0, at)
+        .matchAll(new RegExp(String.raw`for\s*\(\s*const\s+(\w+)\s+of\s*Object\.keys\(\s*(\w+)\s*\)`, 'g')),
+    ]
+    const keyLoop = keyLoops.length ? keyLoops[keyLoops.length - 1] : null
+    if (keyLoop && keyLoop[1] === hole[1]) {
+      const keys = objectLiteralKeys(source, keyLoop[2])
+      if (keys.length) {
+        for (const value of keys) {
+          expanded.push({ ...item, rawPath: item.rawPath.replace(`\${${hole[1]}}`, value) })
+        }
+        continue
+      }
+    }
     // Call-site expansion: the enclosing helper's name, then its call sites.
     const enclosing = [...source.slice(0, at).matchAll(/\n\s*(?:async\s+)?function\s+(\w+)\s*\(|\n\s*const\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:async\s+)?\(/g)].pop()
     const helperName = enclosing ? (enclosing[1] ?? enclosing[2]) : null
@@ -156,6 +182,53 @@ function balancedEnd(source, open, o, c) {
     else if (ch === c && --depth === 0) return i
   }
   return -1
+}
+
+/** The top-level keys of `const <name> = { … }` declared in this file, in
+ *  source order; `[]` when there is no such declaration or it does not
+ *  balance. Only depth-0 names count, so a nested `collection:` or a method
+ *  shorthand inside one of the values is not mistaken for a key of its own.
+ *
+ *  Used to expand a route registered in a loop over `Object.keys(...)`. */
+function objectLiteralKeys(source, name) {
+  const decl = new RegExp(String.raw`\bconst\s+${name}\s*(?::[^=\n]+)?=\s*\{`).exec(source)
+  if (!decl) return []
+  const open = source.indexOf('{', decl.index)
+  const close = balancedEnd(source, open, '{', '}')
+  if (close === -1) return []
+  const body = source.slice(open + 1, close)
+  const keys = []
+  let depth = 0
+  let quote = null
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i]
+    if (quote) {
+      if (ch === '\\') i++
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch
+      continue
+    }
+    if (ch === '{' || ch === '[' || ch === '(') {
+      depth++
+      continue
+    }
+    if (ch === '}' || ch === ']' || ch === ')') {
+      depth--
+      continue
+    }
+    if (depth !== 0) continue
+    /* A key only starts a token: after the opening brace, a comma or
+     * whitespace — never mid-identifier. */
+    if (i > 0 && !/[\s,]/.test(body[i - 1])) continue
+    const key = /^(?:async\s+)?(?:'([^']+)'|([A-Za-z_$][\w$]*))\s*[:(]/.exec(body.slice(i))
+    if (!key) continue
+    keys.push(key[1] ?? key[2])
+    i += key[0].length - 1
+  }
+  return keys
 }
 
 /** The functions a route file declares for its handlers to call —

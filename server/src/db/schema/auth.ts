@@ -498,6 +498,10 @@ export const adminIpAllowlist = pgTable(
 )
 /* ── end OC-06 ── */
 
+/** One organization's override of a shipped `PERMS` cell. It applies to every
+ *  branch, so `branch_id` is always NULL here: 0195 enforces that with
+ *  `rbac_matrix_org_level_check`, because `r_branch` would hide a stamped row
+ *  from the other branches and hand them the default back. */
 export const rbacMatrix = pgTable(
   'rbac_matrix',
   {

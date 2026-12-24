@@ -48,6 +48,7 @@ import { syncPaymentState } from '../../accounting/document-postings'
 import { matchLineAgainstEntries } from '../../accounting/reconcile'
 import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, forbidden, notFound, ruleViolated, versionConflict } from '../../http/errors'
@@ -87,11 +88,6 @@ export function riyadhToday(now: Date = new Date()): string {
     month: '2-digit',
     day: '2-digit',
   }).format(now)
-}
-
-/** Today in UTC, the date every other posting route stamps an action with. */
-function utcToday(): string {
-  return new Date().toISOString().slice(0, 10)
 }
 
 /** By id or by code (`BILL-2026-0001`), live rows only, in the caller's tenant
@@ -498,9 +494,10 @@ export async function voidBill(
      * whose posting moved nothing has nothing to mirror, and postOnce
      * posts nothing. */
     const posted = await repo.postedBillLines(tx, before.id)
+    const voidedOn = await orgDay(tx, after.orgId)
     await postOnce(tx, principal, {
       journal: 'BILL',
-      entryDate: utcToday(),
+      entryDate: voidedOn,
       ref: after.code,
       narration: `Supplier bill ${after.code} voided: ${input.reason}`,
       source: 'supplier_bill_void',
@@ -509,8 +506,8 @@ export async function voidBill(
        * it reverses; its lines keep the original's partner. */
       moveType: 'in_refund',
       partnerId: await partnerIdFor(tx, { orgId: after.orgId, supplierId: after.supplierId }),
-      invoiceDate: utcToday(),
-      invoiceDateDue: utcToday(),
+      invoiceDate: voidedOn,
+      invoiceDateDue: voidedOn,
       reversedEntryId: await postedEntryIdOf(tx, 'supplier_bill', before.id),
       lines: posted.map((line) => ({
         accountId: line.accountId,

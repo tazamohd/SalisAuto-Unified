@@ -14,7 +14,7 @@
  *    refused on the screen, before the server is asked, and says why.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 
 const m = vi.hoisted(() => ({
@@ -146,5 +146,31 @@ describe('RolesPermissions — the permission matrix', () => {
      * asked, not after it answers. */
     expect(m.updateCell).not.toHaveBeenCalled()
     expect(m.createCell).not.toHaveBeenCalled()
+  })
+
+  it('shows Support Impersonation read-only, and says why', async () => {
+    /* The server refuses a write to it, and one refused cell stops the rest
+     * of a save, so the screen must not offer the click. */
+    m.getMatrix.mockResolvedValue({
+      admin: { owner: OWNER_ADMIN, advisor: '' },
+      impersonation: { superadmin: 'vce' },
+    })
+    renderScreen(RolesPermissions, { role: 'owner' })
+
+    const row = (await screen.findByRole('rowheader', { name: /^Support Impersonation/ })).closest('tr')!
+    expect(within(row).queryAllByRole('button')).toHaveLength(0)
+    expect(within(row).getAllByRole('img', { name: 'Not allowed' })).toHaveLength(6)
+    expect(within(row).getByText('Read-only — this permission is set by the platform.')).toBeInTheDocument()
+
+    /* The modules around it are still editable. */
+    const receiving = screen.getByRole('rowheader', { name: 'Goods Receiving' }).closest('tr')!
+    expect(within(receiving).getAllByRole('button').length).toBeGreaterThanOrEqual(6)
+  })
+
+  it('does not offer Support Impersonation in the new-grant form', async () => {
+    renderScreen(RolesPermissions, { role: 'owner' })
+    const options = within(await screen.findByRole('combobox', { name: 'Module' }))
+    expect(options.getByRole('option', { name: 'Goods Receiving' })).toBeInTheDocument()
+    expect(options.queryByRole('option', { name: 'Support Impersonation' })).toBeNull()
   })
 })

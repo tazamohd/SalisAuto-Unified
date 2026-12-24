@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 895,
-    "declared": 491,
-    "inferred": 404,
+    "relationships": 897,
+    "declared": 492,
+    "inferred": 405,
     "orphanReferenceColumns": 105
   },
   "orphanReferences": [
@@ -7676,6 +7676,36 @@
       "optionality": "optional",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, supplier_id) → suppliers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-BANK-ACCOUNTS-ORG-ID",
+      "from": "bank_accounts",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-BANK-ACCOUNTS-BRANCH-ID",
+      "from": "bank_accounts",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,

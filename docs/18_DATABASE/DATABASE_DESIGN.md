@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-PostgreSQL, accessed through Drizzle ORM. 292 tables, 5371 columns, 193 migrations.
+PostgreSQL, accessed through Drizzle ORM. 293 tables, 5383 columns, 197 migrations.
 
 ## Migrations
 
@@ -208,25 +208,29 @@ PostgreSQL, accessed through Drizzle ORM. 292 tables, 5371 columns, 193 migratio
 | `server/drizzle/0189_tier2_ownership_reference_integrity.sql` | — |
 | `server/drizzle/0190_tier3_remaining_reference_integrity.sql` | — |
 | `server/drizzle/0191_undeclared_reference_integrity.sql` | — |
-| `server/drizzle/0192_parts_cost_not_null.sql` | — |
+| `server/drizzle/0192_expense_document_sequence.sql` | — |
+| `server/drizzle/0193_bank_account_opening_balance.sql` | — |
+| `server/drizzle/0194_expense_permission_overrides.sql` | — |
+| `server/drizzle/0195_rbac_matrix_org_level.sql` | — |
+| `server/drizzle/0196_parts_cost_not_null.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 322 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 322 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 323 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 323 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 40 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 322 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 323 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 272 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 85 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 273 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 86 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **491 of 895** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 404 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **492 of 897** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 405 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -554,6 +558,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `equipment_warranties` | `equipment_warranties_org_idx` | no | orgId, branchId, status |
 | `contracts` | `contracts_org_code_idx` | yes | orgId, code |
 | `contracts` | `contracts_org_idx` | no | orgId, branchId, status, endDate |
+| `bank_accounts` | `bank_accounts_org_account_idx` | yes | orgId, account |
 | `parts` | `parts_org_sku_idx` | yes | orgId, skuKey |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |

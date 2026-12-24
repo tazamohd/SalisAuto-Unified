@@ -385,7 +385,7 @@
       "title": "agency-api-platform-engineer",
       "desc": "Hold one contract of record, versioned and deprecable, so four portals and a mobile app cannot drift apart.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -795,7 +795,7 @@
       "title": "agency-technical-writer",
       "desc": "Keep the hand-written docs true while the generated ones regenerate themselves.",
       "owner": "",
-      "status": "todo",
+      "status": "done",
       "up": [
         "D7"
       ]

@@ -33,7 +33,7 @@ export const parts = pgTable(
     priceHalalas: money('price_halalas').notNull().default(0),
     /** Redacted from roles that may not see margin (`FIELD_RULES`).
      *
-     *  **Not null from migration 0192.** A part with no cost on record cannot
+     *  **Not null from migration 0196.** A part with no cost on record cannot
      *  be valued when it moves: its stock never reaches the chart of accounts,
      *  and the stock figure is short by whatever that stock is worth. A part
      *  added from now on must carry one (the contract's `partCreate`), and
@@ -102,11 +102,11 @@ export const inventoryMovements = pgTable(
      *  0137, and on a movement of unallocated stock only. */
     /* The reference is the composite key in the table config below: a
      *  single-column `.references()` cannot carry the tenant column, and
-     *  declaring both would re-assert the shape `0192` removed. */
+     *  declaring both would re-assert the shape `0190` removed. */
     stockBranchId: varchar('stock_branch_id', { length: ULID_LENGTH }),
   },
   (t) => ({
-    /** ADR-009 Tier 3 (`drizzle/0192`): a single-column key until `0192`,
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
      *  so it accepted another organization's `stock_branch_id`. */
     stockBranch: foreignKey({
       name: 'inventory_movements_stock_branch_fk',
@@ -181,7 +181,7 @@ export const reorderRules = pgTable(
     reorderQty: integer('reorder_qty').notNull(),
     /* The reference is the composite key in the table config below: a
      *  single-column `.references()` cannot carry the tenant column, and
-     *  declaring both would re-assert the shape `0192` removed. */
+     *  declaring both would re-assert the shape `0190` removed. */
     preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }),
     /** `active` · `paused`. */
     status: varchar('status', { length: 16 }).notNull().default('active'),
@@ -189,7 +189,7 @@ export const reorderRules = pgTable(
     lastTriggeredAt: timestamp('last_triggered_at', { withTimezone: true }),
     /* The reference is the composite key in the table config below: a
      *  single-column `.references()` cannot carry the tenant column, and
-     *  declaring both would re-assert the shape `0192` removed. */
+     *  declaring both would re-assert the shape `0190` removed. */
     lastRequisitionId: varchar('last_requisition_id', { length: ULID_LENGTH }),
     notes: text('notes'),
   },
@@ -379,7 +379,7 @@ export const customerPartWarranties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
-    /** ADR-009 Tier 3 (`drizzle/0192`): a single-column key until `0192`,
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
      *  so it accepted another organization's `invoice_line_id`. */
     invoiceLine: foreignKey({
       name: 'customer_part_warranties_invoice_line_fk',

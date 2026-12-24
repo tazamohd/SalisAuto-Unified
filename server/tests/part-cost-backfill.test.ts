@@ -4,7 +4,7 @@
  *  backfill will write is one the organization itself has on record: the unit
  *  price of a purchase-order line that was actually received. A part with no
  *  purchase history is reported and left alone — the NOT NULL migration that
- *  follows (0192) refuses to run until a person has priced it, and a number
+ *  follows (0196) refuses to run until a person has priced it, and a number
  *  the codebase invented would be a number nobody chose.
  *
  *  These tests pin that: the price comes from the organization's own orders,
@@ -26,7 +26,7 @@ let admin: ReturnType<typeof postgres> | null = null
 
 beforeAll(async () => {
   harness = await startHarness()
-  /* The backfill runs *before* the NOT NULL migration (0192), so this test
+  /* The backfill runs *before* the NOT NULL migration (0196), so this test
    * reproduces the catalogue as it was then: a part's cost was optional. The
    * constraint goes back at the end, so the schema the migration leaves
    * behind is the one whoever runs next sees. */
