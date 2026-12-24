@@ -21,7 +21,9 @@
  *   - a neighbouring organization records its own and never sees this one;
  *   - the table is tenant-isolated by policy, forced on every role;
  *   - a reader confined to a branch gets the opening balance and no balance,
- *     and the reason, never a sum over the lines they happen to see. */
+ *     and the reason, never a sum over the lines they happen to see;
+ *   - two changes at once are recorded one after the other, so each audit
+ *     entry names the figure it really replaced. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { sql } from 'drizzle-orm'
@@ -29,6 +31,8 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import type { RoleId } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
+import { withTenant, type Principal } from '../src/db/tenant'
+import { setOpeningBalance } from '../src/modules/bank/bank.service'
 import { clearAccessCachesForTests } from '../src/security/user-access'
 import { SEED, startHarness, type Harness } from './harness'
 
@@ -612,5 +616,86 @@ describe('a reader who sees one branch', () => {
     }
     /* The write is the organization's: the owner reads the whole balance. */
     expect(await accountAs('owner', LABEL)).toMatchObject({ balanceHalalas: 1_800_050 })
+  })
+})
+
+describe('two changes at once', () => {
+  const principalOf = (who: string): Principal => ({
+    userId: subjectOf(who),
+    orgId: SEED.orgId,
+    branchId: SEED.mainBranchId,
+    role: 'accountant',
+    scope: 'all',
+  })
+
+  /** Runs two `setOpeningBalance` transactions that overlap: the first has
+   *  written and not committed when the second starts, and commits only once
+   *  PostgreSQL reports the second waiting on it. */
+  async function overlap(label: string, first: number, second: number): Promise<void> {
+    let written!: () => void
+    let release!: () => void
+    const hasWritten = new Promise<void>((resolve) => (written = resolve))
+    const mayCommit = new Promise<void>((resolve) => (release = resolve))
+
+    const one = withTenant(h.handle.db, principalOf('first'), async (tx) => {
+      await setOpeningBalance(tx, principalOf('first'), opening(label, first, '2026-11-02'))
+      written()
+      await mayCommit
+    })
+    await Promise.race([hasWritten, one])
+    const two = withTenant(h.handle.db, principalOf('second'), (tx) =>
+      setOpeningBalance(tx, principalOf('second'), opening(label, second, '2026-11-03')),
+    )
+    try {
+      await expect
+        .poll(
+          async () => {
+            const [row] = await admin<{ n: number }[]>`
+              select count(*)::int as n from pg_stat_activity
+               where datname = current_database() and wait_event_type = 'Lock'`
+            return row!.n
+          },
+          { timeout: 10_000, interval: 20 },
+        )
+        .toBe(1)
+    } finally {
+      release()
+      await Promise.allSettled([one, two])
+    }
+    await one
+    await two
+  }
+
+  const entryFor = (audit: AuditRow[], openingBalanceHalalas: number): AuditRow => {
+    const found = audit.filter((e) => (e.after as { openingBalanceHalalas: number }).openingBalanceHalalas === openingBalanceHalalas)
+    expect(found).toHaveLength(1)
+    return found[0]!
+  }
+
+  it('replacing: the second names the figure the first left, not the one before it', async () => {
+    const LABEL = 'FI6 Overlap Replace'
+    expect((await record(opening(LABEL, 100_000, '2026-11-01'))).statusCode).toBe(200)
+    await overlap(LABEL, 200_000, 300_000)
+
+    const [row, ...rest] = await accountsNamed(LABEL, SEED.orgId)
+    expect(rest).toEqual([])
+    expect(row).toMatchObject({ opening_balance_halalas: '300000', opening_as_of: '2026-11-03', version: 3 })
+    const audit = await auditOf(row!.id)
+    expect(audit).toHaveLength(3)
+    expect(entryFor(audit, 200_000)).toMatchObject({ action: 'update', before: { openingBalanceHalalas: 100_000, openingAsOf: '2026-11-01' } })
+    expect(entryFor(audit, 300_000)).toMatchObject({ action: 'update', before: { openingBalanceHalalas: 200_000, openingAsOf: '2026-11-02' } })
+  })
+
+  it('first recording: one creates, the other replaces what it created and says so', async () => {
+    const LABEL = 'FI6 Overlap First'
+    await overlap(LABEL, 200_000, 300_000)
+
+    const [row, ...rest] = await accountsNamed(LABEL, SEED.orgId)
+    expect(rest).toEqual([])
+    expect(row).toMatchObject({ opening_balance_halalas: '300000', version: 2 })
+    const audit = await auditOf(row!.id)
+    expect(audit).toHaveLength(2)
+    expect(entryFor(audit, 200_000)).toMatchObject({ action: 'create', before: null })
+    expect(entryFor(audit, 300_000)).toMatchObject({ action: 'update', before: { openingBalanceHalalas: 200_000, openingAsOf: '2026-11-02' } })
   })
 })

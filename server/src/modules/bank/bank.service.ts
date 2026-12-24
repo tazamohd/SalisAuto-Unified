@@ -686,7 +686,9 @@ export async function accountSummary(tx: Tx, principal: Principal) {
  *  statement is imported — and recording again replaces the figure and the
  *  day. The audit trail keeps the figure that was replaced: a balance that
  *  moves after a reconciliation was run against it is the first thing an
- *  auditor asks about.
+ *  auditor asks about. So the row is read and written under one lock on the
+ *  account: two people changing it at once go one after the other, and each
+ *  entry names the figure it really replaced.
  *
  *  Nothing is posted. This is the bank's own figure, entered by the
  *  accountant from the bank statement; the ledger has its own opening
@@ -701,6 +703,9 @@ export async function setOpeningBalance(
   meta: AuditMeta = {},
 ): Promise<AccountSummaryRow> {
   const { account, openingBalanceHalalas, asOf } = input
+  /* Before the read: a figure read ahead of the lock can be replaced while
+   * this transaction waits, and the audit entry would name the wrong one. */
+  await repo.lockOpeningBalance(tx, principal.orgId, account)
   const existing = await repo.findBankAccount(tx, principal.orgId, account)
 
   const written = await repo.upsertOpeningBalance(tx, {

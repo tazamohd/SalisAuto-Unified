@@ -209,10 +209,19 @@ export async function findBankAccount(tx: Tx, orgId: string, account: string): P
   return row
 }
 
+/** Transaction-scoped advisory lock on one account label's opening balance,
+ *  per organization. An advisory lock and not a row lock, because the first
+ *  recording has no row to lock. */
+export async function lockOpeningBalance(tx: Tx, orgId: string, account: string): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${`bank-opening-balance:${orgId}:${account}`}, 0))`,
+  )
+}
+
 /** Records an account's opening balance, or replaces the one it holds.
  *
- *  One statement, so two people recording the same new account at once both
- *  succeed and the later figure stands; `created` says which happened, read
+ *  The caller holds `lockOpeningBalance`, so nobody else is writing this
+ *  account's row; `created` says which happened, read
  *  off `xmax = 0` the way `auth/devices.ts` reads it — a row this statement
  *  inserted has no updating transaction stamped on it, an updated one has.
  *  The database bumps the version and stamps the update on the update path
