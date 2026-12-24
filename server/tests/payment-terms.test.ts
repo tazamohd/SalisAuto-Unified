@@ -235,8 +235,11 @@ describe('invoice due dates follow the customer’s term', () => {
     const c = await customer('Net 30 Customer', { paymentTermId: net30._id })
     const issued = await issueInvoice(c.id, 'Net 30 Customer')
     const { entry, lines } = await entryOf('invoice', issued._id)
-    const due = computeDueDate(today(), { lines: [{ valueType: 'balance', days: 30, endOfMonth: false }] })
-    const expected = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
+    /* An invoice is dated by the workshop's day, and Riyadh is UTC+3. */
+    const workshopNow = Date.now() + 3 * 3_600_000
+    const issuedOn = new Date(workshopNow).toISOString().slice(0, 10)
+    const due = computeDueDate(issuedOn, { lines: [{ valueType: 'balance', days: 30, endOfMonth: false }] })
+    const expected = new Date(workshopNow + 30 * 86_400_000).toISOString().slice(0, 10)
     expect(due).toBe(expected)
     expect(isoOf(entry.invoice_date_due)).toBe(expected)
     const receivable = lines.find((l) => l.debit === issued.totalHalalas)!

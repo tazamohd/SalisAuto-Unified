@@ -47,6 +47,7 @@ import {
   zatcaEgsUnits,
   zatcaSubmissions,
 } from '../db/schema'
+import { orgDay } from '../db/org-timezone'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { zatcaBaseUrl, type IntegrationConfig } from '../integrations/config'
 import { assertTransition } from '../writers/writers'
@@ -65,19 +66,20 @@ export type ZatcaDocumentType = 'invoice' | 'credit_note' | 'debit_note'
 
 /** A debit note's receivable: Dr receivables for the total, Cr revenue for
  *  the net and Cr VAT payable for the tax — the invoice's own posting, for
- *  the additional charge. Dated at the note's tax point. */
+ *  the additional charge. Dated on the workshop's day of the note's tax
+ *  point. */
 export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNoteRow): Promise<void> {
-  const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  const issuedOn = await orgDay(tx, note.orgId, note.issuedAt ? new Date(note.issuedAt) : undefined)
   /* F1-05: the additional charge sits on the same receivable as the invoice
    * it adjusts (so the corporate customer's balance stays on one account);
    * a note with no posted invoice behind it follows the partner's kind. */
   const partnerId = await partnerIdFor(tx, { orgId: note.orgId, customerId: note.customerId })
   const receivable =
     (note.invoiceId ? await settledReceivableOrNull(tx, note.orgId, note.invoiceId) : null) ??
-    (await customerDocumentPosting(tx, note.orgId, note.customerId, issuedOn.toISOString().slice(0, 10), null)).receivable
+    (await customerDocumentPosting(tx, note.orgId, note.customerId, issuedOn, null)).receivable
   await postJournalEntry(tx, principal, {
     journal: 'INV',
-    entryDate: issuedOn.toISOString().slice(0, 10),
+    entryDate: issuedOn,
     ref: note.code,
     narration: `Debit note ${note.code} against ${note.invoiceCode}`,
     source: 'debit_note',
@@ -87,15 +89,15 @@ export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNot
      * an Odoo invoice with no payment term does. */
     moveType: 'out_invoice',
     partnerId,
-    invoiceDate: issuedOn.toISOString().slice(0, 10),
-    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    invoiceDate: issuedOn,
+    invoiceDateDue: issuedOn,
     lines: [
       {
         ...receivable,
         debitHalalas: note.totalHalalas,
         partnerId,
         name: `Debit note ${note.code}`,
-        dateMaturity: issuedOn.toISOString().slice(0, 10),
+        dateMaturity: issuedOn,
       },
       ...(await documentIncomeLines(tx, principal, {
         side: 'invoice',
@@ -563,7 +565,7 @@ export class ZatcaService {
         /* On the invoice's branch (branch reports would otherwise lose B2B
          * revenue) and dated at its tax point, as a B2C invoice's is. */
         const issuedOn = invoice.issuedAt ? new Date(invoice.issuedAt) : settledAt
-        const invoiceDate = issuedOn.toISOString().slice(0, 10)
+        const invoiceDate = await orgDay(tx, invoice.orgId, issuedOn)
         /* F1-05: as on issue — the partner's term, kind and own receivable. */
         const counterparty = await customerDocumentPosting(
           tx,
