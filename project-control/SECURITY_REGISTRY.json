@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12427,7 +12427,8 @@
       "server/drizzle/0187_customer_signing_alternatives.sql",
       "server/drizzle/0188_tier1_composite_reference_integrity.sql",
       "server/drizzle/0189_tier2_ownership_reference_integrity.sql",
-      "server/drizzle/0190_parts_cost_not_null.sql"
+      "server/drizzle/0190_tier3_remaining_reference_integrity.sql",
+      "server/drizzle/0191_undeclared_reference_integrity.sql"
     ]
   },
   "authenticationSurface": [

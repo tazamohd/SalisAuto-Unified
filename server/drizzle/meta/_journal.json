@@ -1334,7 +1334,21 @@
       "idx": 190,
       "version": "7",
       "when": 1795709202160,
-      "tag": "0190_parts_cost_not_null",
+      "tag": "0190_tier3_remaining_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1795709262160,
+      "tag": "0191_undeclared_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1795709322160,
+      "tag": "0192_parts_cost_not_null",
       "breakpoints": true
     }
   ]

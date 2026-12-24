@@ -101,9 +101,13 @@ export const fleetContractVersionTiers = pgTable(
   'fleet_contract_version_tiers',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     versionId: varchar('version_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => fleetContractVersions.id, { onDelete: 'restrict' }),
+      ,
     code: varchar('code', { length: 40 }).notNull(),
     label: varchar('label', { length: 120 }).notNull(),
     /** `per_visit` · `per_vehicle` · `per_vehicle_month` · `per_hour` · `per_km` */
@@ -134,15 +138,25 @@ export const fleetSlaTargets = pgTable(
   'fleet_sla_targets',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     versionId: varchar('version_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => fleetContractVersions.id, { onDelete: 'restrict' }),
+      ,
     /** `standard` · `major` */
     repairClass: varchar('repair_class', { length: 16 }).notNull(),
     maxDowntimeHours: integer('max_downtime_hours').notNull(),
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `version_id`. */
+    version: foreignKey({
+      name: 'fleet_sla_targets_version_fk',
+      columns: [t.orgId, t.versionId],
+      foreignColumns: [fleetContractVersions.orgId, fleetContractVersions.id],
+    }).onDelete('restrict'),
     classPerVersion: uniqueIndex('fleet_sla_targets_version_class_idx').on(t.orgId, t.versionId, t.repairClass),
     byVersion: index('fleet_sla_targets_version_idx').on(t.orgId, t.versionId),
   }),
@@ -156,9 +170,12 @@ export const fleetContractVersionDecisions = pgTable(
   'fleet_contract_version_decisions',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     versionId: varchar('version_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => fleetContractVersions.id, { onDelete: 'restrict' }),
+      ,
     /* The reference is the composite `(org_id, fleet_id)` key in the table
      *  config below: a single-column `.references()` cannot carry the tenant
      *  column, and declaring both would re-assert the shape `0189` removed. */
@@ -170,6 +187,13 @@ export const fleetContractVersionDecisions = pgTable(
     decidedAt: timestamp('decided_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `version_id`. */
+    version: foreignKey({
+      name: 'fleet_contract_version_decisions_version_fk',
+      columns: [t.orgId, t.versionId],
+      foreignColumns: [fleetContractVersions.orgId, fleetContractVersions.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose fleet's contract was decided.
      *  A single-column key until `0189`. */
     fleet: foreignKey({
@@ -363,6 +387,10 @@ export const maintenanceTemplates = pgTable(
     active: boolean('active').notNull().default(true),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('maintenance_templates_org_id_key').on(t.orgId, t.id),
     byOrg: index('maintenance_templates_org_idx').on(t.orgId, t.branchId),
   }),
 )
@@ -378,9 +406,12 @@ export const vehicleMaintenanceSchedules = pgTable(
      *  config below: a single-column `.references()` cannot carry the tenant
      *  column, and declaring both would re-assert the shape `0189` removed. */
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     templateId: varchar('template_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => maintenanceTemplates.id, { onDelete: 'restrict' }),
+      ,
     lastServiceKm: integer('last_service_km'),
     lastServiceAt: date('last_service_at'),
     snoozedUntil: date('snoozed_until'),
@@ -388,6 +419,13 @@ export const vehicleMaintenanceSchedules = pgTable(
     remindedAt: timestamp('reminded_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `template_id`. */
+    template: foreignKey({
+      name: 'vehicle_maintenance_schedules_template_fk',
+      columns: [t.orgId, t.templateId],
+      foreignColumns: [maintenanceTemplates.orgId, maintenanceTemplates.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle is scheduled.
      *  A single-column key until `0189`. */
     vehicle: foreignKey({

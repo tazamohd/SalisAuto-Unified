@@ -57,6 +57,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `appointments` | `customer_id` | `customers` | optional | **convention only** |
 | `appointments` | `vehicle_id` | `vehicles` | optional | **convention only** |
 | `appointments` | `technician_id` | `technicians` | optional | **convention only** |
+| `appointments` | `series_id` | `appointment_series` | optional | FK |
 | `estimates` | `org_id` | `organizations` | mandatory | FK |
 | `estimates` | `branch_id` | `branches` | optional | **convention only** |
 | `estimates` | `job_card_id` | `job_cards` | optional | **convention only** |
@@ -627,7 +628,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **9 of 14 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **9 of 15 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 51 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

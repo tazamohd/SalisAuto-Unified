@@ -57,7 +57,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `vehicles` | `customer_id` | `customers` | optional | FK |
 | `tyres` | `org_id` | `organizations` | mandatory | FK |
 | `tyres` | `branch_id` | `branches` | optional | **convention only** |
-| `tyres` | `tyre_set_id` | `tyre_sets` | mandatory | **convention only** |
+| `tyres` | `tyre_set_id` | `tyre_sets` | mandatory | FK |
 | `tyres` | `vehicle_id` | `vehicles` | mandatory | FK |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
@@ -324,7 +324,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `loanerStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **4 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 of 19 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

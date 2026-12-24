@@ -79,7 +79,7 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
 
 | Reference | Why it stays without a foreign key |
 |---|---|
-| every `*.branch_id` | a scope attribute, already enforced by the restrictive branch policy; a composite key would need `(org_id, branch_id)` on every table for no additional guarantee |
+| a column named literally `branch_id` (`org_settings`, `part_branch_stock`) | a scope attribute, already enforced by the restrictive branch policy; a composite key would need `(org_id, branch_id)` on every table for no additional guarantee. **Narrowed by follow-up 7 (2026-12-24):** this once read "every `*.branch_id`", which also covered `inventory_movements.stock_branch_id` — a reference to a *particular* branch row rather than the row's own scope. `0190` converted that one, so the exemption now names only the two literal columns. |
 | `audit_log.*`, `idempotency_keys.*` | append-only history must outlive what it describes, and `audit_log.entity_id` is polymorphic (it names a row in whichever table `entity` says) |
 | `journal_entries.source_id` | polymorphic: the invoice, payment or receipt that caused the posting |
 | soft cross-context links — `leads.converted_opportunity_id`, `job_cards.appointment_id` | a navigational link between contexts, not an ownership or money link; `job_cards.appointment_id` is already guarded by the partial unique index `job_cards_appointment_once_idx` |
@@ -254,6 +254,105 @@ These decide who may see or act on a row, so a dangling or foreign value is an a
    ADR's own work and belong to no conversion here; `0188` and `0189` now leave none of their
    own behind. Reconciling the rest needs a check that compares the schema against a migrated
    database rather than against its own snapshot, which is a separate piece of work.
+
+7. **Convert what remained.** — **Done (2026-12-24):**
+   [`0190`](../../server/drizzle/0190_tier3_remaining_reference_integrity.sql) converted the
+   **39** references follow-up 6 deferred, so every reference from a tenant-scoped table to a
+   tenant-scoped target is now a composite key carrying `org_id`. The drift guard's baseline is
+   **0**, down from 110 before `0188`, and `SINGLE_COLUMN_TENANT_KEYS` is now an empty list kept
+   as a two-way check, so a new single-column key fails rather than quietly restoring what the
+   three migrations removed.
+
+   These 39 were the three families follow-up 6 named: 30 of structural containment, 8 of
+   configuration, catalogue and resource, and the one branch key. None of them discloses another
+   organization's data the way `vehicle_history_shares.vehicle_id` did, which is why they waited
+   — but each still *accepted* another organization's id, which the probe shows directly. With
+   `0190` applied, a `vehicle_maintenance_schedules` row in one organization naming another
+   organization's `maintenance_templates` row is refused, and refused with the message a
+   nonexistent id gets; with the composite dropped and the single-column key put back, the same
+   row is written. Verified on a database migrated from `0000`, rolled back after.
+
+   **The branch exemption is narrower than it was.** This ADR exempted every `*.branch_id`, and
+   `inventory_movements.stock_branch_id` rode on that wording. It is not the row's own scope
+   attribute — it names a *particular* branch row, which is the thing a composite key protects —
+   so `0190` converted it and the exemption table above is amended to name only the two literal
+   `branch_id` columns (`org_settings`, `part_branch_stock`). Those stay exempt on the original
+   reasoning, and the guard skips them by name.
+
+   **Three things this batch had to get right, none of them visible in the key count:**
+
+   * *Twenty-one targets had no composite key to point at.* Unlike `0189`, which needed no new
+     unique targets, 21 of the 31 targets here lacked `UNIQUE (org_id, id)`. Each has `id` as its
+     sole primary key, so the pair is unique already and the new index cannot fail on existing
+     rows; it is a second index on a guarantee that was always there, which is what makes it a
+     legal foreign-key target. They follow this repository's `<table>_org_id_key` convention.
+   * *Two keys are `ON DELETE SET NULL`, and the obvious composite form breaks them.* A composite
+     `SET NULL` nulls **every** column of the key, `org_id` included, and `reorder_rules.org_id`
+     is `NOT NULL` — so the plain form turns deleting a supplier into
+     `null value in column "org_id" violates not-null constraint`. Verified both ways on this
+     Postgres 16. `reorder_rules.last_requisition_id` and `.preferred_supplier_id` therefore use
+     the column-list form, `ON DELETE SET NULL ("<column>")`, which nulls only the reference.
+     Drizzle's `onDelete` takes a bare action and cannot express a column list, so these two are
+     the batch's only SQL-only keys — declaring them in `schema.ts` would record a shape the
+     database does not have and would reintroduce the fault if anyone regenerated from it. The
+     other 37 are declared, and all 33 schema modules still load as entry points.
+   * *`garage_applications.org_id` is nullable by design* — "Null for a pre-workspace intake
+     row". Its four children have `org_id` and `application_id` both `NOT NULL`, so their
+     composite key requires the application to carry the same non-null `org_id`. The write path
+     satisfies this: the application and all four child sets are inserted in one transaction with
+     the same `principal.orgId`, and nothing else writes those tables. A pre-workspace
+     application has no children pointing at it.
+
+   **Still open after this batch:** the snapshot's phantom claims, now **28** (the five that
+   overlapped this batch's columns are corrected here). The remaining 28 cluster in credit notes,
+   debit notes, insurance and supplier bills — keys the schema declares that no migration ever
+   created. They still need the schema-versus-database check follow-up 6 described, which
+   `check-migrations` cannot provide.
+
+8. **Reconcile the schema's claims with the database.** — **Done (2026-12-24):**
+   [`0191`](../../server/drizzle/0191_undeclared_reference_integrity.sql) closes the gap the
+   drift guard could never see. That guard counts single-column keys the database **has**, so a
+   reference the schema claims and the database **lacks** is invisible to it — a baseline of 0
+   says nothing about a key that was never created.
+
+   Checked one by one against a database migrated from `0000`, the 28 turned out to be three
+   different things, and the headline count in follow-ups 6 and 7 — "keys the schema declares
+   that no migration ever created" — was too coarse. Only one of them was a hole:
+
+   * **14 existed under another name.** They were written as an inline
+     `org_id: varchar(...).references(() => organizations.id)`, whose DDL Postgres named by its
+     own default, `<table>_org_id_fkey`, while `drizzle-kit` recorded the name it would have
+     given, `<table>_org_id_organizations_id_fk`. Same column, same target, same
+     `ON DELETE RESTRICT` — only the name differed, so there was never an integrity gap here.
+     `0191` renames them, which changes no behaviour and lets the new guard run without an
+     exception list.
+   * **13 were already enforced by the composite key beside them.** `0137`–`0190` had given
+     these tables proper tenant-scoped keys (`credit_note_lines_credit_note_fk` and so on), and
+     `schema.ts` additionally carried a redundant single-column `.references()` for the same
+     column — the same "declared both keys" fault follow-up 6 fixed for twelve columns of its
+     own batch. These thirteen sit in tables no tier touched, so nothing had corrected them. The
+     stale declarations come out of `schema.ts` here; no DDL, because the database was already
+     right and a single-column key here is the shape the three tiers existed to remove.
+   * **1 was genuinely missing.** `journal_lines` carried composite keys to `journal_entries`,
+     `chart_of_accounts` and `account_taxes`, but had no `org_id` → `organizations` key at all,
+     where 317 other tables do — a posting line could name an organization that does not exist.
+     `0191` creates it.
+
+   **The check both earlier follow-ups asked for now exists.** A test in
+   `fk-tenant-references.test.ts` reads the tip snapshot and asserts that every foreign key it
+   declares is present in the database a migration run actually produces. Only that direction is
+   asserted: a key the database has and the snapshot does not name is normal, because `0188`–
+   `0191` give their constraints this ADR's own names. The fault guarded is the other way round —
+   the schema promising a reference that nothing enforces. Verified by negative control: pointed
+   at the pre-`0191` snapshot it fails and names exactly the 13 stale declarations.
+
+   **Phantom claims are now 0**, down from 33 before `0189`. With the drift baseline also at 0,
+   both directions of ADR-009's position are enforced: no tenant-scoped reference carries a
+   single-column key, and no reference is claimed that the database does not have.
+
+   `journal_lines.org_id` is `NOT VALID` like the rest, and it is the likeliest of the four
+   migrations to surface a row in the operator's `VALIDATE CONSTRAINT` pass, because that table
+   has never had the key. The migration header carries the orphan query.
 
 ## Evidence
 
