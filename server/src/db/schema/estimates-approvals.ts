@@ -100,6 +100,10 @@ export const estimateLines = pgTable(
     sort: integer('sort').notNull().default(0),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('estimate_lines_org_id_key').on(t.orgId, t.id),
     byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId),
     /* ADR-009 Tier 1 (`drizzle/0137`): the approved total is the sum of these
      *  lines; an orphan line is money in no document. */

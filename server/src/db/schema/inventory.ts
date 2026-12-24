@@ -21,7 +21,8 @@ import { jobCards } from './jobs'
 import { organizations } from './organizations'
 import { branches } from './tenancy'
 import { vehicles } from './customers-vehicles'
-import { requisitions, suppliers } from './procurement'
+import { suppliers } from './procurement'
+import { invoiceLines } from './invoicing'
 
 export const parts = pgTable(
   'parts',
@@ -91,11 +92,19 @@ export const inventoryMovements = pgTable(
      *  transfer's debit names the source and its credit the destination.
      *  `branch_id` stays the branch of the account that booked it. Null before
      *  0137, and on a movement of unallocated stock only. */
-    stockBranchId: varchar('stock_branch_id', { length: ULID_LENGTH }).references(() => branches.id, {
-      onDelete: 'restrict',
-    }),
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
+    stockBranchId: varchar('stock_branch_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `stock_branch_id`. */
+    stockBranch: foreignKey({
+      name: 'inventory_movements_stock_branch_fk',
+      columns: [t.orgId, t.stockBranchId],
+      foreignColumns: [branches.orgId, branches.id],
+    }).onDelete('restrict'),
     byPart: index('inventory_movements_part_idx').on(t.orgId, t.partId),
     /* ADR-009 Tier 1 (`drizzle/0137`): stock on hand is the sum of
      *  movements; a movement naming no part breaks the reconstruction. */
@@ -162,18 +171,18 @@ export const reorderRules = pgTable(
     partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
     reorderPoint: integer('reorder_point').notNull(),
     reorderQty: integer('reorder_qty').notNull(),
-    preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }).references(
-      () => suppliers.id,
-      { onDelete: 'set null' },
-    ),
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
+    preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }),
     /** `active` · `paused`. */
     status: varchar('status', { length: 16 }).notNull().default('active'),
     pausedAt: timestamp('paused_at', { withTimezone: true }),
     lastTriggeredAt: timestamp('last_triggered_at', { withTimezone: true }),
-    lastRequisitionId: varchar('last_requisition_id', { length: ULID_LENGTH }).references(
-      () => requisitions.id,
-      { onDelete: 'set null' },
-    ),
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
+    lastRequisitionId: varchar('last_requisition_id', { length: ULID_LENGTH }),
     notes: text('notes'),
   },
   (t) => ({
@@ -362,6 +371,13 @@ export const customerPartWarranties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `invoice_line_id`. */
+    invoiceLine: foreignKey({
+      name: 'customer_part_warranties_invoice_line_fk',
+      columns: [t.orgId, t.invoiceLineId],
+      foreignColumns: [invoiceLines.orgId, invoiceLines.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): the job that fitted the warranted part.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({

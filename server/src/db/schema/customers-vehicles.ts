@@ -451,6 +451,10 @@ export const tyreSets = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('tyre_sets_org_id_key').on(t.orgId, t.id),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle the set is fitted to.
      *  A single-column key until `0189`. */
     vehicle: foreignKey({
@@ -477,6 +481,17 @@ export const tyres = pgTable(
     lastMeasuredAt: timestamp('last_measured_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `tyre_set_id`. */
+    tyreSet: foreignKey({
+      name: 'tyres_tyre_set_fk',
+      columns: [t.orgId, t.tyreSetId],
+      foreignColumns: [tyreSets.orgId, tyreSets.id],
+    }).onDelete('restrict'),
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('tyres_org_id_key').on(t.orgId, t.id),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle the tyre is on.
      *  A single-column key until `0189`. */
     vehicle: foreignKey({
@@ -502,6 +517,20 @@ export const tyreMeasurements = pgTable(
     measuredBy: varchar('measured_by', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `tyre_id`. */
+    tyre: foreignKey({
+      name: 'tyre_measurements_tyre_fk',
+      columns: [t.orgId, t.tyreId],
+      foreignColumns: [tyres.orgId, tyres.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `tyre_set_id`. */
+    tyreSet: foreignKey({
+      name: 'tyre_measurements_tyre_set_fk',
+      columns: [t.orgId, t.tyreSetId],
+      foreignColumns: [tyreSets.orgId, tyreSets.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car was measured.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({
