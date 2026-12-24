@@ -19,6 +19,7 @@ import {
 import { postJournalEntry } from '../../accounting/posting'
 import { closeCovering, listPeriods, lockPeriodForChange, readPeriodStatus } from '../../accounting/periods'
 import { writeAudit } from '../../audit/audit'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
@@ -29,12 +30,6 @@ import type { EntryRow, LineRow } from './ledger.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
-
-/** Today in UTC, `YYYY-MM-DD` — the date every posting route stamps an action
- *  with, and the default date of a reversal. */
-function utcToday(): string {
-  return new Date().toISOString().slice(0, 10)
-}
 
 /* ─────────────────────────────────────────────────────────── reading */
 
@@ -234,7 +229,7 @@ export async function reverseEntry(
       `${original.code} has no lines recorded, so there is nothing to mirror. Post a correcting entry instead.`,
     )
   }
-  const entryDate = input.entryDate ?? utcToday()
+  const entryDate = input.entryDate ?? (await orgDay(tx, principal.orgId))
 
   const reversalId = await postJournalEntry(tx, principal, {
     /* The mirror sits in the journal the original sat in, so a journal's

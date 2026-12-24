@@ -1,6 +1,7 @@
 // Design: project/workshop-flow/Receivables.dc.html
 import { useMemo, useState } from 'react'
 import { INVOICE_PAYABLE_STATUSES, type AgingBucket, type AgingPartnerRow } from '@contract'
+import { isInvoiceOverdue } from '@contract/rules/overdue'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { formatSar, Money } from '@/components/ui/Money'
 import { Card } from '@/components/ui/Card'
@@ -21,6 +22,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { useAging, useInvoicesSummary } from './useFinanceReports'
@@ -44,17 +46,21 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *    hold, and there is no statement document), so they are said to be not
  *    available yet — not drawn as zeros or invented figures.
  *
- *  Below, the invoice-level list stays: the API names its fields differently
- *  from the design-bundle fixture (`customerName`/`dueDate`/`code` vs.
- *  `cust`/`due`/`id`), so each row reads whichever shape is present. The per-row
- *  amount is `invoiceMoney(row).balanceHalalas` — the server's own
- *  total-minus-paid. "Days overdue" is one row's own arithmetic against today,
- *  not a cross-row aggregate. The KPI row shows the real `outstandingHalalas`
- *  total, and «Open invoices» is the server's count over the statuses still
- *  collectable (`INVOICE_PAYABLE_STATUSES`), not the rows this page loaded.
- *  `GET /invoices/summary` has no current/overdue split, so none is invented.
- *  The board's «Suggestion only» card has no source and is a `NotAvailable`
- *  region. */
+ *  Below, the invoice-level list stays, holding only invoices that can still
+ *  be paid (`INVOICE_PAYABLE_STATUSES`) — the statuses «Open invoices»
+ *  counts, so a draft, a cancelled or a credited invoice is in neither. The
+ *  API names its fields differently from the design-bundle fixture
+ *  (`customerName`/`dueDate`/`code` vs. `cust`/`due`/`id`), so each row reads
+ *  whichever shape is present. The per-row amount is
+ *  `invoiceMoney(row).balanceHalalas` — the server's own total-minus-paid.
+ *  Whether a row is overdue is the contract's one rule (`isInvoiceOverdue`),
+ *  and "Days overdue" is that row's own arithmetic, both against today in the
+ *  workshop's calendar — never the browser's. The KPI row shows the real
+ *  `outstandingHalalas` total, and «Open invoices» is the server's count over
+ *  the statuses still collectable (`INVOICE_PAYABLE_STATUSES`), not the rows
+ *  this page loaded. `GET /invoices/summary` has no current/overdue split, so
+ *  none is invented. The board's «Suggestion only» card has no source and is
+ *  a `NotAvailable` region. */
 
 type InvoiceRow = RowOf<'invoices'> & {
   customerName?: string
@@ -80,11 +86,11 @@ function invoiceCodeOf(row: InvoiceRow): string {
   return row.code ?? row.id ?? ''
 }
 
-function daysOverdue(dueDate: string): number {
-  if (!dueDate) return 0
-  const due = Date.parse(dueDate)
-  if (Number.isNaN(due)) return 0
-  return Math.max(0, Math.floor((Date.now() - due) / 86_400_000))
+/** Whole calendar days from the due date to `today`, both `YYYY-MM-DD`. Zero
+ *  when nothing has passed or there is no due date to count from. */
+function daysOverdue(dueDate: string, today: string): number {
+  const days = (Date.parse(today) - Date.parse(dueDate)) / 86_400_000
+  return days > 0 ? Math.floor(days) : 0
 }
 
 /** The board's four ageing columns over the server's five buckets. */
@@ -121,25 +127,27 @@ export function AccountsReceivable() {
   const [filter, setFilter] = useState<'all' | 'current' | 'overdue'>('all')
   const [bucket, setBucket] = useState('')
 
+  const today = workshopToday(useWorkshopTimeZone())
+
   const rows = useMemo(
     () =>
       (invoices as readonly InvoiceRow[])
-        .filter((r) => r.status !== 'paid')
+        .filter((r) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(r.status))
         .map((r) => {
-          const overdue = daysOverdue(dueDateOf(r))
+          const late = isInvoiceOverdue({ dueDate: dueDateOf(r), status: r.status, today })
           return {
             customer: customerNameOf(r),
             invoice: invoiceCodeOf(r),
             amountHalalas: invoiceMoney(r).balanceHalalas,
             dueDate: dueDateOf(r),
-            daysOverdue: overdue,
-            status: (overdue > 0 ? 'overdue' : 'current') as AgeStatus,
+            daysOverdue: late ? daysOverdue(dueDateOf(r), today) : 0,
+            status: (late ? 'overdue' : 'current') as AgeStatus,
           }
         }),
-    [invoices],
+    [invoices, today],
   )
 
-  const filtered = filter === 'overdue' ? rows.filter((r) => r.daysOverdue > 0) : filter === 'current' ? rows.filter((r) => r.daysOverdue === 0) : rows
+  const filtered = filter === 'all' ? rows : rows.filter((r) => r.status === filter)
 
   const s = summary.data
   const openCount = s

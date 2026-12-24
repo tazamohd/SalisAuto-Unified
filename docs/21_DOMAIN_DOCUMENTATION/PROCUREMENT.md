@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -64,13 +64,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | 1 |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 15 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 16 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 6 |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 5 |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 13 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 14 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 15 |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | explicit | yes | 16 |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | explicit | yes | 17 |
 | POST | `/api/v1/procurement/purchase-orders/:id/send` | procurement:e | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | generated | — | 6 |
 | GET | `/api/v1/procurement/reports/open-payables` | procurement:v | explicit | — | 1 |
@@ -87,7 +87,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 8 |
 | GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 5 |
-| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 16 |
+| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 17 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 4 |
