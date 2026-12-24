@@ -176,19 +176,24 @@ export const supplierBills = pgTable(
   {
     ...tenant,
     code: varchar('code', { length: 32 }).notNull(),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => suppliers.id, { onDelete: 'restrict' }),
+      ,
     supplierName: varchar('supplier_name', { length: 200 }).notNull(),
     supplierVatNumber: varchar('supplier_vat_number', { length: 20 }),
     supplierBillNumber: varchar('supplier_bill_number', { length: 64 }).notNull(),
     /** The supplier tax invoice's date: the input-VAT tax point. */
     billDate: date('bill_date').notNull(),
     dueDate: date('due_date').notNull(),
-    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }).references(
-      () => purchaseOrders.id,
-      { onDelete: 'restrict' },
-    ),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }),
     purchaseOrderCode: varchar('purchase_order_code', { length: 32 }),
     expenseAccountCode: varchar('expense_account_code', { length: 16 }).notNull().default('6000'),
     status: varchar('status', { length: 16 }).notNull().default('draft'),
@@ -236,9 +241,13 @@ export const supplierBillPayments = pgTable(
   'supplier_bill_payments',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     supplierBillId: varchar('supplier_bill_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => supplierBills.id, { onDelete: 'restrict' }),
+      ,
     paidOn: date('paid_on').notNull(),
     method: varchar('method', { length: 40 }).notNull(),
     reference: varchar('reference', { length: 64 }),

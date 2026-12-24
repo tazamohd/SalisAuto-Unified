@@ -22,6 +22,8 @@
  *  back — no partial write survives.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { sql } from 'drizzle-orm'
 import { createDb, type DbHandle } from '../src/db/client'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
@@ -733,5 +735,65 @@ describe('ADR-009 drift: single-column keys on tenant-scoped targets', () => {
         ? `${added.length} reference(s) gained a single-column key against a tenant-scoped target. ADR-009 requires FOREIGN KEY (org_id, x_id) REFERENCES t (org_id, id) ON DELETE RESTRICT — see docs/31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md.`
         : `${gone.length} reference(s) on the list are no longer single-column — convert complete, so delete each from SINGLE_COLUMN_TENANT_KEYS.`,
     ).toBe('new: none; no longer present: none')
+  })
+})
+
+
+/** The gap the drift block above cannot see.
+ *
+ *  That block counts single-column keys the database HAS. A reference the
+ *  schema claims and the database LACKS is invisible to it — a baseline of
+ *  zero says nothing about a key that was never created. `check-migrations`
+ *  cannot see it either: `generate` compares the schema against a snapshot
+ *  derived from that same schema, never against a database.
+ *
+ *  Twenty-eight references sat in exactly that blind spot until `0191`. They
+ *  were three different things — 14 existing under Postgres's default
+ *  `<table>_org_id_fkey` name while the snapshot recorded the name `drizzle-kit`
+ *  would have given, 13 already enforced by the composite key beside them with
+ *  a redundant single-column `.references()` left in `schema.ts`, and one,
+ *  `journal_lines.org_id`, genuinely missing. Only reading the database could
+ *  tell them apart.
+ *
+ *  This is the check ADR-009's follow-ups 6 and 7 both said was needed and
+ *  neither could provide: the snapshot's own claims, against the database a
+ *  migration run actually produces. */
+describe('ADR-009 drift: references the schema claims but the database lacks', () => {
+  it('every foreign key the tip snapshot declares exists in the migrated database', async () => {
+    const metaDir = fileURLToPath(new URL('../drizzle/meta/', import.meta.url))
+    const journal = JSON.parse(readFileSync(`${metaDir}_journal.json`, 'utf8')) as {
+      entries: ReadonlyArray<{ tag: string }>
+    }
+    const tip = journal.entries[journal.entries.length - 1]?.tag
+    expect(tip, 'the journal has a tip entry').toBeTruthy()
+
+    const snapshot = JSON.parse(
+      readFileSync(`${metaDir}${tip!.slice(0, 4)}_snapshot.json`, 'utf8'),
+    ) as { tables: Record<string, { foreignKeys?: Record<string, { name: string }> }> }
+
+    const claimed = new Set<string>()
+    for (const table of Object.values(snapshot.tables ?? {}))
+      for (const fk of Object.values(table.foreignKeys ?? {})) claimed.add(fk.name)
+    expect(claimed.size, 'the snapshot declares foreign keys at all').toBeGreaterThan(400)
+
+    const found = await rowsInOrg<{ conname: string }>(sql`
+      select conname
+        from pg_constraint
+       where contype = 'f' and connamespace = 'public'::regnamespace
+       order by conname`)
+    const present = new Set(found.map((row) => row.conname))
+
+    /* Only one direction is asserted. A key the database has and the snapshot
+     * does not name is normal here: `0188`-`0191` give their constraints this
+     * ADR's own names, and a few predate `drizzle-kit`'s naming entirely. The
+     * fault being guarded is the other way round — the schema promising a
+     * reference that nothing enforces. */
+    const missing = [...claimed].filter((name) => !present.has(name)).sort()
+    expect(
+      missing.join(', ') || 'none',
+      `${missing.length} reference(s) are declared in the schema but absent from the database — ` +
+        'either the migration that should create them was never written, or they are already ' +
+        'enforced under another name and the stale declaration should come out of `schema.ts`',
+    ).toBe('none')
   })
 })

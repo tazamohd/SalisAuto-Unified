@@ -228,9 +228,13 @@ export const insuranceRepairAuthorizations = pgTable(
   {
     ...tenant,
     authorizationNumber: varchar('authorization_number', { length: 40 }).notNull(),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     claimId: varchar('claim_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => insuranceClaims.id, { onDelete: 'restrict' }),
+      ,
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
     authorizedRepairer: varchar('authorized_repairer', { length: 200 }),
     scopeSummary: text('scope_summary').notNull(),
@@ -262,9 +266,13 @@ export const insuranceClaimSupplements = pgTable(
   {
     ...tenant,
     supplementNumber: varchar('supplement_number', { length: 40 }).notNull(),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     claimId: varchar('claim_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => insuranceClaims.id, { onDelete: 'restrict' }),
+      ,
     authorizationId: varchar('authorization_id', { length: ULID_LENGTH }),
     description: text('description').notNull(),
     amountHalalas: money('amount_halalas').notNull().default(0),

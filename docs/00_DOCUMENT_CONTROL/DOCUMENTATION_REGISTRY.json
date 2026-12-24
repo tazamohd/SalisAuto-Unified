@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -827,7 +827,7 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 506911,
+      "bytes": 506936,
       "lines": 8689,
       "type": "GENERATED",
       "archived": false,
@@ -1443,8 +1443,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 61037,
-      "lines": 823,
+      "bytes": 61102,
+      "lines": 824,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2708,8 +2708,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 27970,
-      "lines": 319,
+      "bytes": 31345,
+      "lines": 364,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

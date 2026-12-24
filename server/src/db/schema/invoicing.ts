@@ -239,7 +239,11 @@ export const creditNotes = pgTable(
     code: varchar('code', { length: 32 }).notNull(),
     /** Exactly one of the invoice or the debit note the note corrects
      *  (`drizzle/0051`): a debit-note reversal never touches the invoice. */
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).references(() => invoices.id, { onDelete: 'restrict' }),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
     /** ZATCA BG-3: the original invoice's number and issue date. */
     invoiceCode: varchar('invoice_code', { length: 32 }),
     invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }),
@@ -316,13 +320,19 @@ export const creditNoteLines = pgTable(
   'credit_note_lines',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+      ,
     /** Exactly one of an invoice line or a debit-note line (`drizzle/0051`). */
-    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }).references(() => invoiceLines.id, {
-      onDelete: 'restrict',
-    }),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }),
     debitNoteLineId: varchar('debit_note_line_id', { length: ULID_LENGTH }),
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
@@ -384,9 +394,13 @@ export const creditNoteRefunds = pgTable(
   'credit_note_refunds',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+      ,
     /** Exactly one: the invoice or the debit note whose collected money this
      *  pays back (`drizzle/0051`). */
     invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
@@ -421,9 +435,13 @@ export const debitNotes = pgTable(
   {
     ...tenant,
     code: varchar('code', { length: 32 }).notNull(),
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => invoices.id, { onDelete: 'restrict' }),
+      ,
     /** ZATCA BG-3: the original invoice's number and issue date. */
     invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
     invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
@@ -482,9 +500,13 @@ export const debitNoteLines = pgTable(
   'debit_note_lines',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+      ,
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
@@ -526,9 +548,13 @@ export const debitNotePayments = pgTable(
   'debit_note_payments',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+      ,
     paidOn: date('paid_on').notNull(),
     method: varchar('method', { length: 40 }).notNull(),
     reference: varchar('reference', { length: 64 }),
