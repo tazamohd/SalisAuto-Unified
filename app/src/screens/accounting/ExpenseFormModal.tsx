@@ -38,9 +38,11 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { financeTotalsApi, RepositoryError } from '@/data/repository'
 import { queryKeys } from '@/data/useCollection'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { typedHalalas } from '@/screens/finance/money'
 import { newIdempotencyKey } from './payables-api'
+import { useWorkshopDayDefault } from './useWorkshopDayDefault'
 import { NoWritesNotice, refuseDemoWrite, repositoryMessage } from '@/screens/registry/writes'
 
 /** The categories an expense can be recorded under — the vocabulary the
@@ -62,12 +64,6 @@ const CATEGORY_OPTIONS = [
 export function expenseHalalas(text: string): number | null {
   return typedHalalas(text)
 }
-
-/** Today on the workshop's calendar (Asia/Riyadh, no daylight saving) — the
- *  day the server works in. A UTC date is yesterday between midnight and
- *  03:00 in Riyadh. */
-const today = (now: Date = new Date()) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
 
 /** A real calendar day, as the contract's `calendarDay` judges one: `2026-02-30`
  *  has the shape of a date and is not one. */
@@ -107,13 +103,16 @@ type ExpensePayload = z.output<typeof expenseForm>
 const SUMMARY_QUERY_KEY = ['expenses-summary'] as const
 
 export function ExpenseFormModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  /* Read here, with the page rather than with the form, so the workshop's zone
+   * is normally known by the time the form opens on today's date. */
+  const timeZone = useWorkshopTimeZone()
   if (!open) return null
   /* The form is mounted only while the modal is open, so every opening starts
    * from an empty form rather than the expense recorded before it. */
-  return <ExpenseForm onClose={onClose} />
+  return <ExpenseForm onClose={onClose} timeZone={timeZone} />
 }
 
-function ExpenseForm({ onClose }: { onClose: () => void }) {
+function ExpenseForm({ onClose, timeZone }: { onClose: () => void; timeZone: string }) {
   const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
@@ -121,7 +120,7 @@ function ExpenseForm({ onClose }: { onClose: () => void }) {
 
   const form = useZodForm({
     schema: expenseForm,
-    initial: { expenseDate: today(), category: '', vendor: '', amount: '' } satisfies ExpenseFormValues,
+    initial: { expenseDate: workshopToday(timeZone), category: '', vendor: '', amount: '' } satisfies ExpenseFormValues,
     async onSubmit(values: ExpensePayload) {
       refuseDemoWrite(t)
       /* One key per submitted values: a retry of the same expense reuses it,
@@ -146,6 +145,8 @@ function ExpenseForm({ onClose }: { onClose: () => void }) {
       }
     },
   })
+
+  useWorkshopDayDefault(form, 'expenseDate', timeZone, workshopToday)
 
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
 

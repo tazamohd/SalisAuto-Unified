@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { BankAccountView, FinanceTotalsApi } from '@/data/repository/apis-finance'
-import { RepositoryError } from '@/data/repository'
+import { RepositoryError, type EffectiveOrgSettings } from '@/data/repository'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../../helpers/render'
 /* Static named imports so the registry's component-test detector credits
@@ -21,7 +21,7 @@ import {
  *  else, "overdrawn" on a negative balance — and what the form sends through
  *  `PUT /accounting/bank-accounts/opening-balance`, to the halala. */
 
-const state = vi.hoisted(() => ({ live: false, api: null as FinanceTotalsApi | null, set: vi.fn() }))
+const state = vi.hoisted(() => ({ live: false, api: null as FinanceTotalsApi | null, set: vi.fn(), settings: null as { effective: () => Promise<EffectiveOrgSettings> } | null }))
 
 vi.mock('@/data/repository', async (original) => {
   const actual = await original<typeof import('@/data/repository')>()
@@ -32,6 +32,9 @@ vi.mock('@/data/repository', async (original) => {
     },
     get financeTotalsApi() {
       return state.api
+    },
+    get orgSettingsApi() {
+      return state.settings
     },
   }
 })
@@ -76,6 +79,7 @@ beforeEach(() => {
   setViewportWidth(1280)
   state.live = false
   state.api = null
+  state.settings = null
   state.set.mockReset()
 })
 
@@ -144,6 +148,12 @@ describe('The balance as typed, and the day it is meant for', () => {
     expect(defaultOpeningAsOf({ firstStatementDate: '2026-11-03' })).toBe('2026-11-02')
     expect(defaultOpeningAsOf({ firstStatementDate: '2026-11-01' })).toBe('2026-10-31')
     expect(defaultOpeningAsOf({ firstStatementDate: '2027-01-01' })).toBe('2026-12-31')
+  })
+
+  it('reads today in the workshop’s own zone', () => {
+    const now = new Date('2026-12-17T23:30:00Z')
+    expect(defaultOpeningAsOf({ firstStatementDate: null }, now, 'America/New_York')).toBe('2026-12-17')
+    expect(defaultOpeningAsOf({ firstStatementDate: null }, now, 'Asia/Riyadh')).toBe('2026-12-18')
   })
 
   it('opens on today in Riyadh for an account with no line yet', () => {
@@ -232,6 +242,20 @@ describe('BankAccountManagement — Set opening balance', () => {
     await waitFor(() => expect(state.api!.bankAccounts).toHaveBeenCalledTimes(2))
     expect(await screen.findByText('Opening balance recorded')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('opens on today in the workshop’s own zone for an account with no line yet', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-17T23:30:00Z'))
+    live(accounts().filter((a) => a.account === 'Al Rajhi Reserve').map((a) => ({ ...a, firstStatementDate: null, lastStatementDate: null, lineCount: 0 })))
+    state.settings = {
+      effective: vi.fn().mockResolvedValue({ settings: { timezone: 'America/New_York' }, sources: {}, branchId: null } as unknown as EffectiveOrgSettings),
+    }
+    renderWithProviders(<BankAccountManagement />, { role: 'accountant', route: '/bank-accounts' })
+    await screen.findByText('Al Rajhi Reserve')
+    fireEvent.click(within(rowOf('Al Rajhi Reserve')).getByRole('button', { name: 'Set opening balance' }))
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect((within(dialog).getByLabelText(/^As of/) as HTMLInputElement).value).toBe('2026-12-17'))
   })
 
   it('sends a negative balance for an account that opens overdrawn', async () => {

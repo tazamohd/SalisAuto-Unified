@@ -11,10 +11,11 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { financeTotalsApi, type BankAccountView } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
-import { OpeningBalanceFormModal, defaultOpeningAsOf } from './BankOpeningBalanceForm'
+import { OpeningBalanceFormModal } from './BankOpeningBalanceForm'
 
 /** Bank Accounts (F-154 · BLK-013). The ledger directory is
  *  `GET /accounting/bank-accounts/summary`: every figure — line counts, the
@@ -42,6 +43,7 @@ export function BankAccountManagement() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
+  const timeZone = useWorkshopTimeZone()
   const [setting, setSetting] = useState<BankAccountView | null>(null)
   /* Recording an opening balance is `accounting:e`, the grant that records a
    * match: the accountant's, not the owner's. */
@@ -159,8 +161,8 @@ export function BankAccountManagement() {
         <OpeningBalanceFormModal
           open
           onClose={() => setSetting(null)}
-          account={settingAccount.account ?? ''}
-          defaultAsOf={defaultOpeningAsOf(settingAccount)}
+          account={{ ...settingAccount, account: settingAccount.account ?? '' }}
+          timeZone={timeZone}
         />
       ) : null}
     </div>

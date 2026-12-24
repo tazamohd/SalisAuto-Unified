@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { FinanceTotalsApi } from '@/data/repository/apis-finance'
-import { RepositoryError, repository, type Collection, type CollectionKey } from '@/data/repository'
+import { RepositoryError, repository, type Collection, type CollectionKey, type EffectiveOrgSettings } from '@/data/repository'
 import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../../helpers/render'
@@ -25,6 +25,8 @@ const state = vi.hoisted(() => ({
   live: false,
   api: null as FinanceTotalsApi | null,
   record: vi.fn(),
+  /** The organization's effective settings read; null on a build with none. */
+  settings: null as { effective: () => Promise<EffectiveOrgSettings> } | null,
 }))
 
 vi.mock('@/data/repository', async (original) => {
@@ -36,6 +38,9 @@ vi.mock('@/data/repository', async (original) => {
     },
     get financeTotalsApi() {
       return state.api
+    },
+    get orgSettingsApi() {
+      return state.settings
     },
   }
 })
@@ -70,6 +75,7 @@ beforeEach(() => {
   setViewportWidth(1280)
   state.live = false
   state.api = null
+  state.settings = null
   state.record.mockReset().mockResolvedValue(RECORDED)
   removeFixtureRows(expensesCollection(), (row) => row.id === 'EXP-0046')
 })
@@ -178,6 +184,46 @@ describe('Expenses — Add expense', () => {
     expect(within(dialog).queryByLabelText(/^Description/)).not.toBeInTheDocument()
     expect(within(dialog).queryByLabelText(/^Reference/)).not.toBeInTheDocument()
     expect(within(dialog).getByRole('option', { name: 'Salaries' })).toBeInTheDocument()
+  })
+
+  /** The organization's settings, with the workshop in `timezone`. */
+  const settingsIn = (timezone: string) => ({ settings: { timezone }, sources: {}, branchId: null }) as unknown as EffectiveOrgSettings
+
+  it('opens on today in the workshop’s own zone when it has recorded one', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-17T23:30:00Z'))
+    /* The 18th in Riyadh, and still the 17th for this workshop. */
+    state.settings = { effective: vi.fn().mockResolvedValue(settingsIn('America/New_York')) }
+    const dialog = await openForm()
+    await waitFor(() => expect(field(dialog, /^Date/).value).toBe('2026-12-17'))
+  })
+
+  it('moves an untouched day when the workshop’s zone is read after the form opened, and nothing else', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-17T23:30:00Z'))
+    let answer!: (settings: EffectiveOrgSettings) => void
+    state.settings = { effective: () => new Promise((resolve) => (answer = resolve)) }
+    const dialog = await openForm()
+    expect(field(dialog, /^Date/).value).toBe('2026-12-18')
+    fireEvent.change(field(dialog, /^Vendor/), { target: { value: 'SEC' } })
+
+    answer(settingsIn('America/New_York'))
+    await waitFor(() => expect(field(dialog, /^Date/).value).toBe('2026-12-17'))
+    expect(field(dialog, /^Vendor/).value).toBe('SEC')
+  })
+
+  it('keeps the day the person chose when the zone is read late', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-17T23:30:00Z'))
+    let answer!: (settings: EffectiveOrgSettings) => void
+    const effective = vi.fn(() => new Promise<EffectiveOrgSettings>((resolve) => (answer = resolve)))
+    state.settings = { effective }
+    const dialog = await openForm()
+    fireEvent.change(field(dialog, /^Date/), { target: { value: '2026-12-10' } })
+    answer(settingsIn('America/New_York'))
+    await waitFor(() => expect(effective).toHaveBeenCalled())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(field(dialog, /^Date/).value).toBe('2026-12-10')
   })
 
   it('sends the contract, field for field: the day, the category, the amount in whole halalas, the vendor', async () => {
