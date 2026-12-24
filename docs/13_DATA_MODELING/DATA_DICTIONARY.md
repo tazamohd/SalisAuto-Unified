@@ -799,7 +799,7 @@ The service promise a version carries: the longest a vehicle of this fleet may s
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `version_id` | varchar(ULID_LENGTH) | NOT NULL | FK → fleetContractVersions | — | — |
+| `version_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `repair_class` | varchar(16) | NOT NULL | — | — | — |
 | `max_downtime_hours` | integer | NOT NULL | — | — | — |
 | `notes` | text | nullable | — | — | — |
@@ -824,7 +824,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `version_id` | varchar(ULID_LENGTH) | NOT NULL | FK → fleetContractVersions | — | — |
+| `version_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `decision` | varchar(16) | NOT NULL | — | — | — |
 | `reason` | text | nullable | — | — | — |
@@ -927,6 +927,7 @@ A kind of service that comes round on a km and/or day interval (MM-03, 0133). `v
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `maintenance_templates_org_id_key` | yes | orgId, id |
 | `maintenance_templates_org_idx` | no | orgId, branchId |
 
 ## `vehicle_maintenance_schedules`
@@ -945,7 +946,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
-| `template_id` | varchar(ULID_LENGTH) | NOT NULL | FK → maintenanceTemplates | — | — |
+| `template_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `last_service_km` | integer | nullable | — | — | — |
 | `last_service_at` | date | nullable | — | — | — |
 | `snoozed_until` | date | nullable | — | — | — |
@@ -1351,6 +1352,7 @@ A set of tyres belonging to one vehicle (summer set, winter set…).
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `tyre_sets_org_id_key` | yes | orgId, id |
 | `tyre_sets_vehicle_idx` | no | orgId, vehicleId |
 
 ## `tyres`
@@ -1379,6 +1381,7 @@ One tyre of a set. `latestTreadTenthsMm` / `lastMeasuredAt` are the latest row o
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `tyres_org_id_key` | yes | orgId, id |
 | `tyres_set_idx` | no | orgId, tyreSetId |
 
 ## `tyre_measurements`
@@ -1601,7 +1604,7 @@ Photo/video evidence attached to an inspection finding. The bytes live on disk (
 
 ## `arrival_signoffs`
 
-The customer's signature on the car's condition at arrival (0192). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
+The customer's signature on the car's condition at arrival (0193). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1731,7 +1734,7 @@ Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). O
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
-| `estimate_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → estimateLines | — | — |
+| `estimate_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `done_at` | timestamptz | NOT NULL | — | now() | — |
 | `done_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
 | `note` | varchar(500) | nullable | — | — | — |
@@ -1743,7 +1746,7 @@ Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). O
 
 ## `job_card_notes`
 
-Notes staff write on a job card, at any stage (0194). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
+Notes staff write on a job card, at any stage (0195). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1976,7 +1979,7 @@ The reception counter's waiting order (CC-10): a walk-in, or an arrival for a bo
 | `service_date` | date | NOT NULL | — | — | — |
 | `ticket_number` | integer | NOT NULL | — | — | — |
 | `source` | varchar(16) | NOT NULL | — | — | — |
-| `appointment_id` | varchar(ULID_LENGTH) | nullable | FK → appointments | — | — |
+| `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `phone` | varchar(32) | nullable | — | — | — |
@@ -2150,6 +2153,7 @@ A service bay. Records only what is a property of the bay — its code, what it 
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `service_bays_org_id_key` | yes | orgId, id |
 | `service_bays_org_code_idx` | yes | orgId, code |
 | `service_bays_org_idx` | no | orgId, branchId, status |
 
@@ -2207,6 +2211,7 @@ A reusable checklist: its points, in order. `itemCount` is stored at write time 
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `checklist_templates_org_id_key` | yes | orgId, id |
 | `checklist_templates_org_idx` | no | orgId, branchId, active |
 
 ## `vehicle_checklists`
@@ -2271,6 +2276,7 @@ A walkaround: the car's condition at handover, with damage marks and — in `wor
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `vehicle_walkarounds_org_id_key` | yes | orgId, id |
 | `vehicle_walkarounds_org_idx` | no | orgId, branchId, createdAt |
 | `vehicle_walkarounds_job_idx` | no | orgId, jobCardId |
 
@@ -2298,6 +2304,7 @@ A storage place — a parking slot or a tyre rack. Occupancy is derived from the
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `storage_slots_org_id_key` | yes | orgId, id |
 | `storage_slots_org_code_idx` | yes | orgId, code |
 | `storage_slots_org_idx` | no | orgId, branchId, status |
 
@@ -2358,6 +2365,7 @@ A courtesy car. `status` is the car's own state; whether it is on loan is derive
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `loaner_vehicles_org_id_key` | yes | orgId, id |
 | `loaner_vehicles_org_plate_idx` | yes | orgId, plate |
 
 ## `loaner_agreements`
@@ -2424,6 +2432,7 @@ One technician's timer on one assigned job card. `running` and `paused` are the 
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `job_time_entries_org_id_key` | yes | orgId, id |
 | `job_time_entries_one_live_idx` | yes | orgId, technicianId |
 | `job_time_entries_org_idx` | no | orgId, branchId, startedAt |
 | `job_time_entries_tech_idx` | no | orgId, technicianId, startedAt |
@@ -2554,6 +2563,7 @@ Per-garage job-timer settings. No row means the defaults apply (`require_open_sh
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `appointments_org_id_key` | yes | orgId, id |
 | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
 | `appointments_bay_idx` | no | orgId, scheduledDate, bay |
 | `appointments_series_idx` | no | orgId, seriesId |
@@ -2598,6 +2608,7 @@ A booking that repeats — the monthly service contract, the weekly courtesy che
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `appointment_series_org_id_key` | yes | orgId, id |
 | `appointment_series_org_idx` | no | orgId, status, startMinute |
 | `appointment_series_end_idx` | no | orgId, endDate |
 
@@ -2616,7 +2627,7 @@ One date of a series that was not booked, and why. Read by the board to explain 
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `series_id` | varchar(ULID_LENGTH) | NOT NULL | FK → appointmentSeries | — | — |
+| `series_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `occurrence_date` | date | NOT NULL | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
@@ -2725,6 +2736,7 @@ A reminder for one real appointment. `sendAt` is when it falls due; no scheduler
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `estimate_lines_org_id_key` | yes | orgId, id |
 | `estimate_lines_estimate_idx` | no | orgId, estimateId |
 
 ## `approval_lines`
@@ -3237,6 +3249,7 @@ An EGS unit — the solution instance ZATCA issued a CSID to. One live unit per 
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `zatca_egs_units_org_id_key` | yes | orgId, id |
 | `zatca_egs_units_one_live_idx` | yes | orgId |
 
 ## `zatca_submissions`
@@ -3249,7 +3262,7 @@ The durable clearance/reporting queue: one row per signed document.
 | `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
 | `document_type` | varchar(12) | NOT NULL | — | — | — |
 | `document_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
-| `egs_unit_id` | varchar(ULID_LENGTH) | NOT NULL | FK → zatcaEgsUnits | — | — |
+| `egs_unit_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `mode` | varchar(10) | NOT NULL | — | — | — |
 | `status` | varchar(10) | NOT NULL | — | 'pending' | — |
 | `attempts` | integer | NOT NULL | — | 0 | — |
@@ -4388,7 +4401,7 @@ Contracts — Contract Management's register, for every agreement that is not al
 | `reason` | text | nullable | — | — | — |
 | `to_branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `transfer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
-| `stock_branch_id` | varchar(ULID_LENGTH) | nullable | FK → branches | — | — |
+| `stock_branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -4428,11 +4441,11 @@ Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the record
 | `part_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `reorder_point` | integer | NOT NULL | — | — | — |
 | `reorder_qty` | integer | NOT NULL | — | — | — |
-| `preferred_supplier_id` | varchar(ULID_LENGTH) | nullable | FK → suppliers | — | — |
+| `preferred_supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `paused_at` | timestamptz | nullable | — | — | — |
 | `last_triggered_at` | timestamptz | nullable | — | — | — |
-| `last_requisition_id` | varchar(ULID_LENGTH) | nullable | FK → requisitions | — | — |
+| `last_requisition_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
@@ -5800,6 +5813,7 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `customer_feedback_org_id_key` | yes | orgId, id |
 | `customer_feedback_org_idx` | no | orgId, branchId |
 | `customer_feedback_portal_job_idx` | yes | jobCardId |
 
@@ -6019,6 +6033,7 @@ The points ledger. **Append-only in the database** — UPDATE, DELETE and TRUNCA
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `referral_codes_org_id_key` | yes | orgId, id |
 | `referral_codes_org_code_idx` | yes | orgId, code |
 
 ## `referrals`
@@ -6069,6 +6084,7 @@ Who referred whom. `rewarded` ⇔ `rewardEntryId` names the loyalty ledger entry
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `marketing_automation_rules_org_id_key` | yes | orgId, id |
 | `marketing_automation_rules_org_idx` | no | orgId, enabled |
 
 ## `marketing_automation_runs`
@@ -6391,6 +6407,7 @@ What a customer may be told, and how (MM-08). One row per customer × channel ×
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `chat_threads_org_id_key` | yes | orgId, id |
 | `chat_threads_org_idx` | no | orgId, status, lastMessageAt |
 
 ## `chat_messages`
@@ -6558,6 +6575,7 @@ An advisory damage draft. Never an estimate; never money totals.
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `insurance_incidents_org_id_key` | yes | orgId, id |
 | `insurance_incidents_org_number_idx` | yes | orgId, incidentNumber |
 | `insurance_incidents_org_idx` | no | orgId, branchId, occurredAt |
 
@@ -6574,7 +6592,7 @@ An advisory damage draft. Never an estimate; never money totals.
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `incident_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceIncidents | — | — |
+| `incident_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `party_role` | varchar(24) | NOT NULL | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `vehicle_label` | varchar(160) | nullable | — | — | presentation string from the design bundle |
@@ -6823,7 +6841,7 @@ An advisory damage draft. Never an estimate; never money totals.
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `case_id` | varchar(ULID_LENGTH) | NOT NULL | FK → repairCases | — | — |
+| `case_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `phase` | varchar(16) | NOT NULL | — | — | — |
 | `caption` | varchar(200) | nullable | — | — | — |
 | `storage_key` | varchar(255) | NOT NULL | — | — | — |
@@ -7700,6 +7718,7 @@ Workflow Builder — visual workflow designer definitions. One row per workflow 
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `workflow_builder_org_id_key` | yes | orgId, id |
 | `workflow_builder_org_idx` | no | orgId, branchId |
 
 ## `workflow_runs`
@@ -7732,6 +7751,7 @@ One subject walking one definition's steps in order (V5-09, `drizzle/0124`). `st
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `workflow_runs_org_id_key` | yes | orgId, id |
 | `workflow_runs_org_idx` | no | orgId, branchId, status |
 | `workflow_runs_subject_idx` | no | orgId, subjectKind, subjectId |
 
@@ -8026,6 +8046,7 @@ The organization's business registration — its legal identity (V5-01, 0103). 0
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `garage_applications_org_id_key` | yes | orgId, id |
 | `garage_applications_cr_number_hold_key` | yes | crNumber |
 
 ## `organization_activities`

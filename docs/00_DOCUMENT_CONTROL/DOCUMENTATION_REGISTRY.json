@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 508608,
-      "lines": 8721,
+      "bytes": 509681,
+      "lines": 8742,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 125514,
-      "lines": 1038,
+      "bytes": 127083,
+      "lines": 1037,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1443,8 +1443,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 59971,
-      "lines": 809,
+      "bytes": 61550,
+      "lines": 831,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1795,7 +1795,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18358,
+      "bytes": 18341,
       "lines": 339,
       "type": "GENERATED",
       "archived": false,
@@ -1817,8 +1817,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 38206,
-      "lines": 654,
+      "bytes": 38278,
+      "lines": 655,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2708,8 +2708,8 @@
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
       "section": "31_ARCHITECTURE_DECISIONS",
-      "bytes": 23378,
-      "lines": 265,
+      "bytes": 27970,
+      "lines": 319,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4875,7 +4875,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 484927,
+      "bytes": 485012,
       "lines": 1093,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9770,7 +9770,7 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 103514,
+      "bytes": 103598,
       "lines": 1113,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

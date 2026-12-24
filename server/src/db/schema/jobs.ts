@@ -21,6 +21,7 @@ import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { customers, vehicles } from './customers-vehicles'
 import { estimateLines, estimates } from './estimates-approvals'
+import { serviceBays } from './workshop-floor'
 
 export const services = pgTable('services', {
   ...tenant,
@@ -75,7 +76,7 @@ export const jobCards = pgTable(
     /** The customer's own words about the problem, as typed at the counter.
      *  Beside `complaint` (what the booking said), never over it. */
     reportedIssues: text('reported_issues'),
-    /** When the customer was told the car will be ready (0191). A person's
+    /** When the customer was told the car will be ready (0192). A person's
      *  promise, first given at check-in and changed through the generic PATCH;
      *  never `etaAt`, which the job timer computes. Null: nothing promised. */
     promisedAt: timestamp('promised_at', { withTimezone: true }),
@@ -140,6 +141,20 @@ export const jobCards = pgTable(
     stageEscalatedAt: timestamp('stage_escalated_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `bay_id`. */
+    bay: foreignKey({
+      name: 'job_cards_bay_fk',
+      columns: [t.orgId, t.bayId],
+      foreignColumns: [serviceBays.orgId, serviceBays.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `redoes_job_card_id`. */
+    redoesJobCard: foreignKey({
+      name: 'job_cards_redoes_job_card_fk',
+      columns: [t.orgId, t.redoesJobCardId],
+      foreignColumns: [t.orgId, t.id],
+    }).onDelete('restrict'),
     /* A legal composite FK target for the diagnostic rows that name a card
      * (0174), the same `(org_id, id)` key users, vehicles and customers carry.
      * `id` is already the primary key, so this enforces nothing new. */
@@ -306,7 +321,7 @@ export const inspectionMedia = pgTable(
   }),
 )
 
-/** The customer's signature on the car's condition at arrival (0192). One live
+/** The customer's signature on the car's condition at arrival (0193). One live
  *  row per job card, written with the check-in transition and never changed:
  *  `condition` is what the card said when it was signed. `signatureSvgPath` is
  *  null only once the customer's personal data has been erased. */
@@ -348,7 +363,7 @@ export const deliverySignoffs = pgTable(
      *  `cleaned`/`qualityCheck` — filled in once the advisor has walked it. */
     checklist: jsonb('checklist').notNull().default(sql`'{}'::jsonb`),
     odometerOut: integer('odometer_out'),
-    /** Null once the signature is erased (0193). */
+    /** Null once the signature is erased (0194). */
     storageKey: varchar('storage_key', { length: 255 }),
     /** An erased image still to be deleted from storage; cleared when it is
      *  gone (`retention/erased-files.ts`). */
@@ -462,14 +477,24 @@ export const jobLineProgress = pgTable(
      *  config below: a single-column `.references()` cannot carry the tenant
      *  column, and declaring both would re-assert the shape `0189` removed. */
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => estimateLines.id, { onDelete: 'restrict' }),
+      ,
     doneAt: timestamp('done_at', { withTimezone: true }).notNull().defaultNow(),
     doneBy: varchar('done_by', { length: ULID_LENGTH }).notNull(),
     note: varchar('note', { length: 500 }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `estimate_line_id`. */
+    estimateLine: foreignKey({
+      name: 'job_line_progress_estimate_line_fk',
+      columns: [t.orgId, t.estimateLineId],
+      foreignColumns: [estimateLines.orgId, estimateLines.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose car's work is progressing.
      *  A single-column key until `0189`. */
     jobCard: foreignKey({
@@ -484,7 +509,7 @@ export const jobLineProgress = pgTable(
   }),
 )
 
-/** Notes staff write on a job card, at any stage (0194). Add-only, and never
+/** Notes staff write on a job card, at any stage (0195). Add-only, and never
  *  shown to a customer: RLS gives `self` and `external` no row. */
 export const jobCardNotes = pgTable(
   'job_card_notes',

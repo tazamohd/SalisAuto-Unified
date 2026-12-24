@@ -157,6 +157,10 @@ export const insuranceIncidents = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('insurance_incidents_org_id_key').on(t.orgId, t.id),
     numberPerOrg: uniqueIndex('insurance_incidents_org_number_idx').on(t.orgId, t.incidentNumber),
     byOrg: index('insurance_incidents_org_idx').on(t.orgId, t.branchId, t.occurredAt),
   }),
@@ -166,9 +170,12 @@ export const insuranceIncidentParties = pgTable(
   'insurance_incident_parties',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     incidentId: varchar('incident_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => insuranceIncidents.id, { onDelete: 'restrict' }),
+      ,
     /** `insured_vehicle` · `other_vehicle` · `claimant` · `driver` ·
      *  `witness` · `beneficiary`. */
     partyRole: varchar('party_role', { length: 24 }).notNull(),
@@ -183,6 +190,13 @@ export const insuranceIncidentParties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `incident_id`. */
+    incident: foreignKey({
+      name: 'insurance_incident_parties_incident_fk',
+      columns: [t.orgId, t.incidentId],
+      foreignColumns: [insuranceIncidents.orgId, insuranceIncidents.id],
+    }).onDelete('restrict'),
     byIncident: index('insurance_incident_parties_incident_idx').on(t.orgId, t.incidentId),
   }),
 )
@@ -449,9 +463,12 @@ export const repairCasePhotos = pgTable(
   'repair_case_photos',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below: a
+     *  single-column `.references()` cannot carry the tenant column, and
+     *  declaring both would re-assert the shape `0190` removed. */
     caseId: varchar('case_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => repairCases.id, { onDelete: 'restrict' }),
+      ,
     /** `damage` (before work) · `after` (completion evidence). */
     phase: varchar('phase', { length: 16 }).notNull(),
     caption: varchar('caption', { length: 200 }),
@@ -462,7 +479,14 @@ export const repairCasePhotos = pgTable(
     sizeBytes: integer('size_bytes').notNull(),
     uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
   },
-  (t) => ({ byCase: index('repair_case_photos_case_idx').on(t.orgId, t.caseId, t.phase) }),
+  (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `case_id`. */
+    case: foreignKey({
+      name: 'repair_case_photos_case_fk',
+      columns: [t.orgId, t.caseId],
+      foreignColumns: [repairCases.orgId, repairCases.id],
+    }).onDelete('restrict'), byCase: index('repair_case_photos_case_idx').on(t.orgId, t.caseId, t.phase) }),
 )
 
 export const repairCaseDecisions = pgTable(

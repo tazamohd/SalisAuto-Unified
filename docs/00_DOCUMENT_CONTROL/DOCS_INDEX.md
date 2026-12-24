@@ -108,7 +108,7 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | Registry | Holds | Generated from |
 | --- | --- | --- |
 | `project-control/ENTITY_REGISTRY.json` | 294 tables with every column | `server/src/db/schema/` |
-| `project-control/RELATIONSHIP_REGISTRY.json` | 886 relationships, declared versus inferred | `server/src/db/schema/` |
+| `project-control/RELATIONSHIP_REGISTRY.json` | 901 relationships, declared versus inferred | `server/src/db/schema/` |
 | `project-control/API_REGISTRY.json` | 1592 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 600 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 159 rules, each naming its function | `packages/contract/src/rules/*.ts` |

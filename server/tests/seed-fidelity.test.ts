@@ -28,7 +28,7 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  own bespoke route against a job card and spent once at the gate, so the
    *  collection serves an empty set until a car is released. */
   gatePasses: [],
-  /** No design fixture — a signature on arrival is new (0192) and is written
+  /** No design fixture — a signature on arrival is new (0193) and is written
    *  only with the check-in it belongs to. */
   arrivalSignoffs: [],
   /** No design fixture — the fuel log is new (MM-04) and a fill is a receipt:

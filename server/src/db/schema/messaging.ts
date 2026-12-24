@@ -9,6 +9,7 @@ import { tenant } from './_tenant'
 import { jobCards } from './jobs'
 import { customers } from './customers-vehicles'
 import { users } from './tenancy'
+import { customerFeedback } from './crm'
 
 /** Notifications (BLK-004) — a per-tenant feed of job, appointment, invoice
  *  and stock alerts a staff member can view, mark read and dismiss.
@@ -163,6 +164,13 @@ export const portalMessages = pgTable(
     body: text('body').notNull(),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `feedback_id`. */
+    feedback: foreignKey({
+      name: 'portal_messages_feedback_fk',
+      columns: [t.orgId, t.feedbackId],
+      foreignColumns: [customerFeedback.orgId, customerFeedback.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): who the message is to and from.
      *  A single-column key until `0189`. */
     customer: foreignKey({
@@ -305,6 +313,10 @@ export const chatThreads = pgTable(
     lastMessageAt: timestamp('last_message_at', { withTimezone: true }),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('chat_threads_org_id_key').on(t.orgId, t.id),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose conversation the portal shows.
      *  A single-column key until `0189`. */
     customer: foreignKey({
@@ -326,5 +338,12 @@ export const chatMessages = pgTable(
     authorRole: varchar('author_role', { length: 24 }).notNull(),
     body: text('body').notNull(),
   },
-  (t) => ({ byThread: index('chat_messages_thread_idx').on(t.orgId, t.threadId, t.createdAt) }),
+  (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `thread_id`. */
+    thread: foreignKey({
+      name: 'chat_messages_thread_fk',
+      columns: [t.orgId, t.threadId],
+      foreignColumns: [chatThreads.orgId, chatThreads.id],
+    }).onDelete('restrict'), byThread: index('chat_messages_thread_idx').on(t.orgId, t.threadId, t.createdAt) }),
 )

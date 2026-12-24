@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 886,
-    "declared": 470,
-    "inferred": 416,
-    "orphanReferenceColumns": 122
+    "relationships": 901,
+    "declared": 494,
+    "inferred": 407,
+    "orphanReferenceColumns": 106
   },
   "orphanReferences": [
     {
@@ -61,14 +61,6 @@
     {
       "table": "service_reminders",
       "column": "source_id"
-    },
-    {
-      "table": "job_cards",
-      "column": "bay_id"
-    },
-    {
-      "table": "job_cards",
-      "column": "redoes_job_card_id"
     },
     {
       "table": "declined_jobs",
@@ -123,32 +115,8 @@
       "column": "checkout_id"
     },
     {
-      "table": "workshop_photos",
-      "column": "walkaround_id"
-    },
-    {
-      "table": "workshop_photos",
-      "column": "part_warranty_id"
-    },
-    {
-      "table": "vehicle_checklists",
-      "column": "template_id"
-    },
-    {
-      "table": "stored_items",
-      "column": "slot_id"
-    },
-    {
-      "table": "loaner_agreements",
-      "column": "loaner_id"
-    },
-    {
       "table": "job_pauses",
       "column": "reason_id"
-    },
-    {
-      "table": "appointments",
-      "column": "series_id"
     },
     {
       "table": "appointment_series",
@@ -251,6 +219,14 @@
       "column": "transfer_id"
     },
     {
+      "table": "reorder_rules",
+      "column": "preferred_supplier_id"
+    },
+    {
+      "table": "reorder_rules",
+      "column": "last_requisition_id"
+    },
+    {
       "table": "part_catalog_references",
       "column": "article_id"
     },
@@ -291,28 +267,12 @@
       "column": "promoted_lead_id"
     },
     {
-      "table": "referrals",
-      "column": "reward_entry_id"
-    },
-    {
-      "table": "marketing_automation_runs",
-      "column": "rule_id"
-    },
-    {
-      "table": "portal_messages",
-      "column": "feedback_id"
-    },
-    {
       "table": "portal_messages",
       "column": "author_user_id"
     },
     {
       "table": "message_deliveries",
       "column": "provider_message_id"
-    },
-    {
-      "table": "chat_messages",
-      "column": "thread_id"
     },
     {
       "table": "chat_messages",
@@ -396,15 +356,7 @@
     },
     {
       "table": "workflow_runs",
-      "column": "workflow_id"
-    },
-    {
-      "table": "workflow_runs",
       "column": "subject_id"
-    },
-    {
-      "table": "workflow_run_steps",
-      "column": "run_id"
     },
     {
       "table": "documents",
@@ -433,22 +385,6 @@
     {
       "table": "branded_documents",
       "column": "template_id"
-    },
-    {
-      "table": "organization_activities",
-      "column": "application_id"
-    },
-    {
-      "table": "organization_licences",
-      "column": "application_id"
-    },
-    {
-      "table": "organization_representatives",
-      "column": "application_id"
-    },
-    {
-      "table": "organization_verification_states",
-      "column": "application_id"
     },
     {
       "table": "integration_events",
@@ -1503,7 +1439,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, version_id) → fleet_contract_versions (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -1548,7 +1484,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, version_id) → fleet_contract_versions (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -1728,7 +1664,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, template_id) → maintenance_templates (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -2402,8 +2338,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tyre_set_id) → tyre_sets (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -2462,8 +2398,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tyre_id) → tyres (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -2477,8 +2413,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tyre_set_id) → tyre_sets (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
@@ -2617,6 +2553,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-CARDS-BAY-ID",
+      "from": "job_cards",
+      "fromColumn": "bay_id",
+      "to": "service_bays",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, bay_id) → service_bays (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -3063,7 +3014,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, estimate_line_id) → estimate_lines (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -3468,7 +3419,7 @@
       "cardinality": "many-to-one",
       "optionality": "optional",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, appointment_id) → appointments (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -3745,6 +3696,36 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-WORKSHOP-PHOTOS-WALKAROUND-ID",
+      "from": "workshop_photos",
+      "fromColumn": "walkaround_id",
+      "to": "vehicle_walkarounds",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, walkaround_id) → vehicle_walkarounds (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID",
+      "from": "workshop_photos",
+      "fromColumn": "part_warranty_id",
+      "to": "customer_part_warranties",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, part_warranty_id) → customer_part_warranties (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-CHECKLIST-TEMPLATES-ORG-ID",
       "from": "checklist_templates",
       "fromColumn": "org_id",
@@ -3802,6 +3783,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-VEHICLE-CHECKLISTS-TEMPLATE-ID",
+      "from": "vehicle_checklists",
+      "fromColumn": "template_id",
+      "to": "checklist_templates",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, template_id) → checklist_templates (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -3955,6 +3951,21 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-STORED-ITEMS-SLOT-ID",
+      "from": "stored_items",
+      "fromColumn": "slot_id",
+      "to": "storage_slots",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, slot_id) → storage_slots (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-STORED-ITEMS-VEHICLE-ID",
       "from": "stored_items",
       "fromColumn": "vehicle_id",
@@ -3977,8 +3988,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "optional",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, tyre_set_id) → tyre_sets (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
@@ -4057,6 +4068,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-LOANER-AGREEMENTS-LOANER-ID",
+      "from": "loaner_agreements",
+      "fromColumn": "loaner_id",
+      "to": "loaner_vehicles",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, loaner_id) → loaner_vehicles (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -4202,8 +4228,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, job_time_entry_id) → job_time_entries (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -4375,6 +4401,21 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-APPOINTMENTS-SERIES-ID",
+      "from": "appointments",
+      "fromColumn": "series_id",
+      "to": "appointment_series",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, series_id) → appointment_series (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-APPOINTMENT-SERIES-ORG-ID",
       "from": "appointment_series",
       "fromColumn": "org_id",
@@ -4488,7 +4529,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, series_id) → appointment_series (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -4547,8 +4588,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, appointment_id) → appointments (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
@@ -5643,7 +5684,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, egs_unit_id) → zatca_egs_units (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "not branch-scoped",
       "indexed": false,
@@ -7818,7 +7859,7 @@
       "cardinality": "many-to-one",
       "optionality": "optional",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, stock_branch_id) → branches (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
@@ -7912,36 +7953,6 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
-      "evidence": "server/src/db/schema/"
-    },
-    {
-      "id": "REL-REORDER-RULES-PREFERRED-SUPPLIER-ID",
-      "from": "reorder_rules",
-      "fromColumn": "preferred_supplier_id",
-      "to": "suppliers",
-      "toColumn": "id",
-      "cardinality": "many-to-one",
-      "optionality": "optional",
-      "enforcement": "DECLARED",
-      "onDelete": "database set null",
-      "tenantScope": "org_id",
-      "branchScope": "branch_id",
-      "indexed": false,
-      "evidence": "server/src/db/schema/"
-    },
-    {
-      "id": "REL-REORDER-RULES-LAST-REQUISITION-ID",
-      "from": "reorder_rules",
-      "fromColumn": "last_requisition_id",
-      "to": "requisitions",
-      "toColumn": "id",
-      "cardinality": "many-to-one",
-      "optionality": "optional",
-      "enforcement": "DECLARED",
-      "onDelete": "database set null",
-      "tenantScope": "org_id",
-      "branchScope": "branch_id",
-      "indexed": false,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -8147,8 +8158,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "optional",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, invoice_line_id) → invoice_lines (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
@@ -9587,8 +9598,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "optional",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, canned_job_id) → canned_jobs (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -10442,8 +10453,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, referral_code_id) → referral_codes (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
@@ -10474,6 +10485,21 @@
       "optionality": "mandatory",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, referred_customer_id) → customers (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-REFERRALS-REWARD-ENTRY-ID",
+      "from": "referrals",
+      "fromColumn": "reward_entry_id",
+      "to": "loyalty_entries",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, reward_entry_id) → loyalty_entries (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
@@ -10537,6 +10563,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-MARKETING-AUTOMATION-RUNS-RULE-ID",
+      "from": "marketing_automation_runs",
+      "fromColumn": "rule_id",
+      "to": "marketing_automation_rules",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, rule_id) → marketing_automation_rules (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -10870,6 +10911,21 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-PORTAL-MESSAGES-FEEDBACK-ID",
+      "from": "portal_messages",
+      "fromColumn": "feedback_id",
+      "to": "customer_feedback",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, feedback_id) → customer_feedback (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-PORTAL-MESSAGES-JOB-CARD-ID",
       "from": "portal_messages",
       "fromColumn": "job_card_id",
@@ -11062,6 +11118,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-CHAT-MESSAGES-THREAD-ID",
+      "from": "chat_messages",
+      "fromColumn": "thread_id",
+      "to": "chat_threads",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, thread_id) → chat_threads (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -11343,7 +11414,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, incident_id) → insurance_incidents (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -11733,7 +11804,7 @@
       "cardinality": "many-to-one",
       "optionality": "mandatory",
       "enforcement": "DECLARED",
-      "onDelete": "database restrict",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, case_id) → repair_cases (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -12865,6 +12936,21 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-WORKFLOW-RUNS-WORKFLOW-ID",
+      "from": "workflow_runs",
+      "fromColumn": "workflow_id",
+      "to": "workflow_builder",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, workflow_id) → workflow_builder (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-WORKFLOW-RUN-STEPS-ORG-ID",
       "from": "workflow_run_steps",
       "fromColumn": "org_id",
@@ -12889,6 +12975,21 @@
       "optionality": "optional",
       "enforcement": "INFERRED",
       "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WORKFLOW-RUN-STEPS-RUN-ID",
+      "from": "workflow_run_steps",
+      "fromColumn": "run_id",
+      "to": "workflow_runs",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, run_id) → workflow_runs (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -13116,7 +13217,7 @@
       "onDelete": "database restrict",
       "tenantScope": "org_id",
       "branchScope": "not branch-scoped",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -13150,6 +13251,21 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-ORGANIZATION-ACTIVITIES-APPLICATION-ID",
+      "from": "organization_activities",
+      "fromColumn": "application_id",
+      "to": "garage_applications",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, application_id) → garage_applications (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-ORGANIZATION-LICENCES-ORG-ID",
       "from": "organization_licences",
       "fromColumn": "org_id",
@@ -13177,6 +13293,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-ORGANIZATION-LICENCES-APPLICATION-ID",
+      "from": "organization_licences",
+      "fromColumn": "application_id",
+      "to": "garage_applications",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, application_id) → garage_applications (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -13210,6 +13341,21 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-ORGANIZATION-REPRESENTATIVES-APPLICATION-ID",
+      "from": "organization_representatives",
+      "fromColumn": "application_id",
+      "to": "garage_applications",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, application_id) → garage_applications (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-ORGANIZATION-VERIFICATION-STATES-ORG-ID",
       "from": "organization_verification_states",
       "fromColumn": "org_id",
@@ -13237,6 +13383,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-ORGANIZATION-VERIFICATION-STATES-APPLICATION-ID",
+      "from": "organization_verification_states",
+      "fromColumn": "application_id",
+      "to": "garage_applications",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, application_id) → garage_applications (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
