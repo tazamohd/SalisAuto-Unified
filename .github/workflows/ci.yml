@@ -1509,6 +1509,11 @@ jobs:
       - name: Staging configuration tooling tests
         run: node --test tools/staging/staging-config-check.test.mjs
 
+      # Decides whether a green main reaches stage. A wrong "no" leaves an API
+      # change undeployed with every run still green, so the rule is tested here.
+      - name: Stage deploy decision tests
+        run: node --test tools/ci/stage-deploy-decision.test.mjs
+
       # MVP-20: the sending-domain pre-flight is what the operator runs before a
       # reset, invite or approval link can be trusted. Its suite proves every
       # refusal that matters (two SPF records, +all, a revoked DKIM key, a

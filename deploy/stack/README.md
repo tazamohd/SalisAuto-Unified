@@ -127,7 +127,7 @@ environment has its own:
 | Secret | `STAGING_SSH_KNOWN_HOSTS` | optional but recommended: `ssh-keyscan -p <port> <host>` run from your own machine. Without it the run trusts the host key it sees on first contact and logs a warning (production refuses to run without a pinned key) |
 | Secret | `STAGING_DEMO_PASSWORD` | optional, stage only, used only by the *Staging DB setup* workflow: the password it sets on the seeded demo accounts (owner, superadmin...). Without it those accounts have **no** usable password. The public `DEMO_PASSWORD` is never applied to this internet-facing database |
 | Variable | `API_DOMAIN` | the same hostname as in the stage host's `.env` |
-| Variable | `STAGING_AUTO_DEPLOY` | `true` deploys stage automatically after green CI on `main` when the API or its contract changed |
+| Variable | `STAGING_AUTO_DEPLOY` | `true` deploys stage automatically after green CI on `main` when the API, app or stack changed since the last automatic stage deploy |
 
 Before setting or changing any of these, run the pre-flight in the
 [staging configuration checklist](CONFIGURATION_CHECKLIST.md). It validates the

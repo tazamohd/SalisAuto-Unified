@@ -19,7 +19,7 @@ Secrets appear here by **name only**. No value is copied from any file, and none
 | CI | `.github/workflows/ci.yml` | Nothing — it verifies | CURRENT |
 | Hostinger deploy | `.github/workflows/deploy-hostinger.yml` | The SPA and the separate marketing site, by FTPS or SFTP | CURRENT |
 | PR report | The `report` job ("Collect & Post Results") in `.github/workflows/ci.yml` | Nothing — it reports check outcomes onto the pull request | CURRENT |
-| API deployment | `deploy/stack/`, `.github/workflows/deploy-api.yml` (+ `deploy-api-stage.yml`, `deploy-api-delivery.yml`, `deploy-api-production.yml`) | The Fastify API in Docker behind Caddy, one host per environment | WRITTEN — no successful run recorded; GitHub Environments not yet configured |
+| API deployment | `deploy/stack/`, `.github/workflows/deploy-api.yml` (+ `deploy-api-stage.yml`, `deploy-api-delivery.yml`, `deploy-api-production.yml`) | The Fastify API in Docker behind Caddy, one host per environment | Stage deployed by hand twice on 2026-12-24 (`deploy-api.yml`); no delivery or production run recorded |
 | Migration deployment | `deploy/stack/deploy.sh` → `server/scripts/deploy-migrate.ts` | Backup, advisory lock, migrate, RLS check, before the API starts | WRITTEN — same status |
 | Database provisioning | — | **Nothing.** The database is external and created by hand | ABSENT |
 
@@ -126,7 +126,7 @@ three deployed ones require `NODE_ENV=production`.
 
 | Environment | Purpose | Deployed when | Data | What is missing |
 | --- | --- | --- | --- | --- |
-| stage | internal testing | green CI on `main` (`deploy-api-stage.yml`, with `STAGING_AUTO_DEPLOY=true`) | synthetic seed | **No successful run recorded**; DEF-092's database secrets are truncated — see [the configuration checklist](../../deploy/stack/CONFIGURATION_CHECKLIST.md) |
+| stage | internal testing | green CI on `main` when the API, app or stack changed since the last automatic stage deploy (`deploy-api-stage.yml`, with `STAGING_AUTO_DEPLOY=true`) | synthetic seed | Two manual runs of `deploy-api.yml` succeeded on 2026-12-24; **no automatic run has deployed yet**. DEF-092's database secrets are truncated — see [the configuration checklist](../../deploy/stack/CONFIGURATION_CHECKLIST.md) |
 | delivery | client acceptance | tag `vX.Y.Z-rc.N` (`deploy-api-delivery.yml`) | UAT tenant | Host, database, DNS and the GitHub Environment `delivery` |
 | production | real customers | tag `vX.Y.Z` + reviewer approval (`deploy-api-production.yml`) | real | Host, database, DNS and the GitHub Environment `production` with its reviewer ([PRODUCTION_SETUP_CHECKLIST.md](PRODUCTION_SETUP_CHECKLIST.md)) |
 

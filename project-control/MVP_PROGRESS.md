@@ -11,10 +11,10 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-24 17:30 UTC. Main is at `2c41394ac` (#588) and holds migrations up to
-0194. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status as checked on 2026-12-24 19:40 UTC. Main is at `6dd891899` (#591) and holds migrations up to
+0195. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
-**Lanes 1 and 2 are merged, and so are #510 of lane 3, #509, #516, #517, #582 and #588 of lane 4, #566 of lane 5a and
+**Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #582 and #588 of lane 4, #566 of lane 5a and
 #511 of lane 6.** Merged on 24 Dec:
 
 | PR | What it did |
@@ -29,8 +29,10 @@ Status as checked on 2026-12-24 17:30 UTC. Main is at `2c41394ac` (#588) and hol
 | #517 | supplier bills, expenses and bank opening balances, with six review findings fixed before the merge |
 | #582 | the due date starts from the customer's own payment term when there is one |
 | #588 | the payment, refund and journal forms open on the workshop's day; the receivables screen covers the whole register; a typed due date wins in the books; an invoice from an estimate takes its due date from the customer the estimate bills; an expense retry cannot record twice |
-| #587 | this file |
+| #587, #590 | this file |
 | #589 | signing in by phone asks for the authenticator code when the account has one (other session) |
+| #586 | role limits reach staff in every branch, and removing every permission from a role stays removed (other session) |
+| #591 | the pricing tools split out of #559: a part cannot be saved without a cost, Inventory finds and prices the parts that have none, and a script fills in costs from received purchase orders |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -46,7 +48,8 @@ requests and say in the pull request which audit ID it covers.
 | 1 | ZATCA seller identity | #495 | | merged 22 Dec | none |
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
-| 3 | Part cost, cost backfill, vehicles in the workshop (3.3.1, 3.3.3, 3.3.4, 3.8.1; other session) | #559 | `3e1575053` | draft; conflicts with main in generated files and the migration journal. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | one, carried as 0192; becomes 0196 once #586 has merged with 0195 |
+| 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `e4d0a398b` | ready for review; main merged in after #591, no conflicts, all review threads resolved, checks running on this head (the head before it was green). **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0196 |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -55,22 +58,22 @@ requests and say in the pull request which audit ID it covers.
 | 4 | Workshop-day forms, the whole receivables register, due dates from the billed customer (1.5.2) | #588 | | merged 24 Dec | none |
 | 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft; conflicts with main in Create Invoice and the invoice routes, plus generated files. Its 1.5.2 part overlaps #581, #582, #585 and #588 | none |
 | 5a | Job card screens (other session) | #566, #560 | `674165d3a` | #566 merged 22 Dec; #560 draft, conflicts with main in documentation and generated files only | none |
-| 5b | Payroll and HR (other session) | #556, #555 | `12e2decd3`, `7445a2381` | drafts; #556 conflicts in documentation and generated files only, #555 also in `server/src/auth/routes.ts` and `service.ts` | none |
+| 5b | Payroll and HR (other session) | #556, #555 | `12e2decd3`, `7445a2381` | drafts; #556 conflicts in `server/package.json`, documentation and generated files, #555 also in `server/src/auth/routes.ts` and `service.ts` | none |
 | 6 | Small screens | #511 | | merged 23 Dec | none |
-| 6 | Appointments, bays, seeding, sign-in follow-up | | | RD6 and S2 not started here; G4 (remember me) merged by another session in #562 | to be assigned |
+| 6 | Appointments, bays, seeding, sign-in follow-up (other session) | #540 | `1ad379984` | draft; covers the appointment bay link, the bay picker and the organization defaults; conflicts with main in the Appointments screen, `server/package.json`, a migration snapshot and generated files. G4 (remember me) merged by another session in #562 | one, carried as 0187, which main already uses; to be renumbered at merge |
 | 7 | Outside services and release (other session) | #558 | `de3a3ae45` | draft; conflicts with main in documentation and generated files only | none |
 | 8 | Live specs on staging | — | | waiting for the staging deploy of lane 1 (audit rows G2, G3) | none |
 | 9 | Final audit of all 164 scenarios | — | | last | none |
 | — | Re-label six hand-kept data files as authored | #539 | | merged 23 Dec | none |
 | — | Composite tenant keys, ADR-009 (other session) | #568, #570, #573, #578 | | merged 23 and 24 Dec | 0188 to 0191 on main |
 | — | Date-dependent job card tests | #572 | | merged 24 Dec | none |
-| — | Permission limits that did not apply (other session) | #586 | `24e4ac6e9` | ready for review, not merged; fixes both faults described below. Since #588 it conflicts with main in generated files only. #569 was closed without merging; #586 replaces it | 0195 |
-| — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec | none |
+| — | Permission limits that did not apply (other session) | #586 | | merged 24 Dec; replaces #569, which was closed without merging | 0195 on main |
+| — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 was the same fix and is closed as a duplicate | none |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
 
-**Two older permission faults, confirmed on main and being fixed in #586:** a role limit saved by someone
-who works in one branch does not reach staff in other branches, and removing every permission from a role in the
-bulk editor puts the default back instead of removing it. Until #586 is merged, do not rely on either.
+**Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
+reaches staff in other branches, and removing every permission from a role in the bulk editor no longer puts the
+default back. Neither is on staging or production until main is deployed there.
 
 **To check before the next production step**
 
@@ -82,6 +85,7 @@ bulk editor puts the default back instead of removing it. Until #586 is merged, 
 - Existing ledger entries keep the dates they were posted with; #585 changes new ones only.
 - Since #588 a due date saved on an invoice is the one used in the books. Draft invoices that were already open for
   customers on a payment term will post with the due date they were saved with, so review them before the release.
+- Parts without a cost have not been counted on staging or production. The steps are under "Migration numbers".
 
 The daily documentation job failed on 23 and 24 Dec on one toolchain test, a stale module count. #574 fixes that count and
 the toolchain tests pass on the merged code; the job itself has not run since.
@@ -103,21 +107,31 @@ the toolchain tests pass on the merged code; the job itself has not run since.
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0194, so the next
-free number is **0195**. Two migrations are waiting: #586 takes 0195 and #559 takes 0196, as agreed between the
-sessions. #586 must run after 0194, which copies role limits from `accounting` to `expenses`.
+be green in CI when its migration sits directly after main's last one. Main holds 0195. One migration is
+waiting: #559 takes **0196**, so the next free number is **0197**. #540
+(draft) still carries its migration as 0187 and has to be renumbered when it is caught up.
 
-The migration in #559 makes a part's cost required. It must not be applied to a real database until
-every existing part has a cost; the steps are in that pull request's description.
+The migration in #559 makes a part's cost required. It must not be applied to a real database until every
+existing part has a cost. On each database, after a deploy of main that includes #591:
+
+1. Run `npm run db:backfill-part-costs` in `server/`. It writes nothing and lists the parts without a cost.
+2. Run `npm run db:backfill-part-costs -- --write` to fill in the costs that received purchase orders can prove. The
+   separate `--` is needed: without it npm keeps `--write` to itself and nothing is written.
+3. Set the remaining costs by hand on Inventory ("Show unpriced parts", then "Set cost"). Parts that belong to a
+   deleted organization cannot be reached there and need a direct database fix.
+4. Run step 1 again until its total line reads 0 priced, 0 without a price and 0 failed. A number above 0 under
+   "priced" in this run means costs were found but not written yet. Only at three zeros is #559 safe to merge.
+
+None of these steps has been run on staging or production yet.
 
 ## Suggested merge order for the owner
 
 1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
-2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588.
-3. #586 (permission limits), after main is merged into it again.
+2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
+3. Deploy main to staging, then price the parts there (steps above).
 4. #557, after its owner removes what #581, #582, #585 and #588 already cover.
-5. Lanes 5a (#560), 5b (#555, #556), the lane 6 follow-up and lane 7 (#558).
+5. Lanes 5a (#560), 5b (#555, #556), the lane 6 follow-up (#540) and lane 7 (#558).
 6. #559, only after the part costs are filled in on every real database.
 7. Lane 9 final audit.
 
@@ -177,6 +191,7 @@ After each merge every other open lane merges main in and re-runs its checks.
 23. Staff limited to one branch can see a bank account's opening balance but not its current balance. Should they
     see the opening balance?
 24. #559: the screen's "N parts have no cost" warning can never appear once its migration is applied. Keep or remove it?
+    The warning is on main since #591 and is needed until every part has a cost, so this can wait for #559.
 
 ## Staging results
 

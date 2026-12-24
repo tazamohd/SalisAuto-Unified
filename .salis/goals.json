@@ -285,7 +285,7 @@
       "title": "agency-platform-engineer",
       "desc": "Provision staging as a paved road — one command, reproducible, and close enough to production that a drill there means something.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D1"
       ]
