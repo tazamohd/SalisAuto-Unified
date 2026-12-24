@@ -11,22 +11,23 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-24 02:45 UTC. Main is at `e0793a9f2` (#570, merged 01:57 UTC) and
+Status as checked on 2026-12-24 03:50 UTC. Main is at `8ff9aee9a` (#510, merged 03:46 UTC) and
 holds migrations up to 0189. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
-**Lane 1 and lane 2 are merged.** The owner merged #491, #496, #494, #512, #493 and #495 between
+**Lanes 1 and 2 and #510 of lane 3 are merged.** The owner merged #491, #496, #494, #512, #493 and #495 between
 07:29 and 08:26 UTC on 22 Dec, in the planned order, and #500 at 09:49 UTC.
 
 Merged by the owner since then: #566 and #567 (22 Dec), #383, #568, #511 and #539 (23 Dec), #570 (24 Dec).
+On 24 Dec at 03:46 UTC the lead merged #572 and then #510, at the owner's explicit request for those two only.
 Lane 6's small screens (#511) and the re-label (#539) are therefore done.
 
-**#510 is still open on GitHub.** It is green on `00c60e1ea`, not a draft, has no conflict with main and
-no open review thread. Its checks ran before #570 merged, so the two have not been tested together.
+**Main's checks on the merged result are running.** #510 had not been tested together with #570 before
+the merge, so this is their first full run together. Until #572, the app check failed on 24 Dec because
+two job card tests matched that fixed date; it is expected to pass now.
 
-**Main's app check is red on 24 Dec.** Two job card tests match the fixed date 24 Dec 2026, which is
-today, so the required check "Typecheck, build and gates" fails on any run started today (UTC). The product
-is not affected. #572 makes the tests relative to today. Supabase Preview also failed on main: it timed
-out connecting to its database, and nobody has looked into it.
+Two other failures on main, neither of which blocks a merge: Supabase Preview timed out connecting to its
+database on `e0793a9f2`, and the daily documentation job has failed since 23 Dec on one toolchain test
+("CAP-IDENTITY claims no permission module"). The causes have not been found.
 
 Other sessions have opened draft pull requests that cover most of the remaining lanes (#555 to
 #560) and are keeping #509, #516 and #517 current. This session has not started lanes 4 to 7, to avoid
@@ -41,12 +42,12 @@ duplicating them; the owner decides which session owns each (question 16).
 | 1 | Release gates RB-09 and RB-11 | #493 | | merged 22 Dec | none (RB-11 migration came from #538 as 0183) |
 | 1 | ZATCA seller identity | #495 | | merged 22 Dec | none |
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
-| 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | `00c60e1ea` | **ready to merge**; green, no conflict, no open threads | none |
-| 3 | Part cost, cost backfill, vehicles in the workshop (3.3.1, 3.3.3, 3.3.4, 3.8.1; other session) | #559 | `8787d83ac` | draft; waits for #510 by its own description, and contains #516; conflicts with main | one, carried as 0187; renumber at merge |
+| 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
+| 3 | Part cost, cost backfill, vehicles in the workshop (3.3.1, 3.3.3, 3.3.4, 3.8.1; other session) | #559 | `8787d83ac` | draft; was waiting for #510, now merged; contains #516; conflicts with main in the stock list, error messages and three config files | one, carried as 0187; renumber at merge |
 | 4 | VAT and statements | #509 | `ed306bb7d` | draft; conflicts with main in documentation and generated files only | none |
-| 4 | Terms and overdue | #516 | `1698455d6` | draft; conflicts with main in documentation and generated files only | none |
+| 4 | Terms and overdue | #516 | `1698455d6` | draft; conflicts with main in error messages and three config files, plus documentation and generated files | none |
 | 4 | Bills, expenses, bank | #517 | `ab7780834` | draft; conflicts with main in authored files too (permission tests, Arabic text, website pages) | two, carried as 0187 and 0188; renumber at merge |
-| 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft; conflicts with main in documentation and generated files only | none |
+| 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft; conflicts with main in error messages and three config files, plus documentation and generated files | none |
 | 5a | Job card screens (other session) | #566, #560 | `674165d3a` | #566 merged 22 Dec; #560 draft, conflicts with main in documentation and generated files only | none |
 | 5b | Payroll and HR (other session) | #556, #555 | `12e2decd3`, `7445a2381` | drafts; #556 conflicts in documentation and generated files only, #555 also in `server/src/auth/routes.ts` and `service.ts` | none |
 | 6 | Small screens | #511 | | merged 23 Dec | none |
@@ -56,7 +57,7 @@ duplicating them; the owner decides which session owns each (question 16).
 | 9 | Final audit of all 164 scenarios | — | | last | none |
 | — | Re-label six hand-kept data files as authored | #539 | | merged 23 Dec | none |
 | — | Composite tenant keys, ADR-009 (other session) | #568, #570 | | merged 23 and 24 Dec | 0188 and 0189 on main |
-| — | Date-dependent job card tests | #572 | `c532ace65` | draft; checks running; to be marked ready when green | none |
+| — | Date-dependent job card tests | #572 | | merged 24 Dec | none |
 | — | Organisation-level permission cells (other session) | #569 | `c309ebfd7` | ready for review; conflicts with main; not reviewed here | none |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
 
@@ -90,10 +91,9 @@ every existing part has a cost; the steps are in that pull request's description
 
 1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
-2. #510 (lane 3), then #572 (date tests). Until #572 merges, any pull request whose checks run on 24 Dec fails.
-3. #509, #516, #517 (lane 4), then #559, which contains #516 and waits for #510. #510 and #516 both add
-   path aliases to `app/tsconfig.json`, `app/vite.config.ts` and `app/vitest.config.ts`; the second to
-   merge resolves it by hand.
+2. Done on 24 Dec: #572 and #510.
+3. #509, #516, #517 (lane 4), then #559, which contains #516. #516, #557 and #559 each conflict with the
+   path aliases #510 added to `app/tsconfig.json`, `app/vite.config.ts` and `app/vitest.config.ts`.
 4. Lanes 5a, 5b, the lane 6 follow-up, lane 7.
 5. Lane 9 final audit.
 
@@ -132,8 +132,8 @@ After each merge every other open lane merges main in and re-runs its checks.
     or keep re-catching-up every lane after each merge to main (one full CI run per branch each time)? Answered by events: lane 1 merged on 22 Dec.
 16. Lanes 3 to 7 now have pull requests from more than one session (#510 and #559 for parts and
     purchasing; #509, #516, #517 and #557 for money). Which session owns each lane, and which pull
-    request is the one to merge? Partly settled 23 Dec: #510 and #559 cover different audit items and #559
-    waits for #510, so both can merge. Ownership of lanes 4 to 7 is still open.
+    request is the one to merge? Partly settled: #510 and #559 cover different audit items; #510 merged 24 Dec
+    and #559 follows it. Ownership of lanes 4 to 7 is still open.
 17. #510: the agent that fixed the expected date reports two things it did not change: audit rows
     for purchase order updates store timestamps as empty objects, and one purchase order lookup
     relies on row-level security without an explicit tenant filter. Neither is confirmed. Look
