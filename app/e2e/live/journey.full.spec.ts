@@ -171,19 +171,19 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await expect(frontdesk).toHaveURL(/\/workshop-inspection\?id=/)
       await expectStage(frontdesk.request, managerToken, code, 'inspection')
 
-      /* ---- Advisor: the inspection, all checks passing. */
+      /* ---- Advisor: the inspection, all checks OK. */
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
       await expect(groups).toHaveCount(INSPECTION_CHECK_COUNT)
       for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
-        const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
+        const pass = groups.nth(index).getByRole('radio', { name: 'OK', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
       await expect(
         advisor.getByText(`${INSPECTION_CHECK_COUNT}/${INSPECTION_CHECK_COUNT} checks recorded`),
       ).toBeVisible()
-      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
+      await advisor.getByRole('button', { name: 'Build estimate' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')
 

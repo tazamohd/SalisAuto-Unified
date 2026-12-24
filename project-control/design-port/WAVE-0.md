@@ -787,6 +787,10 @@ Everything else was already covered and is reused rather than retyped (P6) — i
 
 ### Screens — Inspection
 
+> **2026-12-24.** The port described below was overwritten by the older screen in #260 and is rebuilt
+> under BOARD-008 on the current code. What is owed below about readings and unlisted findings is now
+> built; see `docs/tasks/07-workshop-jobs-and-approvals.md`, BOARD-008, for what differs from the board.
+
 **Inspection — DONE, all three compositions.** Stage 2, against `Inspection.dc.html`,
 `Inspection.Mobile.dc.html` and `Inspection.Tablet.dc.html`. Registered as
 **`WorkshopInspection`** at `/workshop-inspection`; `Inspection ↔ WorkshopInspection` added to

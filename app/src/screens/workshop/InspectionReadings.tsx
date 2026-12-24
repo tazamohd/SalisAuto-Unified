@@ -26,7 +26,7 @@ function useUnit() {
 }
 
 /** `2.5 mm`, `82%`. */
-function useFormatReading() {
+export function useFormatReading() {
   const unitOf = useUnit()
   return (key: InspectionReadingKey, hundredths: number) => {
     const unit = INSPECTION_READINGS[key].unit

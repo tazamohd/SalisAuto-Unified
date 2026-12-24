@@ -5304,4 +5304,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The note could not be saved.": "تعذّر حفظ الملاحظة.",
   "Notes the team writes on this job card appear here.": "تظهر هنا الملاحظات التي يكتبها الفريق على بطاقة العمل.",
   "Showing the newest {shown} of {total} notes.": "تُعرض أحدث {shown} من أصل {total} ملاحظة.",
+  "Couldn't load the photos.": "تعذّر تحميل الصور.",
+  "Record a check, then add photos from its notes and evidence button.": "سجّل نتيجة البند، ثم أضف الصور من زر الملاحظات والأدلة.",
+  "Showing {shown} of {total}. The rest are under each check.": "تُعرض {shown} من أصل {total}. البقية تحت كل بند.",
+  "The customer sees a photo only after its finding is released to them.": "لا يرى العميل الصورة إلا بعد إصدار النتيجة المرتبطة بها إليه.",
+  "Not applicable to this vehicle": "لا ينطبق على هذه المركبة",
+  "Released to the customer, so the result can no longer change.": "أُصدرت للعميل، لذا لم يعد بالإمكان تغيير النتيجة.",
+  "Other findings": "ملاحظات فحص أخرى",
+  "Mark each check below. A result is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ النتيجة فور اختيارها.",
 }

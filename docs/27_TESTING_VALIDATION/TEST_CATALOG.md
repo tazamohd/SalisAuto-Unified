@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1255 spec files containing 11947 test cases.
+1256 spec files containing 11958 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 922 | 8681 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 923 | 8692 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 64 | 697 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 59 | 706 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 414 | 5299 |
-| app | 637 | 5177 |
+| app | 638 | 5188 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -543,7 +543,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/towing-assistance.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/towing-services.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/training-lms.test.tsx` | UNIT_OR_API | 6 | hr, technician |
-| `app/tests/component/TriStateControl.test.tsx` | UNIT_OR_API | 5 | — |
+| `app/tests/component/TriStateControl.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/ux-states-live.test.tsx` | UNIT_OR_API | 4 | owner, accountant |
 | `app/tests/component/ux-states.test.tsx` | UNIT_OR_API | 28 | owner, manager, technician, customer, accountant, advisor, parts, procurement |
 | `app/tests/component/ValidationSummary.test.tsx` | UNIT_OR_API | 5 | — |
@@ -584,6 +584,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-estimate-validity.test.tsx` | UNIT_OR_API | 7 | manager |
 | `app/tests/component/workshop-estimate.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 12 | qc, parts, manager |
+| `app/tests/component/workshop-inspection-board.test.tsx` | UNIT_OR_API | 9 | technician, accountant |
 | `app/tests/component/workshop-inspection-readings.test.tsx` | UNIT_OR_API | 11 | technician |
 | `app/tests/component/workshop-inspection-result.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |

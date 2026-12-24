@@ -512,7 +512,23 @@ Candidate: `WorkshopInspection` `/workshop-inspection`. Identity: counterpart re
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-24, A015; ready to close):
+- **Identity.** The board `Inspection` is the routed screen `WorkshopInspection` at `/workshop-inspection`. Variants: desktop, tablet and phone, each light and dark.
+- **The first port was lost.** WAVE-0 records this board as done. A bulk snapshot (#260) later put the older screen back over it, with no recorded reason. The board's layout is rebuilt here on today's code, so the readings (FIX-008), the ordered saves and the shared phone bar are kept.
+- **Now as the board draws it.** Three results per check (OK, Monitor, Needs repair), saved as they are chosen; the result panel with its counts and measured figures; the evidence panel; the vehicle, plate and technician; "Build estimate" as the one action, fixed to the bottom of a phone. Targets are 44px, and 64px on a tablet. Tests: `app/tests/component/workshop-inspection-board.test.tsx`, `app/e2e/quadrants/Inspection.spec.ts`.
+- **Defects found and fixed.**
+  - Evidence photos were drawn as broken images wherever the app shows them: the page's security policy refuses the kind of address they were loaded from. They now load as one it accepts, with the policy unchanged. `app/e2e/live/w7-inspection-photos.spec.ts` checks that the picture is drawn.
+  - The check-in's photo record counted as an inspected point that is OK. It no longer counts.
+  - Findings recorded away from the checklist counted in the result but were shown nowhere. They are listed under "Other findings".
+  - A finding already released to the customer offered changes that the server refuses. Its result and customer note are now locked, and the row says why.
+  - Someone who may not record findings saw the checks without any result. They now see each result in words.
+  - Pressing the failing result again on an urgent or unsafe finding lowered it to attention.
+  - The screen read only the first 25 findings and photos of a card.
+  - In Arabic, "OK" was the word for "all right, agreed" and not for "sound".
+- **Deviations.** Six categories and 21 checks, not the board's four and 12: they are the shop's own list, and saved findings name them. "Needs repair" opens Attention, Urgent and Unsafe, which the record holds and the board does not draw. "N/A" is kept from the older screen. No "OBD codes" line: a scan belongs to a scanner, not to a job card. No "add photo" on the panel or phone bar: a photo is stored against one finding, so it is added from that check. The board says photos are shared with the customer in the estimate; the customer sees one only after its finding is released, so the panel says that.
+- **Open.** "N/A" is not saved, so it is lost when the page is reloaded; saving it needs a migration and the owner's word. A video attached as evidence still does not play, because the security policy has no rule that allows it.
 
 ### BOARD-009
 

@@ -1,5 +1,6 @@
 import { useRef, useState, type MouseEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { cn } from '@/lib/cn'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Loading } from '@/components/ui/States'
@@ -113,16 +114,29 @@ export function InspectionEvidence({
   )
 }
 
-function EvidenceThumb({ item, onClick }: { item: MediaRow; onClick: () => void }) {
+export function EvidenceThumb({
+  item,
+  onClick,
+  of,
+  className,
+}: {
+  item: MediaRow
+  onClick: () => void
+  /** What the photo is of, already translated: named where the thumbnail is
+   *  drawn away from the finding it belongs to. */
+  of?: string
+  className?: string
+}) {
   const { t } = usePreferences()
+  const name = `${t(item.kind === 'photo' ? 'Photo' : 'Video')} — ${t(item.stage === 'before' ? 'Before' : 'After')}`
   const { src, error } = useAuthenticatedMediaUrl(item.url)
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="relative h-11 w-11 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-inset"
-      aria-label={`${t(item.kind === 'photo' ? 'Photo' : 'Video')} — ${t(item.stage === 'before' ? 'Before' : 'After')}`}
+      className={cn('relative h-11 w-11 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-inset', className)}
+      aria-label={of ? `${name} — ${of}` : name}
     >
       {item.kind === 'photo' && src ? (
         <img src={src} alt="" className="h-full w-full object-cover" />
@@ -150,7 +164,7 @@ function EvidenceThumb({ item, onClick }: { item: MediaRow; onClick: () => void 
  *  the 0–1 fraction the server stores. Three tools, chosen explicitly rather
  *  than inferred from click timing — a technician marking up a brake pad photo
  *  should never have a fast double-click misread as an arrow. */
-function EvidenceAnnotator({ media, onClose }: { media: MediaRow; onClose: () => void }) {
+export function EvidenceAnnotator({ media, onClose }: { media: MediaRow; onClose: () => void }) {
   const { t } = usePreferences()
   const toast = useToast()
   const { src, error } = useAuthenticatedMediaUrl(media.url)

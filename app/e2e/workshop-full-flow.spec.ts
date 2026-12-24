@@ -31,7 +31,7 @@ const JOB = 'A3F8B2C1'
  *  recorded per item, and each is disabled here for the same reason. */
 const STAGE_SCREENS = [
   { stage: 'checkin', route: '/workshop-check-in', heading: 'Vehicle Check-In', action: 'Complete Check-In' },
-  { stage: 'inspection', route: '/workshop-inspection', heading: 'Vehicle Inspection', action: null },
+  { stage: 'inspection', route: '/workshop-inspection', heading: 'Multi-point inspection', action: null },
   { stage: 'estimate', route: '/workshop-estimate', heading: 'Cost Estimate', action: 'Approve Estimate' },
   { stage: 'qc', route: '/workshop-qc', heading: 'Quality Check', action: 'Approve QC' },
   { stage: 'delivery', route: '/workshop-signature', heading: 'Customer Signature', action: 'Confirm Signature' },

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1255,
-    "cases": 11947,
+    "suites": 1256,
+    "cases": 11958,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8681,
+      "UNIT_OR_API": 8692,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -16671,16 +16671,19 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "TriStateControl"
+        "TriStateControl",
+        "TriStateControl — the inspection board’s icon row"
       ],
       "cases": [
         "is one named radio group of three, none checked to start",
         "moves and selects with the arrow keys, wrapping at both ends (LTR)",
         "follows the screen in RTL: ArrowLeft is the next option",
         "labels each option in both languages and never by colour alone",
-        "offers 64px targets in the tablet size"
+        "offers 64px targets in the tablet size",
+        "names each icon in words",
+        "takes no second answer while one is being saved, and keeps the focus"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -17855,6 +17858,34 @@
         "qc",
         "parts",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-INSPECTION-BOARD-TEST-TSX",
+      "file": "app/tests/component/workshop-inspection-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "recording a result",
+        "what counts",
+        "the board’s panels"
+      ],
+      "cases": [
+        "saves OK, Monitor and Needs repair as the severity each one means",
+        "does not lower an unsafe finding when Needs repair is pressed again",
+        "locks the result and the customer wording once the customer can see the finding",
+        "leaves the arrival walkaround out and lists findings that are not on the checklist",
+        "marks an unanswered check as not applicable, and takes it back",
+        "will not build an estimate on a checklist that is not finished",
+        "shows a reader without the grant each result in words",
+        "lists every figure the checklist takes, in orange where it is behind a repair",
+        "names the results in the workshop’s Arabic, not the dictionary’s acknowledgement"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "accountant"
       ]
     },
     {

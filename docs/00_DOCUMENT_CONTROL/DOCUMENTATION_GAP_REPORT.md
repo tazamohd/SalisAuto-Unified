@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1255 containing 11947 cases |
+| Test suites catalogued | 1256 containing 11958 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
@@ -151,14 +151,14 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-23; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `MASTER_REGISTRY.json` at 2026-12-24; 4 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 92 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 89 |
-| `project-control/BASELINE.json` | 2026-09-26 | 88 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 79 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 93 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 90 |
+| `project-control/BASELINE.json` | 2026-09-26 | 89 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 80 |
 
 _No cross-register contradictions detected._
 

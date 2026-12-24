@@ -51,7 +51,7 @@ function seedFinding(patch: Record<string, unknown>) {
 /** The checklist row a point's name sits in. */
 function rowOf(item: string): HTMLElement {
   const name = screen.getByText(item, { selector: 'span' })
-  const row = name.closest('div.border-b')
+  const row = name.closest('[data-testid="inspection-row"]')
   if (!(row instanceof HTMLElement)) throw new Error(`no row for ${item}`)
   return row
 }
@@ -106,9 +106,11 @@ describe('what the checklist shows', () => {
   it('writes the label and unit in Arabic, and keeps the digits Latin and left-to-right', async () => {
     seedFinding({ category: 'Brakes & Suspension', item: 'Brake Pads', measurements: [{ key: 'pad_thickness', hundredths: 300 }] })
     renderWithProviders(<WorkshopInspection />, { role: 'technician', language: 'ar' })
-    const figure = await screen.findByText('3 مم')
-    expect(figure).toHaveAttribute('dir', 'ltr')
-    expect(screen.getByText(/سماكة الفحمات/)).toBeInTheDocument()
+    // Once in the check's own row, once in the result panel.
+    const figures = await screen.findAllByText('3 مم')
+    expect(figures).toHaveLength(2)
+    for (const figure of figures) expect(figure).toHaveAttribute('dir', 'ltr')
+    expect(screen.getAllByText(/سماكة الفحمات/).length).toBeGreaterThan(0)
   })
 })
 
