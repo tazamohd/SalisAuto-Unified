@@ -7,7 +7,9 @@
  *  named one file (`server/src/auth/routes.ts`) and the second factor, the
  *  passkeys and the SSO live in the file beside it.
  *
- *  Run: `node --test tools/docs/tests/` — plain node:test, no dependency.
+ *  Run: `node --test tools/docs/tests/*.test.mjs` — plain node:test, no
+ *  dependency. A bare directory fails with MODULE_NOT_FOUND; pass the glob,
+ *  or this one file.
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -69,13 +71,27 @@ test('CAP-IDENTITY claims no permission module, because there is no `auth` one',
   assert.ok(identity, 'CAP-IDENTITY is in the capability map')
   assert.deepEqual(identity.modules, [], 'CAP-IDENTITY claims a permission module')
 
-  /* The enum the server enforces is the authority: 39 modules, and no
+  /* The enum the server enforces is the authority: 40 modules, and no
    * `auth` among them. A capability that named a module the API does not
-   * enforce would document a gate that does not exist. */
+   * enforce would document a gate that does not exist.
+   *
+   * The count is a tripwire, not a tally: it moves only after someone has
+   * read the new module and confirmed the claim above still holds. 39 → 40
+   * was `signonbehalf` (0187_customer_signing_alternatives), which gates
+   * `POST /estimates/:id/sign-on-behalf` — staff recording the customer's
+   * acceptance of an estimate. The claim is unaffected: that route is in
+   * the `signonbehalf` domain, not `auth`, and `model.mjs` pushes the
+   * module onto CAP-WORKSHOP beside `estimates`, so CAP-IDENTITY's module
+   * list is still empty. Signing on someone's behalf is a workshop
+   * authority over a document, not an identity-plane gate: it does not
+   * authenticate anyone, and the staff member is already authenticated as
+   * themselves. Compare `impersonation`, which does act on identity and is
+   * likewise not CAP-IDENTITY's — the identity plane stays pre-authorization
+   * and so holds no module, whoever else gates on identity downstream. */
   const rbac = readFileSync(join(P.root, 'packages/contract/src/rbac.ts'), 'utf8')
   const perms = rbac.slice(rbac.indexOf('export const PERMS'), rbac.indexOf('export const ROLE_META'))
   const modules = [...perms.matchAll(/^  '([a-z0-9-]+)':/gm)].map((m) => m[1])
-  assert.equal(modules.length, 39, 'the module enum changed; re-read this test')
+  assert.equal(modules.length, 40, 'the module enum changed; re-read this test')
   assert.ok(!modules.includes('auth'), 'the module enum has an `auth` entry after all')
 })
 

@@ -795,7 +795,7 @@
       "title": "agency-technical-writer",
       "desc": "Keep the hand-written docs true while the generated ones regenerate themselves.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D7"
       ]
