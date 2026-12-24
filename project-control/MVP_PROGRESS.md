@@ -68,7 +68,7 @@ requests and say in the pull request which audit ID it covers.
 | — | Composite tenant keys, ADR-009 (other session) | #568, #570, #573, #578 | | merged 23 and 24 Dec | 0188 to 0191 on main |
 | — | Date-dependent job card tests | #572 | | merged 24 Dec | none |
 | — | Permission limits that did not apply (other session) | #586 | | merged 24 Dec; replaces #569, which was closed without merging | 0195 on main |
-| — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 is open for the same fix and looks like a duplicate; the owner decides whether to close it | none |
+| — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 was the same fix and is closed as a duplicate | none |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
 
 **Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
@@ -115,10 +115,12 @@ The migration in #559 makes a part's cost required. It must not be applied to a 
 existing part has a cost. On each database, after a deploy of main that includes #591:
 
 1. Run `npm run db:backfill-part-costs` in `server/`. It writes nothing and lists the parts without a cost.
-2. Run it again with `--write` to fill in the costs that received purchase orders can prove.
+2. Run `npm run db:backfill-part-costs -- --write` to fill in the costs that received purchase orders can prove. The
+   separate `--` is needed: without it npm keeps `--write` to itself and nothing is written.
 3. Set the remaining costs by hand on Inventory ("Show unpriced parts", then "Set cost"). Parts that belong to a
    deleted organization cannot be reached there and need a direct database fix.
-4. Run it again until it reports 0 without a price and 0 failed. Only then is #559 safe to merge.
+4. Run step 1 again until its total line reads 0 priced, 0 without a price and 0 failed. A number above 0 under
+   "priced" in this run means costs were found but not written yet. Only at three zeros is #559 safe to merge.
 
 None of these steps has been run on staging or production yet.
 
