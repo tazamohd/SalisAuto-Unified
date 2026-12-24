@@ -2,16 +2,54 @@
  *  (`parseCsv`) and handing a document to the user as a download
  *  (`downloadCsv`). Shared by the reporting screens and `FinanceList`. */
 
-/** One cell, escaped for RFC-4180: quote when it holds a comma, quote or
- *  newline, and double any embedded quote. Everything is coerced to string
- *  first so a number or a boolean cannot slip through unquoted-but-unsafe. */
+/** A spreadsheet runs a cell that starts with `=`, `+`, `-`, `@`, a tab or a
+ *  carriage return as a formula. Customer names, notes and reasons are typed
+ *  by other people, so a text cell that starts with one of those characters is
+ *  exported with a leading apostrophe, and the spreadsheet reads it as text. */
+const FORMULA_START = /^[=+\-@\t\x0d]/
+
+/** A cell that holds a number this code wrote itself, and is never made
+ *  inert. A negative amount has to stay `-15.00`: a spreadsheet reads that as
+ *  minus fifteen, and reads `'-15.00` as a piece of text. So a figure takes
+ *  its own path rather than being guessed at from its shape — a customer
+ *  called "-15.00" is a name, and a name is text.
+ *
+ *  Wrap the figure: `num(fromHalalas(money.totalHalalas).toFixed(2))`. */
+export interface CsvNumber {
+  readonly csvNumber: string
+}
+
+/** Marks a cell as a number, so `toCsv` writes it as written. */
+export function num(value: string | number): CsvNumber {
+  return { csvNumber: typeof value === 'number' ? String(value) : value }
+}
+
+/** One cell, escaped for RFC-4180 and made safe for a spreadsheet. A text cell
+ *  that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is run as a
+ *  formula when the file is opened; so a single quote goes in front of it
+ *  first and the cell reads as text. A figure is left exactly as written, and
+ *  a figure is either marked with `num(...)` or is a plain JavaScript number:
+ *  the type says it is a number, so its shape never has to be guessed at.
+ *  Then the cell is quoted when it holds a comma, quote or newline, and any
+ *  embedded quote is doubled. Everything is coerced to string first so a
+ *  boolean cannot slip through unquoted-but-unsafe.
+ *
+ *  A plain number is a figure because nothing else can be one: a text cell
+ *  reaches this function as a string, so `-15.00` typed as text keeps its
+ *  apostrophe and a `-15` passed as a number keeps its sign. */
+/** RFC-4180 quoting: quote when the cell holds a comma, a quote or a newline,
+ *  and double an embedded quote. */
+function quote(text: string): string {
+  return /[",\n\x0d\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
 function csvCell(value: unknown): string {
-  const raw = value == null ? '' : String(value)
-  /* A spreadsheet runs a cell that opens with one of these as a formula, and a
-   * customer's name is text somebody typed. An apostrophe makes it text; a
-   * number or a phone keeps its sign. */
-  const text = /^[=+\-@\t\r]/.test(raw) && !/^[+-]?\d[\d ,.]*%?$/.test(raw) ? `'${raw}` : raw
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+  if (value != null && typeof value === 'object' && 'csvNumber' in value) {
+    return quote(String((value as CsvNumber).csvNumber))
+  }
+  if (typeof value === 'number') return quote(String(value))
+  const text = value == null ? '' : String(value)
+  return quote(FORMULA_START.test(text) ? `'${text}` : text)
 }
 
 /** A CSV document from a header row and body rows. Pure — returns the text so a

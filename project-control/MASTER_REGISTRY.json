@@ -1457,7 +1457,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance",
+        "accounting/reports/statements",
         "chartOfAccounts",
         "expenses",
         "invoices",
@@ -4374,7 +4374,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance",
+        "accounting/reports/statements",
         "chartOfAccounts",
         "customers",
         "expenses",
@@ -4520,6 +4520,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/statements",
         "accounting/reports/trial-balance",
         "appointments",
         "chartOfAccounts",
@@ -4598,7 +4599,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance",
+        "accounting/reports/statements",
         "chartOfAccounts",
         "expenses",
         "invoices",
@@ -7467,9 +7468,6 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "chartOfAccounts",
-        "expenses",
-        "invoices",
         "jobs",
         "technicians"
       ],
@@ -11872,6 +11870,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/statements",
         "accounting/reports/trial-balance",
         "chartOfAccounts",
         "expenses",
@@ -27960,7 +27959,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance"
+        "accounting/reports/statements"
       ],
       "crud": {
         "create": false,

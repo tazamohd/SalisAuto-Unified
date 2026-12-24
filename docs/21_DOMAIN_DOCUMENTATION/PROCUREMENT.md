@@ -87,7 +87,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 8 |
 | GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 5 |
-| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 15 |
+| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 16 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 4 |
