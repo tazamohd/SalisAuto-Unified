@@ -192,6 +192,7 @@ describe('the evaluation drafts requisitions — and only drafts', () => {
       name: 'Cabin Filter (Hyundai)',
       sku: 'CF-HY-777',
       priceHalalas: 6000,
+      costHalalas: 4000,
       openingStock: 2,
     })
     expect(part.statusCode, part.body).toBe(201)
@@ -278,6 +279,7 @@ describe('the evaluation drafts requisitions — and only drafts', () => {
       name: 'Wiper Blade 22"',
       sku: 'WB-22-001',
       priceHalalas: 3500,
+      costHalalas: 2500,
       openingStock: 0,
     })
     await call('POST', '/reorder-rules', parts, {
