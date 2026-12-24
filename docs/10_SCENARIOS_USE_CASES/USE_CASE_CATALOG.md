@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-387 behavioural use cases.
+392 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -234,6 +234,11 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-INVOICES-ID-ISSUE | POST /invoices/:id/issue | owner, manager, accountant, test | invoices:e | yes | — | — | — | `server/src/routes/invoices.ts` |
 | UC-POST-INVOICES-ID-PAYMENTS | POST /invoices/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-JOB-CARDS-ID-DELIVERY-SIGNOFF | POST /job-cards/:id/delivery-signoff | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/delivery.ts` |
+| UC-POST-JOB-CARDS-ID-DIAGNOSTIC-COPIES | POST /job-cards/:id/diagnostic-copies | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/diagnostics.ts` |
+| UC-POST-JOB-CARDS-ID-DIAGNOSTIC-FINDINGS | POST /job-cards/:id/diagnostic-findings | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/diagnostics.ts` |
+| UC-POST-JOB-CARDS-ID-DIAGNOSTIC-LABOUR | POST /job-cards/:id/diagnostic-labour | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/diagnostics.ts` |
+| UC-POST-JOB-CARDS-ID-DIAGNOSTIC-PARTS | POST /job-cards/:id/diagnostic-parts | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/diagnostics.ts` |
+| UC-POST-JOB-CARDS-ID-DIAGNOSTIC-STAGES | POST /job-cards/:id/diagnostic-stages | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/diagnostics.ts` |
 | UC-POST-JOB-CARDS-ID-GATE-PASS | POST /job-cards/:id/gate-pass | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/gate-pass.ts` |
 | UC-POST-JOB-CARDS-ID-INSPECTION-FINDINGS | POST /job-cards/:id/inspection-findings | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/inspection.ts` |
 | UC-POST-JOB-CARDS-ID-PART-WARRANTIES | POST /job-cards/:id/part-warranties | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/part-warranties.ts` |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 67931,
-      "lines": 423,
+      "bytes": 68908,
+      "lines": 428,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1256,8 +1256,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 34533,
-      "lines": 256,
+      "bytes": 35149,
+      "lines": 261,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1817,8 +1817,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 37428,
-      "lines": 643,
+      "bytes": 37854,
+      "lines": 648,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

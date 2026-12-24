@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-12-23 · 921 documents, 277 in the numbered architecture
+**Sources as of:** 2026-12-24 · 921 documents, 277 in the numbered architecture
 
 ## Start here
 
@@ -22,7 +22,7 @@ An executive or an agent should be able to understand the state of this project 
 | [Business capability map](../07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md) | What the product does, by capability |
 | [Master architecture](../14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md) | How it is built, current versus target |
 | [Requirements traceability](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Objective → capability → API → test, and where the chain breaks |
-| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 1584-endpoint surface and its cross-cutting contract |
+| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 1589-endpoint surface and its cross-cutting contract |
 | [RBAC matrix](../19_SECURITY/RBAC_MATRIX.md) | Who may do what, and the six-letter grant alphabet |
 | [Production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) | What still blocks a release |
 
@@ -109,7 +109,7 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | --- | --- | --- |
 | `project-control/ENTITY_REGISTRY.json` | 292 tables with every column | `server/src/db/schema/` |
 | `project-control/RELATIONSHIP_REGISTRY.json` | 880 relationships, declared versus inferred | `server/src/db/schema/` |
-| `project-control/API_REGISTRY.json` | 1584 endpoints with guards and scopes | the route files |
+| `project-control/API_REGISTRY.json` | 1589 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 600 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 157 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 106 lifecycles | `packages/contract/src/entities/*.ts` |
