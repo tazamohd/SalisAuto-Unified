@@ -58,7 +58,7 @@ Active vendor relationships: 12-15 vendors across 6 categories.
 
 | Service               | Primary Vendor | Alternative              | Monthly Cost (SAR) |
 |-----------------------|----------------|--------------------------|---------------------|
-| Frontend hosting + CDN| Vercel         | GitHub Pages (static fallback) | not yet costed      |
+| Frontend hosting + CDN| Vercel         | None                     | not yet costed      |
 | DNS                   | Vercel DNS     | --                       | not yet costed      |
 | Database (managed)    | Neon           | --                       | not yet costed      |
 | Object storage        | NOT RECORDED   | --                       | not yet costed      |
@@ -76,10 +76,8 @@ Active vendor relationships: 12-15 vendors across 6 categories.
 >
 > - **Frontend hosting + CDN — evidenced in the repository.** `vercel.json` is
 >   the live config. Netlify has been dropped entirely — `netlify.toml` is
->   deleted and the build no longer targets it. `.github/workflows/deploy-pages.yml`
->   publishes the same build to GitHub Pages on every push to `main`, which is
->   the only remaining alternative, and it is a static fallback rather than a
->   drop-in replacement (no previews, no edge configuration of its own).
+>   deleted and the build no longer targets it. The GitHub
+>   Pages mirror was retired on 2026-12-24, so there is no alternative today.
 >   Vercel's edge network provides the CDN, so CDN is no longer a separate line
 >   item or a separate bill.
 > - **DNS — confirmed by the maintainer, 2026-09-16.** Vercel DNS. The
@@ -331,7 +329,7 @@ Active vendor relationships: 12-15 vendors across 6 categories.
 
 | Service             | Primary Vendor | Alternative Ready? | Switch Time | Risk Level |
 |---------------------|----------------|---------------------|-------------|------------|
-| Frontend hosting    | Vercel         | GitHub Pages (static)| 1-2 weeks  | Medium     |
+| Frontend hosting    | Vercel         | No                  | not assessed | Medium     |
 | DNS                 | Vercel DNS     | any DNS provider    | 1-2 days    | Low        |
 | Database            | Neon           | any managed Postgres| 1-2 weeks   | Medium     |
 | Payment processing  | Stripe         | Moyasar (evaluated) | 4-6 weeks   | High       |

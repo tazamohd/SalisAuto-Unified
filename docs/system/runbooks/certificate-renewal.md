@@ -216,14 +216,14 @@ pm2 restart salis-api
 
 ### Phase 3: Renew Frontend TLS
 
-**Step 6.** Frontend TLS on GitHub Pages or Vercel is managed automatically by the hosting provider. Verify the certificate is valid:
+**Step 6.** Frontend TLS on Vercel is managed automatically by the hosting provider. Verify the certificate is valid:
 
 ```bash
 echo | openssl s_client -connect app.salisauto.com:443 -servername app.salisauto.com 2>/dev/null \
   | openssl x509 -noout -subject -issuer -dates
 ```
 
-**Step 7.** If using a custom domain with GitHub Pages, verify the CNAME record is correct and GitHub has provisioned the certificate.
+**Step 7.** If using a custom domain, verify its DNS record points to Vercel and Vercel has provisioned the certificate.
 
 ### Phase 4: Validate Certificate Chain
 
