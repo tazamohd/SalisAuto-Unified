@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1243 spec files containing 11820 test cases.
+1244 spec files containing 11828 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,12 +22,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 905 | 8500 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 905 | 8503 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 71 | 743 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 58 | 707 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 499 | Stock movement, reservation, procurement receipt arithmetic |
-| SECURITY | 22 | 359 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
 
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 412 | 5263 |
-| app | 629 | 5089 |
+| server | 412 | 5264 |
+| app | 629 | 5092 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -225,7 +225,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/admin-data-backup-import-export.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/admin-profile-demo.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/admin-profile.test.tsx` | UNIT_OR_API | 4 | owner |
-| `app/tests/admin-roles-permissions-matrix.test.tsx` | UNIT_OR_API | 5 | owner, manager, advisor |
+| `app/tests/admin-roles-permissions-matrix.test.tsx` | UNIT_OR_API | 7 | owner, manager, advisor |
 | `app/tests/admin-system-status.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/admin-tools-scanner-voice-gap.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/admin-users-teams.test.tsx` | UNIT_OR_API | 3 | owner, parts, hr, qc, technician |
@@ -257,7 +257,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/close-month.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/compliance-tax-screens.test.tsx` | UNIT_OR_API | 28 | accountant, owner, superadmin, manager, test, technician, frontdesk, parts, advisor, qc, hr, customer, supplier |
 | `app/tests/component/a11y-regions.test.tsx` | ACCESSIBILITY | 7 | — |
-| `app/tests/component/access-policy-panel.test.tsx` | UNIT_OR_API | 12 | advisor, owner, technician |
+| `app/tests/component/access-policy-panel.test.tsx` | UNIT_OR_API | 13 | advisor, owner, technician |
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/accounting-accounts-payable.test.tsx` | UNIT_OR_API | 4 | accountant |
 | `app/tests/component/accounting-receipts.test.tsx` | UNIT_OR_API | 5 | owner, technician |
@@ -868,6 +868,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/parts-network.test.ts` | CONTRACT | 25 | — |
 | `packages/contract/test/payment-term-key.test.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `packages/contract/test/procurement.test.ts` | INVENTORY_INTEGRITY | 22 | — |
+| `packages/contract/test/rbac-matrix-modules.test.ts` | SECURITY | 4 | manager, owner |
 | `packages/contract/test/stage-gates.test.ts` | CONTRACT | 12 | qc, owner, manager, advisor, technician |
 | `packages/contract/test/stock-posting.test.ts` | CONTRACT | 12 | — |
 | `packages/contract/test/tax.test.ts` | CONTRACT | 15 | — |
@@ -1189,7 +1190,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/push-notifications.test.ts` | UNIT_OR_API | 30 | advisor, owner, customer, test |
 | `server/tests/qc-summary.test.ts` | UNIT_OR_API | 5 | qc, manager, technician, owner, hr, customer |
 | `server/tests/rbac-lab.test.ts` | SECURITY | 4 | — |
-| `server/tests/rbac-matrix-enforcement.test.ts` | SECURITY | 42 | owner, accountant, supplier, manager, technician, customer |
+| `server/tests/rbac-matrix-enforcement.test.ts` | SECURITY | 43 | owner, accountant, supplier, manager, advisor, technician, customer |
 | `server/tests/rbac-matrix-org-level-migration.test.ts` | SECURITY | 3 | manager, hr |
 | `server/tests/rbac-parity.test.ts` | SECURITY | 4 | — |
 | `server/tests/reconcile.test.ts` | UNIT_OR_API | 4 | owner, accountant |

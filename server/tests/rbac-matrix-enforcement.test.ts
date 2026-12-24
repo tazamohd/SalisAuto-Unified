@@ -173,6 +173,67 @@ describe('DB cells override static PERMS in both directions', () => {
   })
 })
 
+describe('which modules a cell may name', () => {
+  /* Both were missing from `rbacModule` while `PERMS` enforced them, so the
+   * editor drew the row and the server refused the save. */
+  it.each([
+    ['receiving', 'manager', 've'],
+    ['signonbehalf', 'advisor', ''],
+  ])('accepts and applies an override on %s', async (module, role, actions) => {
+    const headers = await authHeaders('owner')
+    expect(PERMS[module as keyof typeof PERMS][role as 'manager']).not.toBe(actions)
+
+    /* The editor PATCHes first and creates on 404, so both must know the module. */
+    const patch = await harness.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/admin/rbac-matrix/${module}/${role}`,
+      headers,
+      payload: { actions },
+    })
+    expect(patch.statusCode, patch.body).toBe(404)
+
+    const create = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix',
+      headers,
+      payload: { module, role, actions },
+    })
+    expect(create.statusCode, create.body).toBe(201)
+
+    const matrix = await loadPermissionMatrix(harness.handle.db, principal())
+    expect(matrix[module]?.[role]).toBe(actions)
+  })
+
+  it('refuses every write on impersonation, which is not a tenant\u2019s to grant', async () => {
+    const headers = await authHeaders('owner')
+    const patch = await harness.app.inject({
+      method: 'PATCH',
+      url: '/api/v1/admin/rbac-matrix/impersonation/owner',
+      headers,
+      payload: { actions: 'vcd' },
+    })
+    expect(patch.statusCode, patch.body).toBe(400)
+    expect(patch.body).toContain('Unknown module')
+
+    const create = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix',
+      headers,
+      payload: { module: 'impersonation', role: 'owner', actions: 'vcd' },
+    })
+    expect(create.statusCode, create.body).toBe(400)
+
+    const bulk = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/admin/rbac-matrix/bulk',
+      headers,
+      payload: { matrix: { impersonation: { owner: 'vcd' } } },
+    })
+    expect(bulk.statusCode, bulk.body).toBe(400)
+    expect(bulk.body).toContain('Unknown module: impersonation')
+  })
+})
+
 describe('cache invalidation and soft-delete', () => {
   it('applies a create on the next request (cache invalidated)', async () => {
     const token = await harness.token('owner')

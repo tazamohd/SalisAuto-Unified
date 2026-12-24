@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 
@@ -202,6 +202,18 @@ describe('AccessPolicyPanel', () => {
         expect.objectContaining({ userId: '01JUSER1', module: 'customers', actions: 'v' }),
       ),
     )
+  })
+
+  it('does not offer a module the organization may not override', async () => {
+    live.getAccessPolicy.mockResolvedValue({
+      policy: { accessModel: 'role_user', branchConfinement: 'off' },
+      configured: true,
+      activeAccessModels: ['role', 'role_user'],
+    })
+    renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
+    const options = within(await screen.findByLabelText('Module'))
+    expect(options.getByRole('option', { name: 'signonbehalf' })).toBeInTheDocument()
+    expect(options.queryByRole('option', { name: 'impersonation' })).toBeNull()
   })
 
   it('refuses to save without a person, and does not call the API', async () => {
