@@ -2124,4 +2124,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "No parts on this estimate.": "لا توجد قطع في عرض السعر هذا.",
   "No labour on this estimate.": "لا توجد عمالة في عرض السعر هذا.",
   "The inspection left nothing more to offer the customer.": "لم يترك الفحص أعمالًا أخرى لعرضها على العميل.",
+  "Hourly rate": "سعر الساعة",
 }

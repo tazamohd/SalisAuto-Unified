@@ -9,7 +9,7 @@ import { useBiLabel } from '@/components/ui/BiLabel'
 import { Money } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { Panel } from '@/components/ui/FieldGrid'
-import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { WORKSHOP_STAGES, WorkflowStepper, type WorkshopStage } from '@/components/ui/WorkflowStepper'
 import { EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -98,7 +98,9 @@ export function WorkshopEstimate() {
   const ref = estimate?._id ?? estimate?.id
   /* The shell's phone app bar names the page and the quote; this screen draws
    * no header of its own above the page's `h1`. */
-  useMobileAppBar({ title: t('Cost Estimate'), caption: estimate?.id })
+  const step = WORKSHOP_STAGES.indexOf(stage.stageLabel as WorkshopStage) + 1
+  const caption = [estimate?.id, step > 0 ? `${step} ${t('of')} ${WORKSHOP_STAGES.length}` : null].filter(Boolean).join(' · ')
+  useMobileAppBar({ title: t('Cost Estimate'), caption: caption || undefined })
   const { vehicle } = useJobVehicle(stage.job)
 
   /* Line items are a sub-resource, not a collection — fetched directly, same
@@ -184,7 +186,10 @@ export function WorkshopEstimate() {
   const validity = estimate ? estimateValidity(estimate) : null
   const lapsed = validity?.kind === 'lapsed'
   const limit = roleMeta.limit
-  const linesLoading = estimates.isLoading || (Boolean(ref) && lines.isLoading)
+  /* The estimates and findings are asked for by job card, so until the card is
+   * read nothing about them is known: not "none", and not zero. */
+  const cardUnread = !stage.job
+  const linesLoading = stage.loading || estimates.isLoading || (Boolean(ref) && lines.isLoading)
   /* What an empty group says. A read that failed is an error with a retry,
    * never "no lines". */
   const emptyGroup = (none: string) =>
@@ -199,7 +204,7 @@ export function WorkshopEstimate() {
         icon="ReceiptText"
         title={t('No line items to show')}
         description={
-          estimates.isError
+          cardUnread || estimates.isError
             ? t('The estimate could not be loaded.')
             : !ref
               ? t('No estimate is linked to this job card yet.')
@@ -267,7 +272,7 @@ export function WorkshopEstimate() {
   const pageSummary = useBiLabel('Summary').both
 
   /* A total that has not been read is not a zero. */
-  const totalsUnread = estimates.isLoading || estimates.isError
+  const totalsUnread = cardUnread || estimates.isLoading || estimates.isError
   const money = (sar: number, className?: string) =>
     pricesHidden || totalsUnread ? '—' : <Money sar={sar} className={className} />
   const previewPdf = estimate
@@ -404,7 +409,7 @@ export function WorkshopEstimate() {
           </span>
         }
       >
-        {jobFindings.isLoading ? (
+        {stage.loading || jobFindings.isLoading ? (
           <Loading inline label="Loading saved findings..." />
         ) : jobFindings.isError ? (
           <ErrorState
@@ -412,6 +417,8 @@ export function WorkshopEstimate() {
             description={refusalText(jobFindings.error, t, rtl)}
             onRetry={() => void jobFindings.refetch()}
           />
+        ) : cardUnread ? (
+          <EmptyState icon="SearchCheck" title="The findings could not be loaded." />
         ) : openFindings.length === 0 ? (
           <EmptyState
             icon="SearchCheck"
@@ -452,7 +459,7 @@ export function WorkshopEstimate() {
           <SumLine label={t('Subtotal')}>{money(subtotal, 'font-semibold')}</SumLine>
           {discount > 0 ? <SumLine label={t('Discount')}>{money(-discount, 'font-semibold')}</SumLine> : null}
           <SumLine label={t('VAT (15%)')}>{money(vat, 'font-semibold')}</SumLine>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-border pt-2.5 text-xl font-extrabold text-heading">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-border pt-2.5 text-xl font-extrabold text-heading lg:text-2xl">
             <span>{t('Grand Total')}</span>
             {money(grandTotal, 'font-extrabold')}
           </div>

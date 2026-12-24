@@ -42,15 +42,15 @@ export function EstimateLineTables({
 
   const partsColumns: Column<EstimateLineRow>[] = [
     { header: 'Description', cell: name },
-    { header: 'Quantity', cell: (row) => String(row.qty) },
-    { header: 'Unit Price', cell: (row) => price(row.unitPriceHalalas) },
-    { header: 'Total', cell: amount },
+    { header: 'Quantity', align: 'end', className: 'font-mono', cell: (row) => String(row.qty) },
+    { header: 'Unit Price', align: 'end', cell: (row) => price(row.unitPriceHalalas) },
+    { header: 'Total', align: 'end', cell: amount },
   ]
   const labourColumns: Column<EstimateLineRow>[] = [
     { header: 'Description', cell: name },
-    { header: 'Hours', cell: (row) => row.qty.toFixed(1) },
-    { header: 'Rate', cell: (row) => price(row.unitPriceHalalas) },
-    { header: 'Total', cell: amount },
+    { header: 'Hours', align: 'end', className: 'font-mono', cell: (row) => row.qty.toFixed(1) },
+    { header: 'Hourly rate', align: 'end', cell: (row) => price(row.unitPriceHalalas) },
+    { header: 'Total', align: 'end', cell: amount },
   ]
   const cardHeader = (row: EstimateLineRow) => (
     <MobileCardHeader
@@ -90,7 +90,7 @@ export function EstimateLineTables({
             <>
               {cardHeader(row)}
               <MobileCardRow label={t('Hours')} value={row.qty.toFixed(1)} />
-              <MobileCardRow label={t('Rate')}>{price(row.unitPriceHalalas)}</MobileCardRow>
+              <MobileCardRow label={t('Hourly rate')}>{price(row.unitPriceHalalas)}</MobileCardRow>
             </>
           )}
         />

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1294 spec files containing 12385 test cases.
+1294 spec files containing 12386 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 945 | 8954 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 945 | 8955 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 76 | 799 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 747 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 431 | 5481 |
-| app | 656 | 5410 |
+| app | 656 | 5411 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -592,7 +592,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-diagnostic-report.test.tsx` | UNIT_OR_API | 7 | advisor |
 | `app/tests/component/workshop-diagnostic-write.test.tsx` | UNIT_OR_API | 9 | advisor |
 | `app/tests/component/workshop-draft-lines.test.tsx` | UNIT_OR_API | 4 | advisor |
-| `app/tests/component/workshop-estimate-board.test.tsx` | UNIT_OR_API | 16 | manager |
+| `app/tests/component/workshop-estimate-board.test.tsx` | UNIT_OR_API | 17 | manager |
 | `app/tests/component/workshop-estimate-detail.test.tsx` | UNIT_OR_API | 7 | owner, advisor |
 | `app/tests/component/workshop-estimate-header.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-estimate-validity.test.tsx` | UNIT_OR_API | 7 | manager |

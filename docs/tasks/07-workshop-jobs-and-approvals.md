@@ -596,6 +596,7 @@ Evidence (2026-12-24, A015; ready to close):
   - Declining a line did not lock the estimate, so it could record a line an edit had just removed.
   - The oldest estimate on the card was shown, even a rejected one.
   - When the estimates could not be read, the form to create another was offered, and totals read zero.
+  - For a job card that was loading, missing or unreadable, the summary read zero and the screen said there was no estimate and there were no findings.
   - A canned job could be applied before the stored lines had been read, which would have replaced them.
   - Refusals were shown in English to an Arabic reader. The Arabic half of the Send label was unreadable on orange.
 - **Tests.** `server/tests/estimate-edit-rules.test.ts`, `app/tests/component/workshop-estimate-board.test.tsx`, `app/tests/unit/estimate-eligibility.test.ts`, `app/e2e/quadrants/Estimate.spec.ts`, and `app/e2e/live/{ra6-estimate-create-send,workshop-full-flow,journey.full}.spec.ts` against the real server.

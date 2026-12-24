@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1294,
-    "cases": 12385,
+    "cases": 12386,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 799,
       "SECURITY": 364,
-      "UNIT_OR_API": 8954,
+      "UNIT_OR_API": 8955,
       "CONTRACT": 747,
       "DATA_FIDELITY": 23
     }
@@ -18153,10 +18153,11 @@
         "sends by a channel choice, shows the number, and opens the printable quote",
         "names a line in Arabic first for an Arabic reader, with the English under it",
         "says an unread total and unread lines are unread, with a retry, not zero or none",
+        "claims no total, no findings and no estimate for a job card it could not read",
         "offers to read the lines again after a failure",
         "does not offer work the supervisor declined"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,

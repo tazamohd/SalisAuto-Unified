@@ -28,6 +28,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
       return { rows: rows(key), page: { page: 1, pageSize: 200, total: rows(key).length, totalPages: 1 } }
     },
     async get(id: string) {
+      if (h.failing.has(key)) throw new actual.RepositoryError('forbidden', 'English from the server.')
       const row = rows(key).find((r: { _id?: string; id?: string }) => r._id === id || r.id === id)
       if (!row) throw new actual.RepositoryError('not_found', 'No record.')
       return row
@@ -107,7 +108,7 @@ beforeEach(() => {
     customers: [{ _id: 'CU1', id: 'C-1', name: 'Noura Al-Qahtani', phone: '+966 55 482 1190' }],
     estimates: [estimate({})],
     inspectionFindings: [
-      { _id: 'F1', jobCardId: 'J1', category: 'brakes', item: 'Brake pads worn', severity: 'attention', estimateLineId: null },
+      { _id: 'F1', jobCardId: 'J1', category: 'brakes', item: 'Brake pads worn', itemAr: 'تآكل فحمات الفرامل', severity: 'attention', estimateLineId: null },
     ],
     cannedJobs: [{ _id: 'CJ1', name: 'Oil package', priceHalalas: 9_000, active: true }],
     parts: [],
@@ -204,7 +205,7 @@ describe('writing the lines', () => {
     const [, lines] = h.replaced[0]!
     expect(lines[0]).toMatchObject({ id: 'L1', description: 'Front pads', descriptionAr: 'فحمات أمامية' })
     expect(lines[0]).not.toHaveProperty('findingId')
-    expect(lines[1]).toMatchObject({ findingId: 'F1', description: 'Brake pads worn', unitPriceHalalas: 9_500 })
+    expect(lines[1]).toMatchObject({ findingId: 'F1', description: 'Brake pads worn', descriptionAr: 'تآكل فحمات الفرامل', unitPriceHalalas: 9_500 })
     expect(lines[1]).not.toHaveProperty('id')
   })
 
@@ -267,6 +268,15 @@ describe('the board’s details', () => {
     render()
     await screen.findByText('The estimate could not be loaded.', { selector: '[role=alert] *' })
     expect(screen.queryByText(/0\.00/)).toBeNull()
+  })
+
+  it('claims no total, no findings and no estimate for a job card it could not read', async () => {
+    h.failing.add('jobs')
+    render()
+    expect(await screen.findByText('The findings could not be loaded.')).toBeInTheDocument()
+    expect(screen.queryByText(/0\.00/)).toBeNull()
+    expect(screen.queryByText('No findings')).toBeNull()
+    expect(screen.queryByText('No estimate is linked to this job card yet.')).toBeNull()
   })
 
   it('offers to read the lines again after a failure', async () => {

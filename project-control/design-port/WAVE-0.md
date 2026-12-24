@@ -954,7 +954,12 @@ board.
 >   `tests/unit/derivations.test.ts`. The approval panel keeps the title "Customer approval".
 > - **Smaller than the board:** the page title and group headings follow the other stage screens.
 >   On a phone a line is a card, not a divided row. The status chip and summary rows are in the
->   reader's language only. The labour rate has no "/hr"; its column is "Rate" beside "Hours".
+>   reader's language only. The labour rate has no "/hr"; its column is "Hourly rate".
+>   Validity, the channels, Preview PDF and "Customer optional" are also in one language.
+> - **Shared components as they are:** the channel choice is the app's pill `Chip`, and each line
+>   table keeps `DataTable`'s own border inside its panel. Send is worded "Send approval link" on
+>   every channel, because a link is what goes out.
+> - **A card that could not be read** shows no total, no findings and no "no estimate" claim.
 
 **Estimate — DONE, both compositions.** Stage 3, against `Estimate.dc.html` and
 `Estimate.Mobile.dc.html`. Registered as **`WorkshopEstimate`** at `/workshop-estimate`, module
@@ -1020,8 +1025,8 @@ fabricated numbers."* Zero is the sum of no lines. **The recorded decision won a
 reverted** — worth knowing because the test reads as a pin on the old screen's arithmetic and is
 actually a decision about honesty.
 
-The board's label for that row is **"Total"**, so that is what it says; it read "Grand Total"
-before.
+The board's label for that row is "Total". The screen keeps **"Grand Total"**; see the BOARD-010
+note above.
 
 #### Kept though neither board draws them
 
