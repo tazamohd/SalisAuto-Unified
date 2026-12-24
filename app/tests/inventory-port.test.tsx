@@ -111,13 +111,17 @@ describe('the board’s toolbar and figures', () => {
     for (const row of rows) expect(within(row).getByText(zone.value)).toBeInTheDocument()
   })
 
-  it('says the fixture stock is valued at sell price, because it carries no cost', async () => {
+  it('says the fixture stock is valued at cost, and names the parts nobody priced', async () => {
     renderWithProviders(<Inventory api={null} />)
     await loaded()
     const figures = screen.getByRole('region', { name: /key figures/i })
     const value = within(figures).getByRole('group', { name: /stock value/i })
-    expect(within(value).getByText(/on hand at sell price/i)).toBeInTheDocument()
-    expect(within(value).queryByText(/at cost/i)).not.toBeInTheDocument()
+    /* The books' figure, not the sell price. A part with no cost on record
+     * counts as zero, so the tile names how many of them there are instead
+     * of letting the number stand for the whole stock. */
+    expect(within(value).getByText(/at cost/i)).toBeInTheDocument()
+    expect(within(value).getByText(/parts have no cost on record/i)).toBeInTheDocument()
+    expect(within(value).queryByText(/on hand at sell price/i)).not.toBeInTheDocument()
   })
 
   it('shows units on hand instead of a value to a role that may see neither price nor cost', async () => {

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1223,
-    "cases": 11632,
+    "suites": 1228,
+    "cases": 11689,
     "byKind": {
-      "INVENTORY_INTEGRITY": 467,
+      "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8414,
+      "UNIT_OR_API": 8439,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
     }
@@ -12988,6 +12988,37 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-OPEN-PURCHASE-ORDERS-TEST-TSX",
+      "file": "app/tests/component/open-purchase-orders.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the open purchase orders"
+      ],
+      "cases": [
+        "counts the three open statuses and nothing else, in the portal",
+        "counts the same orders on the parts dashboard",
+        "counts the same orders on the procurement dashboard"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/procurement-portal",
+          "norm": "procurement-portal"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-OPERATIONAL-LISTS-SCALE-TEST-TSX",
       "file": "app/tests/component/operational-lists-scale.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15828,6 +15859,7 @@
       ],
       "cases": [
         "sends the chosen job, the part, the quantity and the reason",
+        "picks the part from the catalogue rather than typing a SKU",
         "shows the server’s refusal instead of a success",
         "lists requested, approved, declined and issued parts with the decision note, and no prices",
         "names the open decision and offers no approval while D-096 is unset",
@@ -15840,7 +15872,7 @@
         "keeps the loading, empty and no-API states on a phone",
         "says so on a phone when the read fails"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -19570,7 +19602,7 @@
         "draws none either when the server says the role cannot see orders",
         "reads every page, chips the parts on order, filters to them, and stops offering Reorder",
         "narrows the list to one warehouse zone",
-        "says the fixture stock is valued at sell price, because it carries no cost",
+        "says the fixture stock is valued at cost, and names the parts nobody priced",
         "shows units on hand instead of a value to a role that may see neither price nor cost",
         "draws the breadcrumb and the board’s title",
         "heads the screen with the low and out counts, and keeps the cards tappable"
@@ -19717,6 +19749,27 @@
         "parts",
         "technician"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-INVENTORY-STOCK-COST-TEST-TSX",
+      "file": "app/tests/inventory-stock-cost.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the stock valuation",
+        "the count of parts with no cost"
+      ],
+      "cases": [
+        "values the stock at cost, counting a part with no cost as zero",
+        "still keeps the cost away from a role that may not see it",
+        "warns on the stock tile when a part carries no cost",
+        "says nothing extra when every part carries a cost",
+        "says one and many in English",
+        "says one, two, few, many and other in Arabic"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-INVENTORY-TRANSPORT-TEST-TS",
@@ -20701,9 +20754,11 @@
       ],
       "cases": [
         "prefills what is outstanding and books it under an idempotency key",
+        "sends the reader back to the purchase-order list, not to the order form",
         "asks for over-receipt approval before sending overReceiptApproved",
         "tells a role that may view but not receive why it cannot",
         "issues an approved part request waiting on one of the order SKUs",
+        "says the server's refusal of an issue in the reader's language",
         "shows the empty state for an order with no lines",
         "shows a load error with Retry when the order cannot be read",
         "keeps the barcode scan, short-delivery choice and invoice photo as not-available regions",
@@ -20734,7 +20789,7 @@
         "reads the part from ?id=",
         "with no part offers the parts to choose from rather than the first one"
       ],
-      "caseCount": 33,
+      "caseCount": 35,
       "touches": [
         {
           "method": null,
@@ -20745,6 +20800,11 @@
           "method": null,
           "path": "/goods-receipt/:poId",
           "norm": "goods-receipt/*"
+        },
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
         },
         {
           "method": null,
@@ -21347,15 +21407,19 @@
       "kind": "INVENTORY_INTEGRITY",
       "surface": "app",
       "describes": [
-        "the purchase-order board — sending an order to the supplier"
+        "the purchase-order board — sending an order to the supplier",
+        "the purchase-order board — moving the expected date of an approved order"
       ],
       "cases": [
         "offers the send on an approved order and calls the server when it is confirmed",
         "does not send when the confirmation is dismissed",
         "offers no send on a draft order — it is not approved yet",
-        "offers no send to a role that may not edit procurement orders"
+        "offers no send to a role that may not edit procurement orders",
+        "says the server's refusal of a passed delivery date in the reader's language",
+        "saves the new date and nothing else",
+        "refuses a date that has passed without asking the server"
       ],
-      "caseCount": 4,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "procurement",
@@ -21785,6 +21849,7 @@
         "draws the breadcrumb, the title and the parts-flow stepper",
         "an empty order shows its empty state until a line is added",
         "the stepper moves a line’s quantity, its amount and the total, and stops at one",
+        "refuses an expected delivery date before the order date",
         "preselects the supplier the Suppliers screen linked with, and shows its contact",
         "a linked supplier past the list’s first page is read by id and named on the order",
         "a linked supplier that cannot be read blocks the order instead of saving its id as the name",
@@ -21793,7 +21858,7 @@
         "a role that may not raise orders sees the notice and the approvals panel, no form",
         "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -21809,6 +21874,34 @@
           "method": null,
           "path": "/parts-network/requests",
           "norm": "parts-network/requests"
+        }
+      ],
+      "touchesRoles": [
+        "procurement",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PURCHASE-ORDERS-LIST-TEST-TSX",
+      "file": "app/tests/purchase-orders-list.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the purchase-order list"
+      ],
+      "cases": [
+        "writes the dates with the app\\'s date formatter, not as API instants",
+        "writes the expected date as the day it names, for a reader west of Greenwich",
+        "offers a role that may raise an order the button to raise one",
+        "offers no button to a role that may not raise an order",
+        "flags an order that is late, and only an order that is late"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
         }
       ],
       "touchesRoles": [
@@ -25507,6 +25600,24 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-WORKSHOP-CALENDAR-DAY-TEST-TS",
+      "file": "app/tests/workshop-calendar-day.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the workshop's calendar day"
+      ],
+      "cases": [
+        "reads an evening instant as the next day, where UTC would still be on this one",
+        "reads an instant before the Riyadh midnight as the day before",
+        "reads a date column at UTC midnight as the day it was written for",
+        "has no day for a value that is not a date"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
       "file": "app/tests/workshop-delivery-close.test.tsx",
       "kind": "UNIT_OR_API",
@@ -25762,6 +25873,26 @@
         "isJobStage accepts precisely the contract stages"
       ],
       "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-TIME-ZONE-TEST-TSX",
+      "file": "app/tests/workshop-time-zone.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the workshop's time zone"
+      ],
+      "cases": [
+        "uses Asia/Riyadh only as the default",
+        "reads the day in the organization's zone when one is given",
+        "reads a stored date column as the day it was written, whatever the zone",
+        "uses the organization's recorded zone where the app knows it",
+        "falls back to Asia/Riyadh when the organization has not set a zone",
+        "falls back to Asia/Riyadh on a fixture build with no settings read"
+      ],
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": []
     },
@@ -26625,7 +26756,11 @@
       "describes": [
         "purchaseOrderSendBody",
         "checkPurchaseOrderSendable",
-        "PURCHASE_ORDER_STATUS_TRANSITIONS"
+        "checkPurchaseOrderExpectedDate",
+        "checkPurchaseOrderSendDate",
+        "checkPurchaseOrderAmendment",
+        "PURCHASE_ORDER_STATUS_TRANSITIONS",
+        "OPEN_PURCHASE_ORDER_STATUSES"
       ],
       "cases": [
         "takes an empty body — sending is an ordinary step, not an exception",
@@ -26635,10 +26770,23 @@
         "refuses an unapproved order — the approval is the control",
         "names an order that has already been sent",
         "refuses an order that is already receiving or received",
+        "lets an expected date on or after the order date through",
+        "refuses an expected date before the order date",
+        "checks nothing when there is no expected date, or no order date",
+        "says the same thing every time, so the screen can translate it",
+        "lets an expected date on or after the day the order is placed through",
+        "refuses an expected date that has passed, with the send step\\'s own sentence",
+        "lets a draft change anything",
+        "lets an approved order change its expected date and nothing else",
         "sends an approved order, and never a draft one",
-        "names every state the enum knows"
+        "names every state the enum knows",
+        "is exactly the orders whose goods have not all arrived",
+        "does not count a received order as open",
+        "does not count a draft or a closed order as open",
+        "names only statuses the purchase-order enum knows",
+        "leaves every status it does not name outside the open set"
       ],
-      "caseCount": 9,
+      "caseCount": 22,
       "touches": [],
       "touchesRoles": []
     },
@@ -41712,6 +41860,7 @@
       "cases": [
         "counts every part, so more than 25 records cannot hide behind the page size",
         "sums the money in exact integer halalas",
+        "values the stock at cost even where a part carries no cost, and says how many",
         "counts reserved units as on hand but not as available",
         "counts a part at or below its reorder level, and one with nothing on hand",
         "lists the same parts the count names, worst shortfall first",
@@ -41726,7 +41875,7 @@
         "does not count the other organization\\'s parts",
         "does not list the other organization\\'s low-stock parts"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [
         {
           "method": "GET",
@@ -46038,6 +46187,7 @@
       "cases": [
         "records a request on the technician’s own job, with the job and technician read from the records",
         "refuses another technician’s job as not found, and a delivered job as a rule",
+        "refuses a SKU that is not a part this organization carries",
         "needs a quantity and a reason",
         "is a technician’s act: a manager is not a technician here",
         "refuses every decision while D-096 is unset, and names the open decision",
@@ -46046,6 +46196,8 @@
         "declines with a note, and a declined request is final",
         "cannot issue an unapproved request, and books nothing trying",
         "reduces on-hand by the request’s quantity through one `out` ledger row, once",
+        "refuses to issue a part the request does not name, and books nothing",
+        "refuses an issue when the part the request names has left the catalogue, and books nothing",
         "obeys the stock rule: more than is on hand is refused and the request stays approved",
         "needs inventory:e — a manager-approved request is not issued by a technician",
         "asks for the part when the request names no SKU, and issues the one chosen",
@@ -46054,7 +46206,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 17,
+      "caseCount": 20,
       "touches": [
         {
           "method": "POST",
@@ -48638,11 +48790,12 @@
         "refuses a role with no procurement grant",
         "refuses a portal login, which holds procurement:v but not staff standing",
         "counts a draft as nothing and a received order as still open",
+        "does not count a received order as an open purchase order",
         "counts a closed order as nothing",
         "follows a requisition to a paid bill and reports both sums",
         "does not count them and does not list them"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": "GET",
@@ -49001,6 +49154,7 @@
       "describes": [
         "the seed carries a coherent golden path",
         "the requisition → PO lifecycle",
+        "an expected delivery date cannot be before the order date",
         "invariant: a purchase order cannot exceed the approval ceiling",
         "invariant: receiving quantity ≤ ordered quantity",
         "the send step — publishing an order to the supplier",
@@ -49010,6 +49164,10 @@
         "serves an ordered requisition, the PO raised from it, and a partial receipt",
         "creates, submits and approves a requisition, then raises a PO from it",
         "refuses to raise a PO from a requisition that is not approved",
+        "refuses a purchase order whose expected date has already passed",
+        "accepts an expected date that has not passed",
+        "refuses an edit that moves the expected date before the order",
+        "reads today in the organization's own time zone, not a fixed one",
         "refuses approval above the role ceiling and allows it below",
         "refuses the raiser approving their own order (segregation of duties)",
         "receives up to ordered, then refuses an over-receipt that is not approved",
@@ -49020,11 +49178,15 @@
         "refuses to send an order that is not approved",
         "refuses to send an order that names no supplier in the directory",
         "refuses to send the same order twice",
+        "refuses to send an order whose expected delivery date has passed, in words the sender can act on",
+        "lets the passed date of an approved order be moved, after which it can be sent",
+        "refuses an amended date that has already passed",
+        "answers 404 to another organization amending the date",
         "refuses a send from a role that may not edit procurement orders",
         "hides another organization’s requisition, PO and suppliers",
         "refuses a role without procurement access and serves one with it"
       ],
-      "caseCount": 16,
+      "caseCount": 24,
       "touches": [
         {
           "method": null,
@@ -49060,6 +49222,11 @@
           "method": null,
           "path": "/api/v1/procurement/requisitions/${id}/approve",
           "norm": "procurement/requisitions/*/approve"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/org-settings/org",
+          "norm": "org-settings/org"
         },
         {
           "method": null,

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { Language } from '@/data/types'
+import { DEFAULT_WORKSHOP_TIME_ZONE, workshopDayOf, workshopToday } from '@/lib/workshopTimeZone'
 
 /** Locale-aware dates and times, once.
  *
@@ -15,6 +16,32 @@ export function localeFor(language: Language): string {
 }
 
 export type DateStyle = 'short' | 'medium' | 'long'
+
+/** Today's calendar day, as the API's date columns carry it (`YYYY-MM-DD`).
+ *
+ *  Read in the workshop's time zone (`workshopTimeZone`): the organization's
+ *  own where the app knows it, Asia/Riyadh only as the default. A screen that
+ *  asks whether something is late — a purchase order whose goods have not
+ *  come — must ask it about the day the workshop is actually having, not
+ *  about the reader's. */
+export function todayIso(now: Date = new Date(), timeZone: string = DEFAULT_WORKSHOP_TIME_ZONE): string {
+  return workshopToday(timeZone, now)
+}
+
+/** The calendar day an instant falls on, as the API's date columns carry it.
+ *
+ *  Read in the workshop's own time zone, so a timestamp means the day the
+ *  workshop is having. A date column written at UTC midnight is a day rather
+ *  than an instant — `storedDay` reads that one. */
+export function workshopDay(
+  value: Date | string | null | undefined,
+  timeZone: string = DEFAULT_WORKSHOP_TIME_ZONE
+): string | null {
+  if (value == null || value === '') return null
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return workshopDayOf(date, timeZone)
+}
 
 type DateInput = Date | string | number | null | undefined
 
