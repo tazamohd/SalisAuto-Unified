@@ -253,6 +253,12 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPhone(normalizedPhone, otp)
     setBusy(false)
+    if ('mfaRequired' in result) {
+      /* The code was right and an authenticator is enrolled: as with a
+       * password, the server opened no session, only a ticket for the code screen. */
+      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+      return
+    }
     if (!result.ok) {
       toast.show({ title: t('Sign in failed'), description: t(phoneRefusal(result)), error: true })
       return

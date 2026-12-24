@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1288 spec files containing 12299 test cases.
+1288 spec files containing 12301 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 942 | 8918 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 942 | 8920 | Handler behaviour, repository seam, presentation |
 | E2E | 143 | 972 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 75 | 789 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 60 | 724 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 428 | 5430 |
-| app | 653 | 5375 |
+| server | 428 | 5431 |
+| app | 653 | 5376 |
 | browser | 162 | 1104 |
 
 ## Suites
@@ -686,7 +686,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ledger-balance.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/ledger-tabs.test.tsx` | UNIT_OR_API | 15 | accountant, advisor |
 | `app/tests/login-live.test.tsx` | UNIT_OR_API | 11 | owner |
-| `app/tests/login-phone.test.tsx` | UNIT_OR_API | 7 | owner |
+| `app/tests/login-phone.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/money-f007.test.ts` | FINANCIAL_INTEGRITY | 8 | — |
 | `app/tests/mvp-scope-reconciliation.test.ts` | UNIT_OR_API | 13 | — |
 | `app/tests/native-bridge.test.tsx` | UNIT_OR_API | 7 | — |
@@ -1155,7 +1155,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/messaging-smsgate.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/messaging-twilio.test.ts` | UNIT_OR_API | 24 | — |
 | `server/tests/metrics.test.ts` | UNIT_OR_API | 6 | owner |
-| `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 10 | owner, technician, manager |
+| `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 11 | owner, technician, manager |
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/migration-journal.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |

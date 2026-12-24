@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1288,
-    "cases": 12299,
+    "cases": 12301,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 789,
       "SECURITY": 352,
-      "UNIT_OR_API": 8918,
+      "UNIT_OR_API": 8920,
       "CONTRACT": 724,
       "DATA_FIDELITY": 23
     }
@@ -21141,6 +21141,7 @@
       ],
       "cases": [
         "normalizes the number, sends a login code, and opens the returned session",
+        "hands an owed second factor to the code screen and opens no session",
         "validates the number without calling the API",
         "sends the login code by WhatsApp when the reader picks it",
         "greys out a channel the server cannot carry and opens on one it can",
@@ -21148,7 +21149,7 @@
         "localizes a refused code instead of displaying the server sentence",
         "renders the mobile flow and its validation in Arabic"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -21179,6 +21180,11 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/two-factor-verification",
+          "norm": "two-factor-verification"
         },
         {
           "method": null,
@@ -47284,6 +47290,7 @@
       "cases": [
         "matches the RFC 6238 SHA-1 test vectors",
         "enrols, confirms, and then stops sign-in at the second factor",
+        "stops a phone-code sign-in at the second factor too",
         "refuses a forged or expired MFA ticket, and an access token used as one",
         "registers a passkey for the signed-in user and signs in with it, username-less",
         "refuses a wrong origin, a cloned authenticator and an unknown key",
@@ -47293,7 +47300,7 @@
         "refuses an unregistered redirect URI, a wrong nonce and a domain outside the allow-list",
         "reports all three providers live, and unconfigured by default"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -47344,6 +47351,16 @@
           "method": "POST",
           "path": "/auth/2fa/disable",
           "norm": "auth/2fa/disable"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
         },
         {
           "method": "POST",
