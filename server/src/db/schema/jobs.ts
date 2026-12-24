@@ -75,7 +75,7 @@ export const jobCards = pgTable(
     /** The customer's own words about the problem, as typed at the counter.
      *  Beside `complaint` (what the booking said), never over it. */
     reportedIssues: text('reported_issues'),
-    /** When the customer was told the car will be ready (0190). A person's
+    /** When the customer was told the car will be ready (0191). A person's
      *  promise, first given at check-in and changed through the generic PATCH;
      *  never `etaAt`, which the job timer computes. Null: nothing promised. */
     promisedAt: timestamp('promised_at', { withTimezone: true }),
@@ -306,7 +306,7 @@ export const inspectionMedia = pgTable(
   }),
 )
 
-/** The customer's signature on the car's condition at arrival (0191). One live
+/** The customer's signature on the car's condition at arrival (0192). One live
  *  row per job card, written with the check-in transition and never changed:
  *  `condition` is what the card said when it was signed. `signatureSvgPath` is
  *  null only once the customer's personal data has been erased. */
@@ -348,7 +348,7 @@ export const deliverySignoffs = pgTable(
      *  `cleaned`/`qualityCheck` — filled in once the advisor has walked it. */
     checklist: jsonb('checklist').notNull().default(sql`'{}'::jsonb`),
     odometerOut: integer('odometer_out'),
-    /** Null once the signature is erased (0192). */
+    /** Null once the signature is erased (0193). */
     storageKey: varchar('storage_key', { length: 255 }),
     /** An erased image still to be deleted from storage; cleared when it is
      *  gone (`retention/erased-files.ts`). */
@@ -420,9 +420,10 @@ export const jobHolds = pgTable(
   'job_holds',
   {
     ...tenant,
-    jobCardId: varchar('job_card_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => jobCards.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, job_card_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
     /** `parts` · `approval`. */
     reason: varchar('reason', { length: 16 }).notNull(),
     note: varchar('note', { length: 500 }),
@@ -434,6 +435,13 @@ export const jobHolds = pgTable(
     releaseNote: varchar('release_note', { length: 500 }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car is held.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'job_holds_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     openPerReason: uniqueIndex('job_holds_open_idx')
       .on(t.orgId, t.jobCardId, t.reason)
       .where(sql`${t.releasedAt} is null and ${t.deletedAt} is null`),
@@ -450,9 +458,10 @@ export const jobLineProgress = pgTable(
   'job_line_progress',
   {
     ...tenant,
-    jobCardId: varchar('job_card_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => jobCards.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, job_card_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
     estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => estimateLines.id, { onDelete: 'restrict' }),
@@ -461,6 +470,13 @@ export const jobLineProgress = pgTable(
     note: varchar('note', { length: 500 }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car's work is progressing.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'job_line_progress_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     livePerLine: uniqueIndex('job_line_progress_live_idx')
       .on(t.orgId, t.estimateLineId)
       .where(sql`${t.deletedAt} is null`),
@@ -634,6 +650,13 @@ export const jobPartRequests = pgTable(
     movementId: varchar('movement_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car's parts are requested.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'job_part_requests_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
     byCode: uniqueIndex('job_part_requests_org_code_idx').on(t.orgId, t.code),
     byJob: index('job_part_requests_job_idx').on(t.orgId, t.jobCardId),
     byRequester: index('job_part_requests_requester_idx').on(t.orgId, t.requestedBy),

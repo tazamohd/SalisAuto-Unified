@@ -1,4 +1,4 @@
--- 0189 — measured readings on an inspection finding (FIX-008).
+-- 0190 — measured readings on an inspection finding (FIX-008).
 --
 -- The inspection board reports what the technician measured, not only whether
 -- a point passed: brake-pad thickness and tyre tread depth in millimetres, and

@@ -21,7 +21,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents authored by hand | 731 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 293 of 293 |
-| Relationships documented | 879 (436 FK-backed, 443 convention only) |
+| Relationships documented | 883 (468 FK-backed, 415 convention only) |
 | Endpoints documented | 1590 of 1590 |
 | Endpoints with a linked test | 1589 of 1590 |
 | Business rules documented | 156, each naming its enforcing function |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-443 of 879 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+415 of 883 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 
@@ -188,7 +188,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/17_API_INTEGRATION/endpoints/signonbehalf.md` | 837 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1066 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1020 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |

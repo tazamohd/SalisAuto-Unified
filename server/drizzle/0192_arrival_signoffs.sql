@@ -1,4 +1,4 @@
--- 0191 — the customer's signature on the car's condition at arrival (BOARD-005).
+-- 0192 — the customer's signature on the car's condition at arrival (BOARD-005).
 --
 -- The check-in board has the customer sign for the condition the car was left
 -- in. Delivery has had a signature since 0019; arrival had none, so a dispute

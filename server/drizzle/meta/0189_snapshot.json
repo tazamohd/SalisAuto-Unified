@@ -2664,6 +2664,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "appointment_reminders_customer_fk": {
+          "name": "appointment_reminders_customer_fk",
+          "tableFrom": "appointment_reminders",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -7913,6 +7928,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "chat_threads_customer_fk": {
+          "name": "chat_threads_customer_fk",
+          "tableFrom": "chat_threads",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8673,6 +8703,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "commission_rules_employee_fk": {
+          "name": "commission_rules_employee_fk",
+          "tableFrom": "commission_rules",
+          "tableTo": "employees",
+          "columnsFrom": [
+            "org_id",
+            "employee_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -9967,6 +10012,36 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "contracts_customer_fk": {
+          "name": "contracts_customer_fk",
+          "tableFrom": "contracts",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "contracts_supplier_fk": {
+          "name": "contracts_supplier_fk",
+          "tableFrom": "contracts",
+          "tableTo": "suppliers",
+          "columnsFrom": [
+            "org_id",
+            "supplier_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -11610,6 +11685,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "customer_notification_preferences_customer_fk": {
+          "name": "customer_notification_preferences_customer_fk",
+          "tableFrom": "customer_notification_preferences",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12057,6 +12147,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "customer_part_warranties_job_card_fk": {
+          "name": "customer_part_warranties_job_card_fk",
+          "tableFrom": "customer_part_warranties",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -14925,14 +15030,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "device_tokens_user_id_users_id_fk": {
-          "name": "device_tokens_user_id_users_id_fk",
+        "device_tokens_user_fk": {
+          "name": "device_tokens_user_fk",
           "tableFrom": "device_tokens",
           "tableTo": "users",
           "columnsFrom": [
+            "org_id",
             "user_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -20071,14 +20178,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "fleet_contract_version_decisions_fleet_id_fleets_id_fk": {
-          "name": "fleet_contract_version_decisions_fleet_id_fleets_id_fk",
+        "fleet_contract_version_decisions_fleet_fk": {
+          "name": "fleet_contract_version_decisions_fleet_fk",
           "tableFrom": "fleet_contract_version_decisions",
           "tableTo": "fleets",
           "columnsFrom": [
+            "org_id",
             "fleet_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -20520,14 +20629,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "fleet_contract_versions_fleet_id_fleets_id_fk": {
-          "name": "fleet_contract_versions_fleet_id_fleets_id_fk",
+        "fleet_contract_versions_fleet_fk": {
+          "name": "fleet_contract_versions_fleet_fk",
           "tableFrom": "fleet_contract_versions",
           "tableTo": "fleets",
           "columnsFrom": [
+            "org_id",
             "fleet_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -21503,14 +21614,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "fuel_logs_vehicle_id_vehicles_id_fk": {
-          "name": "fuel_logs_vehicle_id_vehicles_id_fk",
+        "fuel_logs_vehicle_fk": {
+          "name": "fuel_logs_vehicle_fk",
           "tableFrom": "fuel_logs",
           "tableTo": "vehicles",
           "columnsFrom": [
+            "org_id",
             "vehicle_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -22977,13 +23090,6 @@
           "type": "varchar(16)",
           "primaryKey": false,
           "notNull": false
-        },
-        "measurements": {
-          "name": "measurements",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
         }
       },
       "indexes": {
@@ -27589,14 +27695,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "job_holds_job_card_id_job_cards_id_fk": {
-          "name": "job_holds_job_card_id_job_cards_id_fk",
+        "job_holds_job_card_fk": {
+          "name": "job_holds_job_card_fk",
           "tableFrom": "job_holds",
           "tableTo": "job_cards",
           "columnsFrom": [
+            "org_id",
             "job_card_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -27761,19 +27869,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "job_line_progress_job_card_id_job_cards_id_fk": {
-          "name": "job_line_progress_job_card_id_job_cards_id_fk",
-          "tableFrom": "job_line_progress",
-          "tableTo": "job_cards",
-          "columnsFrom": [
-            "job_card_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "job_line_progress_estimate_line_id_estimate_lines_id_fk": {
           "name": "job_line_progress_estimate_line_id_estimate_lines_id_fk",
           "tableFrom": "job_line_progress",
@@ -27782,6 +27877,21 @@
             "estimate_line_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "job_line_progress_job_card_fk": {
+          "name": "job_line_progress_job_card_fk",
+          "tableFrom": "job_line_progress",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -28067,6 +28177,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "job_part_requests_job_card_fk": {
+          "name": "job_part_requests_job_card_fk",
+          "tableFrom": "job_part_requests",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -31347,6 +31472,36 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "loaner_agreements_customer_fk": {
+          "name": "loaner_agreements_customer_fk",
+          "tableFrom": "loaner_agreements",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "loaner_agreements_job_card_fk": {
+          "name": "loaner_agreements_job_card_fk",
+          "tableFrom": "loaner_agreements",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -32593,6 +32748,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "marketing_consent_records_customer_fk": {
+          "name": "marketing_consent_records_customer_fk",
+          "tableFrom": "marketing_consent_records",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -33007,14 +33177,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "notification_preferences_user_id_users_id_fk": {
-          "name": "notification_preferences_user_id_users_id_fk",
+        "notification_preferences_user_fk": {
+          "name": "notification_preferences_user_fk",
           "tableFrom": "notification_preferences",
           "tableTo": "users",
           "columnsFrom": [
+            "org_id",
             "user_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -35756,19 +35928,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "part_branch_stock_part_id_parts_id_fk": {
-          "name": "part_branch_stock_part_id_parts_id_fk",
-          "tableFrom": "part_branch_stock",
-          "tableTo": "parts",
-          "columnsFrom": [
-            "part_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "part_branch_stock_branch_id_branches_id_fk": {
           "name": "part_branch_stock_branch_id_branches_id_fk",
           "tableFrom": "part_branch_stock",
@@ -35777,6 +35936,21 @@
             "branch_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "part_branch_stock_part_fk": {
+          "name": "part_branch_stock_part_fk",
+          "tableFrom": "part_branch_stock",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "org_id",
+            "part_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -40867,6 +41041,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "portal_contact_prefs_user_fk": {
+          "name": "portal_contact_prefs_user_fk",
+          "tableFrom": "portal_contact_prefs",
+          "tableTo": "users",
+          "columnsFrom": [
+            "org_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -41038,6 +41227,36 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "portal_messages_customer_fk": {
+          "name": "portal_messages_customer_fk",
+          "tableFrom": "portal_messages",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "portal_messages_job_card_fk": {
+          "name": "portal_messages_job_card_fk",
+          "tableFrom": "portal_messages",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -42039,6 +42258,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "quality_nonconformities_job_card_fk": {
+          "name": "quality_nonconformities_job_card_fk",
+          "tableFrom": "quality_nonconformities",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -42632,14 +42866,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "reception_queue_entries_job_card_id_job_cards_id_fk": {
-          "name": "reception_queue_entries_job_card_id_job_cards_id_fk",
+        "reception_queue_entries_job_card_fk": {
+          "name": "reception_queue_entries_job_card_fk",
           "tableFrom": "reception_queue_entries",
           "tableTo": "job_cards",
           "columnsFrom": [
+            "org_id",
             "job_card_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -42758,6 +42994,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "referral_codes_customer_fk": {
+          "name": "referral_codes_customer_fk",
+          "tableFrom": "referral_codes",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -42901,6 +43152,36 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "referrals_referred_customer_fk": {
+          "name": "referrals_referred_customer_fk",
+          "tableFrom": "referrals",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "referred_customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "referrals_referrer_customer_fk": {
+          "name": "referrals_referrer_customer_fk",
+          "tableFrom": "referrals",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "referrer_customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -43198,19 +43479,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "reorder_rules_part_id_parts_id_fk": {
-          "name": "reorder_rules_part_id_parts_id_fk",
-          "tableFrom": "reorder_rules",
-          "tableTo": "parts",
-          "columnsFrom": [
-            "part_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "reorder_rules_preferred_supplier_id_suppliers_id_fk": {
           "name": "reorder_rules_preferred_supplier_id_suppliers_id_fk",
           "tableFrom": "reorder_rules",
@@ -43407,19 +43675,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "repair_case_decisions_case_id_repair_cases_id_fk": {
-          "name": "repair_case_decisions_case_id_repair_cases_id_fk",
-          "tableFrom": "repair_case_decisions",
-          "tableTo": "repair_cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "repair_case_decisions_case_fk": {
           "name": "repair_case_decisions_case_fk",
           "tableFrom": "repair_case_decisions",
@@ -43578,19 +43833,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "repair_case_lines_case_id_repair_cases_id_fk": {
-          "name": "repair_case_lines_case_id_repair_cases_id_fk",
-          "tableFrom": "repair_case_lines",
-          "tableTo": "repair_cases",
-          "columnsFrom": [
-            "case_id"
           ],
           "columnsTo": [
             "id"
@@ -46661,6 +46903,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "service_reminders_vehicle_fk": {
+          "name": "service_reminders_vehicle_fk",
+          "tableFrom": "service_reminders",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -47318,6 +47575,36 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "stored_items_customer_fk": {
+          "name": "stored_items_customer_fk",
+          "tableFrom": "stored_items",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "org_id",
+            "customer_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "stored_items_vehicle_fk": {
+          "name": "stored_items_vehicle_fk",
+          "tableFrom": "stored_items",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -50896,6 +51183,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "tyre_measurements_job_card_fk": {
+          "name": "tyre_measurements_job_card_fk",
+          "tableFrom": "tyre_measurements",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -51036,6 +51338,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "tyre_sets_vehicle_fk": {
+          "name": "tyre_sets_vehicle_fk",
+          "tableFrom": "tyre_sets",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -51190,6 +51507,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "tyres_vehicle_fk": {
+          "name": "tyres_vehicle_fk",
+          "tableFrom": "tyres",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -51657,6 +51989,21 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "user_login_devices_user_fk": {
+          "name": "user_login_devices_user_fk",
+          "tableFrom": "user_login_devices",
+          "tableTo": "users",
+          "columnsFrom": [
+            "org_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -52631,6 +52978,36 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "vehicle_checklists_job_card_fk": {
+          "name": "vehicle_checklists_job_card_fk",
+          "tableFrom": "vehicle_checklists",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "vehicle_checklists_vehicle_fk": {
+          "name": "vehicle_checklists_vehicle_fk",
+          "tableFrom": "vehicle_checklists",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -53290,14 +53667,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "vehicle_history_shares_vehicle_id_vehicles_id_fk": {
-          "name": "vehicle_history_shares_vehicle_id_vehicles_id_fk",
+        "vehicle_history_shares_vehicle_fk": {
+          "name": "vehicle_history_shares_vehicle_fk",
           "tableFrom": "vehicle_history_shares",
           "tableTo": "vehicles",
           "columnsFrom": [
+            "org_id",
             "vehicle_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -53479,19 +53858,6 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "vehicle_maintenance_schedules_vehicle_id_vehicles_id_fk": {
-          "name": "vehicle_maintenance_schedules_vehicle_id_vehicles_id_fk",
-          "tableFrom": "vehicle_maintenance_schedules",
-          "tableTo": "vehicles",
-          "columnsFrom": [
-            "vehicle_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
         "vehicle_maintenance_schedules_template_id_maintenance_templates_id_fk": {
           "name": "vehicle_maintenance_schedules_template_id_maintenance_templates_id_fk",
           "tableFrom": "vehicle_maintenance_schedules",
@@ -53500,6 +53866,21 @@
             "template_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "vehicle_maintenance_schedules_vehicle_fk": {
+          "name": "vehicle_maintenance_schedules_vehicle_fk",
+          "tableFrom": "vehicle_maintenance_schedules",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -53727,14 +54108,16 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "vehicle_parties_vehicle_id_vehicles_id_fk": {
-          "name": "vehicle_parties_vehicle_id_vehicles_id_fk",
+        "vehicle_parties_vehicle_fk": {
+          "name": "vehicle_parties_vehicle_fk",
           "tableFrom": "vehicle_parties",
           "tableTo": "vehicles",
           "columnsFrom": [
+            "org_id",
             "vehicle_id"
           ],
           "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -53931,6 +54314,36 @@
             "org_id"
           ],
           "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "vehicle_walkarounds_job_card_fk": {
+          "name": "vehicle_walkarounds_job_card_fk",
+          "tableFrom": "vehicle_walkarounds",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "vehicle_walkarounds_vehicle_fk": {
+          "name": "vehicle_walkarounds_vehicle_fk",
+          "tableFrom": "vehicle_walkarounds",
+          "tableTo": "vehicles",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -56112,6 +56525,21 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
+        },
+        "workshop_photos_job_card_fk": {
+          "name": "workshop_photos_job_card_fk",
+          "tableFrom": "workshop_photos",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -57435,6 +57863,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "2948b43b-3416-45ed-ae3d-2006a0db57ec",
+  "id": "629cf70d-322d-4b2d-b8b5-a4e3616d05ee",
   "prevId": "51085663-d982-4c52-9afc-2009764da31a"
 }

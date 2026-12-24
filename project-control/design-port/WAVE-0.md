@@ -1135,8 +1135,11 @@ The active job-card list and today's appointments are lists, read from `jobs` an
 **Additions the gates need, not drawn:** the phone header's search opens the shell's
 `GlobalSearchPalette` and its bell goes to `/notification-center` (both drawn as icons, both
 wired to what the desktop `Topbar` already does); the tab bar's "More" is the nav opener.
-Demo fixtures carry no `stage`, so every active row reads "Check-In" in a demo build — the rail's
-honest reading of a card with no stage, as `railLabelFor` documents.
+~~Demo fixtures carry no `stage`, so every active row reads "Check-In" in a demo build — the rail's
+honest reading of a card with no stage, as `railLabelFor` documents.~~ **Changed 2026-12-24 (SAL-08)**:
+an active row whose card records no stage shows its board status, in the words the job queue uses
+("In Progress"), because "Check-In" under Status contradicted the queue about the same card. A card
+from the server always records a stage, so its chip still names the stage, as the board draws it.
 
 **`Dashboard-Main` (`/dashboard-main`) is a duplicate.** It is `DashboardMain.tsx`, self-described
 as an "alternate dashboard view", with no board, and it sums revenue from the page of jobs it holds
@@ -1672,7 +1675,7 @@ rendered box rather than assumed.
   server. Bay has one since FIX-004.
 - ~~**A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
   inspection board's pad thickness, tread depth and battery voltage. Three boards draw them and no
-  column holds one.~~ **Built, FIX-008 (2026-12-18)**: migration 0189 adds `measurements` (a list
+  column holds one.~~ **Built, FIX-008 (2026-12-18)**: migration 0190 adds `measurements` (a list
   of `{ key, hundredths }`, the key fixing the unit), and the inspection checklist shows and records
   pad thickness, tread depth, battery voltage and state of charge. The result panel's
   measurement *list* is still not drawn; the figures sit on their own points.

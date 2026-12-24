@@ -1444,7 +1444,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `customers_phone_e164` | `customers` | `public` | `server/drizzle/0185_identity_keys_vehicle_links.sql` |
 | `customer_pins_bump_version` | `customer_pins` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
 | `customer_pin_devices_bump_version` | `customer_pin_devices` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
-| `arrival_signoffs_bump_version` | `arrival_signoffs` | `bump_version` | `server/drizzle/0191_arrival_signoffs.sql` |
+| `arrival_signoffs_bump_version` | `arrival_signoffs` | `bump_version` | `server/drizzle/0192_arrival_signoffs.sql` |
 
 ## Sequence: a request that reads tenant data
 

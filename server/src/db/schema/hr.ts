@@ -553,6 +553,13 @@ export const commissionRules = pgTable(
     active: boolean('active').notNull().default(true),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose commission the rule earns.
+     *  A single-column key until `0189`. */
+    employee: foreignKey({
+      name: 'commission_rules_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
     byOrg: index('commission_rules_org_idx').on(t.orgId, t.active),
     byCannedJob: index('commission_rules_canned_job_idx').on(t.orgId, t.cannedJobId),
     byEmployee: index('commission_rules_employee_idx').on(t.orgId, t.employeeId),

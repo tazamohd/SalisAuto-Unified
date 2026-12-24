@@ -57,7 +57,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `appointments` | `customer_id` | `customers` | optional | **convention only** |
 | `appointments` | `vehicle_id` | `vehicles` | optional | **convention only** |
 | `appointments` | `technician_id` | `technicians` | optional | **convention only** |
-| `estimates` | `org_id` | `users` | mandatory | FK |
+| `estimates` | `org_id` | `organizations` | mandatory | FK |
 | `estimates` | `branch_id` | `branches` | optional | **convention only** |
 | `estimates` | `job_card_id` | `job_cards` | optional | **convention only** |
 | `estimates` | `customer_id` | `customers` | optional | **convention only** |

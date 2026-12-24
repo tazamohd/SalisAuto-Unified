@@ -10,9 +10,11 @@ import {
   timestamp,
   uniqueIndex,
   varchar,
+  foreignKey,
 } from 'drizzle-orm/pg-core'
 import { ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { customers } from './customers-vehicles'
 
 export const appointments = pgTable(
   'appointments',
@@ -161,5 +163,12 @@ export const appointmentReminders = pgTable(
     mock: boolean('mock'),
     detail: text('detail'),
   },
-  (t) => ({ byStatus: index('appointment_reminders_org_status_idx').on(t.orgId, t.status, t.sendAt) }),
+  (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose appointment is being reminded.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'appointment_reminders_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'), byStatus: index('appointment_reminders_org_status_idx').on(t.orgId, t.status, t.sendAt) }),
 )

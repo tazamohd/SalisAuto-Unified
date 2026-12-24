@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-23
 
-PostgreSQL, accessed through Drizzle ORM. 293 tables, 5389 columns, 193 migrations.
+PostgreSQL, accessed through Drizzle ORM. 293 tables, 5389 columns, 194 migrations.
 
 ## Migrations
 
@@ -205,10 +205,11 @@ PostgreSQL, accessed through Drizzle ORM. 293 tables, 5389 columns, 193 migratio
 | `server/drizzle/0186_job_card_stage_clock.sql` | — |
 | `server/drizzle/0187_customer_signing_alternatives.sql` | — |
 | `server/drizzle/0188_tier1_composite_reference_integrity.sql` | — |
-| `server/drizzle/0189_inspection_finding_measurements.sql` | — |
-| `server/drizzle/0190_job_card_promised_time.sql` | — |
-| `server/drizzle/0191_arrival_signoffs.sql` | — |
-| `server/drizzle/0192_delivery_signature_erasure.sql` | — |
+| `server/drizzle/0189_tier2_ownership_reference_integrity.sql` | — |
+| `server/drizzle/0190_inspection_finding_measurements.sql` | — |
+| `server/drizzle/0191_job_card_promised_time.sql` | — |
+| `server/drizzle/0192_arrival_signoffs.sql` | — |
+| `server/drizzle/0193_delivery_signature_erasure.sql` | — |
 
 ## Structural guarantees
 
@@ -226,7 +227,7 @@ PostgreSQL, accessed through Drizzle ORM. 293 tables, 5389 columns, 193 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **436 of 879** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 443 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **468 of 883** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 415 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
