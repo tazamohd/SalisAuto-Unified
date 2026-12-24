@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1256 spec files containing 11987 test cases.
+1258 spec files containing 12000 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 916 | 8641 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 917 | 8644 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 73 | 770 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 74 | 780 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 58 | 713 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 499 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 22 | 352 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 418 | 5334 |
-| app | 635 | 5175 |
+| server | 418 | 5338 |
+| app | 637 | 5184 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -267,11 +267,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/accounting/BankOpeningBalance.test.tsx` | UNIT_OR_API | 22 | accountant, owner, manager |
 | `app/tests/component/accounting/ChartOfAccounts.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/EquityManagement.test.tsx` | UNIT_OR_API | 1 | — |
-| `app/tests/component/accounting/ExpenseForm.test.tsx` | UNIT_OR_API | 16 | accountant, manager |
+| `app/tests/component/accounting/ExpenseForm.test.tsx` | UNIT_OR_API | 17 | accountant, manager |
 | `app/tests/component/accounting/Expenses.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/ExpenseTracking.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/FinancialStatements.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/LiabilitiesManagement.test.tsx` | UNIT_OR_API | 1 | — |
+| `app/tests/component/accounting/receivables-whole-register.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/accounting/section4-phone.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/accounting/section4-pricing-phone.test.tsx` | UNIT_OR_API | 2 | parts |
 | `app/tests/component/accounts-payable.test.tsx` | UNIT_OR_API | 12 | accountant |
@@ -394,7 +395,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/internal-warehouse.test.tsx` | UNIT_OR_API | 6 | parts, technician |
 | `app/tests/component/inventory-management.test.tsx` | INVENTORY_INTEGRITY | 2 | owner |
 | `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 53 | — |
-| `app/tests/component/invoice-customer-due-date.test.tsx` | FINANCIAL_INTEGRITY | 14 | frontdesk, owner |
+| `app/tests/component/invoice-customer-due-date.test.tsx` | FINANCIAL_INTEGRITY | 16 | frontdesk, owner |
 | `app/tests/component/invoice-default-due-date.test.tsx` | FINANCIAL_INTEGRITY | 10 | frontdesk, owner |
 | `app/tests/component/job-card-technician-name.test.tsx` | UNIT_OR_API | 3 | accountant |
 | `app/tests/component/job-cards-dod.test.tsx` | UNIT_OR_API | 10 | owner |
@@ -430,6 +431,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/parts-network-quotations-mobile.test.tsx` | UNIT_OR_API | 3 | procurement |
 | `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 47 | procurement, superadmin, supplier, manager |
 | `app/tests/component/PasswordInput.test.tsx` | UNIT_OR_API | 6 | — |
+| `app/tests/component/payment-date-default.test.tsx` | FINANCIAL_INTEGRITY | 5 | customer, accountant, owner |
 | `app/tests/component/PaymentStateChip.test.tsx` | FINANCIAL_INTEGRITY | 3 | — |
 | `app/tests/component/platform-admin-identity.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/platform-admin/Backup.test.tsx` | UNIT_OR_API | 1 | — |
@@ -1080,7 +1082,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/inventory-enforcement.test.ts` | INVENTORY_INTEGRITY | 22 | owner, parts, supplier |
 | `server/tests/inventory-stock-writes.test.ts` | INVENTORY_INTEGRITY | 17 | owner, parts, advisor, accountant |
 | `server/tests/inventory-valuation.test.ts` | INVENTORY_INTEGRITY | 16 | owner, advisor, parts, hr, callcenter |
-| `server/tests/invoice-default-due-date.test.ts` | FINANCIAL_INTEGRITY | 7 | accountant, owner, frontdesk, advisor, technician, callcenter, customer |
+| `server/tests/invoice-default-due-date.test.ts` | FINANCIAL_INTEGRITY | 8 | accountant, owner, frontdesk, advisor, technician, callcenter, customer |
 | `server/tests/invoice-job-card-once.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, advisor, owner |
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |
 | `server/tests/invoice-payment-flow.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, technician, callcenter, manager, advisor |
@@ -1161,7 +1163,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payment-acceptance-boundary.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, manager |
 | `server/tests/payment-idempotency.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant, technician |
 | `server/tests/payment-method-lines.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
-| `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 11 | accountant, owner, advisor, procurement |
+| `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 13 | accountant, owner, advisor, procurement |
 | `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 18 | accountant, advisor, manager |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr |
@@ -1293,7 +1295,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/writes.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/year-end-close.test.ts` | UNIT_OR_API | 16 | accountant, manager |
 | `server/tests/zatca-chain-migration.test.ts` | UNIT_OR_API | 9 | — |
-| `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 36 | owner, manager, accountant, advisor |
+| `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 37 | owner, manager, accountant, advisor |
 | `server/tests/zatca-fatoora-client.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/zatca-qr.test.ts` | UNIT_OR_API | 6 | accountant |
 | `server/tests/zatca-seller-identity.test.ts` | UNIT_OR_API | 8 | owner |

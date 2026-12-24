@@ -166,7 +166,7 @@ After each merge every other open lane merges main in and re-runs its checks.
     organization outside Saudi time the two can differ. Keep it so?
 21. A payment term that has been retired still sets the due date while it is the default or a customer's own term. Keep?
 22. An invoice raised from an estimate bills the estimate's customer, while the suggested due date follows the job
-    card's customer. Follow the customer being billed?
+    card's customer. Follow the customer being billed? Answered 24 Dec: yes, done in #588.
 23. Staff limited to one branch can see a bank account's opening balance but not its current balance. Should they
     see the opening balance?
 24. #559: the screen's "N parts have no cost" warning can never appear once its migration is applied. Keep or remove it?

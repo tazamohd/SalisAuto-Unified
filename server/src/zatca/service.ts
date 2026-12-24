@@ -566,7 +566,7 @@ export class ZatcaService {
          * revenue) and dated at its tax point, as a B2C invoice's is. */
         const issuedOn = invoice.issuedAt ? new Date(invoice.issuedAt) : settledAt
         const invoiceDate = await orgDay(tx, invoice.orgId, issuedOn)
-        /* F1-05: as on issue — the partner's term, kind and own receivable. */
+        /* F1-05: as on issue — the invoice's own due date, the partner's kind and receivable. */
         const counterparty = await customerDocumentPosting(
           tx,
           invoice.orgId,
