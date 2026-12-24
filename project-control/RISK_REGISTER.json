@@ -1,6 +1,6 @@
 {
   "note": "Risks to delivery, with an owner and a mitigation. A risk with no owner is a wish. Reviewed at each wave boundary.",
-  "updatedAt": "2026-10-05",
+  "updatedAt": "2026-12-24",
   "risks": [
     {
       "id": "R-01",
@@ -18,9 +18,9 @@
       "likelihood": "occurred",
       "impact": "medium",
       "owner": "01",
-      "status": "open",
+      "status": "mitigated",
       "detail": "The sandbox proxy returns 403 on push; fetch works. Every handover therefore needs a patch file and a manual push, which is slow and loses commit authorship.",
-      "mitigation": "Connect the GitHub account to the environment. Until then: commit locally, hand over `git format-patch` output, verify the pushed hash before continuing."
+      "mitigation": "Connect the GitHub account to the environment. Until then: commit locally, hand over `git format-patch` output, verify the pushed hash before continuing. | 2026-12-24: the GitHub account is connected; agents push branches and open pull requests directly (PR flow on protected `main`). Kept for history."
     },
     {
       "id": "R-03",
@@ -38,9 +38,9 @@
       "likelihood": "occurred",
       "impact": "high",
       "owner": "01",
-      "status": "mitigated",
-      "detail": "Was public with the design bundle, production screenshots, RBAC matrix, API contract and the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API on 2026-09-25: still public. Escalated 2026-09-25: the public history also carried a production-shaped database dump with personal data (DEF-001, docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md).",
-      "mitigation": "Made private. Verified against the GitHub API on 2026-10-01: `private: true`, `visibility: private`. The dump is gone from the `main` tip. Residual: the blob is still in git history and GitHub Support cache/PR refs are not confirmed purged; the owner accepted that residual risk on 2026-10-01 under private-repo containment (DEF-001 resolution). History purge remains a recommended follow-up."
+      "status": "open",
+      "detail": "Was public with the design bundle, production screenshots, RBAC matrix, API contract and the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API on 2026-09-25: still public. Escalated 2026-09-25: the public history also carried a production-shaped database dump with personal data (DEF-001, docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md). | 2026-12-24: the GitHub API reports `private: false`, `visibility: public` again (last repository update 2026-12-07). The DEF-001 dump blob and the provider keys in ROT-006 and ROT-007 are still reachable in public history.",
+      "mitigation": "Made private. Verified against the GitHub API on 2026-10-01: `private: true`, `visibility: private`. The dump is gone from the `main` tip. Residual: the blob is still in git history and GitHub Support cache/PR refs are not confirmed purged; the owner accepted that residual risk on 2026-10-01 under private-repo containment (DEF-001 resolution). History purge remains a recommended follow-up. | 2026-12-24: the private-repo containment this relied on no longer holds. Owner decision needed: make the repository private again, or purge history (git filter-repo plus a GitHub Support sensitive-data request) and rotate ROT-006/ROT-007 before it stays public."
     },
     {
       "id": "R-05",
@@ -58,9 +58,9 @@
       "likelihood": "occurred",
       "impact": "low",
       "owner": "04",
-      "status": "open",
+      "status": "mitigated",
       "detail": "Dashboard.dc.html uses #06B6D4 (teal) in two gradients, which handoff/README.md §7 forbids. The port reproduced it faithfully, so the violation is now in Dashboard.tsx:73 and :398.",
-      "mitigation": "Replace with #0AA3EE from the token set — same darkening intent, inside the palette. Decided rather than silently tuned: the token gate keeps flagging it until it is fixed, and narrowing the gate's hue band to hide it is explicitly not the fix."
+      "mitigation": "Replace with #0AA3EE from the token set — same darkening intent, inside the palette. Decided rather than silently tuned: the token gate keeps flagging it until it is fixed, and narrowing the gate's hue band to hide it is explicitly not the fix. | 2026-12-24: fixed in the app — `grep -ri 06B6D4 app/src` finds nothing. The design source project/Dashboard.dc.html still carries the teal in two gradients; it is reference material, not shipped code."
     },
     {
       "id": "R-07",
@@ -98,9 +98,9 @@
       "likelihood": "possible",
       "impact": "high",
       "owner": "05",
-      "status": "open",
-      "detail": "114 screens currently render from fixtures. Swapping the repository for HTTP touches every one of them at once.",
-      "mitigation": "The database seeds from src/data/generated/tables.ts, so the seeded API renders exactly what the fixtures render, and every existing smoke assertion must still pass after the swap. A failing assertion is the swap being wrong, not the test being stale."
+      "status": "mitigated",
+      "detail": "114 screens currently render from fixtures. Swapping the repository for HTTP touches every one of them at once. | 2026-12-24: the swap is done. STATUS.json reports mockOnly 0 and dataBacked 360 of 471 capabilities.",
+      "mitigation": "The database seeds from src/data/generated/tables.ts, so the seeded API renders exactly what the fixtures render, and every existing smoke assertion must still pass after the swap. A failing assertion is the swap being wrong, not the test being stale. | 2026-12-24: held. Route smoke, golden paths (23/23) and the server suite run on every main build."
     },
     {
       "id": "R-11",
@@ -129,7 +129,7 @@
       "impact": "high",
       "owner": "owner",
       "status": "open",
-      "detail": "Gates hold 14/14, but the external pentest, UAT with a pilot workshop, the requirements-baseline countersignature and the go/no-go meeting are unrecorded (CERTIFICATION_REPORT_2026-10-05).",
+      "detail": "Gates hold 14/14, but the external pentest, UAT with a pilot workshop, the requirements-baseline countersignature and the go/no-go meeting are unrecorded (CERTIFICATION_REPORT_2026-10-05). | 2026-12-24: the gate count has changed — RELEASE_GATES.json (2026-12-22) reports 13 PASS, 1 FAIL (RB-10, ROT-006/ROT-007 unrotated), 0 UNCHECKABLE, certifiable false. The four sign-offs are still unrecorded. Target launch 22 Feb 2027.",
       "mitigation": "Kits are ready: docs/19_SECURITY/PENTEST_SCOPE.md, docs/27_TESTING_VALIDATION/UAT/, docs/29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md. Agents do not mark these done."
     }
   ]

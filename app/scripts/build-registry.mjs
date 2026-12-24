@@ -3031,8 +3031,9 @@ outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
                      `contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, ` +
                      `lint:a11y) covers every file.` },
     visual:      { runner: null, present: false, covered: 0, of: entries.length,
-                   note: 'never written — nothing in this repository captures or compares a screenshot, ' +
-                     'so no screen is visually verified in the regression sense. e2e/tablet.spec.ts ' +
+                   note: 'not running — e2e/visual.spec.ts exists for the hero routes, but it is opt-in ' +
+                     '(VISUAL=1), no CI job sets it and no baseline screenshot is committed, so nothing ' +
+                     'is compared and no screen is visually verified in the regression sense. e2e/tablet.spec.ts ' +
                      'asserts layout properties (no overflow, the right shell, hittable controls) across ' +
                      'eight viewports, which is what stands in for it today and is not the same claim.' },
     security:    { runner: 'vitest (server)', present: SECURITY_SPECS.length > 0,
