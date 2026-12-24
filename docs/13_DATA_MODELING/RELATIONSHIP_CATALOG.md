@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
 ## The one thing to read first
 
-Of 883 relationships in the model, **468 are backed by a database foreign key** and **415 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 886 relationships in the model, **470 are backed by a database foreign key** and **416 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -191,6 +191,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOB-LINE-PROGRESS-BRANCH-ID | `job_line_progress` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOB-LINE-PROGRESS-JOB-CARD-ID | `job_line_progress` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID | `job_line_progress` | `estimate_line_id` | `estimate_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-CARD-NOTES-ORG-ID | `job_card_notes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-CARD-NOTES-BRANCH-ID | `job_card_notes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-CARD-NOTES-JOB-CARD-ID | `job_card_notes` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CANNED-JOBS-ORG-ID | `canned_jobs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CANNED-JOBS-BRANCH-ID | `canned_jobs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CANNED-JOB-LINES-ORG-ID | `canned_job_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -927,6 +930,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `declined_jobs` | `advisor_id` |
 | `inspection_media` | `finding_id` |
 | `job_holds` | `owner_user_id` |
+| `job_card_notes` | `author_id` |
 | `job_part_requests` | `issued_part_id` |
 | `job_part_requests` | `movement_id` |
 | `workshop_tools` | `assigned_technician_id` |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 883,
-    "declared": 468,
-    "inferred": 415,
-    "orphanReferenceColumns": 121
+    "relationships": 886,
+    "declared": 470,
+    "inferred": 416,
+    "orphanReferenceColumns": 122
   },
   "orphanReferences": [
     {
@@ -81,6 +81,10 @@
     {
       "table": "job_holds",
       "column": "owner_user_id"
+    },
+    {
+      "table": "job_card_notes",
+      "column": "author_id"
     },
     {
       "table": "job_part_requests",
@@ -3060,6 +3064,51 @@
       "optionality": "mandatory",
       "enforcement": "DECLARED",
       "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-CARD-NOTES-ORG-ID",
+      "from": "job_card_notes",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-CARD-NOTES-BRANCH-ID",
+      "from": "job_card_notes",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-CARD-NOTES-JOB-CARD-ID",
+      "from": "job_card_notes",
+      "fromColumn": "job_card_id",
+      "to": "job_cards",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, job_card_id) → job_cards (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,

@@ -1357,6 +1357,13 @@
       "when": 1795709382160,
       "tag": "0193_delivery_signature_erasure",
       "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1795709442160,
+      "tag": "0194_job_card_notes",
+      "breakpoints": true
     }
   ]
 }

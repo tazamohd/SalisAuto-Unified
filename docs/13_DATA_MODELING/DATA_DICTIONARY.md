@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
-Every column of every table, 5389 in total.
+Every column of every table, 5401 in total.
 
 ## `organizations`
 
@@ -1740,6 +1740,29 @@ Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). O
 | --- | --- | --- |
 | `job_line_progress_live_idx` | yes | orgId, estimateLineId |
 | `job_line_progress_job_idx` | no | orgId, jobCardId |
+
+## `job_card_notes`
+
+Notes staff write on a job card, at any stage (0194). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `author_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `body` | text | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_card_notes_job_idx` | no | orgId, jobCardId, createdAt |
 
 ## `canned_jobs`
 

@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   estimates: vi.fn(),
   findings: vi.fn(),
   workLines: vi.fn(),
+  notes: vi.fn(),
+  addNote: vi.fn(),
   breakdown: vi.fn(),
   history: vi.fn(),
   bayBoard: vi.fn(),
@@ -36,6 +38,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
   return {
     ...actual,
     isLive: true,
+    jobNotesApi: { list: h.notes, add: h.addNote },
     jobTotalsApi: { totals: vi.fn(), breakdown: h.breakdown },
     history: { job: h.history, estimate: vi.fn() },
     repository: {
@@ -81,6 +84,9 @@ const TOTAL = {
 const totalOf = (total: unknown) => ({ invoicesVisible: true, estimatesVisible: true, total })
 const bay = { id: 'b1', code: 'B3', name: 'Lift three', nameAr: null, status: 'active', occupancy: 'occupied', job: { id: ID, code: 'JOB-7' } }
 
+const note = (id: string, body: string, authorName: string | null = 'Sara Advisor', createdAt = '2026-12-20T09:00:00Z') => ({ id, body, authorName, createdAt })
+const notesOf = (...rows: ReturnType<typeof note>[]) => ({ jobCardId: ID, total: rows.length, rows })
+
 function Where() {
   const { pathname, search } = useLocation()
   return <output data-testid="at">{pathname + search}</output>
@@ -97,6 +103,7 @@ beforeEach(() => {
   h.estimates.mockResolvedValue(page([]))
   h.findings.mockResolvedValue(page([]))
   h.workLines.mockResolvedValue({ rows: [] })
+  h.notes.mockResolvedValue(notesOf())
   h.breakdown.mockResolvedValue(totalOf(null))
   h.history.mockResolvedValue({ entityId: ID, entries: [], sodConflicts: [] })
   h.bayBoard.mockResolvedValue({ bays: [bay] })
@@ -147,7 +154,7 @@ describe('JobCardDetail — what the API can now supply', () => {
 
   it('lists the work items on a phone too, and survives a customer with no phone', async () => {
     setViewportWidth(390)
-    h.workLines.mockResolvedValue({ rows: [{ lineId: 'l1', description: 'Replace pads', descriptionAr: null, kind: 'labour', done: true, note: 'Discs still good', doneBy: null, doneAt: null }] })
+    h.workLines.mockResolvedValue({ rows: [{ lineId: 'l1', description: 'Replace pads', descriptionAr: null, kind: 'labour', done: true, note: 'Discs still good', doneBy: null, doneByName: null, doneAt: null }] })
     await show()
     expect((await screen.findAllByText(/Replace pads/)).length).toBeGreaterThan(0)
     expect(screen.getByText('Discs still good', { exact: false })).toBeInTheDocument()
@@ -234,5 +241,78 @@ describe('JobCardDetail — what may be done from here', () => {
     await userEvent.click(more)
     await userEvent.click(screen.getByRole('menuitem', { name: 'Print' }))
     expect(opened).toHaveBeenCalledWith('/job-card-print?id=JOB-7', '_blank')
+  })
+})
+
+describe('JobCardDetail — notes', () => {
+  const panel = () => screen.getByRole('heading', { name: 'Technician notes' }).parentElement!
+  const line = { lineId: 'l1', description: 'Replace pads', descriptionAr: null, kind: 'labour', done: true, note: 'Discs still good', doneBy: '01USRAAAAAAAAAAAAAAAAAAAAA', doneByName: 'Omar Tech', doneAt: '2026-12-20T10:00:00Z' }
+
+  it('lists written notes and work-line notes as one, newest first, by name', async () => {
+    h.workLines.mockResolvedValue({ rows: [line] })
+    h.notes.mockResolvedValue(notesOf(note('n2', 'Called him back', 'Sara Advisor', '2026-12-20T11:00:00Z'), note('n1', 'He hears a noise')))
+    await show()
+    await within(panel()).findByText('Called him back')
+    await within(panel()).findByText('Discs still good')
+    const items = within(panel()).getAllByRole('listitem').map((item) => item.textContent)
+    expect(items).toHaveLength(3)
+    expect(items[0]).toContain('Called him back')
+    expect(items[1]).toMatch(/Omar Tech.*Replace pads.*Discs still good/)
+    expect(items[2]).toContain('He hears a noise')
+    expect(panel()).not.toHaveTextContent('01USR')
+  })
+
+  it('adds a note, shows it and empties the box', async () => {
+    h.addNote.mockResolvedValue(notesOf(note('n1', 'Waiting for discs')))
+    await show()
+    const box = within(panel()).getByRole('textbox', { name: 'New note' })
+    await userEvent.type(box, '  Waiting for discs ')
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Add note' }))
+    expect(await within(panel()).findByText('Waiting for discs', { selector: 'p' })).toBeInTheDocument()
+    expect(h.addNote).toHaveBeenCalledExactlyOnceWith(ID, 'Waiting for discs')
+    expect(box).toHaveValue('')
+  })
+
+  it('sends nothing for an empty note', async () => {
+    await show()
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Add note' }))
+    expect(within(panel()).getByRole('alert')).toHaveTextContent('Write a note first.')
+    expect(h.addNote).not.toHaveBeenCalled()
+  })
+
+  it('keeps the text when the save fails, and reads the notes again', async () => {
+    h.addNote.mockRejectedValue(down())
+    await show()
+    await within(panel()).findByText('No notes yet')
+    const box = within(panel()).getByRole('textbox', { name: 'New note' })
+    await userEvent.type(box, 'Do not lose me')
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Add note' }))
+    expect(await within(panel()).findByRole('alert')).toBeInTheDocument()
+    expect(box).toHaveValue('Do not lose me')
+    await waitFor(() => expect(h.notes).toHaveBeenCalledTimes(2))
+  })
+
+  it('shows the notes without the box to a role that may only read the card', async () => {
+    h.notes.mockResolvedValue(notesOf(note('n1', 'Waiting for discs')))
+    await show('qc')
+    expect(await within(panel()).findByText('Waiting for discs')).toBeInTheDocument()
+    expect(within(panel()).queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('says a failed read failed, and keeps the notes that did arrive', async () => {
+    h.workLines.mockResolvedValue({ rows: [line] })
+    h.notes.mockRejectedValue(down())
+    await show()
+    expect(await within(panel()).findByRole('alert', undefined, { timeout: 8000 })).toBeInTheDocument()
+    expect(within(panel()).getByText('Discs still good')).toBeInTheDocument()
+    expect(within(panel()).queryByText('No notes yet')).not.toBeInTheDocument()
+  }, 15_000)
+
+  it('offers the box on a phone too, and says when older notes are left out', async () => {
+    setViewportWidth(390)
+    h.notes.mockResolvedValue({ ...notesOf(note('n1', 'Newest')), total: 140 })
+    await show()
+    expect(await within(panel()).findByText('Showing the newest 1 of 140 notes.')).toBeInTheDocument()
+    expect(within(panel()).getByRole('textbox', { name: 'New note' })).toBeInTheDocument()
   })
 })

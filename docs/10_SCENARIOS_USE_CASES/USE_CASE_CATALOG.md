@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-387 behavioural use cases.
+388 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -248,6 +248,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-JOBS-ID-ASSIGNMENT-ANSWER | POST /jobs/:id/assignment/answer | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-ASSIGNMENT-RESPOND | POST /jobs/:id/assignment/respond | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-HOLDS | POST /jobs/:id/holds | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop-floor.ts` |
+| UC-POST-JOBS-ID-NOTES | POST /jobs/:id/notes | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-notes.ts` |
 | UC-POST-JOBS-ID-QC-RESULT | POST /jobs/:id/qc-result | owner, manager, advisor, qc, test | jobcards:a | — | — | — | yes | `server/src/routes/qc-results.ts` |
 | UC-POST-JOBS-ID-TRANSITION | POST /jobs/:id/transition | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-JOBS-ID-WORK-LINES-LINEID-DONE | POST /jobs/:id/work-lines/:lineId/done | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-work-lines.ts` |

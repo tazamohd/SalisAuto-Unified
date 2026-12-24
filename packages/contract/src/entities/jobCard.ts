@@ -498,7 +498,10 @@ export const jobWorkLine = z.object({
   qty: z.number(),
   done: z.boolean(),
   doneAt: z.string().nullable(),
+  /** Who marked it done: the account id, and its name when the reader may see
+   *  that account. */
   doneBy: z.string().nullable(),
+  doneByName: z.string().nullable(),
   note: z.string().nullable(),
 })
 export type JobWorkLine = z.infer<typeof jobWorkLine>

@@ -41,7 +41,6 @@ import {
   Figure,
   NOT_RECORDED,
   SuggestionCallout,
-  TechnicianNotesPanel,
   WorkItemsPanel,
   odometerOf,
   openSuggestions,
@@ -58,6 +57,7 @@ import { CostSummary, PartsPanel } from './job-card-money'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
 import { AssignTechnicianControl } from './AssignTechnician'
+import { JobCardNotes } from './JobCardNotes'
 /* ── end CC-03 ── */
 
 /** The invoice states that bill nothing, as the contract's
@@ -93,7 +93,7 @@ function readOf(
  *  time is CC-08's `etaAt`. A panel with nothing to show says so, and one whose
  *  read was refused or failed says that instead: an empty list is a fact about
  *  this job card. What the boards draw and this does not — hours per item, a
- *  third item state, a free note box — is in
+ *  third item state — is in
  *  `project-control/design-port/WAVE-0.md` with the reason.
  */
 export function JobCardDetail() {
@@ -422,7 +422,7 @@ export function JobCardDetail() {
           <NextStep job={job} invoice={invoice} chosen={chosen} secondary={shared.stepSecondary} />
           <WorkItemsPanel rows={workRows} read={workRead} />
           {shared.suggestions}
-          <TechnicianNotesPanel rows={workRows} read={workRead} />
+          <JobCardNotes job={job} rows={workRows} read={workRead} readOnly={!chosen} />
           <PartsPanel lines={shared.lines} read={partsPanelRead} invoice={invoice} />
           {/* The replaced parts' warranties belong to the Parts section above:
             * a sub-heading, so the page keeps the board's six sections. */}
@@ -657,7 +657,7 @@ function MobileLayout({
         {/* The board's second section, ahead of the controls. */}
         <WorkItemsPanel rows={workRows} read={workRead} />
         {suggestions}
-        <TechnicianNotesPanel rows={workRows} read={workRead} />
+        <JobCardNotes job={job} rows={workRows} read={workRead} readOnly={!chosen} />
 
         {chosen ? (
           <>

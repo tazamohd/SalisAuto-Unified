@@ -202,7 +202,7 @@ draws to approve an estimate (`approval_evidence`) is append-only evidence of th
 approval and no class reaches it. *Question: may that record be kept against an
 erasure request, and for how long?*
 
-Three judgements in there are open rather than settled:
+Four judgements in there are open rather than settled:
 
 **a. Live sessions are revoked; push tokens cannot be.** Clearing a password
 does not sign anyone out — `auth/service.ts`'s refresh path checks the account's
@@ -230,6 +230,16 @@ the coordinates go too?*
 a review and keeps the rating and the comment, on the view that an unattributed
 review is the workshop's record of its own service quality. *Question: is an
 unattributed review still the subject's personal data?*
+
+**d. What staff wrote about a job is kept, and may name the customer.**
+`job_card_contact` clears the customer's name on the card and keeps the work.
+The free text beside it is kept with the work: the complaint on the card, the
+note on a work line (`job_line_progress.note`) and the notes on the card
+(`job_card_notes`, 0194). Any of them can hold a name or a telephone number
+somebody typed, and the coverage test cannot see that, because it seeds the
+subject's details only where the product itself copies them. *Question: should an
+erasure request also overwrite these, at the cost of the workshop's record of
+what was said and done?*
 
 Also recorded for completeness: `otp_challenges.destination` holds the address a
 one-time code was sent to and is unreachable for the same shape of reason as the

@@ -1086,3 +1086,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Plate and phone on the job-card list (`JobCards`, `jobs.plate`), checked, 2026-12-23** — none found, none added, none touched. The plate is the one typed in the vehicle register; nothing is looked up from a traffic or registration authority.
 
 **Job card detail (`JobCardDetail`, `GET /job-totals/:id`), checked, 2026-12-23** — none found, none added, none touched. The totals are read from the workshop's own invoices and estimates; nothing is sent to or read from a tax authority.
+
+**Notes on a job card (`job_card_notes`, migration 0194), checked, 2026-12-24** — none found, none added, none touched. A note is the workshop's own words, stored and read here; nothing is sent to an authority or a provider.

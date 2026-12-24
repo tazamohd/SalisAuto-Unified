@@ -5297,5 +5297,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "From the approved estimate. This job card is not invoiced yet.":
     "من عرض السعر المعتمد. لم تصدر فاتورة لبطاقة العمل هذه بعد.",
   "From the approved estimate.": "من عرض السعر المعتمد.",
-  "A note a technician leaves on a work item appears here.": "تظهر هنا ملاحظة الفني على بند العمل.",
+  "New note": "ملاحظة جديدة",
+  "Write a note for the team": "اكتب ملاحظة للفريق",
+  "Only workshop staff can read these notes.": "لا يقرأ هذه الملاحظات إلا موظفو الورشة.",
+  "Write a note first.": "اكتب ملاحظة أولًا.",
+  "The note could not be saved.": "تعذّر حفظ الملاحظة.",
+  "Notes the team writes on this job card appear here.": "تظهر هنا الملاحظات التي يكتبها الفريق على بطاقة العمل.",
+  "Showing the newest {shown} of {total} notes.": "تُعرض أحدث {shown} من أصل {total} ملاحظة.",
 }

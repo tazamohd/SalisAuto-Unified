@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1249,
-    "cases": 11873,
+    "suites": 1250,
+    "cases": 11890,
     "byKind": {
       "INVENTORY_INTEGRITY": 467,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8639,
+      "UNIT_OR_API": 8656,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -12711,7 +12711,8 @@
       "describes": [
         "JobCardDetail — what the API can now supply",
         "JobCardDetail — a read that failed is not an empty panel",
-        "JobCardDetail — what may be done from here"
+        "JobCardDetail — what may be done from here",
+        "JobCardDetail — notes"
       ],
       "cases": [
         "shows the plate from the card, and the bay the board says it holds",
@@ -12727,9 +12728,16 @@
         "offers no write on a card nobody chose, and says why",
         "opens the customer’s conversation, and the part request for the technician alone",
         "sends the technician to a part request for this card",
-        "prints the job card sheet, and the menu closes by keyboard and by clicking away"
+        "prints the job card sheet, and the menu closes by keyboard and by clicking away",
+        "lists written notes and work-line notes as one, newest first, by name",
+        "adds a note, shows it and empties the box",
+        "sends nothing for an empty note",
+        "keeps the text when the save fails, and reads the notes again",
+        "shows the notes without the box to a role that may only read the card",
+        "says a failed read failed, and keeps the notes that did arrive",
+        "offers the box on a phone too, and says when older notes are left out"
       ],
-      "caseCount": 14,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -43303,6 +43311,68 @@
       "caseCount": 5,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
+      "file": "server/tests/job-notes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "writing a note",
+        "who may read and write",
+        "a note left on a work line"
+      ],
+      "cases": [
+        "adds it at any stage, newest first, with its author and time",
+        "records in the trail that a note was added, not what it said",
+        "refuses an empty note, one that is too long, and a field it does not know",
+        "cannot be changed or removed",
+        "returns the newest hundred and says how many there are",
+        "lets staff who may only view the card read, and refuses them the writing",
+        "shows a customer none, in the route and in the database",
+        "answers 404 for another organization’s card, both ways",
+        "gives a technician their own cards only",
+        "names the technician, not only their account id"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/notes",
+          "norm": "jobs/*/notes"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/notes",
+          "norm": "jobs/*/notes"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${jobId}/notes/${body.rows[0].id}",
+          "norm": "jobs/*/notes/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "frontdesk",
+        "qc",
+        "parts",
+        "hr",
+        "customer",
+        "supplier"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",

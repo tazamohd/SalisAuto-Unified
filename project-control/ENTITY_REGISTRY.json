@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 293,
-    "tenantScoped": 282,
-    "branchScoped": 275,
-    "softDelete": 273,
-    "versioned": 275,
-    "audited": 271,
+    "entities": 294,
+    "tenantScoped": 283,
+    "branchScoped": 276,
+    "softDelete": 274,
+    "versioned": 276,
+    "audited": 272,
     "withMoneyColumns": 85,
-    "rlsEnabled": 291,
-    "columns": 5389
+    "rlsEnabled": 292,
+    "columns": 5401
   },
   "entities": [
     {
@@ -372,6 +372,7 @@
         "REL-GATE-PASSES-ORG-ID",
         "REL-JOB-HOLDS-ORG-ID",
         "REL-JOB-LINE-PROGRESS-ORG-ID",
+        "REL-JOB-CARD-NOTES-ORG-ID",
         "REL-CANNED-JOBS-ORG-ID",
         "REL-CANNED-JOB-LINES-ORG-ID",
         "REL-QUALITY-CONTROL-ORG-ID",
@@ -1813,6 +1814,7 @@
         "REL-GATE-PASSES-BRANCH-ID",
         "REL-JOB-HOLDS-BRANCH-ID",
         "REL-JOB-LINE-PROGRESS-BRANCH-ID",
+        "REL-JOB-CARD-NOTES-BRANCH-ID",
         "REL-CANNED-JOBS-BRANCH-ID",
         "REL-CANNED-JOB-LINES-BRANCH-ID",
         "REL-QUALITY-CONTROL-BRANCH-ID",
@@ -17875,6 +17877,7 @@
         "REL-GATE-PASSES-JOB-CARD-ID",
         "REL-JOB-HOLDS-JOB-CARD-ID",
         "REL-JOB-LINE-PROGRESS-JOB-CARD-ID",
+        "REL-JOB-CARD-NOTES-JOB-CARD-ID",
         "REL-QUALITY-CONTROL-JOB-CARD-ID",
         "REL-JOB-SERVICE-MOVES-JOB-CARD-ID",
         "REL-JOB-PART-REQUESTS-JOB-CARD-ID",
@@ -20933,6 +20936,265 @@
         "REL-JOB-LINE-PROGRESS-BRANCH-ID",
         "REL-JOB-LINE-PROGRESS-JOB-CARD-ID",
         "REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-JOB-CARD-NOTES",
+      "property": "jobCardNotes",
+      "table": "job_card_notes",
+      "description": "Notes staff write on a job card, at any stage (0194). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "jobCardId",
+          "column": "job_card_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "authorId",
+          "column": "author_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "body",
+          "column": "body",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "job_card_notes_job_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId",
+            "createdAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "job_card_notes_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-JOB-CARD-NOTES-ORG-ID",
+        "REL-JOB-CARD-NOTES-BRANCH-ID",
+        "REL-JOB-CARD-NOTES-JOB-CARD-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,

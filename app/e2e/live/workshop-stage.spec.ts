@@ -84,5 +84,17 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     // STATUS_FOR_STAGE maps inspection to in_progress; the chip words it as the
     // job list and the dashboard do (SAL-08).
     await expect(page.getByText('In Progress', { exact: true }).first()).toBeVisible()
+
+    /* ---- A note written on the card (0194) is stored with its author. */
+    const note = `Customer hears a noise when braking ${stamp}`
+    await page.getByRole('textbox', { name: 'New note' }).fill(note)
+    await page.getByRole('button', { name: 'Add note' }).click()
+    const written = page.getByRole('listitem').filter({ hasText: note })
+    await expect(written).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'New note' })).toHaveValue('')
+    await page.reload()
+    await expect(written).toBeVisible()
+    /* "—" is what the card shows for an author it cannot name. */
+    await expect(written).not.toContainText('—')
   })
 })

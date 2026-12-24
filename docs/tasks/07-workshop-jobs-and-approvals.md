@@ -492,7 +492,10 @@ Evidence (2026-12-23, A015; ready to close, live-data browser run not done):
   - On a phone, work items and technician notes were missing, two bars were fixed to the bottom, and a customer with no phone number broke the page.
   - In Arabic, codes sat at the wrong edge of their cell and "VIN" was not translated. The live finish time was too dark to read in dark mode, and the promised time had lost its colour.
 - **Deviations.** Hours per work item and a third item state: a work line holds no duration and only done or not done. Dismiss on a suggestion: ruling a finding out is the supervisor's decision with a written reason (GL-06). Request parts is the technician's alone, as the server requires. Print is in the menu. The hero keeps the assignment controls, which the board does not draw, so it is taller than the board's; on a phone the card's facts stay in separate cards under the shared navy bar.
-- **Open.** The board's free note box needs a table for notes on a job card, and so a migration number from the owner. `JobDetail` and `JobCardDetail` still both show one job card.
+- **The note box (2026-12-24, owner's word, migration 0194).** Whoever may edit the card writes a note at any stage; every member of staff who may read the card reads it, newest first, with its author and time. The note a technician leaves on a work line is in the same list and names its line. Notes are add-only: there is no edit and no delete. Evidence: `server/tests/job-notes.test.ts`, the notes tests in `app/tests/component/job-card-detail-live.test.tsx`, and the last step of `app/e2e/live/workshop-stage.spec.ts`.
+  - Deviation: the board's placeholder says "for the team or customer". These are for staff alone. A customer may read their own card, so the route refuses them and row-level security shows them no row. "Update customer" writes to the customer.
+  - Fixed on the way: a note left on a work line showed the technician's account id where the name belongs.
+- **Open.** `JobDetail` and `JobCardDetail` still both show one job card.
 - **Design sweep.** `app/e2e/quadrants/JobCardDetail.spec.ts` passes across light and dark, English and Arabic.
 
 ### BOARD-008

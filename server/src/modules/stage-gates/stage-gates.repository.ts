@@ -18,6 +18,7 @@ import {
   jobLineProgress,
   jobTimeEntries,
   qualityControl,
+  users,
   vehicles,
 } from '../../db/schema'
 import type { PgUpdateSetSource } from 'drizzle-orm/pg-core'
@@ -131,6 +132,7 @@ export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
       qty: estimateLines.qty,
       doneAt: jobLineProgress.doneAt,
       doneBy: jobLineProgress.doneBy,
+      doneByName: users.name,
       note: jobLineProgress.note,
     })
     .from(estimateLines)
@@ -139,6 +141,7 @@ export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
       jobLineProgress,
       and(eq(jobLineProgress.estimateLineId, estimateLines.id), isNull(jobLineProgress.deletedAt)),
     )
+    .leftJoin(users, and(eq(users.orgId, jobLineProgress.orgId), eq(users.id, jobLineProgress.doneBy)))
     .where(
       and(
         eq(estimates.jobCardId, jobCardId),

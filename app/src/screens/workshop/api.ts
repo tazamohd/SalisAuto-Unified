@@ -395,6 +395,8 @@ export interface JobWorkLine {
   done: boolean
   doneAt: string | null
   doneBy: string | null
+  /** The name behind `doneBy`, which is an account id. */
+  doneByName: string | null
   note: string | null
 }
 

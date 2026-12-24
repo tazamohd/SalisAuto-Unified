@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1590,
+    "endpoints": 1592,
     "generated": 760,
-    "explicit": 830,
+    "explicit": 832,
     "unauthenticated": 36,
-    "withPermissionGuard": 1479,
+    "withPermissionGuard": 1481,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1589
+    "withTests": 1591
   },
   "collections": [
     {
@@ -38019,6 +38019,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -38471,6 +38472,81 @@
       ]
     },
     {
+      "id": "API-GET-JOBS-ID-NOTES",
+      "method": "GET",
+      "path": "/api/v1/jobs/:id/notes",
+      "source": "server/src/routes/job-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "job-card-note.JOB_CARD_NOTES_LIMIT",
+        "job-card-note.JobCardNotes"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-NOTES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOBS-ID-NOTES",
+      "method": "POST",
+      "path": "/api/v1/jobs/:id/notes",
+      "source": "server/src/routes/job-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "job-card-note.JOB_CARD_NOTES_LIMIT",
+        "job-card-note.JobCardNotes",
+        "job-card-note.jobCardNoteCreate"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-JOB-NOTES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-JOBS-ID-QC-RESULT",
       "method": "POST",
       "path": "/api/v1/jobs/:id/qc-result",
@@ -38609,6 +38685,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -38872,6 +38949,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
         "TS-SERVER-TESTS-JOB-CARD-PLATE-TEST-TS",
+        "TS-SERVER-TESTS-JOB-NOTES-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",

@@ -23,8 +23,8 @@ import { SignatureRecord } from './SignatureRecord'
 import { AUDIT_ACTION, isJobStage, railLabelFor, type JobRow } from './stages'
 
 /** The parts `JobCardDetail` is assembled from — the hero's figures, the work
- *  list, the suggestion callout, the notes, the customer and the activity. The
- *  money panels are in `job-card-money.tsx`.
+ *  list, the suggestion callout, the customer and the activity. The money panels
+ *  are in `job-card-money.tsx` and the notes in `JobCardNotes.tsx`.
  *
  *  The screen keeps the data resolution and the two layouts; what both layouts
  *  render lives here, so the phone and the desktop cannot drift apart on what
@@ -270,50 +270,6 @@ export function openSuggestions(findings: readonly FindingRow[]): FindingRow[] {
   )
 }
 
-/** The board's technician-notes card, filled with the notes that exist.
- *
- *  There is no job-card note table and no endpoint, so the board's write box
- *  is absent rather than wired to nothing. What a technician does record is a
- *  note against a work line as they complete it — `note`, `doneBy`, `doneAt`
- *  on `jobWorkLine` — and that is a real note with a real author and a real
- *  time, so it is what fills the card. The free-form note is owed. */
-export function TechnicianNotesPanel({ rows, read }: { rows: readonly JobWorkLine[]; read: PanelRead }) {
-  const { t, language } = usePreferences()
-  const noted = rows.filter((row) => row.note)
-
-  return (
-    <Card className="flex flex-col gap-3 p-6">
-      <h2 className="m-0 font-display text-title-md text-heading">{t('Technician notes')}</h2>
-      {panelState(read) ?? (noted.length === 0 ? (
-        <EmptyState icon="MessageSquare" title={t('No notes yet')} description={t('A note a technician leaves on a work item appears here.')} />
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {noted.map((row) => (
-            <li key={row.lineId} className="flex gap-3 rounded-lg bg-inset p-3">
-              <Avatar name={row.doneBy ?? '—'} size={32} />
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-label font-semibold text-heading">
-                  {row.doneBy ?? NOT_RECORDED}
-                  {row.doneAt ? (
-                    <span className="font-normal text-muted">
-                      {' · '}
-                      {formatDate(row.doneAt, language, SHORT_STAMP)}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="text-caption text-muted">
-                  <WorkLineLabel row={row} />
-                </span>
-                <p className="m-0 text-label leading-6 text-body">{row.note}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ))}
-    </Card>
-  )
-}
-
 /** Who the car belongs to, how to reach them, and where the estimate stands.
  *
  *  The approval is two facts the estimate keeps apart: `approved` is the
@@ -460,7 +416,7 @@ export function ActivityCard({
           key: `line-${row.lineId}`,
           label: `${row.description} — ${t('Completed')}`,
           at: row.doneAt,
-          who: row.doneBy,
+          who: row.doneByName,
         })
       }
     }
@@ -551,7 +507,7 @@ export function Cell({ label, value, code }: { label: string; value: ReactNode; 
 /* In the reader's language. The server's own `dateUS` strings reach Arabic
  * through `t()`, which re-renders them the same way, so one record still reads
  * one way whichever endpoint served it. */
-const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
+export const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 
 /* ------------------------------------------------------------------- types */
 

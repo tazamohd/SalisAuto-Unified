@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -343,7 +343,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 290284,
+      "bytes": 290285,
       "lines": 10421,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -684,8 +684,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 66052,
-      "lines": 460,
+      "bytes": 66180,
+      "lines": 461,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 67929,
-      "lines": 423,
+      "bytes": 68088,
+      "lines": 424,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 507491,
-      "lines": 8698,
+      "bytes": 508608,
+      "lines": 8721,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -838,8 +838,8 @@
     {
       "path": "13_DATA_MODELING/ENTITY_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 31982,
-      "lines": 350,
+      "bytes": 32073,
+      "lines": 351,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -860,8 +860,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 125097,
-      "lines": 1034,
+      "bytes": 125514,
+      "lines": 1038,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1256,8 +1256,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 35472,
-      "lines": 263,
+      "bytes": 35679,
+      "lines": 265,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1443,8 +1443,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 59839,
-      "lines": 807,
+      "bytes": 59971,
+      "lines": 809,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,8 +1542,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 178116,
-      "lines": 1471,
+      "bytes": 178870,
+      "lines": 1477,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1817,8 +1817,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 38071,
-      "lines": 652,
+      "bytes": 38206,
+      "lines": 654,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1916,8 +1916,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 107400,
-      "lines": 1295,
+      "bytes": 107531,
+      "lines": 1296,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4875,8 +4875,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 484455,
-      "lines": 1089,
+      "bytes": 484681,
+      "lines": 1091,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5260,8 +5260,8 @@
     {
       "path": "gov-access/pdpl-retention.md",
       "section": "gov-access",
-      "bytes": 14333,
-      "lines": 253,
+      "bytes": 14971,
+      "lines": 263,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9770,8 +9770,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 99916,
-      "lines": 1094,
+      "bytes": 100685,
+      "lines": 1097,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

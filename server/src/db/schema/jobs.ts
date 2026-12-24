@@ -484,6 +484,27 @@ export const jobLineProgress = pgTable(
   }),
 )
 
+/** Notes staff write on a job card, at any stage (0194). Add-only, and never
+ *  shown to a customer: RLS gives `self` and `external` no row. */
+export const jobCardNotes = pgTable(
+  'job_card_notes',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    authorId: varchar('author_id', { length: ULID_LENGTH }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'job_card_notes_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJob: index('job_card_notes_job_idx').on(t.orgId, t.jobCardId, t.createdAt),
+    bodyLength: check('job_card_notes_body_length', sql`char_length(btrim(${t.body})) between 1 and 2000`),
+  }),
+)
+
 /** Canned Jobs — predefined, priced service packages (build-order item 5).
  *  `priceHalalas`/`lineCount` are stored, computed at write time from `lines`
  *  the same way `estimates.subtotalHalalas` is computed from `estimate_lines`

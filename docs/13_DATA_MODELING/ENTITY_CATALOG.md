@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
-293 tables. 282 are tenant-scoped (carry `org_id`) and 291 have row-level security enabled and forced.
+294 tables. 283 are tenant-scoped (carry `org_id`) and 292 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -85,6 +85,7 @@
 | ENT-GATE-PASSES | `gate_passes` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-HOLDS | `job_holds` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-LINE-PROGRESS | `job_line_progress` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-CARD-NOTES | `job_card_notes` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CANNED-JOBS | `canned_jobs` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-QUALITY-CONTROL | `quality_control` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
