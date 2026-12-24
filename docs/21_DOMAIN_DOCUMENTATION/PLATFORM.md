@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-20
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -92,7 +92,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | explicit | — | 3 |
 | GET | `/api/v1/admin/rbac-matrix/:module/:role` | admin:v | explicit | — | 2 |
 | PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | admin:e | explicit | — | 3 |
-| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e | explicit | — | 2 |
 | DELETE | `/api/v1/admin/sso` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/admin/sso` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/admin/sso` | admin:e | explicit | — | 2 |
@@ -206,13 +206,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
 | GET | `/api/v1/notifications/export` | dashboard:? | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
-| DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 2 |
-| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 13 |
+| DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 14 |
 | GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 5 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 7 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |

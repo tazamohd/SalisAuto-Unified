@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -68,8 +68,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customers` | customers:? | generated | — | 42 |
-| POST | `/api/v1/customers` | customers:? | generated | — | 49 |
-| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 51 |
+| DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
@@ -97,7 +97,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/partners` | customers:? | generated | — | 2 |
 | POST | `/api/v1/partners` | customers:? | generated | — | 2 |
 | GET | `/api/v1/partners/:id` | customers:? | generated | — | 4 |
-| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 8 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | 1 |
 | GET | `/api/v1/partners/export` | customers:? | generated | — | 2 |

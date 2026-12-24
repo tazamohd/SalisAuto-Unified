@@ -1343,6 +1343,27 @@
       "when": 1795709262160,
       "tag": "0191_undeclared_reference_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1795709322160,
+      "tag": "0192_expense_document_sequence",
+      "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1795709382160,
+      "tag": "0193_bank_account_opening_balance",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1795709442160,
+      "tag": "0194_expense_permission_overrides",
+      "breakpoints": true
     }
   ]
 }

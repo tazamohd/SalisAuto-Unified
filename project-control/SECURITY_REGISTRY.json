@@ -35,6 +35,7 @@
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
+      "bank_accounts",
       "bank_statements",
       "bi_dashboard_widgets",
       "bi_insights",
@@ -359,6 +360,7 @@
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
+      "bank_accounts",
       "bank_statements",
       "bi_dashboard_widgets",
       "bi_insights",
@@ -10160,6 +10162,42 @@
         "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
         "purpose": null,
         "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "bank_accounts",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "bank_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "bank_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "bank_accounts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
       }
     ],
     "triggers": [
@@ -12221,6 +12259,12 @@
         "table": "customer_pin_devices",
         "function": "bump_version",
         "file": "server/drizzle/0187_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "bank_accounts_bump_version",
+        "table": "bank_accounts",
+        "function": "bump_version",
+        "file": "server/drizzle/0193_bank_account_opening_balance.sql"
       }
     ],
     "contextFunctions": [
@@ -12230,9 +12274,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 281,
-      "rlsEnabled": 322,
-      "forced": 322,
+      "tenantScopedTables": 282,
+      "rlsEnabled": 323,
+      "forced": 323,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12428,7 +12472,10 @@
       "server/drizzle/0188_tier1_composite_reference_integrity.sql",
       "server/drizzle/0189_tier2_ownership_reference_integrity.sql",
       "server/drizzle/0190_tier3_remaining_reference_integrity.sql",
-      "server/drizzle/0191_undeclared_reference_integrity.sql"
+      "server/drizzle/0191_undeclared_reference_integrity.sql",
+      "server/drizzle/0192_expense_document_sequence.sql",
+      "server/drizzle/0193_bank_account_opening_balance.sql",
+      "server/drizzle/0194_expense_permission_overrides.sql"
     ]
   },
   "authenticationSurface": [

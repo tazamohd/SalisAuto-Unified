@@ -37,6 +37,7 @@ import { inheritedLineTaxIds, prepareDocumentLines } from '../../accounting/taxe
 import { documentReceivable, partnerFor } from '../../accounting/accounts'
 import { writeAudit } from '../../audit/audit'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -438,7 +439,7 @@ export async function payDebitNote(
     throw ruleViolated(`${dn.code} has ${sarString(balance)} outstanding; ${sarString(amount)} was offered.`, 'amountHalalas')
   }
 
-  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const paidOn = input.paidOn ?? (await orgDay(tx, dn.orgId))
   const payment = await repo.insertDebitNotePayment(tx, {
     id: ulid(),
     orgId: dn.orgId,
@@ -795,7 +796,7 @@ export async function refundReversal(
   if (failure) throw ruleViolated(failure.message, 'amountHalalas')
   requireApproval(principal, refundedOnDebit + amount)
 
-  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const paidOn = input.paidOn ?? (await orgDay(tx, dn.orgId))
   const refund = await repo.insertCreditNoteRefund(tx, {
     id: ulid(),
     orgId: dn.orgId,

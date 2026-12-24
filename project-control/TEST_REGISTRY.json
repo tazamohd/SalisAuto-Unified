@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1240,
-    "cases": 11796,
+    "suites": 1256,
+    "cases": 11985,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 731,
-      "SECURITY": 347,
-      "UNIT_OR_API": 8500,
-      "CONTRACT": 707,
+      "FINANCIAL_INTEGRITY": 770,
+      "SECURITY": 352,
+      "UNIT_OR_API": 8639,
+      "CONTRACT": 713,
       "DATA_FIDELITY": 23
     }
   },
@@ -7333,9 +7333,11 @@
         "keeps the gate static: a role that may read may not edit",
         "saves a changed cell through the server editor",
         "creates the cell when the organization has no override for it yet",
-        "refuses a save that would take the owner\\u2019s edit grant away"
+        "refuses a save that would take the owner\\u2019s edit grant away",
+        "shows Support Impersonation read-only, and says why",
+        "does not offer Support Impersonation in the new-grant form"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -8528,12 +8530,13 @@
         "reports a refusal in the server’s own words",
         "lists a grant and withdraws it",
         "saves a grant with the letters that were picked, once a grant-bearing model is active",
+        "does not offer a module the organization may not override",
         "refuses to save without a person, and does not call the API",
         "on a build with no API, says so instead of offering switches",
         "still renders when the server reports the strictest model as active",
         "renders nothing for a role the matrix keeps out of admin"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "advisor",
@@ -8633,6 +8636,29 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ACCOUNTSRECEIVABLEOVERDUE-TEST-TSX",
+      "file": "app/tests/component/accounting/AccountsReceivableOverdue.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Receivables — which invoices are listed",
+        "Receivables — which invoices are overdue",
+        "Receivables — the day is the workshop’s"
+      ],
+      "cases": [
+        "lists only the invoices that can still be paid",
+        "counts whole days past the due date; due today is not overdue",
+        "keeps an invoice the server marked overdue under Overdue, even with no due date to count from",
+        "calls an invoice due on the UTC day one day overdue once Riyadh’s day has turned",
+        "counts in the zone the workshop has set"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ASSETSMANAGEMENT-TEST-TSX",
       "file": "app/tests/component/accounting/AssetsManagement.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8652,6 +8678,54 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-BANKOPENINGBALANCE-TEST-TSX",
+      "file": "app/tests/component/accounting/BankOpeningBalance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The balance as typed, and the day it is meant for",
+        "BankAccountManagement — the balance column",
+        "BankAccountManagement — Set opening balance"
+      ],
+      "cases": [
+        "opens on the day before the account’s first statement line, so every line counts",
+        "opens on the recorded day for an account that has one, whatever its first line",
+        "reads today in the workshop’s own zone",
+        "opens on today in Riyadh for an account with no line yet",
+        "shows the balance, and the two parts it is made of, for an account with an opening balance",
+        "labels a negative balance overdrawn, with its icon and its text",
+        "says \"no opening balance\", and draws no figure, for an account without one",
+        "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
+        "says a withheld balance is for those who see every branch, which is not \"no opening balance\"",
+        "says it in Arabic, and still lets a branch’s accountant change what is recorded",
+        "offers the form only to a role that holds accounting:e",
+        "renders the labels in Arabic",
+        "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
+        "changes a recorded balance from what is recorded: correcting the amount leaves the day where it was",
+        "and correcting the day leaves the amount where it was",
+        "opens empty on the amount for an account with none recorded",
+        "opens on today in the workshop’s own zone for an account with no line yet",
+        "sends a negative balance for an account that opens overdrawn",
+        "opens on today for an account with no line yet",
+        "refuses a form with no day",
+        "puts a refusal the server attributes to a field on that field, and keeps the form open",
+        "names the account the balance is for, exactly as its lines carry it"
+      ],
+      "caseCount": 22,
+      "touches": [
+        {
+          "method": null,
+          "path": "/bank-accounts",
+          "norm": "bank-accounts"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-CHARTOFACCOUNTS-TEST-TSX",
@@ -8694,6 +8768,52 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSEFORM-TEST-TSX",
+      "file": "app/tests/component/accounting/ExpenseForm.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "The amount, to the halala",
+        "Expenses — Add expense",
+        "Expenses Management — Add expense"
+      ],
+      "cases": [
+        "offers no New Expense to a role without accounting:c",
+        "opens on the workshop’s today (Riyadh, not UTC), with the fields an expense holds and none it does not",
+        "opens on today in the workshop’s own zone when it has recorded one",
+        "moves an untouched day when the workshop’s zone is read after the form opened, and nothing else",
+        "keeps the day the person chose when the zone is read late",
+        "sends the contract, field for field: the day, the category, the amount in whole halalas, the vendor",
+        "leaves the vendor out entirely when the expense has none",
+        "refuses a form with no category, and one with no day",
+        "shows the new expense on the list once the server holds it",
+        "carries an Idempotency-Key: the same one for the same expense, a new one when the expense changes",
+        "puts a refusal the server attributes to the amount on the amount field, and records nothing",
+        "shows a refusal that names no field at the form, and records nothing",
+        "says so, and sends nothing, on a build with no server behind it",
+        "renders in Arabic, with the amount’s digits kept left-to-right",
+        "offers Add Expense to a role that holds accounting:c, records through the same route, and reads its counts again",
+        "offers no Add Expense to a role without accounting:c"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": null,
+          "path": "/expenses",
+          "norm": "expenses"
+        },
+        {
+          "method": null,
+          "path": "/expenses-management",
+          "norm": "expenses-management"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSES-TEST-TSX",
@@ -9683,7 +9803,7 @@
       "cases": [
         "names the server read and shows no account or figure without the API",
         "lists each account the server grouped, by its real account label",
-        "shows the server totals in the KPIs and claims movement, not a balance",
+        "shows the server totals in the KPIs, and no balance where no opening balance is recorded",
         "takes the movement from the server\\'s whole-scope total, not from the rows it was given",
         "never names the movement a balance the screen does not hold",
         "shows the read failure with a retry"
@@ -11980,6 +12100,7 @@
         "takes its board counts from the server summary, not the page of rows",
         "offers approve on a pending claim and pay on an approved one, calling the named routes",
         "shows no lifecycle action for a role that holds no grant",
+        "offers the owner Add Expense and Approve, but not Pay",
         "reports a refused transition through the error toast, not a silent drop",
         "approves a pending claim, then pays the approved one — once",
         "reports a refused step in the server\\'s words and leaves the claim where it was",
@@ -11999,11 +12120,12 @@
         "offers no claim where the server would refuse it",
         "names a summary that cannot be read, and retries it"
       ],
-      "caseCount": 21,
+      "caseCount": 22,
       "touches": [],
       "touchesRoles": [
         "accountant",
         "frontdesk",
+        "owner",
         "manager"
       ]
     },
@@ -12554,6 +12676,78 @@
       "caseCount": 53,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-CUSTOMER-DUE-DATE-TEST-TSX",
+      "file": "app/tests/component/invoice-customer-due-date.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Create invoice: the due date follows the customer",
+        "Delivery and billing: the job card's customer sets the due date",
+        "the request"
+      ],
+      "cases": [
+        "moves to a matched customer, to the next one, and back to the default when cleared",
+        "moves to a customer picked from the list, and sends that date with their id",
+        "opens on the job card's customer without asking for the default first",
+        "never overwrites a typed date",
+        "saves nothing while the chosen customer's date is on its way, then saves theirs",
+        "keeps the form, and what was typed in it, while another customer is read",
+        "leaves the date empty, and says so, when the customer's date could not be read",
+        "shows a saved draft on the date it was saved with",
+        "is not an unsaved change: leaving an untouched form asks nothing",
+        "still asks before a typed date is lost",
+        "raises the invoice on the customer's own date",
+        "raises nothing while the date is on its way, and keeps a typed one when it arrives",
+        "asks for the job card's own customer from the delivery screen",
+        "names the customer only when there is one"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-DEFAULT-DUE-DATE-TEST-TSX",
+      "file": "app/tests/component/invoice-default-due-date.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Create invoice — default due date",
+        "Delivery and billing — default due date"
+      ],
+      "cases": [
+        "opens with the date the default payment term sets, and sends it",
+        "lets the person change it",
+        "keeps 30 days, counted from the workshop’s day, when no term is set",
+        "leaves the date for the person to give when the default could not be read",
+        "does not guess 30 days while the browser is offline",
+        "keeps what was typed when the default is read again after a failure",
+        "raises the invoice on the date the default payment term sets",
+        "keeps the date it read when a later read fails",
+        "stays due today when no term is set",
+        "asks for the date, and raises nothing, when the default could not be read"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "frontdesk",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-TECHNICIAN-NAME-TEST-TSX",
@@ -15456,6 +15650,30 @@
         "owner",
         "test",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPLIER-BILL-VAT-DEFAULT-TEST-TSX",
+      "file": "app/tests/component/supplier-bill-vat-default.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Record a supplier bill — the input VAT it is offered (RAC9)"
+      ],
+      "cases": [
+        "a net with no VAT number yet offers nothing, and says that nothing will be claimed",
+        "the supplier’s VAT number fills in the standard 15% of the net, exactly",
+        "a bill for the whole purchase order carries the order’s own VAT, not the standard rate",
+        "a bill for part of that order is offered the standard rate, never a share of the order’s VAT",
+        "whatever the user types wins, and keeps winning when the net changes",
+        "a VAT typed as zero is the user’s call, warned about and still recordable",
+        "records the figure the form shows: the default is what the server receives",
+        "records the standard rate the same way, when no order is linked"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
@@ -22103,7 +22321,7 @@
       ],
       "cases": [
         "defines exactly 15 roles",
-        "defines exactly 40 modules",
+        "defines exactly 41 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -25075,7 +25293,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 15 roles × 40 modules × 6 actions",
+        "is the documented 15 roles × 41 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -25442,6 +25660,40 @@
         "no two keys share the same localStorage name"
       ],
       "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-SUPPLIER-BILL-VAT-TEST-TS",
+      "file": "app/tests/unit/supplier-bill-vat.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "standardVatHalalas — 15% of the net, to the halala",
+        "isVatNumber",
+        "defaultInputVat — carried from the order, else the standard rate, else nothing",
+        "zeroVatWarning — what to warn about when the VAT is zero",
+        "halalasToInput — what the form shows is what it records"
+      ],
+      "cases": [
+        "is the contract’s exact VAT on every net up to SAR 5,000.00",
+        "and on nets past where a float would drift",
+        "offers nothing for what is not a bill amount",
+        "a bill for the whole order carries the order’s own VAT, exactly — not the standard rate",
+        "and does so without a VAT number typed: the order’s VAT is the order’s",
+        "a bill for part of the order is offered the standard rate, never a share of the order’s VAT",
+        "an order that carries no VAT offers none, whole or in part",
+        "the standard rate when the supplier has a VAT number and no order is linked",
+        "nothing without a VAT number: input tax is claimable only on a valid tax invoice",
+        "nothing for what is not a bill amount, whatever else is known",
+        "every offered figure is whole halalas the bill can carry",
+        "nothing before there is a net to tax",
+        "nothing once the bill carries VAT",
+        "the likelier cause first: no VAT number on the bill",
+        "a plain zero when the number is there",
+        "an empty field, never a zero, when there is no figure to offer"
+      ],
+      "caseCount": 16,
       "touches": [],
       "touchesRoles": []
     },
@@ -26186,12 +26438,20 @@
       "kind": "CONTRACT",
       "surface": "contract",
       "describes": [
-        "bankAccountSummary"
+        "bankAccountSummary",
+        "a balance withheld from a reader who does not see every branch",
+        "bankAccountOpeningBalance"
       ],
       "cases": [
-        "defines explicit integer halalas, signed movement, nullable imported labels and server totals"
+        "defines explicit integer halalas, signed movement, nullable imported labels and server totals",
+        "reports an account’s balance only whole: the opening balance, its day, the movement since and the balance, or none of them",
+        "carries the opening balance and its day, and says why the rest is missing",
+        "is refused without its reason, with an unknown one, or beside any figure derived from hidden lines",
+        "is not the same as no opening balance: there is nothing to withhold there",
+        "accepts the label as the lines carry it, a signed whole number of halalas, and a real day",
+        "refuses anything else, each a field the route can name"
       ],
-      "caseCount": 1,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -27021,6 +27281,27 @@
       "caseCount": 22,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-RBAC-MATRIX-MODULES-TEST-TS",
+      "file": "packages/contract/test/rbac-matrix-modules.test.ts",
+      "kind": "SECURITY",
+      "surface": "contract",
+      "describes": [
+        "rbacModule covers the permission matrix"
+      ],
+      "cases": [
+        "names no module the matrix does not enforce",
+        "gives a reason for every exclusion",
+        "excludes impersonation and nothing else",
+        "refuses a role cell and a personal grant on impersonation"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "owner"
+      ]
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-STAGE-GATES-TEST-TS",
@@ -30369,6 +30650,62 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-BANK-ACCOUNT-OPENING-BALANCE-TEST-TS",
+      "file": "server/tests/bank-account-opening-balance.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "PUT /accounting/bank-accounts/opening-balance · the contract",
+        "PUT /accounting/bank-accounts/opening-balance · who may",
+        "the balance, to the halala",
+        "recording again",
+        "tenant isolation",
+        "a reader who sees one branch",
+        "two changes at once"
+      ],
+      "cases": [
+        "refuses, naming the field, and records nothing",
+        "trims the label, as the import does before it stores one",
+        "is accounting:e: the accountant records; the owner, the manager and the front desk do not; no token is no one",
+        "is the opening balance plus the lines dated after the as-of day, that day itself excluded",
+        "counts a line dated on the as-of day once, not twice",
+        "is negative for an overdrawn account, whether it opened overdrawn or was driven there",
+        "lists a new account given its balance before its first statement, with nothing but the balance",
+        "joins on the label exactly: two labels that differ in case are two accounts",
+        "leaves the lines imported without an account label as they were, and with no balance",
+        "holds for an account with more movement than a 32-bit integer of halalas",
+        "replaces the balance, keeps one row, and leaves both figures in the audit trail",
+        "posts nothing to the ledger",
+        "a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one",
+        "keeps the table to its organization by policy, forced on every role",
+        "gets the opening balance and no balance, while the accountant and the owner get the whole sum",
+        "is told the same thing when no line is hidden, so the answer does not say whether one is",
+        "still reads \"no opening balance\" where none is recorded: that is not a withheld one",
+        "records an opening balance when it may, and is answered without a balance",
+        "replacing: the second names the figure the first left, not the one before it",
+        "first recording: one creates, the other replaces what it created and says so"
+      ],
+      "caseCount": 20,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/accounting/bank-accounts/opening-balance",
+          "norm": "accounting/bank-accounts/opening-balance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/bank-accounts/summary",
+          "norm": "accounting/bank-accounts/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "frontdesk"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-BANK-ACCOUNT-SUMMARY-TEST-TS",
@@ -39079,6 +39416,227 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-EXPENSE-PERMISSION-OVERRIDES-TEST-TS",
+      "file": "server/tests/expense-permission-overrides.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "0194 · every role but the owner keeps its letters exactly",
+        "0194 · the owner",
+        "0194 · what it leaves alone",
+        "0194 · the row, and running it again"
+      ],
+      "cases": [
+        "approval taken from the accountant on accounting stays taken on the expense route, and the neighbour keeps its own",
+        "a role shut out of accounting is shut out of expenses",
+        "copies the letters as written, grants as well as limits, for each organization its own",
+        "starts from the defaults the arithmetic is written against",
+        "without approval still records an expense, and approves none",
+        "an expenses row the organization already holds, live or soft-deleted",
+        "a soft-deleted accounting row: it is no longer an override, so nothing is derived from it",
+        "the accounting rows, and every other module",
+        "carries the branch and the people of the row it comes from, under an id of its own",
+        "a second run changes nothing, even after the tenant has edited or removed the derived row"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/accounting/expenses${path}",
+          "norm": "accounting/*"
+        },
+        {
+          "method": "GET",
+          "path": "/summary",
+          "norm": "summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "manager",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSES-COLLECTION-PERMISSION-TEST-TS",
+      "file": "server/tests/expenses-collection-permission.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "reading expenses is expenses:v"
+      ],
+      "cases": [
+        "a role with expenses and no accounting lists, opens and exports them",
+        "a role with accounting in full and no expenses reads none of them",
+        "export needs expenses:x, whatever accounting:x says"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/${expenseId}",
+          "norm": "accounting/expenses/*"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/${expenseId}/history",
+          "norm": "accounting/expenses/*/history"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/export",
+          "norm": "accounting/expenses/export"
+        },
+        {
+          "method": null,
+          "path": "/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        },
+        {
+          "method": null,
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSES-CREATE-TEST-TS",
+      "file": "server/tests/expenses-create.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /accounting/expenses · the contract",
+        "POST /accounting/expenses · the row",
+        "POST /accounting/expenses · the ledger",
+        "POST /accounting/expenses · a retry is not a second expense",
+        "POST /accounting/expenses · a tenant numbered before the counter existed",
+        "POST /accounting/expenses · tenant isolation"
+      ],
+      "cases": [
+        "refuses, naming the field: a status, an unknown field, and money that is not a positive whole number of halalas",
+        "refuses a role without accounting:c, before touching anything",
+        "records a pending expense under the organization’s next EXP number",
+        "stores what was sent, exactly, and presents it in the collection’s own shape",
+        "a vendor is optional: an expense with none is recorded with no vendor",
+        "writes the audit entry a lifecycle action gets",
+        "is numbered within its own organization: the neighbour starts its own series",
+        "posts nothing at the create; approval by someone else posts Dr 6000 / Cr 2000 once; payment posts Dr 2000 / Cr 1000 once",
+        "counts the new expense as pending on the board’s summary",
+        "with an Idempotency-Key, a retry returns the first response and records one expense",
+        "the same key with a different body is a 409, not a second expense",
+        "a malformed key is refused before anything is recorded",
+        "without a key, a double submission records two visible pending rows",
+        "the resync teaches the counter the codes already there, so the next is past them",
+        "a neighbouring organization cannot approve the expense, and is told it does not exist"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EXPENSES-PERMISSION-MODULE-TEST-TS",
+      "file": "server/tests/expenses-permission-module.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the expenses module · the owner records an expense",
+        "the expenses module · the owner still holds no ledger authority",
+        "the expenses module · approving and paying keep their rights"
+      ],
+      "cases": [
+        "accepts the owner\\'s record, and records it",
+        "still refuses the roles that never held the right, before touching anything",
+        "lets the owner read the board",
+        "cannot post a journal entry",
+        "cannot create a supplier bill",
+        "cannot register a payment",
+        "the accountant, who does hold accounting:c, still may",
+        "the owner approves an expense someone else recorded; the accountant pays it",
+        "the owner may not record and approve the same expense"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/accounting/expenses",
+          "norm": "accounting/expenses"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/expenses/summary",
+          "norm": "accounting/expenses/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${expense._id}/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${expense._id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "technician",
+        "advisor",
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-EXPENSES-SUMMARY-TEST-TS",
       "file": "server/tests/expenses-summary.test.ts",
       "kind": "UNIT_OR_API",
@@ -42198,6 +42756,82 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
+      "file": "server/tests/invoice-default-due-date.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "the default due date of a new invoice",
+        "the due date for a customer"
+      ],
+      "cases": [
+        "counts from the organization’s own day, not the UTC one",
+        "answers no due date when no term is set",
+        "refuses a role that raises no invoices before looking for the customer",
+        "gives a customer without a term the organization’s default",
+        "needs no default for a customer with a term, and invents none for one without",
+        "answers 404 alike for an unknown, a deleted and another organization’s customer",
+        "counts the customer’s term from the organization’s own day"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/invoices/default-due-date",
+          "norm": "invoices/default-due-date"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/${TERMS_KEY}",
+          "norm": "org-decisions/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/org-decisions/${TERMS_KEY}",
+          "norm": "org-decisions/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${row.partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/customers/${deleted}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "frontdesk",
+        "advisor",
+        "technician",
+        "callcenter",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
       "file": "server/tests/invoice-job-card-once.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -42524,6 +43158,93 @@
         "superadmin",
         "customer",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
+      "file": "server/tests/invoice-workshop-day.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "an invoice issued between midnight and 03:00 in Riyadh",
+        "money taken or returned with no date given",
+        "the period lock follows the workshop’s month",
+        "an organization outside Riyadh"
+      ],
+      "cases": [
+        "is posted on the workshop’s day, and its payment term counts from it",
+        "is posted on the day ZATCA’s IssueDate names, and its tax point stays the instant",
+        "dates a payment, its receipt and its entry on the workshop’s day",
+        "keeps the date the caller gave",
+        "dates a refund on the workshop’s day",
+        "issues into the new month when the old one is closed, and refuses once the new one is",
+        "dates the invoice and the payment by its own zone"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/partners/${partnerId}",
+          "norm": "partners/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${monthEnd.slice(0, 7)}/lock",
+          "norm": "accounting/periods/*/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${day.slice(0, 7)}/unlock",
+          "norm": "accounting/periods/*/unlock"
+        },
+        {
+          "method": "PATCH",
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -43709,6 +44430,175 @@
         "frontdesk",
         "advisor",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
+      "file": "server/tests/ledger-workshop-day.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "credit and debit notes",
+        "the accounting desk",
+        "stock",
+        "the period lock follows the workshop’s month",
+        "an organization outside Riyadh"
+      ],
+      "cases": [
+        "posts a credit note on its invoice’s day, which is the day ZATCA’s IssueDate names",
+        "posts a debit note, its payment, its reversal and the refund on the workshop’s day",
+        "dates a registered payment with no date on the workshop’s day",
+        "dates a reversal with no date on the workshop’s day",
+        "dates the void of a posted supplier bill on the workshop’s day",
+        "dates an expense’s payment on the workshop’s day",
+        "dates an insurance claim’s recognition and settlement on the workshop’s day",
+        "dates a goods receipt on the workshop’s day",
+        "dates a stock movement on the workshop’s day",
+        "credits an invoice in the new month when the old one is closed, and refuses once the new one is",
+        "dates a credit note and a stock movement by its own zone"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${_id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/debit-notes",
+          "norm": "invoices/*/debit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${_id}/issue",
+          "norm": "debit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${noteId}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${debitNoteId}/payments",
+          "norm": "debit-notes/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${debitNoteId}/credit-notes",
+          "norm": "debit-notes/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${reversalId}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries",
+          "norm": "accounting/journal-entries"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/journal-entries/${_id}/reverse",
+          "norm": "accounting/journal-entries/*/reverse"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${_id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/supplier-bills/${_id}/void",
+          "norm": "accounting/supplier-bills/*/void"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/EXP-0044/approve",
+          "norm": "accounting/expenses/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/expenses/${id}/pay",
+          "norm": "accounting/expenses/*/pay"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance-claims/${id}/pay",
+          "norm": "insurance-claims/*/pay"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${order.code}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${order.code}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part._id}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${monthEnd.slice(0, 7)}/lock",
+          "norm": "accounting/periods/*/lock"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/periods/${day.slice(0, 7)}/unlock",
+          "norm": "accounting/periods/*/unlock"
+        },
+        {
+          "method": "PATCH",
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "procurement"
       ]
     },
     {
@@ -53008,6 +53898,7 @@
       "describes": [
         "static PERMS remains the canonical fallback",
         "DB cells override static PERMS in both directions",
+        "which modules a cell may name",
         "cache invalidation and soft-delete",
         "cross-tenant isolation",
         "the matrix editor stays on static PERMS",
@@ -53023,6 +53914,7 @@
         "denies over HTTP an action static PERMS would have allowed",
         "grants over HTTP an action static PERMS would have denied",
         "applies a cell only to the module/role it names",
+        "refuses every write on impersonation, which is not a tenant\\u2019s to grant",
         "applies a create on the next request (cache invalidated)",
         "applies an update on the next request",
         "does not authorize a soft-deleted cell",
@@ -53051,7 +53943,7 @@
         "refuses a self-scoped update and leaves the cell as it was",
         "applies a cell written for the customer role when the customer principal loads the matrix"
       ],
-      "caseCount": 33,
+      "caseCount": 34,
       "touches": [
         {
           "method": "GET",
@@ -53062,6 +53954,21 @@
           "method": "POST",
           "path": "/api/v1/admin/rbac-matrix",
           "norm": "admin/rbac-matrix"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/${module}/${role}",
+          "norm": "admin/rbac-matrix/*/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/impersonation/owner",
+          "norm": "admin/rbac-matrix/impersonation/owner"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
         },
         {
           "method": "PATCH",
@@ -53104,6 +54011,7 @@
         "accountant",
         "supplier",
         "manager",
+        "advisor",
         "technician",
         "customer"
       ]
@@ -59014,6 +59922,7 @@
         "refuses a B2B invoice with no buyer address, before touching the chain",
         "clears synchronously, continuing the v1 chain",
         "posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point",
+        "a clearance after midnight in Riyadh posts on the day the document’s IssueDate names",
         "the cleared document is downloadable, and takes a payment",
         "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted, not on the VAT return",
         "a dropped connection is a retry too",
@@ -59038,7 +59947,7 @@
         "the database refuses to rewrite a signed document or its chain position",
         "an edit made around the guard (as the table owner) still breaks the chain report"
       ],
-      "caseCount": 35,
+      "caseCount": 36,
       "touches": [
         {
           "method": "POST",

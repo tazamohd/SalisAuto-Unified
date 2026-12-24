@@ -58,7 +58,7 @@ import { ulid } from 'ulid'
 import { supplierDocumentPosting } from '../../accounting/accounts'
 import { postJournalEntry } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
-import { orgTimeZone } from '../../db/org-timezone'
+import { orgDay, orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
@@ -942,11 +942,11 @@ export async function receivePurchaseOrder(
     /* F1-05: the vendor's partner id, and its own payable account (else
      * the default payable), so a bill that clears this accrual and its
      * payment move the same account. */
-    const receivedOn = new Date().toISOString().slice(0, 10)
+    const receivedOn = await orgDay(tx, order.orgId)
     const counterparty = await supplierDocumentPosting(tx, order.orgId, order.supplierId, receivedOn, receivedOn)
     await postJournalEntry(tx, principal, {
       journal: 'BILL',
-      entryDate: new Date().toISOString().slice(0, 10),
+      entryDate: receivedOn,
       ref: order.code,
       narration: `Goods received against ${order.code}`,
       source: 'goods_receipt',
