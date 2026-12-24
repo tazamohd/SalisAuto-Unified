@@ -45,7 +45,11 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
        * fuel level in eighths, the belongings, the add-ons accepted and the
        * reported issues — empty or null on a seeded card, part of the shape
        * the screen reads back after a check-in. */
-      'addOnsAccepted', 'appointmentId', 'assignedTechId', 'assignedTechName', 'belongings', 'complaint', 'cust',
+      'addOnsAccepted', 'appointmentId', 'assignedTechId', 'assignedTechName',
+      /* The bay the card stands in, named in both languages (BOARD-015); null
+       * until the workshop puts it in one. */
+      'bayName', 'bayNameAr',
+      'belongings', 'complaint', 'cust',
       /* The linked customer record, so a screen fetches the person by id
        * rather than by a display name two customers can share. */
       'customerId',
