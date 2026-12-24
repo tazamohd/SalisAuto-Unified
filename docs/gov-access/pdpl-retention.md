@@ -237,9 +237,11 @@ The free text beside it is kept with the work: the complaint on the card, the
 note on a work line (`job_line_progress.note`) and the notes on the card
 (`job_card_notes`, 0194). Any of them can hold a name or a telephone number
 somebody typed, and the coverage test cannot see that, because it seeds the
-subject's details only where the product itself copies them. *Question: should an
-erasure request also overwrite these, at the cost of the workshop's record of
-what was said and done?*
+subject's details only where the product itself copies them. **Decided by the
+product owner, 2026-12-24:** erasure keeps the text of the notes on the card, as
+the workshop's record of the job. The complaint and the work-line note behave the
+same way today. *Question for counsel: is keeping that text defensible when it
+names the customer?*
 
 Also recorded for completeness: `otp_challenges.destination` holds the address a
 one-time code was sent to and is unreachable for the same shape of reason as the
