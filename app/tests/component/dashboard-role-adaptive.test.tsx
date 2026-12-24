@@ -74,7 +74,11 @@ describe('Dashboard — role-adaptive', () => {
     renderScreen(Dashboard, { role: 'parts' })
     expect(await screen.findByText('Low Stock Items')).toBeInTheDocument()
     expect(screen.getByText('Total Parts')).toBeInTheDocument()
-    expect(screen.getByText('Purchase Orders In Transit')).toBeInTheDocument()
+    /* The open-order count. The label was "Purchase Orders In Transit"
+     * until the figure was changed to count every open order, an approved
+     * one included — and a label naming only the ones on the road would
+     * not describe that number. */
+    expect(screen.getByText('Open purchase orders')).toBeInTheDocument()
     expect(screen.queryByText('Total Revenue')).toBeNull()
   })
 
@@ -109,7 +113,8 @@ describe('Dashboard — role-adaptive', () => {
   it('procurement sees requisitions and purchase orders', async () => {
     renderScreen(Dashboard, { role: 'procurement' })
     expect((await screen.findAllByText('Open Requisitions')).length).toBe(2)
-    expect(screen.getByText('Purchase Orders In Transit')).toBeInTheDocument()
+    /* The open-order count, the same figure and label as the parts board. */
+    expect(screen.getByText('Open purchase orders')).toBeInTheDocument()
     expect(screen.getByText('Suppliers')).toBeInTheDocument()
     expect(screen.queryByText('Total Revenue')).toBeNull()
   })

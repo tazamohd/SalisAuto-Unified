@@ -29,7 +29,12 @@
  *   - the last purchase-order price beside a quotation, and on-order
  *     quantities, need `procurement:v` (`lastPurchasePriceIncluded`,
  *     `onOrderTracked`). */
-import { openPayablesReport, type CaptureBlockedBy } from '@salis/contract'
+import {
+  OPEN_PURCHASE_ORDER_STATUSES,
+  openPayablesReport,
+  type CaptureBlockedBy,
+  type PurchaseOrderStatus,
+} from '@salis/contract'
 import type { Principal, Tx } from '../../db/tenant'
 import { ceilingHalalas, hasPermission } from '../../security/permissions'
 import { isImpersonating } from '../../security/impersonation'
@@ -234,7 +239,7 @@ export async function deliveries(tx: Tx, principal: Principal, view: 'open' | 'a
   const orderRows = await repo.listDeliveryOrders(tx, all, MAX_DELIVERY_ROWS)
   const orders = orderRows.map((row) => {
     const expectedAt = iso(row.expected_at)
-    const inbound = ['approved', 'sent', 'receiving'].includes(row.status)
+    const inbound = OPEN_PURCHASE_ORDER_STATUSES.includes(row.status as PurchaseOrderStatus)
     return {
       _id: row.id,
       code: row.code,
@@ -563,6 +568,7 @@ export async function openPayables(tx: Tx, principal: Principal, options: { page
     !isImpersonating(principal)
 
   const totals = await repo.openOrderTotals(tx)
+  const openTotals = await repo.openPurchaseOrderTotals(tx)
   const captured = await repo.capturedOnOpenOrders(tx)
   const orderRows = await repo.listOpenOrdersWithBill(tx, page, pageSize)
 
@@ -599,6 +605,10 @@ export async function openPayables(tx: Tx, principal: Principal, options: { page
       taxHalalas: num(totals?.tax),
       totalHalalas: num(totals?.total),
       truncated: total > orders.length,
+    },
+    openPurchaseOrders: {
+      count: num(openTotals?.orders),
+      totalHalalas: num(openTotals?.total),
     },
     capturedPayments: {
       count: num(captured?.payments),
