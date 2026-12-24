@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Modal } from '@/components/ui/Modal'
@@ -17,11 +17,12 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { refusalText } from '@/lib/refusal-text'
-import { useOpeningDay } from '@/lib/workshopTimeZone'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys } from '@/data/useCollection'
 import { PAYMENT_METHOD_LABELS } from '@contract'
 import { isLive, RepositoryError } from '@/data/repository'
+import { useWorkshopDayDefault } from '@/screens/accounting/useWorkshopDayDefault'
 import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, type PaymentMethod } from './api'
 import { fromHalalas, invoiceMoney, toHalalas } from './money'
 import { invoiceEligibility, type PayableInvoice } from './eligibility'
@@ -49,22 +50,6 @@ export function useIdempotentAttempt(): (signature: string) => string {
   }, [])
 }
 
-/** Moves a form's untouched date field when the opening day changes. A date the
- *  user chose, and one already submitted, stay as they are. */
-export function useDateFollows(
-  openingDay: string,
-  field: { value: string; submitted: boolean; set: (day: string) => void }
-): void {
-  const suggested = useRef(openingDay)
-  const latest = useRef(field)
-  latest.current = field
-  useEffect(() => {
-    const { value, submitted, set } = latest.current
-    if (value === suggested.current && value !== openingDay && !submitted) set(openingDay)
-    suggested.current = openingDay
-  }, [openingDay])
-}
-
 /** Why this invoice cannot take a payment, or null when it can.
  *
  *  The server decides — these are the same rules from
@@ -87,7 +72,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
   const toast = useToast()
   const client = useQueryClient()
   const keyFor = useIdempotentAttempt()
-  const openingDay = useOpeningDay()
+  const timeZone = useWorkshopTimeZone()
   const [settled, setSettled] = useState<{ amountHalalas: number; balanceHalalas: number } | null>(
     null
   )
@@ -161,7 +146,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
           : '',
       method: initialMethod,
       reference: '',
-      paidOn: openingDay,
+      paidOn: workshopToday(timeZone),
       note: '',
     },
     async onSubmit(values) {
@@ -221,11 +206,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
     },
   })
 
-  useDateFollows(openingDay, {
-    value: form.values.paidOn,
-    submitted: form.submitted,
-    set: (day) => form.setValue('paidOn', day),
-  })
+  useWorkshopDayDefault(form, 'paidOn', timeZone, workshopToday)
 
   return { form, settled, setSettled, blocked, money }
 }

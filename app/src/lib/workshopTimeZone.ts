@@ -85,8 +85,9 @@ export function useWorkshopTimeZone(): string {
   return workshopTimeZone(settings.data?.settings.timezone)
 }
 
-/** The date a money form opens with: today in the workshop's calendar, not
- *  UTC's day, which is yesterday until 03:00 in Riyadh.
+/** The date a money form that keeps its own state opens with: today in the
+ *  workshop's calendar, not UTC's day, which is yesterday until 03:00 in
+ *  Riyadh. A `useZodForm` form uses `useWorkshopDayDefault` instead.
  *
  *  Counted from the moment the form opened, so it moves only when the zone is
  *  read after that, never at midnight: a retry must send the same date. Pass
