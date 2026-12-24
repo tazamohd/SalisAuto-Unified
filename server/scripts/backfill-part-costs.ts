@@ -22,7 +22,11 @@
  *  connection under the platform scope (as `backfill-finance-setup.ts` does).
  *  Each organization is then priced in its own transaction, with the tenant
  *  context set to that organization, so RLS refuses any row outside it. One
- *  organization failing does not stop the rest.
+ *  organization failing does not stop the rest, but the run then exits with a
+ *  failure, as it does while any part is still unpriced.
+ *
+ *  Deleted organizations are included: the migration covers every row of
+ *  `parts`, so an unpriced part of a closed workshop would stop it too.
  */
 import { sql } from 'drizzle-orm'
 import { and, eq, isNull } from 'drizzle-orm'
@@ -74,9 +78,17 @@ export interface PartCostOptions {
 }
 
 /** The price the organization itself paid for a part, if it ever bought one.
- *  The most recent received purchase-order line for that SKU wins: it is the
+ *  The purchase-order line for that SKU that was received last wins: it is the
  *  price the workshop last agreed, which is closer to today's cost than an
- *  older order. Read inside the organization's own transaction, so the rows
+ *  older order.
+ *
+ *  When it was received is the time of the stock movement the receipt booked.
+ *  `received_at` is not that time: it is set once, when the whole order has
+ *  arrived, so a part-received order has none. It dates only a receipt that
+ *  booked no movement, and after it the order's last change does.
+ *
+ *  A line priced at zero states no cost (receiving an order reads it the same
+ *  way), so it is passed over. Read inside the organization's own transaction, so the rows
  *  are the ones that organization's tenant context can see. */
 async function purchasePriceOf(
   tx: Tx,
@@ -90,10 +102,21 @@ async function purchasePriceOf(
      where l.org_id = ${orgId}
        and l.part_sku = ${sku}
        and l.received_qty > 0
+       and l.unit_price_halalas > 0
        and l.deleted_at is null
        and o.deleted_at is null
        and o.status <> 'draft'
-     order by o.received_at desc nulls last, l.created_at desc
+     order by coalesce(
+                (select max(m.created_at)
+                   from inventory_movements m
+                   join parts p on p.id = m.part_id and p.org_id = m.org_id
+                  where m.org_id = l.org_id
+                    and p.sku = l.part_sku
+                    and m.type = 'in'
+                    and m.ref = o.code),
+                o.received_at,
+                o.updated_at
+              ) desc, l.created_at desc, l.id desc
      limit 1
   `)) as unknown as { cost: string; code: string }[]
   const row = rows[0]
@@ -194,7 +217,7 @@ export async function backfillPartCosts(
   const orgs = await db.transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
     const scoped = options.orgId
-      ? sql`and o.id = ${options.orgId}`
+      ? sql`where o.id = ${options.orgId}`
       : sql``
     return (await tx.execute(sql`
       select o.id as org_id, o.name as name,
@@ -202,8 +225,7 @@ export async function backfillPartCosts(
                where u.org_id = o.id and u.role = 'owner' and u.deleted_at is null
                order by u.created_at limit 1) as owner_id
         from organizations o
-       where o.deleted_at is null
-         ${scoped}
+       ${scoped}
        order by o.created_at, o.id
     `)) as unknown as { org_id: string; name: string; owner_id: string | null }[]
   })
@@ -235,6 +257,13 @@ export async function backfillPartCosts(
   return summary
 }
 
+/** The exit code of a run. A part without a price stops the NOT NULL
+ *  migration, and so may any part of an organization the run failed on, so
+ *  either one is a failure to whatever runs the migration next. */
+export function exitCodeOf(summary: PartCostBackfillSummary): 0 | 1 {
+  return summary.failed > 0 || summary.unpriceable > 0 ? 1 : 0
+}
+
 const invokedDirectly = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
 if (invokedDirectly) {
   loadDotEnvFile()
@@ -251,9 +280,7 @@ if (invokedDirectly) {
   const admin = createDb(env.DATABASE_ADMIN_URL, 1)
   try {
     const summary = await backfillPartCosts(admin.db, { write, orgId }, (line) => console.log(line))
-    /* Parts this run could not price stop the NOT NULL migration, so the run
-     * says so in its exit code. */
-    if (summary.unpriceable > 0) process.exitCode = 1
+    process.exitCode = exitCodeOf(summary)
   } finally {
     await admin.close()
   }

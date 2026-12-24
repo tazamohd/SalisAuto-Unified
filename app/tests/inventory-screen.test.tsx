@@ -938,6 +938,59 @@ describe('the parts that carry no cost', () => {
     update.mockRestore()
   })
 
+  it('refuses a cost that is not a number instead of saving it as zero', async () => {
+    const user = userEvent.setup()
+    const { rows, list, update } = await mixedCatalogue()
+    renderWithProviders(<Inventory api={null} />, { role: 'owner' })
+    await waitFor(() => expect(screen.getByText(rows[0]!.name)).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: /show unpriced parts/i }))
+    await user.click(screen.getByRole('button', { name: `Set cost ${rows[0]!.name}` }))
+    const dialog = await screen.findByRole('dialog')
+    const field = within(dialog).getByLabelText(/cost price/i)
+
+    for (const typed of ['abc', '.', '-5', '25,50', '1.2.3']) {
+      await user.clear(field)
+      await user.type(field, typed)
+      await user.click(within(dialog).getByRole('button', { name: /save cost/i }))
+      expect(await within(dialog).findByText(/enter the cost as a number/i)).toBeInTheDocument()
+      expect(update, typed).not.toHaveBeenCalled()
+    }
+
+    // The same number typed on an Arabic keyboard is that number.
+    await user.clear(field)
+    await user.type(field, '١٬٠٢٥٫٥٠')
+    await user.click(within(dialog).getByRole('button', { name: /save cost/i }))
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    expect(update.mock.calls[0]![1]).toMatchObject({ costHalalas: 102_550 })
+
+    list.mockRestore()
+    update.mockRestore()
+  })
+
+  it('reads the stock value again once a cost is saved', async () => {
+    const user = userEvent.setup()
+    const { rows, list, update } = await mixedCatalogue()
+    const refuse = async () => {
+      throw new Error('not under test')
+    }
+    const valuation = vi.fn(refuse)
+    const insights = { valuation, openPayables: refuse, availability: refuse }
+    renderWithProviders(<Inventory api={null} insights={insights as never} />, { role: 'owner' })
+    await waitFor(() => expect(screen.getByText(rows[0]!.name)).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: /show unpriced parts/i }))
+    await user.click(screen.getByRole('button', { name: `Set cost ${rows[0]!.name}` }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText(/cost price/i), '40')
+    expect(valuation).toHaveBeenCalledTimes(1)
+    await user.click(within(dialog).getByRole('button', { name: /save cost/i }))
+
+    await waitFor(() => expect(valuation).toHaveBeenCalledTimes(2))
+    list.mockRestore()
+    update.mockRestore()
+  })
+
   it('offers the way to type a cost on the Pricing tab too', async () => {
     const user = userEvent.setup()
     const { rows, list, update } = await mixedCatalogue()

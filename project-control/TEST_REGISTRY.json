@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1261,
-    "cases": 12034,
+    "cases": 12041,
     "byKind": {
-      "INVENTORY_INTEGRITY": 502,
+      "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 780,
       "SECURITY": 364,
-      "UNIT_OR_API": 8660,
+      "UNIT_OR_API": 8665,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -20070,6 +20070,8 @@
         "sends the price in halalas and creates the part",
         "refuses a new part with no cost typed, before anything is sent",
         "shows how many parts are unpriced, narrows to them, and saves a typed cost",
+        "refuses a cost that is not a number instead of saving it as zero",
+        "reads the stock value again once a cost is saved",
         "offers the way to type a cost on the Pricing tab too",
         "gives a technician the stock figures and no way to move them",
         "drops the price column for a role that may not see purchase price",
@@ -20081,7 +20083,7 @@
         "opens the movement form as a full-screen sheet a thumb can reach",
         "shows the load failure with a retry rather than an empty table"
       ],
-      "caseCount": 48,
+      "caseCount": 50,
       "touches": [
         {
           "method": null,
@@ -47467,9 +47469,14 @@
         "prices a part from the organization\\'s own purchase history, and writes nothing on a dry run",
         "writes the price when it is told to, and only that price",
         "reports a part it cannot price and leaves it without one",
+        "takes the price received last, from an order that has only partly arrived",
+        "does not let an older partial receipt outrank a newer whole one",
+        "passes over a line priced at zero, which states no cost",
+        "covers a deleted organization, whose parts the migration covers too",
+        "ends as a failure when an organization failed or a part is unpriced",
         "does not touch another organization\\'s parts"
       ],
-      "caseCount": 4,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "owner"

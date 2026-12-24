@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-1261 spec files containing 12034 test cases.
+1261 spec files containing 12041 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 919 | 8660 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 919 | 8665 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 74 | 780 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 58 | 716 | The shared rule functions both sides depend on |
-| INVENTORY_INTEGRITY | 37 | 502 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 4 | 23 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 421 | 5366 |
-| app | 637 | 5190 |
+| server | 421 | 5371 |
+| app | 637 | 5192 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -658,7 +658,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/inventory-invariant.test.ts` | INVENTORY_INTEGRITY | 25 | — |
 | `app/tests/inventory-port.test.tsx` | INVENTORY_INTEGRITY | 8 | technician |
 | `app/tests/inventory-reports.test.tsx` | INVENTORY_INTEGRITY | 8 | — |
-| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 48 | parts, owner, technician |
+| `app/tests/inventory-screen.test.tsx` | INVENTORY_INTEGRITY | 50 | parts, owner, technician |
 | `app/tests/inventory-search.test.tsx` | INVENTORY_INTEGRITY | 8 | parts, technician |
 | `app/tests/inventory-stock-cost.test.tsx` | INVENTORY_INTEGRITY | 6 | — |
 | `app/tests/inventory-transport.test.ts` | INVENTORY_INTEGRITY | 9 | — |
@@ -1151,7 +1151,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/otp-delivery-channels.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/otp-privileges.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/otp-resend-cooldown.test.ts` | UNIT_OR_API | 4 | — |
-| `server/tests/part-cost-backfill.test.ts` | UNIT_OR_API | 4 | owner |
+| `server/tests/part-cost-backfill.test.ts` | UNIT_OR_API | 9 | owner |
 | `server/tests/part-cost-required.test.ts` | UNIT_OR_API | 8 | owner, parts |
 | `server/tests/part-requests.test.ts` | UNIT_OR_API | 20 | technician, manager, parts, owner |
 | `server/tests/part-warranties.test.ts` | UNIT_OR_API | 14 | owner, frontdesk, technician, advisor, manager, procurement, supplier |

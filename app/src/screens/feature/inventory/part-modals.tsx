@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import { asciiDigits } from '@contract'
 import { Button } from '@/components/ui/Button'
 import {
   Field,
@@ -322,6 +323,27 @@ function ReservationModal({
 
 /* ────────────────────────────────────────────────────────────── adding a part */
 
+/** A typed cost in halalas, or `null` when the text is not an amount.
+ *
+ *  `parseSar` reads display text and answers zero for anything it cannot read.
+ *  Here that would record "abc" as a cost of zero: free stock, and a part that
+ *  no longer counts as unpriced. Arabic digits and separators are the same
+ *  number, so they are read rather than refused. */
+function typedCostHalalas(value: string): number | null {
+  const text = asciiDigits(value.trim()).replace(/٫/g, '.').replace(/٬/g, ',')
+  if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(text)) return null
+  return Math.round(Number(text.replace(/,/g, '')) * 100)
+}
+
+const costSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter the cost price.')
+  .refine(
+    (value) => value === '' || typedCostHalalas(value) !== null,
+    'Enter the cost as a number of zero or more, such as 25.50.',
+  )
+
 const partSchema = z.object({
   name: z.string().trim().min(1, 'Enter the part name.').max(160),
   sku: z
@@ -334,14 +356,7 @@ const partSchema = z.object({
     .trim()
     .min(1, 'Enter the sell price.')
     .refine((value) => parseSar(value) >= 0, 'A price cannot be negative.'),
-  cost: z
-    .string()
-    .trim()
-    .min(1, 'Enter the cost price.')
-    .refine(
-      (value) => !Number.isNaN(parseSar(value)) && parseSar(value) >= 0,
-      'Enter a cost of zero or more.',
-    ),
+  cost: costSchema,
   reorder: z
     .string()
     .trim()
@@ -376,7 +391,7 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
              * cannot be valued when it moves, so its stock never reaches the
              * chart of accounts — the cost is recorded here, once, for the
              * movements that follow. */
-            costHalalas: Math.round(parseSar(values.cost) * 100),
+            costHalalas: typedCostHalalas(values.cost) ?? undefined,
             reorderLevel: Number(values.reorder),
             openingStock: Number(values.opening),
             backorderable: false,
@@ -444,16 +459,7 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
 
 /* ──────────────────────────────────────────────────────────── pricing a part */
 
-const partCostSchema = z.object({
-  cost: z
-    .string()
-    .trim()
-    .min(1, 'Enter the cost price.')
-    .refine(
-      (value) => !Number.isNaN(parseSar(value)) && parseSar(value) >= 0,
-      'Enter a cost of zero or more.',
-    ),
-})
+const partCostSchema = z.object({ cost: costSchema })
 
 /** Sets (or corrects) a part's cost.
  *
@@ -465,6 +471,7 @@ const partCostSchema = z.object({
 export function SetPartCostModal({ part, onClose }: { part: Part; onClose: () => void }) {
   const { t } = usePreferences()
   const toast = useToast()
+  const client = useQueryClient()
   const update = useUpdate('parts')
   const existing = costHalalasOf(part)
 
@@ -475,12 +482,15 @@ export function SetPartCostModal({ part, onClose }: { part: Part; onClose: () =>
       try {
         await update.mutateAsync({
           id: part._id ?? part.sku,
-          patch: asPatch<Part>({ costHalalas: Math.round(parseSar(values.cost) * 100) }),
+          patch: asPatch<Part>({ costHalalas: typedCostHalalas(values.cost) ?? undefined }),
           options: part._version !== undefined ? { version: part._version } : undefined,
         })
       } catch (error) {
         throw asFormError(error)
       }
+      /* The stock value and its count of unpriced parts are the server's
+       * figures, on a query of their own, and this cost changes both. */
+      void client.invalidateQueries({ queryKey: ['inventory', 'valuation'] })
       toast.show({ title: t('Cost saved'), description: `${part.name} · ${values.cost} SAR` })
       onClose()
     },

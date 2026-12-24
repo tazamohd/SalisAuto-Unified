@@ -17,7 +17,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { applyTenantContext } from '../src/db/tenant'
 import { SEED, startHarness, type Harness } from './harness'
-import { backfillPartCosts } from '../scripts/backfill-part-costs'
+import { backfillPartCosts, exitCodeOf } from '../scripts/backfill-part-costs'
 
 let harness: Harness
 /** The admin connection: the tables belong to the role that migrated them,
@@ -39,6 +39,7 @@ afterAll(async () => {
    * cannot come back while a row still lacks one. */
   for (const orgId of [SEED.orgId, SEED.otherOrgId]) {
     await asOrg(orgId, async (tx) => {
+      await tx.execute(sql`delete from inventory_movements where part_id in (select id from parts where sku like 'TEST-BF-%')`)
       await tx.execute(sql`delete from parts where sku like 'TEST-BF-%'`)
     })
   }
@@ -91,6 +92,32 @@ async function receivedPurchase(sku: string, unitPriceHalalas: number): Promise<
   })
 }
 
+/** An order with one line for the part, received at the given times. A receipt
+ *  books a stock movement; `received_at` is set only once the order is whole. */
+async function purchaseReceivedOn(
+  sku: string,
+  partId: string,
+  order: { unitPriceHalalas: number; receiptDaysAgo: number; complete: boolean },
+): Promise<void> {
+  const orderId = ulid()
+  const code = 'PO-BF-' + orderId.slice(-6)
+  const at = sql`now() - make_interval(days => ${order.receiptDaysAgo})`
+  await asOrg(SEED.orgId, async (tx) => {
+    await tx.execute(sql`
+      insert into purchase_orders (id, org_id, code, supplier_name, status, subtotal_halalas, tax_halalas, total_halalas, received_at, created_at, updated_at)
+      values (${orderId}, ${SEED.orgId}, ${code}, 'Test supplier', ${order.complete ? 'received' : 'receiving'}, ${order.unitPriceHalalas}, 0, ${order.unitPriceHalalas}, ${order.complete ? at : sql`null`}, now() - interval '90 days', now() - interval '90 days')
+    `)
+    await tx.execute(sql`
+      insert into purchase_order_lines (id, org_id, purchase_order_id, part_sku, description, qty, received_qty, unit_price_halalas, sort, created_at, updated_at)
+      values (${ulid()}, ${SEED.orgId}, ${orderId}, ${sku}, ${'Line for ' + sku}, 3, ${order.complete ? 3 : 1}, ${order.unitPriceHalalas}, 0, now() - interval '90 days', now() - interval '90 days')
+    `)
+    await tx.execute(sql`
+      insert into inventory_movements (id, org_id, part_id, type, qty, delta, ref, created_at, updated_at)
+      values (${ulid()}, ${SEED.orgId}, ${partId}, 'in', 1, 1, ${code}, ${at}, ${at})
+    `)
+  })
+}
+
 /** What the part's cost is now, as the ledger holds it. */
 async function costOf(partId: string): Promise<number | null> {
   const [row] = await harness.handle.db.transaction(async (tx) => {
@@ -139,6 +166,51 @@ describe('the part-cost backfill (3.3.3)', () => {
     expect(entry?.costHalalas).toBeNull()
     expect(run.lines[0]?.unpriceable.some((row) => row.sku === 'TEST-BF-NO-HISTORY')).toBe(true)
     expect(await costOf(unpriced)).toBeNull()
+  })
+
+  it('takes the price received last, from an order that has only partly arrived', async () => {
+    const part = await legacyPart(SEED.orgId, 'TEST-BF-PARTIAL')
+    await purchaseReceivedOn('TEST-BF-PARTIAL', part, { unitPriceHalalas: 5_000, receiptDaysAgo: 30, complete: true })
+    await purchaseReceivedOn('TEST-BF-PARTIAL', part, { unitPriceHalalas: 6_000, receiptDaysAgo: 2, complete: false })
+
+    await backfillPartCosts(harness.handle.db, { orgId: SEED.orgId, write: true })
+    expect(await costOf(part)).toBe(6_000)
+  })
+
+  it('does not let an older partial receipt outrank a newer whole one', async () => {
+    const part = await legacyPart(SEED.orgId, 'TEST-BF-OLD-PARTIAL')
+    await purchaseReceivedOn('TEST-BF-OLD-PARTIAL', part, { unitPriceHalalas: 6_000, receiptDaysAgo: 30, complete: false })
+    await purchaseReceivedOn('TEST-BF-OLD-PARTIAL', part, { unitPriceHalalas: 5_000, receiptDaysAgo: 2, complete: true })
+
+    await backfillPartCosts(harness.handle.db, { orgId: SEED.orgId, write: true })
+    expect(await costOf(part)).toBe(5_000)
+  })
+
+  it('passes over a line priced at zero, which states no cost', async () => {
+    const part = await legacyPart(SEED.orgId, 'TEST-BF-FREE')
+    await receivedPurchase('TEST-BF-FREE', 0)
+
+    const run = await backfillPartCosts(harness.handle.db, { orgId: SEED.orgId, write: true })
+    expect(run.lines[0]?.unpriceable.some((row) => row.sku === 'TEST-BF-FREE')).toBe(true)
+    expect(await costOf(part)).toBeNull()
+  })
+
+  it('covers a deleted organization, whose parts the migration covers too', async () => {
+    await legacyPart(SEED.otherOrgId, 'TEST-BF-CLOSED')
+    await admin!`update organizations set deleted_at = now() where id = ${SEED.otherOrgId}`
+    try {
+      const run = await backfillPartCosts(harness.handle.db, { orgId: SEED.otherOrgId })
+      expect(run.lines[0]?.unpriceable.some((row) => row.sku === 'TEST-BF-CLOSED')).toBe(true)
+    } finally {
+      await admin!`update organizations set deleted_at = null where id = ${SEED.otherOrgId}`
+    }
+  })
+
+  it('ends as a failure when an organization failed or a part is unpriced', () => {
+    const clean = { lines: [], priced: 3, unpriceable: 0, written: 3, failed: 0 }
+    expect(exitCodeOf(clean)).toBe(0)
+    expect(exitCodeOf({ ...clean, unpriceable: 1 })).toBe(1)
+    expect(exitCodeOf({ ...clean, failed: 1 })).toBe(1)
   })
 
   it('does not touch another organization\'s parts', async () => {
