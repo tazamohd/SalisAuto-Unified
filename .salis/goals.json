@@ -285,7 +285,7 @@
       "title": "agency-platform-engineer",
       "desc": "Provision staging as a paved road — one command, reproducible, and close enough to production that a drill there means something.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D1"
       ]
@@ -385,7 +385,7 @@
       "title": "agency-api-platform-engineer",
       "desc": "Hold one contract of record, versioned and deprecable, so four portals and a mobile app cannot drift apart.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -585,7 +585,7 @@
       "title": "agency-test-results-analyzer",
       "desc": "Read a failing suite and say what broke, so a red run is a diagnosis and not a retry.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]
@@ -795,7 +795,7 @@
       "title": "agency-technical-writer",
       "desc": "Keep the hand-written docs true while the generated ones regenerate themselves.",
       "owner": "",
-      "status": "todo",
+      "status": "done",
       "up": [
         "D7"
       ]

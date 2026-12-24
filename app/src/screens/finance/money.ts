@@ -116,6 +116,37 @@ export function toHalalas(input: string | number): number | null {
   return negative ? -magnitude : magnitude
 }
 
+/** Riyals exactly as a form field received them — `1500`, `1,500.75`, `0.05`
+ *  — to whole halalas, or `null` when it is not an amount with at most two
+ *  decimals.
+ *
+ *  Stricter than `toHalalas`, on purpose, and the difference is money. This
+ *  reads only digits, a decimal point, and commas in full thousands groups:
+ *  `1234,50` and `1,5` — a decimal comma — are refused rather than read as
+ *  12,345.00 and 15.00 riyals, which is what dropping the separators would
+ *  make of them. A third decimal is refused rather than rounded, because an
+ *  amount typed on a form is meant to the halala. With `signed`, a leading
+ *  minus or accounting brackets — `(1,200)` — read as negative: a bank
+ *  balance can be overdrawn. Ten digits of riyals keeps the halalas an exact
+ *  integer, and is far past any figure typed on a form.
+ *
+ *  Never through a float: the digits are summed by `toHalalas`. */
+export function typedHalalas(text: string, options: { signed?: boolean } = {}): number | null {
+  const typed = text.replace(/SAR/gi, '').trim()
+  const body = String.raw`(?:\d{1,10}|\d{1,3}(?:,\d{3}){1,3})(?:\.\d{1,2})?`
+  /* Group 1: a leading minus, or nothing. Group 2: the amount. Group 3: the
+   * amount inside accounting brackets. */
+  const match = new RegExp(`^(?:(-?)(${body})|\\((${body})\\))$`).exec(typed)
+  if (!match) return null
+  const bracketed = Boolean(match[3])
+  /* Unsigned, a sign is not an amount: an expense is never negative. */
+  if (!options.signed && (match[1] === '-' || bracketed)) return null
+  const magnitude = toHalalas(match[2] ?? match[3])
+  if (magnitude === null) return null
+  const negative = match[1] === '-' || bracketed
+  return negative ? -magnitude : magnitude
+}
+
 /** What the row says the invoice is worth, in halalas.
  *
  *  The API presents `subtotalHalalas` / `taxHalalas` / `totalHalalas` /

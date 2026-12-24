@@ -100,7 +100,13 @@ stops. It reads the organization's row and nothing else, calls nothing and write
 
 ### 4.2 The run
 
-Add `--confirm` and the OTP. **`--confirm` is required**: without it the script refuses to call anything.
+Type the OTP at a prompt first, so it is not shown and does not land in the shell's history:
+
+```bash
+read -rsp "Fatoora OTP: " ZATCA_SANDBOX_OTP && export ZATCA_SANDBOX_OTP
+```
+
+Then run the walk. **`--confirm` is required**: without it the script refuses to call anything.
 
 ```bash
 cd server
@@ -118,12 +124,18 @@ npm run zatca:sandbox -- \
   --district "Olaya" \
   --city "Riyadh" \
   --postal-code 12345 \
-  --otp 123456 \
   --confirm
 ```
 
+Clear the OTP afterwards:
+
+```bash
+unset ZATCA_SANDBOX_OTP
+```
+
 - `--org` is the organization's id. Read it from `GET /api/v1/zatca/status` (as an admin) or from the database.
-- `--otp` is the code the organization's own admin took from the Fatoora portal, or `ZATCA_SANDBOX_OTP`. The
+- `ZATCA_SANDBOX_OTP` is the code the organization's own admin took from the Fatoora portal. `--otp` takes it too, but
+  leaves it in the shell's history. The
   developer portal publishes a fixed test OTP of its own; `simulation` and `production` need the real one. **The OTP
   is used once and stored nowhere** — it is not written to the database, not to the audit log and not to the console.
 - `--egs-serial` is `1-<solution>|2-<model>|3-<serial>`, exactly as Fatoora reads it.

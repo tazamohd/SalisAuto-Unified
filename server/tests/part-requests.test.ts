@@ -34,6 +34,10 @@ const saeed = { userId: SEED.techUserId, technicianId: '', jobId: ulid() }
 const second = { userId: ulid(), technicianId: ulid(), jobId: ulid() }
 const deliveredJobId = ulid()
 const part = { id: ulid(), sku: 'GL05-BRAKE-PAD', onHand: 10 }
+/* A second part, so an issue of the wrong one can be tried. */
+const otherPart = { id: ulid(), sku: 'GL05-OIL-FILTER', onHand: 5 }
+/* A part that leaves the catalogue after a request names it. */
+const retiredPart = { id: ulid(), sku: 'GL05-RETIRED-BELT', onHand: 4 }
 
 async function asPlatform<T>(fn: Parameters<typeof withAuthPlane<T>>[1]): Promise<T> {
   return withAuthPlane(admin.db, fn)
@@ -71,10 +75,20 @@ beforeAll(async () => {
         vehicleLabel: 'Hyundai Sonata 2020', service: 'repair', status: 'delivered', stage: 'delivery', assignedTechId: saeed.technicianId,
       },
     ])
-    await tx.insert(parts).values({
-      id: part.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Brake pads — front', sku: part.sku,
-      priceHalalas: 32000, costHalalas: 21000, onHand: part.onHand,
-    })
+    await tx.insert(parts).values([
+      {
+        id: part.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Brake pads — front', sku: part.sku,
+        priceHalalas: 32000, costHalalas: 21000, onHand: part.onHand,
+      },
+      {
+        id: otherPart.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Oil filter', sku: otherPart.sku,
+        priceHalalas: 4500, costHalalas: 3000, onHand: otherPart.onHand,
+      },
+      {
+        id: retiredPart.id, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Drive belt', sku: retiredPart.sku,
+        priceHalalas: 9000, costHalalas: 6000, onHand: retiredPart.onHand,
+      },
+    ])
   })
 }, 120_000)
 
@@ -142,6 +156,19 @@ describe('raising a request', () => {
     expect(other.statusCode).toBe(404)
     const done = await raise(await asSaeed(), { jobCardId: deliveredJobId, description: 'Wiper', qty: 1, reason: 'Torn' })
     expect(done.statusCode).toBe(422)
+  })
+
+  it('refuses a SKU that is not a part this organization carries', async () => {
+    /* The SKU is resolved on the server: a request for a part nobody stocks
+     * would sit in the approver's queue as a name nobody can act on. */
+    const res = await raise(await asSaeed(), {
+      jobCardId: saeed.jobId,
+      description: 'A part nobody stocks',
+      partSku: 'NO-SUCH-SKU-123',
+      qty: 1,
+      reason: 'Fitted one on another car',
+    })
+    expect(res.statusCode, res.body).toBe(400)
   })
 
   it('needs a quantity and a reason', async () => {
@@ -242,6 +269,48 @@ describe('issuing through the inventory ledger', () => {
     expect(again.statusCode).toBe(409)
     expect(await onHand()).toBe(before - 3)
     expect(await movementsFor(created.code)).toHaveLength(1)
+  })
+
+  it('refuses to issue a part the request does not name, and books nothing', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1)
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+
+    const before = await onHand()
+    /* The request names the brake pads; the storekeeper books the oil filter. */
+    const res = await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), { partId: otherPart.id })
+    expect(res.statusCode, res.body).toBe(422)
+    /* Nothing was booked: the shelf is as it was and no ledger row landed. */
+    expect(await onHand()).toBe(before)
+    expect(await movementsFor(created.code)).toHaveLength(0)
+  })
+
+  it('refuses an issue when the part the request names has left the catalogue, and books nothing', async () => {
+    await setApprovers(['manager'])
+    const created = await raiseOnSaeedsJob(1, { partSku: retiredPart.sku, description: 'Drive belt' })
+    expect((await call('POST', `/part-requests/${created.id}/approve`, await asManager(), {})).statusCode).toBe(200)
+    /* The part is removed from the catalogue after the request was approved. */
+    await asPlatform((tx) => tx.update(parts).set({ deletedAt: new Date() }).where(eq(parts.id, retiredPart.id)))
+
+    const [otherBefore] = await asPlatform((tx) =>
+      tx.select({ onHand: parts.onHand }).from(parts).where(eq(parts.id, otherPart.id)),
+    )
+    /* With nothing left to match against, the oil filter must not be booked in its place. */
+    const res = await call('POST', `/part-requests/${created.id}/issue`, await asStorekeeper(), { partId: otherPart.id })
+    expect(res.statusCode, res.body).toBe(422)
+    expect(res.json()).toMatchObject({
+      error: {
+        code: 'rule_violated',
+        field: 'partId',
+        message: "The part this request names is no longer in this organization's catalogue.",
+      },
+    })
+    const [otherAfter] = await asPlatform((tx) =>
+      tx.select({ onHand: parts.onHand }).from(parts).where(eq(parts.id, otherPart.id)),
+    )
+    expect(otherAfter!.onHand).toBe(otherBefore!.onHand)
+    const [stored] = await asPlatform((tx) => tx.select().from(jobPartRequests).where(eq(jobPartRequests.id, created.id)))
+    expect(stored!.status).toBe('approved')
   })
 
   it('obeys the stock rule: more than is on hand is refused and the request stays approved', async () => {

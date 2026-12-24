@@ -39,6 +39,11 @@
  *                               environment needs the code the organization's
  *                               own admin took from the portal.
  *
+ *  WHAT THE DEVELOPER PORTAL PROVES. It answers every CSR with a fixed test
+ *  certificate that does not certify our key, so signature and certificate
+ *  warnings on the samples are expected there. `simulation` is the rehearsal
+ *  that means something.
+ *
  *  SAFETY. The script refuses to run without an explicit `--confirm`, and
  *  `--dry-run` prints the plan and stops without touching the network or
  *  writing anything.

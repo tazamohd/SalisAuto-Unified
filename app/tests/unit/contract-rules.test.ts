@@ -17,6 +17,7 @@ import {
   movementType,
   movementCreate,
   partCreate,
+  partUpdate,
 } from '@contract'
 
 // ─── Money rules ────────────────────────────────────────────────────────────
@@ -808,7 +809,18 @@ describe('partCreate schema', () => {
       name: 'Front Brake Pads',
       sku: 'BP-001',
       priceHalalas: 25000,
+      costHalalas: 15000,
     }).success).toBe(true)
+  })
+
+  it('refuses a part with no cost on record', () => {
+    /* A part with no cost cannot be valued when it moves, so the cost is
+     * recorded when the part is added — not left to be found out later. */
+    expect(partCreate.safeParse({
+      name: 'Front Brake Pads',
+      sku: 'BP-001',
+      priceHalalas: 25000,
+    }).success).toBe(false)
   })
 
   it('defaults reorderLevel and openingStock to 0', () => {
@@ -816,6 +828,7 @@ describe('partCreate schema', () => {
       name: 'Oil Filter',
       sku: 'OF-001',
       priceHalalas: 4500,
+      costHalalas: 3000,
     })
     expect(result.reorderLevel).toBe(0)
     expect(result.openingStock).toBe(0)
@@ -827,6 +840,7 @@ describe('partCreate schema', () => {
       name: 'Part',
       sku: 'P-001',
       priceHalalas: -100,
+      costHalalas: 50,
     }).success).toBe(false)
   })
 
@@ -835,6 +849,23 @@ describe('partCreate schema', () => {
       name: 'Part',
       sku: 'P-001',
       priceHalalas: 100.5,
+      costHalalas: 50,
     }).success).toBe(false)
+  })
+})
+
+describe('partUpdate schema', () => {
+  it('lets an edit omit the cost — the stored one stays', () => {
+    expect(partUpdate.safeParse({ priceHalalas: 3000 }).success).toBe(true)
+  })
+
+  it('refuses an edit that clears the cost to null', () => {
+    /* The cost is required whenever it is written, before the migration that
+     * makes the column NOT NULL is ever applied. */
+    expect(partUpdate.safeParse({ costHalalas: null }).success).toBe(false)
+  })
+
+  it('refuses a negative cost on an edit', () => {
+    expect(partUpdate.safeParse({ costHalalas: -1 }).success).toBe(false)
   })
 })

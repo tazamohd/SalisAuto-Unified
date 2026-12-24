@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -57,6 +57,7 @@
     "portalsupplier",
     "portalprocure",
     "insurance",
+    "expenses",
     "ai",
     "aiadmin",
     "admin",
@@ -71,7 +72,8 @@
     "timeclock",
     "performance",
     "impersonation",
-    "receiving"
+    "receiving",
+    "signonbehalf"
   ],
   "dataScopes": [
     "platform",
@@ -324,11 +326,11 @@
     }
   ],
   "totals": {
-    "modules": 39,
+    "modules": 41,
     "roles": 15,
-    "cells": 585,
-    "granted": 265,
-    "denied": 320
+    "cells": 615,
+    "granted": 274,
+    "denied": 341
   },
   "matrix": {
     "dashboard": {
@@ -739,6 +741,23 @@
       "customer": "",
       "test": "vcedax"
     },
+    "expenses": {
+      "owner": "vcax",
+      "superadmin": "v",
+      "manager": "vx",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "vcedax",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
     "ai": {
       "owner": "vcedax",
       "superadmin": "vcedax",
@@ -990,6 +1009,23 @@
       "frontdesk": "",
       "callcenter": "",
       "procurement": "vcedax",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "signonbehalf": {
+      "owner": "vc",
+      "superadmin": "",
+      "manager": "vc",
+      "advisor": "vc",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
       "supplier": "",
       "customer": "",
       "test": "vcedax"
@@ -4297,6 +4333,135 @@
       "denied": false
     },
     {
+      "module": "expenses",
+      "role": "owner",
+      "grant": "vcax",
+      "actions": [
+        "view",
+        "create",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "expenses",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "expenses",
+      "role": "manager",
+      "grant": "vx",
+      "actions": [
+        "view",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "expenses",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "accountant",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "expenses",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "expenses",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
       "module": "ai",
       "role": "owner",
       "grant": "vcedax",
@@ -6218,6 +6383,127 @@
     },
     {
       "module": "receiving",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "signonbehalf",
+      "role": "owner",
+      "grant": "vc",
+      "actions": [
+        "view",
+        "create"
+      ],
+      "denied": false
+    },
+    {
+      "module": "signonbehalf",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "manager",
+      "grant": "vc",
+      "actions": [
+        "view",
+        "create"
+      ],
+      "denied": false
+    },
+    {
+      "module": "signonbehalf",
+      "role": "advisor",
+      "grant": "vc",
+      "actions": [
+        "view",
+        "create"
+      ],
+      "denied": false
+    },
+    {
+      "module": "signonbehalf",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "signonbehalf",
       "role": "test",
       "grant": "vcedax",
       "actions": [

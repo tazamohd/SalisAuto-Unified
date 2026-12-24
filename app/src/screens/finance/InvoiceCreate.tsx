@@ -27,6 +27,7 @@ import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { InvoiceFromJob, type JobPrefill } from './InvoiceCreateJob'
+import { useDraftDueDate } from './useInvoiceDueDate'
 import {
   createInvoice,
   issueInvoice,
@@ -115,6 +116,9 @@ export function InvoiceCreate() {
   return <InvoiceCreateForm />
 }
 
+/** Days until a new invoice falls due when the organization has set no term. */
+const DAYS_WITHOUT_A_TERM = 30
+
 export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
@@ -161,6 +165,8 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     prefill?.customerId ? { name: prefill.customerName, id: prefill.customerId } : null,
   )
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
+  /** The due date the saved draft was sent with. */
+  const [savedDue, setSavedDue] = useState<string | null>(null)
   const [issuing, setIssuing] = useState(false)
 
   /* One key per draft, so a double-clicked "Save Draft" — or a retry after a
@@ -172,13 +178,20 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
    *  and both buttons validate the same form, so the intent rides beside it. */
   const intent = useRef<'draft' | 'issue'>('draft')
 
+  /** What a submit sends as the due date when nobody typed one. */
+  const automaticDue = useRef('')
+
   const form = useZodForm({
     schema: useMemo(
       () =>
         z
           .object({
             customerName: z.string().trim().min(1, 'Name the customer this invoice bills.'),
-            dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Give a due date.'),
+            dueDate: z
+              .string()
+              .nullable()
+              .transform((typed) => typed ?? automaticDue.current)
+              .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Give a due date.')),
             discount: z.string(),
             discountPercent: z.string(),
             buyerVatNumber: z.string(),
@@ -215,7 +228,9 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     ),
     initial: {
       customerName: prefill?.customerName ?? '',
-      dueDate: dueInDays(30),
+      /* Null until the person types a date: the customer's or the default term
+       * sets it then, so it can follow the customer without being an edit. */
+      dueDate: null as string | null,
       discount: prefill?.discount ?? '',
       discountPercent: '',
       buyerVatNumber: '',
@@ -247,6 +262,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
           },
           { idempotencyKey: draftKey }
         )
+        setSavedDue(values.dueDate)
         setSaved(created)
         toast.show({
           title: t('Draft saved'),
@@ -268,6 +284,11 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     },
   })
 
+  /* The due date follows the customer the invoice would be saved with, by the
+   * same rule as the save itself, until the person types one. */
+  const { customerId } = customerIdFor(pickedCustomer, customers, form.values.customerName)
+  const due = useDraftDueDate(form, automaticDue, DAYS_WITHOUT_A_TERM, customerId)
+
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !saved)
 
   const lines = form.values.lines
@@ -282,6 +303,8 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
       ),
     [lines, form.values.discount]
   )
+
+  if (!due.opened) return <Loading label={t('Loading…')} />
 
   if (!can('invoices', 'c')) {
     return (
@@ -381,7 +404,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
         </p>
       ) : null}
 
-      <Form form={form} className="gap-6">
+      <Form form={{ ...form, values: { ...form.values, dueDate: savedDue ?? due.shown } }} className="gap-6">
         <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]'}>
           <div className="flex flex-col gap-5">
             <FormErrorSummary />
@@ -411,6 +434,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                   label="Due date"
                   kind="date"
                   required
+                  hint={!saved && due.failed ? 'The default due date could not be read. Enter the due date.' : undefined}
                   readOnly={Boolean(saved)}
                 />
                 <Field
@@ -784,7 +808,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                     type="button"
                     variant="outline"
                     className="h-11 w-full border-border-strong text-body"
-                    disabled={form.pending}
+                    disabled={form.pending || due.awaiting}
                     onClick={() => {
                       intent.current = 'draft'
                       form.submit()
@@ -798,7 +822,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                   <Button
                     type="submit"
                     className="h-11 w-full"
-                    disabled={form.pending}
+                    disabled={form.pending || due.awaiting}
                     onClick={() => {
                       intent.current = 'issue'
                     }}
@@ -943,13 +967,6 @@ function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
     ...(taxId ? { taxId } : {}),
     ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),
   }
-}
-
-/** ISO date `days` from today, for the default payment term. */
-function dueInDays(days: number): string {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
 }
 
 /** The customer's server id, when the register knows one. Without it the API

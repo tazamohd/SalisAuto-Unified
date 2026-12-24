@@ -36,6 +36,7 @@ import { AccountingMenu } from './AccountingMenu'
 import { AgingPanel } from './AgingPanel'
 import { VendorBillView } from './VendorBillView'
 import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
+import { defaultInputVat, halalasToInput, zeroVatWarning } from './supplier-bill-vat'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /* Design: project/workshop-flow/SupplierBills.dc.html (and .Mobile) — the list
@@ -537,7 +538,11 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
   const [billDate, setBillDate] = useState(today())
   const [dueDate, setDueDate] = useState(today())
   const [net, setNet] = useState('')
+  /* What the user typed into the VAT field, and whether they have. Until
+   * they have, the field offers the default (RAC9) and follows the net, the
+   * VAT number and the linked order; once they have, theirs is the figure. */
   const [vat, setVat] = useState('')
+  const [vatTyped, setVatTyped] = useState(false)
   const [vatNumber, setVatNumber] = useState('')
   const [purchaseOrderId, setPurchaseOrderId] = useState('')
   const [account, setAccount] = useState('6000')
@@ -556,7 +561,15 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
   }, [accounts.data])
 
   const netHalalas = net.trim() ? toHalalas(net) : 0
-  const vatHalalas = vat.trim() ? toHalalas(vat) : 0
+  const linkedOrder = receivedOrders.find((o) => o._id === purchaseOrderId)
+  const vatFigures = {
+    netHalalas,
+    vatNumber: vatNumber.trim(),
+    order: linkedOrder ? { subtotalHalalas: linkedOrder.subtotalHalalas, taxHalalas: linkedOrder.taxHalalas } : null,
+  }
+  const vatDefault = defaultInputVat(vatFigures)
+  const vatHalalas = vatTyped ? (vat.trim() ? toHalalas(vat) : 0) : vatDefault.halalas
+  const vatWarning = zeroVatWarning({ ...vatFigures, vatHalalas })
   const needsVatNumber = vatHalalas > 0 && !/^3\d{13}3$/.test(vatNumber.trim())
   const valid =
     Boolean(supplierId) &&
@@ -662,9 +675,46 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
           <Input id="bill-net" inputSize="md" inputMode="decimal" dir="ltr" value={net} placeholder="0.00" disabled={busy} onChange={(e) => setNet(e.target.value)} />
         </Field>
         <Field id="bill-vat" label={t('VAT (SAR)')}>
-          <Input id="bill-vat" inputSize="md" inputMode="decimal" dir="ltr" value={vat} placeholder="0.00" disabled={busy} onChange={(e) => setVat(e.target.value)} />
+          <Input
+            id="bill-vat"
+            inputSize="md"
+            inputMode="decimal"
+            dir="ltr"
+            value={vatTyped ? vat : halalasToInput(vatDefault.halalas)}
+            placeholder="0.00"
+            disabled={busy}
+            onChange={(e) => {
+              setVatTyped(true)
+              setVat(e.target.value)
+            }}
+          />
+          {!vatTyped && vatDefault.basis === 'purchase order' ? (
+            <span className="text-[11px] text-muted">{t('Carried from the purchase order’s VAT. Confirm it against the supplier’s tax invoice.')}</span>
+          ) : null}
+          {!vatTyped && vatDefault.basis === 'standard rate' ? (
+            <span className="text-[11px] text-muted">{t('The standard 15% of the net. Confirm it against the supplier’s tax invoice.')}</span>
+          ) : null}
         </Field>
       </div>
+      {/* A bill with a net and no VAT claims nothing back. Right for an
+          exempt supply, wrong for most — so it is said, with the likelier
+          cause, and never blocked: the tax invoice in hand has the last word. */}
+      {vatWarning ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[12px] text-body"
+        >
+          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
+          <div className="min-w-0">
+            <p className="m-0 font-semibold">{t('Input VAT is zero: nothing on this bill will be claimed back.')}</p>
+            <p className="m-0 mt-0.5 text-muted">
+              {vatWarning === 'no vat number'
+                ? t('The supplier’s VAT number is missing, so the standard 15% was not filled in. Add it if the tax invoice carries VAT — input tax is claimable only against a valid tax invoice.')
+                : t('The bill carries no VAT. Leave it at zero only if the supplier’s tax invoice charges none.')}
+            </p>
+          </div>
+        </div>
+      ) : null}
       <Field id="bill-vat-number" label={t('Supplier VAT number')}>
         <Input
           id="bill-vat-number"
