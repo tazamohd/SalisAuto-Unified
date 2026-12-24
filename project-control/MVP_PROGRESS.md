@@ -1,6 +1,6 @@
 # MVP progress — multi-agent programme (started 20 Dec 2026)
 
-**Last reviewed:** 2026-12-22
+**Last reviewed:** 2026-12-24
 
 Lead's tracking file for the "finish the SALIS AUTO MVP" programme: 60 of 164 audit scenarios
 passing at the start, target all 164 passing on staging, each with a test. The owner alone
@@ -11,23 +11,25 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of #510, #511, #539 and main as checked on 2026-12-22 23:53 UTC; the other rows as of 20:50 UTC. Main is at `4ba3a8a55` (#567, merged 20:41 UTC) and holds
-migrations up to 0186. "Green" means every repository check on that head passed (optional sweeps skipped).
+Status as checked on 2026-12-24 02:45 UTC. Main is at `e0793a9f2` (#570, merged 01:57 UTC) and
+holds migrations up to 0189. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lane 1 and lane 2 are merged.** The owner merged #491, #496, #494, #512, #493 and #495 between
 07:29 and 08:26 UTC on 22 Dec, in the planned order, and #500 at 09:49 UTC.
 
-#510, #511 and #539 were marked ready for review on 22 Dec. Codex reviewed them: no findings on #539
-or on this file's pull request (#565), two on #510 and three on #511. All five are fixed and their
-threads resolved. All three were
-caught up with main after #567 merged; on the heads below every repository check passed (four optional
-ones skipped) and none conflicts with main. All three change the same generated registries, so merging
-one will probably put the other two back in conflict until they are caught up again. CodeRabbit has not reviewed any of them (it waits for a
-manual trigger on this repository).
+Merged by the owner since then: #566 and #567 (22 Dec), #383, #568, #511 and #539 (23 Dec), #570 (24 Dec).
+Lane 6's small screens (#511) and the re-label (#539) are therefore done.
+
+**#510 is still open on GitHub.** It is green on `00c60e1ea`, not a draft, has no conflict with main and
+no open review thread. Its checks ran before #570 merged, so the two have not been tested together.
+
+**Main's app check is red on 24 Dec.** Two job card tests match the fixed date 24 Dec 2026, which is
+today, so the required check "Typecheck, build and gates" fails on any run started today (UTC). The product
+is not affected. #572 makes the tests relative to today. Supabase Preview also failed on main: it timed
+out connecting to its database, and nobody has looked into it.
 
 Other sessions have opened draft pull requests that cover most of the remaining lanes (#555 to
-#560) and are keeping #509, #516 and #517 current. Another session also pushed to #510 and #511 on
-22 Dec (a workshop time zone helper, and a merge of main). This session has not started lanes 4 to 7, to avoid
+#560) and are keeping #509, #516 and #517 current. This session has not started lanes 4 to 7, to avoid
 duplicating them; the owner decides which session owns each (question 16).
 
 | Lane | Work | PR | Head | Status | Migration |
@@ -39,27 +41,32 @@ duplicating them; the owner decides which session owns each (question 16).
 | 1 | Release gates RB-09 and RB-11 | #493 | | merged 22 Dec | none (RB-11 migration came from #538 as 0183) |
 | 1 | ZATCA seller identity | #495 | | merged 22 Dec | none |
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
-| 3 | Parts and purchasing | #510 | `99b1dd3d8` | ready to merge; CI green, no conflict; Codex's two findings fixed and resolved (an approved order's expected date can now be changed so it can still be sent; the list shows the stored day); another session opened #559 for the same lane | none |
-| 4 | VAT and statements | #509 | `ed306bb7d` | draft, kept current by another session | none |
-| 4 | Terms and overdue | #516 | `1698455d6` | draft, now updated by another session; not checked | none |
-| 4 | Bills, expenses, bank | #517 | `ab7780834` | draft, kept current by another session | two migrations, next free numbers are 0187 and 0188 |
-| 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft | not checked |
-| 5a | Job card screens (other session) | #566, #560 | `674165d3a` | #566 merged 22 Dec by the owner; #560 draft | not checked |
-| 5b | Payroll and HR (other session) | #556, #555 | `12e2decd3`, `7445a2381` | drafts | not checked |
-| 6 | Small screens | #511 | `40b0fd7a8` | ready to merge; CI green, no conflict; Codex's three findings fixed and resolved (expired technician no longer offered; inventory branch named past the first page; Unassigned clears the technician); the audit tool flags its sign-in area files (`rbac.ts`, `auth/routes.ts`, `auth/service.ts`); the lead read them: they add a duplicate-name warning when a staff account is created and change no sign-in, session or permission rule | none |
+| 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | `00c60e1ea` | **ready to merge**; green, no conflict, no open threads | none |
+| 3 | Part cost, cost backfill, vehicles in the workshop (3.3.1, 3.3.3, 3.3.4, 3.8.1; other session) | #559 | `8787d83ac` | draft; waits for #510 by its own description, and contains #516; conflicts with main | one, carried as 0187; renumber at merge |
+| 4 | VAT and statements | #509 | `ed306bb7d` | draft; conflicts with main in documentation and generated files only | none |
+| 4 | Terms and overdue | #516 | `1698455d6` | draft; conflicts with main in documentation and generated files only | none |
+| 4 | Bills, expenses, bank | #517 | `ab7780834` | draft; conflicts with main in authored files too (permission tests, Arabic text, website pages) | two, carried as 0187 and 0188; renumber at merge |
+| 4 | Money and invoices (other session) | #557 | `3ef3760df` | draft; conflicts with main in documentation and generated files only | none |
+| 5a | Job card screens (other session) | #566, #560 | `674165d3a` | #566 merged 22 Dec; #560 draft, conflicts with main in documentation and generated files only | none |
+| 5b | Payroll and HR (other session) | #556, #555 | `12e2decd3`, `7445a2381` | drafts; #556 conflicts in documentation and generated files only, #555 also in `server/src/auth/routes.ts` and `service.ts` | none |
+| 6 | Small screens | #511 | | merged 23 Dec | none |
 | 6 | Appointments, bays, seeding, sign-in follow-up | | | RD6 and S2 not started here; G4 (remember me) merged by another session in #562 | to be assigned |
-| 7 | Outside services and release (other session) | #558 | `de3a3ae45` | draft | not checked |
+| 7 | Outside services and release (other session) | #558 | `de3a3ae45` | draft; conflicts with main in documentation and generated files only | none |
 | 8 | Live specs on staging | — | | waiting for the staging deploy of lane 1 (audit rows G2, G3) | none |
 | 9 | Final audit of all 164 scenarios | — | | last | none |
-| — | Re-label six hand-kept data files as authored | #539 | `f3b78ef62` | ready to merge; CI green, no conflict; Codex found nothing; the audit tool flags its two `rbac.ts` files, where only header comments changed; the six data files and `packages/contract/src/rbac.ts` differ from main in header comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
+| — | Re-label six hand-kept data files as authored | #539 | | merged 23 Dec | none |
+| — | Composite tenant keys, ADR-009 (other session) | #568, #570 | | merged 23 and 24 Dec | 0188 and 0189 on main |
+| — | Date-dependent job card tests | #572 | `c532ace65` | draft; checks running; to be marked ready when green | none |
+| — | Organisation-level permission cells (other session) | #569 | `c309ebfd7` | ready for review; conflicts with main; not reviewed here | none |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
 
 Known on main: the live end-to-end check failed once on `5ea348d4e` (customer portal "Reviews & Chat":
 the reply was not linked to the review). It passed on the three earlier main commits checked. Not
 investigated.
 
-Not run locally after the 22 Dec catch-up: the full suites on any branch (CI ran them). Locally: type checks,
-the migration check and the documentation check on every branch, and two server test files on #512.
+**To check before the next production step:** the tenant keys added by migrations 0188 and 0189 are
+`NOT VALID`. They apply to new and changed rows; rows already in staging and production have not been
+checked for references that cross organisations. That check is needed before the keys can be validated.
 
 ## Decisions recorded
 
@@ -72,18 +79,21 @@ the migration check and the documentation check on every branch, and two server 
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0186, so any
-branch that adds a migration carries it as **0187** today and renumbers if another lands first.
-#517 adds two (0187 and 0188). #383 (OTP, passkey, PIN override) takes the next free number
-wherever the owner places it.
+be green in CI when its migration sits directly after main's last one. Main holds 0189, so the next
+free number is **0190**. Three migrations are waiting: one in #559 and two in #517. Whichever merges
+first takes 0190, and the other renumbers.
+
+The migration in #559 makes a part's cost required. It must not be applied to a real database until
+every existing part has a cost; the steps are in that pull request's description.
 
 ## Suggested merge order for the owner
 
 1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
-2. #511 (lane 6), #539 (re-label), and #510 or #559 for lane 3 (question 16).
-3. #509, #516, #517 (lane 4). #510 and #516 both add path aliases to `app/tsconfig.json`,
-   `app/vite.config.ts` and `app/vitest.config.ts`; the second to merge resolves it by hand.
+2. #510 (lane 3), then #572 (date tests). Until #572 merges, any pull request whose checks run on 24 Dec fails.
+3. #509, #516, #517 (lane 4), then #559, which contains #516 and waits for #510. #510 and #516 both add
+   path aliases to `app/tsconfig.json`, `app/vite.config.ts` and `app/vitest.config.ts`; the second to
+   merge resolves it by hand.
 4. Lanes 5a, 5b, the lane 6 follow-up, lane 7.
 5. Lane 9 final audit.
 
@@ -122,7 +132,8 @@ After each merge every other open lane merges main in and re-runs its checks.
     or keep re-catching-up every lane after each merge to main (one full CI run per branch each time)? Answered by events: lane 1 merged on 22 Dec.
 16. Lanes 3 to 7 now have pull requests from more than one session (#510 and #559 for parts and
     purchasing; #509, #516, #517 and #557 for money). Which session owns each lane, and which pull
-    request is the one to merge?
+    request is the one to merge? Partly settled 23 Dec: #510 and #559 cover different audit items and #559
+    waits for #510, so both can merge. Ownership of lanes 4 to 7 is still open.
 17. #510: the agent that fixed the expected date reports two things it did not change: audit rows
     for purchase order updates store timestamps as empty objects, and one purchase order lookup
     relies on row-level security without an explicit tenant filter. Neither is confirmed. Look
