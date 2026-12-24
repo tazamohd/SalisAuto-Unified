@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -109,7 +109,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/payment-method-lines/bulk-update` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-method-lines/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 2 |
-| POST | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 2 |
+| POST | `/api/v1/accounting/payment-terms` | accounting:? | generated | — | 3 |
 | DELETE | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 1 |
 | PATCH | `/api/v1/accounting/payment-terms/:id` | accounting:? | generated | — | 2 |

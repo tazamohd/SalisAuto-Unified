@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1228,
-    "cases": 11689,
+    "suites": 1234,
+    "cases": 11722,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 697,
+      "FINANCIAL_INTEGRITY": 707,
       "SECURITY": 347,
-      "UNIT_OR_API": 8439,
-      "CONTRACT": 695,
+      "UNIT_OR_API": 8450,
+      "CONTRACT": 707,
       "DATA_FIDELITY": 23
     }
   },
@@ -12041,6 +12041,25 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-OVERDUE-TEST-TSX",
+      "file": "app/tests/component/finance-invoices-overdue.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "The invoice register — which invoices are late"
+      ],
+      "cases": [
+        "badges an invoice whose due date has passed, though its status still says unpaid",
+        "badges nothing on an invoice that is due today or not yet due",
+        "filters the register down to the invoices that are late"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
       "file": "app/tests/component/finance-invoices.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -20420,6 +20439,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ORG-DECISIONS-PAYMENT-TERM-TEST-TSX",
+      "file": "app/tests/org-decisions-payment-term.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the default payment term in the organization decisions editor"
+      ],
+      "cases": [
+        "shows the chosen term by name and saves the chosen term id"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-PART-WARRANTY-HISTORY-TEST-TSX",
       "file": "app/tests/part-warranty-history.test.tsx",
       "kind": "UNIT_OR_API",
@@ -22637,6 +22673,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-SETTINGS-FINANCIAL-PAYMENT-TERMS-TEST-TSX",
+      "file": "app/tests/settings-financial-payment-terms.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Financial Settings — the default payment term"
+      ],
+      "cases": [
+        "names the chosen term, previews the due date for an invoice raised today, and saves the chosen term id",
+        "draws the sentence, the term name and the due date in Arabic",
+        "is view-only for a role that cannot edit settings, and still shows the preview",
+        "says there is no default term when the organization has not chosen one, and never invents days"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-SETTINGS-FINANCIAL-SETTINGS-TEST-TSX",
       "file": "app/tests/settings-financial-settings.test.tsx",
       "kind": "UNIT_OR_API",
@@ -23567,11 +23624,12 @@
         "only allows fromReservation on out type",
         "accepts all movement types",
         "accepts a valid part",
+        "refuses a part with no cost on record",
         "defaults reorderLevel and openingStock to 0",
         "rejects a negative price",
         "rejects a non-integer price"
       ],
-      "caseCount": 113,
+      "caseCount": 114,
       "touches": [],
       "touchesRoles": [
         "qc"
@@ -26330,7 +26388,9 @@
       ],
       "caseCount": 11,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "parts"
+      ]
     },
     {
       "id": "TS-PACKAGES-CONTRACT-TEST-INVENTORY-COST-TEST-TS",
@@ -26641,6 +26701,34 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-OVERDUE-TEST-TS",
+      "file": "packages/contract/test/overdue.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "riyadhToday",
+        "workshopDay",
+        "isPastDue",
+        "isInvoiceOverdue"
+      ],
+      "cases": [
+        "reads an evening instant as the next day, where UTC would still be on this one",
+        "reads the hours around the Riyadh midnight on the day they belong to",
+        "is the same day for an instant at noon, whatever the season",
+        "reads a date column at UTC midnight as the day it was written for",
+        "has no day for a value that is not a date",
+        "is not late on the day it is due, and late the day after",
+        "is late once the due date has passed, whatever the stored status says",
+        "is not late on the day it is due, nor before it",
+        "is not late once the money is settled or the document is finished",
+        "believes the ageing job when it has already marked the invoice",
+        "is not late without a due date — there is nothing to be late against"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-PARTNER-PAYMENT-TERM-TEST-TS",
       "file": "packages/contract/test/partner-payment-term.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -26745,6 +26833,22 @@
         "takes one quantity or quantities per line, not both, and each line once"
       ],
       "caseCount": 25,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-PAYMENT-TERM-KEY-TEST-TS",
+      "file": "packages/contract/test/payment-term-key.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "contract",
+      "describes": [
+        "the default payment-term setting key (D-002)"
+      ],
+      "cases": [
+        "exists under the name that says it holds a payment-term id",
+        "no longer answers to the old name that read like a number of days"
+      ],
+      "caseCount": 2,
       "touches": [],
       "touchesRoles": []
     },
@@ -41037,8 +41141,8 @@
       "touches": [],
       "touchesRoles": [
         "owner",
-        "supplier",
         "parts",
+        "supplier",
         "hr",
         "technician"
       ]
@@ -45957,7 +46061,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "org settings"
+        "org settings",
+        "the default payment terms setting (D-002)"
       ],
       "cases": [
         "reports an unset key as unconfigured with no value — never a default",
@@ -45966,9 +46071,17 @@
         "answers 404 for a key that is not in the catalog",
         "refuses an edit without the key's module grant (owner holds accounting vax, no e)",
         "hides keys whose module the caller cannot view, and refuses a role that can view none",
-        "never shows one organization's configuration to another"
+        "never shows one organization's configuration to another",
+        "lets the owner set it to one of the organization’s payment terms",
+        "lets the manager set it",
+        "lets the accountant set it too, who holds the accounting grant",
+        "refuses a role that holds neither module",
+        "names the modules that open it",
+        "refuses an id that is not an active payment term the organization keeps",
+        "refuses a free number of days: only a payment term id is stored",
+        "lists the setting for the owner, the manager and the accountant"
       ],
-      "caseCount": 7,
+      "caseCount": 15,
       "touches": [
         {
           "method": "GET",
@@ -45979,13 +46092,19 @@
           "method": "PUT",
           "path": "/api/v1/org-decisions/${key}",
           "norm": "org-decisions/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/payment-terms",
+          "norm": "accounting/payment-terms"
         }
       ],
       "touchesRoles": [
         "accountant",
         "owner",
         "technician",
-        "customer"
+        "customer",
+        "manager"
       ]
     },
     {
@@ -46172,6 +46291,37 @@
       "caseCount": 4,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PART-COST-REQUIRED-TEST-TS",
+      "file": "server/tests/part-cost-required.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /inventory — a new part must be priced"
+      ],
+      "cases": [
+        "refuses a part with no cost on record",
+        "accepts a part with a cost, and keeps it",
+        "accepts a cost of zero — a part priced at nothing is a fact, not a missing one"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
