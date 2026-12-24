@@ -215,7 +215,7 @@ export const jobCheckInIntake = z.object({
    *  CC-08's computed `etaAt`. Judged by `checkPromisedTime`. */
   promisedAt: isoDateTime.optional(),
   /** The customer's signature on the car's condition as it is recorded here
-   *  (0193). Optional: a car left with its keys in the drop box is still
+   *  (0194). Optional: a car left with its keys in the drop box is still
    *  checked in, and the card then says nobody signed. */
   signature: arrivalSignature.optional(),
 })

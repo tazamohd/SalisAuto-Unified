@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1256,
-    "cases": 11958,
+    "cases": 11959,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 697,
       "SECURITY": 347,
-      "UNIT_OR_API": 8692,
+      "UNIT_OR_API": 8693,
       "CONTRACT": 706,
       "DATA_FIDELITY": 23
     }
@@ -40406,7 +40406,8 @@
         "a write that names something that is not there",
         "a write that names another organization's real row",
         "a forbidden operation leaves no partial write behind",
-        "ADR-009 drift: single-column keys on tenant-scoped targets"
+        "ADR-009 drift: single-column keys on tenant-scoped targets",
+        "ADR-009 drift: references the schema claims but the database lacks"
       ],
       "cases": [
         "holds every Tier 1 and Tier 2 reference as a composite, tenant-scoped key",
@@ -40424,9 +40425,10 @@
         "refuses timesheets for the neighbour employee and a bank line matched to the neighbour receipt",
         "rolls the whole transaction back when one row of several is refused",
         "still writes the ordinary case: a payment against this org’s own invoice",
-        "gains no new single-column key, and keeps this record true"
+        "gains no new single-column key, and keeps this record true",
+        "every foreign key the tip snapshot declares exists in the migrated database"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": [
         "parts"

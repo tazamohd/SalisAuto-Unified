@@ -44,7 +44,7 @@ repeated here because they are still open:
   carrying personal data is therefore **not** covered by a `DATA_CLASSES` policy. This
   is a live PDPL question under G-07, not a behaviour this module implements.
 - **One stored file is reached: the delivery signature** (since 2026-12-23,
-  migration 0194). The `delivery_signature` class stops serving the image at once and
+  migration 0195). The `delivery_signature` class stops serving the image at once and
   `server/src/retention/erased-files.ts` deletes it from the media store after the
   commit; a store that is down leaves it queued for the nightly retention job.
   Inspection photos and videos and the other media are still not covered. **On a

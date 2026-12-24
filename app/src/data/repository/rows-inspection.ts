@@ -112,7 +112,7 @@ export interface DeliverySignoffChecklist {
 }
 
 /** The customer's signature on arrival, as `GET /arrival-signoffs` presents it
- *  (0193). Read-only: it is written with the check-in it belongs to. The
+ *  (0194). Read-only: it is written with the check-in it belongs to. The
  *  contract's `arrivalSignoffRow` is the shape. */
 export interface ArrivalSignoffRow extends EntityMeta {
   jobCardId: string

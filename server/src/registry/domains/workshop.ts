@@ -49,7 +49,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       belongings: row.belongings ?? [],
       addOnsAccepted: row.addOnsAccepted ?? [],
       reportedIssues: row.reportedIssues ?? null,
-      /* The time the customer was told (0192). A person's promise, beside and
+      /* The time the customer was told (0193). A person's promise, beside and
        * never derived from the computed `etaAt` below. */
       promisedAt: row.promisedAt ? new Date(row.promisedAt).toISOString() : null,
       svc: row.service,
@@ -374,7 +374,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* The customer's signature at arrival (0193). Read-only through the generic
+  /* The customer's signature at arrival (0194). Read-only through the generic
    * router: a row is written with the check-in it belongs to
    * (`POST /jobs/:id/transition`) and nothing changes it afterwards. */
   define({

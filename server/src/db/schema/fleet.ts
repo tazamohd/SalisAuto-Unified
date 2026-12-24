@@ -101,9 +101,13 @@ export const fleetContractVersionTiers = pgTable(
   'fleet_contract_version_tiers',
   {
     ...tenant,
+    /* The reference is the composite key in the table config below. This
+     *  column also carried a single-column `.references()` that no migration
+     *  ever created, so the schema asserted a key the database never had
+     *  (ADR-009 follow-up 8, `drizzle/0191`). */
     versionId: varchar('version_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => fleetContractVersions.id, { onDelete: 'restrict' }),
+      ,
     code: varchar('code', { length: 40 }).notNull(),
     label: varchar('label', { length: 120 }).notNull(),
     /** `per_visit` · `per_vehicle` · `per_vehicle_month` · `per_hour` · `per_km` */

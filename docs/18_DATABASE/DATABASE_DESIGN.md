@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-24
 
-PostgreSQL, accessed through Drizzle ORM. 294 tables, 5401 columns, 196 migrations.
+PostgreSQL, accessed through Drizzle ORM. 294 tables, 5401 columns, 197 migrations.
 
 ## Migrations
 
@@ -207,11 +207,12 @@ PostgreSQL, accessed through Drizzle ORM. 294 tables, 5401 columns, 196 migratio
 | `server/drizzle/0188_tier1_composite_reference_integrity.sql` | — |
 | `server/drizzle/0189_tier2_ownership_reference_integrity.sql` | — |
 | `server/drizzle/0190_tier3_remaining_reference_integrity.sql` | — |
-| `server/drizzle/0191_inspection_finding_measurements.sql` | — |
-| `server/drizzle/0192_job_card_promised_time.sql` | — |
-| `server/drizzle/0193_arrival_signoffs.sql` | — |
-| `server/drizzle/0194_delivery_signature_erasure.sql` | — |
-| `server/drizzle/0195_job_card_notes.sql` | — |
+| `server/drizzle/0191_undeclared_reference_integrity.sql` | — |
+| `server/drizzle/0192_inspection_finding_measurements.sql` | — |
+| `server/drizzle/0193_job_card_promised_time.sql` | — |
+| `server/drizzle/0194_arrival_signoffs.sql` | — |
+| `server/drizzle/0195_delivery_signature_erasure.sql` | — |
+| `server/drizzle/0196_job_card_notes.sql` | — |
 
 ## Structural guarantees
 

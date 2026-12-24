@@ -9084,11 +9084,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "fleetContractVersions",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -9243,13 +9239,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "version_id",
-          "referencesProperty": "fleetContractVersions",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "fleet_contract_versions"
         }
       ],
       "compositeForeignKeys": [
@@ -19531,7 +19520,7 @@
       "id": "ENT-ARRIVAL-SIGNOFFS",
       "property": "arrivalSignoffs",
       "table": "arrival_signoffs",
-      "description": "The customer's signature on the car's condition at arrival (0193). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.",
+      "description": "The customer's signature on the car's condition at arrival (0194). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.",
       "columns": [
         {
           "property": "id",
@@ -21143,7 +21132,7 @@
       "id": "ENT-JOB-CARD-NOTES",
       "property": "jobCardNotes",
       "table": "job_card_notes",
-      "description": "Notes staff write on a job card, at any stage (0195). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.",
+      "description": "Notes staff write on a job card, at any stage (0196). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.",
       "columns": [
         {
           "property": "id",
@@ -36388,11 +36377,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "invoices",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -36982,13 +36967,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "invoice_id",
-          "referencesProperty": "invoices",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "invoices"
         }
       ],
       "compositeForeignKeys": [
@@ -37237,11 +37215,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "creditNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -37256,11 +37230,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "invoiceLines",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -37460,20 +37430,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "credit_note_id",
-          "referencesProperty": "creditNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "credit_notes"
-        },
-        {
-          "column": "invoice_line_id",
-          "referencesProperty": "invoiceLines",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "invoice_lines"
         }
       ],
       "compositeForeignKeys": [
@@ -37779,11 +37735,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "creditNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -37913,13 +37865,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "credit_note_id",
-          "referencesProperty": "creditNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "credit_notes"
         }
       ],
       "compositeForeignKeys": [
@@ -38168,11 +38113,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "invoices",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -38694,13 +38635,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "invoice_id",
-          "referencesProperty": "invoices",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "invoices"
         }
       ],
       "compositeForeignKeys": [
@@ -38918,11 +38852,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "debitNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -39098,13 +39028,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "debit_note_id",
-          "referencesProperty": "debitNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "debit_notes"
         }
       ],
       "compositeForeignKeys": [
@@ -39362,11 +39285,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "debitNotes",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -39466,13 +39385,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "debit_note_id",
-          "referencesProperty": "debitNotes",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "debit_notes"
         }
       ],
       "compositeForeignKeys": [
@@ -59834,11 +59746,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "suppliers",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -59928,11 +59836,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "purchaseOrders",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -60200,20 +60104,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "supplier_id",
-          "referencesProperty": "suppliers",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "suppliers"
-        },
-        {
-          "column": "purchase_order_id",
-          "referencesProperty": "purchaseOrders",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "purchase_orders"
         }
       ],
       "compositeForeignKeys": [
@@ -60454,11 +60344,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "supplierBills",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -60558,13 +60444,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "supplier_bill_id",
-          "referencesProperty": "supplierBills",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "supplier_bills"
         }
       ],
       "compositeForeignKeys": [
@@ -82392,11 +82271,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "insuranceClaims",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -82594,13 +82469,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "claim_id",
-          "referencesProperty": "insuranceClaims",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "insurance_claims"
         }
       ],
       "compositeForeignKeys": [
@@ -82823,11 +82691,7 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": {
-            "table": "insuranceClaims",
-            "column": "id",
-            "onDelete": "restrict"
-          },
+          "references": null,
           "money": false,
           "presentational": false
         },
@@ -82995,13 +82859,6 @@
           "referencesColumn": "id",
           "onDelete": "restrict",
           "referencesTable": "organizations"
-        },
-        {
-          "column": "claim_id",
-          "referencesProperty": "insuranceClaims",
-          "referencesColumn": "id",
-          "onDelete": "restrict",
-          "referencesTable": "insurance_claims"
         }
       ],
       "compositeForeignKeys": [

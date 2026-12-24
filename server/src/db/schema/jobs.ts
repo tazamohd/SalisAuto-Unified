@@ -76,7 +76,7 @@ export const jobCards = pgTable(
     /** The customer's own words about the problem, as typed at the counter.
      *  Beside `complaint` (what the booking said), never over it. */
     reportedIssues: text('reported_issues'),
-    /** When the customer was told the car will be ready (0192). A person's
+    /** When the customer was told the car will be ready (0193). A person's
      *  promise, first given at check-in and changed through the generic PATCH;
      *  never `etaAt`, which the job timer computes. Null: nothing promised. */
     promisedAt: timestamp('promised_at', { withTimezone: true }),
@@ -321,7 +321,7 @@ export const inspectionMedia = pgTable(
   }),
 )
 
-/** The customer's signature on the car's condition at arrival (0193). One live
+/** The customer's signature on the car's condition at arrival (0194). One live
  *  row per job card, written with the check-in transition and never changed:
  *  `condition` is what the card said when it was signed. `signatureSvgPath` is
  *  null only once the customer's personal data has been erased. */
@@ -363,7 +363,7 @@ export const deliverySignoffs = pgTable(
      *  `cleaned`/`qualityCheck` — filled in once the advisor has walked it. */
     checklist: jsonb('checklist').notNull().default(sql`'{}'::jsonb`),
     odometerOut: integer('odometer_out'),
-    /** Null once the signature is erased (0194). */
+    /** Null once the signature is erased (0195). */
     storageKey: varchar('storage_key', { length: 255 }),
     /** An erased image still to be deleted from storage; cleared when it is
      *  gone (`retention/erased-files.ts`). */
@@ -509,7 +509,7 @@ export const jobLineProgress = pgTable(
   }),
 )
 
-/** Notes staff write on a job card, at any stage (0195). Add-only, and never
+/** Notes staff write on a job card, at any stage (0196). Add-only, and never
  *  shown to a customer: RLS gives `self` and `external` no row. */
 export const jobCardNotes = pgTable(
   'job_card_notes',

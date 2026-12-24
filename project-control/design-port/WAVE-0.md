@@ -1679,7 +1679,7 @@ rendered box rather than assumed.
   server. Bay has one since FIX-004.
 - ~~**A per-item measurement on `inspectionFindings`** — a numeric reading and its unit, for the
   inspection board's pad thickness, tread depth and battery voltage. Three boards draw them and no
-  column holds one.~~ **Built, FIX-008 (2026-12-18)**: migration 0191 adds `measurements` (a list
+  column holds one.~~ **Built, FIX-008 (2026-12-18)**: migration 0192 adds `measurements` (a list
   of `{ key, hundredths }`, the key fixing the unit), and the inspection checklist shows and records
   pad thickness, tread depth, battery voltage and state of charge. The result panel's
   measurement *list* is still not drawn; the figures sit on their own points.
