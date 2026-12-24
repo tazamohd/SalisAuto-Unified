@@ -200,6 +200,46 @@ describe('the due date for a customer', () => {
     expect(await at('2026-12-24T21:00:00Z')).toEqual({ invoiceDate: '2026-12-25', dueDate: '2027-02-08' })
   })
 
+  it('names the billed customer on the estimate, whose term is not the job card’s', async () => {
+    const jobCardId = ulid()
+    await withAuthPlane(h.handle.db, async (tx) => {
+      await tx.execute(sql`
+        insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_label, service, status, stage)
+        values (${jobCardId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'DUE00001', ${withoutTerm}, 'Card Customer', 'Nissan Patrol', 'general', 'in_progress', 'delivery')`)
+    })
+    const created = await send('POST', '/estimates', 'advisor', {
+      jobCardId,
+      customerId: withTerm,
+      customerName: 'Billed Customer',
+      vehicleLabel: 'Nissan Patrol 2022',
+      lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const id = (created.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${id}`, 'advisor', { status: 'sent' })).statusCode).toBe(200)
+    const approved = await send('POST', `/estimates/${id}/approve`, 'owner', {})
+    expect(approved.statusCode, approved.body).toBe(200)
+
+    // What the delivery desk reads, and the date it then asks for.
+    const listed = await send('GET', `/estimates?filter[jobCardId]=${jobCardId}`, 'frontdesk')
+    expect(listed.statusCode, listed.body).toBe(200)
+    const { rows } = listed.json() as { rows: { _id: string; customerId: string }[] }
+    expect(rows.map((row) => [row._id, row.customerId])).toEqual([[id, withTerm]])
+    const { invoiceDate, dueDate } = (await readFor(rows[0]!.customerId)).json() as { invoiceDate: string; dueDate: string }
+    expect(dueDate).toBe(computeDueDate(invoiceDate, { lines: [...NET_45] }))
+
+    const invoiced = await send('POST', `/estimates/${id}/invoice`, 'owner', { dueDate })
+    expect(invoiced.statusCode, invoiced.body).toBe(201)
+    const [invoice] = await withAuthPlane(
+      h.handle.db,
+      async (tx) =>
+        (await tx.execute(
+          sql`select customer_id as customer, due_date::text as due from invoices where estimate_id = ${id}`,
+        )) as unknown as Record<string, string>[],
+    )
+    expect(invoice).toEqual({ customer: withTerm, due: dueDate })
+  })
+
   it.each([
     ['their own term', () => withTerm],
     ['the default', () => withoutTerm],
