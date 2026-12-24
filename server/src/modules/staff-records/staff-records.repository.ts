@@ -104,12 +104,26 @@ export async function activatePendingEmployee(
 
 /** Every employee number the organization has ever used, soft-deleted rows
  *  included: a deleted record still holds its `(org_id, employee_number)`
- *  unique key, so the next number must clear it too. */
+ *  unique key, so the next number must clear it too.
+ *
+ *  The key is unique across the organization, but a branch-scoped caller sees
+ *  only their own branch's records (`r_branch`), so their next number could be
+ *  one another branch already holds. This one read therefore runs at
+ *  organization scope (`all`, which `p_tenant` still confines to `app.org_id`)
+ *  and puts the caller's own scope back before returning. A failure in between
+ *  aborts the transaction, and the setting goes with it. Only numbers leave
+ *  this function. */
 export async function listEmployeeNumbers(tx: Tx, orgId: string): Promise<string[]> {
+  const [caller] = (await tx.execute(
+    sql`select coalesce(current_setting('app.scope', true), '') as scope`,
+  )) as unknown as { scope: string }[]
+  const narrowed = caller?.scope !== 'platform' && caller?.scope !== 'all'
+  if (narrowed) await tx.execute(sql`select set_config('app.scope', 'all', true)`)
   const rows = await tx
     .select({ employeeNumber: employees.employeeNumber })
     .from(employees)
     .where(eq(employees.orgId, orgId))
+  if (narrowed) await tx.execute(sql`select set_config('app.scope', ${caller?.scope ?? ''}, true)`)
   return rows.map((row) => row.employeeNumber)
 }
 
@@ -192,4 +206,18 @@ export async function listStaffAccountsWithoutEmployee(
       ),
     )
     .orderBy(asc(users.createdAt), asc(users.id))
+}
+
+/** Locks one login and reads its status as it is now, or null when it has been
+ *  removed. `acceptInvite` updates the same row, so an acceptance is either
+ *  finished before this read or waits until the caller's transaction ends and
+ *  then finds the employee record that transaction created. */
+export async function lockStaffAccountStatus(tx: Tx, orgId: string, userId: string): Promise<string | null> {
+  const [row] = await tx
+    .select({ status: users.status })
+    .from(users)
+    .where(and(eq(users.id, userId), eq(users.orgId, orgId), isNull(users.deletedAt)))
+    .for('update')
+    .limit(1)
+  return row?.status ?? null
 }

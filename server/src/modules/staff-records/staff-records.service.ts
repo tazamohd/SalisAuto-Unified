@@ -372,12 +372,16 @@ export async function syncOrganizationStaffEmployeeRecords(
   }
 
   for (const staff of missing) {
+    /* The list above may be out of date by now: an invitation accepted since
+     * would leave a `pending` record beside an active login for good. */
+    const accountStatus = await repo.lockStaffAccountStatus(tx, input.orgId, staff.userId)
+    if (accountStatus === null) continue
     const outcome = await ensureEmployeeRecordForStaff(tx, {
       orgId: input.orgId,
       userId: staff.userId,
       name: staff.name,
       branchId: staff.branchId,
-      accountStatus: staff.status,
+      accountStatus,
       actor: input.actor,
       source: 'job',
     })

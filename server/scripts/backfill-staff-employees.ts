@@ -25,7 +25,7 @@ import { sql } from 'drizzle-orm'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDb, type Database } from '../src/db/client'
-import { applyTenantContext, type Principal } from '../src/db/tenant'
+import { applyTenantContext, systemPrincipal, type Principal } from '../src/db/tenant'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import {
   syncOrganizationStaffEmployeeRecords,
@@ -71,6 +71,11 @@ export function parseBackfillArgs(argv: readonly string[]): { apply: boolean } {
   return { apply: argv.includes('--apply') }
 }
 
+/** Who the backfill writes as. Not a person: nobody may link the employee record
+ *  tied to their own login (`employees_no_self_link`, 0040), so running as the
+ *  owner would refuse the owner's own link and roll their organization back. */
+export const STAFF_BACKFILL_USER_ID = '01STAFFRECORDS000000000000'
+
 export async function backfillStaffEmployees(
   db: Database,
   options: BackfillStaffEmployeesOptions = {},
@@ -81,14 +86,11 @@ export async function backfillStaffEmployees(
   const orgs = await db.transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
     return (await tx.execute(sql`
-      select o.id as org_id, o.name as name,
-             (select u.id from users u
-               where u.org_id = o.id and u.role = 'owner' and u.deleted_at is null
-               order by u.created_at limit 1) as owner_id
+      select o.id as org_id, o.name as name
         from organizations o
        where o.deleted_at is null
        order by o.created_at, o.id
-    `)) as unknown as { org_id: string; name: string; owner_id: string | null }[]
+    `)) as unknown as { org_id: string; name: string }[]
   })
 
   const summary: BackfillStaffEmployeesSummary = {
@@ -105,11 +107,7 @@ export async function backfillStaffEmployees(
   for (const org of orgs) {
     try {
       const actor: Principal = {
-        userId: org.owner_id ?? 'system',
-        orgId: org.org_id,
-        branchId: null,
-        role: 'owner',
-        scope: 'all',
+        ...systemPrincipal(org.org_id, STAFF_BACKFILL_USER_ID),
         name: 'staff-records-backfill',
       }
       const result = await db.transaction(async (tx) => {
