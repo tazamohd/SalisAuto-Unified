@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1592,
+    "endpoints": 1597,
     "generated": 760,
-    "explicit": 832,
+    "explicit": 837,
     "unauthenticated": 36,
-    "withPermissionGuard": 1481,
+    "withPermissionGuard": 1486,
     "withOtherNamedGuard": 23,
     "idempotent": 20,
-    "withTests": 1591
+    "withTests": 1596
   },
   "collections": [
     {
@@ -37138,6 +37138,161 @@
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-COPIES",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-copies",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-FINDINGS",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-findings",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-LABOUR",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-labour",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-PARTS",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-parts",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-JOB-CARDS-ID-DIAGNOSTIC-STAGES",
+      "method": "POST",
+      "path": "/api/v1/job-cards/:id/diagnostic-stages",
+      "source": "server/src/routes/diagnostics.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS"
       ]
     },
     {

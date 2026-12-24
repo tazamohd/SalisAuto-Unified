@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1592,
-    "endpointsTotal": 1592
+    "endpointsMapped": 1597,
+    "endpointsTotal": 1597
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 295,
+      "endpointCount": 300,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -233,6 +233,11 @@
         "API-INSPECTIONMEDIA-POSTBULK-UPDATE",
         "API-INSPECTIONMEDIA-GETEXPORT",
         "API-POST-JOB-CARDS-ID-DELIVERY-SIGNOFF",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-COPIES",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-FINDINGS",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-LABOUR",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-PARTS",
+        "API-POST-JOB-CARDS-ID-DIAGNOSTIC-STAGES",
         "API-POST-JOB-CARDS-ID-GATE-PASS",
         "API-POST-JOB-CARDS-ID-INSPECTION-FINDINGS",
         "API-POST-JOB-CARDS-ID-PART-WARRANTIES",

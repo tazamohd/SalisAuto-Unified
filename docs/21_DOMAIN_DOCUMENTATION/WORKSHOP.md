@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 295 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 300 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
@@ -235,6 +235,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inspection-media/bulk-update` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-media/export` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | 7 |
+| POST | `/api/v1/job-cards/:id/diagnostic-copies` | jobcards:e | explicit | — | 1 |
+| POST | `/api/v1/job-cards/:id/diagnostic-findings` | jobcards:e | explicit | — | 1 |
+| POST | `/api/v1/job-cards/:id/diagnostic-labour` | jobcards:e | explicit | — | 1 |
+| POST | `/api/v1/job-cards/:id/diagnostic-parts` | jobcards:e | explicit | — | 1 |
+| POST | `/api/v1/job-cards/:id/diagnostic-stages` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 7 |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:c | explicit | — | 8 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 3 |
@@ -637,7 +642,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 295 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 of 300 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 15 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
