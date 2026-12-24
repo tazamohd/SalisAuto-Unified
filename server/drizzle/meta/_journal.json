@@ -1308,6 +1308,27 @@
       "when": 1795709021160,
       "tag": "0186_job_card_stage_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1795709022160,
+      "tag": "0187_customer_signing_alternatives",
+      "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1795709082160,
+      "tag": "0188_tier1_composite_reference_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1795709142160,
+      "tag": "0189_tier2_ownership_reference_integrity",
+      "breakpoints": true
     }
   ]
 }

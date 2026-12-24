@@ -657,7 +657,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments"
+        "appointments",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -5373,6 +5374,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "branches",
         "parts",
         "procurement/reports/open-payables"
       ],
@@ -24468,6 +24470,7 @@
       "dataBacked": true,
       "dataSource": [
         "jobs",
+        "parts",
         "portal/technician/part-requests",
         "portal/technician/parts"
       ],

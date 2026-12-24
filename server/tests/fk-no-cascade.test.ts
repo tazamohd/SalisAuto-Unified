@@ -67,7 +67,17 @@ describe('RB-11: no foreign key cascades a delete', () => {
         (e: Error & { cause?: Error }) => e,
       )
     expect(refused).not.toBeNull()
-    expect(refused?.cause?.message ?? refused?.message ?? '').toMatch(/user_login_devices_user_id_users_id_fk/)
+    /* The key that refuses the delete is `user_login_devices_user_fk` since
+     *  `drizzle/0189`, which converted this reference from the single-column
+     *  `user_login_devices_user_id_users_id_fk` to the composite
+     *  `(org_id, user_id)`. Both are `ON DELETE RESTRICT` — the conversion
+     *  added the tenant column and changed nothing about the delete, which is
+     *  what RB-11 is asserting here. The old name is kept in the alternation
+     *  so the test still reads correctly against a database migrated to a
+     *  revision before `0189`. */
+    expect(refused?.cause?.message ?? refused?.message ?? '').toMatch(
+      /user_login_devices_user_fk|user_login_devices_user_id_users_id_fk/,
+    )
 
     await admin.db.transaction(async (tx) => {
       await tx.execute(sql`select set_config('app.scope', 'platform', true)`)

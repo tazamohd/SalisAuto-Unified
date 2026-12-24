@@ -1126,7 +1126,14 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   // The figures the server states: the stock value, the low-stock counts and
   // the two money sums the Purchase Agent Payments screen keeps apart.
   "The server did not answer": "لم يستجب الخادم",
-  "parts have no cost on record": "قطعًا ليس لها تكلفة مسجّلة",
+  // The count of parts with no cost, in each Arabic number form
+  // (stock-list.tsx `PartsWithoutCost`): one, two, the plural for the CLDR
+  // "few" counts (3-10, 103-110, ...), and the singular for "many" and
+  // "other" (11-99, 100-102, ...).
+  "1 part has no cost on record": "قطعة واحدة ليس لها تكلفة مسجّلة",
+  "2 parts have no cost on record": "قطعتان ليس لهما تكلفة مسجّلة",
+  "parts have no cost on record": "قطع ليس لها تكلفة مسجّلة",
+  "parts have no cost on record, in the singular count form": "قطعة ليس لها تكلفة مسجّلة",
   "Captured Payments": "الدفعات المُحصَّلة",
   "Supplier Bill": "فاتورة المورّد",
   "owes": "المستحق:",
@@ -1997,6 +2004,12 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Jobs and technician output": "أوامر العمل وإنتاجية الفنيين",
   "Throughput, bookings and bay use": "حجم العمل والحجوزات واستخدام المنصات",
 
+  // ── Inventory: the branch scope line (Inventory.tsx) ──
+  "Stock for the branch this session belongs to. Its name is read from the workshop server, which this build is not connected to.":
+    "مخزون الفرع الذي تنتمي إليه هذه الجلسة. يُقرأ اسم الفرع من خادم الورشة، وهذا البناء غير متصل به.",
+  // ── Add Staff: the duplicate-name warning (AddStaffModal.tsx) ──
+  "Another staff account in this organization already uses this name.":
+    "يوجد حساب موظف آخر في هذه المؤسسة يحمل الاسم نفسه.",
   /* Data Import / Export — template pack (onboarding migrations). */
   "Suppliers": "الموردون",
   "Fleet contracts": "عقود الأساطيل",
