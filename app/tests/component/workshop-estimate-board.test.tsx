@@ -293,7 +293,7 @@ describe('the board’s details', () => {
   it('names the quote and the step in the phone header', async () => {
     render()
     await screen.findByRole('cell', { name: /Front pads/ })
-    expect(h.captions.at(-1)).toBe('EST-9001 · 3 of 6')
+    expect(h.captions.at(-1)).toBe('\u2066EST-9001\u2069 · 3 of 6')
   })
 
   it('offers to read the lines again after a failure', async () => {

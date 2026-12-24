@@ -102,7 +102,9 @@ export function WorkshopEstimate() {
    * caption is a claim about the card, so it names a step only for a card. */
   const railStage = (stage.job?.stage ? stage.stageLabel : 'Estimate') as WorkshopStage
   const step = stage.job ? WORKSHOP_STAGES.indexOf(railStage) + 1 : 0
-  const caption = [estimate?.id, step > 0 ? `${step} ${t('of')} ${WORKSHOP_STAGES.length}` : null].filter(Boolean).join(' · ')
+  /* The code is isolated: without it an Arabic reader sees its digits swapped
+   * with the step's. */
+  const caption = [estimate?.id ? `\u2066${estimate.id}\u2069` : null, step > 0 ? `${step} ${t('of')} ${WORKSHOP_STAGES.length}` : null].filter(Boolean).join(' · ')
   useMobileAppBar({ title: t('Cost Estimate'), caption: caption || undefined })
   const { vehicle } = useJobVehicle(stage.job)
 
@@ -462,7 +464,7 @@ export function WorkshopEstimate() {
           <SumLine label={t('Subtotal')}>{money(subtotal, 'font-semibold')}</SumLine>
           {discount > 0 ? <SumLine label={t('Discount')}>{money(-discount, 'font-semibold')}</SumLine> : null}
           <SumLine label={t('VAT (15%)')}>{money(vat, 'font-semibold')}</SumLine>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-border pt-2.5 text-xl font-extrabold text-heading lg:text-2xl">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-border pt-2.5 text-xl font-extrabold text-heading">
             <span>{t('Grand Total')}</span>
             {money(grandTotal, 'font-extrabold')}
           </div>

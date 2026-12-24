@@ -956,6 +956,7 @@ board.
 >   On a phone a line is a card, not a divided row. The status chip and summary rows are in the
 >   reader's language only. The labour rate has no "/hr"; its column is "Hourly rate".
 >   Validity, the channels, Preview PDF and "Customer optional" are also in one language.
+>   The Grand Total is 20px on a desk too: at the board's 24px it wraps in the side column.
 > - **Shared components as they are:** the channel choice is the app's pill `Chip`, and each line
 >   table keeps `DataTable`'s own border inside its panel. Send is worded "Send approval link" on
 >   every channel, because a link is what goes out.
