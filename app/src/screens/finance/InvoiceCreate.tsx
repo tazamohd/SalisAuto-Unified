@@ -27,6 +27,7 @@ import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { InvoiceFromJob, type JobPrefill } from './InvoiceCreateJob'
+import { useInvoiceDueDate, type InvoiceDueDate } from './useInvoiceDueDate'
 import {
   createInvoice,
   issueInvoice,
@@ -115,7 +116,22 @@ export function InvoiceCreate() {
   return <InvoiceCreateForm />
 }
 
+/** Days until a new invoice falls due when the organization has set no term. */
+const DAYS_WITHOUT_A_TERM = 30
+
+/** Waits for the default due date, because the form captures its initial
+ *  values once: filling it in later could overwrite what the user typed. The
+ *  first answer is kept, so a later refetch never unmounts a form in use. */
 export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
+  const { t } = usePreferences()
+  const due = useInvoiceDueDate(DAYS_WITHOUT_A_TERM)
+  const [opened, setOpened] = useState<InvoiceDueDate | null>(null)
+  if (!opened && !due.loading) setOpened(due)
+  if (!opened) return <Loading label={t('Loading…')} />
+  return <InvoiceDraftForm prefill={prefill} due={opened} />
+}
+
+function InvoiceDraftForm({ prefill, due }: { prefill?: JobPrefill; due: InvoiceDueDate }) {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -215,7 +231,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     ),
     initial: {
       customerName: prefill?.customerName ?? '',
-      dueDate: dueInDays(30),
+      dueDate: due.value,
       discount: prefill?.discount ?? '',
       discountPercent: '',
       buyerVatNumber: '',
@@ -411,6 +427,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                   label="Due date"
                   kind="date"
                   required
+                  hint={due.failed ? 'The default due date could not be read. Enter the due date.' : undefined}
                   readOnly={Boolean(saved)}
                 />
                 <Field
@@ -943,13 +960,6 @@ function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
     ...(taxId ? { taxId } : {}),
     ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),
   }
-}
-
-/** ISO date `days` from today, for the default payment term. */
-function dueInDays(days: number): string {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
 }
 
 /** The customer's server id, when the register knows one. Without it the API
