@@ -674,6 +674,33 @@ jobs:
       - name: Print screens fit a phone width
         run: npx playwright test e2e/print-phone-width.spec.ts
 
+  workshop-journeys:
+    name: Workshop journeys — fixture build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # Two specs no job ran, so they went stale unseen while the screens moved
+      # on: the walk from the job board through every stage screen, in English
+      # and Arabic, and the SAL-07 to SAL-12 regressions (final invoices, one
+      # status per job card, counts that are not money, estimate approval).
+      # Both viewports, one build. playwright.config.ts owns the webServer.
+      - name: Stage screens and finding regressions
+        run: npx playwright test --project=desktop --project=mobile e2e/workshop-full-flow.spec.ts e2e/sal-batch-2.spec.ts
+
   a11y-inventory:
     # The same axe rules as the job above, over every registered capability at
     # desktop and phone, with no allowance: 870 checks, zero serious or
@@ -1671,6 +1698,7 @@ jobs:
       - a11y
       - live-e2e
       - capture-fallbacks
+      - workshop-journeys
       - a11y-inventory
       - tablet
       - rtl-layout

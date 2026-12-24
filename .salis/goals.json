@@ -565,7 +565,7 @@
       "title": "agency-test-automation-engineer",
       "desc": "Extend the E2E suite to each newly-backed capability without adding a flake.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]

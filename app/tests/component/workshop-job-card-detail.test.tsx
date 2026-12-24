@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router'
@@ -179,7 +179,14 @@ describe('JobCardDetail — finish estimate', () => {
     SEEDED.push(...seedFixtureRows(repository.jobs, [row as JobRow]))
   }
 
+  /* The seeded row is stamped as created now, and the card prints that stamp
+   * too. Pinned, so on 24 December 2026 it is not the estimate's own day. */
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-01T09:00:00.000Z') })
+  })
+
   afterEach(() => {
+    vi.useRealTimers()
     removeFixtureRows(repository.jobs, (row) => SEEDED.some((s) => s.id === row.id))
     SEEDED.length = 0
   })
