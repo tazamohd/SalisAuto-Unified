@@ -156,3 +156,4 @@ Remix was briefly considered as a React-based framework with nested routing and 
 ## Amendments
 
 - 2026-09-21 — hosting targets updated to what the repository deploys: Vercel (`vercel.json`) in production with a GitHub Pages mirror (`.github/workflows/deploy-pages.yml`); Netlify retired and `netlify.toml` removed. The decision itself is unchanged.
+- 2026-12-24 — the GitHub Pages mirror and its workflow were retired; Vercel is the only frontend host. The decision itself is unchanged.

@@ -243,7 +243,7 @@ Authors:        [Names]
 
 | Service             | Failover                                                  | Documented In     |
 |---------------------|-----------------------------------------------------------|--------------------|
-| Vercel hosting      | Switch DNS to the GitHub Pages deployment                 | [BCP](business-continuity.md) |
+| Vercel hosting      | None: there is no standby frontend host                   | [BCP](business-continuity.md) |
 | HyperPay payments   | Queue payments, retry when service recovers               | [BCP](business-continuity.md) |
 | ZATCA API           | Queue invoices, submit when API recovers                  | [BCP](business-continuity.md) |
 | Unifonic SMS        | Fall back to Twilio for OTP delivery                      | [BCP](business-continuity.md) |

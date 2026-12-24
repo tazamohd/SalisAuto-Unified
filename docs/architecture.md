@@ -82,7 +82,7 @@ SALIS AUTO is a multi-tenant automotive workshop management system. It covers th
 │   ├── _ds/                    # Design system (tokens, styles)
 │   └── gms-data.js             # Source of the generated Arabic dictionary and badge palettes (stale for the rest)
 ├── chats/                      # Design conversation transcripts
-├── .github/workflows/          # CI/CD (GitHub Pages deploy)
+├── .github/workflows/          # CI/CD
 ├── vercel.json                 # Vercel deployment config
 ├── netlify.toml                # Netlify deployment config
 └── README.md                   # Handoff bundle description
@@ -239,13 +239,7 @@ Each group's items are filtered by `navFor(role)` before rendering, so roles onl
 
 ## Deployment
 
-Three deployment targets are configured:
-
-### GitHub Pages
-- Workflow: `.github/workflows/deploy-pages.yml`
-- Triggers on push to `main` or manual dispatch
-- Builds `app/` with `VITE_BASE_PATH` set to the repo name
-- Deploys via `actions/deploy-pages@v4`
+Deployment configuration:
 
 ### Vercel
 - Config: `vercel.json`
