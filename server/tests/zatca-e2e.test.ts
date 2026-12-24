@@ -86,7 +86,9 @@ interface InvoiceWire {
   totalHalalas: number
 }
 
-async function draft(opts: { b2b?: boolean; address?: boolean; lines?: unknown[]; discountHalalas?: number } = {}): Promise<InvoiceWire> {
+async function draft(
+  opts: { b2b?: boolean; address?: boolean; lines?: unknown[]; discountHalalas?: number; customerId?: string; dueDate?: string } = {},
+): Promise<InvoiceWire> {
   const owner = await harness.token('owner')
   const res = await call(
     'POST',
@@ -94,7 +96,8 @@ async function draft(opts: { b2b?: boolean; address?: boolean; lines?: unknown[]
     owner,
     {
       customerName: opts.b2b ? 'Fleet Logistics Co' : 'Walk-in Customer',
-      dueDate: '2026-12-31',
+      ...(opts.customerId ? { customerId: opts.customerId } : {}),
+      dueDate: opts.dueDate ?? '2026-12-31',
       lines: opts.lines ?? LINES,
       discountHalalas: opts.discountHalalas ?? 1_000,
       ...(opts.b2b ? { buyerVatNumber: BUYER.vat } : {}),
@@ -333,6 +336,34 @@ describe('issue → sign → clear (standard, B2B)', () => {
       expect(je!.entry_date).toBe(riyadhDay)
     } finally {
       vi.useRealTimers()
+    }
+  })
+
+  it('posts the due date the invoice carries: a typed one over the customer’s term, else the term’s', async () => {
+    const owner = await harness.token('owner')
+    const customer = await call('POST', '/customers', owner, { name: 'Fleet On Terms', phone: '+966 50 733 0001' })
+    expect(customer.statusCode, customer.body).toBe(201)
+    const { _id: customerId, partnerId } = customer.json() as { _id: string; partnerId: string }
+    const terms = await call('GET', '/accounting/payment-terms?pageSize=200', owner)
+    const net30 = (terms.json() as { rows: { _id: string; name: string }[] }).rows.find((term) => term.name === '30 Days')!
+    const patched = await call('PATCH', `/partners/${partnerId}`, owner, { paymentTermId: net30._id })
+    expect(patched.statusCode, patched.body).toBe(200)
+
+    const offered = await call('GET', `/invoices/default-due-date?customerId=${customerId}`, owner)
+    const { invoiceDate, dueDate: fromTerm } = offered.json() as { invoiceDate: string; dueDate: string }
+    const dayAfter = (days: number) => new Date(Date.parse(invoiceDate) + days * 86_400_000).toISOString().slice(0, 10)
+    expect(fromTerm).toBe(dayAfter(30))
+    for (const dueDate of [dayAfter(75), fromTerm]) {
+      const inv = await draft({ b2b: true, customerId, dueDate })
+      const res = await issue(inv._id)
+      expect(res.json(), res.body).toMatchObject({ status: 'unpaid', zatcaStatus: 'cleared' })
+      const booked = await rows<{ entry: string; receivable: string }>(
+        sql`select e.invoice_date_due::text as entry, l.date_maturity::text as receivable
+              from journal_entries e
+              join journal_lines l on l.journal_entry_id = e.id and l.debit_halalas = ${inv.totalHalalas}
+             where e.source = 'invoice' and e.source_id = ${inv._id}`,
+      )
+      expect(booked).toEqual([{ entry: dueDate, receivable: dueDate }])
     }
   })
 

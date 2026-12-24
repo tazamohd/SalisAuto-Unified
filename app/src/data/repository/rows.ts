@@ -890,6 +890,8 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   discountHalalas?: number
   totalHalalas?: number
   jobCardId?: string | null
+  /** The customer its invoice bills, who may not be the job card's. */
+  customerId?: string | null
   submittedBy?: string | null
   approvedBy?: string | null
   customerSignedAt?: string | null

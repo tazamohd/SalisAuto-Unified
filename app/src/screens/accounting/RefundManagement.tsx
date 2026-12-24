@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useOpeningDay } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection } from '@/data/useCollection'
@@ -87,7 +88,6 @@ const CREDITABLE: ReadonlySet<string> = new Set(INVOICE_CREDITABLE_STATUSES)
 
 const sar = (halalas: number) => formatSar(halalas / 100)
 const idOf = (note: CreditNoteListRow) => note._id ?? note.code
-const today = () => new Date().toISOString().slice(0, 10)
 
 type Dialog =
   | { kind: 'create' }
@@ -561,7 +561,11 @@ function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () 
   const [key] = useState(() => newIdempotencyKey('refund'))
   const [amount, setAmount] = useState(formatSar(note.refundBalanceHalalas / 100, { bare: true }))
   const [method, setMethod] = useState<string>('Bank transfer')
-  const [paidOn, setPaidOn] = useState(today())
+  /* The workshop's own day until the user picks one, as the server dates a
+   * refund that names none. */
+  const openingDay = useOpeningDay()
+  const [chosenDay, setPaidOn] = useState<string | null>(null)
+  const paidOn = chosenDay ?? openingDay
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -571,6 +575,8 @@ function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () 
 
   async function submit() {
     if (!valid) return
+    /* Kept from here on: a retry carries this key, so it must carry this date. */
+    setPaidOn(paidOn)
     setBusy(true)
     try {
       await refunds.refund(

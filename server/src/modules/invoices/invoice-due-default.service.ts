@@ -1,9 +1,9 @@
 /** The due date a new invoice starts with (D-002).
  *
- *  A customer's own payment term comes first, read with the same `partnerFor`
- *  that `customerDocumentPosting` uses at issue, so the date on the invoice and
- *  the one in the ledger come from one term. Otherwise the organization's
- *  default applies.
+ *  A customer's own payment term comes first, otherwise the organization's
+ *  default. This is where the term takes effect: at issue the ledger takes the
+ *  due date the invoice carries (`customerDocumentPosting`), so a date typed
+ *  over this one wins.
  *
  *  `finance.defaultPaymentTermId` names one of the organization's payment
  *  terms. The setting and the terms are read by `settings` and `accounting`;
