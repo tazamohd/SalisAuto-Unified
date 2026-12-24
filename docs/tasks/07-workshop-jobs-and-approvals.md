@@ -564,7 +564,8 @@ Evidence (2026-12-24, A015; ready to close):
   - A change to one check overwrote the whole stored checklist; the server now changes only the checks it is sent.
   - The screen let a signature be confirmed before the car reached delivery. This is checked on the screen only; the server has no such rule.
 - **Deviations.** No Apple Pay, which is not a payment method here. No "WhatsApp reminder 2 weeks before" switch: nothing sends a message at a set time. No "E-invoice with QR" line. Payment is separate from Complete Delivery, which saves the handover. The odometer reading and the gate pass are kept from the older screen.
-- **Open.** An invoice raised from the job card (`/invoice-create`) copies the approved estimate's lines but does not record which estimate it bills. This screen then still lists that estimate as not invoiced, even when the card is paid, and offers to raise an invoice for it. It was so before this work, and the remedy is a change to how invoices are written, so it needs its own task.
+- **Billed once (2026-12-24).** A card billed through `/invoice-create` was still shown as not invoiced, with a "Raise invoice" button. The server always refused it: one live invoice bills a job card (migration 0184). The desk now follows the same rule, and names any approved estimate the invoice may not cover.
+- **Open.** An invoice raised through `/invoice-create` does not record which estimate it bills.
 
 ### BOARD-010
 

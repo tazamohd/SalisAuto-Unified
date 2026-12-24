@@ -213,6 +213,37 @@ describe('the handover checks', () => {
 })
 
 describe('the money and the next service', () => {
+  const estimate = (code: string) => ({ _id: `01${code}`, id: code, status: 'approved', totalHalalas: 11_500 })
+  const outstanding = 'The invoice is still to be raised or issued.'
+
+  it('offers no second invoice for a card one already bills, though it names no estimate', () => {
+    state.rows = { invoices: [invoice('INV-1', { status: 'paid', balanceHalalas: 0 })], estimates: [estimate('EST-1')] }
+    open({ role: 'owner' })
+    expect(screen.queryByText(outstanding)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Raise invoice' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Check that the invoice covers/)).not.toBeInTheDocument()
+    expect(screen.getByText('Every invoice on this job card is settled.')).toBeInTheDocument()
+  })
+
+  it.each(['cancelled', 'credited'])('offers the invoice again once the first is %s', (status) => {
+    state.rows = { invoices: [invoice('INV-1', { status, balanceHalalas: 0 })], estimates: [estimate('EST-1')] }
+    open({ role: 'owner' })
+    expect(screen.getByText(outstanding)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Raise invoice' })).toBeInTheDocument()
+  })
+
+  it('names an approved estimate the invoice may not cover', () => {
+    state.rows = {
+      invoices: [invoice('INV-1', { estimateId: '01EST-1' })],
+      estimates: [estimate('EST-1'), estimate('EST-2')],
+    }
+    open({ role: 'owner' })
+    const note = screen.getByText(/Check that the invoice covers every approved estimate/)
+    expect(note).toHaveTextContent('INV-1 · EST-2')
+    expect(note).not.toHaveTextContent('EST-1')
+    expect(screen.queryByRole('button', { name: 'Raise invoice' })).not.toBeInTheDocument()
+  })
+
   it('leads each invoice with what is owed, and a draft with nothing', () => {
     state.rows.invoices = [invoice('INV-1'), invoice('INV-2', { balanceHalalas: 4_000 }), invoice('INV-3', { status: 'draft' })]
     open()

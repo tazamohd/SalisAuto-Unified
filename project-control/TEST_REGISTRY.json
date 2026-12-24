@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1273,
-    "cases": 12109,
+    "cases": 12111,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 972,
       "FINANCIAL_INTEGRITY": 743,
       "SECURITY": 352,
-      "UNIT_OR_API": 8780,
+      "UNIT_OR_API": 8782,
       "CONTRACT": 718,
       "DATA_FIDELITY": 23
     }
@@ -1870,6 +1870,11 @@
           "method": null,
           "path": "/workshop-delivery",
           "norm": "workshop-delivery"
+        },
+        {
+          "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
         }
       ],
       "touchesRoles": [
@@ -17733,11 +17738,13 @@
         "saves the six on the signature, then moves the card on",
         "keeps the ticks when the signature arrives, and refuses delivery until it is confirmed",
         "names what the customer left in the car beside returning it",
+        "offers no second invoice for a card one already bills, though it names no estimate",
+        "names an approved estimate the invoice may not cover",
         "leads each invoice with what is owed, and a draft with nothing",
         "shows the reminder that is due before one that is pending",
         "claims nothing is missing while the card is still loading"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -17747,7 +17754,8 @@
       ],
       "touchesRoles": [
         "advisor",
-        "frontdesk"
+        "frontdesk",
+        "owner"
       ]
     },
     {

@@ -323,6 +323,9 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       /* ---- Paid in full: the gate pass (D-221 held it until now). */
       const advisorAgain = advisor
       await advisorAgain.goto(`/workshop-delivery?id=${encodeURIComponent(code)}`)
+      /* Billed through `/invoice-create`, so the desk has nothing left to raise. */
+      await expect(advisorAgain.getByText('Every invoice on this job card is settled.')).toBeVisible()
+      await expect(advisorAgain.getByText('The invoice is still to be raised or issued.')).toHaveCount(0)
       await advisorAgain.getByRole('button', { name: 'Issue Gate Pass' }).click()
       await expect(advisorAgain.getByRole('status').filter({ hasText: 'Gate pass issued' })).toBeVisible()
       await expect(advisorAgain.getByText('Show this code to the guard at the gate.')).toBeVisible()

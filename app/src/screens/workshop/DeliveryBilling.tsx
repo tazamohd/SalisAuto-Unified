@@ -16,7 +16,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
-import { INVOICE_PAYABLE_STATUSES } from '@contract'
+import { INVOICE_PAYABLE_STATUSES, invoiceHoldsJobCard } from '@contract'
 import {
   invoiceFromEstimate,
   issueInvoice,
@@ -65,16 +65,28 @@ const SETTLED = new Set(['paid', 'credited', 'cancelled'])
 
 /** What the delivery desk still has to do about money on this card, read from
  *  the rows the server sent — the same split the panel below acts on, shared
- *  so the screen can tell which of its actions is the next step. */
+ *  so the screen can tell which of its actions is the next step.
+ *
+ *  One live invoice bills a job card (`invoiceHoldsJobCard`, drizzle/0184), and
+ *  the server refuses another whichever way the first was raised. So nothing is
+ *  left to invoice while the card has one, even when that invoice was typed in
+ *  and names no estimate. An approved estimate it may not cover is listed as
+ *  `toCompare` instead: any estimate beside the one it names, or every one when
+ *  it names none and there are several. */
 export function billingState(invoices: readonly InvoiceRow[], estimates: readonly EstimateRow[]) {
   const invoiced = new Set(invoices.map((row) => row.estimateId).filter(Boolean))
-  const toInvoice = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
+  const unlinked = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
+  const holder = invoices.find((row) => invoiceHoldsJobCard(row.status))
+  const toInvoice = holder ? [] : unlinked
+  const toCompare = holder && (holder.estimateId || unlinked.length > 1) ? unlinked : []
   const drafts = invoices.filter((row) => row.status === 'draft')
   const payable = invoices.filter((row) => PAYABLE.has(row.status) && (row.balanceHalalas ?? 0) > 0)
   const settled =
     invoices.length > 0 && toInvoice.length === 0 && invoices.every((row) => SETTLED.has(row.status))
   return {
     toInvoice,
+    toCompare,
+    holder,
     drafts,
     payable,
     settled,
@@ -161,7 +173,7 @@ export function DeliveryBilling({
   const mayPay = isLive && can('payments', 'c')
   const mayRegister = isLive && can('accounting', 'c')
 
-  const { toInvoice, payable } = billingState(invoices, estimates)
+  const { toInvoice, toCompare, holder, payable } = billingState(invoices, estimates)
   const refOf = (row: InvoiceRow) => row._id ?? row.id
   const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
   /* Partial pay goes through Register Payment, so it is offered only with
@@ -318,6 +330,15 @@ export function DeliveryBilling({
             </p>
           )}
         </div>
+      ) : null}
+
+      {holder && toCompare.length > 0 ? (
+        <p className="m-0 text-sm text-muted">
+          {t('Check that the invoice covers every approved estimate.')}{' '}
+          <span dir="ltr" className="font-mono">{holder.id}</span>
+          {' · '}
+          <span dir="ltr" className="font-mono">{toCompare.map((row) => row.id).join(', ')}</span>
+        </p>
       ) : null}
 
       {payable.some((row) => settleOf(row) !== 'account') && mayPay ? (

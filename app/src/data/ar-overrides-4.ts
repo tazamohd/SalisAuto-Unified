@@ -2094,4 +2094,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Or by": "أو بحلول",
   "Loading service reminders...": "جارٍ تحميل تذكيرات الصيانة...",
   "No service reminder for this vehicle": "لا يوجد تذكير صيانة لهذه المركبة",
+  "Check that the invoice covers every approved estimate.": "تأكد من أن الفاتورة تشمل جميع عروض الأسعار المعتمدة.",
 }
