@@ -9,7 +9,7 @@
 
 # Solution architecture
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
 Master architecture, principles, constraints, risks — current versus target.
 
@@ -33,7 +33,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/architecture.md`](../architecture.md) | SALIS AUTO — Architecture Overview | `MERGE` → [`MASTER_ARCHITECTURE.md`](MASTER_ARCHITECTURE.md) |
 | [`docs/architecture/archive-integration-map.md`](../architecture/archive-integration-map.md) | Archive Integration Map | `KEEP` |
-| [`docs/MASTER_ARCHITECTURE.md`](../MASTER_ARCHITECTURE.md) | SALIS AUTO — Architecture | `MERGE` → [`MASTER_ARCHITECTURE.md`](MASTER_ARCHITECTURE.md) |
+| [`docs/MASTER_ARCHITECTURE.md`](../MASTER_ARCHITECTURE.md) | SALIS AUTO — Architecture (summary) | `MERGE` → [`MASTER_ARCHITECTURE.md`](MASTER_ARCHITECTURE.md) |
 
 Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
 

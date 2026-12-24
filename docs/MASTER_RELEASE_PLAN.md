@@ -1,19 +1,32 @@
 # SALIS AUTO — Release Plan
 
+**Last reviewed:** 2026-12-24 against `origin/main` be6a3010
+
 Waves, gates and the certification model. Live state is in
-`project-control/STATUS.json` and `BLOCKERS.json`; this page is the policy those
-files are measured against.
+`project-control/STATUS.json`, `RELEASE_GATES.json` and `BLOCKERS.json`; this
+page is the policy those files are measured against. Counts below are a dated
+snapshot; the files are the fact.
 
 ---
 
-## Where we are
+## Where we are (2026-12-24)
 
-**W0 — Reconnaissance.** The registry, control system and gates exist.
-402 capabilities discovered, 114 rendering, 248 product routes on placeholders,
-57 built screens owing their designed mobile layout, 9 computed blockers.
+**W4 Integration and W5 Certification.** The W0 control system regenerates
+cleanly, every registered capability renders with no placeholder, the product
+screens read the live API rather than design fixtures, and main's CI runs the
+server suite, golden paths and the tablet, RTL and accessibility sweeps.
 
-Nothing is releasable. The largest single fact: **no capability is backed by real
-data**, so none can satisfy the Definition of Done regardless of how it looks.
+**Not certifiable yet.** `RELEASE_GATES.json` reports `certifiable: false`:
+
+- **RB-10 (exposed secret) fails.** ROT-006 and ROT-007 in
+  `SECRET_ROTATION_LOG.json` are not yet rotated. Only the owner can clear it.
+- **Human sign-offs are unrecorded** (risk R-13): the requirements baseline
+  countersignature, the external penetration test, UAT with a pilot workshop and
+  the go/no-go decision.
+- **Test layers still owed** against `MASTER_TEST_STRATEGY.md`: MSW integration
+  tests and a running visual-regression suite.
+
+Target launch: 22 February 2027.
 
 ---
 
@@ -103,6 +116,9 @@ missing its portals is not 10/10. A complete app with untested recovery is not
 
 ## Progress and remaining estimate — as of tranche 4-A (2026-08-12)
 
+> **Historical snapshot.** Kept for the estimate's reasoning. Most buckets below
+> have since landed; for current state read "Where we are" above.
+
 **Where the build is.** 155 of 402 routes render real, connected screens (38%);
 app 697 tests, server 274, both ratchet gates at baseline. Done and verified:
 the registry and gate system; the foundation UI (modal, form, six shells, state
@@ -160,13 +176,25 @@ is why tranche 4 is backend-first.
 
 ## Open items outside the code
 
-- **Rotate the three GitHub PATs** pasted in chat; add secret scanning to CI
-- The repository is **public** and carries the design bundle, 235 production
-  screenshots, the RBAC matrix and the API contract
-- This environment cannot push — pushes go through the user until the GitHub
-  account is connected
-- Credentials needed before an integration leaves `EXTERNAL_DEPENDENCY`: ZATCA,
-  payment gateway, Unifonic, WhatsApp Cloud API, SES, an OIDC provider, map
-  tiles, the OBD bridge
-- Hosting must be provisioned before the staging gate: CDN, API host, managed
-  Postgres, object storage, Sentry
+As of 2026-12-24. Each needs the owner; no agent can close it.
+
+- **The repository is public again.** The GitHub API reported
+  `visibility: PUBLIC` on 2026-12-24, although risk R-04 recorded it private on
+  2026-10-01. Its history still carries the DEF-001 database dump and the keys
+  named in ROT-006 and ROT-007. Make it private, then rotate.
+- **Rotate the leaked provider keys** in ROT-006 (OpenAI, Gemini, GLM, MiniMax,
+  OpenCode, Manus) and ROT-007 (Google AI Studio), and record `rotatedAt` and
+  `confirmedBy`. This is the only failing release gate (RB-10).
+- **Countersign or reject the requirements baseline**
+  (`project-control/REQUIREMENTS_BASELINE.json`, `signoff`).
+- **Commission the external penetration test** (`docs/19_SECURITY/PENTEST_SCOPE.md`)
+  and **UAT with a pilot workshop** (`docs/27_TESTING_VALIDATION/UAT/`).
+- **Re-enter `STAGING_DATABASE_URL` and `STAGING_DATABASE_ADMIN_URL`**, which
+  hold truncated values (DEF-092) and block the staging backup drill.
+- Credentials are still needed before an integration leaves
+  `EXTERNAL_DEPENDENCY`; the registry lists each with its blocker.
+
+Closed since the last review: the three chat-exposed GitHub PATs are rotated
+(ROT-001 to ROT-004), CI secret scanning runs, the GitHub account is connected
+so pushes no longer go through the user, and staging is provisioned at
+`api.salisauto.app`.

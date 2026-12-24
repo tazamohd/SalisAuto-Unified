@@ -8,7 +8,7 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-12-18
+**Status:** GENERATED · **Sources as of:** 2026-12-24
 
 Every one of the 644 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
@@ -61,7 +61,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`I18N_RTL.md`](../I18N_RTL.md) | Internationalisation and RTL | `MOVE` | `20_UI_UX_EXPERIENCE` | Arabic and RTL. |
 | [`INTEGRATIONS.md`](../INTEGRATIONS.md) | Integrations | `KEEP` | `17_API_INTEGRATION` | Engineering entry point rescued from docs/docs/ (manifest §3). |
 | [`MASTER_AGENT_OWNERSHIP.md`](../MASTER_AGENT_OWNERSHIP.md) | SALIS AUTO — Agent Ownership | `MOVE` | `04_PROJECT_MANAGEMENT` | Agent ownership; the canonical form is project-control/OWNERSHIP.json. |
-| [`MASTER_ARCHITECTURE.md`](../MASTER_ARCHITECTURE.md) | SALIS AUTO — Architecture | `MERGE` | `14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md` | Second architecture document with overlapping scope. |
+| [`MASTER_ARCHITECTURE.md`](../MASTER_ARCHITECTURE.md) | SALIS AUTO — Architecture (summary) | `MERGE` | `14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md` | Second architecture document with overlapping scope. |
 | [`MASTER_BUSINESS_RULES.md`](../MASTER_BUSINESS_RULES.md) | SALIS AUTO — Business Rules | `SPLIT` | `07_BUSINESS_ANALYSIS` | Rule statements regenerate from BUSINESS_RULES.json; the rationale prose is normative and moves. |
 | [`MASTER_DEFINITION_OF_DONE.md`](../MASTER_DEFINITION_OF_DONE.md) | SALIS AUTO — Definition of Done | `MOVE` | `06_AGILE_DELIVERY` | Definition of done. |
 | [`MASTER_DEPENDENCY_GRAPH.md`](../MASTER_DEPENDENCY_GRAPH.md) | SALIS AUTO — Dependency Graph | `MOVE` | `05_PLANNING` | Work-package dependency graph. |
