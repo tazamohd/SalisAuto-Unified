@@ -189,6 +189,7 @@ async function draftEstimate(card: Card): Promise<void> {
     lineDescriptionAr: 'أقراص الفرامل الأمامية',
     lineKind: 'part',
     priceHalalas: 15000,
+    costHalalas: 10000,
   })
   expect(released.statusCode, released.body).toBe(200)
   /* SAL-11: the quote is priced first and put forward second — a decision may

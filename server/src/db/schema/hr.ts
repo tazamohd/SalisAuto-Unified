@@ -20,6 +20,7 @@ import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { users } from './tenancy'
 import { creditNotes, invoices } from './invoicing'
+import { cannedJobs } from './jobs'
 
 export const technicians = pgTable(
   'technicians',
@@ -553,6 +554,13 @@ export const commissionRules = pgTable(
     active: boolean('active').notNull().default(true),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `canned_job_id`. */
+    cannedJob: foreignKey({
+      name: 'commission_rules_canned_job_fk',
+      columns: [t.orgId, t.cannedJobId],
+      foreignColumns: [cannedJobs.orgId, cannedJobs.id],
+    }).onDelete('restrict'),
     /** ADR-009 Tier 2 (`drizzle/0189`): whose commission the rule earns.
      *  A single-column key until `0189`. */
     employee: foreignKey({

@@ -1,5 +1,5 @@
 /** Store credit: a customer's balance at one workshop and the movements behind
- *  it (`drizzle/0190`). CHECKs, RLS and the append-only triggers are SQL only.
+ *  it (`drizzle/0192`). CHECKs, RLS and the append-only triggers are SQL only.
  */
 import { date, foreignKey, index, pgTable, text, uniqueIndex, varchar } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'

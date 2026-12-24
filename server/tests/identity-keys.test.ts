@@ -125,9 +125,9 @@ describe('unique per tenant on the key', () => {
   it('refuses a SKU typed in another case', async () => {
     const owner = await h.token('owner')
     const sku = `KEY-${Date.now() % 100_000}-a`
-    const first = await req('POST', '/inventory', owner, { name: 'Key filter', sku, priceHalalas: 1000 })
+    const first = await req('POST', '/inventory', owner, { name: 'Key filter', sku, priceHalalas: 1000, costHalalas: 600 })
     expect(first.statusCode, first.body).toBe(201)
-    const again = await req('POST', '/inventory', owner, { name: 'Key filter twin', sku: sku.toUpperCase(), priceHalalas: 1000 })
+    const again = await req('POST', '/inventory', owner, { name: 'Key filter twin', sku: sku.toUpperCase(), priceHalalas: 1000, costHalalas: 600 })
     expect(again.statusCode, again.body).toBe(409)
     expect(errorOf(again).field).toBe('sku')
   })

@@ -10,8 +10,13 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { orgDecisionsEditor, type OrgDecisionEditorRow } from '@/data/repository'
+import { useCollection, type RowOf } from '@/data/useCollection'
+import { rowId } from '@/screens/registry/writes'
 import { Pill, formatHalalas, halalasToSarInput, sarInputToHalalas } from '../compliance/shared'
 import { Instant, LiveOnlyNotice, errorMessage } from './admin-shared'
+
+/** One of the organization's payment terms, as the picker for D-002 names it. */
+type PaymentTerm = RowOf<'paymentTerms'>
 
 /** The organization's `[D]` decisions (BLK-013 wave 2, pack AH), mounted as a
  *  section of Advanced Settings.
@@ -59,6 +64,7 @@ function useSettingCopy(): Record<string, SettingCopy> {
   const gateOn = t('Not set: this check is on.')
   return {
     'finance.fiscalYearStartMonth': { title: t('Financial year start month'), description: t('The calendar month the financial year starts in. Fiscal periods on the finance and BI screens are computed from it.') },
+    'finance.defaultPaymentTermId': { title: t('Default payment terms'), description: t('The payment term that sets the due date of the invoices raised. Unset, each invoice carries the due date it was raised with.') },
     'kpi.monthlyRevenueTargetHalalas': { title: t('Monthly revenue target'), description: t('Revenue the ledger should recognise in a month.') },
     'kpi.monthlyJobsOpenedTarget': { title: t('Monthly job cards target'), description: t('Job cards the workshop aims to open in a month.') },
     'kpi.averageInvoiceTargetHalalas': { title: t('Average invoice target'), description: t('Target average value of an invoice raised in a month.') },
@@ -111,7 +117,7 @@ function toField(row: OrgDecisionEditorRow): string {
   if (value === null || value === undefined) return ''
   const input = row.input
   if (input.kind === 'json') return JSON.stringify(value, null, 2)
-  if (input.kind === 'text') return String(value)
+  if (input.kind === 'text' || input.kind === 'paymentTerm') return String(value)
   const n = Number(value)
   if (input.unit === 'halalas') return halalasToSarInput(n)
   if (input.unit === 'bps') return bpsToPercent(n)
@@ -130,6 +136,7 @@ function fromField(row: OrgDecisionEditorRow, raw: string, t: (s: string) => str
     }
   }
   if (input.kind === 'text') return raw.trim() ? { value: raw.trim() } : { error: t('Enter a value.') }
+  if (input.kind === 'paymentTerm') return raw.trim() ? { value: raw.trim() } : { error: t('Choose a payment term.') }
   let n: number | null
   if (input.unit === 'halalas') n = sarInputToHalalas(raw)
   else if (input.unit === 'bps') n = percentToBps(raw)
@@ -144,6 +151,7 @@ function UnitHint({ row }: { row: OrgDecisionEditorRow }) {
   const { t } = usePreferences()
   const input = row.input
   if (input.kind === 'json') return <>{t('JSON, checked against the setting’s schema when saved')}</>
+  if (input.kind === 'paymentTerm') return <>{t('One of the organization’s payment terms')}</>
   if (input.kind === 'text') return <>{input.format === 'timeZone' ? t('An IANA time zone, e.g. Asia/Riyadh') : t('Text')}</>
   const unit =
     input.unit === 'halalas' ? t('SAR (riyals)')
@@ -156,11 +164,16 @@ function UnitHint({ row }: { row: OrgDecisionEditorRow }) {
   return <>{unit}</>
 }
 
-function DisplayValue({ row }: { row: OrgDecisionEditorRow }) {
-  const { t } = usePreferences()
+function DisplayValue({ row, terms }: { row: OrgDecisionEditorRow; terms: readonly PaymentTerm[] }) {
+  const { t, language } = usePreferences()
   if (!row.configured) return <span className="text-muted">—</span>
   const input = row.input
   const value = row.value
+  if (input.kind === 'paymentTerm') {
+    const term = terms.find((pt) => rowId(pt) === String(value))
+    const name = term ? (language === 'ar' && term.nameAr ? term.nameAr : term.name) : String(value)
+    return <span className="font-medium text-heading">{name}</span>
+  }
   if (input.kind === 'json') {
     return (
       <code dir="ltr" className="block max-h-32 overflow-auto whitespace-pre-wrap rounded bg-inset px-2 py-1 font-mono text-[11.5px] text-body">
@@ -179,8 +192,8 @@ function DisplayValue({ row }: { row: OrgDecisionEditorRow }) {
   return <span className="font-semibold text-heading">{text}</span>
 }
 
-function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: string }) {
-  const { t } = usePreferences()
+function SettingEditor({ row, title, terms }: { row: OrgDecisionEditorRow; title: string; terms: readonly PaymentTerm[] }) {
+  const { t, language } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [draft, setDraft] = useState(() => toField(row))
@@ -220,7 +233,21 @@ function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: strin
 
   const input = row.input
   const field =
-    input.kind === 'json' ? (
+    input.kind === 'paymentTerm' ? (
+      <Select value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={title}>
+        <option value="">{t('Choose a payment term')}</option>
+        {terms
+          .filter((term) => term.active !== false)
+          .map((term) => {
+            const id = rowId(term)
+            return (
+              <option key={id} value={id}>
+                {language === 'ar' && term.nameAr ? term.nameAr : term.name}
+              </option>
+            )
+          })}
+      </Select>
+    ) : input.kind === 'json' ? (
       <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} dir="ltr" aria-label={title} className="font-mono text-[12px]" />
     ) : input.kind === 'integer' && input.unit === 'month' ? (
       <Select value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={title}>
@@ -268,6 +295,10 @@ function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: strin
 function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: SettingCopy }) {
   const { t } = usePreferences()
   const title = copy?.title ?? row.key
+  /* Only the payment-term setting reads the terms; every other card stays
+   * without this query. */
+  const terms = useCollection('paymentTerms', { pageSize: 200 }, { enabled: row.input.kind === 'paymentTerm' })
+  const paymentTerms = terms.data ?? []
   return (
     <Card className="flex flex-col gap-3 p-4" data-setting={row.key}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -287,7 +318,7 @@ function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: SettingC
       <p className="m-0 text-[12.5px] leading-relaxed text-body">{copy?.description ?? row.description}</p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
         <span className="text-muted">{t('Current value')}:</span>
-        <DisplayValue row={row} />
+        <DisplayValue row={row} terms={paymentTerms} />
         {row.updatedAt ? (
           <span className="text-muted">
             {t('Last changed')} <Instant value={row.updatedAt} />
@@ -301,12 +332,14 @@ function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: SettingC
         </p>
       ) : null}
       {row.editable ? (
-        <SettingEditor key={`${row.key}:${row.version ?? 'unset'}`} row={row} title={title} />
+        <SettingEditor key={`${row.key}:${row.version ?? 'unset'}`} row={row} title={title} terms={paymentTerms} />
       ) : (
         <p className="m-0 flex items-center gap-1.5 border-t border-border/60 pt-3 text-[12px] text-muted">
           <Icon name="Lock" size={13} className="flex-shrink-0" />
           {t('View only: changing this needs edit permission on')}{' '}
-          <span dir="ltr" translate="no" className="font-mono">{row.module}</span>
+          <span dir="ltr" translate="no" className="font-mono">
+            {(row.modules ?? [row.module]).join(' or ')}
+          </span>
         </p>
       )}
     </Card>

@@ -1,4 +1,4 @@
-/** A customer's store credit, for staff (`drizzle/0190`).
+/** A customer's store credit, for staff (`drizzle/0192`).
  *
  *    GET  /customers/:id/wallet                                 payments:v
  *    POST /customers/:id/wallet/cash-out                        payments:c + invoices:e, approval ceiling, Idempotency-Key

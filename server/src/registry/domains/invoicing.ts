@@ -90,6 +90,13 @@ export const INVOICING_COLLECTIONS: readonly CollectionDef[] = [
       customerId: row.customerId ?? null,
       amount: sarString(row.totalHalalas),
       due: dateUS(row.dueDate),
+      /* The due date itself, as the calendar day it is.
+       *
+       *  `due` above is that day already drawn for an English reader, and
+       *  a screen cannot ask a question about a display string. This is the
+       *  one overdue rule's input: whether an invoice is late is a fact
+       *  about a date, and the date has to be on the wire as a date. */
+      dueDate: row.dueDate,
       status: row.status,
       subtotalHalalas: count(row.subtotalHalalas),
       taxHalalas: count(row.taxHalalas),

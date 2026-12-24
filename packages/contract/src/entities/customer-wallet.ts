@@ -1,4 +1,4 @@
-/** A customer's store credit at one workshop (`drizzle/0190`).
+/** A customer's store credit at one workshop (`drizzle/0192`).
  *
  *  The balance is a debt on the workshop's own books (account role
  *  `customerCredit`): a refund the customer chose to keep there. It is spent on

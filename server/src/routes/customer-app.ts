@@ -29,7 +29,7 @@
  *     the module that already owns the item: `inventory:e` for a part,
  *     `estimates:e` for a canned-job package (its own module since item 5).
  *
- *  **The balance is store credit** (`drizzle/0190`): refunds the customer kept
+ *  **The balance is store credit** (`drizzle/0192`): refunds the customer kept
  *  at this workshop, read from their own wallet. A customer who has never had
  *  any gets `balanceTracked: false` rather than a zero. They see it here and
  *  staff apply it; nothing on this surface spends it or pays money in.

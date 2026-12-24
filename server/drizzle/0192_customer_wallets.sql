@@ -1,4 +1,4 @@
--- 0190 — store credit: what a workshop owes a customer who kept a refund there.
+-- 0192 — store credit: what a workshop owes a customer who kept a refund there.
 --
 -- Three things:
 --

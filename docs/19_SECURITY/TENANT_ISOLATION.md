@@ -1447,11 +1447,11 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `customers_phone_e164` | `customers` | `public` | `server/drizzle/0185_identity_keys_vehicle_links.sql` |
 | `customer_pins_bump_version` | `customer_pins` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
 | `customer_pin_devices_bump_version` | `customer_pin_devices` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
-| `customer_wallets_bump_version` | `customer_wallets` | `bump_version` | `server/drizzle/0190_customer_wallets.sql` |
-| `customer_wallets_no_delete` | `customer_wallets` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
-| `customer_wallets_no_truncate` | `customer_wallets` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
-| `wallet_movements_append_only` | `wallet_movements` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
-| `wallet_movements_no_truncate` | `wallet_movements` | `reject_append_only_mutation` | `server/drizzle/0190_customer_wallets.sql` |
+| `customer_wallets_bump_version` | `customer_wallets` | `bump_version` | `server/drizzle/0192_customer_wallets.sql` |
+| `customer_wallets_no_delete` | `customer_wallets` | `reject_append_only_mutation` | `server/drizzle/0192_customer_wallets.sql` |
+| `customer_wallets_no_truncate` | `customer_wallets` | `reject_append_only_mutation` | `server/drizzle/0192_customer_wallets.sql` |
+| `wallet_movements_append_only` | `wallet_movements` | `reject_append_only_mutation` | `server/drizzle/0192_customer_wallets.sql` |
+| `wallet_movements_no_truncate` | `wallet_movements` | `reject_append_only_mutation` | `server/drizzle/0192_customer_wallets.sql` |
 
 ## Sequence: a request that reads tenant data
 

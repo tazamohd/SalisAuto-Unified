@@ -1,4 +1,4 @@
-/** Store credit, over HTTP against PostgreSQL (`drizzle/0190`).
+/** Store credit, over HTTP against PostgreSQL (`drizzle/0192`).
  *
  *  A refund kept as credit, spent on an invoice, paid out, reversed and frozen;
  *  the refusals; and what the database itself refuses. Figures are read back

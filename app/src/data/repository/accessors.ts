@@ -767,6 +767,11 @@ export const subscriptionApi: SubscriptionApi | null = API_URL ? createSubscript
 export interface OrgDecisionRow {
   key: string
   module: string
+  /** Every module whose grants open this key: the first is the one that
+   *  governs it, the rest open it as well. A setting the organization owns
+   *  rather than one department owns is opened by more than one module, and
+   *  the reader has to be told which grants open it. */
+  modules?: string[]
   /** The `[D]` id in project-control/DECISIONS.md. */
   decision: string
   description: string

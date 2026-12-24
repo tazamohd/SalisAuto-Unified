@@ -257,7 +257,8 @@ export interface ResolvedPartner {
   supplierPaymentTerm: PaymentTermLike | null
 }
 
-async function termLines(tx: Tx, orgId: string, termId: string | null): Promise<PaymentTermLike | null> {
+/** One payment term's lines, or null when there is no term to read. */
+export async function termLines(tx: Tx, orgId: string, termId: string | null): Promise<PaymentTermLike | null> {
   if (!termId) return null
   const [term] = await tx
     .select({ lines: paymentTerms.lines })

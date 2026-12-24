@@ -1,6 +1,6 @@
 /** The store-credit account (role `customerCredit`, 2310 in the template).
  *
- *  A workshop created before `drizzle/0190` has neither the account nor the
+ *  A workshop created before `drizzle/0192` has neither the account nor the
  *  role, and one that never uses store credit does not need them. So they are
  *  opened here, on first use, and nothing else in the organization's chart or
  *  default accounts is touched (the full template seed would also refill roles

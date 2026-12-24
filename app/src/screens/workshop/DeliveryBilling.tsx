@@ -25,6 +25,7 @@ import {
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
+import { useInvoiceDueDate } from '@/screens/finance/useInvoiceDueDate'
 import { zatcaLabel } from '@/screens/finance/zatca-label'
 import {
   RecordPaymentModal,
@@ -61,12 +62,6 @@ type Settle = 'now' | 'partial' | 'account'
 
 /** Statuses that leave nothing to collect on an invoice. */
 const SETTLED = new Set(['paid', 'credited', 'cancelled'])
-
-/** Today as the `YYYY-MM-DD` the due-date field holds. The advisor may change
- *  it; payment terms are the garage's call, so the field is shown, not hidden. */
-function today(): string {
-  return new Date().toLocaleDateString('en-CA')
-}
 
 /** What the delivery desk still has to do about money on this card, read from
  *  the rows the server sent — the same split the panel below acts on, shared
@@ -143,7 +138,12 @@ export function DeliveryBilling({
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
-  const [dueDate, setDueDate] = useState(today)
+  /* The garage's default payment term sets the date; with none, the desk
+   * collects today. The field is shown so the advisor may change it, and what
+   * they type wins over the default. */
+  const due = useInvoiceDueDate(0)
+  const [typedDueDate, setTypedDueDate] = useState<string | null>(null)
+  const dueDate = typedDueDate ?? due.value
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [withCredit, setWithCredit] = useState(false)
@@ -301,15 +301,21 @@ export function DeliveryBilling({
                   id="delivery-invoice-due"
                   type="date"
                   value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
+                  onChange={(e) => setTypedDueDate(e.target.value)}
+                  aria-describedby={due.failed ? 'delivery-invoice-due-hint' : undefined}
                   dir="ltr"
                   className="font-mono"
                 />
               </div>
-              <Button onClick={() => void raise()} loading={busy}>
+              <Button onClick={() => void raise()} loading={busy || due.loading}>
                 <Icon name="Receipt" size={16} />
                 {t('Raise invoice')}
               </Button>
+              {due.failed ? (
+                <p id="delivery-invoice-due-hint" className="m-0 w-full text-xs text-muted">
+                  {t('The default due date could not be read. Enter the due date.')}
+                </p>
+              ) : null}
             </div>
           ) : (
             <p className="m-0 text-xs text-muted">

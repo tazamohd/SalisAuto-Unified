@@ -1,6 +1,6 @@
 # Bulk data entry and migration into SALIS AUTO
 
-**Last reviewed:** 2026-12-13
+**Last reviewed:** 2026-12-24
 
 This is the single guide for putting data into SALIS **as a group instead of one record at a time**: what can be loaded in bulk, the template for each, the method, and how to move data out of another system (Excel, an older workshop system, Odoo, an accounting package) and into SALIS.
 
@@ -90,6 +90,7 @@ Three columns exist for migrations:
 | In the old file | Put in SALIS as | How (Excel) |
 |---|---|---|
 | Price `18.40` (SAR) | `priceHalalas` = `1840` | `=ROUND(A2*100,0)`, then *Paste Special → Values* |
+| No cost recorded for a part | `costHalalas` = what the part last cost you | A part with no cost is refused. Enter `0` only if it truly cost nothing. |
 | Date `31/01/2026` | `2026-01-31` | `=TEXT(A2,"yyyy-mm-dd")`, then paste as values |
 | Phone `0551234567` | `+966 55 123 4567` | `="+966 "&MID(A2,2,2)&" "&MID(A2,4,3)&" "&MID(A2,7,4)` (column formatted as Text) |
 | Active `Y`/`N` | `active` / `inactive` (or `true`/`false` where the column says so) | Find & Replace |

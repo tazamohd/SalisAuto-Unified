@@ -1,5 +1,5 @@
 /** Store credit rules: granting it from a refund, spending it on an invoice,
- *  paying it out, reversing a pay-out, and freezing (`drizzle/0190`).
+ *  paying it out, reversing a pay-out, and freezing (`drizzle/0192`).
  *
  *  Each use case takes the caller's `tx` (opened by `withTenant()`); the routes
  *  check the grants, impersonation and the Idempotency-Key.

@@ -1,4 +1,4 @@
-/** The daily store-credit check (`drizzle/0190`).
+/** The daily store-credit check (`drizzle/0192`).
  *
  *  What customers are owed is kept in three places: each wallet's balance, the
  *  movements behind it, and the store-credit account in the ledger. They are

@@ -162,7 +162,7 @@ export const companyAccountingSettings = pgTable(
     outputVatAccountId: varchar('output_vat_account_id', { length: ULID_LENGTH }),
     inputVatAccountId: varchar('input_vat_account_id', { length: ULID_LENGTH }),
     customerRefundsAccountId: varchar('customer_refunds_account_id', { length: ULID_LENGTH }),
-    /** Store credit (`drizzle/0190`): NULL until the workshop first uses it. */
+    /** Store credit (`drizzle/0192`): NULL until the workshop first uses it. */
     customerCreditAccountId: varchar('customer_credit_account_id', { length: ULID_LENGTH }),
     goodsReceivedNotBilledAccountId: varchar('goods_received_not_billed_account_id', { length: ULID_LENGTH }),
     inventoryAccountId: varchar('inventory_account_id', { length: ULID_LENGTH }),
