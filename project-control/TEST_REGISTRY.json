@@ -11,14 +11,14 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1228,
-    "cases": 11690,
+    "suites": 1229,
+    "cases": 11695,
     "byKind": {
       "INVENTORY_INTEGRITY": 499,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 697,
-      "SECURITY": 347,
+      "SECURITY": 352,
       "UNIT_OR_API": 8440,
       "CONTRACT": 695,
       "DATA_FIDELITY": 23
@@ -26791,6 +26791,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-RBAC-MATRIX-MODULES-TEST-TS",
+      "file": "packages/contract/test/rbac-matrix-modules.test.ts",
+      "kind": "SECURITY",
+      "surface": "contract",
+      "describes": [
+        "rbacModule covers the permission matrix"
+      ],
+      "cases": [
+        "names no module the matrix does not enforce",
+        "gives a reason for every exclusion",
+        "excludes impersonation and nothing else",
+        "refuses a role cell and a personal grant on impersonation"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-STAGE-GATES-TEST-TS",
       "file": "packages/contract/test/stage-gates.test.ts",
       "kind": "CONTRACT",
@@ -52683,6 +52704,7 @@
       "describes": [
         "static PERMS remains the canonical fallback",
         "DB cells override static PERMS in both directions",
+        "which modules a cell may name",
         "cache invalidation and soft-delete",
         "cross-tenant isolation",
         "the matrix editor stays on static PERMS",
@@ -52698,6 +52720,7 @@
         "denies over HTTP an action static PERMS would have allowed",
         "grants over HTTP an action static PERMS would have denied",
         "applies a cell only to the module/role it names",
+        "refuses every write on impersonation, which is not a tenant\\u2019s to grant",
         "applies a create on the next request (cache invalidated)",
         "applies an update on the next request",
         "does not authorize a soft-deleted cell",
@@ -52726,7 +52749,7 @@
         "refuses a self-scoped update and leaves the cell as it was",
         "applies a cell written for the customer role when the customer principal loads the matrix"
       ],
-      "caseCount": 33,
+      "caseCount": 34,
       "touches": [
         {
           "method": "GET",
@@ -52737,6 +52760,21 @@
           "method": "POST",
           "path": "/api/v1/admin/rbac-matrix",
           "norm": "admin/rbac-matrix"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/${module}/${role}",
+          "norm": "admin/rbac-matrix/*/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/impersonation/owner",
+          "norm": "admin/rbac-matrix/impersonation/owner"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix/bulk",
+          "norm": "admin/rbac-matrix/bulk"
         },
         {
           "method": "PATCH",
@@ -52779,6 +52817,7 @@
         "accountant",
         "supplier",
         "manager",
+        "advisor",
         "technician",
         "customer"
       ]
