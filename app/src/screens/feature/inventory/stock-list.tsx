@@ -2,6 +2,7 @@
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
 import { OPEN_PURCHASE_ORDER_STATUSES } from '@contract/procurement'
 import { formatSar } from '@/components/ui/Money'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
@@ -29,7 +30,7 @@ export function stockLevel(part: Part): StockLevel {
 /** The board's level filter. «Low» includes the parts that are out, as the
  *  board's own filter does — an empty shelf is the lowest stock there is.
  *  «On order» is offered only when the on-order quantities are known. */
-export type StockFilter = 'all' | 'low' | 'out' | 'onOrder'
+export type StockFilter = 'all' | 'low' | 'out' | 'onOrder' | 'unpriced'
 
 export const STOCK_FILTERS: readonly [StockFilter, string][] = [
   ['all', 'All'],
@@ -38,6 +39,11 @@ export const STOCK_FILTERS: readonly [StockFilter, string][] = [
   ['onOrder', 'On order'],
 ]
 
+/** The parts that carry no cost: listed only when some exist (or the filter is
+ *  the one in force), because a catalogue where every part is priced has no
+ *  unpriced parts to find. */
+export const UNPRICED_FILTER: readonly [StockFilter, string] = ['unpriced', 'No cost']
+
 export function matchesFilter(
   part: Part,
   filter: StockFilter,
@@ -45,6 +51,7 @@ export function matchesFilter(
 ): boolean {
   if (filter === 'all') return true
   if (filter === 'onOrder') return (onOrder?.get(part.sku) ?? 0) > 0
+  if (filter === 'unpriced') return costHalalasOf(part) === null
   const level = stockLevel(part)
   return filter === 'out' ? level === 'out' : level !== 'ok'
 }
@@ -135,8 +142,19 @@ export function AvailabilityCell({ part }: { part: Part }) {
  *  level, SKU · bin and available / reorder, then the bar. The table's row
  *  click (the stock ledger) is the card's tap. The name goes through `t()`
  *  like the table's, so a fixture part reads in Arabic. */
-export function PartCard({ part, onOrderQty }: { part: Part; onOrderQty: number }) {
+export function PartCard({
+  part,
+  onOrderQty,
+  onSetCost,
+}: {
+  part: Part
+  onOrderQty: number
+  /** Present when the caller may edit, the role may see cost, and the part
+   *  carries none: the card offers the way to type it. */
+  onSetCost?: (part: Part) => void
+}) {
   const { t } = usePreferences()
+  const needsCost = onSetCost !== undefined && costHalalasOf(part) === null
   return (
     <span className="flex flex-col gap-2">
       <span className="flex items-center justify-between gap-2">
@@ -161,6 +179,21 @@ export function PartCard({ part, onOrderQty }: { part: Part; onOrderQty: number 
         </span>
       </span>
       <StockBar part={part} />
+      {needsCost ? (
+        <span className="flex justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`${t('Set cost')} ${part.name}`}
+            onClick={(event) => {
+              event.stopPropagation()
+              onSetCost(part)
+            }}
+          >
+            {t('Set cost')}
+          </Button>
+        </span>
+      ) : null}
     </span>
   )
 }

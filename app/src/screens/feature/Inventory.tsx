@@ -29,7 +29,7 @@ import {
 import { BranchStockTab } from './inventory/branch-stock'
 import { PricingTab } from './inventory/tabs'
 import { LedgerTab } from './inventory/ledger-views'
-import { PartLedgerModal, AddPartModal } from './inventory/part-modals'
+import { PartLedgerModal, AddPartModal, SetPartCostModal } from './inventory/part-modals'
 import {
   type StockFilter,
   AvailabilityCell,
@@ -41,6 +41,7 @@ import {
   ReorderLink,
   STOCK_FILTERS,
   StockFigures,
+  UNPRICED_FILTER,
   byShortfall,
   figuresFromCollection,
   figuresFromValuation,
@@ -165,6 +166,7 @@ export function Inventory({
   // from the current quantity. After a movement lands, the list is refetched
   // and the dialog has to move with it or it starts contradicting itself.
   const [ledgerSku, setLedgerSku] = useState<string | null>(null)
+  const [costSku, setCostSku] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
 
   // `api === undefined` means "not injected", which is the production path.
@@ -253,17 +255,47 @@ export function Inventory({
    * measurement the tiles show — and the list's own when there is no server.
    * The «On order» count is the availability report's, which is the only
    * read that knows which parts are still to arrive. */
+  const unpricedCount = hideCost ? 0 : parts.filter((part) => matchesFilter(part, 'unpriced')).length
   const counts: Record<StockFilter, number> = {
     all: parts.length,
     low: figures?.lowCount ?? parts.filter((part) => matchesFilter(part, 'low')).length,
     out: figures?.outCount ?? parts.filter((part) => matchesFilter(part, 'out')).length,
     onOrder: parts.filter((part) => matchesFilter(part, 'onOrder', onOrder)).length,
+    unpriced: unpricedCount,
   }
-  const filters = STOCK_FILTERS.filter(([key]) => key !== 'onOrder' || onOrder !== null)
+  const filters = [
+    ...STOCK_FILTERS.filter(([key]) => key !== 'onOrder' || onOrder !== null),
+    ...(!hideCost && (unpricedCount > 0 || filter === 'unpriced') ? [UNPRICED_FILTER] : []),
+  ]
 
   const ledgerPart = parts.find((part) => part.sku === ledgerSku) ?? null
   const openLedger = useCallback((part: Part) => setLedgerSku(part.sku), [])
+  const costPart = parts.find((part) => part.sku === costSku) ?? null
+  const openSetCost = useCallback((part: Part) => setCostSku(part.sku), [])
+  const canEditCost = !hideCost && mayEdit
   const narrowed = query.trim() !== '' || filter !== 'all' || zone !== ''
+
+  /* The cost cell: the recorded cost, or — for a person who may edit cost —
+   * the way to type the missing one. A part that predates the required-cost
+   * rule is found under the «No cost» filter and priced here. */
+  const costCell = (part: Part) => {
+    const cost = costHalalasOf(part)
+    if (cost !== null) return <Money sar={cost / 100} />
+    if (!canEditCost) return <span className="text-muted">—</span>
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={`${t('Set cost')} ${part.name}`}
+        onClick={(event) => {
+          event.stopPropagation()
+          openSetCost(part)
+        }}
+      >
+        {t('Set cost')}
+      </Button>
+    )
+  }
 
   const columns: Column<Part>[] = [
     {
@@ -294,15 +326,12 @@ export function Inventory({
         ),
     },
     { header: 'Available / reorder point', cell: (part) => <AvailabilityCell part={part} /> },
-    ...(showCost
+    ...(!hideCost && (showCost || mayEdit)
       ? [
           {
-            header: 'Unit cost',
+            header: showCost ? 'Unit cost' : 'Cost',
             align: 'end' as const,
-            cell: (part: Part) => {
-              const cost = costHalalasOf(part)
-              return cost === null ? <span className="text-muted">—</span> : <Money sar={cost / 100} />
-            },
+            cell: costCell,
           },
         ]
       : hidePrice
@@ -405,6 +434,27 @@ export function Inventory({
     </div>
   )
 
+  const unpricedNotice =
+    !hideCost && unpricedCount > 0 ? (
+      <div
+        role="status"
+        className="flex flex-wrap items-center justify-between gap-2 rounded border border-orange-tint bg-orange-tint px-3 py-2 text-[13px] text-orange-ink"
+      >
+        <span>
+          {t('Unpriced parts')}:{' '}
+          <span dir="ltr" className="font-mono">
+            {unpricedCount}
+          </span>{' '}
+          {t('— set a cost so the stock can be valued.')}
+        </span>
+        {filter !== 'unpriced' ? (
+          <Button variant="outline" size="sm" onClick={() => setFilter('unpriced')}>
+            {t('Show unpriced parts')}
+          </Button>
+        ) : null}
+      </div>
+    ) : null
+
   const stockList = isError ? (
     <Section title={t('Inventory Summary')}>
       <ErrorState
@@ -415,6 +465,7 @@ export function Inventory({
     </Section>
   ) : (
     <>
+      {unpricedNotice}
       {isMobile ? toolbar : null}
       <DataTable
         caption="Current stock levels by part"
@@ -425,7 +476,16 @@ export function Inventory({
         minWidth={960}
         onRowClick={openLedger}
         toolbar={isMobile ? undefined : toolbar}
-        mobileCard={(part) => <PartCard part={part} onOrderQty={onOrderOf(part)} />}
+        mobileCard={(part) => (
+          <PartCard
+            part={part}
+            onOrderQty={onOrderOf(part)}
+            /* The card itself is the ledger's tap target; the Set cost control
+             * appears on the cards of the «No cost» filter, where a person is
+             * looking at exactly the parts that need one. */
+            onSetCost={canEditCost && filter === 'unpriced' ? openSetCost : undefined}
+          />
+        )}
         empty={
           narrowed ? (
             <EmptyState
@@ -482,6 +542,7 @@ export function Inventory({
         hideCost={hideCost}
         query={query}
         onQuery={setQuery}
+        onSetCost={canEditCost ? openSetCost : undefined}
       />
     ) : view === 'audit' ? (
       <LedgerTab
@@ -516,6 +577,7 @@ export function Inventory({
   const modals = (
     <>
       {creating ? <AddPartModal onClose={() => setCreating(false)} /> : null}
+      {costPart ? <SetPartCostModal part={costPart} onClose={() => setCostSku(null)} /> : null}
       {ledgerPart ? (
         <PartLedgerModal
           part={ledgerPart}
