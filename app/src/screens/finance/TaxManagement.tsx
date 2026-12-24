@@ -68,7 +68,8 @@ export function TaxManagement() {
   /* Every invoice the API serves, not its first page: the list and the export
    * both read these. With page 1 alone (25 rows on a live API) an export would
    * carry 25 rows under a total that counts them all. */
-  const { data: invoices = [], isLoading, error, refetch } = useWholeCollection('invoices')
+  const { data: loadedInvoices, isLoading, error, refetch } = useWholeCollection('invoices')
+  const invoices = useMemo(() => loadedInvoices ?? [], [loadedInvoices])
   const { can } = useSession()
   const taxes = useCollection('accountTaxes')
   const [taxForm, setTaxForm] = useState<{ record?: Tax } | null>(null)
@@ -86,9 +87,12 @@ export function TaxManagement() {
   /* An export on a live build always carries the server's figures for the
    * period, so the button waits until the return has answered; a period with
    * no issued invoice still has a return to file (supplier bills alone put it
-   * in a repayment position). On a build with no API there are no server
+   * in a repayment position). It waits for the invoices too: while they load,
+   * or after they fail, the file would carry the period's totals over no
+   * detail, which reads as a period without a single invoice. On a build with no API there are no server
    * figures to carry, and the rows export on their own as they always did. */
-  const exportReady = isLive ? Boolean(taxReturn.data) : rows.length > 0
+  const invoicesReady = loadedInvoices !== undefined && !error
+  const exportReady = isLive ? invoicesReady && Boolean(taxReturn.data) : rows.length > 0
 
   /* The export ignores the search box. It carries every issued invoice of the
    * chosen period — the invoices the period's figures were computed over — so

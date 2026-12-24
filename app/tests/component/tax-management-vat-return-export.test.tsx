@@ -23,6 +23,8 @@ const state = vi.hoisted(() => ({
   /* What the first page of `GET /invoices` would hold on its own; null when
    * the first page and the whole collection are the same rows. */
   firstPage: null as Record<string, unknown>[] | null,
+  /* How the read of the whole invoice collection stands. */
+  invoiceRead: 'loaded' as 'loaded' | 'loading' | 'failed',
   tax: undefined as unknown,
   downloaded: null as { filename: string; csv: string } | null,
 }))
@@ -54,7 +56,18 @@ vi.mock('@/data/useCollection', async () => {
     /* The first page alone, as `useCollection` reads it. */
     useCollection: (key: string) => list(key === 'invoices' ? (state.firstPage ?? []) : []),
     /* Every page the API serves, as `useWholeCollection` reads it. */
-    useWholeCollection: (key: string) => list(key === 'invoices' ? state.invoices : []),
+    useWholeCollection: (key: string) => {
+      if (key !== 'invoices') return list([])
+      if (state.invoiceRead === 'loaded') return list(state.invoices)
+      const failed = state.invoiceRead === 'failed'
+      return {
+        data: undefined,
+        isLoading: !failed,
+        isError: failed,
+        error: failed ? new Error('offline') : null,
+        refetch: () => undefined,
+      }
+    },
   }
 })
 
@@ -135,6 +148,7 @@ beforeEach(() => {
   state.tax = answered()
   state.invoices = [invoice({})]
   state.firstPage = null
+  state.invoiceRead = 'loaded'
 })
 
 describe('vatReturnCsv — the document, without a screen', () => {
@@ -253,6 +267,23 @@ describe('TaxManagement — the export', () => {
     renderScreen(TaxManagement, { role: 'accountant' })
     expect(exportButton()).toBeDisabled()
     expect(state.downloaded).toBeNull()
+  })
+
+  it.each(['loading', 'failed'] as const)(
+    'does not export totals over missing detail: the button is off while the invoices are %s',
+    (read) => {
+      state.invoiceRead = read
+      renderScreen(TaxManagement, { role: 'accountant' })
+      expect(exportButton()).toBeDisabled()
+      fireEvent.click(exportButton())
+      expect(state.downloaded).toBeNull()
+    },
+  )
+
+  it('exports when the invoices loaded and there are none at all', () => {
+    state.invoices = []
+    renderScreen(TaxManagement, { role: 'accountant' })
+    expect(exportButton()).toBeEnabled()
   })
 
   it('exports a period that holds no issued invoice, because it still has a return', () => {
