@@ -73,10 +73,9 @@ export function presentPartRequest(row: RequestRow): JobPartRequestRow {
   }
 }
 
-/** The caller's own requests, newest first. No predicate names the caller:
- *  under the technician's `own` scope `r_own` leaves only their rows. */
-export async function listOwnPartRequests(tx: Tx): Promise<JobPartRequestRow[]> {
-  const rows = await repo.listOwnRequests(tx)
+/** The caller's own requests, newest first. */
+export async function listOwnPartRequests(tx: Tx, principal: Principal): Promise<JobPartRequestRow[]> {
+  const rows = await repo.listOwnRequests(tx, principal.userId)
   return rows.map(presentPartRequest)
 }
 

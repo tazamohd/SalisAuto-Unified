@@ -176,9 +176,9 @@ function registerTechnicianRoutes(app: FastifyInstance, deps: PortalDeps): void 
     requirePersona(principal, TECHNICIAN, 'v')
     return withTenant(deps.db, principal, async (tx) => {
       const parts = await portal.technicianParts(tx)
-      /* The technician's own requests for more parts (GL-05), narrowed to
-       * their rows by `job_part_requests.r_own`. No price column exists. */
-      const partRequests = await listOwnPartRequests(tx)
+      /* The technician's own requests for more parts (GL-05). No price column
+       * exists. */
+      const partRequests = await listOwnPartRequests(tx, principal)
       return { ...parts, partRequests }
     })
   })

@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 62672,
-      "lines": 848,
+      "bytes": 62734,
+      "lines": 849,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1553,8 +1553,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 180340,
-      "lines": 1488,
+      "bytes": 180963,
+      "lines": 1492,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

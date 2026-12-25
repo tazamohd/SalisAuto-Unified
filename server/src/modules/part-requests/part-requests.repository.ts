@@ -3,9 +3,9 @@
  *  (GL-05, `drizzle/0135_job_part_requests.sql`).
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and
- *  returns rows, or `undefined` when nothing matched. No read names the
- *  caller: row level security (`r_own` for a technician, the branch policies
- *  for staff) decides which rows answer. Nothing here selects a price.
+ *  returns rows, or `undefined` when nothing matched. Row level security (the
+ *  `r_own_*` policies for a technician, the branch policies for staff) decides
+ *  which rows can answer. Nothing here selects a price.
  */
 import { and, eq, isNull, sql, type SQL } from 'drizzle-orm'
 import { jobCards, jobPartRequests, technicians } from '../../db/schema'
@@ -15,12 +15,16 @@ export type RequestRow = typeof jobPartRequests.$inferSelect
 
 /* ─────────────────────────────────────────────────────────────── reads */
 
-/** The caller's own requests, newest first. */
-export function listOwnRequests(tx: Tx): Promise<RequestRow[]> {
+/** The requests one person raised, newest first.
+ *
+ *  Named, not left to row level security: a technician can also read parts
+ *  issued to their job at somebody else's request (`0206`), and those are not
+ *  requests of theirs. */
+export function listOwnRequests(tx: Tx, userId: string): Promise<RequestRow[]> {
   return tx
     .select()
     .from(jobPartRequests)
-    .where(isNull(jobPartRequests.deletedAt))
+    .where(and(eq(jobPartRequests.requestedBy, userId), isNull(jobPartRequests.deletedAt)))
     .orderBy(sql`${jobPartRequests.createdAt} desc`, sql`${jobPartRequests.id} desc`)
 }
 
@@ -30,9 +34,9 @@ export function listOwnRequests(tx: Tx): Promise<RequestRow[]> {
  *  `approved` was asked for and agreed to, but nothing was handed over yet,
  *  so it is not a part the job consumed. A declined one never was.
  *
- *  The job card is named by the caller's own row: the technician's scope
- *  (`r_own`) leaves only their cards, so another technician's card has no
- *  rows here — the same 404 the card itself gives. */
+ *  Whoever asked for them: a job reassigned after its parts were handed over
+ *  still has them. `r_own_select` (`0206`) lets a technician read the issued
+ *  requests of any card they can read, and of no other. */
 export async function listIssuedRequestsOnJob(tx: Tx, jobCardId: string): Promise<RequestRow[]> {
   return tx
     .select()

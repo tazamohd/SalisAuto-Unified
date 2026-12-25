@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1327,
-    "cases": 12613,
+    "cases": 12615,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9170,
+      "UNIT_OR_API": 9172,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -16823,9 +16823,10 @@
         "is the same number on the technician\\'s home board",
         "is the same number on the role dashboard",
         "follows the server when the count changes",
+        "is read again when the job lists are refreshed, as a rejected offer does",
         "says there is no number rather than counting rows for itself"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -45861,9 +45862,10 @@
         "is the technician\\'s own card: another technician\\'s is not found",
         "is not found for another tenant either",
         "is readable by the staff who own the card",
+        "follows the job when it is reassigned, and stops at the parts that were issued",
         "is found by the job code as well as the id"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": "PUT",
@@ -45894,6 +45896,11 @@
           "method": "POST",
           "path": "/part-requests/${declined.id}/decline",
           "norm": "part-requests/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/technician/parts",
+          "norm": "portal/technician/parts"
         },
         {
           "method": "GET",

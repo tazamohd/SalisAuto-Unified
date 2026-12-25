@@ -49205,6 +49205,7 @@
       ],
       "capability": "CAP-PORTALS",
       "tests": [
+        "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
       ]

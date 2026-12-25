@@ -16,11 +16,12 @@
  *  - no price: a part request carries none, and what a part cost is not the
  *    technician's business. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
+import { withTenant, type Principal } from '../src/db/tenant'
 import {
   invoiceLines,
   invoices,
@@ -204,6 +205,49 @@ describe('the parts a job card shows', () => {
     const res = await call('GET', `/jobs/${mine.jobId}/issued-parts`, await asManager())
     expect(res.statusCode, res.body).toBe(200)
     expect((res.json() as { rows: unknown[] }).rows.length).toBeGreaterThan(0)
+  })
+
+  it('follows the job when it is reassigned, and stops at the parts that were issued', async () => {
+    /* The first technician asked for these parts; the second now has the job. */
+    const handOver = (technicianId: string) =>
+      asPlatform((tx) => tx.update(jobCards).set({ assignedTechId: technicianId }).where(eq(jobCards.id, mine.jobId)))
+    const everyIssued = (await call('GET', `/jobs/${mine.jobId}/issued-parts`, await asManager())).json() as { rows: Array<{ id: string }> }
+    expect(everyIssued.rows.length).toBeGreaterThan(0)
+
+    await handOver(theirs.technicianId)
+    try {
+      const res = await call('GET', `/jobs/${mine.jobId}/issued-parts`, await asTheirs())
+      expect(res.statusCode, res.body).toBe(200)
+      expect((res.json() as typeof everyIssued).rows.map((row) => row.id)).toEqual(everyIssued.rows.map((row) => row.id))
+
+      /* Reading is all that widened, and only for what was issued. The first
+       * technician's open and declined requests stay theirs... */
+      const principal: Principal = { userId: theirs.userId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'technician', scope: 'own' }
+      const visible = (await withTenant(harness.handle.db, principal, (tx) =>
+        tx.execute(sql`select distinct status from job_part_requests`),
+      )) as unknown as Array<{ status: string }>
+      expect(visible.map((row) => row.status)).toEqual(['issued'])
+
+      /* ...the issued ones cannot be changed or removed by reading them... */
+      const changed = (await withTenant(harness.handle.db, principal, (tx) =>
+        tx.execute(sql`update job_part_requests set reason = 'taken over' returning id`),
+      )) as unknown as unknown[]
+      expect(changed).toHaveLength(0)
+      const removed = (await withTenant(harness.handle.db, principal, (tx) =>
+        tx.execute(sql`delete from job_part_requests returning id`),
+      )) as unknown as unknown[]
+      expect(removed).toHaveLength(0)
+
+      /* ...and they are not listed as requests the second technician made. */
+      const own = await call('GET', '/portal/technician/parts', await asTheirs())
+      expect(own.statusCode, own.body).toBe(200)
+      expect((own.json() as { partRequests: unknown[] }).partRequests).toEqual([])
+
+      /* The first technician no longer has the card, so its parts are a 404. */
+      expect((await call('GET', `/jobs/${mine.jobId}/issued-parts`, await asMine())).statusCode).toBe(404)
+    } finally {
+      await handOver(mine.technicianId)
+    }
   })
 
   it('is found by the job code as well as the id', async () => {

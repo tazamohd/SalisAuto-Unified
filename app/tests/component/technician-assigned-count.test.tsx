@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/data/useCollection'
 import { Dashboard } from '@/screens/Dashboard'
 import { TechnicianPortalDashboard } from '@/screens/portals/technician/TechnicianPortalDashboard'
 import { TechnicianPortalMyJobs } from '@/screens/portals/technician/TechnicianPortalMyJobs'
@@ -92,6 +94,24 @@ describe('the technician\'s assigned count', () => {
     renderWithProviders(<TechnicianPortalDashboard />, { role: 'technician' })
     await screen.findByRole('group', { name: 'Assigned Jobs' })
     expect(await figureOf('Assigned Jobs')).toBe('7')
+  })
+
+  it('is read again when the job lists are refreshed, as a rejected offer does', async () => {
+    function RefreshJobs() {
+      const client = useQueryClient()
+      return (
+        <button type="button" onClick={() => void client.invalidateQueries({ queryKey: queryKeys.all('jobs') })}>
+          refresh jobs
+        </button>
+      )
+    }
+    renderWithProviders(<><TechnicianPortalDashboard /><RefreshJobs /></>, { role: 'technician' })
+    await screen.findByRole('group', { name: 'Assigned Jobs' })
+    expect(await figureOf('Assigned Jobs')).toBe('42')
+
+    live.portal = portal(41)
+    fireEvent.click(screen.getByRole('button', { name: 'refresh jobs' }))
+    await waitFor(() => expect(tileFigure('Assigned Jobs')).toBe('41'))
   })
 
   it('says there is no number rather than counting rows for itself', async () => {

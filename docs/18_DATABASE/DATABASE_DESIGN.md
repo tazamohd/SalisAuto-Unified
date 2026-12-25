@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-PostgreSQL, accessed through Drizzle ORM. 296 tables, 5437 columns, 206 migrations.
+PostgreSQL, accessed through Drizzle ORM. 296 tables, 5437 columns, 207 migrations.
 
 ## Migrations
 
@@ -222,6 +222,7 @@ PostgreSQL, accessed through Drizzle ORM. 296 tables, 5437 columns, 206 migratio
 | `server/drizzle/0203_invoice_estimate_release.sql` | — |
 | `server/drizzle/0204_booking_services.sql` | — |
 | `server/drizzle/0205_qc_road_test.sql` | — |
+| `server/drizzle/0206_issued_parts_follow_the_job.sql` | — |
 
 ## Structural guarantees
 

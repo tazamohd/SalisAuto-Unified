@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { portalApi } from '@/data/repository'
+import { queryKeys } from '@/data/useCollection'
 
 /** The technician's own job counts — the one "assigned" figure (4.3.1).
  *
@@ -13,10 +14,14 @@ import { portalApi } from '@/data/repository'
  *
  *  `assigned` is `undefined` when the figure is not known: a build with no
  *  API has no server to ask, and a failed read has no answer. The screens say
- *  so (`—`) rather than showing a number they worked out for themselves. */
+ *  so (`—`) rather than showing a number they worked out for themselves.
+ *
+ *  The key sits under the job cards' own prefix, so everything that refreshes
+ *  the job lists (rejecting an offer, a new assignment, a status change)
+ *  refreshes this figure with them, and the two cannot disagree. */
 export function useTechnicianJobSummary() {
   const read = useQuery({
-    queryKey: ['portal', 'technician', 'job-summary'],
+    queryKey: [...queryKeys.all('jobs'), 'technician-summary'],
     queryFn: () => portalApi!.technicianJobSummary(),
     enabled: portalApi !== null,
     retry: false,

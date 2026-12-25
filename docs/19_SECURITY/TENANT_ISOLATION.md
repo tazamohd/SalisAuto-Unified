@@ -1110,6 +1110,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own` | `appointment_services` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR appointment_id IN (SELECT id FROM appointments)` |
 | `r_self` | `appointment_services` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR appointment_id IN (SELECT id FROM appointments)` |
 | `r_external` | `appointment_services` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own_select` | `job_part_requests` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user()) OR ( status = 'issued' AND job_card_id IN (SELECT id FROM job_cards WHERE deleted_at IS NULL) )` |
+| `r_own_insert` | `job_part_requests` | RESTRICTIVE | INSERT | — |
+| `r_own_update` | `job_part_requests` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
+| `r_own_delete` | `job_part_requests` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
 
 ## Triggers
 
