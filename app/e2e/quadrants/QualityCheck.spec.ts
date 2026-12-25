@@ -66,7 +66,7 @@ test.describe('QualityCheck — desktop', () => {
     }
   })
 
-  test('the checklist is real checkboxes, and the bar follows them', async ({ browser }, info) => {
+  test('the checklist is real checkboxes with a named progress bar, locked until the card is here', async ({ browser }, info) => {
     const { context, page, lang } = await open(browser, info)
     try {
       const main = page.locator('main')
@@ -79,10 +79,10 @@ test.describe('QualityCheck — desktop', () => {
       await expect(bar).toHaveAttribute('aria-valuemax', String(STANDARD_POINTS))
       await expect(bar).toHaveAttribute('aria-valuenow', '0')
 
-      // The whole row is the target, not only the box.
-      await main.locator('label').filter({ has: page.locator('input[type="checkbox"]') }).first().click()
-      await expect(main.getByRole('checkbox', { checked: true })).toHaveCount(1)
-      await expect(bar).toHaveAttribute('aria-valuenow', '1')
+      // The demo card is not at quality check, so nothing on it can be ticked.
+      // Ticking, on a card that is, is driven against the real API in
+      // `e2e/live/workshop-full-flow.spec.ts`.
+      for (const box of await boxes.all()) await expect(box).toBeDisabled()
       await expectNoEndpointText(page)
     } finally {
       await context.close()

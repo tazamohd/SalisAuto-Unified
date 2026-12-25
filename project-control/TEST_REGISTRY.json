@@ -4932,7 +4932,7 @@
       "cases": [
         "QualityCheck — desktop",
         "renders the board’s breadcrumb, title and rail",
-        "the checklist is real checkboxes, and the bar follows them",
+        "the checklist is real checkboxes with a named progress bar, locked until the card is here",
         "takes a road test, and starts it empty",
         "fits 1280 with nothing spilling sideways",
         "QualityCheck — mobile",
