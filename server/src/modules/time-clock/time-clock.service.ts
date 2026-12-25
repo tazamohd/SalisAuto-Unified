@@ -438,6 +438,15 @@ export async function endBreak(
 
 /* ─────────────────────────────────────────────────────── manager actions */
 
+const OWN_ENTRY = {
+  en: 'You cannot correct or void your own time entry; another manager must.',
+  ar: 'لا يمكنك تصحيح سجل دوامك أو إلغاؤه بنفسك. يجب أن يقوم بذلك مدير آخر.',
+}
+const OWN_PUNCH = {
+  en: 'You cannot approve your own outside punch; another manager must.',
+  ar: 'لا يمكنك اعتماد تسجيل دوامك من خارج الموقع بنفسك. يجب أن يعتمده مدير آخر.',
+}
+
 /** A manager's correction, with a reason, through the entry's writer. */
 export async function correctEntry(
   tx: Tx,
@@ -449,7 +458,7 @@ export async function correctEntry(
 ): Promise<Record<string, unknown>> {
   const before = await findOne(tx, entries(), id)
   if (String(before.userId) === principal.userId) {
-    throw forbidden('You cannot correct or void your own time entry; another manager must.')
+    throw forbidden(OWN_ENTRY.en, OWN_ENTRY)
   }
   const writer = WRITERS.timeClockEntries
   if (!writer) throw new Error('writer "timeClockEntries" is not registered')
@@ -485,7 +494,7 @@ export async function voidEntry(
 ): Promise<EntryRecord> {
   const before = (await findOne(tx, entries(), id)) as unknown as EntryRecord
   if (before.userId === principal.userId) {
-    throw forbidden('You cannot correct or void your own time entry; another manager must.')
+    throw forbidden(OWN_ENTRY.en, OWN_ENTRY)
   }
   if (before.status === 'voided') throw conflict('This time entry is already voided.')
   assertTransition('timeClockEntry', before.status, 'voided', { via: 'action', allowSame: false })
@@ -523,7 +532,7 @@ export async function decideLocationApproval(
 ): Promise<EntryRecord> {
   const before = (await findOne(tx, entries(), id)) as unknown as EntryRecord
   if (before.userId === principal.userId) {
-    throw forbidden('You cannot approve your own outside punch; another manager must.')
+    throw forbidden(OWN_PUNCH.en, OWN_PUNCH)
   }
   if (before.approvalStatus === 'none') throw conflict('This punch does not need a location approval.')
   if (before.approvalStatus !== 'pending') throw conflict('This punch has already been decided.')

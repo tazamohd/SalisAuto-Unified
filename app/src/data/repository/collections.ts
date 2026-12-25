@@ -24,6 +24,7 @@ import type {
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
+  ServiceCatalogRow,
   ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
@@ -156,7 +157,13 @@ export interface QualityControlRow extends EntityMeta {
   /** What was checked, as the inspector saw it. */
   checklist?: QcChecklistEntry[]
   inspectedBy?: string
+  /** Who that is, by name; null when the person is gone. */
+  inspectedByName?: string | null
   inspectedAt?: string
+  /** The road test: metres driven, and the odometer after it. Null when none
+   *  was recorded. */
+  roadTestM?: number | null
+  odometerAfterKm?: number | null
   notes?: string
 }
 
@@ -243,6 +250,7 @@ export interface Repository {
    *  people working here. */
   technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean }>
   services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
+  serviceCatalog: Collection<ServiceCatalogRow>
   leads: Collection<WithMeta<(typeof T.LEADS)[number]>>
   opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
   campaigns: Collection<WithMeta<(typeof T.CAMPAIGNS)[number]>>
@@ -389,6 +397,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   /* ── end MM-01 ── */
   fleets: 'fleets',
   services: 'services',
+  serviceCatalog: 'service-catalog',
   jobs: 'jobs',
   appointments: 'appointments',
   estimates: 'estimates',

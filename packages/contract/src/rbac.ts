@@ -440,6 +440,9 @@ export const FIELD_RULES: readonly { field: string; ar: string; hidden: readonly
    * policy could deny outright. `server/src/registry.ts`'s `REDACTIONS` nulls
    * it for whatever role this rule hides it from. */
   { field: 'Inspection internal notes', ar: 'ملاحظات الفحص الداخلية', hidden: ['customer', 'supplier'] },
+  /* What the desk writes on a booking is the workshop's note to itself. A
+   * customer reads their own bookings, so the column is held back. */
+  { field: 'Booking notes', ar: 'ملاحظات الحجز', hidden: ['customer', 'supplier'] },
 ]
 
 /** Segregation of duties — two responsibilities one person must not hold. */

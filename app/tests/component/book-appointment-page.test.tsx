@@ -35,6 +35,11 @@ const TUCSON = {
   last: '', status: 'active', vin: null, vehicleBrand: 'Hyundai', vehicleSeries: 'Tucson', vehicleModel: null, vehicleYear: 2021,
 }
 const bay = (code: string, over = {}) => ({ _id: code, id: code, code, name: code, nameAr: null, kind: 'general', status: 'active', ...over })
+const service = (label: string, over = {}) => ({ _version: 1, icon: 'Wrench', label, labelAr: null, durationMins: null, priceHalalas: null, ...over })
+const OIL = service('Oil', { labelAr: 'زيت', durationMins: 45, priceHalalas: 18000 })
+const BRAKES = service('Brakes', { durationMins: 90, priceHalalas: 27050 })
+/** Neither timed nor priced. */
+const LOOK = service('A look')
 const booked = (over: object) => ({
   _id: Math.random().toString(36), time: '9:00 AM', startMinute: 540, mins: 60, cust: 'Someone', veh: 'Car', plate: 'ABC 1', svc: 'Repair',
   status: 'confirmed', tech: '', technicianId: null, scheduledDate: DAY, ...over,
@@ -67,6 +72,7 @@ beforeEach(() => {
     { _id: 'T2', name: 'Omar', specialty: '', jobs: 0, active: false },
   ])
   arrange('appointments', [booked({ bay: 'Bay 1' })])
+  arrange('serviceCatalog', [OIL, BRAKES, LOOK])
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -79,6 +85,7 @@ async function openPage(
 }
 const pickDay = async (user: ReturnType<typeof userEvent.setup>, index: number) =>
   user.click(within(screen.getByRole('radiogroup', { name: 'Day' })).getAllByRole('radio')[index]!)
+const services = () => within(screen.getByRole('group', { name: 'Services' }))
 const times = () => within(screen.getByRole('radiogroup', { name: 'Time' }))
 
 describe('BookAppointment: the workshop’s own days and times', () => {
@@ -215,11 +222,88 @@ describe('BookAppointment: the customer on record', () => {
   })
 })
 
+describe('BookAppointment: several services, a note and a number', () => {
+  const pick = (user: ReturnType<typeof userEvent.setup>, name: RegExp) =>
+    user.click(services().getByRole('checkbox', { name }))
+  const summary = () => within(screen.getByRole('complementary', { name: 'Summary' }))
+
+  it('adds up the times and prices of what is picked', async () => {
+    const user = userEvent.setup()
+    await openPage()
+    expect(services().getByRole('checkbox', { name: /^Oil/ })).toHaveTextContent('45 min')
+    expect(summary().getByText('Estimated cost before VAT', { exact: false }).closest('div')).toHaveTextContent('—')
+
+    await pick(user, /^Oil/)
+    await pick(user, /^Brakes/)
+    expect(screen.getByLabelText(/^Duration/)).toHaveValue(135)
+    expect(summary().getByText('450.50 SAR').parentElement).toHaveTextContent('from 450.50 SAR')
+
+    await pick(user, /^Oil/)
+    expect(services().getByRole('checkbox', { name: /^Oil/ })).not.toBeChecked()
+    expect(screen.getByLabelText(/^Duration/)).toHaveValue(90)
+    expect(summary().getByText('270.50 SAR')).toBeInTheDocument()
+  })
+
+  it('says when a service has no time, and does not call one without a price free', async () => {
+    const user = userEvent.setup()
+    await openPage()
+    await pick(user, /^A look/)
+    expect(screen.getByLabelText(/^Duration/)).toHaveValue(60)
+    expect(screen.getByText('Not every service here has a set time. Check the duration.')).toBeInTheDocument()
+    expect(summary().queryByText(/SAR/)).toBeNull()
+    await pick(user, /^Oil/)
+    expect(summary().getByText('180.00 SAR')).toBeInTheDocument()
+  })
+
+  it('sends them in order with the note, and confirms with the number', async () => {
+    const create = vi
+      .spyOn(repository.appointments, 'create')
+      .mockImplementation(async (input) => ({ ...(input as object), _id: 'APT1', _version: 1, number: 'APT-26-00007' }) as never)
+    const user = userEvent.setup()
+    await openPage()
+    await screen.findByText('RUH 3417')
+    await pick(user, /^Brakes/)
+    await pick(user, /^Oil/)
+    await user.type(screen.getByLabelText(/^Notes/), ' Noise from the front ')
+    await pickDay(user, 2)
+    await user.click(times().getByRole('radio', { name: /^11:00 AM/ }))
+    await user.click(await screen.findByRole('button', { name: 'Use this suggestion' }))
+    await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
+
+    const done = (await screen.findByRole('heading', { name: 'Booking made' })).parentElement!
+    expect(done).toHaveTextContent('APT-26-00007')
+    expect(create.mock.calls[0]![0]).toMatchObject({
+      serviceIds: [idOf('serviceCatalog', 'label', 'Brakes'), idOf('serviceCatalog', 'label', 'Oil')],
+      serviceLabel: 'Brakes + Oil',
+      durationMins: 135,
+      notes: 'Noise from the front',
+    })
+  })
+
+  it('will not book with none picked, and says so by the services', async () => {
+    const create = vi.spyOn(repository.appointments, 'create')
+    const user = userEvent.setup()
+    await openPage()
+    await pick(user, /^Oil/)
+    await pick(user, /^Oil/)
+    await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
+    expect(screen.getByRole('group', { name: 'Services' })).toHaveAccessibleDescription('Select the service.')
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('takes a typed service where the workshop has no list', async () => {
+    arrange('serviceCatalog', [])
+    await openPage()
+    expect(screen.queryByRole('group', { name: 'Services' })).toBeNull()
+    expect(screen.getByRole('combobox', { name: /^Service/ })).toBeInTheDocument()
+  })
+})
+
 describe('BookAppointment: booking with reminders', () => {
   async function book(user: ReturnType<typeof userEvent.setup>) {
     await openPage()
     await screen.findByText('RUH 3417')
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Service' })).getAllByRole('radio')[0]!)
+    await user.click(services().getAllByRole('checkbox')[0]!)
     await pickDay(user, 2)
     await user.click(times().getByRole('radio', { name: new RegExp(`^${labelOfMinute(600)}`) }))
     await user.click(await screen.findByRole('button', { name: 'Use this suggestion' }))
@@ -276,7 +360,7 @@ describe('BookAppointment: a booking that repeats', () => {
   async function bookSeries(user: ReturnType<typeof userEvent.setup>) {
     await openPage()
     await screen.findByText('RUH 3417')
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Service' })).getAllByRole('radio')[0]!)
+    await user.click(services().getAllByRole('checkbox')[0]!)
     await pickDay(user, 2)
     await user.click(times().getByRole('radio', { name: /^10:00 AM/ }))
     await user.click(await screen.findByRole('button', { name: 'Use this suggestion' }))
@@ -302,5 +386,43 @@ describe('BookAppointment: a booking that repeats', () => {
     expect((await screen.findAllByText(/Nothing was booked/)).length).toBeGreaterThan(0)
     expect(screen.queryByText('Booking made')).toBeNull()
     expect(screen.getByText('RUH 3417')).toBeInTheDocument()
+  })
+})
+
+describe('AppointmentForm: editing a booking with services', () => {
+  const edit = async (over: object) => {
+    const update = vi.spyOn(repository.appointments, 'update').mockImplementation(async (_id, patch) => patch as never)
+    const { AppointmentForm } = await import('@/screens/workshop/AppointmentForm')
+    renderWithProviders(<AppointmentForm open onClose={() => {}} existingRecord={booked({ _id: 'APT9', bay: 'Bay 1', ...over }) as never} />, { role: 'owner' })
+    await screen.findByRole('group', { name: 'Services' })
+    return { update, user: userEvent.setup() }
+  }
+  const line = (label: string, serviceId = idOf('serviceCatalog', 'label', label)) => ({ serviceId, label, labelAr: null, durationMins: 30 })
+
+  it('shows its number and note, and an edit elsewhere does not touch its services', async () => {
+    const { update, user } = await edit({ svc: 'Oil + Brakes', services: [line('Oil'), line('Brakes')], number: 'APT-26-00003', notes: 'Call first' })
+    expect(screen.getByText('APT-26-00003')).toBeInTheDocument()
+    expect(services().getByRole('checkbox', { name: /^Oil/ })).toBeChecked()
+    await user.clear(screen.getByLabelText(/^Notes/))
+    await user.click(screen.getAllByRole('button', { name: /Save Changes/ })[0]!)
+    await waitFor(() => expect(update).toHaveBeenCalled())
+    const patch = update.mock.calls[0]![1] as Record<string, unknown>
+    expect(patch).toMatchObject({ notes: null, serviceLabel: 'Oil + Brakes' })
+    expect(patch).not.toHaveProperty('serviceIds')
+  })
+
+  it('keeps a service since taken off the list while another is added', async () => {
+    const { update, user } = await edit({ svc: 'Wash', services: [line('Wash', 'GONE')] })
+    expect(services().getByRole('checkbox', { name: /^Wash/ })).toBeChecked()
+    await user.click(services().getByRole('checkbox', { name: /^Oil/ }))
+    await user.click(screen.getAllByRole('button', { name: /Save Changes/ })[0]!)
+    await waitFor(() => expect(update).toHaveBeenCalled())
+    expect(update.mock.calls[0]![1]).toMatchObject({ serviceIds: ['GONE', idOf('serviceCatalog', 'label', 'Oil')], serviceLabel: 'Wash + Oil' })
+  })
+
+  it('keeps the words of a booking made before services were picked', async () => {
+    await edit({ svc: 'Something old' })
+    expect(screen.getByText('Something old')).toBeInTheDocument()
+    expect(services().queryByRole('checkbox', { checked: true })).toBeNull()
   })
 })

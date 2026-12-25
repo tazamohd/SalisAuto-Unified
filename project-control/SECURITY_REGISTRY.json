@@ -25,6 +25,7 @@
       "appointment_reminders",
       "appointment_series",
       "appointment_series_exceptions",
+      "appointment_services",
       "appointments",
       "approval_evidence",
       "approval_lines",
@@ -352,6 +353,7 @@
       "appointment_reminders",
       "appointment_series",
       "appointment_series_exceptions",
+      "appointment_services",
       "appointments",
       "approval_evidence",
       "approval_lines",
@@ -10292,6 +10294,51 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0201_job_card_notes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "appointment_services",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0204_booking_services.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "appointment_services",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0204_booking_services.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "appointment_services",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR appointment_id IN (SELECT id FROM appointments)",
+        "purpose": null,
+        "file": "server/drizzle/0204_booking_services.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "appointment_services",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR appointment_id IN (SELECT id FROM appointments)",
+        "purpose": null,
+        "file": "server/drizzle/0204_booking_services.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "appointment_services",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0204_booking_services.sql"
       }
     ],
     "triggers": [
@@ -12371,6 +12418,12 @@
         "table": "job_card_notes",
         "function": "bump_version",
         "file": "server/drizzle/0201_job_card_notes.sql"
+      },
+      {
+        "name": "appointment_services_bump_version",
+        "table": "appointment_services",
+        "function": "bump_version",
+        "file": "server/drizzle/0204_booking_services.sql"
       }
     ],
     "contextFunctions": [
@@ -12380,9 +12433,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 284,
-      "rlsEnabled": 325,
-      "forced": 325,
+      "tenantScopedTables": 285,
+      "rlsEnabled": 326,
+      "forced": 326,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12590,7 +12643,9 @@
       "server/drizzle/0200_delivery_signature_erasure.sql",
       "server/drizzle/0201_job_card_notes.sql",
       "server/drizzle/0202_inspection_finding_not_applicable.sql",
-      "server/drizzle/0203_invoice_estimate_release.sql"
+      "server/drizzle/0203_invoice_estimate_release.sql",
+      "server/drizzle/0204_booking_services.sql",
+      "server/drizzle/0205_qc_road_test.sql"
     ]
   },
   "authenticationSurface": [

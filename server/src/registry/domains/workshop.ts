@@ -3,6 +3,7 @@
  *  Part of `COLLECTIONS` (`registry/collections.ts`), which spreads these in
  *  place, so the order below is the order of the final list. */
 import * as s from '../../db/schema'
+import { withServices } from '../../modules/appointment-services/appointment-services.service'
 import { count, meta, sarString } from '../../present'
 import {
   assignedTechNameOfRow,
@@ -96,11 +97,13 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     table: s.appointments,
     module: 'appointments',
     entity: 'appointment',
-    search: ['customerName', 'vehicleLabel', 'plate', 'serviceLabel', 'technicianName'],
+    search: ['number', 'customerName', 'vehicleLabel', 'plate', 'serviceLabel', 'technicianName'],
     sortable: ['scheduledDate', 'startMinute', 'bay', 'status', 'createdAt'],
     filterable: ['status', 'bay', 'scheduledDate', 'technicianId'],
     defaultSort: { column: 'startMinute', dir: 'asc' },
     writable: true,
+    augment: withServices,
+    exportOmit: ['notes', 'services'],
     present: (row) => ({
       ...meta(row),
       time: row.timeLabel,
@@ -123,6 +126,35 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       startMinute: count(row.startMinute),
       /* The series this booking is one date of, or null for a one-off (0088). */
       seriesId: row.seriesId ?? null,
+      number: row.number ?? null,
+      notes: row.notes ?? null,
+      services: (row as { services?: unknown }).services ?? [],
+      estimateHalalas: (row as { estimateHalalas?: number | null }).estimateHalalas ?? null,
+    }),
+  }),
+
+  /* The `services` rows whole, with their times and prices, for the booking
+   * page and the screen that edits them (0204). The `services` collection
+   * keeps its `[icon, label]` pairs for the portals. Reading needs the module
+   * bookings do; the writer asks for `settings:e` on top. */
+  define({
+    key: 'serviceCatalog',
+    path: 'service-catalog',
+    table: s.services,
+    module: 'appointments',
+    entity: 'service',
+    search: ['label', 'labelAr'],
+    sortable: ['label', 'createdAt'],
+    filterable: [],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      icon: row.icon,
+      label: row.label,
+      labelAr: row.labelAr ?? null,
+      durationMins: row.durationMins ?? null,
+      priceHalalas: row.priceHalalas == null ? null : count(row.priceHalalas),
     }),
   }),
 

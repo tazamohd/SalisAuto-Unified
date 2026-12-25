@@ -1176,8 +1176,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
     "لا يمنح دورك صلاحية التعديل على بطاقات العمل، أو لا توجد واجهة برمجية مهيّأة — لا يمكن لهذه الشاشة إتمام التسليم.",
   /* WorkshopQC's checklist note (their branch's wording replaced the
    *  "Unticked checks" sentence this file used to carry). */
-  "Items marked Needs repair go back with the reason you write here.":
-    "تعود البنود المعلَّمة بـ«يحتاج إصلاحًا» مع السبب الذي تكتبه هنا.",
   // ── Control Room — canvas alignment ──
   "A submitted invoice is not deleted. Issue a credit note from the invoice screen…": "لا تُحذف الفاتورة المرسلة. أصدر إشعاراً دائناً من شاشة الفاتورة…",
   "Add workshops": "إضافة ورش",

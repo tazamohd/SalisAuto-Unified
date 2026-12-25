@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 221 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 221 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 | POST | `/api/v1/ai/damage-assessments/:id/discard` | jobcards:e | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/predict/diagnostics` | jobcards:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/recommend/assignment` | jobcards:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | token | — | — | 12 | `server/src/routes/workshop.ts` |
+| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | token | — | — | 13 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/arrival-signoffs` | jobcards:? | token | `arrivalSignoffs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/arrival-signoffs/:id` | jobcards:? | token | `arrivalSignoffs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/arrival-signoffs/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
@@ -162,7 +162,7 @@
 | GET | `/api/v1/part-warranties/export` | jobcards:? | token | `customerPartWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/part-warranty-settings` | jobcards:v | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | POST | `/api/v1/portal/technician/part-requests` | jobcards:e | token | — | — | 2 | `server/src/routes/part-requests.ts` |
-| GET | `/api/v1/quality-control` | jobcards:? | token | `qualityControl` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality-control` | jobcards:? | token | `qualityControl` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality-control/:id` | jobcards:? | token | `qualityControl` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/quality-control/export` | jobcards:? | token | `qualityControl` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -176,7 +176,7 @@
 | POST | `/api/v1/service-bays/bulk-delete` | jobcards:? | token | `serviceBays` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/service-bays/bulk-update` | jobcards:? | token | `serviceBays` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/service-bays/export` | jobcards:? | token | `serviceBays` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/services` | jobcards:? | token | `services` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/services` | jobcards:? | token | `services` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id` | jobcards:? | token | `services` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/services/export` | jobcards:? | token | `services` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

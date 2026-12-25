@@ -1020,10 +1020,12 @@ export const deliverySignatureEraser: DataClassEraser = {
 
 /* ── appointment_contact ───────────────────────────────────────────────────── */
 
-/** The customer's name on a booking.
+/** The customer's name on a booking, and the note taken with it.
  *
  *  **Cleared:** `customer_name` and `vin`, matching what `vehicle_owner`
- *  decided for the master row — the same two facts, copied.
+ *  decided for the master row — the same two facts, copied. And `notes`
+ *  (0204), as `estimate_contact` clears its own: free text about what this
+ *  person asked for, where a name or a number is easily typed.
  *
  *  **Kept:** the plate, for the reason `vehicle_owner` gives at length: it
  *  identifies a car rather than a person and the workshop's history is filed
@@ -1041,7 +1043,7 @@ export const appointmentContactEraser: DataClassEraser = operationalEraser({
   subjectColumn: 'customer_id',
   subject: appointments.customerId,
   clock: sql`coalesce(${appointments.scheduledDate}::timestamptz, ${appointments.createdAt})`,
-  clear: () => ({ customerName: 'Erased customer', vin: null }),
+  clear: () => ({ customerName: 'Erased customer', vin: null, notes: null }),
 })
 
 /* ── appointment_series_contact ────────────────────────────────────────────── */

@@ -1116,3 +1116,9 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **The stage deploy decision (`deploy-api-stage.yml`), checked, 2026-12-24** — none found, none added; no row in the table above changed. The change is a CI rule about which commits reach stage and calls no authority.
 
 **ZATCA sandbox walk checked, 2026-12-24** — one existing row touched, **G-06** (documentation link only), and none added. `server/scripts/zatca-sandbox.ts` and `server/src/modules/zatca/onboarding.ts` run the four onboarding steps the API already has, through the same client (`server/src/zatca/fatoora.ts`). Nothing was called: every test runs against the local mock. The settings screen (`app/src/screens/compliance/ZatcaOnboardingPanel.tsx`) uses the same four steps; no other task or screen would reuse the script.
+
+**Notes, services and a number on a booking (migration 0204), checked, 2026-12-25** — none found, none added; no row in the table above changed. The booking note is a new free-text field about a customer, so it touches **G-07**: erasure clears it with the name (`appointment_contact`; [pdpl-retention.md](pdpl-retention.md)). A service's price is an estimate before VAT and never reaches the e-invoicing document (G-06).
+
+**The road test on a quality check (migration 0205), checked, 2026-12-25** — none found, none added; no row in the table above changed. The distance and the odometer after the drive stay on the workshop's own record and are sent to no authority. The periodic-inspection integrations in the table do not read them.
+
+**Database driver upgrade to postgres.js 4, checked, 2026-12-25** — none found, none added, none touched; no row in the table above changed. The change is the driver, two test files' shutdown, one new test and how CI reports an error thrown outside any test.

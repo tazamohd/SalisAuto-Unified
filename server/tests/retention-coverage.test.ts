@@ -117,6 +117,13 @@ async function seedSubject(): Promise<Seeded> {
               ${SUBJECT_NAME}, ${vehicleId}, ${`Toyota Camry · ${plate}`}, 'Brake service', 'received')`)
 
     await tx.execute(sql`
+      insert into appointments (id, org_id, branch_id, customer_id, customer_name, vehicle_label, vin, plate,
+                                service_label, bay, scheduled_date, time_label, start_minute, duration_mins, notes)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${customerId}, ${SUBJECT_NAME}, 'Toyota Camry',
+              ${`ZZYZXVIN${customerId.slice(-8)}`}, ${plate}, 'Brake service', 'Bay 1', '2026-01-05', '9:00 AM', 540, 60,
+              ${`${SUBJECT_NAME} will drop it off, call ${phone}.`})`)
+
+    await tx.execute(sql`
       insert into arrival_signoffs (id, org_id, branch_id, job_card_id, signed_by_name, signature_svg_path, agreed_at, condition)
       values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCardId}, ${SUBJECT_NAME}, 'M 1 1 L 9 9', now(), '{}'::jsonb)`)
 

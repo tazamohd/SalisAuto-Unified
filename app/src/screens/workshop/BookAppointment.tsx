@@ -6,6 +6,7 @@ import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
@@ -35,12 +36,10 @@ import { BookingWhen } from './BookingPageLayout'
  *  are suggested; and the reminder ticks put reminders on the workshop's list
  *  once the booking is made.
  *
- *  Left out because nothing supplies them: picking several services at once
- *  with their durations and an estimated price (a booking carries one service
- *  label, and the services list has neither a duration nor a price), free-text
- *  notes (a booking has no notes field), and the booking number on the
- *  confirmation (the appointment has no human-readable code). See WAVE-0,
- *  *Screens — BookAppointment*.
+ *  One or more services are picked from the workshop's list; their times add
+ *  up to the visit and their prices to an estimate before VAT. Both are set on
+ *  `/booking-services`, and one nobody has set is said to be missing rather
+ *  than counted as nothing. The confirmation gives the booking's number.
  *
  *  The page reads the two lists its sections are drawn from — the garage's
  *  services and its bays, under the same query keys the form reads them by,
@@ -70,7 +69,7 @@ export function BookAppointment() {
     else if (round > 0) place.current?.querySelector<HTMLElement>('input')?.focus()
   }, [booked, round])
   const canCreate = can('appointments', 'c')
-  const services = useCollection('services', undefined, { enabled: canCreate })
+  const services = useCollection('serviceCatalog', { pageSize: MAX_PAGE_SIZE }, { enabled: canCreate })
   const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE }, { enabled: canCreate })
   const listsLoading = services.isLoading || bays.isLoading
   const listsFailed = services.isError || bays.isError
@@ -117,6 +116,12 @@ export function BookAppointment() {
             <BookingWhen date={booked.scheduledDate} time={booked.timeLabel} />
           </span>
         )}
+        {booked.number ? (
+          <>
+            {' · '}
+            <MonoId id={booked.number} />
+          </>
+        ) : null}
       </p>
       {booked.series ? (
         <p className="m-0 text-sm text-muted">

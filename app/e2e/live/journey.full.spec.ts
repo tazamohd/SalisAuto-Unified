@@ -274,15 +274,13 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await technician.getByRole('button', { name: 'Mark Repair Complete' }).click()
       await expectStage(manager.request, managerToken, code, 'qc')
 
-      /* ---- QC: the six items, by the QC inspector. */
+      /* ---- QC: the seven points, by the QC inspector. */
       const qc = await as(QC)
       await qc.goto(`/workshop-qc?id=${encodeURIComponent(code)}`)
-      for (const check of ['Repair Verified', 'Fluids Topped', 'Test Drive', 'Cleaned', 'Final Inspection', 'Documents Ready']) {
-        const ok = qc.getByRole('radiogroup', { name: check, exact: true }).getByRole('radio', { name: /^OK\b/ })
-        await ok.click()
-        await expect(ok).toHaveAttribute('aria-checked', 'true')
+      for (const check of ['All repair items verified', 'Fluids topped up', 'Road test passed', 'No warning lights on dash', 'Service reminder reset', 'Vehicle cleaned inside & out', 'Old parts bagged for customer']) {
+        await qc.getByRole('checkbox', { name: check, exact: true }).check()
       }
-      await expect(qc.getByText('6/6', { exact: true })).toBeVisible()
+      await expect(qc.getByText('7 / 7', { exact: true })).toBeVisible()
       await qc.getByRole('button', { name: 'Approve QC' }).click()
       await expectStage(qc.request, managerToken, code, 'delivery')
 

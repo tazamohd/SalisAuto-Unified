@@ -25,7 +25,7 @@
  *  authority's endpoint, headers, fields or signing scheme, all of which are
  *  open questions in `docs/gov-access/identity-verification.md`.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
 import { webhookEvents } from '../src/db/schema'
@@ -220,6 +220,10 @@ describe('accepting a provider callback', () => {
     runInTransaction = (work) => withAuthPlane(harness.handle.db, work)
   })
 
+  afterAll(async () => {
+    await harness?.close()
+  })
+
   it('never parses a delivery whose signature does not verify', async () => {
     const spy: Spy = { parsed: false }
     registerIdentityVerifier(fakeAsyncVerifier({ signatureValid: false, envelope: established, spy }))
@@ -335,6 +339,10 @@ describe('claiming a delivery id', () => {
   beforeAll(async () => {
     harness = await startHarness()
     runInTransaction = (work) => withAuthPlane(harness.handle.db, work)
+  })
+
+  afterAll(async () => {
+    await harness?.close()
   })
 
   it('lets exactly one of two simultaneous deliveries win', async () => {

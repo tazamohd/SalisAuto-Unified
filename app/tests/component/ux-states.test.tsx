@@ -195,6 +195,12 @@ describe('empty states — a read that answered with nothing says so', () => {
     expect(await screen.findByText('Nothing to report on yet')).toBeInTheDocument()
   })
 
+  it('Services & prices', async () => {
+    emptying('serviceCatalog')
+    renderScreen(await load('@/screens/workshop/BookingServices', 'BookingServices'), { role: 'manager' })
+    expect(await screen.findByText('No services yet')).toBeInTheDocument()
+  })
+
   it('Customer Portal booking: no bookable services', async () => {
     emptying('services')
     renderScreen(await load('@/screens/portals/CustomerPortalBooking', 'CustomerPortalBooking'), { role: 'customer' })

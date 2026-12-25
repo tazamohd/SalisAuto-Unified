@@ -2,6 +2,7 @@
  *  reminders. */
 import {
   boolean,
+  check,
   date,
   index,
   integer,
@@ -12,9 +13,11 @@ import {
   varchar,
   foreignKey,
 } from 'drizzle-orm/pg-core'
-import { ULID_LENGTH } from './_columns'
+import { sql } from 'drizzle-orm'
+import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { customers } from './customers-vehicles'
+import { services } from './jobs'
 import { serviceBays } from './workshop-floor'
 
 export const appointments = pgTable(
@@ -40,7 +43,7 @@ export const appointments = pgTable(
      *  vehicle record is where a VIN is one per tenant. */
     vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
-    serviceLabel: varchar('service_label', { length: 80 }).notNull(),
+    serviceLabel: varchar('service_label', { length: 240 }).notNull(),
     bay: varchar('bay', { length: 120 }).notNull(),
     /** The organization's service bay this booking names (0196). Nullable: a
      *  booking keeps its bay text when no bay of that name existed, and the
@@ -51,6 +54,11 @@ export const appointments = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('awaiting'),
     /** The series this booking is one date of, or null for a one-off (0088). */
     seriesId: varchar('series_id', { length: ULID_LENGTH }),
+    /** `APT-26-00001`, from `next_appointment_number()` (0204). Null on a
+     *  booking made before bookings were numbered. */
+    number: varchar('number', { length: 24 }),
+    /** The workshop's own note; a customer is never sent it. */
+    notes: text('notes'),
   },
   (t) => ({
     /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
@@ -70,12 +78,48 @@ export const appointments = pgTable(
      *  unique already because `id` is the primary key, so this adds no
      *  uniqueness — only a target a tenant-scoped key can point at. */
     orgScopedId: uniqueIndex('appointments_org_id_key').on(t.orgId, t.id),
+    byNumber: uniqueIndex('appointments_org_number_idx').on(t.orgId, t.number),
+    notesLength: check('appointments_notes_length', sql`char_length(${t.notes}) <= 1000`),
     byDate: index('appointments_date_idx').on(t.orgId, t.branchId, t.scheduledDate),
     byBay: index('appointments_bay_idx').on(t.orgId, t.scheduledDate, t.bay),
     byBayId: index('appointments_bay_id_idx').on(t.orgId, t.bayId),
     /** The series' own bookings, for a series detail and for "this date of the
      *  series" lookups. */
     bySeries: index('appointments_series_idx').on(t.orgId, t.seriesId),
+  }),
+)
+
+/** The services on a booking, in the order they were picked (0204), each with
+ *  its name, time and price as they stood then: repricing a service later does
+ *  not change what a customer was told. `appointments.service_label` stays the
+ *  one line the calendar, the reminders and the job card read. */
+export const appointmentServices = pgTable(
+  'appointment_services',
+  {
+    ...tenant,
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }).notNull(),
+    serviceId: varchar('service_id', { length: ULID_LENGTH }).notNull(),
+    position: integer('position').notNull(),
+    label: varchar('label', { length: 120 }).notNull(),
+    labelAr: varchar('label_ar', { length: 120 }),
+    durationMins: integer('duration_mins'),
+    priceHalalas: money('price_halalas'),
+  },
+  (t) => ({
+    appointment: foreignKey({
+      name: 'appointment_services_appointment_fk',
+      columns: [t.orgId, t.appointmentId],
+      foreignColumns: [appointments.orgId, appointments.id],
+    }).onDelete('restrict'),
+    service: foreignKey({
+      name: 'appointment_services_service_fk',
+      columns: [t.orgId, t.serviceId],
+      foreignColumns: [services.orgId, services.id],
+    }).onDelete('restrict'),
+    once: uniqueIndex('appointment_services_once_idx').on(t.orgId, t.appointmentId, t.serviceId),
+    byService: index('appointment_services_service_idx').on(t.orgId, t.serviceId),
+    durationRange: check('appointment_services_duration_range', sql`${t.durationMins} between 5 and 1440`),
+    priceNonNegative: check('appointment_services_price_non_negative', sql`${t.priceHalalas} >= 0`),
   }),
 )
 
@@ -115,7 +159,7 @@ export const appointmentSeries = pgTable(
     vehicleYear: integer('vehicle_year'),
     vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
-    serviceLabel: varchar('service_label', { length: 80 }).notNull(),
+    serviceLabel: varchar('service_label', { length: 240 }).notNull(),
     bay: varchar('bay', { length: 120 }).notNull(),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),

@@ -1,10 +1,11 @@
 /** Quality control that is recorded (workshop flow, phase 5).
  *
- *    GET   /workshop/qc-checklist   jobcards:v        the garage's checklist (D-220), or the standard six
+ *    GET   /workshop/qc-checklist   jobcards:v        the garage's checklist (D-220), or the standard seven
  *    POST  /jobs/:id/qc-result      jobcards:a | e    one QC attempt: pass (needs `a`) or return (`e` or `a`)
  *
  *  An attempt is a new `quality_control` row (0082, extended by 0144) holding
- *  what was checked, as the inspector saw it, and the decision. It never moves
+ *  what was checked, as the inspector saw it, the road test when there was one
+ *  (0205), and the decision. It never moves
  *  the card: passing QC is a person's act, and the move out of `qc` stays on
  *  `POST /jobs/:id/transition`, where `jobcards:a` and segregation of duties
  *  are checked. The gate there (D-219) reads the latest attempt — a pass to go
@@ -24,7 +25,7 @@ import { collectionByKey } from '../registry'
 import { readOrgDecision } from '../services/org-decisions'
 import { loadJob } from '../modules/workshop/workshop.service'
 
-/** The garage's QC checklist, or the standard six when it has not set one. */
+/** The garage's QC checklist, or the standard seven when it has not set one. */
 export async function readQcChecklist(tx: Tx, orgId: string): Promise<{ configured: boolean; items: readonly QcChecklistItem[] }> {
   const configured = await readOrgDecision(tx, orgId, 'workshop.qcChecklist')
   return configured ? { configured: true, items: configured } : { configured: false, items: DEFAULT_QC_CHECKLIST }
@@ -77,6 +78,15 @@ export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): v
         throw ruleViolated(`A pass needs every item passed; not passed: ${failed.map((c) => c.label).join(', ')}.`, 'items')
       }
 
+      /* The car was driven after it came in, so its odometer cannot read less
+       * than it did at the counter. */
+      if (body.odometerAfterKm !== undefined && job.odometerKm != null && body.odometerAfterKm < job.odometerKm) {
+        throw ruleViolated(
+          `The odometer after the road test (${body.odometerAfterKm} km) is below the check-in reading (${job.odometerKm} km).`,
+          'odometerAfterKm',
+        )
+      }
+
       const recorded = checklist.map((c) => ({
         key: c.key,
         label: c.label,
@@ -98,6 +108,8 @@ export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): v
           inspectedAt: new Date(),
           notes: body.notes ?? null,
           checklist: recorded,
+          roadTestM: body.roadTestM ?? null,
+          odometerAfterKm: body.odometerAfterKm ?? null,
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })
@@ -107,7 +119,7 @@ export function registerQcResultRoutes(app: FastifyInstance, deps: RouteDeps): v
         action: 'create',
         entity: 'quality_control',
         entityId: created!.id,
-        after: { jobCardId: job.id, result: body.result, checklist: recorded, notes: body.notes ?? null },
+        after: { jobCardId: job.id, result: body.result, checklist: recorded, notes: body.notes ?? null, roadTestM: body.roadTestM ?? null, odometerAfterKm: body.odometerAfterKm ?? null },
         reason: body.result === 'return' ? (body.notes ?? null) : null,
         ...metaOf(request),
       })

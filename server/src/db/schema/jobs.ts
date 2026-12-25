@@ -27,7 +27,16 @@ export const services = pgTable('services', {
   ...tenant,
   icon: varchar('icon', { length: 64 }).notNull(),
   label: varchar('label', { length: 120 }).notNull(),
-})
+  labelAr: varchar('label_ar', { length: 120 }),
+  /** How long it takes and what it costs before VAT (0204). Null: not said,
+   *  which the booking page shows as unknown, never as zero. */
+  durationMins: integer('duration_mins'),
+  priceHalalas: money('price_halalas'),
+}, (t) => ({
+  orgScopedId: uniqueIndex('services_org_id_key').on(t.orgId, t.id),
+  durationRange: check('services_duration_range', sql`${t.durationMins} between 5 and 1440`),
+  priceNonNegative: check('services_price_non_negative', sql`${t.priceHalalas} >= 0`),
+}))
 
 export const jobCards = pgTable(
   'job_cards',
@@ -627,6 +636,10 @@ export const qualityControl = pgTable('quality_control', {
   checklist: jsonb('checklist').notNull().default(sql`'[]'::jsonb`),
   /** `pass` · `return`; null on rows from before 0144. */
   result: varchar('result', { length: 16 }),
+  /** The road test (`drizzle/0205`): metres driven, and the odometer after.
+   *  Null when none was recorded. */
+  roadTestM: integer('road_test_m'),
+  odometerAfterKm: integer('odometer_after_km'),
 }, (t) => ({ byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId) }))
 
 /* ── CC-08: customer notification on every job move ── */

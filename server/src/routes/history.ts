@@ -34,7 +34,7 @@ import { withTenant, type Principal } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission, redact } from '../security/permissions'
 import { activitiesOf } from '../security/sod'
-import { collectionByKey, COLLECTIONS } from '../registry'
+import { collectionByKey, COLLECTIONS, REDACTIONS } from '../registry'
 import * as history from '../modules/history/history.service'
 import type { RouteDeps } from './collections'
 
@@ -52,7 +52,7 @@ interface HistoryEntry {
   activities: string[]
 }
 
-function presentEntry(principal: Principal, row: history.AuditTrailRow): HistoryEntry {
+function presentEntry(principal: Principal, collectionKey: string, row: history.AuditTrailRow): HistoryEntry {
   return {
     id: row.id,
     actorId: row.actorId,
@@ -61,10 +61,10 @@ function presentEntry(principal: Principal, row: history.AuditTrailRow): History
     at: row.ts ? new Date(row.ts).toISOString() : null,
     reason: row.reason ?? null,
     /* Defence in depth: the trail's snapshots pass through the same redaction
-     * the live rows do, so a field a role may not see on the record is not
+     * the live rows do, the collection's own rules included, so a field a role may not see on the record is not
      * handed back through its history either. */
-    before: redact(principal, wrap(row.before)),
-    after: redact(principal, wrap(row.after)),
+    before: redact(principal, wrap(row.before), REDACTIONS[collectionKey]),
+    after: redact(principal, wrap(row.after), REDACTIONS[collectionKey]),
     activities: activitiesOf(history.trailFactOf(row)),
   }
 }
@@ -94,7 +94,7 @@ function registerOne(
 
     return withTenant(deps.db, principal, async (tx) => {
       const { entityId, rows } = await history.readRecordTrail(tx, def, id)
-      const entries = rows.map((row) => presentEntry(principal, row))
+      const entries = rows.map((row) => presentEntry(principal, def.key, row))
       return { entityId, entries, sodConflicts: history.trailConflictsIn(rows.map(history.trailFactOf)) }
     })
   })

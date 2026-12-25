@@ -8,9 +8,9 @@ import { expectNoEndpointText } from '../not-available'
  *  The boards are `BookAppointment{,.Mobile}.dc.html`; the screen takes the
  *  canvas name and is routed at `/book-appointment`.
  *
- *  SCOPE. Both compositions on the demo build. Multi-service picking with
- *  durations and a price, the notes and the booking number are deliberately
- *  absent; see WAVE-0. The reminder ticks and the closed day need a server,
+ *  SCOPE. Both compositions on the demo build. Its services carry no time or
+ *  price, so the totals and the booking number are pinned in
+ *  `book-appointment-page.test.tsx` and the live spec. The reminder ticks and the closed day need a server,
  *  and are pinned in `book-appointment-page.test.tsx`.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
@@ -49,9 +49,11 @@ test.describe('BookAppointment — desktop', () => {
       // Customer & vehicle, service, day & time — then the summary.
       await expect(main.locator('form section h2')).toHaveCount(3)
       await expect(main.locator('form aside h2')).toHaveCount(1)
-      // The service tiles, the day strip and the time grid.
-      await expect(main.getByRole('radiogroup')).toHaveCount(3)
-      await expect(main.getByRole('radiogroup').nth(1).getByRole('radio')).toHaveCount(7)
+      // The service tiles, the day strip and the time grid; the note.
+      await expect(main.getByRole('group').getByRole('checkbox')).toHaveCount(8)
+      await expect(main.getByRole('radiogroup')).toHaveCount(2)
+      await expect(main.getByRole('radiogroup').first().getByRole('radio')).toHaveCount(7)
+      await expect(main.locator('form aside textarea[name="notes"]')).toHaveCount(1)
       // One submit: the confirm.
       await expect(main.locator('button[type="submit"]')).toHaveCount(1)
       await expectNoEndpointText(page)
@@ -64,8 +66,8 @@ test.describe('BookAppointment — desktop', () => {
     const { context, page } = await open(browser, info)
     try {
       // The second day: today's early times may have passed.
-      await page.locator('main [role="radiogroup"]').nth(1).getByRole('radio').nth(1).click()
-      const slot = page.locator('main [role="radiogroup"]').nth(2).getByRole('radio').nth(4)
+      await page.locator('main [role="radiogroup"]').nth(0).getByRole('radio').nth(1).click()
+      const slot = page.locator('main [role="radiogroup"]').nth(1).getByRole('radio').nth(4)
       await slot.click()
       await expect(slot).toHaveAttribute('aria-checked', 'true')
       await expectNoEndpointText(page)
@@ -82,14 +84,16 @@ test.describe('BookAppointment — desktop', () => {
       await form.locator('input[name="plate"]').fill('RUH 1234')
       await form.locator('select[name="vehicleBrand"]').selectOption('toyota')
       await form.locator('select[name="vehicleYear"]').selectOption('2020')
-      const service = form.getByRole('radiogroup').first().getByRole('radio').first()
-      await service.click()
-      await expect(service).toHaveAttribute('aria-checked', 'true')
+      const services = form.getByRole('group').getByRole('checkbox')
+      for (const index of [0, 1]) {
+        await services.nth(index).click()
+        await expect(services.nth(index)).toHaveAttribute('aria-checked', 'true')
+      }
       await form.locator('input[name="bay"]').fill('Bay 1')
-      const day = form.getByRole('radiogroup').nth(1).getByRole('radio').nth(1)
+      const day = form.getByRole('radiogroup').nth(0).getByRole('radio').nth(1)
       await day.click()
       await expect(day).toHaveAttribute('aria-checked', 'true')
-      const slot = form.getByRole('radiogroup').nth(2).getByRole('radio').nth(4)
+      const slot = form.getByRole('radiogroup').nth(1).getByRole('radio').nth(4)
       await slot.click()
       await expect(slot).toHaveAttribute('aria-checked', 'true')
       await form.locator('button[type="submit"]').click()

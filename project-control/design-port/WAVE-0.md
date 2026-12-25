@@ -1187,49 +1187,46 @@ as an "alternate dashboard view", with no board, and it sums revenue from the pa
 
 ### Screens — QualityCheck
 
-Ported by T1 onto `WorkshopQC` at `/workshop-qc`, both compositions, against
+`WorkshopQC` at `/workshop-qc`, both compositions, against
 `project/workshop-flow/QualityCheck{,.Dark,.Mobile,.Mobile.Dark}.dc.html` — **not** the older
 `project/QualityCheck.dc.html`. The two dark boards differ from their light pair only in colour, so
 two compositions cover four boards. `QualityCheck ↔ WorkshopQC` is in both alias maps.
 
-#### What the boards draw that the data cannot hold
+First ported on 2026-11-03, replaced by the Flow Screens restyle later that month, and ported again
+on 2026-12-25 (BOARD-045). This section describes the screen as it stands now.
 
-- **The road-test tiles — distance (6.4 km) and odometer-after (48,216 km).** No column holds a
-  road-test distance, and the only odometer a job card carries is the check-in reading; a reading
-  after the drive would be a number made up. Omitted. The quadrant spec asserts no `km` figure
-  appears. **Owner question:** should a QC attempt record a road-test distance and an odometer
-  reading after the drive? That is a column on `quality_control` and a field on `qcResultBody`.
-- **The boards' seven points** (warning lights, service-reminder reset, old parts bagged …). The
-  server records a QC attempt against the garage's checklist by `key` and refuses any key not on it
-  (`server/src/routes/qc-results.ts`), so the screen keeps the garage's list — `workshop.qcChecklist`,
-  or the standard six. A garage that wants the boards' points sets them in that decision. Not a gap
-  in the data; a deliberate non-adoption, same reasoning as Inspection's checklist.
-- **Each row's second line in the other script.** The app speaks one language at a time; the label
-  is the garage's `labelAr` in Arabic where it gave one, else the dictionary's.
-- **The reviewer's job title** («مشرف الورشة»). The subtitle names the signed-in user and their
-  role, which is who `POST /jobs/:id/qc-result` records as `inspectedBy`.
+#### Owner decisions, 2026-12-25
 
-#### What the boards draw that turned out to be real
+- **The road test is recorded.** `quality_control.road_test_m` and `odometer_after_km` (migration
+  0205), both optional. The board draws two read-only tiles; here they are the two fields the figures
+  are typed in. The server refuses an odometer below the card's check-in reading, and the screen says
+  so before anything is sent. The figure stays on the check: `odometer_readings` and the vehicle's
+  mileage are still written by check-in, the walkaround and delivery alone.
+- **A tick box per point**, as drawn, replacing OK / Monitor / Needs repair. The record holds passed
+  or not passed, so the screen now shows exactly what is saved.
+- **The board's seven points** are the standard list (`DEFAULT_QC_CHECKLIST`) for a workshop that has
+  not set `workshop.qcChecklist`. Results already recorded keep the points they were recorded with.
 
-- **The notes box** is the QC attempt's own `notes` (`qcResultBody.notes`): sent with a pass, and
-  required as the reason on a return — the server refuses a return without one. The old screen had
-  a separate "why does it go back" field; there is now one box, as the boards draw, with a hint line
-  saying a return needs it. The Return button stays disabled until it holds text.
-- **The verdict chip** (Ready for delivery / Items remaining), the count and the progress bar are
-  all derived from the ticks; the bar is a real `progressbar` with translated `aria-label`.
-- **The vehicle and plate in the header**, read off the `vehicles` row the way Inspection does;
-  absent when the lookup does not answer.
+#### Differences from the boards
+
+- **The reviewer's job title** («مشرف الورشة») is the signed-in user's role, which is who
+  `POST /jobs/:id/qc-result` records as `inspectedBy`. Once a pass is on file the line names whoever
+  recorded it. On the phone it is under the page title, not in the navy bar.
+- **The phone also takes the two road-test figures**, which its board leaves to the notes.
+- **The return button is off until the notes hold a reason**; the server refuses a return without one.
+  The board draws one notes box for both decisions, and so does the screen.
+- **The rail has six steps**, not the desktop board's five, as on every stage screen.
+- **The page keeps the name `Quality Check`**, the stepper's own word.
 
 #### Kept although the boards do not draw them
 
-The segregation-of-duties notice, the server-computed audit trail, the work summary and the
-assigned technician. They are real controls and real reads on the QC step; dropping them to match a
-board would lose the only client-side surface of the SOD rule. They sit under the aside on the
-desktop and under the notes on the phone. The `repair → qc` hand-over button also stays (the boards
-draw only the `qc` stage's two moves).
+The segregation-of-duties notices, the server-computed audit trail, the work summary, the assigned
+technician and the recorded result. They are real controls and real reads on the QC step; dropping
+them to match a board would lose the only client-side surface of the SOD rule. The `repair → qc`
+hand-over button also stays (the boards draw only the `qc` stage's two moves).
 
-A failed checklist read no longer falls back to the standard six on a live build — a garage with its
-own list would have been shown points the server then refuses. It shows `ErrorState` with a retry.
+A failed checklist read shows `ErrorState` with a retry on a live build, never the standard seven: a
+garage with its own list would tick points the server then refuses.
 
 #### Found on the way
 
@@ -1244,18 +1241,12 @@ own list would have been shown points the server then refuses. It shows `ErrorSt
 
 #### Added to the Arabic catalog (QualityCheck)
 
-Two keys lifted from `QualityCheck.dc.html`, which writes them in both scripts — `QC progress` →
+Lifted from `QualityCheck.dc.html`, which writes them in both scripts — `Road test`, `QC progress` →
 تقدم فحص الجودة and `Items remaining` → بنود متبقية — and one hint, `Required to return the car to
 repair.` → مطلوبة لإعادة السيارة إلى الإصلاح. Everything else was reused (P6): the title is the
 existing `Quality Check` → فحص الجودة, which is also the stepper's word, rather than `Quality
 check` → ضبط الجودة, so the screen uses one term for itself.
 
-#### The phone board draws no nav opener either
-
-`/workshop-qc` joins `OWNS_MOBILE_CHROME` in the same commit that gives it `MobileSubHeader` over
-one scroller over `MobileActionBar` (Return as the secondary action, Approve as the primary). The
-menu button in the header is the tablet gate's requirement, not a reskin. 16 tablet-gate tests pass
-for the route.
 **Staff — DONE** (`Staff-Directory`, `/staff-directory`, also `/hr-management`; boards `Staff{,.Mobile}.dc.html`).
 **Mapping corrected from the brief:** `Staff` is **not** `Staff-Scheduling`. The board draws a directory — a
 person, a role, a nationality chip, a document line — and no roster, shift or schedule anywhere; the
@@ -1577,7 +1568,7 @@ needed: `data/generated/rbac.ts` 62 kB source, `SessionProvider.tsx` 41 kB, `gen
 
 **T3 (`Main` → `Dashboard`) is done;** see *Screens — Main* above. Section 1 reads 8 of 8 once the sibling ports of `QualityCheck` and `Delivery` are also in (`Estimate` landed first; ledger 66 with both in).
 
-**T1 done 2026-11-03: `QualityCheck` → `WorkshopQC` is ported, both compositions** — see *Screens — QualityCheck* above for the owner question (should a QC attempt record a road-test distance and an odometer-after?) and what was kept. The ledger dropped by one with it.
+**T1 done 2026-11-03: `QualityCheck` → `WorkshopQC` is ported, both compositions** — see *Screens — QualityCheck* above for the owner's decisions of 2026-12-25 and what was kept. The ledger dropped by one with it.
 **T2 done 2026-11-03: `Delivery` → `WorkshopDelivery` is ported, both compositions** — see *Screens — Delivery* above for the two owner questions (Apple Pay as a payment method; the stored handover checklist versus the board's six) and what was omitted. The ledger dropped by one with it.
 > **T8 claimed (2026-11-03):** a session has taken `LeaveRequests` (`/leave-requests`), `Staff` (`/staff-scheduling`) and, last, `PayrollPrep` (`/payroll-management`) — section 14, People & HR. Do not start them.
 > **T8 PayrollPrep claimed (2026-11-04):** a follow-on session has taken `PayrollPrep` (`/payroll-management`), as a reskin (runs list, create run, add line, post and commissions stay reachable). Do not start it.
@@ -1815,7 +1806,9 @@ linking to its owning screen: **Integrations** (integration-center entries that 
 with their real status badge), **Subscription** (`subscriptionApi` plan name — moved here from
 the workshop-profile card), **Audit log** (`GET /audit-log?limit=3`). Omitted, not stubbed:
 - **Users & roles card** — its target `SettingsRoles` is class C, unsettled by T5.
-- **Price list & labour rates card** — still no source located.
+- **Price list & labour rates card** — half served since 2026-12-25: *Services & prices*
+  (`/booking-services`, migration 0204) lists what a booking can pick and its price. Labour rates
+  still have no source.
 - **Per-card status chips** (مكتمل / دعوات / تجديد قريب / محدّث / نشطة) — no field holds them.
 - **Currency and Hijri/Gregorian line** on the tax card — not a recorded setting.
 - **Pending-invitations count, "1 awaiting WhatsApp approval", certificate-days on the card.**
@@ -3189,10 +3182,15 @@ The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
 workshop's opening hours, a customer's saved vehicles, a suggested bay and technician, the two
 reminders, service tiles and the board's confirmation. What still differs:
 
-- **Needs a database change, not built.** Notes (a booking has no field for them), several services on
-  one booking, a duration and price per service (the services list has neither, so the estimated price
-  is not shown), and a booking number.
-- **Duration** is typed, one hour to start with. The board adds it up from the services.
+- **Built the same day, with migration 0204.** Notes, several services on one booking, their duration
+  and price, and a booking number. This entry used to list them as needing a database change.
+  - A workshop enters each service's time and price on a new screen, *Services & prices*
+    (`/booking-services`, opened from Settings). No board draws that screen.
+  - A service with no price is not guessed: the total says "from", and with no price at all it says so.
+    Prices are before VAT and the page says so; the board prints no VAT wording.
+  - Only new bookings are numbered (`APT-26-00001`, per workshop per year). Older ones show no number.
+  - A repeating booking makes several, so its confirmation shows no single number.
+- **Duration** adds up from the services and can still be changed, as a visit may need longer.
 - **Hours.** Closed days and times outside the hours are not offered. With no hours set, 7:00 AM to
   9:00 PM is. The server itself still checks only that the bay is free.
 - **Times.** Without a bay, a time is taken when every bay is. A time that has passed, or whose visit
@@ -3213,7 +3211,8 @@ reminders, service tiles and the board's confirmation. What still differs:
 - **Added:** the repeat controls, and "Book another" on the confirmation.
 - **Arabic for "bay"** is «مسار الخدمة», the app's word, not the board's «منصة».
 - **One language** for field labels, the words on the time tiles, and hints.
-- **Owner decision (2026-12-25).** Accepted, all of the above.
+- **Owner decision (2026-12-25).** Accepted, as the list stood before migration 0204. The same day the
+  owner chose where prices are kept (the services list), migration 0204, and numbers for new bookings only.
 
 ## Correction — main's parallel port won, 2026-11-22
 

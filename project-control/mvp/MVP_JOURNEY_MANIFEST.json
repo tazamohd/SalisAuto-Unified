@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 471,
-    "endpointsInRegistry": 1603,
+    "screensInScopeLedger": 472,
+    "endpointsInRegistry": 1612,
     "excludedScreens": 77,
-    "supportingMvpScreens": 253,
+    "supportingMvpScreens": 254,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 253,
+      "mvpScreensNotOnAJourney": 254,
       "full": 139,
       "reference": 28
     }
@@ -44,6 +44,7 @@
         "D-SystemIntegrations",
         "D-Templates",
         "D-UsersTeams",
+        "D-Booking-Services",
         "D-Notification-Settings",
         "D-System-Status",
         "F-001",

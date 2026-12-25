@@ -241,7 +241,7 @@ const lastLines = (proc, n = 3) =>
 async function canConnect(url) {
   let postgres
   try {
-    postgres = createRequire(join(SERVER, 'package.json'))('postgres')
+    postgres = createRequire(join(SERVER, 'package.json'))('postgres').default
   } catch {
     return false
   }
@@ -386,7 +386,7 @@ async function provisionDatabase() {
 async function probeAppRole() {
   let postgres
   try {
-    postgres = createRequire(join(SERVER, 'package.json'))('postgres')
+    postgres = createRequire(join(SERVER, 'package.json'))('postgres').default
   } catch (cause) {
     return { probed: false, reason: `could not load the postgres driver from server/node_modules: ${cause.message}` }
   }
@@ -467,18 +467,28 @@ async function runServerSuite() {
 
   const outFile = join(mkdtempSync(join(tmpdir(), 'release-gates-')), 'vitest.json')
   const started = Date.now()
-  const vitestArgs = ['run', '--reporter=json', `--outputFile=${outFile}`]
+  /* vitest exits 1 on an error thrown outside any test, but its JSON report
+   * says `success: true` and never mentions it. The second reporter writes
+   * those errors down, so a run that failed with no failing test says why. */
+  const unhandledFile = join(dirname(outFile), 'unhandled-errors.json')
+  const vitestArgs = [
+    'run',
+    '--reporter=json',
+    `--outputFile.json=${outFile}`,
+    '--reporter=./scripts/unhandled-errors-reporter.mjs',
+  ]
+  const vitestEnv = { ...process.env, UNHANDLED_ERRORS_FILE: unhandledFile }
   const proc = await (canUseLocalVitest
     ? spawnAsync(process.execPath, [vitestEntry, ...vitestArgs], {
         cwd: SERVER,
-        env: process.env,
+        env: vitestEnv,
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
         timeout: suiteTimeoutMs,
       })
     : spawnAsync(IS_WIN ? 'npx.cmd' : 'npx', ['vitest', ...vitestArgs], {
         cwd: SERVER,
-        env: process.env,
+        env: vitestEnv,
         shell: IS_WIN,
         timeout: suiteTimeoutMs,
       }))
@@ -532,6 +542,7 @@ async function runServerSuite() {
     command,
     roleProbe,
     exitCode: proc.status,
+    unhandledErrors: readJson(unhandledFile) ?? [],
     durationSeconds: Math.round((Date.now() - started) / 100) / 10,
     files: report.testResults?.length ?? 0,
     total: report.numTotalTests ?? 0,
@@ -1793,6 +1804,7 @@ async function main(database) {
             skipped: suite.skipped,
             durationSeconds: suite.durationSeconds,
             exitCode: suite.exitCode,
+            unhandledErrors: suite.unhandledErrors,
             rowLevelSecurity: {
               applicationRole: suite.roleProbe.role,
               superuser: suite.roleProbe.superuser,

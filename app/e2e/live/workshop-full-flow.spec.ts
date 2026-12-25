@@ -454,12 +454,12 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       /* ---- QC, passed by the QC inspector (`jobcards:a` without `e`). */
       const qc = await as(QC)
       await qc.goto(`/workshop-qc?id=${encodeURIComponent(code)}`)
-      for (const check of ['Repair Verified', 'Fluids Topped', 'Test Drive', 'Cleaned', 'Final Inspection', 'Documents Ready']) {
-        const ok = qc.getByRole('radiogroup', { name: check, exact: true }).getByRole('radio', { name: /^OK\b/ })
-        await ok.click()
-        await expect(ok).toHaveAttribute('aria-checked', 'true')
+      for (const check of ['All repair items verified', 'Fluids topped up', 'Road test passed', 'No warning lights on dash', 'Service reminder reset', 'Vehicle cleaned inside & out', 'Old parts bagged for customer']) {
+        await qc.getByRole('checkbox', { name: check, exact: true }).check()
       }
-      await expect(qc.getByText('6/6', { exact: true })).toBeVisible()
+      await expect(qc.getByText('7 / 7', { exact: true })).toBeVisible()
+      await qc.getByLabel('Distance').fill('6.4')
+      await qc.getByLabel('Notes').fill('No squeal under braking')
       await qc.getByRole('button', { name: 'Approve QC' }).click()
       await expect(qc).toHaveURL(/\/workshop-delivery\?id=/)
       await expectCardAt(manager, managerToken, code, 'delivery')

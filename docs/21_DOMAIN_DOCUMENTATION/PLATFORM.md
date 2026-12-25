@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 57 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 58 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -495,6 +495,7 @@ stateDiagram-v2
 | D-SystemIntegrations | `/system-integrations` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | data-backed | yes | yes | yes | verified | yes |
 | D-UsersTeams | `/users-teams` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Booking-Services | `/booking-services` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Notification-Settings | `/notification-settings` | app | data-backed | yes | yes | yes | verified | yes |
 | D-System-Status | `/system-status` | app | data-backed | yes | yes | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | data-backed | yes | yes | yes | verified | yes |
@@ -531,7 +532,7 @@ stateDiagram-v2
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 of 57 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **5 of 58 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -96,6 +96,11 @@ export async function loadBill(tx: Tx, ref: string, options: { forUpdate?: boole
   return row
 }
 
+const EDITED_BY_POSTER = {
+  en: 'The person who edited this bill cannot also post it.',
+  ar: 'لا يمكن لمن عدّل هذه الفاتورة أن يرحّلها أيضًا. يجب أن يرحّلها شخص آخر.',
+}
+
 /** Refuses the post when `principal` ever edited this draft. The recorder and
  *  last-editor columns are checked by the caller; this is the audit-trail half
  *  that sees an edit a later edit overwrote. 403 forbidden, the status
@@ -103,7 +108,7 @@ export async function loadBill(tx: Tx, ref: string, options: { forUpdate?: boole
  *  RLS, org-scoped: the read cannot see another tenant's rows. */
 async function requireNotAnEditor(tx: Tx, principal: Principal, billId: string): Promise<void> {
   if (await repo.hasEditedBill(tx, billId, principal.userId)) {
-    throw forbidden('The person who edited this bill cannot also post it.')
+    throw forbidden(EDITED_BY_POSTER.en, EDITED_BY_POSTER)
   }
 }
 

@@ -308,6 +308,7 @@ export function StageHeader({
   breadcrumb,
   rail,
   dual,
+  subtitle,
   className,
 }: {
   stage: WorkshopStage
@@ -332,6 +333,8 @@ export function StageHeader({
    *  المركبة». A screen opts in once its board is ported; the phone app bar
    *  keeps the single-language title, which is all its one line can hold. */
   dual?: boolean
+  /** Already translated: the line under the title, such as who is reviewing. */
+  subtitle?: string
   className?: string
 }) {
   const { t, rtl, ar } = usePreferences()
@@ -351,6 +354,7 @@ export function StageHeader({
       <PageHeader
         title={dual ? biLabelBoth(title, rtl, ar) : title}
         titleEn={dual ? undefined : titleEn}
+        subtitle={subtitle ? <>{subtitle}</> : undefined}
         compact={isMobile}
         breadcrumb={isMobile ? undefined : (breadcrumb ?? stageCrumbs(title, job))}
       >

@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 904 relationships in the model, **496 are backed by a database foreign key** and **408 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 908 relationships in the model, **499 are backed by a database foreign key** and **409 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -153,7 +153,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-TYRE-MEASUREMENTS-TYRE-ID | `tyre_measurements` | `tyre_id` | `tyres` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-TYRE-MEASUREMENTS-TYRE-SET-ID | `tyre_measurements` | `tyre_set_id` | `tyre_sets` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-TYRE-MEASUREMENTS-JOB-CARD-ID | `tyre_measurements` | `job_card_id` | `job_cards` | many-to-one | optional | DECLARED (FK) | no |
-| REL-SERVICES-ORG-ID | `services` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-SERVICES-ORG-ID | `services` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-SERVICES-BRANCH-ID | `services` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-JOB-CARDS-ORG-ID | `job_cards` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-JOB-CARDS-BRANCH-ID | `job_cards` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
@@ -286,6 +286,10 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-APPOINTMENTS-BAY-ID | `appointments` | `bay_id` | `service_bays` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-APPOINTMENTS-TECHNICIAN-ID | `appointments` | `technician_id` | `technicians` | many-to-one | optional | **INFERRED** | no |
 | REL-APPOINTMENTS-SERIES-ID | `appointments` | `series_id` | `appointment_series` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-APPOINTMENT-SERVICES-ORG-ID | `appointment_services` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-APPOINTMENT-SERVICES-BRANCH-ID | `appointment_services` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-APPOINTMENT-SERVICES-APPOINTMENT-ID | `appointment_services` | `appointment_id` | `appointments` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-APPOINTMENT-SERVICES-SERVICE-ID | `appointment_services` | `service_id` | `services` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-APPOINTMENT-SERIES-ORG-ID | `appointment_series` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-APPOINTMENT-SERIES-BRANCH-ID | `appointment_series` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPOINTMENT-SERIES-CUSTOMER-ID | `appointment_series` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
