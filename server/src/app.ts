@@ -103,6 +103,7 @@ import { registerJobTotalsRoutes } from './routes/job-totals'
 /* CC-02: expected duration advice and the comeback link. */
 import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
+import { registerTechnicianKpiRoutes } from './routes/technician-kpis'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
@@ -1071,6 +1072,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalRoutes(api, { db: deps.db })
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
+      registerTechnicianKpiRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, {
         db: deps.db,

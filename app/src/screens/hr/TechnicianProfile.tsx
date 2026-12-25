@@ -12,8 +12,11 @@ import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { TechnicianKpis } from '@/components/workforce/TechnicianKpis'
+import { technicianKpiApi } from '@/data/repository/apis-technician-kpis'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useRecord, type RowOf } from '@/data/useCollection'
 import { jobStatusFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
 
@@ -29,13 +32,12 @@ const FINISHED = new Set(['completed', 'delivered'])
  *  Opened from the technician list as `?tech=<id or name>` and fetched by that
  *  reference (`useRecord`), never found in page 1 of the list (DEF-002).
  *
- *  The design also draws clocked and billed hours, an efficiency figure, a
- *  daily-hours chart, a time log and certificates with expiry dates. None of
- *  those is held on the technician record or any collection this screen can
- *  read — the time clock is its own screen and certificates have no table —
- *  so each is a `NotAvailable` region rather than drawn from constants, as is
- *  the board's suggestion card. The jobs are
- *  the job cards whose `assignedTechId` is this technician, read with a
+ *  Clocked, billed and scheduled hours and utilisation come from the KPI
+ *  series, for roles with `hr:v` on a live server. The design also draws a
+ *  time log, comebacks and certificates with expiry dates; none is served
+ *  per technician here, so each is a `NotAvailable` region rather than drawn
+ *  from constants, as is the board's suggestion card. The jobs are the job
+ *  cards whose `assignedTechId` is this technician, read with a
  *  server-side filter. */
 export function TechnicianProfile({
   techRef,
@@ -48,6 +50,8 @@ export function TechnicianProfile({
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
+  const { can } = useSession()
+  const kpiApi = can('hr', 'v') ? technicianKpiApi : null
   const record = useRecord('technicians', techRef, { naturalKey: (row) => row.name })
   const tech = record.data as Tech | undefined
   const techId = tech?._id
@@ -165,10 +169,17 @@ export function TechnicianProfile({
       </div>
       {isMobile ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
 
-      <NotAvailable
-        title="This week: hours, efficiency and comebacks"
-        reason="Clocked and billed hours, efficiency and comebacks are not held per technician and week yet, so none is shown."
-      />
+      {kpiApi && techId ? (
+        <TechnicianKpis
+          queryKey={['technician-kpis', techId]}
+          load={(bucket) => kpiApi.series(techId, bucket)}
+        />
+      ) : (
+        <NotAvailable
+          title="Hours and utilisation"
+          reason="Technician hours need a live server and HR view access."
+        />
+      )}
 
       <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
         <KpiCard label={t('Active Jobs')} labelEn="Active Jobs" value={String(tech.jobs ?? 0)} />
@@ -234,8 +245,8 @@ export function TechnicianProfile({
             )}
           </Card>
           <NotAvailable
-            title="Daily hours and today's time log"
-            reason="Daily hours and the time log are not available per technician yet."
+            title="Today's time log and comebacks"
+            reason="The time log and comebacks are not shown on this profile yet."
           />
           <NotAvailable
             title="Certificates"

@@ -238,3 +238,4 @@ export * from './zatca-admin'
 /* -- HR: employee cost breakdown -- */
 export * from './employee-cost'
 /* -- end employee cost breakdown -- */
+export * from './technician-kpis'
