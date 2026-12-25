@@ -26,9 +26,7 @@ export type AuditMeta = Partial<RequestMeta>
 const sameWork = (text: string) => text.trim().toLocaleLowerCase()
 
 /** What the customer turned down and has not approved since, each work named
- *  once however often it was refused. A line staff declined stays on its
- *  estimate, so it can be approved work and declined work at once: both are
- *  said, because the technician has to ask before fitting it. */
+ *  once however often it was refused. */
 async function declinedWork(tx: Tx, jobCardId: string): Promise<JobDeclinedWork[]> {
   const declined = new Map<string, JobDeclinedWork>()
   for (const row of await repo.listDeclinedWork(tx, jobCardId)) {

@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1296,
-    "cases": 12406,
+    "suites": 1297,
+    "cases": 12417,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 973,
       "FINANCIAL_INTEGRITY": 799,
       "SECURITY": 364,
-      "UNIT_OR_API": 8974,
-      "CONTRACT": 747,
+      "UNIT_OR_API": 8983,
+      "CONTRACT": 749,
       "DATA_FIDELITY": 23
     }
   },
@@ -2369,6 +2369,11 @@
           "method": "POST",
           "path": "/api/v1/estimates/${estimate._id}/lines/${line!.id}/decline",
           "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
         },
         {
           "method": null,
@@ -12360,6 +12365,31 @@
       "caseCount": 12,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-DETAIL-DECLINE-LINE-TEST-TSX",
+      "file": "app/tests/component/estimate-detail-decline-line.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateDetail — declining a line"
+      ],
+      "cases": [
+        "says what will happen, then shows the lower total and the line as taken off",
+        "takes off a line that was declined while still on the estimate",
+        "offers it on no line once the customer has signed"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-PRINT-VALIDITY-TEST-TSX",
@@ -37736,9 +37766,10 @@
       ],
       "cases": [
         "issues a link, runs the full public flow, then refuses a second sign",
+        "refuses a signature when the estimate changes while it is being sent",
         "refuses a sign without a verified OTP challenge"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -38841,6 +38872,10 @@
       "cases": [
         "creates a tracked declined job carrying the line value and reason",
         "refuses a second decline of the same line while the first is still active",
+        "takes the line off the estimate and lowers its totals",
+        "keeps the discount, never more than what is left",
+        "takes off a line declined while it still stayed on, under the record it has",
+        "refuses the last line, and changes nothing",
         "advisor — who lacks estimates:a — cannot decline a line",
         "refuses a line id that does not belong to the estimate",
         "declines every line, skipping one already tracked",
@@ -38850,7 +38885,7 @@
         "a customer-scoped principal sees none of it, even with estimates:v",
         "sums lost and recovered revenue server-side"
       ],
-      "caseCount": 10,
+      "caseCount": 14,
       "touches": [
         {
           "method": "POST",
@@ -38868,14 +38903,19 @@
           "norm": "estimates/*/lines/*/decline"
         },
         {
-          "method": "PATCH",
+          "method": "GET",
           "path": "/estimates/${estimate._id}",
           "norm": "estimates/*"
         },
         {
-          "method": "POST",
-          "path": "/estimates/${estimate._id}/reject",
-          "norm": "estimates/*/reject"
+          "method": null,
+          "path": "/estimates/${estimate._id}/lines/${line.id}/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": "PATCH",
+          "path": "/declined-jobs/${record._id}",
+          "norm": "declined-jobs/*"
         },
         {
           "method": "GET",
@@ -38884,8 +38924,13 @@
         },
         {
           "method": "PATCH",
-          "path": "/declined-jobs/${id}",
-          "norm": "declined-jobs/*"
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/reject",
+          "norm": "estimates/*/reject"
         },
         {
           "method": "POST",
@@ -38906,6 +38951,7 @@
       "touchesRoles": [
         "advisor",
         "manager",
+        "test",
         "customer"
       ]
     },
@@ -40072,6 +40118,7 @@
         "keeps the lines, total and signature the customer signed",
         "does not take a released finding, or go out for signature again",
         "keeps the discount the customer signed for",
+        "takes no declined line, so the total signed for stands",
         "refuses an edit to a rejected estimate",
         "is saved by an edit and can be taken off again",
         "stops a lapsed quote being sent until it has a new date",
@@ -40081,6 +40128,7 @@
         "refuses a line of another estimate (409) and the same line twice (400)",
         "still gets the customer’s answer after the lines were saved again",
         "goes back to the advisor when its line is taken off",
+        "is open again when its line is declined before it was released",
         "is linked to the line raised for it, once, and let go with it",
         "must be on the estimate’s own job card, and be something to offer",
         "cannot be released onto an estimate when a line already stands for it",
@@ -40090,7 +40138,7 @@
         "may be raised again when the line it names is gone",
         "does not deadlock when one advisor saves the draft while another releases it"
       ],
-      "caseCount": 20,
+      "caseCount": 22,
       "touches": [
         {
           "method": null,
@@ -40139,13 +40187,13 @@
         },
         {
           "method": "POST",
-          "path": "/api/v1/estimates/:id/reject",
-          "norm": "estimates/*/reject"
+          "path": "/api/v1/estimates/:id/lines/:lineId/decline",
+          "norm": "estimates/*/lines/*/decline"
         },
         {
           "method": "POST",
-          "path": "/api/v1/estimates/:id/lines/:lineId/decline",
-          "norm": "estimates/*/lines/*/decline"
+          "path": "/api/v1/estimates/:id/reject",
+          "norm": "estimates/*/reject"
         },
         {
           "method": "POST",
@@ -57813,7 +57861,8 @@
         "refuses while a hold is open, and moves once it is released",
         "refuses quality check until every approved line is marked done",
         "names the work the customer declined, and drops it once it is quoted again and approved",
-        "keeps a refusal the same estimate also has approved work for",
+        "takes a line staff decline off the work, and still names the refusal",
+        "drops the refusal when the customer changes their mind and the line goes back on",
         "lets a line be taken back, and only marks lines while the card is at repair",
         "allows supplementary work to go back to the estimate, and holds repair while it is open",
         "refuses invoiced with no issued invoice, then moves by itself when one is issued",
@@ -57826,7 +57875,7 @@
         "hides a card from a technician it is not assigned to",
         "lets repair start without a signed estimate"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": "POST",

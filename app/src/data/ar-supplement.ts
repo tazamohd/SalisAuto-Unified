@@ -5329,5 +5329,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Not applicable to this vehicle": "لا ينطبق على هذه المركبة",
   "Released to the customer, so the result can no longer change.": "أُصدرت للعميل، لذا لم يعد بالإمكان تغيير النتيجة.",
   "Other findings": "ملاحظات فحص أخرى",
+  "It comes off the estimate, the total goes down, and it is kept for follow-up.": "يُزال البند من عرض السعر، وينخفض الإجمالي، ويُحفظ للمتابعة.",
+  "An approval link already sent stops working, so send a new one.": "يتوقف رابط الموافقة المُرسل سابقًا عن العمل، لذا أرسل رابطًا جديدًا.",
+  "Declined and taken off": "مرفوض ومُزال من العرض",
+  "Not in the total.": "غير محتسب في الإجمالي.",
+  "Take off": "إزالة",
   "Mark each check below. A result is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ النتيجة فور اختيارها.",
 }

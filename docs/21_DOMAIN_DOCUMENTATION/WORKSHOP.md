@@ -184,7 +184,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 15 |
 | POST | `/api/v1/estimates` | estimates:c | explicit | — | 35 |
-| GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 13 |
+| GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 14 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 22 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 4 |
@@ -203,7 +203,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 4 |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | explicit | — | 1 |
-| GET | `/api/v1/estimates/export` | estimates:? | generated | — | 13 |
+| GET | `/api/v1/estimates/export` | estimates:? | generated | — | 14 |
 | GET | `/api/v1/gate-passes` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/gate-passes/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | explicit | — | 1 |

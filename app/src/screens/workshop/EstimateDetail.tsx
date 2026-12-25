@@ -14,8 +14,10 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove } from '@/data/rbac'
+import { estimateMayEdit } from '@contract'
 import { history, type EntityHistory } from '@/data/repository'
 import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
+import { serverMessage } from './delivery-api'
 import {
   approveEstimate,
   rejectEstimate,
@@ -38,6 +40,7 @@ type Estimate = RowOf<'estimates'> & {
   discountHalalas?: number
   submittedBy?: string | null
   approvedBy?: string | null
+  customerSignedAt?: string | null
 }
 
 /** A single estimate: its line items, its total, and the approve/reject
@@ -59,7 +62,7 @@ type Estimate = RowOf<'estimates'> & {
  *  inventing the numbers — the summary shows the server total and the honest
  *  line items instead. See `workshop-approval-gaps.test.ts`. */
 export function EstimateDetail() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const { role, can } = useSession()
   const toast = useToast()
@@ -155,15 +158,21 @@ export function EstimateDetail() {
   }
 
   /** Declines one line (Sprint 1, P0). Distinct from the whole-estimate
-   *  "Decline" action above it: this tracks one item for follow-up while the
-   *  rest of the estimate stays live, which is the point of the feature — a
+   *  "Decline" action above it: this takes one item off the estimate and tracks
+   *  it for follow-up while the rest stays live, which is the point of the feature — a
    *  customer who says no to the brake job but yes to the oil change should
    *  not turn the whole estimate into a rejection. */
   async function declineLine(line: EstimateLineRow) {
     if (!ref) return
     const ok = await confirm({
       title: 'Decline this line?',
-      description: `${line.description}. Tracked for advisor follow-up; the rest of the estimate is unaffected.`,
+      description: [
+        `${line.description}.`,
+        t('It comes off the estimate, the total goes down, and it is kept for follow-up.'),
+        ...(estimate?.status === 'sent'
+          ? [t('An approval link already sent stops working, so send a new one.')]
+          : []),
+      ].join(' '),
       icon: 'X',
       confirmLabel: 'Decline line',
       destructive: true,
@@ -178,10 +187,18 @@ export function EstimateDetail() {
       })
       toast.show({ title: t('Line declined'), description: line.description, error: true })
       void client.invalidateQueries({ queryKey: queryKeys.all('declinedJobs') })
+      void client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+      void client.invalidateQueries({ queryKey: queryKeys.all('inspectionFindings') })
+      void client.invalidateQueries({ queryKey: ['estimate-lines', ref] })
+      void client.invalidateQueries({ queryKey: ['estimate-history', ref] })
     } catch (cause) {
       toast.show({
         title: t('Could not decline'),
-        description: transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: serverMessage(
+          cause,
+          language,
+          transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.'))
+        ),
         error: true,
       })
     } finally {
@@ -234,6 +251,15 @@ export function EstimateDetail() {
     can('estimates', 'a') && !decided && estimateMayReject(estimate.status)
 
   const lineRows = lines.data?.rows ?? []
+  /* A signed estimate is settled, and the last line is declined by rejecting
+   * the whole estimate; the server refuses both. */
+  const mayDeclineLine = mayApprove && estimateMayEdit(estimate) && lineRows.length > 1
+  /* What was declined and taken off, so it does not simply vanish. */
+  const takenOff = lines.data
+    ? (declinedForEstimate.data ?? []).filter(
+        (row) => row.status !== 'approved_later' && !lineRows.some((line) => line.id === row.estimateLineId)
+      )
+    : []
 
   const sections: DetailSection[] = [
     {
@@ -241,7 +267,7 @@ export function EstimateDetail() {
       title: 'Line items',
       icon: 'Wrench',
       span: 'full',
-      children: lines.isLoading ? (
+      children: (<>{lines.isLoading ? (
         <Loading inline label="Loading line items..." />
       ) : lineRows.length ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -272,10 +298,9 @@ export function EstimateDetail() {
                     shows a badge, not a second decline button the server would
                     refuse. Gated on the same authority as the whole-estimate
                     decision — declining is deciding, not merely viewing. */}
-                {mayApprove ? (
-                  declined ? (
-                    <StatusBadge value="declined" label={t('Declined')} />
-                  ) : (
+                {/* A line declined before declining took it off can still be here. */}
+                {mayApprove && declined ? <StatusBadge value="declined" label={t('Declined')} /> : null}
+                {mayDeclineLine ? (
                     <Button
                       variant="outline"
                       size="sm"
@@ -283,9 +308,8 @@ export function EstimateDetail() {
                       onClick={() => void declineLine(line)}
                       disabled={decliningLine === line.id}
                     >
-                      {t(decliningLine === line.id ? 'Declining...' : 'Decline this line')}
+                      {t(decliningLine === line.id ? 'Declining...' : declined ? 'Take off' : 'Decline this line')}
                     </Button>
-                  )
                 ) : null}
               </li>
             )
@@ -301,7 +325,22 @@ export function EstimateDetail() {
               : t('This estimate has no line items yet.')
           }
         />
-      ),
+      )}
+      {takenOff.length > 0 ? (
+        <section className="mt-4 border-0 border-t border-solid border-border pt-3">
+          <h3 className="m-0 text-[13px] font-bold text-heading">{t('Declined and taken off')}</h3>
+          <p className="m-0 mt-0.5 text-[11px] text-muted">{t('Not in the total.')}</p>
+          <ul className="m-0 mt-1 flex list-none flex-col p-0">
+            {takenOff.map((row) => (
+              <li key={row._id} className="flex items-center gap-3 py-2">
+                <p className="m-0 min-w-0 flex-1 truncate text-[13px] text-body">{row.description}</p>
+                <Money sar={row.valueHalalas / 100} className="flex-shrink-0 text-[13px] text-muted" />
+                <StatusBadge value="declined" label={t('Declined')} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}</>),
     },
     {
       id: 'total',

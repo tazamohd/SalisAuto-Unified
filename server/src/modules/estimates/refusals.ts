@@ -10,6 +10,14 @@ export const ESTIMATE_REJECTED = {
   en: 'A rejected estimate cannot be edited. Raise a new estimate instead.',
   ar: 'لا يمكن تعديل عرض سعر مرفوض. أنشئ عرض سعر جديدًا بدلًا من ذلك.',
 }
+export const LAST_LINE = {
+  en: 'This is the only line left on the estimate. Reject the whole estimate instead.',
+  ar: 'هذا هو البند الوحيد المتبقي في عرض السعر. ارفض عرض السعر كاملًا بدلًا من ذلك.',
+}
+export const ESTIMATE_CHANGED = {
+  en: 'This estimate changed after the link was sent. Ask the garage for a new link.',
+  ar: 'تغيّر عرض السعر بعد إرسال الرابط. اطلب من الورشة رابطًا جديدًا.',
+}
 export const ESTIMATE_ALREADY_SIGNED = {
   en: 'The customer has already signed this estimate.',
   ar: 'وقّع العميل عرض السعر هذا بالفعل.',

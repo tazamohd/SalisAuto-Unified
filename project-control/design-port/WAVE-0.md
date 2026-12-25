@@ -3166,10 +3166,9 @@ The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
   garage wants explained opens a note first. A pause awaiting approval says it counts as work.
 - **Sending stops the timer,** and the bar says so, because the server refuses a card with a live one.
 - **Tasks** are native checkboxes. The second line is the kind and quantity: a line has no spec field.
-- **Declined work can also be a task.** A line staff decline stays on its estimate. If the estimate is
-  then approved, the card says "do not fit" and the checklist asks for that line, and the job cannot be
-  sent until it is ticked. The server asks the same. *Owner question: should declining a line take it
-  off the estimate, which lowers the total?*
+- **Declined work is not a task.** Declining a line takes it off the estimate and lowers the total, so
+  the checklist asks only for approved work and the card says "do not fit" for the rest (2026-12-25; a
+  declined line used to stay on and could become a task).
 - **Added:** the customer and service, "Open the job", "Open the job timer", why a job is paused, "Start
   timer on this job", the "Also in hand" chip, and the vehicle and card number on the sent card. The
   delivery chip gives the date when it is not today, and on a phone then wraps under the vehicle.
@@ -3181,8 +3180,8 @@ The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
   "Running" keeps the app's Arabic wording, and corners, chips and headings are the shared components'.
 - **Dates.** Hijri in Arabic, Gregorian in English; a phone shows the name only, as its board does.
 - **Dark timer.** Both dark boards write the running time in navy on navy. It uses the text token.
-- **Owner decision (2026-12-25).** Accepted, all of the above. The question on declined lines is a
-  follow-up of its own.
+- **Owner decision (2026-12-25).** Accepted, all of the above. Declined lines were then fixed at
+  the owner's request, as above.
 
 ## Correction — main's parallel port won, 2026-11-22
 

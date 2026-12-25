@@ -288,7 +288,7 @@ describe('repair → qc waits for the work to stop (D-216)', () => {
     expect(await names()).toEqual(['Rear pads'])
   })
 
-  it('keeps a refusal the same estimate also has approved work for', async () => {
+  it('takes a line staff decline off the work, and still names the refusal', async () => {
     const { jobId, customerName } = await jobAt('estimate')
     const made = await send('POST', '/estimates', owner, {
       jobCardId: jobId,
@@ -313,14 +313,43 @@ describe('repair → qc waits for the work to stop (D-216)', () => {
         rows: { description: string }[]
         declined: { description: string }[]
       }
-    /* Staff declining a line leaves it on the estimate: the technician is
-     * shown the approved line and the refusal, never the line alone. */
-    expect((await read()).rows.map((row) => row.description)).toContain('Rear pads')
+    /* The technician is asked for the approved line only, and told about the
+     * refusal. */
+    expect((await read()).rows.map((row) => row.description)).toEqual([LINE.description])
     expect((await read()).declined.map((row) => row.description)).toEqual(['Rear pads'])
 
-    /* The same words on another line of that estimate do not answer for it. */
+    /* The same words on a line that was already there do not answer for it. */
     await admin`update declined_jobs set description = ${LINE.description} where estimate_line_id = ${rear.id}`
     expect((await read()).declined.map((row) => row.description)).toEqual([LINE.description])
+  })
+
+  it('drops the refusal when the customer changes their mind and the line goes back on', async () => {
+    const { jobId, customerName } = await jobAt('estimate')
+    const rearLine = { ...LINE, description: 'Rear pads' }
+    const made = await send('POST', '/estimates', owner, {
+      jobCardId: jobId,
+      customerName,
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: [LINE, rearLine],
+    })
+    const estimateId = (made.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    const { rows } = (await send('GET', `/estimates/${estimateId}/lines`, owner)).json() as {
+      rows: { id: string; description: string }[]
+    }
+    const rear = rows.find((line) => line.description === 'Rear pads')!
+    expect((await send('POST', `/estimates/${estimateId}/lines/${rear.id}/decline`, manager, {})).statusCode).toBe(201)
+    const back = await send('PATCH', `/estimates/${estimateId}`, owner, { lines: [LINE, rearLine] })
+    expect(back.statusCode, back.body).toBe(200)
+    await signAsCustomer(estimateId)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+
+    const work = (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as {
+      rows: { description: string }[]
+      declined: unknown[]
+    }
+    expect(work.rows.map((row) => row.description).sort()).toEqual(['Brake pads', 'Rear pads'])
+    expect(work.declined).toEqual([])
   })
 
   it('lets a line be taken back, and only marks lines while the card is at repair', async () => {

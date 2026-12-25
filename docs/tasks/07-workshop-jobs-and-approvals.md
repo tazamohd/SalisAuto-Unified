@@ -629,10 +629,10 @@ Evidence (2026-12-24, A015; ready to close).
   - "Done · Send to quality check", which waits for every task, stops the technician's own timer first, and leaves a card with the time against the estimate.
 - **Server.** `GET /jobs/:id/work-lines` also returns `declined` and `loggedMinutes`; a job row carries `bayName`; resuming a timer now takes the break off the running time at once, not only at the stop. No migration.
 - **Defects found and fixed on the way.** The job timer's Stop button read "station" in Arabic, and "Paused for" read "paused since". `PUT /jobs/:id/bay` now names the bay it answers with.
-- **Follow-up, not part of this task.** A line that staff decline (`POST /estimates/:id/lines/:lineId/decline`) stays on the estimate and in its total, so approving the estimate makes it approved work. My jobs shows both the task and the "do not fit" line in that case, and the card cannot be sent to quality control until the declined task is ticked. Taking the line off would change the estimate's total.
+- **Follow-up, done 2026-12-25.** A line that staff decline (`POST /estimates/:id/lines/:lineId/decline`) used to stay on the estimate and in its total, so it could become approved work. It now comes off, the totals are recomputed, and an approval link already sent stops working. A signed estimate refuses it, and so does the last line left (409). The estimate page lists what was taken off. Tests: `server/tests/{declined-jobs,estimate-edit-rules,stage-gates}.test.ts`, `app/tests/component/estimate-detail-decline-line.test.tsx`, `app/e2e/live/wf10-declined-work-follow-up.spec.ts`.
 - **Tests.** `server/tests/{stage-gates,job-timer,workshop-ops}.test.ts`, `app/tests/component/technician-my-jobs{,-phone,-work}.test.tsx`, `app/e2e/quadrants/TechMyJobs.spec.ts`, and `app/e2e/live/technician-my-jobs.spec.ts`, which works a job from the timer to quality control on the real server and scans it for accessibility in both themes and both directions.
 - **Deviations.** Listed in WAVE-0, *Screens — TechMyJobs*.
-- **Owner decision (2026-12-25).** Accepted: all the differences listed there. The declined line that can also be a task is accepted for this screen as it stands; whether declining takes the line off the estimate is the follow-up above.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed there. The declined line that could also be a task was fixed the same day, in the follow-up above.
 
 ### BOARD-042
 

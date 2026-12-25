@@ -129,21 +129,6 @@ export function listLinesUnordered(tx: Tx, estimateId: string) {
     .where(and(eq(estimateLines.estimateId, estimateId), isNull(estimateLines.deletedAt)))
 }
 
-export async function findLine(tx: Tx, estimateId: string, lineId: string): Promise<EstimateLineRow | undefined> {
-  const [line] = await tx
-    .select()
-    .from(estimateLines)
-    .where(
-      and(
-        eq(estimateLines.id, lineId),
-        eq(estimateLines.estimateId, estimateId),
-        isNull(estimateLines.deletedAt),
-      ),
-    )
-    .limit(1)
-  return line
-}
-
 /* ───────────────────────────────────────────────── inspection findings */
 
 /** A live finding on this job card, locked. */
@@ -251,6 +236,28 @@ export function listActiveDeclines(tx: Tx, orgId: string, lineIds: readonly stri
         inArray(declinedJobs.estimateLineId, lineIds),
       ),
     )
+}
+
+/** The unresolved tracking row of one line on this estimate, whatever stage
+ *  its follow-up has reached. */
+export async function findOpenDecline(
+  tx: Tx,
+  estimateId: string,
+  lineId: string,
+): Promise<DeclinedJobRow | undefined> {
+  const [row] = await tx
+    .select()
+    .from(declinedJobs)
+    .where(
+      and(
+        eq(declinedJobs.estimateId, estimateId),
+        eq(declinedJobs.estimateLineId, lineId),
+        inArray(declinedJobs.status, ['declined', 'follow_up_scheduled', 'contacted', 'reconsidering']),
+        isNull(declinedJobs.deletedAt),
+      ),
+    )
+    .limit(1)
+  return row
 }
 
 export async function insertDeclinedJob(

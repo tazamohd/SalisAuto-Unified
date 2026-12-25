@@ -30,7 +30,7 @@ import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { assertTransition } from '../../writers/writers'
 import { requireApproval, requireDifferentApprover } from '../../security/permissions'
 import * as repo from './estimates.repository'
-import { ESTIMATE_REJECTED, ESTIMATE_SIGNED, FINDING_ON_LINE } from './refusals'
+import { ESTIMATE_REJECTED, ESTIMATE_SIGNED, FINDING_ON_LINE, LAST_LINE } from './refusals'
 import type { EstimateLineRow, EstimateRow, FindingRow } from './estimates.repository'
 
 export type { EstimateLineRow, EstimateRow } from './estimates.repository'
@@ -74,6 +74,13 @@ export async function loadEstimate(
  *  A branch-narrowed `count(*)` used to reissue another branch's code. */
 async function nextEstimateCode(tx: Tx): Promise<string> {
   return nextDocumentCode(tx, 'EST', { yearly: false })
+}
+
+/** Refuses a change to the lines or total of a signed or rejected estimate. */
+function assertOpenToChange(estimate: EstimateRow): void {
+  if (estimateMayEdit(estimate)) return
+  const why = estimate.customerSignedAt ? ESTIMATE_SIGNED : ESTIMATE_REJECTED
+  throw conflict(why.en, why)
 }
 
 type LineInput = EstimateCreate['lines'][number]
@@ -191,10 +198,7 @@ export async function updateEstimate(
   if (before.status === 'approved') {
     throw conflict('An approved estimate cannot be edited. Raise a revision instead.')
   }
-  if (!estimateMayEdit(before)) {
-    const why = before.customerSignedAt ? ESTIMATE_SIGNED : ESTIMATE_REJECTED
-    throw conflict(why.en, why)
-  }
+  assertOpenToChange(before)
 
   const patch: Record<string, unknown> = { updatedBy: principal.userId }
   if (input.customerName) patch.customerName = input.customerName
@@ -347,6 +351,9 @@ async function linkFinding(
   }
   if (finding.severity === 'na') {
     throw ruleViolated('A check marked not applicable cannot be on an estimate line.', 'findingId')
+  }
+  if (finding.reviewStatus === 'customer_declined') {
+    throw ruleViolated('The customer declined this finding, so it cannot be put on an estimate line again.', 'findingId')
   }
   if (finding.reviewStatus === 'supervisor_declined') {
     throw ruleViolated('A finding the supervisor declined cannot be on an estimate line.', 'findingId')
@@ -557,6 +564,13 @@ export async function rejectEstimate(
 
 /* ─────────────────────────────────────────────────────── decline line */
 
+/** Records that the customer said no to one line, and takes it off the
+ *  estimate: the line is marked deleted and the totals are what is left, as
+ *  when the customer deselects it on the approval link. A declined line that
+ *  stayed was approved with the rest, and the technician was asked to do it.
+ *
+ *  The new total moves the estimate's version, so a link already sent for the
+ *  old one stops working. */
 export async function declineLine(
   tx: Tx,
   principal: Principal,
@@ -571,15 +585,19 @@ export async function declineLine(
   if (estimate.status === 'approved') {
     throw conflict('An approved estimate’s lines cannot be declined.')
   }
-  const line = await repo.findLine(tx, estimate.id, lineId)
-  if (!line) throw notFound('Estimate line')
-
-  const alreadyTracked = await activeDeclinedLineIds(tx, estimate.orgId, [line.id])
-  if (alreadyTracked.has(line.id)) {
-    throw conflict('This line is already tracked as declined.')
+  const lines = await repo.listLines(tx, estimate.id)
+  const line = lines.find((row) => row.id === lineId)
+  const tracked = await repo.findOpenDecline(tx, estimate.id, lineId)
+  if (!line) {
+    if (tracked) throw conflict('This line is already tracked as declined.')
+    throw notFound('Estimate line')
   }
+  assertOpenToChange(estimate)
+  if (lines.length === 1) throw conflict(LAST_LINE.en, LAST_LINE)
 
-  const declined = await recordDeclinedJob(
+  /* A line declined before declining took it off is still on the estimate. It
+   * comes off now, under the record it already has. */
+  const declined = tracked ?? await recordDeclinedJob(
     tx,
     principal,
     {
@@ -592,8 +610,31 @@ export async function declineLine(
     },
     meta,
   )
-  /* GL-06: a released finding on this line is declined with it. */
+  /* GL-06: a released finding on this line is declined with it. One never put
+   * to the customer is open again, for the next estimate. */
   await settleFindings(tx, [line.id])
+  await unlinkFindings(tx, principal, [line.id], meta)
+
+  await repo.retireLines(tx, estimate.id, [line.id], principal.userId)
+  const kept = lines.filter((row) => row.id !== line.id)
+  const after = await repo.updateEstimateAtVersion(tx, estimate.id, estimate.version, {
+    ...computeInvoiceTotals(
+      kept.map((row) => ({ qty: row.qty, unitPriceHalalas: row.unitPriceHalalas })),
+      estimate.discountHalalas,
+    ),
+    updatedBy: principal.userId,
+  })
+  if (!after) throw conflict('This estimate changed since you loaded it.')
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'update',
+    entity: 'estimate',
+    entityId: after.id,
+    before: estimate,
+    after,
+    reason: 'line_declined',
+    ...meta,
+  })
   return declined
 }
 

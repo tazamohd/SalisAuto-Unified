@@ -196,6 +196,20 @@ describe('an estimate that is settled takes no edit', () => {
     expectStatus(await advisor().post('/api/v1/estimates/:id/apply-discount-code', { id: plain }, { code }), 409)
   })
 
+  it('takes no declined line, so the total signed for stands', async () => {
+    const id = await signedEstimate()
+    const { totalHalalas } = await read(id)
+    const [line] = (await linesOf(id)) as [Line]
+    const refused = await manager().post(
+      '/api/v1/estimates/:id/lines/:lineId/decline',
+      { id, lineId: line.id },
+      { reasonCategory: 'cost' },
+    )
+    expectStatus(refused, 409)
+    expect(await linesOf(id)).toHaveLength(2)
+    expect((await read(id)).totalHalalas).toBe(totalHalalas)
+  })
+
   it('refuses an edit to a rejected estimate', async () => {
     const id = await newEstimate()
     expectStatus(await manager().post('/api/v1/estimates/:id/reject', { id }, { reason: 'Too expensive.' }), 200)
@@ -279,7 +293,8 @@ describe('the inspection finding behind a line', () => {
     expectStatus(declined, 201)
     expect((await findingRow(finding)).reviewStatus).toBe('customer_declined')
 
-    /* Taking the declined line off keeps the record of what was declined. */
+    /* The line comes off, and the finding keeps the record of what was declined. */
+    expect(await linesOf(id)).toHaveLength(2)
     expectStatus(await edit(id, { lines: [PADS] }), 200)
     expect(await linesOf(id)).toHaveLength(1)
     expect((await findingRow(finding)).estimateLineId).toBe(estimateLineId)
@@ -303,6 +318,22 @@ describe('the inspection finding behind a line', () => {
     /* And it can be released again, once. */
     expectStatus(await release(finding, id), 200)
     expect(await linesOf(id)).toHaveLength(3)
+  })
+
+  it('is open again when its line is declined before it was released', async () => {
+    const job = await newJob()
+    const id = await newEstimate(job)
+    const finding = await newFinding(job)
+    expectStatus(await edit(id, { lines: [PADS, { ...FITTING, findingId: finding }] }), 200)
+    const { estimateLineId } = await findingRow(finding)
+    expect(estimateLineId).not.toBeNull()
+    const declined = await manager().post(
+      '/api/v1/estimates/:id/lines/:lineId/decline',
+      { id, lineId: estimateLineId! },
+      { reasonCategory: 'cost' },
+    )
+    expectStatus(declined, 201)
+    expect((await findingRow(finding)).estimateLineId).toBeNull()
   })
 
   it('is linked to the line raised for it, once, and let go with it', async () => {

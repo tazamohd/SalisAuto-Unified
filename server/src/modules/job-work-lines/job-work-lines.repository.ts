@@ -40,10 +40,11 @@ export async function softDeleteLineProgress(
 }
 
 /** The lines declined on this card and not approved since. Work refused and
- *  quoted again keeps its old row, so a row goes when a *later-approved, other*
- *  estimate on the card has the same work: same wording, same kind. A line on
- *  the same estimate never answers for it. The Arabic wording is the estimate
- *  line's: a line the customer declined is soft-deleted, never removed. */
+ *  quoted again keeps its old row, so a row goes when a *later-approved*
+ *  estimate on the card has the same work: same wording, same kind. On the same
+ *  estimate only a line added after the refusal answers for it. The Arabic
+ *  wording is the estimate line's: a declined line is soft-deleted, never
+ *  removed. */
 export function listDeclinedWork(tx: Tx, jobCardId: string) {
   const requoted = alias(estimateLines, 'requoted')
   const approvedSince = tx
@@ -55,7 +56,7 @@ export function listDeclinedWork(tx: Tx, jobCardId: string) {
         eq(estimates.jobCardId, jobCardId),
         eq(estimates.status, 'approved'),
         gt(estimates.approvedAt, declinedJobs.declinedAt),
-        ne(estimates.id, declinedJobs.estimateId),
+        or(ne(estimates.id, declinedJobs.estimateId), gt(requoted.createdAt, declinedJobs.declinedAt)),
         isNull(estimates.deletedAt),
         isNull(requoted.deletedAt),
         sql`lower(btrim(${requoted.description})) = lower(btrim(${declinedJobs.description}))`,
