@@ -1056,3 +1056,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **The stage deploy decision (`deploy-api-stage.yml`), checked, 2026-12-24** — none found, none added; no row in the table above changed. The change is a CI rule about which commits reach stage and calls no authority.
 
 **ZATCA sandbox walk checked, 2026-12-24** — one existing row touched, **G-06** (documentation link only), and none added. `server/scripts/zatca-sandbox.ts` and `server/src/modules/zatca/onboarding.ts` run the four onboarding steps the API already has, through the same client (`server/src/zatca/fatoora.ts`). Nothing was called: every test runs against the local mock. The settings screen (`app/src/screens/compliance/ZatcaOnboardingPanel.tsx`) uses the same four steps; no other task or screen would reuse the script.
+
+**Database driver upgrade to postgres.js 4, checked, 2026-12-25** — none found, none added, none touched; no row in the table above changed. The change is the driver, two test files' shutdown, one new test and how CI reports an error thrown outside any test.

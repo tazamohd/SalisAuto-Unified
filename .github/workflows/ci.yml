@@ -1036,6 +1036,11 @@ jobs:
                 }
               }
             }
+            // Thrown outside any test, so no test above names it.
+            for (const e of s.unhandledErrors ?? []) {
+              const why = [`${e.name}: ${e.message}`, ...e.stack].join(" / ")
+              console.log(`::error::Unhandled error while ${e.testPath ?? "the suite"} was running — ${why}`)
+            }
             console.log(`::error::Server suite: ${s.failed} failed of ${s.total}, vitest exit ${s.exitCode}.`)
             process.exit(1)
           }
