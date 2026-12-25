@@ -39115,6 +39115,7 @@
       "contracts": [
         "jobCard.DEFAULT_QC_CHECKLIST",
         "jobCard.QcChecklistItem",
+        "jobCard.odometerKm",
         "jobCard.qcResultBody"
       ],
       "capability": "CAP-WORKSHOP",
@@ -51211,7 +51212,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-STAGE-GATES-TEST-TS"
       ]
     },
     {

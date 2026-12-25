@@ -291,7 +291,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/part-warranties/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/part-warranty-settings` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/portal/technician/part-requests` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/quality-control` | jobcards:? | generated | — | 1 |
+| GET | `/api/v1/quality-control` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/quality-control/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/quality-control/export` | jobcards:? | generated | — | 1 |

@@ -58,7 +58,7 @@ describe('a stage action is gated by its own target', () => {
     job.stage = 'qc'
     renderWithProviders(<WorkshopQC />, { role: 'technician', route: `/workshop-qc?id=${job.id}` })
 
-    const reason = await screen.findByLabelText(/Why does it go back to repair/)
+    const reason = await screen.findByLabelText(/^Notes/)
     await userEvent.type(reason, 'Brake noise still present on the road test')
     expect(screen.getByRole('button', { name: /Return to Repair/ })).toBeEnabled()
   })
@@ -73,7 +73,7 @@ describe('a stage action is gated by its own target', () => {
     job.stage = 'qc'
     renderWithProviders(<WorkshopQC />, { role: 'qc', route: `/workshop-qc?id=${job.id}` })
 
-    const reason = await screen.findByLabelText(/Why does it go back to repair/)
+    const reason = await screen.findByLabelText(/^Notes/)
     await userEvent.type(reason, 'Wheel nuts not torqued to spec')
     expect(screen.getByRole('button', { name: /Return to Repair/ })).toBeEnabled()
   })
@@ -85,7 +85,7 @@ describe('a stage action is gated by its own target', () => {
     job.stage = 'qc'
     renderWithProviders(<WorkshopQC />, { role: 'technician', route: `/workshop-qc?id=${job.id}` })
 
-    await screen.findByLabelText(/Why does it go back to repair/)
+    await screen.findByLabelText(/^Notes/)
     expect(screen.getByRole('button', { name: /Approve QC/ })).toBeDisabled()
   })
 

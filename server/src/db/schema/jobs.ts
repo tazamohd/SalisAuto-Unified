@@ -636,6 +636,10 @@ export const qualityControl = pgTable('quality_control', {
   checklist: jsonb('checklist').notNull().default(sql`'[]'::jsonb`),
   /** `pass` · `return`; null on rows from before 0144. */
   result: varchar('result', { length: 16 }),
+  /** The road test (`drizzle/0205`): metres driven, and the odometer after.
+   *  Null when none was recorded. */
+  roadTestM: integer('road_test_m'),
+  odometerAfterKm: integer('odometer_after_km'),
 }, (t) => ({ byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId) }))
 
 /* ── CC-08: customer notification on every job move ── */

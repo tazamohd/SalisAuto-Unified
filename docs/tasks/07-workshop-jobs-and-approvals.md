@@ -685,7 +685,19 @@ Candidate: `WorkshopQC` `/workshop-qc`. Identity: identity unresolved. Historica
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; ready to close).
+- **Identity confirmed.** `QualityCheck{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `WorkshopQC` at `/workshop-qc`.
+- **What was missing.** The November port was replaced by a later restyle: three choices per point instead of a tick box, no progress bar, no notes on a pass, no road test, and a garage's own list replaced by the standard one when it could not be read.
+- **Owner decisions (2026-12-25).** Record the road test's distance and the odometer after it, both optional (migration 0205); one tick box per point; the board's seven points for a workshop with no list of its own.
+- **Built.** The checklist with its count and bar, the road test and notes card, the verdict card, the reviewer under the title, and the phone's fixed bar with both decisions.
+- **Defects found and fixed on the way.**
+  - Ticks made for one card stayed on screen when another card was opened.
+  - Returning a car whose pass was already on file recorded every point as not passed.
+  - The recorded result named the inspector by an internal id.
+- **Tests.** `server/tests/stage-gates.test.ts`, `app/tests/workshop-qc-recorded.test.tsx`, `app/tests/component/workshop-qc-saved-result.test.tsx`, `app/e2e/quadrants/QualityCheck.spec.ts`, and the live specs `workshop-full-flow.spec.ts` and `journey.full.spec.ts`.
+- **Deviations.** Listed in WAVE-0, *Screens — QualityCheck*.
 
 ### BOARD-049
 

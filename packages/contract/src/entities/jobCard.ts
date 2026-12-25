@@ -545,15 +545,21 @@ export const qcChecklistItem = z.object({
 export type QcChecklistItem = z.infer<typeof qcChecklistItem>
 
 /** The checklist when a garage has not set `workshop.qcChecklist` (D-220):
- *  the six items the QC screen has always asked for. */
+ *  the quality-check board's seven points. A result already recorded keeps the
+ *  labels it was recorded with. */
 export const DEFAULT_QC_CHECKLIST: readonly QcChecklistItem[] = [
-  { key: 'repair_verified', label: 'Repair Verified', labelAr: 'تم التحقق من الإصلاح' },
-  { key: 'fluids_topped', label: 'Fluids Topped', labelAr: 'تم تعبئة السوائل' },
-  { key: 'test_drive', label: 'Test Drive', labelAr: 'اختبار القيادة' },
-  { key: 'cleaned', label: 'Cleaned', labelAr: 'تم التنظيف' },
-  { key: 'final_inspection', label: 'Final Inspection', labelAr: 'الفحص النهائي' },
-  { key: 'documents_ready', label: 'Documents Ready', labelAr: 'المستندات جاهزة' },
+  { key: 'repair_verified', label: 'All repair items verified', labelAr: 'التحقق من جميع بنود الإصلاح' },
+  { key: 'fluids_topped', label: 'Fluids topped up', labelAr: 'مستويات السوائل مكتملة' },
+  { key: 'test_drive', label: 'Road test passed', labelAr: 'تجربة القيادة ناجحة' },
+  { key: 'no_warning_lights', label: 'No warning lights on dash', labelAr: 'لا توجد لمبات تحذير' },
+  { key: 'service_reminder_reset', label: 'Service reminder reset', labelAr: 'إعادة ضبط تذكير الصيانة' },
+  { key: 'cleaned', label: 'Vehicle cleaned inside & out', labelAr: 'تنظيف المركبة من الداخل والخارج' },
+  { key: 'old_parts_bagged', label: 'Old parts bagged for customer', labelAr: 'القطع القديمة في كيس للعميل' },
 ]
+
+/** How far a road test drove, in whole metres in steps of a hundred: the
+ *  screen takes kilometres to one decimal place, and `6.4 km` is `6400`. */
+export const roadTestMeters = z.number().int().min(100).max(999_900).multipleOf(100)
 
 /** `POST /jobs/:id/qc-result` — one QC attempt, recorded before the card moves.
  *  A pass needs every item on the garage's checklist passed; a return to
@@ -565,6 +571,10 @@ export const qcResultBody = z
       .array(z.object({ key: z.string().max(40), passed: z.boolean(), note: z.string().trim().max(500).optional() }).strict())
       .max(30),
     notes: z.string().trim().max(2000).optional(),
+    /** The road test. Both are optional; the route refuses an odometer below
+     *  the card's check-in reading. */
+    roadTestM: roadTestMeters.optional(),
+    odometerAfterKm: odometerKm.optional(),
   })
   .strict()
   .refine((v) => v.result !== 'return' || (v.notes ?? '').length > 0, {

@@ -455,7 +455,7 @@ describe('quality check is recorded before the card leaves it (D-219)', () => {
   it('refuses a pass with an item not passed, an item missing, or a return with no reason', async () => {
     const { jobId } = await jobAt('qc')
     const { items } = (await send('GET', '/workshop/qc-checklist', manager)).json() as { items: { key: string }[] }
-    expect(items.length).toBe(6)
+    expect(items.length).toBe(7)
 
     const partial = await send('POST', `/jobs/${jobId}/qc-result`, manager, {
       result: 'pass',
@@ -472,6 +472,51 @@ describe('quality check is recorded before the card leaves it (D-219)', () => {
       items: items.map((item) => ({ key: item.key, passed: false })),
     })
     expect(noReason.statusCode).toBe(400)
+  })
+
+  it('keeps the road test with the check, and refuses an odometer below the check-in reading', async () => {
+    const { jobId } = await jobAt('qc')
+    await admin`update job_cards set odometer_km = 48210 where id = ${jobId}`
+    const { items } = (await send('GET', '/workshop/qc-checklist', manager)).json() as { items: { key: string }[] }
+    const pass = (extra: Record<string, unknown>) =>
+      send('POST', `/jobs/${jobId}/qc-result`, manager, {
+        result: 'pass',
+        items: items.map((item) => ({ key: item.key, passed: true })),
+        ...extra,
+      })
+
+    const below = await pass({ roadTestM: 6400, odometerAfterKm: 48209 })
+    expect(below.statusCode, below.body).toBe(422)
+    expect(below.json()).toMatchObject({ error: { field: 'odometerAfterKm' } })
+    expect((await pass({ roadTestM: 0 })).statusCode).toBe(400)
+    expect((await pass({ roadTestM: 6450 })).statusCode).toBe(400)
+    expect((await pass({ odometerAfterKm: -1 })).statusCode).toBe(400)
+
+    const recorded = await pass({ roadTestM: 6400, odometerAfterKm: 48216, notes: 'No squeal under braking' })
+    expect(recorded.statusCode, recorded.body).toBe(201)
+    expect(recorded.json()).toMatchObject({ roadTestM: 6400, odometerAfterKm: 48216, notes: 'No squeal under braking' })
+
+    const { rows } = (await send('GET', `/quality-control?filter[jobCardId]=${jobId}`, manager)).json() as {
+      rows: { roadTestM: number; odometerAfterKm: number }[]
+    }
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ roadTestM: 6400, odometerAfterKm: 48216 })
+    // Named, not only identified: the screen shows who checked the car. (The
+    // harness signs tokens for people it does not store, so name a real one.)
+    const [user] = await admin`select id, name from users where id = ${SEED.techUserId}`
+    await admin`update quality_control set inspected_by = ${user!.id} where job_card_id = ${jobId}`
+    const again = (await send('GET', `/quality-control?filter[jobCardId]=${jobId}`, manager)).json() as {
+      rows: { inspectedByName: string }[]
+    }
+    expect(again.rows[0]!.inspectedByName).toBe(user!.name)
+
+    // The reading stays on the check; the vehicle's own history is not moved.
+    expect(await admin`select 1 from odometer_readings where job_card_id = ${jobId} and km = 48216`).toHaveLength(0)
+  })
+
+  it('has no figure, not a zero, when no road test was recorded', async () => {
+    const { jobId } = await jobAt('qc')
+    expect((await recordQc(jobId, 'pass')).json()).toMatchObject({ roadTestM: null, odometerAfterKm: null })
   })
 
   it('checks the garage’s own list when it has set one', async () => {

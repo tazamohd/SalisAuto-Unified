@@ -14,8 +14,9 @@ import { expectNoEndpointText } from '../not-available'
  *  `WorkshopQC` at `/workshop-qc`, and the gate's `REGISTRY_ALIAS` ties the
  *  two together.
  *
- *  The board's road-test tiles (a distance and an odometer reading after the
- *  drive) are deliberately absent — no column holds either. See WAVE-0.
+ *  The board's road-test tiles are the two fields those figures are typed in
+ *  (`quality_control`, migration 0205). They start empty: the sample figures
+ *  the board shows are nobody's record.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated, so a
  *  name matcher passes in `light-en` and matches nothing in either `-ar`
@@ -24,8 +25,8 @@ import { expectNoEndpointText } from '../not-available'
 
 const PHONE = { width: 390, height: 844 }
 const DESKTOP = { width: 1280, height: 720 }
-/** The standard six a build with no API checks against. */
-const STANDARD_POINTS = 6
+/** The board's seven points, which a build with no API checks against. */
+const STANDARD_POINTS = 7
 
 async function open(
   browser: Browser,
@@ -66,7 +67,7 @@ test.describe('QualityCheck — desktop', () => {
   })
 
   test('the checklist is real checkboxes, and the bar follows them', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
+    const { context, page, lang } = await open(browser, info)
     try {
       const main = page.locator('main')
       const boxes = main.getByRole('checkbox')
@@ -74,11 +75,11 @@ test.describe('QualityCheck — desktop', () => {
       // Nothing is ticked on arrival — a QC nobody has done claims nothing.
       await expect(main.getByRole('checkbox', { checked: true })).toHaveCount(0)
 
-      const bar = main.getByRole('progressbar')
+      const bar = main.getByRole('progressbar', { name: say(lang, 'QC progress') })
       await expect(bar).toHaveAttribute('aria-valuemax', String(STANDARD_POINTS))
       await expect(bar).toHaveAttribute('aria-valuenow', '0')
 
-      // The input is visually hidden; its label row is what a person clicks.
+      // The whole row is the target, not only the box.
       await main.locator('label').filter({ has: page.locator('input[type="checkbox"]') }).first().click()
       await expect(main.getByRole('checkbox', { checked: true })).toHaveCount(1)
       await expect(bar).toHaveAttribute('aria-valuenow', '1')
@@ -88,14 +89,15 @@ test.describe('QualityCheck — desktop', () => {
     }
   })
 
-  test('invents no road-test distance and no odometer reading', async ({ browser }, info) => {
+  test('takes a road test, and starts it empty', async ({ browser }, info) => {
     const { context, page } = await open(browser, info)
     try {
-      // The board ships "6.4 km" and "48,216 km" in its road-test tiles. No
-      // column holds a road-test distance, and the card's odometer is the one
-      // read at check-in, so neither may appear.
-      const body = await page.locator('main').innerText()
-      expect(body).not.toMatch(/\d[\d,.]*\s?(km|كم)/i)
+      const main = page.locator('main')
+      for (const id of ['#qc-distance', '#qc-odometer-after', '#qc-notes']) await expect(main.locator(id)).toHaveValue('')
+      // The board's own sample figures are not this car's.
+      const body = await main.innerText()
+      expect(body).not.toContain('6.4 km')
+      expect(body).not.toContain('48,216')
       await expectNoEndpointText(page)
     } finally {
       await context.close()

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
 
-Every column of every table, 5435 in total.
+Every column of every table, 5437 in total.
 
 ## `organizations`
 
@@ -1859,6 +1859,8 @@ Quality Control — final inspection process before vehicle delivery. One row pe
 | `notes` | text | nullable | — | — | — |
 | `checklist` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
 | `result` | varchar(16) | nullable | — | — | — |
+| `road_test_m` | integer | nullable | — | — | — |
+| `odometer_after_km` | integer | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

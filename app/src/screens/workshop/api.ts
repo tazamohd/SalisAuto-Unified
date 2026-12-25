@@ -530,7 +530,7 @@ export interface QcChecklistItem {
   labelAr?: string
 }
 
-/** `GET /workshop/qc-checklist` — the garage's list, or the standard six. */
+/** `GET /workshop/qc-checklist` — the garage's list, or the standard seven. */
 export function fetchQcChecklist(): Promise<{ configured: boolean; items: QcChecklistItem[] }> {
   return get('workshop/qc-checklist')
 }
@@ -539,7 +539,7 @@ export function fetchQcChecklist(): Promise<{ configured: boolean; items: QcChec
  *  card. A pass needs every item passed; a return needs its reason. */
 export function recordQcResult(
   jobRef: string,
-  body: { result: 'pass' | 'return'; items: { key: string; passed: boolean }[]; notes?: string },
+  body: { result: 'pass' | 'return'; items: { key: string; passed: boolean }[]; notes?: string; roadTestM?: number; odometerAfterKm?: number },
 ): Promise<Record<string, unknown>> {
   return post(`jobs/${encodeURIComponent(jobRef)}/qc-result`, body)
 }

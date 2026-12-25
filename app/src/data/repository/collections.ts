@@ -157,7 +157,13 @@ export interface QualityControlRow extends EntityMeta {
   /** What was checked, as the inspector saw it. */
   checklist?: QcChecklistEntry[]
   inspectedBy?: string
+  /** Who that is, by name; null when the person is gone. */
+  inspectedByName?: string | null
   inspectedAt?: string
+  /** The road test: metres driven, and the odometer after it. Null when none
+   *  was recorded. */
+  roadTestM?: number | null
+  odometerAfterKm?: number | null
   notes?: string
 }
 

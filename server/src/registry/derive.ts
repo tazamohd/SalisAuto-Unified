@@ -95,6 +95,20 @@ export async function withAssignedTechNames(tx: Tx, rows: DbRow[]): Promise<DbRo
 export const assignedTechNameOfRow = (row: object): string | null =>
   (row as { assignedTechName?: string | null }).assignedTechName ?? null
 
+/** Who recorded each quality check, by name: the row holds the person's id, and
+ *  a role that reads the check may hold no staff list to look it up in. */
+export async function withInspectorNames(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {
+  const inspectorOf = (row: DbRow) => (row as { inspectedBy?: string | null }).inspectedBy ?? null
+  const ids = [...new Set(rows.map(inspectorOf).filter((id): id is string => Boolean(id)))]
+  if (ids.length === 0) return rows
+  const found = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(inArray(s.users.id, ids))
+  const byId = new Map(found.map((user) => [user.id, user.name]))
+  return rows.map((row) => ({ ...row, inspectorName: byId.get(inspectorOf(row) ?? '') ?? null }))
+}
+
+export const inspectorNameOfRow = (row: object): string | null =>
+  (row as { inspectorName?: string | null }).inspectorName ?? null
+
 /** Each card's plate, read from its linked vehicle once for the whole page and
  *  inside the caller's transaction, so a vehicle RLS hides stays hidden. */
 export async function withVehiclePlates(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {

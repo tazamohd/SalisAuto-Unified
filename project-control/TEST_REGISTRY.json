@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1322,
-    "cases": 12583,
+    "cases": 12587,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9140,
+      "UNIT_OR_API": 9144,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -4933,7 +4933,7 @@
         "QualityCheck — desktop",
         "renders the board’s breadcrumb, title and rail",
         "the checklist is real checkboxes, and the bar follows them",
-        "invents no road-test distance and no odometer reading",
+        "takes a road test, and starts it empty",
         "fits 1280 with nothing spilling sideways",
         "QualityCheck — mobile",
         "sits under the shell’s app bar: one navy bar with its title and menu, one h1, the stage strip and the checklist, no sideways overflow",
@@ -27551,13 +27551,15 @@
         "checks the garage’s own list and records the pass before moving the card",
         "needs a reason to send the car back, and records it with what failed",
         "re-reads the attempt after a result is recorded, so a returned card stops reading as a pass",
-        "flips each row’s bilingual status chip with that row’s own answer",
+        "counts the ticks, and moves the bar and each row’s chip with them",
         "moves nothing when the server refuses the record",
-        "keeps one choice per item, and moves it when another is picked",
-        "will not pass a card with an item on Monitor, and records nothing",
-        "sends Monitor and Needs repair back as not passed, with the reason"
+        "will not pass a card with a point unticked, and records nothing",
+        "saves the road test and the notes with a pass",
+        "holds both decisions while a road-test figure cannot be right",
+        "shows an error with a retry when the checklist cannot be read, never the standard points",
+        "shows the garage’s Arabic wording first in Arabic, and one line when it gave none"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -58668,11 +58670,13 @@
         "refuses delivery with no recorded pass, and allows it after one",
         "sends the car back to repair only on a recorded return with its reason",
         "refuses a pass with an item not passed, an item missing, or a return with no reason",
+        "keeps the road test with the check, and refuses an odometer below the check-in reading",
+        "has no figure, not a zero, when no road test was recorded",
         "checks the garage’s own list when it has set one",
         "hides a card from a technician it is not assigned to",
         "lets repair start without a signed estimate"
       ],
-      "caseCount": 21,
+      "caseCount": 23,
       "touches": [
         {
           "method": "POST",
@@ -58773,6 +58777,11 @@
           "method": "POST",
           "path": "/jobs/${jobId}/work-lines/${line!.lineId}/undone",
           "norm": "jobs/*/work-lines/*/undone"
+        },
+        {
+          "method": "GET",
+          "path": "/quality-control",
+          "norm": "quality-control"
         }
       ],
       "touchesRoles": [

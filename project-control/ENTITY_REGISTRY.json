@@ -15,7 +15,7 @@
     "audited": 274,
     "withMoneyColumns": 88,
     "rlsEnabled": 294,
-    "columns": 5435
+    "columns": 5437
   },
   "entities": [
     {
@@ -22413,6 +22413,36 @@
           "type": "varchar",
           "via": null,
           "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "roadTestM",
+          "column": "road_test_m",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "odometerAfterKm",
+          "column": "odometer_after_km",
+          "type": "integer",
+          "via": null,
+          "length": null,
           "notNull": false,
           "primaryKey": false,
           "unique": false,

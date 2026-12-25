@@ -214,17 +214,20 @@ The job transitions to `qc`. The Technician who performed the repair is recorded
 
 | Check | What to Verify |
 |---|---|
-| Repair Verified | All estimate items completed correctly |
-| Fluids Topped | All fluid levels within specification |
-| Test Drive | Vehicle operates correctly (if applicable) |
-| Cleaned | Vehicle interior and exterior cleaned |
-| Quality Check | Overall workmanship meets standards |
-| Documents Ready | Service documentation complete |
+| All repair items verified | All repair items from the estimate are completed |
+| Fluids topped up | All fluid levels are correct |
+| Road test passed | Vehicle drives correctly |
+| No warning lights on dash | The dashboard shows no warning light |
+| Service reminder reset | The car's own service reminder is reset |
+| Vehicle cleaned inside & out | Interior and exterior are clean |
+| Old parts bagged for customer | Replaced parts are bagged, ready to hand over |
 
-4. The counter shows progress (e.g., "5/6 checks recorded").
+A workshop that has set its own list under organisation decisions sees that list instead.
+
+4. The counter and the bar show progress (e.g., "5 / 7"). If the car was driven, enter the distance and the odometer afterwards; both are optional, and an odometer below the check-in reading is refused. Notes are saved with either decision.
 
 5. Decision:
-   - **Pass QC**: All checks complete. Click **Pass QC** to advance to Delivery.
+   - **Pass QC**: All checks complete. Click **Approve QC** to advance to Delivery.
    - **Return to Repair**: Work does not meet standards. Click **Return to Repair** with notes explaining what needs correction. The job goes back to Repair for the Technician to address.
 
 ### Segregation of Duties
