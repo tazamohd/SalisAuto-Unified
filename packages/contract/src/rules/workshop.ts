@@ -369,6 +369,27 @@ export interface BilingualRuleFailure extends RuleFailure {
   messages: { en: string; ar: string }
 }
 
+/** How far ahead a promise may be. Not a policy: a promise further out than
+ *  this is a mistyped year. */
+export const PROMISED_TIME_MAX_DAYS = 365
+
+/** Whether a time may be promised to a customer now. Judged only when the
+ *  promise is made or changed: one that has since passed is a late job, and
+ *  stays on the card as it was given. */
+export function checkPromisedTime(promisedAt: Date, now: Date): RuleFailure | null {
+  if (promisedAt.getTime() <= now.getTime()) {
+    return { code: 'rule_violated', message: 'The promised time must be later than now.', field: 'promisedAt' }
+  }
+  if (promisedAt.getTime() - now.getTime() > PROMISED_TIME_MAX_DAYS * 86_400_000) {
+    return {
+      code: 'rule_violated',
+      message: 'The promised time is more than a year away. Check the date.',
+      field: 'promisedAt',
+    }
+  }
+  return null
+}
+
 /** Whether a gate pass may be issued for a card, given its invoices.
  *
  *  `requiresPayment` is the garage's D-221 answer. On, the car leaves only

@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-25
 
-1593 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1610 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**757 of them are generated.** `server/src/registry.ts` describes each of the 138 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 138 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**768 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**836 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**842 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -83,7 +83,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | admin | 85 | 24 | 61 | 85 |
 | ai | 35 | 20 | 15 | 35 |
 | aiadmin | 16 | 6 | 10 | 16 |
-| appointments | 29 | 11 | 18 | 29 |
+| appointments | 38 | 19 | 19 | 38 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 3 | 0 | 3 | 3 |
 | auth | 48 | 0 | 48 | 0 |
@@ -100,7 +100,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
 | invoices | 38 | 6 | 32 | 38 |
-| jobcards | 212 | 120 | 92 | 207 |
+| jobcards | 220 | 123 | 97 | 215 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 23 | 6 | 17 | 23 |
 | performance | 12 | 8 | 4 | 10 |

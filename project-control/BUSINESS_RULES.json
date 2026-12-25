@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 162,
-    "guards": 32,
+    "rules": 165,
+    "guards": 33,
     "calculations": 4,
-    "constants": 32
+    "constants": 33
   },
   "rules": [
     {
@@ -1214,6 +1214,17 @@
       "evidence": "packages/contract/src/rules/promotions.ts"
     },
     {
+      "id": "BR-PROMOTIONS-greaterDiscountHalalas",
+      "name": "greaterDiscountHalalas",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "The discount a typed document takes when it is given an amount, a percentage of the subtotal, or both: the greater of the two, never more than the subtotal. `percent` is 0 to 100 with at most two decimals, so it is a whole number of basis points; the result is rounded half-up once.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
       "id": "BR-PROMOTIONS-isDiscountCapRefusal",
       "name": "isDiscountCapRefusal",
       "domain": "promotions",
@@ -1806,6 +1817,20 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-checkPromisedTime",
+      "name": "checkPromisedTime",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether a time may be promised to a customer now. Judged only when the promise is made or changed: one that has since passed is a late job, and stays on the card as it was given.",
+      "section": "§Workshop",
+      "messages": [
+        "The promised time must be later than now.",
+        "The promised time is more than a year away. Check the date."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkStageGates",
       "name": "checkStageGates",
       "domain": "workshop",
@@ -1873,6 +1898,17 @@
       "statement": "An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide.",
       "section": "§Workshop",
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-PROMISED_TIME_MAX_DAYS",
+      "name": "PROMISED_TIME_MAX_DAYS",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "How far ahead a promise may be. Not a policy: a promise further out than this is a mistyped year.",
+      "section": "§Workshop",
+      "value": "365",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },

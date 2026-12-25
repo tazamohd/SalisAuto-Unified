@@ -93,11 +93,11 @@ test.describe('Workshop golden path', () => {
     if (rowCount > 0) {
       await firstRow.click()
       // Should navigate to job detail
-      await page.waitForURL('**/job-detail**')
+      await page.waitForURL('**/job-card-detail**')
       // The shell alone is more than 100 characters, so waiting on body length
       // read the page while it still said «Loading job card...». Wait for the
-      // detail's own Timeline section instead.
-      await expect(page.getByRole('heading', { name: 'Timeline', exact: true })).toBeVisible()
+      // detail's own Activity section instead.
+      await expect(page.getByRole('heading', { name: 'Activity', exact: true })).toBeVisible()
     }
   })
 
@@ -110,7 +110,7 @@ test.describe('Workshop golden path', () => {
 
     // Inspection
     await gotoReady(page, '/workshop-inspection')
-    expect(await bodyText(page)).toContain('Vehicle Inspection')
+    expect(await bodyText(page)).toContain('Multi-point inspection')
 
     // Estimate
     await gotoReady(page, '/workshop-estimate')

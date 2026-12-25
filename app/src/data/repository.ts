@@ -31,6 +31,8 @@
 export * from './repository/types'
 export type {
   AppointmentRow,
+  ServiceCatalogRow,
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -47,6 +49,7 @@ export type {
   InspectionAnnotation,
   InspectionFindingReviewStatus,
   InspectionFindingRow,
+  InspectionMeasurement,
   InspectionMediaRow,
   InsuranceClaimRow,
   InsurancePolicyRow,
@@ -186,6 +189,8 @@ export * from './repository/apis-data-import'
 export * from './repository/apis-customer-work'
 export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'
+export * from './repository/apis-job-totals'
+export * from './repository/apis-job-notes'
 export * from './repository/apis-branding'
 /* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
 export * from './repository/apis-pdpl'

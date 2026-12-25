@@ -867,7 +867,28 @@ export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
   customerId?: string | null
   /** The series this booking is one date of, or null for a one-off (MM-10). */
   seriesId?: string | null
+  /** `APT-26-00001`; null on a booking made before 0204 numbered them. */
+  number?: string | null
+  /** The desk's note. Null for a customer, who is not shown it. */
+  notes?: string | null
+  /** The services picked from the workshop's list; empty when the service was
+   *  typed, and then `svc` is all there is. */
+  services?: readonly { serviceId: string; label: string; labelAr: string | null; durationMins: number | null }[]
+  /** What those services came to when booked, before VAT; null when none of
+   *  them had a price. */
+  estimateHalalas?: number | null
 }
+
+/** One service the workshop offers at booking (0204). `services` serves the
+ *  same rows as `[icon, label]` pairs. */
+export type ServiceCatalogRow = WithMeta<{
+  icon: string
+  label: string
+  labelAr: string | null
+  durationMins: number | null
+  /** Before VAT. */
+  priceHalalas: number | null
+}>
 
 /** The VAT breakdown and document chain `GET /invoices` serves beside the
  *  design's `amount`/`due` strings (F-029, F-020). */

@@ -30,6 +30,8 @@ import { forEachLanguage } from './_helpers/renderScreen'
 const PAGE = 25
 const SEEDED_JOBS = 30
 const SEEDED_ESTIMATES = 30
+/** Drafts are decided on too (SAL-D2), so they count as awaiting approval. */
+const SEEDED_DRAFT_ESTIMATES = 4
 
 /** The seeded rows, on top of the design fixture the repository ships. */
 const FIXTURE_JOBS = T.JOBS
@@ -41,7 +43,9 @@ const EXPECTED_ACTIVE_JOBS =
 const EXPECTED_IN_PROGRESS =
   FIXTURE_JOBS.filter((j) => j.st === 'in_progress').length + SEEDED_JOBS
 const EXPECTED_PENDING_ESTIMATES =
-  FIXTURE_ESTIMATES.filter((e) => e.status === 'sent').length + SEEDED_ESTIMATES
+  FIXTURE_ESTIMATES.filter((e) => e.status === 'sent' || e.status === 'draft').length +
+  SEEDED_ESTIMATES +
+  SEEDED_DRAFT_ESTIMATES
 
 beforeAll(() => {
   seedFixtureRows(
@@ -63,6 +67,16 @@ beforeAll(() => {
       veh: 'Seeded Vehicle',
       amount: '1,000 SAR',
       status: 'sent',
+    })),
+  )
+  seedFixtureRows(
+    repository.estimates,
+    Array.from({ length: SEEDED_DRAFT_ESTIMATES }, (_, i) => ({
+      id: `SEED-DRAFT-${String(i).padStart(2, '0')}`,
+      cust: 'Seeded Customer',
+      veh: 'Seeded Vehicle',
+      amount: '1,000 SAR',
+      status: 'draft',
     })),
   )
 })
@@ -95,6 +109,12 @@ describe('Dashboard — the role figures are the server\'s counts', () => {
     // holding could not be.
     expect(Number(await figureOf('Active Jobs'))).toBeGreaterThan(PAGE)
     expect(Number(await figureOf('Estimates Awaiting Approval'))).toBeGreaterThan(PAGE)
+  })
+
+  it('counts drafts as awaiting approval on the advisor board, as the approvals inbox does', async () => {
+    renderWithProviders(<Dashboard />, { role: 'advisor' })
+
+    expect(await figureOf('Pending Estimates')).toBe(String(EXPECTED_PENDING_ESTIMATES))
   })
 
   it('counts the technician\'s own job cards, not the page', async () => {

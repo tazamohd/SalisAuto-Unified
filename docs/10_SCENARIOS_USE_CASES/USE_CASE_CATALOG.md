@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Sources as of:** 2026-12-25
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-394 behavioural use cases.
+395 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -202,7 +202,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-GATE-PASSES-SCAN | POST /gate-passes/scan | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/gate-pass.ts` |
 | UC-POST-GATEWAY-PAYMENTS-ID-CONFIRM | POST /gateway-payments/:id/confirm | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | — | — | — | `server/src/routes/payments.ts` |
 | UC-POST-INSPECTION-FINDINGS-ID-ADVISOR-RELEASE | POST /inspection-findings/:id/advisor-release | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/inspection.ts` |
-| UC-POST-INSPECTION-FINDINGS-ID-MEDIA | POST /inspection-findings/:id/media | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/inspection.ts` |
+| UC-POST-INSPECTION-FINDINGS-ID-MEDIA | POST /inspection-findings/:id/media | owner, manager, advisor, frontdesk, test | jobcards:c | — | — | — | — | `server/src/routes/inspection.ts` |
 | UC-POST-INSPECTION-FINDINGS-ID-REQUEST-CHECK | POST /inspection-findings/:id/request-check | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/inspection.ts` |
 | UC-POST-INSPECTION-FINDINGS-ID-SUPERVISOR-DECISION | POST /inspection-findings/:id/supervisor-decision | owner, manager, advisor, qc, test | jobcards:a | — | — | — | yes | `server/src/routes/inspection.ts` |
 | UC-POST-INSURANCE-CLAIMS | POST /insurance-claims | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-claims.ts` |
@@ -241,7 +241,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-JOB-CARDS-ID-DIAGNOSTIC-PARTS | POST /job-cards/:id/diagnostic-parts | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/diagnostics.ts` |
 | UC-POST-JOB-CARDS-ID-DIAGNOSTIC-STAGES | POST /job-cards/:id/diagnostic-stages | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/diagnostics.ts` |
 | UC-POST-JOB-CARDS-ID-GATE-PASS | POST /job-cards/:id/gate-pass | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/gate-pass.ts` |
-| UC-POST-JOB-CARDS-ID-INSPECTION-FINDINGS | POST /job-cards/:id/inspection-findings | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/inspection.ts` |
+| UC-POST-JOB-CARDS-ID-INSPECTION-FINDINGS | POST /job-cards/:id/inspection-findings | owner, manager, advisor, frontdesk, test | jobcards:c | — | — | — | yes | `server/src/routes/inspection.ts` |
 | UC-POST-JOB-CARDS-ID-PART-WARRANTIES | POST /job-cards/:id/part-warranties | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/part-warranties.ts` |
 | UC-POST-JOB-HOLDS-ID-RELEASE | POST /job-holds/:id/release | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop-floor.ts` |
 | UC-POST-JOB-TIMER-PAUSE | POST /job-timer/pause | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/job-timer.ts` |
@@ -254,6 +254,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-JOBS-ID-ASSIGNMENT-ANSWER | POST /jobs/:id/assignment/answer | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-ASSIGNMENT-RESPOND | POST /jobs/:id/assignment/respond | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-assignment.ts` |
 | UC-POST-JOBS-ID-HOLDS | POST /jobs/:id/holds | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop-floor.ts` |
+| UC-POST-JOBS-ID-NOTES | POST /jobs/:id/notes | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-notes.ts` |
 | UC-POST-JOBS-ID-QC-RESULT | POST /jobs/:id/qc-result | owner, manager, advisor, qc, test | jobcards:a | — | — | — | yes | `server/src/routes/qc-results.ts` |
 | UC-POST-JOBS-ID-TRANSITION | POST /jobs/:id/transition | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-JOBS-ID-WORK-LINES-LINEID-DONE | POST /jobs/:id/work-lines/:lineId/done | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/job-work-lines.ts` |

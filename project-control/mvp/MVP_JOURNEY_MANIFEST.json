@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 471,
-    "endpointsInRegistry": 1593,
+    "screensInScopeLedger": 472,
+    "endpointsInRegistry": 1610,
     "excludedScreens": 77,
-    "supportingMvpScreens": 253,
+    "supportingMvpScreens": 254,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 253,
+      "mvpScreensNotOnAJourney": 254,
       "full": 139,
       "reference": 28
     }
@@ -44,6 +44,7 @@
         "D-SystemIntegrations",
         "D-Templates",
         "D-UsersTeams",
+        "D-Booking-Services",
         "D-Notification-Settings",
         "D-System-Status",
         "F-001",

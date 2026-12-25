@@ -25,7 +25,7 @@ describe('stageScreenFor', () => {
     expect(stageScreenFor({ id: 'JC-1', stage: 'estimate' })?.href).toBe('/workshop-estimate?id=JC-1')
     expect(stageScreenFor({ id: 'JC-1', stage: 'repair' })?.href).toBe('/workshop-qc?id=JC-1')
     expect(stageScreenFor({ id: 'JC-1', stage: 'qc' })?.href).toBe('/workshop-qc?id=JC-1')
-    expect(stageScreenFor({ id: 'JC-1', stage: 'delivery' })?.href).toBe('/workshop-signature?id=JC-1')
+    expect(stageScreenFor({ id: 'JC-1', stage: 'delivery' })?.href).toBe('/workshop-delivery?id=JC-1')
   })
 
   it('has no stage screen past delivery, and reads a card with no stage as check-in', () => {

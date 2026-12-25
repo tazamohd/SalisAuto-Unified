@@ -67,6 +67,33 @@ export function computeInvoiceTotals(
   }
 }
 
+/** A percentage as a form field holds it: 0 to 100, at most two decimals. */
+export function isDiscountPercent(text: string): boolean {
+  return /^\d{1,3}(\.\d{1,2})?$/.test(text.trim()) && Number(text) <= 100
+}
+
+/** The greater of an amount and a percentage of the subtotal, as the server
+ *  applies them. Transcribed from the contract's `greaterDiscountHalalas`, and
+ *  held to it by the same parity test. */
+export function greaterDiscountHalalas(
+  subtotalHalalas: number,
+  discount: { discountHalalas?: number; discountPercent?: number }
+): number {
+  const bps = Math.min(Math.round((discount.discountPercent ?? 0) * 100), BPS_DIVISOR)
+  const fromPercent = roundHalfUp((subtotalHalalas * bps) / BPS_DIVISOR)
+  return Math.min(Math.max(discount.discountHalalas ?? 0, fromPercent), subtotalHalalas)
+}
+
+/** The form's two discount fields as the request sends them; an empty or
+ *  unreadable field is left out. */
+export function typedDiscount(amount: string, percent: string): { discountHalalas?: number; discountPercent?: number } {
+  const halalas = toHalalas(amount)
+  return {
+    ...(halalas === null ? {} : { discountHalalas: Math.max(0, halalas) }),
+    ...(isDiscountPercent(percent) ? { discountPercent: Number(percent) } : {}),
+  }
+}
+
 /** Halalas → the SAR number `<Money>` and `formatSar` take.
  *
  *  A display conversion, deliberately the only division by 100 in the domain.

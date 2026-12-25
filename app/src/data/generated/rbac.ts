@@ -1552,6 +1552,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Control-Room-Audit": "superadmin",
   "Reception-Queue": "appointments",
   "BookAppointment": "appointments",
+  "Booking-Services": "settings",
   "Computer-Vision-QC": "jobcards",
   "Vehicle-Checklist": "jobcards",
   "Digital-Vehicle-Walkaround": "jobcards",
@@ -1835,6 +1836,14 @@ export const FIELD_RULES: readonly FieldRule[] = [
   {
     "field": "Inspection internal notes",
     "ar": "ملاحظات الفحص الداخلية",
+    "hidden": [
+      "customer",
+      "supplier"
+    ]
+  },
+  {
+    "field": "Booking notes",
+    "ar": "ملاحظات الحجز",
     "hidden": [
       "customer",
       "supplier"

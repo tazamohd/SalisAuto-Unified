@@ -63,6 +63,9 @@ export async function captureSignoff(
   const job = await findOne(tx, jobsDef(), jobCardIdParam)
   const jobCardId = String(job.id)
 
+  const customerName = await repo.lockJobCustomerName(tx, jobCardId)
+  if (customerName === undefined) throw notFound('Job card')
+
   const existing = await repo.findLiveSignoffForJob(tx, jobCardId)
   if (existing) {
     throw conflict('A signature has already been captured for this job card.')
@@ -79,7 +82,7 @@ export async function captureSignoff(
     orgId: principal.orgId,
     branchId: principal.branchId,
     jobCardId,
-    signedByName: String(job.customerName),
+    signedByName: customerName,
     agreedAt: new Date(),
     checklist: {},
     odometerOut: null,

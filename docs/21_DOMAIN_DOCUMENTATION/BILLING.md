@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
@@ -81,7 +81,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 4 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 5 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 4 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 13 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 14 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 4 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines` | invoices:? | generated | — | 2 |
@@ -89,10 +89,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 25 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 76 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 30 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 12 |
-| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 77 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 31 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 13 |
+| DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
@@ -101,13 +101,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 5 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 50 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 51 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 36 |
-| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 25 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 25 |
+| GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 26 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 22 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 26 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |

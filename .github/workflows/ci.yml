@@ -674,6 +674,37 @@ jobs:
       - name: Print screens fit a phone width
         run: npx playwright test e2e/print-phone-width.spec.ts
 
+  workshop-journeys:
+    name: Workshop journeys — fixture build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # Specs no job ran, so they went stale unseen while the screens moved
+      # on: the walk from the job board through every stage screen, in English
+      # and Arabic, and the SAL-07 to SAL-12 regressions (final invoices, one
+      # status per job card, counts that are not money, estimate approval), and
+      # the keyboard walk through the shell (skip link, menu, palette, dialogs),
+      # and the sidebar (order, folding, search, what a role may not see), and
+      # the shared theme contract in light and dark, English and Arabic (native
+      # controls follow the theme, solid orange hovers away from the page).
+      # Both viewports, one build. playwright.config.ts owns the webServer.
+      - name: Stage screens, finding regressions, the keyboard walk, the sidebar and the themes
+        run: npx playwright test --project=desktop --project=mobile --project=light-en --project=dark-en --project=light-ar --project=dark-ar e2e/workshop-full-flow.spec.ts e2e/sal-batch-2.spec.ts e2e/keyboard.spec.ts e2e/nav-journey.spec.ts e2e/theme-quadrant.spec.ts
+
   a11y-inventory:
     # The same axe rules as the job above, over every registered capability at
     # desktop and phone, with no allowance: 870 checks, zero serious or
@@ -1681,6 +1712,7 @@ jobs:
       - a11y
       - live-e2e
       - capture-fallbacks
+      - workshop-journeys
       - a11y-inventory
       - tablet
       - rtl-layout

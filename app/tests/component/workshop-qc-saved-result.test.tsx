@@ -38,9 +38,12 @@ describe('the QC screen and the result already recorded', () => {
       status: 'passed',
       passed: true,
       result: 'pass',
-      inspectedBy: 'QC Inspector',
+      inspectedBy: '01USER0000000000000000000Q',
+      inspectedByName: 'QC Inspector',
       inspectedAt: '2026-12-20T10:00:00.000Z',
       notes: 'Everything checked and signed off.',
+      roadTestM: 6400,
+      odometerAfterKm: 48216,
       checklist: [
         { key: 'repair_verified', label: 'Repair Verified', passed: true },
         { key: 'test_drive', label: 'Test Drive', passed: true },
@@ -55,6 +58,9 @@ describe('the QC screen and the result already recorded', () => {
     expect(record).toHaveTextContent('Repair Verified')
     expect(record).toHaveTextContent('Test Drive')
     expect(record).toHaveTextContent('QC Inspector')
+    expect(record).not.toHaveTextContent('01USER0000000000000000000Q')
+    expect(record).toHaveTextContent('6.4 km')
+    expect(record).toHaveTextContent('48,216 km')
     // Read-only: the record says so on its face.
     expect(record).toHaveTextContent('This result has already been recorded and cannot be changed here.')
   })

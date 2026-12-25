@@ -17,7 +17,7 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
     await gotoReady(page, '/job-cards')
     expect(await bodyText(page)).toContain('Job Cards')
 
-    const search = page.getByPlaceholder('Search job cards...')
+    const search = page.getByRole('searchbox', { name: 'Search job cards' })
     await search.fill('zzz-no-such-customer-zzz')
     await expect(page.getByText('No matching job cards')).toBeVisible()
 
@@ -135,8 +135,8 @@ test.describe('New customer to paid invoice lifecycle', () => {
 
     // 1. Front desk finds the queue empty of the new plate, then opens a job card.
     await gotoReady(page, '/job-cards')
-    await page.getByPlaceholder('Search job cards...').fill('Lexus')
-    await page.getByPlaceholder('Search job cards...').fill('')
+    await page.getByRole('searchbox', { name: 'Search job cards' }).fill('Lexus')
+    await page.getByRole('searchbox', { name: 'Search job cards' }).fill('')
 
     // 2. Vehicle is checked in with real intake data.
     await gotoReady(page, '/workshop-check-in')

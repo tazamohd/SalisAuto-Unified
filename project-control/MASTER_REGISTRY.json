@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 471,
-    "product": 410,
+    "capabilities": 472,
+    "product": 411,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "rendered": 471,
+    "rendered": 472,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 360,
-    "e2eCovered": 471,
-    "contentAsserted": 471,
+    "dataBacked": 361,
+    "e2eCovered": 472,
+    "contentAsserted": 472,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 348,
-    "hasErrorState": 342,
-    "hasEmptyState": 351,
-    "hasSuccessState": 94,
-    "axeSwept": 471,
+    "hasLoadingState": 349,
+    "hasErrorState": 343,
+    "hasEmptyState": 352,
+    "hasSuccessState": 95,
+    "axeSwept": 472,
     "successStateOwed": 0,
-    "tabletVerified": 471,
-    "arabicVerified": 471,
+    "tabletVerified": 472,
+    "arabicVerified": 472,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -32,12 +32,12 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 238,
-    "crudUpdate": 76,
-    "crudDelete": 46,
+    "crudRead": 239,
+    "crudUpdate": 77,
+    "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 374
+    "productionReady": 375
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -583,6 +583,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "serviceBays",
         "technicians"
       ],
@@ -5895,16 +5896,18 @@
       "dataSource": [
         "customers",
         "estimates",
+        "inspectionFindings",
         "invoiceLines",
         "invoices",
         "jobs",
         "technicians",
-        "vehicles"
+        "vehicles",
+        "workshop/bays/board"
       ],
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": true
       },
       "approval": false,
@@ -5975,6 +5978,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customers",
         "jobs",
         "technicians"
       ],
@@ -15878,7 +15882,6 @@
         "cannedJobs",
         "inspectionFindings",
         "inspectionMedia",
-        "jobs",
         "workshop/check-in-policy"
       ],
       "crud": {
@@ -15958,7 +15961,6 @@
         "deliverySignoffs",
         "estimates",
         "gatePasses",
-        "invoiceLines",
         "invoices"
       ],
       "crud": {
@@ -16034,7 +16036,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "cannedJobs",
         "estimates",
         "inspectionFindings"
       ],
@@ -16113,7 +16114,8 @@
       "dataBacked": true,
       "dataSource": [
         "inspectionFindings",
-        "inspectionMedia"
+        "inspectionMedia",
+        "technicians"
       ],
       "crud": {
         "create": false,
@@ -16782,12 +16784,81 @@
       "dataBacked": true,
       "dataSource": [
         "serviceBays",
-        "services"
+        "serviceCatalog"
       ],
       "crud": {
         "create": true,
         "read": true,
         "update": true,
+        "delete": true
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-Booking-Services",
+      "name": "Booking-Services",
+      "title": "Booking-Services",
+      "route": "/booking-services",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "settings",
+      "permissions": [
+        "owner:vcedax",
+        "manager:ve",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "DONE",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "serviceCatalog"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
         "delete": true
       },
       "approval": false,

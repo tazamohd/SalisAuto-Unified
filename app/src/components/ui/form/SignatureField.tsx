@@ -56,7 +56,7 @@ export function SignatureField({
     <div className="flex flex-col gap-2">
       <div className="relative">
         <canvas
-          ref={pad.canvasRef}
+          ref={pad.attachCanvas}
           id={id}
           aria-label={name}
           /* The pad takes focus and the arrow keys, so it is a control and not

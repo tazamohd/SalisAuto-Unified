@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 898,
-    "declared": 493,
-    "inferred": 405,
-    "orphanReferenceColumns": 105
+    "relationships": 908,
+    "declared": 499,
+    "inferred": 409,
+    "orphanReferenceColumns": 106
   },
   "orphanReferences": [
     {
@@ -73,6 +73,10 @@
     {
       "table": "job_holds",
       "column": "owner_user_id"
+    },
+    {
+      "table": "job_card_notes",
+      "column": "author_id"
     },
     {
       "table": "job_part_requests",
@@ -2443,7 +2447,7 @@
       "onDelete": "database restrict",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {
@@ -2777,6 +2781,51 @@
       "evidence": "server/src/db/schema/"
     },
     {
+      "id": "REL-ARRIVAL-SIGNOFFS-ORG-ID",
+      "from": "arrival_signoffs",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-ARRIVAL-SIGNOFFS-BRANCH-ID",
+      "from": "arrival_signoffs",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-ARRIVAL-SIGNOFFS-JOB-CARD-ID",
+      "from": "arrival_signoffs",
+      "fromColumn": "job_card_id",
+      "to": "job_cards",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
       "id": "REL-DELIVERY-SIGNOFFS-ORG-ID",
       "from": "delivery_signoffs",
       "fromColumn": "org_id",
@@ -2966,6 +3015,51 @@
       "optionality": "mandatory",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, estimate_line_id) → estimate_lines (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-CARD-NOTES-ORG-ID",
+      "from": "job_card_notes",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-CARD-NOTES-BRANCH-ID",
+      "from": "job_card_notes",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-JOB-CARD-NOTES-JOB-CARD-ID",
+      "from": "job_card_notes",
+      "fromColumn": "job_card_id",
+      "to": "job_cards",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, job_card_id) → job_cards (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -4331,6 +4425,66 @@
       "optionality": "optional",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, series_id) → appointment_series (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-APPOINTMENT-SERVICES-ORG-ID",
+      "from": "appointment_services",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-APPOINTMENT-SERVICES-BRANCH-ID",
+      "from": "appointment_services",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-APPOINTMENT-SERVICES-APPOINTMENT-ID",
+      "from": "appointment_services",
+      "fromColumn": "appointment_id",
+      "to": "appointments",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, appointment_id) → appointments (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-APPOINTMENT-SERVICES-SERVICE-ID",
+      "from": "appointment_services",
+      "fromColumn": "service_id",
+      "to": "services",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, service_id) → services (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,

@@ -18,6 +18,7 @@ import { parseSar } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { bilingualReason } from '@/lib/refusal-text'
 import { type Part, partRef, reservedOf, availableOf, backorderableOf } from './part-row'
 import { type MovementType, movementDelta, checkMovement } from './ledger'
 import { type MovementApi } from './transport'
@@ -217,7 +218,7 @@ export function MovementModal({
   onClose: () => void
   onRecorded: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const ref = partRef(part)
@@ -274,7 +275,7 @@ export function MovementModal({
           idempotencyKey()
         )
       } catch (error) {
-        throw asFormError(error)
+        throw asFormError(error, rtl)
       }
 
       await client.invalidateQueries({ queryKey: ['inventory-movements', ref] })
@@ -405,13 +406,13 @@ export function MovementModal({
  *  refusal becomes the form-level message, in the server's own words — it knows
  *  why (an approval ceiling, a segregation-of-duties pairing) and the client
  *  does not. */
-export function asFormError(error: unknown): Error {
+export function asFormError(error: unknown, rtl = false): Error {
   if (!(error instanceof RepositoryError)) {
     return error instanceof Error ? error : new Error('The request failed.')
   }
   if (error.field) return new ServerValidationError({ [error.field]: error.message })
   if (error.code === 'forbidden') {
-    return new ServerValidationError({}, error.message)
+    return new ServerValidationError({}, bilingualReason(error, rtl) ?? error.message)
   }
   return new Error(error.message)
 }

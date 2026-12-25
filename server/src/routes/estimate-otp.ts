@@ -24,7 +24,9 @@
  *  now only verifies. The signature columns, the evidence row and the
  *  acceptance of the lines are written by `customer-sign`, which refuses a
  *  challenge that was never verified for this estimate, that has passed its
- *  expiry, or that has already signed it.
+ *  expiry, or that has already signed it. It also refuses an estimate that has
+ *  been rejected, has lapsed, or is no longer the version and total the
+ *  customer was shown.
  *
  *  ### Where the signature is kept (DF-007)
  *
@@ -284,7 +286,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       )
     }
 
-    const { challengeId, signatureShape, signatureSvgPath, fullName } = parsed.data
+    const { challengeId, version, totalHalalas, signatureShape, signatureSvgPath, fullName } = parsed.data
     /* `signed` is set once the signature is written; read only after the commit. */
     const { outcome, signed } = await withTenant(deps.db, principal, (tx) =>
       estimateOtp.recordSignature(
@@ -294,6 +296,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
           estimate,
           phone,
           challengeId,
+          shown: { version, totalHalalas },
           asCustomer,
           artefact: { signatureShape, signatureSvgPath, fullName },
           origin: { ip: request.ip, userAgent: request.headers['user-agent'] ?? null },

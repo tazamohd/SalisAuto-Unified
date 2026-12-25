@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 471,
-    "screensTotal": 471,
-    "endpointsMapped": 1593,
-    "endpointsTotal": 1593
+    "screensMapped": 472,
+    "screensTotal": 472,
+    "endpointsMapped": 1610,
+    "endpointsTotal": 1610
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 292,
+      "endpointCount": 309,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -100,6 +100,10 @@
         "API-APPOINTMENTS-POSTBULK-DELETE",
         "API-APPOINTMENTS-POSTBULK-UPDATE",
         "API-APPOINTMENTS-GETEXPORT",
+        "API-ARRIVALSIGNOFFS-GET-LIST",
+        "API-ARRIVALSIGNOFFS-GETID",
+        "API-GET-ARRIVAL-SIGNOFFS-ID-HISTORY",
+        "API-ARRIVALSIGNOFFS-GETEXPORT",
         "API-CANNEDJOBS-GET-LIST",
         "API-POST-CANNED-JOBS",
         "API-CANNEDJOBS-GETID",
@@ -238,6 +242,8 @@
         "API-POST-JOB-CARDS-ID-INSPECTION-FINDINGS",
         "API-POST-JOB-CARDS-ID-PART-WARRANTIES",
         "API-POST-JOB-HOLDS-ID-RELEASE",
+        "API-GET-JOB-TOTALS",
+        "API-GET-JOB-TOTALS-ID",
         "API-JOBS-GET-LIST",
         "API-JOBS-POST-LIST",
         "API-JOBS-DELETEID",
@@ -253,6 +259,8 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
+        "API-GET-JOBS-ID-NOTES",
+        "API-POST-JOBS-ID-NOTES",
         "API-POST-JOBS-ID-QC-RESULT",
         "API-POST-JOBS-ID-TRANSITION",
         "API-GET-JOBS-ID-WORK-LINES",
@@ -298,6 +306,15 @@
         "API-SERVICEBAYS-POSTBULK-DELETE",
         "API-SERVICEBAYS-POSTBULK-UPDATE",
         "API-SERVICEBAYS-GETEXPORT",
+        "API-SERVICECATALOG-GET-LIST",
+        "API-SERVICECATALOG-POST-LIST",
+        "API-SERVICECATALOG-DELETEID",
+        "API-SERVICECATALOG-GETID",
+        "API-SERVICECATALOG-PATCHID",
+        "API-GET-SERVICE-CATALOG-ID-HISTORY",
+        "API-SERVICECATALOG-POSTBULK-DELETE",
+        "API-SERVICECATALOG-POSTBULK-UPDATE",
+        "API-SERVICECATALOG-GETEXPORT",
         "API-SERVICES-GET-LIST",
         "API-SERVICES-GETID",
         "API-GET-SERVICES-ID-HISTORY",
@@ -421,6 +438,7 @@
       "entities": [
         "appointmentSeries",
         "appointments",
+        "arrivalSignoffs",
         "cannedJobs",
         "checklistTemplates",
         "declinedJobs",
@@ -2511,7 +2529,7 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 57,
+      "screenCount": 58,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
@@ -2540,6 +2558,7 @@
         "D-SystemIntegrations",
         "D-Templates",
         "D-UsersTeams",
+        "D-Booking-Services",
         "D-Notification-Settings",
         "D-System-Status",
         "F-001",
@@ -2571,7 +2590,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 52,
+      "dataBackedScreens": 53,
       "entities": [
         "departments",
         "branches",

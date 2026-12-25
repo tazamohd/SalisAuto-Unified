@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ARRIVAL_SIGNATURE_MAX_LENGTH,
   CHECK_IN_BELONGINGS,
   FUEL_LEVELS,
   FUEL_LEVEL_EIGHTHS,
   jobCheckInIntake,
+  isDrawnSignature,
   jobTransitionBody,
   odometerKm,
+  rules,
 } from '../src'
 
 describe('check-in intake contract', () => {
@@ -57,5 +60,25 @@ describe('check-in intake contract', () => {
     expect(parsed.reason).toBe('customer waiting')
     expect(parsed.intake).toEqual(intake)
     expect(jobTransitionBody.parse({ to: 'qc' })).toEqual({ to: 'qc' })
+  })
+})
+
+describe('the arrival signature and the promised time', () => {
+  it('accepts the strokes the pad draws, and nothing else', () => {
+    expect(isDrawnSignature('M 10.0 20.0 L 14.5 22.0 M 40.0 20.0 L 44.0 21.0')).toBe(true)
+    for (const bad of ['', 'M 10 20', 'M 1 1 M 2 2', 'L 1 1', 'M 1 1 C 1 1 2 2 3 3', 'M 1 1 L 2 2"/><script>']) {
+      expect(isDrawnSignature(bad), bad).toBe(false)
+    }
+    const signature = (svgPath: string) => jobCheckInIntake.safeParse({ signature: { svgPath, signedByName: 'Fahad' } }).success
+    expect(signature('M 1 1 L 2 2')).toBe(true)
+    expect(signature(`M 1 1${' L 2 2'.repeat(ARRIVAL_SIGNATURE_MAX_LENGTH / 6)}`)).toBe(false)
+  })
+
+  it('judges a promise against the moment it is given', () => {
+    const now = new Date('2026-12-23T10:00:00Z')
+    const at = (value: string) => rules.checkPromisedTime(new Date(value), now)
+    expect(at('2026-12-23T10:01:00Z')).toBeNull()
+    expect(at('2026-12-23T10:00:00Z')?.message).toBe('The promised time must be later than now.')
+    expect(at('2028-01-01T10:00:00Z')?.message).toBe('The promised time is more than a year away. Check the date.')
   })
 })

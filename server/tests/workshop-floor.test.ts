@@ -180,6 +180,24 @@ describe('blocked work', () => {
     const response = await call('POST', `/jobs/${job.id}/holds`, tokens.foreignOwner, { reason: 'parts' })
     expect(response.statusCode).toBe(404)
   })
+
+  it('keeps another tenant out of a placed hold: not listed, and a release is 404 that changes nothing (API-003)', async () => {
+    const job = await insertJob({ stage: 'repair' })
+    const held = await call('POST', `/jobs/${job.id}/holds`, tokens.manager, { reason: 'parts', note: 'not theirs' })
+    expect(held.statusCode, held.body).toBe(201)
+    const holdId = held.json().id as string
+
+    const theirs = await call('GET', '/workshop/blocked-work', tokens.foreignOwner)
+    expect(theirs.statusCode, theirs.body).toBe(200)
+    expect((theirs.json().rows as Array<{ holdId: string | null }>).some((r) => r.holdId === holdId)).toBe(false)
+
+    const released = await call('POST', `/job-holds/${holdId}/release`, tokens.foreignOwner, { note: 'probe' })
+    expect(released.statusCode).toBe(404)
+
+    // The probe changed nothing: the owning tenant still sees the hold open.
+    const ours = await call('GET', '/workshop/blocked-work', tokens.manager)
+    expect((ours.json().rows as Array<{ holdId: string | null }>).some((r) => r.holdId === holdId)).toBe(true)
+  })
 })
 
 /* ────────────────────────────────────────────────────────── reception queue */
@@ -261,6 +279,21 @@ describe('reception queue', () => {
     const response = await call('GET', '/reception/queue', tokens.technician)
     expect(response.statusCode).toBe(200)
     expect(response.json().entries).toEqual([])
+  })
+
+  it('keeps another tenant out: their queue omits the ticket and a move on it is 404, never 403 (API-002)', async () => {
+    const entry = (await call('POST', '/reception/queue', tokens.frontdesk, { customerName: 'Not Theirs' })).json()
+
+    const theirs = await call('GET', '/reception/queue', tokens.foreignOwner)
+    expect(theirs.statusCode, theirs.body).toBe(200)
+    expect((theirs.json().entries as Array<{ id: string }>).map((e) => e.id)).not.toContain(entry.id)
+
+    const moved = await call('POST', `/reception/queue/${entry.id}/transition`, tokens.foreignOwner, { to: 'called' })
+    expect(moved.statusCode).toBe(404)
+
+    // And the probe changed nothing: the owning tenant still sees it waiting.
+    const ours = (await call('GET', '/reception/queue', tokens.frontdesk)).json().entries as Array<{ id: string; status: string }>
+    expect(ours.find((e) => e.id === entry.id)?.status).toBe('waiting')
   })
 })
 

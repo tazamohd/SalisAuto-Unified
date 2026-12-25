@@ -73,7 +73,7 @@ test.describe('RT6 — a technician clocks in and the job timer starts and stops
     expect(runningEntry!.jobCode).toBe(E2E_SEED.jobCardCode)
 
     /* ── …and stops, returning the start form. */
-    await page.getByRole('button', { name: 'Stop', exact: true }).click()
+    await page.getByRole('button', { name: 'Stop timer', exact: true }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Running' })).toHaveCount(0)
     await expect(page.locator('#job-timer-job')).toBeVisible()
 

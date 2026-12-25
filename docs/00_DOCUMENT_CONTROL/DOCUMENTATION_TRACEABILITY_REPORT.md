@@ -12,7 +12,7 @@
 
 # Documentation traceability report
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Sources as of:** 2026-12-25
 
 Whether the traceability chain actually resolves, measured rather than asserted. The chain itself and the full matrix are in [the requirements traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md); this is the summary a reader needs before deciding how much to trust the set.
 
@@ -22,17 +22,17 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | --- | --- | --- | --- |
 | Objective → capability | 18 | 18 | Declared in `tools/docs/lib/model.mjs` — the only hand-asserted link |
 | Capability → requirement | 18 | 18 | One functional requirement generated per capability |
-| Capability → endpoint | 1593 | 1593 | Permission module |
-| Capability → screen | 471 | 471 | Permission module, or screen domain where the screen has none |
-| Endpoint → entity | 757 | 1593 | Table name via the collection definition |
-| Endpoint → permission | 1482 | 1593 | `requirePermission` call in the handler |
-| Entity → relationship | 287 | 293 | Column name resolving to a table name |
-| Rule → enforcing function | 162 | 162 | The exported function itself |
-| Endpoint → test | 1593 | 1593 | Normalised path (+ method where visible) appearing in a spec file |
+| Capability → endpoint | 1610 | 1610 | Permission module |
+| Capability → screen | 472 | 472 | Permission module, or screen domain where the screen has none |
+| Endpoint → entity | 768 | 1610 | Table name via the collection definition |
+| Endpoint → permission | 1499 | 1610 | `requirePermission` call in the handler |
+| Entity → relationship | 290 | 296 | Column name resolving to a table name |
+| Rule → enforcing function | 165 | 165 | The exported function itself |
+| Endpoint → test | 1606 | 1610 | Normalised path (+ method where visible) appearing in a spec file |
 
 ## Where it is intact
 
-Every screen and every endpoint maps to a capability — 471 and 1593 respectively, with no orphans. That is enforced: `docs:check` fails when a screen or an endpoint maps to nothing, so a new endpoint with an unmapped permission module breaks the build on the day it is added rather than becoming an untraced orphan found during an audit.
+Every screen and every endpoint maps to a capability — 472 and 1610 respectively, with no orphans. That is enforced: `docs:check` fails when a screen or an endpoint maps to nothing, so a new endpoint with an unmapped permission module breaks the build on the day it is added rather than becoming an untraced orphan found during an audit.
 
 Every business rule names the function that enforces it, every entity is catalogued from the schema, and every permission cell is read from the matrix the server enforces with.
 
@@ -40,9 +40,9 @@ Every business rule names the function that enforces it, every entity is catalog
 
 **The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. Business-need anchoring now exists separately in `project-control/REQUIREMENTS_BASELINE.json` (Approved PRD/SRS traced to capabilities with disposition marks); the generated chain below it still begins from hand-declared objectives.
 
-**Endpoint-to-test matching is by normalised path and visible method.** 0 of 1593 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
+**Endpoint-to-test matching is by normalised path and visible method.** 4 of 1610 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
 
-**0 rule guard(s) have no test naming them**, and 1 capability has no linked test suite.
+**1 rule guard(s) have no test naming them**, and 1 capability has no linked test suite.
 
 ## Answering the reverse question
 

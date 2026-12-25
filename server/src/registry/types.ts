@@ -73,6 +73,9 @@ export interface CollectionDef {
    *  `findOne` return, in one query per page (finance F1-04: the payment-state
    *  twin of a journal entry). Runs inside the caller's RLS transaction. */
   augment?: (tx: Tx, rows: DbRow[]) => Promise<DbRow[]>
+  /** Presented fields `GET /export` leaves out: personal data a screen needs one
+   *  record at a time and nobody needs fifty thousand rows of. */
+  exportOmit?: readonly string[]
   /** Collections that take writes through the generic router. Estimates,
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */

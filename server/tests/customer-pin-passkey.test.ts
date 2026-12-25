@@ -722,7 +722,7 @@ describe('a customer passkey', () => {
       totalHalalas: seen.totalHalalas,
     })
     expect(refused.statusCode).toBe(409)
-    expect((refused.json() as { error: { code: string } }).error.code).toBe('conflict')
+    expect((refused.json() as { error: { code: string } }).error.code).toBe('version_conflict')
     expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
     /* Reloaded, the customer can sign what they now see. */
     const again = (await call('GET', `/estimates/${estimate.code}`, bearer)).json() as { _version: number; totalHalalas: number }

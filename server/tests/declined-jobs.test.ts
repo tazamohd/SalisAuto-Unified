@@ -8,8 +8,11 @@
  *  collection's `POST` is refused (creation is only ever an estimate action),
  *  tenant isolation holds, and the reporting aggregate sums correctly.
  */
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { startHarness, type Harness } from './harness'
+import { estimateLines, estimates } from '../src/db/schema'
+import { systemPrincipal, withTenant } from '../src/db/tenant'
+import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
@@ -40,13 +43,14 @@ async function api(
   })
 }
 
-async function seedEstimate(bearer: string) {
+async function seedEstimate(bearer: string, more: object[] = []) {
   const created = await api('POST', '/estimates', bearer, {
     customerName: 'Declined Job Test Customer',
     vehicleLabel: 'Nissan Altima 2022',
     lines: [
       { description: 'Brake pad replacement', kind: 'labour', qty: 1, unitPriceHalalas: 25_000 },
       { description: 'Cabin air filter', kind: 'part', qty: 1, unitPriceHalalas: 8_000 },
+      ...more,
     ],
   })
   expect(created.statusCode, created.body).toBe(201)
@@ -103,6 +107,86 @@ describe('declining an estimate line', () => {
 
     const second = await api('POST', `/estimates/${estimate._id}/lines/${line.id}/decline`, manager, {})
     expect(second.statusCode).toBe(409)
+  })
+
+  it('takes the line off the estimate and lowers its totals', async () => {
+    const advisor = await harness.token('advisor')
+    const manager = await harness.token('manager')
+    const { estimate, lines } = await seedEstimate(advisor)
+    const read = async () =>
+      (await api('GET', `/estimates/${estimate._id}`, manager)).json() as Record<string, number>
+    const before = await read()
+    expect(before).toMatchObject({ subtotalHalalas: 33_000, taxHalalas: 4_950, totalHalalas: 37_950 })
+
+    const filter = lines.find((l) => l.description === 'Cabin air filter')!
+    const declined = await api('POST', `/estimates/${estimate._id}/lines/${filter.id}/decline`, manager, {})
+    expect(declined.statusCode, declined.body).toBe(201)
+
+    const after = await read()
+    expect(after).toMatchObject({ subtotalHalalas: 25_000, taxHalalas: 3_750, totalHalalas: 28_750 })
+    /* An approval link is bound to the version, so one for the old total is stale. */
+    expect(after._version).toBeGreaterThan(before._version!)
+    const { rows } = (await api('GET', `/estimates/${estimate._id}/lines`, manager)).json() as {
+      rows: { description: string }[]
+    }
+    expect(rows.map((row) => row.description)).toEqual(['Brake pad replacement'])
+  })
+
+  it('keeps the discount, never more than what is left', async () => {
+    const advisor = await harness.token('advisor')
+    const manager = await harness.token('manager')
+    const { estimate, lines } = await seedEstimate(advisor)
+    await withTenant(harness.handle.db, systemPrincipal(SEED.orgId, 'test'), (tx) =>
+      tx
+        .update(estimates)
+        .set({ discountHalalas: 10_000, taxHalalas: 3_450, totalHalalas: 26_450 })
+        .where(eq(estimates.id, estimate._id)),
+    )
+    const pads = lines.find((l) => l.description === 'Brake pad replacement')!
+    const declined = await api('POST', `/estimates/${estimate._id}/lines/${pads.id}/decline`, manager, {})
+    expect(declined.statusCode, declined.body).toBe(201)
+    expect((await api('GET', `/estimates/${estimate._id}`, manager)).json()).toMatchObject({
+      subtotalHalalas: 8_000,
+      discountHalalas: 8_000,
+      totalHalalas: 0,
+    })
+  })
+
+  it('takes off a line declined while it still stayed on, under the record it has', async () => {
+    const advisor = await harness.token('advisor')
+    const manager = await harness.token('manager')
+    const { estimate, lines } = await seedEstimate(advisor)
+    const line = lines[0]!
+    const path = `/estimates/${estimate._id}/lines/${line.id}/decline`
+    const first = await api('POST', path, manager, {})
+    const record = first.json() as { _id: string; _version: number }
+    const followedUp = await api('PATCH', `/declined-jobs/${record._id}`, manager, { status: 'contacted' }, record._version)
+    expect(followedUp.statusCode, followedUp.body).toBe(200)
+    /* As an estimate from before the change: the record exists, the line is live. */
+    await withTenant(harness.handle.db, systemPrincipal(SEED.orgId, 'test'), (tx) =>
+      tx.update(estimateLines).set({ deletedAt: null }).where(eq(estimateLines.id, line.id)),
+    )
+
+    const again = await api('POST', path, manager, {})
+    expect(again.statusCode, again.body).toBe(201)
+    expect((again.json() as { _id: string })._id).toBe(record._id)
+    const left = (await api('GET', `/estimates/${estimate._id}/lines`, manager)).json() as { rows: { id: string }[] }
+    expect(left.rows.map((row) => row.id)).toEqual([lines[1]!.id])
+    const list = await api('GET', `/declined-jobs?filter[estimateId]=${estimate._id}`, manager)
+    expect((list.json() as { rows: unknown[] }).rows).toHaveLength(1)
+    expect((await api('POST', path, manager, {})).statusCode).toBe(409)
+  })
+
+  it('refuses the last line, and changes nothing', async () => {
+    const advisor = await harness.token('advisor')
+    const manager = await harness.token('manager')
+    const { estimate, lines } = await seedEstimate(advisor)
+    expect((await api('POST', `/estimates/${estimate._id}/lines/${lines[0]!.id}/decline`, manager, {})).statusCode).toBe(201)
+    const last = await api('POST', `/estimates/${estimate._id}/lines/${lines[1]!.id}/decline`, manager, {})
+    expect(last.statusCode).toBe(409)
+    expect(last.body).toContain('only line left')
+    const list = await api('GET', `/declined-jobs?filter[estimateId]=${estimate._id}`, manager)
+    expect((list.json() as { rows: unknown[] }).rows).toHaveLength(1)
   })
 
   it("advisor — who lacks estimates:a — cannot decline a line", async () => {
@@ -244,7 +328,9 @@ describe('GET /reports/declined-jobs', () => {
   it('sums lost and recovered revenue server-side', async () => {
     const advisor = await harness.token('advisor')
     const manager = await harness.token('manager')
-    const { estimate, lines } = await seedEstimate(advisor)
+    const { estimate, lines } = await seedEstimate(advisor, [
+      { description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 5_000 },
+    ])
 
     const declinedA = await api('POST', `/estimates/${estimate._id}/lines/${lines[0]!.id}/decline`, manager, {
       reasonCategory: 'cost',

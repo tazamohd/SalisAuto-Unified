@@ -15,7 +15,7 @@ import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { fromHalalas } from '@/screens/finance/money'
 import { isoDate } from '@/screens/dashboard-metrics'
 import { isDone } from '@/screens/portals/portal-data'
-import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { isJobStage, jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
 import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 
@@ -262,9 +262,17 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
 }
 
 /** The board's status chip for a job card, read from its stage — the five
- *  tones the board draws, mapped onto the rail position. */
+ *  tones the board draws, mapped onto the rail position.
+ *
+ *  A card that records no stage has only its board status, so the chip says
+ *  that, in the job queue's own words (SAL-08). Reading it as Check-In put
+ *  "Check-In" under Status for a card the queue calls In Progress. */
 function StageChip({ job }: { job: JobRow }) {
   const { t } = usePreferences()
+  if (!isJobStage(job.stage)) {
+    const status = jobStatusFor(job)
+    return <StatusBadge value={status.key} label={t(status.label)} />
+  }
   const index = railIndexFor(job.stage)
   const tone =
     index === 2

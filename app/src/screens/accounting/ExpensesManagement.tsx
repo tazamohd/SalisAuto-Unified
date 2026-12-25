@@ -22,6 +22,7 @@ import {
   MobileTotals,
 } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { bilingualReason } from '@/lib/refusal-text'
 
 /** Expenses Management (`/expenses-management`) — the expense ledger, read from
  *  `expenses` (`GET /accounting/expenses`) through the repository seam.
@@ -86,7 +87,7 @@ function countByCategory(rows: readonly { category: string; count: number }[]): 
 }
 
 export function ExpensesManagement() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
   const toast = useToast()
@@ -167,7 +168,7 @@ export function ExpensesManagement() {
     } catch (cause) {
       toast.show({
         title: t('Could not update expense'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: bilingualReason(cause, rtl) ?? (cause instanceof RepositoryError ? cause.message : String(cause)),
         error: true,
       })
     } finally {

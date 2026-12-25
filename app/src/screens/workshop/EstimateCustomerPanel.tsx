@@ -3,37 +3,26 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Select } from '@/components/ui/Select'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import {
   approvalLinks,
-  RepositoryError,
-  type ApprovalLinkDeliveryOutcome,
   type ApprovalLinkIssued,
 } from '@/data/repository'
 import { queryKeys, useUpdate } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { SignatureRecord, type SignatureFields } from './SignatureRecord'
 import { SignOnBehalfAction } from './SignOnBehalfDialog'
 import { StagePanel } from './StageFrame'
-
-/** What the advisor is told after sending. Never "delivered": the provider's
- *  acceptance is the most this deployment can know. */
-const OUTCOME_TEXT: Record<ApprovalLinkDeliveryOutcome, string> = {
-  accepted: 'Sent. The provider accepted the message.',
-  sent_mock: 'Sent through the test messaging transport; no real message left the system.',
-  unavailable: 'Messaging is not set up for this garage. Copy the link and send it yourself.',
-  opted_out: 'The customer turned off estimate messages on this channel. Copy the link instead.',
-  no_phone: 'The customer record has no phone number. Copy the link instead.',
-  failed: 'The message could not be sent. Copy the link instead.',
-}
+import { APPROVAL_LINK_OUTCOME_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
 interface EstimateApprovalState extends SignatureFields {
   _id?: string
@@ -47,8 +36,21 @@ interface EstimateApprovalState extends SignatureFields {
  *  both (gate D-215), and the card moves to repair by itself when the second
  *  lands. From here the advisor sends the customer their approval link, or
  *  takes the signature at the counter by SMS code. */
-export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApprovalState }) {
-  const { t, language } = usePreferences()
+export function EstimateCustomerPanel({
+  estimate,
+  customerPhone,
+  sendBlocked,
+  onPreviewPdf,
+}: {
+  estimate: EstimateApprovalState
+  /** The number the message goes to, when the role may see it. */
+  customerPhone?: string
+  /** Why the quote cannot be sent as it stands, already translated. */
+  sendBlocked?: string | null
+  /** Opens the printable quote. */
+  onPreviewPdf?: () => void
+}) {
+  const { t, rtl, language } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -63,23 +65,28 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   const signed = Boolean(estimate.customerSignedAt)
   const closed = estimate.status === 'approved' || estimate.status === 'rejected'
   const maySend = can('estimates', 'e') && approvalLinks !== null && !closed
+  const deliveryKind = issued?.delivery ? approvalLinkDeliveryKind(issued.delivery.outcome) : null
+  /** The channel a failed send went out on, when a second attempt may work. */
+  const retryChannel = issued?.delivery && deliveryKind === 'retry' ? issued.delivery.channel : null
 
-  async function send() {
+  /** `via` is the channel to send on: the picker's for a first send, and the
+   *  failed attempt's own for Try again, so a retry is the same message again
+   *  rather than whatever the picker was moved to since. */
+  async function send(via: 'whatsapp' | 'sms' = channel) {
     setSending(true)
     try {
-      /* SAL-11: a quote is priced first and put forward second, and neither
-       * the customer nor the shop may decide on a draft. Sending the customer
-       * their link is putting it forward, so a draft moves to `sent` here,
-       * through the same PATCH and status rules as any other edit. */
+      /* Sending the customer their link puts the quote forward, so a draft
+       * moves to `sent` here, through the same PATCH and status rules as any
+       * other edit. (Staff may also decide a draft directly, SAL-D2.) */
       if (estimate.status === 'draft') {
         await putForward.mutateAsync({ id: estimate._id ?? estimate.id, patch: { status: 'sent' } })
       }
-      const result = await approvalLinks!.issue(estimate._id ?? estimate.id, { channel })
+      const result = await approvalLinks!.issue(estimate._id ?? estimate.id, { channel: via })
       setIssued(result)
     } catch (cause) {
       toast.show({
         title: t('Could not send the approval link'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -99,9 +106,14 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   /* «إرسال للعميل» is the estimate screen's one orange action while the
    * customer still has to be asked; on a phone it takes the bottom bar. */
   const sendButton = (
-    <Button size={isMobile ? 'lg' : 'md'} onClick={() => void send()} loading={sending} className={isMobile ? 'flex-1' : undefined}>
+    <Button size="lg" onClick={() => void send()} loading={sending} disabled={Boolean(sendBlocked)} className={isMobile ? 'flex-1' : 'w-full'}>
       <Icon name="Send" size={16} />
-      <Bilingual en="Send approval link" ar="إرسال للعميل" inline />
+      {/* A narrow phone has no room for both languages beside the PDF button. */}
+      {isMobile ? (
+        t('Send approval link')
+      ) : (
+        <Bilingual en="Send approval link" ar="إرسال للعميل" inline subClassName="text-current" />
+      )}
     </Button>
   )
 
@@ -144,31 +156,74 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
         {estimate.status === 'rejected' || signed ? null : (
           <div className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-4">
             {maySend ? (
-              <div className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1.5 text-sm font-semibold text-heading">
-                  {t('Send by')}
-                  <Select value={channel} onChange={(e) => setChannel(e.target.value === 'sms' ? 'sms' : 'whatsapp')}>
-                    <option value="whatsapp">{t('WhatsApp')}</option>
-                    <option value="sms">{t('SMS')}</option>
-                  </Select>
-                </label>
-                {isMobile ? <BottomActionBar>{sendButton}</BottomActionBar> : sendButton}
+              <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-heading">{t('Send by')}</span>
+                <ChipGroup label={t('Send by')}>
+                  <Chip label={t('WhatsApp')} selected={channel === 'whatsapp'} onToggle={() => setChannel('whatsapp')} className="h-11 flex-1 justify-center" />
+                  <Chip label={t('SMS')} selected={channel === 'sms'} onToggle={() => setChannel('sms')} className="h-11 flex-1 justify-center" />
+                </ChipGroup>
+                {customerPhone ? (
+                  <span dir="ltr" className="self-start font-mono text-sm text-muted">{customerPhone}</span>
+                ) : null}
+                {sendBlocked ? (
+                  <p className="m-0 flex items-start gap-1.5 text-sm text-salis-orange-ink">
+                    <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
+                    {sendBlocked}
+                  </p>
+                ) : null}
+                {isMobile ? (
+                  <BottomActionBar
+                    secondary={onPreviewPdf ? { label: t('Preview PDF'), icon: 'FileText', onClick: onPreviewPdf } : undefined}
+                  >
+                    {sendButton}
+                  </BottomActionBar>
+                ) : (
+                  sendButton
+                )}
               </div>
             ) : !closed && approvalLinks === null ? (
               <p className="m-0 text-sm text-muted">{t('Sending an approval link needs the live API.')}</p>
             ) : null}
 
             {issued ? (
-              <div className="flex flex-col gap-2 rounded-lg border border-blue-tint-border bg-blue-tint p-3">
+              /* FIX-011: a message that did not go out is a warning — orange,
+               * with an icon and the reason, never colour alone — and the one
+               * that may go out on a second attempt offers it. The link is
+               * there to copy whatever happened. */
+              <div
+                className={
+                  'flex flex-col gap-2 rounded-lg border p-3 ' +
+                  (deliveryKind && deliveryKind !== 'sent'
+                    ? 'border-orange-tint-border bg-orange-tint'
+                    : 'border-blue-tint-border bg-blue-tint')
+                }
+              >
                 {issued.delivery ? (
-                  <p role="status" className="m-0 flex items-start gap-1.5 text-sm text-blue-ink">
+                  <p
+                    role="status"
+                    className={
+                      'm-0 flex items-start gap-1.5 text-sm ' +
+                      (deliveryKind === 'sent' ? 'text-blue-ink' : 'text-salis-orange-ink')
+                    }
+                  >
                     <Icon
-                      name={issued.delivery.outcome === 'accepted' || issued.delivery.outcome === 'sent_mock' ? 'CheckCircle' : 'Info'}
+                      name={deliveryKind === 'sent' ? 'CheckCircle' : 'AlertTriangle'}
                       size={16}
                       className="mt-0.5 flex-shrink-0"
                     />
-                    {t(OUTCOME_TEXT[issued.delivery.outcome])}
+                    {t(APPROVAL_LINK_OUTCOME_TEXT[issued.delivery.outcome])}
                   </p>
+                ) : null}
+                {retryChannel && maySend ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="secondary" onClick={() => void send(retryChannel)} loading={sending} disabled={Boolean(sendBlocked)}>
+                      <Icon name="RefreshCw" size={14} />
+                      {t('Try again')}
+                    </Button>
+                    <span className="text-xs text-muted">
+                      {t('Sending again issues a new link, and the current one stops working.')}
+                    </span>
+                  </div>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-2">
                   <Input readOnly value={issued.url} dir="ltr" aria-label={t('Approval link')} className="min-w-0 flex-1 font-mono" />
@@ -183,7 +238,7 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
             {can('estimates', 'e') ? (
               <Button
                 variant="ghost"
-                className="self-start"
+                className="h-auto min-h-11 self-start whitespace-normal text-start"
                 onClick={() => navigate(`/customer-approval?estimate=${encodeURIComponent(estimate.id)}`)}
               >
                 <Icon name="Smartphone" size={16} />
@@ -197,6 +252,13 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
             />
           </div>
         )}
+        {/* On a phone the bottom bar carries it, while there is one. */}
+        {onPreviewPdf && !(isMobile && maySend && !signed) ? (
+          <Button variant="outline" onClick={onPreviewPdf}>
+            <Icon name="FileText" size={16} />
+            {t('Preview PDF')}
+          </Button>
+        ) : null}
       </div>
     </StagePanel>
   )

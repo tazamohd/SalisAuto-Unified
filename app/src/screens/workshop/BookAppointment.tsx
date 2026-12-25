@@ -1,17 +1,19 @@
 // Design: project/workshop-flow/BookAppointment.dc.html
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { AppointmentForm, type BookedSummary } from './AppointmentForm'
+import { AppointmentForm, seriesOutcome, type BookedSummary } from './AppointmentForm'
+import { BookingWhen } from './BookingPageLayout'
 
 /** Book an appointment — the booking form as a page of its own
  *  (BookAppointment.dc.html), linked from the schedule's "Book" and back to it.
@@ -29,15 +31,15 @@ import { AppointmentForm, type BookedSummary } from './AppointmentForm'
  *  call centre or a customer's profile does; the form still looks the
  *  customer up rather than trusting the name.
  *
- *  Left out because nothing supplies them: picking several services at once
- *  with their durations and an estimated price (a booking carries one service
- *  label, and the services list has neither a duration nor a price), the
- *  reminder ticks (reminders are scheduled from the reminders screen against
- *  a saved booking), free-text notes (a booking has no notes field), the
- *  "closed" day (no working hours are configured anywhere), the suggested bay
- *  and technician, and the booking number on the confirmation (the
- *  appointment has no human-readable code). See WAVE-0's appointments gap
- *  list.
+ *  A customer on record brings their saved vehicles; the days and times
+ *  follow the workshop's opening hours and bookings; a free bay and technician
+ *  are suggested; and the reminder ticks put reminders on the workshop's list
+ *  once the booking is made.
+ *
+ *  One or more services are picked from the workshop's list; their times add
+ *  up to the visit and their prices to an estimate before VAT. Both are set on
+ *  `/booking-services`, and one nobody has set is said to be missing rather
+ *  than counted as nothing. The confirmation gives the booking's number.
  *
  *  The page reads the two lists its sections are drawn from — the garage's
  *  services and its bays, under the same query keys the form reads them by,
@@ -59,8 +61,15 @@ export function BookAppointment() {
   const [booked, setBooked] = useState<BookedSummary | null>(null)
   /* A fresh form after "Book another": the key remounts it empty. */
   const [round, setRound] = useState(0)
+  /* The form leaves when the booking is made and comes back for another, so
+   * focus is handed to what replaced it. */
+  const place = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (booked) place.current?.querySelector<HTMLElement>('h2')?.focus()
+    else if (round > 0) place.current?.querySelector<HTMLElement>('input')?.focus()
+  }, [booked, round])
   const canCreate = can('appointments', 'c')
-  const services = useCollection('services', undefined, { enabled: canCreate })
+  const services = useCollection('serviceCatalog', { pageSize: MAX_PAGE_SIZE }, { enabled: canCreate })
   const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE }, { enabled: canCreate })
   const listsLoading = services.isLoading || bays.isLoading
   const listsFailed = services.isError || bays.isError
@@ -93,21 +102,50 @@ export function BookAppointment() {
       />
     </Card>
   ) : booked ? (
-    <SuccessState className="flex flex-col items-start gap-3 rounded-lg border border-blue-tint-border bg-blue-tint p-6 text-blue-ink">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-salis-blue text-white">
-        <Icon name="Check" size={24} />
+    <SuccessState className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card px-6 py-10 text-center text-body">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-salis-blue text-white">
+        <Icon name="Check" size={30} />
       </span>
-      <h2 className="m-0 font-display text-xl font-bold">{t('Booking made')}</h2>
-      <p className="m-0 text-sm">
+      <h2 tabIndex={-1} className="m-0 font-display text-[22px] font-bold text-heading outline-none">{t('Booking made')}</h2>
+      <p className="m-0 text-sm text-muted">
         {booked.customerName} · {booked.bay} ·{' '}
-        <span dir="ltr" className="font-mono">
-          {booked.scheduledDate} {booked.timeLabel}
-        </span>
+        {booked.series?.clashed.includes(booked.scheduledDate) ? (
+          <span dir="ltr" className="whitespace-nowrap font-mono text-body">{booked.timeLabel}</span>
+        ) : (
+          <span className="text-body">
+            <BookingWhen date={booked.scheduledDate} time={booked.timeLabel} />
+          </span>
+        )}
+        {booked.number ? (
+          <>
+            {' · '}
+            <MonoId id={booked.number} />
+          </>
+        ) : null}
       </p>
-      <div className="flex flex-wrap gap-2">
+      {booked.series ? (
+        <p className="m-0 text-sm text-muted">
+          {seriesOutcome(booked.series, t)}{' '}
+          {booked.series.clashed.length > 0 ? (
+            <span dir="ltr" className="font-mono">{booked.series.clashed.join(', ')}</span>
+          ) : null}
+        </p>
+      ) : null}
+      {booked.reminders.added > 0 ? (
+        <p className="m-0 text-sm text-muted">
+          {t('Reminders added to the list. Staff send them when they fall due.')}
+        </p>
+      ) : null}
+      {booked.reminders.failed > 0 ? (
+        <p className="m-0 flex items-center gap-1.5 text-sm font-semibold text-orange-ink">
+          <Icon name="AlertTriangle" size={15} className="flex-shrink-0" />
+          {t('The booking is made, but not every reminder was saved. Add it from the reminders screen.')}
+        </p>
+      ) : null}
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
         <Link
           to="/appointment-calendar"
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-salis-blue px-5 text-sm font-semibold text-white no-underline hover:no-underline"
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-salis-blue bg-card px-5 text-sm font-semibold text-link no-underline hover:no-underline"
         >
           <Icon name="CalendarDays" size={16} />
           {t('View in calendar')}
@@ -149,7 +187,9 @@ export function BookAppointment() {
 
   if (isMobile) {
     return (
-      <PhoneBoard title="Book appointment">{content}</PhoneBoard>
+      <PhoneBoard title="Book appointment">
+        <div ref={place}>{content}</div>
+      </PhoneBoard>
     )
   }
 
@@ -157,10 +197,10 @@ export function BookAppointment() {
     <div className="flex min-w-0 animate-fade-up flex-col gap-5 motion-reduce:animate-none">
       <PageHeader
         breadcrumb={[{ label: 'Appointments', to: '/appointment-calendar' }, { label: 'New booking' }]}
-        title="Book an appointment"
-        titleEn="Book an appointment"
+        title="Book appointment"
+        titleEn="Book appointment"
       />
-      {content}
+      <div ref={place}>{content}</div>
       <Link to="/appointment-calendar" className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-link">
         <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={16} />
         {t('Back to the schedule')}

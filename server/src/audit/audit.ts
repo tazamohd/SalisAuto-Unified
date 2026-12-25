@@ -109,6 +109,8 @@ const REDACTED_KEYS = new Set([
 
 export function scrub(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(scrub)
+  /* A Date has no own entries, so the object branch would store `{}`. */
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString()
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {}
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {

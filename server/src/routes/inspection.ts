@@ -7,7 +7,10 @@
  *    view and edit, never create — because creating a *job card* is an
  *    advisor/frontdesk act. Recording a finding while walking an inspection is
  *    the technician's own act, so it is gated on `e` rather than `c` here,
- *    the same reasoning `POST /jobs/:id/transition` already uses.
+ *    the same reasoning `POST /jobs/:id/transition` already uses. The front
+ *    desk (`c` without `e`) may record one thing here: the arrival walkaround
+ *    and its photos, while the card is at check-in. The grant is checked in
+ *    this file, that limit in the service, which has the card.
  *  - **Uploading a file's bytes.** Multipart, not JSON — the generic writer
  *    never sees this shape, which is also why
  *    `WRITERS.inspectionMedia.create` is `z.never()`.
@@ -35,7 +38,7 @@ import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
-import { requirePermission } from '../security/permissions'
+import { hasPermission, requirePermission } from '../security/permissions'
 import { maxBytesFor, mediaKindForMimeType, type MediaStore } from '../storage/media'
 import { presentRow, type RouteDeps } from './collections'
 import * as inspection from '../modules/inspection/inspection.service'
@@ -68,7 +71,7 @@ function parseBody<S extends z.ZodTypeAny>(schema: S, body: unknown): z.infer<S>
 export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionRouteDeps): void {
   app.post('/job-cards/:id/inspection-findings', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'jobcards', 'e')
+    if (!hasPermission(principal, 'jobcards', 'e')) requirePermission(principal, 'jobcards', 'c')
     const parsed = inspectionFindingCreateBody.safeParse(request.body)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -92,15 +95,20 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
    *  make correctness depend on client form-field ordering. */
   app.post('/inspection-findings/:id/media', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'jobcards', 'e')
+    const intakeOnly = !hasPermission(principal, 'jobcards', 'e')
+    if (intakeOnly) requirePermission(principal, 'jobcards', 'c')
     const { id: findingIdParam } = request.params as { id: string }
     const stageQuery = (request.query as { stage?: string }).stage
     const stage: InspectionMediaStage = stageQuery === 'after' ? 'after' : 'before'
 
-    const file = await request.file()
+    /* An intake-only caller may send photos and nothing larger, so the parser
+     * stops there instead of at the video ceiling. */
+    const file = await request.file(intakeOnly ? { limits: { fileSize: maxBytesFor('photo') + 1 } } : undefined)
     if (!file) throw badRequest('Expected a multipart file upload in field "file".', 'file')
 
     const kind: InspectionMediaKind = mediaKindForMimeType(file.mimetype)
+    /* Before the body is held in memory; the service applies the whole rule. */
+    if (intakeOnly) inspection.assertArrivalPhoto(principal, { kind, stage })
     const bytes = await file.toBuffer()
     if (bytes.byteLength === 0) throw badRequest('The uploaded file is empty.', 'file')
     const ceiling = maxBytesFor(kind)

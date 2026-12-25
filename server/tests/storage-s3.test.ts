@@ -81,6 +81,14 @@ describe('the S3 media store', () => {
     expect(s3.objects.has(`salis-evidence/media/${storageKey}`)).toBe(false)
   })
 
+  it('purges an object, twice without complaint, and refuses another tenant’s key', async () => {
+    const { storageKey } = await store().save({ orgId: SEED.orgId, mimeType: 'image/png', bytes: Buffer.from('png') })
+    await store().purge(storageKey, SEED.orgId)
+    expect(s3.objects.has(`salis-evidence/media/${storageKey}`)).toBe(false)
+    await store().purge(storageKey, SEED.orgId)
+    await expect(store().purge(storageKey, '01JSOMEOTHERORG0000000001A')).rejects.toThrow('Invalid storage key')
+  })
+
   it('presigns a GET for exactly one object with the configured lifetime', async () => {
     const { storageKey } = await store().save({ orgId: SEED.orgId, mimeType: 'image/png', bytes: Buffer.from('png') })
     const signed = await store().signedUrl(storageKey, SEED.orgId, 'image/png')

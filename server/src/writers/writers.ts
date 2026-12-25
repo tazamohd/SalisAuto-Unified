@@ -13,7 +13,7 @@ import { z } from 'zod'
 import { nextDocumentCode } from '../db/document-sequences'
 import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
 import { assertActivatable } from '../workflow/runner'
-import { checkJobDeletable } from '@salis/contract/rules'
+import { checkJobDeletable, checkPromisedTime } from '@salis/contract/rules'
 import {
   canWorkflowTransition,
   workflowCreate,
@@ -24,6 +24,8 @@ import {
 } from '@salis/contract'
 import {
   appointmentCreate,
+  serviceCatalogCreate,
+  serviceCatalogUpdate,
   appointmentUpdate,
   campaignCreate,
   campaignUpdate,
@@ -148,6 +150,7 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
 import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
+import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -201,6 +204,18 @@ import { STAFF_WRITERS } from './staff-writers'
 import { COA_WRITERS } from './coa-writers'
 import { JOURNAL_WRITERS } from './journal-writers'
 import { PARTNER_WRITERS } from './partner-writers'
+import {
+  nextAppointmentNumber,
+  resolveBookingServices,
+  saveBookingServices,
+  serviceLineFor,
+  type ServiceChoice,
+} from '../modules/appointment-services/appointment-services.service'
+import {
+  assertNameFree,
+  NEW_SERVICE_ICON,
+  requireCatalogEditor,
+} from '../modules/service-catalog/service-catalog.service'
 import { TAX_WRITERS } from './tax-writers'
 import { PAYMENT_WRITERS } from './payment-writers'
 
@@ -258,7 +273,22 @@ export interface Writer {
   lifecycle?: LifecycleKey
 }
 
+/** The booking being edited, as the services rule reads it. */
+const bookingOf = (existing: Record<string, unknown> | null) =>
+  existing ? { id: String(existing.id), serviceLabel: String(existing.serviceLabel) } : undefined
+
 const passthrough = async (input: Record<string, unknown>) => input
+
+/** The promised time as its column takes it. Judged only when it changes: the
+ *  edit form may send back a promise that has passed since, and an edit of
+ *  something else must not be refused for it. */
+function promisedTime(sent: string, held: unknown): Date {
+  const next = new Date(sent)
+  if (held instanceof Date && held.getTime() === next.getTime()) return next
+  const failure = checkPromisedTime(next, new Date())
+  if (failure) throw ruleViolated(failure.message, failure.field)
+  return next
+}
 
 /** The one-line vehicle label and its parts (0052) must agree. The forms send
  *  both; a caller that sends only the parts gets the label composed here, so
@@ -490,6 +520,9 @@ const RAW_WRITERS: Record<string, Writer> = {
          * runs only on create, not on a later edit of an open card. */
         await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
+      if (typeof value.promisedAt === 'string') {
+        value.promisedAt = promisedTime(value.promisedAt, existing?.promisedAt)
+      }
       fillVehicleLabel(value, 'vehicleLabel')
       /* The register link (`vehicle-registry.ts`, drizzle/0185): a picked
        * vehicle must be a live one of this tenant, and a typed plate is found
@@ -612,6 +645,14 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* The one-line summary of the services picked from the list (0204);
+       * `afterWrite` stores the services themselves. */
+      const chosen = value as ServiceChoice
+      const booked = await resolveBookingServices(ctx.tx, ctx.principal.orgId, chosen, bookingOf(existing))
+      const line = serviceLineFor(chosen, booked)
+      if (line !== undefined) value.serviceLabel = line
+      delete value.serviceIds
+      if (value.notes === '') value.notes = null
       /* A customer's booking is a request: the workshop confirms it and picks
        * the technician. Overwritten, not defaulted, as `vehicles` does with
        * the owner's name. Create only — the customer holds no edit on
@@ -672,7 +713,40 @@ const RAW_WRITERS: Record<string, Writer> = {
         )
         if (failure) throw ruleViolated(failure.message, failure.field)
       }
+      /* Last, after the bay's lock: see the lock order in the service. */
+      if (!existing) value.number = await nextAppointmentNumber(ctx.tx)
       return value
+    },
+    async afterWrite(ctx, row, input, existing) {
+      const booked = await resolveBookingServices(
+        ctx.tx,
+        ctx.principal.orgId,
+        input as ServiceChoice,
+        bookingOf(existing),
+      )
+      if (booked) {
+        const { id, orgId, branchId } = row as { id: string; orgId: string; branchId: string | null }
+        await saveBookingServices(ctx.tx, ctx.principal, { id, orgId, branchId }, booked, !existing)
+      }
+    },
+  },
+
+  /* The same `services` rows the read-only `services` collection presents as
+   * pairs. Org-wide, as the ones a garage opens with are. */
+  serviceCatalog: {
+    create: serviceCatalogCreate,
+    update: serviceCatalogUpdate,
+    async toColumns(input, ctx, existing) {
+      requireCatalogEditor(ctx.principal)
+      const value = { ...input } as Record<string, unknown>
+      if (value.labelAr === '') value.labelAr = null
+      if (typeof value.label === 'string') {
+        await assertNameFree(ctx.tx, ctx.principal.orgId, value.label, existing?.id as string | undefined)
+      }
+      return existing ? value : { ...value, icon: NEW_SERVICE_ICON, branchId: null }
+    },
+    async beforeDelete(ctx) {
+      requireCatalogEditor(ctx.principal)
     },
   },
 
@@ -1545,11 +1619,13 @@ const RAW_WRITERS: Record<string, Writer> = {
      * `inspectionFindingUpdate`, so no PATCH moves a finding past a gate. */
     async toColumns(input, _ctx, existing) {
       if (existing && CUSTOMER_VISIBLE_REVIEW_STATUSES.includes(existing.reviewStatus as InspectionFindingReviewStatus)) {
-        const frozen = ['customerNote', 'severity', 'estimateLineId'].filter((key) => key in input)
+        /* FIX-008: the readings travel with the severity they support. */
+        const frozen = ['customerNote', 'severity', 'estimateLineId', 'measurements'].filter((key) => key in input)
         if (frozen.length > 0) {
-          throw conflict('This finding has been released to the customer; its customer wording, severity and estimate line are fixed.')
+          throw conflict('This finding has been released to the customer; its customer wording, severity, readings and estimate line are fixed.')
         }
       }
+      assertNotApplicableIsBare({ ...existing, ...input } as Parameters<typeof assertNotApplicableIsBare>[0])
       return { ...input }
     },
   },
@@ -1579,6 +1655,15 @@ const RAW_WRITERS: Record<string, Writer> = {
         | null
         | undefined
       delete value.odometerOverride
+      /* A patch changes the checks it names and no others: the column is one
+       * JSON value, so without this a save would drop every check it left out,
+       * the ones only older sign-offs carry included. */
+      if (value.checklist) {
+        value.checklist = {
+          ...((existing?.checklist as Record<string, unknown> | null) ?? {}),
+          ...(value.checklist as Record<string, unknown>),
+        }
+      }
       /* Delivery is the third odometer capture point. The reading is on the
        * sign-off's `odometerOut`; the vehicle is the job card's. Re-saving the
        * same figure (the checklist is patched alongside it) is not a new

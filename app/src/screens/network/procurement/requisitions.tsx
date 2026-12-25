@@ -25,6 +25,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
+import { bilingualReason } from '@/lib/refusal-text'
 import { type ProcurementApi, procurementApi, procurementUnavailableReason } from './transport'
 import {
   REQUISITION_ROWS,
@@ -52,7 +53,7 @@ import { RequisitionFormModal, RequisitionDetailModal } from './requisition-moda
  *  `api` is injected only by tests. Production passes nothing and gets the live
  *  transport, or the honest state on a fixture build. */
 export function ProcurementRequisitions({ api: injected }: { api?: ProcurementApi | null } = {}) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { role, can } = useSession()
   const { confirm } = useModal()
@@ -187,7 +188,8 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
     } catch (error) {
       toast.show({
         title: t('Error'),
-        description: error instanceof Error ? error.message : t('The request failed.'),
+        description:
+          bilingualReason(error, rtl) ?? (error instanceof Error ? error.message : t('The request failed.')),
         error: true,
       })
     } finally {
