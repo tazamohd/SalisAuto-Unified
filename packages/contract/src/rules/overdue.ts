@@ -35,10 +35,9 @@ const WORKSHOP_DAY = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
-/** Today in the workshop's calendar, as `YYYY-MM-DD`.
- *
- *  The same call the server's ageing route makes, so the two halves of
- *  "how late is it?" are asked about the same day. */
+/** Today in Riyadh, as `YYYY-MM-DD`: the day of a workshop that has set no
+ *  time zone of its own. The server's ageing report and the receivables
+ *  screen use the organization's zone where it has set one. */
 export function riyadhToday(now: Date = new Date()): string {
   return WORKSHOP_DAY.format(now)
 }

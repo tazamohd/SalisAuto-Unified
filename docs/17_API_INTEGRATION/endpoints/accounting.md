@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 143 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 143 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@
 | GET | `/api/v1/accounting/journals/export` | accounting:? | token | `accountJournals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/opening-balances` | accounting:v | token | — | — | 2 | `server/src/routes/opening-balances.ts` |
 | POST | `/api/v1/accounting/opening-balances` | accounting:c | token | — | — | 2 | `server/src/routes/opening-balances.ts` |
-| GET | `/api/v1/accounting/payables/summary` | accounting:v | token | — | — | 3 | `server/src/routes/payables.ts` |
+| GET | `/api/v1/accounting/payables/summary` | accounting:v | token | — | — | 4 | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/payment-method-lines` | accounting:? | token | `paymentMethodLines` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/payment-method-lines` | accounting:? | token | `paymentMethodLines` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | token | `paymentMethodLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -80,7 +80,7 @@
 | POST | `/api/v1/accounting/periods/:period/lock` | accounting:a | token | — | — | 5 | `server/src/routes/ledger.ts` |
 | POST | `/api/v1/accounting/periods/:period/unlock` | accounting:a | token | — | — | 4 | `server/src/routes/ledger.ts` |
 | GET | `/api/v1/accounting/reports/account-activity` | accounting:v | token | — | — | 5 | `server/src/routes/finance-statements.ts` |
-| GET | `/api/v1/accounting/reports/aging` | accounting:v | token | — | — | 4 | `server/src/routes/receivables.ts` |
+| GET | `/api/v1/accounting/reports/aging` | accounting:v | token | — | — | 5 | `server/src/routes/receivables.ts` |
 | GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | token | — | — | 4 | `server/src/routes/finance-statements.ts` |
 | GET | `/api/v1/accounting/reports/general-ledger` | accounting:v | token | — | — | 3 | `server/src/routes/ledger-reports.ts` |
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | token | — | — | 5 | `server/src/routes/finance-reports.ts` |
