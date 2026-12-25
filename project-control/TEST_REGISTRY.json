@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1262,
-    "cases": 12049,
+    "suites": 1263,
+    "cases": 12067,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 780,
       "SECURITY": 364,
-      "UNIT_OR_API": 8673,
+      "UNIT_OR_API": 8691,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -19572,6 +19572,8 @@
       "describes": [
         "the runs list and lines",
         "posting a draft run",
+        "filling a draft run from the staff list",
+        "correcting a line of a draft run",
         "the posting invariant is reflected in the UI",
         "the role gate is UX, honestly surfaced"
       ],
@@ -19580,10 +19582,17 @@
         "opens a run and shows its per-employee lines with server figures",
         "posts through the action endpoint",
         "cannot post a run with no lines",
+        "fills an empty draft through the action endpoint",
+        "says so when the server refuses",
+        "is not offered once the run has a line: the server would refuse it",
+        "is disabled for a role that cannot edit payroll",
+        "opens with the saved figures and sends the changed ones in halalas",
+        "refuses text that is not an amount instead of reading it as zero",
+        "does not open a line of a posted run",
         "offers no edit or post affordance once a run is posted, only a read-only notice",
         "disables creating and posting for a view-only role"
       ],
-      "caseCount": 6,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -48865,6 +48874,82 @@
       "touchesRoles": [
         "accountant",
         "advisor",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
+      "file": "server/tests/payroll-draft.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "drafting a payroll run"
+      ],
+      "cases": [
+        "adds one line per active employee, each from that employee\\'s salary",
+        "leaves an employee who is not active off the roster",
+        "pays an employee who joins the roster and drops one who leaves it",
+        "leaves the run\\'s totals at zero and freezes them from the lines when it is posted",
+        "refuses a posted run",
+        "refuses a run that already carries lines",
+        "refuses a role without the edit grant, and drafts nothing",
+        "answers 404 for another tenant\\'s run, and that tenant sees no line",
+        "audits the draft",
+        "keeps each salary in its employee's own branch, drafted or added by hand",
+        "refuses a draft or a posting by an account that sees one branch only"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/:id/draft",
+          "norm": "payroll/runs/*/draft"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/employees/:id",
+          "norm": "employees/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs/:id",
+          "norm": "payroll/runs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/:id/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "technician",
+        "owner",
         "manager"
       ]
     },

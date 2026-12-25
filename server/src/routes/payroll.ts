@@ -1,9 +1,10 @@
 /** Payroll posting: freeze a draft run's totals from its lines.
  *
  *  The `payrollRuns` and `payrollLines` collections are writable through the
- *  generic router while a run is a draft (registry.ts / writers.ts). The one
- *  transition that is not a plain edit lives here:
+ *  generic router while a run is a draft (registry.ts / writers.ts). The two
+ *  operations that are not a plain edit live here:
  *
+ *   - draft — POST /payroll/runs/:id/draft  fill the run's lines from the roster
  *   - post — POST /payroll/runs/:id/post   draft → posted
  *
  *  Posting sums the run's lines (gross, allowances, deductions, net — every
@@ -45,6 +46,21 @@ function runDef() {
 }
 
 export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* Drafting a run writes its lines: one per active employee, each from that
+   * employee's salary. It is an edit of the run's content, so it carries the
+   * same `hr:e` grant as posting — the edit grant the HR manager and the
+   * owner hold. */
+  app.post('/payroll/runs/:id/draft', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, PAYROLL_MODULE, 'e')
+    const { id } = request.params as { id: string }
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const after = await payroll.draftPayrollRun(tx, principal, id, metaOf(request))
+      return presentRow(runDef(), principal, after as Record<string, unknown>)
+    })
+  })
+
   app.post('/payroll/runs/:id/post', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, PAYROLL_MODULE, 'e')
