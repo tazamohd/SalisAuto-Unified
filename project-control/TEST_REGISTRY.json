@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1326,
-    "cases": 12614,
+    "suites": 1330,
+    "cases": 12641,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 976,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9166,
+      "UNIT_OR_API": 9193,
       "CONTRACT": 754,
       "DATA_FIDELITY": 23
     }
@@ -2348,6 +2348,11 @@
           "method": "POST",
           "path": "/api/v1/job-timer/start",
           "norm": "job-timer/start"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/portal/technician/job-summary",
+          "norm": "portal/technician/job-summary"
         },
         {
           "method": null,
@@ -6806,7 +6811,7 @@
         "Technician portal lifecycle",
         "technician views job → owner manages schedule → technician directory",
         "Technician portal — the hero counters",
-        "the day counters resolve to numbers, not to the loading ellipsis"
+        "the day counters resolve, and none is left loading"
       ],
       "caseCount": 12,
       "touches": [
@@ -13431,7 +13436,7 @@
         "names the stage a move went to",
         "lists the work items on a phone too, and survives a customer with no phone",
         "draws a promised time in the promise colour",
-        "says so for work items, totals and activity, and asks again on retry",
+        "says so for work items, parts, totals and activity, and asks again on retry",
         "reads \"no approved estimate\" as an answer",
         "keeps a refused stage move on the page in the server’s words",
         "offers no write on a card nobody chose, and says why",
@@ -16878,6 +16883,29 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-ASSIGNED-COUNT-TEST-TSX",
+      "file": "app/tests/component/technician-assigned-count.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the technician\\'s assigned count"
+      ],
+      "cases": [
+        "is the server\\'s number on the portal dashboard",
+        "is the same number on the My Jobs board",
+        "is the same number on the technician\\'s home board",
+        "is the same number on the role dashboard",
+        "follows the server when the count changes",
+        "is read again when the job lists are refreshed, as a rejected offer does",
+        "says there is no number rather than counting rows for itself"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-ATTENDANCE-TEST-TSX",
       "file": "app/tests/component/technician-attendance.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18923,7 +18951,7 @@
         "Job card — a panel the role may not read"
       ],
       "cases": [
-        "says so on the invoice-backed panels instead of claiming the card is empty",
+        "says so on the invoice-backed panel instead of claiming the card is empty",
         "leaves a role that may read the invoice the real empty state"
       ],
       "caseCount": 2,
@@ -18989,6 +19017,32 @@
         "accountant",
         "technician",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-JOB-CARD-ISSUED-PARTS-TEST-TSX",
+      "file": "app/tests/component/workshop-job-card-issued-parts.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the job card\\'s parts"
+      ],
+      "cases": [
+        "shows the parts issued to the workshop, not the invoice\\'s lines",
+        "shows them to the technician, who may not read the invoice",
+        "says the parts are not there yet, in both languages"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
       ]
     },
     {
@@ -22932,7 +22986,7 @@
         "reads the job from the query string",
         "says so when the link points at a job that does not exist",
         "draws the task list from the record’s stage, not component state",
-        "is honest with a technician about billing they cannot read",
+        "shows the parts issued for the job, not the invoice the technician cannot read",
         "offers no stage move on a job that has not reached the repair bay"
       ],
       "caseCount": 8,
@@ -45886,6 +45940,74 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOB-ISSUED-PARTS-TEST-TS",
+      "file": "server/tests/job-issued-parts.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the parts a job card shows"
+      ],
+      "cases": [
+        "lists the requests issued to the workshop for that card",
+        "counts neither a request that was only asked for nor one that was declined",
+        "does not answer with the card\\'s invoice lines",
+        "is the technician\\'s own card: another technician\\'s is not found",
+        "is not found for another tenant either",
+        "is readable by the staff who own the card",
+        "follows the job when it is reassigned, and stops at the parts that were issued",
+        "is found by the job code as well as the id"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/org-decisions/inventory.partRequestApproverRoles",
+          "norm": "org-decisions/inventory.partRequestApproverRoles"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/technician/part-requests",
+          "norm": "portal/technician/part-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/part-requests/${issued.id}/approve",
+          "norm": "part-requests/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/part-requests/${issued.id}/issue",
+          "norm": "part-requests/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${mine.jobId}/issued-parts",
+          "norm": "jobs/*/issued-parts"
+        },
+        {
+          "method": "POST",
+          "path": "/part-requests/${declined.id}/decline",
+          "norm": "part-requests/*/decline"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/technician/parts",
+          "norm": "portal/technician/parts"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/ISSUED-MINE/issued-parts",
+          "norm": "jobs/ISSUED-MINE/issued-parts"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "parts",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-JOB-LEASE-TEST-TS",
       "file": "server/tests/job-lease.test.ts",
       "kind": "UNIT_OR_API",
@@ -59495,6 +59617,38 @@
       "touchesRoles": [
         "technician",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS",
+      "file": "server/tests/technician-assigned-count.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the technician\\'s assigned count"
+      ],
+      "cases": [
+        "counts the job cards assigned to the technician that are still open",
+        "is counted over every row, not the page the browser holds",
+        "is the caller\\'s own count, and nobody else\\'s",
+        "refuses a staff account: \"my own\" has no meaning for it",
+        "refuses another tenant the same way",
+        "refuses an account that is not a technician\\'s, and says why",
+        "counts nothing for a technician with no job cards",
+        "does not count a job card that is not assigned to anybody",
+        "leaves a deleted job card out of the count"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/portal/technician/job-summary",
+          "norm": "portal/technician/job-summary"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {

@@ -30,6 +30,7 @@ import { assertTransition } from '../../writers/writers'
 import { bookMovement } from '../inventory/inventory.service'
 import { findPart } from '../inventory/inventory.repository'
 import { iso } from '../portal/portal.service'
+import { loadJob } from '../workshop/workshop.service'
 import * as repo from './part-requests.repository'
 import type { RequestRow } from './part-requests.repository'
 
@@ -72,10 +73,9 @@ export function presentPartRequest(row: RequestRow): JobPartRequestRow {
   }
 }
 
-/** The caller's own requests, newest first. No predicate names the caller:
- *  under the technician's `own` scope `r_own` leaves only their rows. */
-export async function listOwnPartRequests(tx: Tx): Promise<JobPartRequestRow[]> {
-  const rows = await repo.listOwnRequests(tx)
+/** The caller's own requests, newest first. */
+export async function listOwnPartRequests(tx: Tx, principal: Principal): Promise<JobPartRequestRow[]> {
+  const rows = await repo.listOwnRequests(tx, principal.userId)
   return rows.map(presentPartRequest)
 }
 
@@ -201,6 +201,29 @@ export async function createRequest(
     ...meta,
   })
   return row
+}
+
+/* ────────────────────────────────────────────────────── issued parts */
+
+/** The parts the workshop was actually given for one job card.
+ *
+ *  **The parts a job consumed are the issued requests for that card** — not
+ *  the lines of its invoice. An invoice line is what was *billed*: it may
+ *  carry a markup, and it may belong to a different job entirely. A part
+ *  request that reached `issued` is what the storekeeper handed over for
+ *  this card, and that is what the card shows.
+ *
+ *  The card is resolved through `loadJob`, so a card the caller cannot see
+ *  (another technician's, another branch's, another tenant's) is the same
+ *  404 a missing card is. No price is returned: a part request carries none,
+ *  and what a part cost is not the technician's business. */
+export async function issuedPartsOnJob(
+  tx: Tx,
+  ref: string,
+): Promise<{ jobCardId: string; jobCode: string; rows: JobPartRequestRow[] }> {
+  const job = await loadJob(tx, ref)
+  const rows = await repo.listIssuedRequestsOnJob(tx, job.id)
+  return { jobCardId: job.id, jobCode: job.code, rows: rows.map(presentPartRequest) }
 }
 
 /* ─────────────────────────────────────────────────────────────── queue */

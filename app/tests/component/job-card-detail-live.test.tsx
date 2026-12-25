@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   estimates: vi.fn(),
   findings: vi.fn(),
   workLines: vi.fn(),
+  issuedParts: vi.fn(),
   notes: vi.fn(),
   addNote: vi.fn(),
   breakdown: vi.fn(),
@@ -62,6 +63,7 @@ vi.mock('@/screens/workshop/api', async (importOriginal) => {
   return {
     ...actual,
     fetchWorkLines: h.workLines,
+    fetchIssuedParts: h.issuedParts,
     transitionJob: h.transition,
     fetchExpectedDuration: async () => ({ mayAssign: true, prefill: null }),
     fetchJobAssignment: async () => ({ offer: null }),
@@ -103,6 +105,7 @@ beforeEach(() => {
   h.estimates.mockResolvedValue(page([]))
   h.findings.mockResolvedValue(page([]))
   h.workLines.mockResolvedValue({ rows: [] })
+  h.issuedParts.mockResolvedValue({ jobCardId: ID, jobCode: 'JOB-7', rows: [] })
   h.notes.mockResolvedValue(notesOf())
   h.breakdown.mockResolvedValue(totalOf(null))
   h.history.mockResolvedValue({ entityId: ID, entries: [], sodConflicts: [] })
@@ -172,14 +175,15 @@ describe('JobCardDetail — what the API can now supply', () => {
 })
 
 describe('JobCardDetail — a read that failed is not an empty panel', () => {
-  it('says so for work items, totals and activity, and asks again on retry', async () => {
+  it('says so for work items, parts, totals and activity, and asks again on retry', async () => {
     h.workLines.mockRejectedValue(down())
+    h.issuedParts.mockRejectedValue(down())
     h.breakdown.mockRejectedValue(down())
     h.history.mockRejectedValue(down())
     await show()
-    /* Work items, technician notes, totals and activity. */
-    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(4), { timeout: 8000 })
-    for (const empty of ['No work items yet', 'Not invoiced yet', 'No activity yet']) expect(screen.queryByText(empty)).not.toBeInTheDocument()
+    /* Work items, technician notes, parts, totals and activity. */
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(5), { timeout: 8000 })
+    for (const empty of ['No work items yet', 'No parts recorded', 'Not invoiced yet', 'No activity yet']) expect(screen.queryByText(empty)).not.toBeInTheDocument()
     h.workLines.mockResolvedValue({ rows: [] })
     await userEvent.click(within(screen.getAllByRole('alert')[0]!).getByRole('button'))
     expect(await screen.findByText('No work items yet')).toBeInTheDocument()

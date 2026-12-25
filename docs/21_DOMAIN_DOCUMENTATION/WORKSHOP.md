@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 310 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 311 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
@@ -262,6 +262,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | explicit | — | 5 |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
 | POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 3 |
+| GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
@@ -281,8 +282,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/kb/procedures/export` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/part-requests` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/part-requests/:id/approve` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/part-requests/:id/decline` | jobcards:v | explicit | — | 1 |
+| POST | `/api/v1/part-requests/:id/approve` | jobcards:v | explicit | — | 2 |
+| POST | `/api/v1/part-requests/:id/decline` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/part-warranties` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/part-warranties/:id` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/part-warranties/:id/close` | jobcards:e | explicit | — | 2 |
@@ -290,7 +291,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/part-warranties/:id/photos` | — | explicit | — | 1 |
 | GET | `/api/v1/part-warranties/export` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/part-warranty-settings` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/portal/technician/part-requests` | jobcards:e | explicit | — | 1 |
+| POST | `/api/v1/portal/technician/part-requests` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/quality-control` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/quality-control/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | explicit | — | 1 |
@@ -653,7 +654,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 310 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 311 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 16 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

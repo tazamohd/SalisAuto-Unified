@@ -14,6 +14,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import type { JobRow } from '@/screens/workshop/stages'
 import { isDone } from '../portal-data'
 import { useRepairWork } from '../repair-work'
+import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 import { JobList, SendAction, SentCard, TasksCard, TimerCard, VehicleCard, type SentJob } from './my-jobs-parts'
 
 /** Stages a technician is working in. A job that is booked, awaiting delivery
@@ -215,12 +216,16 @@ function JobInHand({
   )
 }
 
-/** The three totals the retired job lists showed, as a quiet line. */
+/** The three totals the retired job lists showed, as a quiet line.
+ *
+ *  "Assigned" is the server's figure (4.3.1), the same one every technician
+ *  board shows. The two beside it are this board's own rows. */
 function Counts({ jobs }: { jobs: readonly JobRow[] }) {
   const { t } = usePreferences()
+  const summary = useTechnicianJobSummary()
   const counts = [
     { label: 'Active Jobs', value: jobs.filter((j) => ACTIVE_STAGES.has(j.stage ?? '')).length },
-    { label: 'Assigned Jobs', value: jobs.length },
+    { label: 'Assigned Jobs', value: assignedFigure(summary) },
     { label: 'Completed', value: jobs.filter(isDone).length },
   ]
   return (

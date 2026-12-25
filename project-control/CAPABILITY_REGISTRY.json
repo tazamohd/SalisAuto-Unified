@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 472,
     "screensTotal": 472,
-    "endpointsMapped": 1612,
-    "endpointsTotal": 1612
+    "endpointsMapped": 1614,
+    "endpointsTotal": 1614
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 310,
+      "endpointCount": 311,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -259,6 +259,7 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
+        "API-GET-JOBS-ID-ISSUED-PARTS",
         "API-GET-JOBS-ID-NOTES",
         "API-POST-JOBS-ID-NOTES",
         "API-POST-JOBS-ID-QC-RESULT",
@@ -2076,7 +2077,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 17,
+      "endpointCount": 18,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2091,6 +2092,7 @@
         "API-GET-PORTAL-LOYALTY",
         "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-GET-PORTAL-TECHNICIAN-DOCUMENTATION",
+        "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",

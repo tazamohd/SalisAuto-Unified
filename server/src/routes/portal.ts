@@ -3,6 +3,8 @@
  *    /portal/customer/*     the customer    — `portalcustomer`, scope `self`
  *    /portal/technician/*   the technician  — `portaltech`,     scope `own`
  *    /portal/supplier/*     the supplier    — `portalsupplier`, scope `external`
+ *
+ *    GET /portal/technician/job-summary   the technician's own job counts
  *    /crm/portal-messages   the service desk's side of the customer thread (`crm`)
  *
  *  This file parses, checks who may call, and shapes the reply. What each
@@ -32,6 +34,7 @@ import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import * as portal from '../modules/portal/portal.service'
 import { listOwnPartRequests } from '../modules/part-requests/part-requests.service'
+import * as technicianJobs from '../modules/technician-jobs/technician-jobs.service'
 import { requirePermission, type GrantAction } from '../security/permissions'
 
 export { iso, ownCustomer, type OwnCustomer } from '../modules/portal/portal.service'
@@ -173,11 +176,29 @@ function registerTechnicianRoutes(app: FastifyInstance, deps: PortalDeps): void 
     requirePersona(principal, TECHNICIAN, 'v')
     return withTenant(deps.db, principal, async (tx) => {
       const parts = await portal.technicianParts(tx)
-      /* The technician's own requests for more parts (GL-05), narrowed to
-       * their rows by `job_part_requests.r_own`. No price column exists. */
-      const partRequests = await listOwnPartRequests(tx)
+      /* The technician's own requests for more parts (GL-05). No price column
+       * exists. */
+      const partRequests = await listOwnPartRequests(tx, principal)
       return { ...parts, partRequests }
     })
+  })
+
+  /** `GET /portal/technician/job-summary` — the technician's own job
+   *  counts, and the one answer for "how many jobs are assigned to me".
+   *
+   *  The count is computed in SQL over every job card the caller may see, not
+   *  in the browser over the rows it happens to be holding, so a workshop with
+   *  three hundred job cards does not report the twenty-five on its first
+   *  page. **Assigned** is the job cards assigned to this technician that are
+   *  still open: finished (completed or delivered) and cancelled cards are left
+   *  out, and the answer says so.
+   *
+   *  The technician persona gate, exactly as the other technician portal
+   *  endpoints: "my own" has no meaning for a staff principal. */
+  app.get('/portal/technician/job-summary', async (request) => {
+    const principal = principalOf(request)
+    requirePersona(principal, TECHNICIAN, 'v')
+    return withTenant(deps.db, principal, (tx) => technicianJobs.jobSummary(tx, principal))
   })
 
   app.get('/portal/technician/documentation', async (request) => {

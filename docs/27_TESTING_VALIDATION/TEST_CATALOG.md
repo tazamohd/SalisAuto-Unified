@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1326 spec files containing 12614 test cases.
+1330 spec files containing 12641 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 970 | 9166 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 974 | 9193 | Handler behaviour, repository seam, presentation |
 | E2E | 147 | 976 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 754 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 446 | 5606 |
-| app | 668 | 5505 |
+| server | 448 | 5623 |
+| app | 670 | 5515 |
 | browser | 166 | 1108 |
 
 ## Suites
@@ -543,6 +543,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/tax-management-vat-return-export.test.tsx` | UNIT_OR_API | 12 | accountant |
 | `app/tests/component/tech-assign-dod.test.tsx` | UNIT_OR_API | 10 | manager |
 | `app/tests/component/technician-app-home.test.tsx` | UNIT_OR_API | 3 | technician |
+| `app/tests/component/technician-assigned-count.test.tsx` | UNIT_OR_API | 7 | technician |
 | `app/tests/component/technician-attendance.test.tsx` | UNIT_OR_API | 5 | technician |
 | `app/tests/component/technician-job-timer.test.tsx` | UNIT_OR_API | 14 | technician, owner |
 | `app/tests/component/technician-kb-search.test.tsx` | UNIT_OR_API | 6 | technician |
@@ -617,6 +618,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/workshop-job-card-access.test.tsx` | UNIT_OR_API | 2 | technician, owner |
 | `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 15 | accountant, technician, owner |
+| `app/tests/component/workshop-job-card-issued-parts.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 8 | owner, technician |
 | `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |
@@ -1149,6 +1151,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/job-card-plate.test.ts` | UNIT_OR_API | 6 | parts, owner, advisor, technician |
 | `server/tests/job-card-protection-escalation.test.ts` | UNIT_OR_API | 15 | owner, manager, customer, qc, advisor, test, superadmin |
 | `server/tests/job-create-stage-regression.test.ts` | UNIT_OR_API | 2 | frontdesk, owner, qc, manager |
+| `server/tests/job-issued-parts.test.ts` | UNIT_OR_API | 8 | technician, manager, parts, owner |
 | `server/tests/job-lease.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/job-notes.test.ts` | UNIT_OR_API | 10 | owner, manager, technician, frontdesk, qc, parts, hr, customer, supplier |
 | `server/tests/job-tech-tenant.test.ts` | UNIT_OR_API | 3 | owner |
@@ -1317,6 +1320,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/taxes-edge-cases.test.ts` | ACCESSIBILITY | 5 | owner, accountant |
 | `server/tests/taxes.test.ts` | ACCESSIBILITY | 7 | owner, accountant, advisor |
 | `server/tests/technician-active.test.ts` | UNIT_OR_API | 3 | technician, owner |
+| `server/tests/technician-assigned-count.test.ts` | UNIT_OR_API | 9 | technician, manager |
 | `server/tests/technician-board.test.ts` | UNIT_OR_API | 13 | technician, parts, manager, advisor, accountant, customer, owner, qc |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |
 | `server/tests/technician-profile.test.ts` | UNIT_OR_API | 7 | technician, customer |
