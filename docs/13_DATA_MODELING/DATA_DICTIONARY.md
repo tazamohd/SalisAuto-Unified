@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
-Every column of every table, 5383 in total.
+Every column of every table, 5384 in total.
 
 ## `organizations`
 
@@ -2504,7 +2504,8 @@ Per-garage job-timer settings. No row means the defaults apply (`require_open_sh
 | `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
-| `bay` | varchar(32) | NOT NULL | — | — | — |
+| `bay` | varchar(120) | NOT NULL | — | — | — |
+| `bay_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_name` | varchar(200) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'awaiting' | — |
@@ -2515,6 +2516,7 @@ Per-garage job-timer settings. No row means the defaults apply (`require_open_sh
 | `appointments_org_id_key` | yes | orgId, id |
 | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
 | `appointments_bay_idx` | no | orgId, scheduledDate, bay |
+| `appointments_bay_id_idx` | no | orgId, bayId |
 | `appointments_series_idx` | no | orgId, seriesId |
 
 ## `appointment_series`
@@ -2548,7 +2550,7 @@ A booking that repeats — the monthly service contract, the weekly courtesy che
 | `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
-| `bay` | varchar(32) | NOT NULL | — | — | — |
+| `bay` | varchar(120) | NOT NULL | — | — | — |
 | `technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_name` | varchar(200) | nullable | — | — | — |
 | `end_date` | date | NOT NULL | — | — | — |

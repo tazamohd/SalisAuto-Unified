@@ -146,6 +146,7 @@ import {
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
+import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { recordOdometerReading } from '../odometer'
 import {
@@ -626,6 +627,11 @@ const RAW_WRITERS: Record<string, Writer> = {
       const startMinute = merged.startMinute as number | undefined
       const durationMins = merged.durationMins as number | undefined
 
+      /* Which `service_bays` row the bay's name is (0196). */
+      const bayId = await resolveBayLink(ctx.tx, ctx.principal.orgId, value as BayChoice, existing as BayChoice | undefined)
+      if (bayId === undefined) delete value.bayId
+      else value.bayId = bayId
+
       /* A bay cannot be double-booked. Checked inside the request's
        * transaction. Staff read the rows they may see; a customer's own RLS
        * hides every other customer's booking, so their check reads the bay's
@@ -940,6 +946,9 @@ const RAW_WRITERS: Record<string, Writer> = {
         const run = await loadRunForWrite(ctx.tx, String(value.payrollRunId))
         const employee = await loadEmployee(ctx.tx, String(value.employeeId))
         value.employeeName = employee.name
+        /* The employee's branch, not the caller's: `r_branch` shows a line's
+         * pay to the branch the line carries. */
+        value.branchId = employee.branchId
         const gross = Number(value.grossHalalas ?? 0)
         const allowances = Number(value.allowancesHalalas ?? 0)
         const deductions = Number(value.deductionsHalalas ?? 0)
@@ -2237,9 +2246,12 @@ async function loadRunForWrite(tx: Tx, runId: string): Promise<{ id: string; sta
   return run
 }
 
-async function loadEmployee(tx: Tx, employeeId: string): Promise<{ id: string; name: string }> {
+async function loadEmployee(
+  tx: Tx,
+  employeeId: string,
+): Promise<{ id: string; name: string; branchId: string | null }> {
   const [employee] = await tx
-    .select({ id: employees.id, name: employees.name })
+    .select({ id: employees.id, name: employees.name, branchId: employees.branchId })
     .from(employees)
     .where(and(eq(employees.id, employeeId), isNull(employees.deletedAt)))
     .limit(1)

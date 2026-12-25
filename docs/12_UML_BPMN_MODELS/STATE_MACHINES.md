@@ -622,12 +622,14 @@ Terminal states: `approved`, `rejected`. Enforced by `checkLifecycleTransition` 
 
 ## hr — `EMPLOYMENT_STATUS_TRANSITIONS`
 
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 3 states, 4 legal transitions
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 4 states, 6 legal transitions
 
-The employment lifecycle (enforced by `checkTransition('employment', …)`). An active employee may go on leave and come back, and either may be terminated. Termination is final: a rehire is a new employee record, so the first engagement's payroll and leave history stay attached to the person they were paid as.
+The employment lifecycle (enforced by `checkTransition('employment', …)`). A pending employee was invited and has not accepted yet: accepting the invitation makes them active, and HR may do the same by hand, or end the engagement before it starts. Nothing moves back to pending. An active employee may go on leave and come back, and either may be terminated. Termination is final: a rehire is a new employee record, so the first engagement's payroll and leave history stay attached to the person they were paid as.
 
 ```mermaid
 stateDiagram-v2
+  pending --> active
+  pending --> terminated
   active --> on_leave
   active --> terminated
   on_leave --> active
@@ -637,6 +639,8 @@ stateDiagram-v2
 
 | From | To |
 | --- | --- |
+| `pending` | `active` |
+| `pending` | `terminated` |
 | `active` | `on_leave` |
 | `active` | `terminated` |
 | `on_leave` | `active` |

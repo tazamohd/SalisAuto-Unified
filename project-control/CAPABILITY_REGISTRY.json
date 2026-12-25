@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1592,
-    "endpointsTotal": 1592
+    "endpointsMapped": 1593,
+    "endpointsTotal": 1593
   },
   "capabilities": [
     {
@@ -1462,7 +1462,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 133,
+      "endpointCount": 134,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1516,6 +1516,7 @@
         "API-PAYROLLRUNS-DELETEID",
         "API-PAYROLLRUNS-GETID",
         "API-PAYROLLRUNS-PATCHID",
+        "API-POST-PAYROLL-RUNS-ID-DRAFT",
         "API-GET-PAYROLL-RUNS-ID-HISTORY",
         "API-POST-PAYROLL-RUNS-ID-POST",
         "API-PAYROLLRUNS-POSTBULK-DELETE",

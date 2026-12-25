@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1262,
-    "cases": 12056,
+    "suites": 1273,
+    "cases": 12122,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 780,
+      "FINANCIAL_INTEGRITY": 786,
       "SECURITY": 364,
-      "UNIT_OR_API": 8680,
+      "UNIT_OR_API": 8740,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -9851,6 +9851,43 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-BAY-PICKER-EMPTY-TEST-TSX",
+      "file": "app/tests/component/bay-picker-empty.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BayPicker with no bays"
+      ],
+      "cases": [
+        "falls back to the free-text Bay field and says why"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BAY-PICKER-TEST-TSX",
+      "file": "app/tests/component/bay-picker.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BayPicker"
+      ],
+      "cases": [
+        "lists active bays with Arabic and English labels, hides blocked ones, and submits name + id",
+        "keeps the bay that was picked when another bay has the same name",
+        "puts the Arabic name first when the session language is Arabic",
+        "is the bay picker the Appointments screen shows on its booking form"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-BILABEL-TEST-TSX",
       "file": "app/tests/component/BiLabel.test.tsx",
       "kind": "UNIT_OR_API",
@@ -18690,6 +18727,25 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-DASHBOARD-ACCOUNTANT-RECEIVABLES-TEST-TSX",
+      "file": "app/tests/dashboard-accountant-receivables.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the accountant dashboard receivables"
+      ],
+      "cases": [
+        "shows the counts the server computed, not a count of the page",
+        "lists a partly paid invoice as outstanding, and not a paid one",
+        "shows no figure when the server gives none, rather than a zero"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-DASHBOARD-WELCOME-PAGE-TEST-TSX",
       "file": "app/tests/dashboard-welcome-page.test.tsx",
       "kind": "UNIT_OR_API",
@@ -19572,6 +19628,8 @@
       "describes": [
         "the runs list and lines",
         "posting a draft run",
+        "filling a draft run from the staff list",
+        "correcting a line of a draft run",
         "the posting invariant is reflected in the UI",
         "the role gate is UX, honestly surfaced"
       ],
@@ -19580,10 +19638,17 @@
         "opens a run and shows its per-employee lines with server figures",
         "posts through the action endpoint",
         "cannot post a run with no lines",
+        "fills an empty draft through the action endpoint",
+        "says so when the server refuses",
+        "is not offered once the run has a line: the server would refuse it",
+        "is disabled for a role that cannot edit payroll",
+        "opens with the saved figures and sends the changed ones in halalas",
+        "refuses text that is not an amount instead of reading it as zero",
+        "does not open a line of a posted run",
         "offers no edit or post affordance once a run is posted, only a read-only notice",
         "disables creating and posting for a view-only role"
       ],
-      "caseCount": 6,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -20316,6 +20381,21 @@
         "accountant",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-INVOICES-SUMMARY-REFRESH-TEST-TSX",
+      "file": "app/tests/invoices-summary-refresh.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the invoice summary"
+      ],
+      "cases": [
+        "is read again when the invoices are refreshed, even while still fresh"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
@@ -29279,6 +29359,51 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
+      "file": "server/tests/appointment-bay-link.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "0196 · appointments link to the organization\\'s service bays",
+        "6.1.3 · the bay overlap check still works with linked bookings",
+        "6.1.3 · a bay id is checked against the organization, the bay\\'s status and the stored bay name"
+      ],
+      "cases": [
+        "moves the bay text into bay_id by bay name within the organization and reports counts",
+        "links under an owner role that is not a superuser, which row-level security still binds",
+        "refuses a booking linked to another organization\\'s bay",
+        "is idempotent: a second run links nothing new and keeps the unmatched count",
+        "stores the bay link on a new booking and still refuses the same bay and time twice",
+        "books a bay whose name is as long as a bay name may be",
+        "accepts the organization\\'s own active bay named in English or Arabic, trimmed and case-insensitively",
+        "refuses another organization\\'s bay, an unknown id, a deleted bay, a blocked bay and a name that does not match",
+        "links the bay the name says when no id is sent, and follows the name when it is edited",
+        "lets a booking be moved and cancelled after its bay was blocked or renamed",
+        "links every booking of a recurring series"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/appointments/${row!.id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointment-series",
+          "norm": "appointment-series"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-APPOINTMENT-REMINDERS-TEST-TS",
       "file": "server/tests/appointment-reminders.test.ts",
       "kind": "UNIT_OR_API",
@@ -30475,6 +30600,56 @@
       "caseCount": 2,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-BACKFILL-ORG-DEFAULTS-TEST-TS",
+      "file": "server/tests/backfill-org-defaults.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "backfillOrgDefaults",
+        "an organization whose bays were all deleted"
+      ],
+      "cases": [
+        "is a dry run by default: reports the plan per organization and writes nothing",
+        "apply seeds only the empty categories and leaves organizations that already have some alone",
+        "a second apply finds every category taken and creates nothing",
+        "refuses unknown flags",
+        "gets all five default bays, under codes its deleted bays do not hold"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BACKFILL-STAFF-EMPLOYEES-TEST-TS",
+      "file": "server/tests/backfill-staff-employees.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "parseBackfillArgs",
+        "backfillStaffEmployees"
+      ],
+      "cases": [
+        "is a dry run by default and writes only with --apply",
+        "dry run by default: reports what it would change and writes nothing",
+        "--apply creates and links the records, and a second run changes nothing",
+        "links the owner's own unlinked record",
+        "gives an active record to a login that accepts its invitation while the backfill runs"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "customer",
+        "supplier",
+        "superadmin",
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-BACKUP-ARCHIVE-REGRESSION-TEST-TS",
@@ -43047,6 +43222,50 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVOICE-OVERDUE-SUMMARY-TEST-TS",
+      "file": "server/tests/invoice-overdue-summary.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /invoices/summary — the payable set and the overdue rule (1.1.2, 1.2.1)"
+      ],
+      "cases": [
+        "counts what is still owed, and the late part of it, by the one rule",
+        "counts an invoice already marked overdue as late, whatever its due date",
+        "narrows both figures to the dates and the status asked for",
+        "answers the neighbouring tenant about its own invoices only",
+        "judges a customer's own invoices on the organization's day, as it does for staff"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
       "file": "server/tests/invoice-payment-flow.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -47273,6 +47492,29 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ORG-DEFAULTS-TEST-TS",
+      "file": "server/tests/org-defaults.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "sign-up seeds the default service bays and message templates"
+      ],
+      "cases": [
+        "names the default bays with the word the app already uses for a bay",
+        "creates every default bay and message template, in Arabic and English, for a new organization",
+        "seeding twice does not duplicate the bays or the templates"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/register",
+          "norm": "auth/register"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
       "file": "server/tests/org-settings.test.ts",
       "kind": "UNIT_OR_API",
@@ -48837,6 +49079,82 @@
       "touchesRoles": [
         "accountant",
         "advisor",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
+      "file": "server/tests/payroll-draft.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "drafting a payroll run"
+      ],
+      "cases": [
+        "adds one line per active employee, each from that employee\\'s salary",
+        "leaves an employee who is not active off the roster",
+        "pays an employee who joins the roster and drops one who leaves it",
+        "leaves the run\\'s totals at zero and freezes them from the lines when it is posted",
+        "refuses a posted run",
+        "refuses a run that already carries lines",
+        "refuses a role without the edit grant, and drafts nothing",
+        "answers 404 for another tenant\\'s run, and that tenant sees no line",
+        "audits the draft",
+        "keeps each salary in its employee's own branch, drafted or added by hand",
+        "refuses a draft or a posting by an account that sees one branch only"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/:id/draft",
+          "norm": "payroll/runs/*/draft"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/employees/:id",
+          "norm": "employees/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs/:id",
+          "norm": "payroll/runs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/:id/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "technician",
+        "owner",
         "manager"
       ]
     },
@@ -56127,6 +56445,51 @@
         "customer",
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS",
+      "file": "server/tests/staff-employee-record.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /admin/staff creates the employee record in the same transaction"
+      ],
+      "cases": [
+        "direct mode: the active account has a linked employee record with the next EMP number",
+        "invite mode: the pending account gets a pending employee record, not an active one",
+        "accepting the invitation activates the pending record, in the audit log too",
+        "accepting the invitation leaves a linked employee who is on leave on leave",
+        "HR can activate a pending record by hand, and nothing moves back to pending",
+        "links an existing unlinked employee record with the same name instead of creating a duplicate",
+        "creates a new record when two unlinked employees share the name, and says so in the result",
+        "writes an audit row for a create and for a link",
+        "a branch-scoped manager gets a number no other branch holds, and still sees only their branch",
+        "rolls the whole account back when the employee step fails (direct and invite)"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(token as string)}/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}",
+          "norm": "employees/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "manager"
       ]
     },
     {

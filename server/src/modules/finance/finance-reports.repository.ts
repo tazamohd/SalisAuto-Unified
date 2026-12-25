@@ -9,6 +9,7 @@
  *  the service's job (`finance-reports.service.ts`).
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
+import { INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import {
   chartOfAccounts,
   creditNotes,
@@ -162,6 +163,37 @@ export async function summaryFromInvoices(
     group by ${invoices.status}
     order by ${invoices.status}
   `)
+}
+
+/* --------------------------------------------------------------- overdue */
+
+/** The invoices that are late on `today`, and what they still owe.
+ *
+ *  The contract's one rule (`isInvoiceOverdue`) asked in SQL: marked `overdue`
+ *  already, or still payable (`INVOICE_PAYABLE_STATUSES`) with a due date
+ *  before today. It reads `invoices` and not the rollup, which holds no dates;
+ *  the payable statuses keep that to the open invoices. */
+export async function overdueInvoices(
+  tx: Tx,
+  range: DateRange,
+  status: string | null,
+  today: string,
+): Promise<{ count: number; outstanding: number } | undefined> {
+  const parts: SQL[] = [
+    sql`${invoices.deletedAt} is null`,
+    sql`${invoices.status} in (${sql.join(INVOICE_PAYABLE_STATUSES.map((value) => sql`${value}`), sql`, `)})`,
+    sql`(${invoices.status} = 'overdue' or ${invoices.dueDate} < ${today}::date)`,
+    ...rangeOn(invoices.createdAt, range),
+  ]
+  if (status) parts.push(sql`${invoices.status} = ${status}`)
+  const [row] = await rows<{ count: number; outstanding: number }>(tx, sql`
+    select
+      count(*)::int as count,
+      coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
+    from ${invoices}
+    where ${whereFrom(parts)}
+  `)
+  return row
 }
 
 /* ------------------------------------------------------------- VAT return */

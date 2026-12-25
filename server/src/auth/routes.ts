@@ -951,6 +951,9 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
           user: presentUser(result.user),
           /* Shown once. Not persisted anywhere in plaintext past this response. */
           temporaryPassword: result.temporaryPassword,
+          /* What happened to the employee record: created, linked, or created
+           * because the name matched more than one unlinked record. */
+          employeeRecord: result.employeeRecord,
           /* What the administrator should know about the account that was made.
            *  A warning is never a refusal: the account exists, and the answer
            *  says so by being a 201. */
@@ -961,6 +964,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         mode: 'invite',
         user: presentUser(result.user),
         expiresAt: result.expiresAt.toISOString(),
+        employeeRecord: result.employeeRecord,
         warnings: result.warnings,
       })
     } catch (error) {

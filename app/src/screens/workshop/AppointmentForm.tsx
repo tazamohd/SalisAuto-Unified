@@ -89,7 +89,8 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
         .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
         .transform(Number)
         .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
-      bay: z.string().trim().min(1, 'Pick a bay.').max(32),
+      bay: z.string().trim().min(1, 'Pick a bay.').max(120),
+      bayId: z.string().optional(),
       technicianId: z.string().optional(),
       /* The series the booking repeats (MM-10). `none` books one date, the
        * way a garage always has; the other two make it repeat until the last
@@ -225,6 +226,7 @@ export function AppointmentForm({
   compact = false,
   onBooked,
   notice,
+  bayPicker,
 }: {
   open: boolean
   onClose: () => void
@@ -244,6 +246,9 @@ export function AppointmentForm({
   onBooked?: (booking: BookedSummary) => void
   /** `page` only: shown above the first section — the page's own notice. */
   notice?: ReactNode
+  /** A bay picker to use in place of the built-in Bay field (audit task
+   *  6.1.4): the listing screen passes its own component for this form. */
+  bayPicker?: ReactNode
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -308,6 +313,7 @@ export function AppointmentForm({
       timeLabel: existingRecord?.time ?? '',
       durationMins: existingRecord?.mins != null ? String(existingRecord.mins) : '60',
       bay: existingRecord?.bay ?? '',
+      bayId: '',
       technicianId: existingRecord?.technicianId ?? '',
       repeat: 'none',
       repeatUntil: '',
@@ -322,6 +328,7 @@ export function AppointmentForm({
         vehicleModel,
         vehicleYear,
         vin,
+        bayId,
         technicianId,
         repeat,
         repeatUntil,
@@ -345,6 +352,9 @@ export function AppointmentForm({
         ...vehicle,
         vin: normalisedVin || null,
         customerId,
+        /* The linked service bay travels only when the picker actually chose
+         * one: an edit that leaves the bay alone keeps the link the row has. */
+        ...(form.dirtyFields.bayId ? { bayId: bayId || null } : {}),
         /* Both or neither: an id with no name would show "—" on the board, a
          * name with no id would not survive a rename. "Unassigned" chosen on
          * purpose clears both; left alone, a booking that carries only a
@@ -552,15 +562,17 @@ export function AppointmentForm({
 
   const bayAndDuration = (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Field
-        name="bay"
-        label="Bay"
-        kind="combobox"
-        required
-        options={bayOptions}
-        placeholder={bayOptions[0]?.label ?? 'Bay 1'}
-        hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
-      />
+      {bayPicker ?? (
+        <Field
+          name="bay"
+          label="Bay"
+          kind="combobox"
+          required
+          options={bayOptions}
+          placeholder={bayOptions[0]?.label ?? 'Bay 1'}
+          hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
+        />
+      )}
       <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
     </div>
   )

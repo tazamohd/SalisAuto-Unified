@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-25
 
-Every one of the 645 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 646 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 316 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 317 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -713,6 +713,12 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`project-management/prince2/project-initiation-document.md`](../project-management/prince2/project-initiation-document.md) | SALIS AUTO -- Project Initiation Document (PID) | `MOVE` | `03_PRINCE2_GOVERNANCE` | PRINCE2 products. |
 | [`project-management/prince2/quality-register.md`](../project-management/prince2/quality-register.md) | SALIS AUTO -- Quality Register | `MOVE` | `03_PRINCE2_GOVERNANCE` | PRINCE2 products. |
 | [`project-management/prince2/stage-plans.md`](../project-management/prince2/stage-plans.md) | SALIS AUTO -- Stage Plans | `MOVE` | `03_PRINCE2_GOVERNANCE` | PRINCE2 products. |
+
+### `docs/release/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`release/RELEASE_PLAN.md`](../release/RELEASE_PLAN.md) | Release plan — backup, rollback, first-24h monitoring and alerts | `KEEP` | `30_RELEASE_CERTIFICATION` | Authored release plan for backup, rollback, first-24h monitoring and alerts; links to docs/29_OPERATIONS_DEVOPS and deploy/stack, indexed from release certification. |
 
 ### `docs/requirements/functional/`
 

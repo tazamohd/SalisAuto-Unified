@@ -17,6 +17,7 @@ import { lockBayDates } from '../../db/bay-lock'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { resolveBayLink } from '../appointment-bays/appointment-bays.service'
 import * as repo from './appointment-series.repository'
 import type { SeriesRow } from './appointment-series.repository'
 
@@ -123,6 +124,7 @@ export async function bookSeries(
   meta: AuditMeta = {},
 ): Promise<{ series: SeriesRow; booked: number; conflicts: { date: string; message: string }[] }> {
   const { dates, startMinute, seriesId } = plan
+  const bayId = (await resolveBayLink(tx, principal.orgId, body)) ?? null
 
   /* The bay is checked per occurrence, against the bookings that exist for
    * that bay across the series' own range. The rule is the one the
@@ -211,6 +213,7 @@ export async function bookSeries(
       plate: body.plate,
       serviceLabel: body.serviceLabel,
       bay: body.bay,
+      bayId,
       technicianId: body.technicianId ?? null,
       technicianName: body.technicianName ?? null,
       status: body.status,

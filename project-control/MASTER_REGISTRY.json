@@ -33,7 +33,7 @@
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
     "crudRead": 238,
-    "crudUpdate": 75,
+    "crudUpdate": 76,
     "crudDelete": 46,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -3861,6 +3861,7 @@
         "employees",
         "estimates",
         "invoices",
+        "invoices/summary",
         "jobs",
         "leads",
         "leaveRequests",
@@ -27534,7 +27535,7 @@
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
