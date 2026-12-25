@@ -2282,7 +2282,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Skip The Clashing Date": "تخطَّ التاريخ المتعارض",
   "Refuse The Whole Series": "ارفض السلسلة كاملة",
   "The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.":
-    "يُنشأ الحجز نفسه لكل تاريخ تسمّيه السلسلة. ولا يُحجز فوق تاريخ مشغول رَفه، بل يُبلَّغ عنه.",
+    "يُنشأ الحجز نفسه لكل تاريخ تسمّيه السلسلة. ولا يُحجز فوق تاريخ مشغول مساره، بل يُبلَّغ عنه.",
   "Skipping books the dates it can and reports the rest. Refusing books none of them.":
     "التخطّي يحجز ما يمكنه ويبلّغ عن الباقي. والرفض لا يحجز أيًّا منها.",
   "Recurring booking made": "تم إنشاء حجز متكرر",
@@ -3738,7 +3738,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Choose at least one vehicle": "اختر مركبة واحدة على الأقل",
   "Choose due and overdue": "اختيار المستحقة والمتأخرة",
   "Not booked": "لم يتم الحجز",
-  "Pick a bay": "اختر منصة",
+  "Pick a bay": "اختر مسار الخدمة",
   "Pick a date": "اختر تاريخًا",
   "Some appointments were not booked": "لم يتم حجز بعض المواعيد",
   "Start time": "وقت البدء",

@@ -101,7 +101,7 @@ describe('BookAppointment', () => {
     await user.selectOptions(screen.getByLabelText(/^Brand/), 'toyota')
     await user.type(screen.getByLabelText(/^Series/), 'Corolla')
     await user.selectOptions(screen.getByLabelText(/^Model Year/), '2020')
-    await user.selectOptions(screen.getByLabelText(/^Service/), 'Maintenance')
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Service' })).getByRole('radio', { name: /^Maintenance/ }))
     await user.type(screen.getByLabelText(/^Bay/), 'Bay 1')
     const days = screen.getByRole('radiogroup', { name: 'Day' })
     const day = within(days).getAllByRole('radio')[1]!
@@ -121,7 +121,7 @@ describe('BookAppointment', () => {
       .mockImplementation(async (input) => ({ ...(input as object), _id: 'apt_test_1', _version: 1 }) as never)
     const user = userEvent.setup()
     renderWithProviders(<BookAppointment />, { role: 'owner' })
-    expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Book appointment' })).toBeInTheDocument()
     await fillBooking(user)
     expect(screen.queryByText('Booking made')).toBeNull()
     await user.click(screen.getByRole('button', { name: /Confirm booking/ }))

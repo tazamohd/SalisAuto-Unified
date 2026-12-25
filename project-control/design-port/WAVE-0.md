@@ -1968,11 +1968,7 @@ its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue`
   7-day strip and a half-hour time grid that marks a time taken only when the picked bay holds
   an overlapping booking, a summary aside, and a «Booking made» confirmation shown only after
   the server answers. Prefill from `?customerId&customerName&plate` (the call centre uses it).
-  **Gaps:** several services at once with durations and an estimated price (a booking has one
-  service label; services carry neither); the reminder ticks (reminders are scheduled against a
-  saved booking on the reminders screen); notes (no field); the «closed» Friday (no working
-  hours); a suggested bay and technician; the booking number on the confirmation (no
-  human-readable code).
+  The gaps first listed here were reviewed on 2026-12-25; see *Screens — BookAppointment*.
 - **Arrivals → `Reception-Queue`** (`/reception-queue`, alias pair in both maps). Reskinned as
   «Today's arrivals»: the KPI row kept, one time-ordered list of tickets and still-expected
   bookings (table on desktop, cards on the phone), the queue moves, Start check-in, Open job
@@ -3182,6 +3178,34 @@ The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
 - **Dark timer.** Both dark boards write the running time in navy on navy. It uses the text token.
 - **Owner decision (2026-12-25).** Accepted, all of the above. Declined lines were then fixed at
   the owner's request, as above.
+
+## Screens — BookAppointment, 2026-12-25 (BOARD-042)
+
+`BookAppointment{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is the page at `/book-appointment`, not the
+`/appointments` list. It was ported on 2026-11-12. This round built what existing data can fill: the
+workshop's opening hours, a customer's saved vehicles, a suggested bay and technician, the two
+reminders, service tiles and the board's confirmation. What still differs:
+
+- **Needs a database change, not built.** Notes (a booking has no field for them), several services on
+  one booking, a duration and price per service (the services list has neither, so the estimated price
+  is not shown), and a booking number.
+- **Duration** is typed, one hour to start with. The board adds it up from the services.
+- **Hours.** Closed days and times outside the hours are not offered. With no hours set, 7:00 AM to
+  9:00 PM is. The server itself still checks only that the bay is free.
+- **Times.** Without a bay, a time is taken when every bay is. A time that has passed, or whose visit
+  would end after closing, says so. Phone tiles keep the word and are taller than the board's.
+- **Seven days,** as drawn. A single booking further ahead is made on `/appointments`.
+- **Suggestion.** It claims only that the bay and technician are free for the whole visit, and fills
+  them in when tapped. The two fields stay, so a person can choose others.
+- **Reminders go on the workshop's reminder list.** Nothing sends them by itself, and the page says
+  staff do. They need a customer on record, and are not offered for a repeating booking.
+- **Confirm stays enabled.** Pressed too early it names and focuses the first gap; the board greys it.
+- **Day and time** are one section on a phone, and the bay and technician sit in it. Phone day tiles
+  are wider than the board's to fit both calendars.
+- **Service tiles** become a list when a workshop has more than twelve services.
+- **Added:** the repeat controls, and "Book another" on the confirmation.
+- **Arabic for "bay"** is «مسار الخدمة», the app's word, not the board's «منصة».
+- **One language** for field labels, the words on the time tiles, and hints.
 
 ## Correction — main's parallel port won, 2026-11-22
 

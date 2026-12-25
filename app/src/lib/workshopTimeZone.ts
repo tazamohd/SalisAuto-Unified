@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { orgSettingsApi, type EffectiveOrgSettings } from '@/data/repository'
+import { orgSettingsApi, type BusinessHoursDay, type EffectiveOrgSettings } from '@/data/repository'
 
 /** The workshop's time zone, in one place.
  *
@@ -77,12 +77,41 @@ export function storedDay(value: Date | string | null | undefined): string | nul
  *  entry and one read. While that read has not answered, has failed, or the
  *  organization has not set a zone, it answers Asia/Riyadh. */
 export function useWorkshopTimeZone(): string {
-  const settings = useQuery<EffectiveOrgSettings>({
+  return workshopTimeZone(useEffectiveOrgSettings().data?.settings.timezone)
+}
+
+function useEffectiveOrgSettings() {
+  return useQuery<EffectiveOrgSettings>({
     queryKey: ORG_SETTINGS_EFFECTIVE_KEY,
     queryFn: () => orgSettingsApi!.effective(),
     enabled: orgSettingsApi !== null,
   })
-  return workshopTimeZone(settings.data?.settings.timezone)
+}
+
+/** The workshop's opening hours, from the same read as its time zone.
+ *
+ *  `hours` is null both when none are recorded and while they are not known;
+ *  `isLoading` and `isError` tell those apart, so a screen can say it could
+ *  not read the hours rather than act as if the workshop had set none. */
+export function useWorkshopHours(): { hours: BusinessHoursDay[] | null; isLoading: boolean; isError: boolean } {
+  const settings = useEffectiveOrgSettings()
+  return {
+    hours: settings.data?.settings.businessHours ?? null,
+    isLoading: settings.isLoading,
+    isError: settings.isError,
+  }
+}
+
+/** Minutes past midnight now, on the workshop's clock. */
+export function workshopMinute(timeZone?: string | null, now: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: workshopTimeZone(timeZone),
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const part = (type: string) => Number(parts.find((entry) => entry.type === type)?.value ?? 0)
+  return part('hour') * 60 + part('minute')
 }
 
 /** The date a money form that keeps its own state opens with: today in the

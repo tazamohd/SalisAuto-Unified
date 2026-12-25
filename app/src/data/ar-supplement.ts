@@ -417,7 +417,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Pick a time.": "اختر الوقت.",
   "This garage has no services listed yet — type the service.": "لا توجد خدمات مدرجة لهذه الورشة بعد — اكتب الخدمة.",
   "Save your changes first. The job card is opened from the booking as it was saved.": "احفظ تغييراتك أولاً. تُفتح بطاقة العمل من الحجز كما حُفظ.",
-  "No bays set up yet — type the bay name.": "لم تُجهّز أي خلجان بعد — اكتب اسم الخليج.",
+  "No bays set up yet — type the bay name.": "لم تُجهَّز مسارات الخدمة بعد — اكتب اسم المسار.",
   "No technicians on the roster yet.": "لا يوجد فنيون في القائمة بعد.",
   "Open Job Card": "فتح بطاقة عمل",
   "Opening...": "جارٍ الفتح…",
@@ -5349,4 +5349,39 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Line saved": "تم حفظ البند",
   "Could not save the line": "تعذّر حفظ البند",
   "Enter an amount such as 6500.00.": "أدخل مبلغًا مثل 6500.00.",
+  // BOARD-042 · the booking page.
+  "Ends after closing": "ينتهي بعد الإغلاق",
+  "Pick a day to see which times are free.": "اختر يومًا لعرض الأوقات المتاحة.",
+  "Checking the bookings…": "جارٍ التحقق من الحجوزات…",
+  "Could not read this day’s bookings. Every time is offered; the server still checks the bay.":
+    "تعذّرت قراءة حجوزات هذا اليوم. تُعرض كل الأوقات، ويبقى الخادم يتحقق من مسار الخدمة.",
+  "Could not read the opening hours, so they are not applied here.":
+    "تعذّرت قراءة ساعات العمل، لذا لم تُطبَّق هنا.",
+  "{time} is no longer free for this booking. Pick another time.": "لم يعد الوقت {time} متاحًا لهذا الحجز. اختر وقتًا آخر.",
+  "free for the whole visit": "متاح طوال المدة",
+  "Use this suggestion": "استخدام الاقتراح",
+  "Search by name or mobile number.": "ابحث بالاسم أو رقم الجوال.",
+  "last reading": "آخر قراءة",
+  "Loading their vehicles…": "جارٍ تحميل مركبات العميل…",
+  "Could not load their vehicles. Type the vehicle below.": "تعذّر تحميل مركبات العميل. اكتب بيانات المركبة أدناه.",
+  "No saved vehicle. Type it below.": "لا توجد مركبة محفوظة. اكتب بياناتها أدناه.",
+  "Pick one of their vehicles, or type another below.": "اختر إحدى مركبات العميل، أو اكتب بيانات مركبة أخرى أدناه.",
+  "Their vehicles": "مركبات العميل",
+  "Other vehicle": "مركبة أخرى",
+  "needs": "تحتاج",
+  "Time passed": "انقضى الوقت",
+  "Pick a time and a free bay is suggested.": "اختر وقتًا ليُقترح مسار خدمة متاح.",
+  "Nothing was booked: this bay is taken at this time on every date. Pick another time or bay.": "لم يُحجز شيء: مسار الخدمة مشغول في هذا الوقت في كل التواريخ. اختر وقتًا أو مسارًا آخر.",
+  "Dates booked: {n}.": "التواريخ المحجوزة: {n}.",
+  "Dates not booked because the bay is taken: {n}.": "تواريخ لم تُحجز لأن المسار مشغول: {n}.",
+  "WhatsApp 1 day before": "واتساب قبل يوم",
+  "SMS 2 hours before": "رسالة نصية قبل ساعتين",
+  "Too late for this booking": "فات أوانه لهذا الحجز",
+  "Added to the reminder list. Staff send them when they fall due.":
+    "تُضاف إلى قائمة التذكيرات، ويرسلها الموظفون عند حلول موعدها.",
+  "Pick a customer on record to add reminders.": "اختر عميلًا مسجّلًا لإضافة التذكيرات.",
+  "Reminders added to the list. Staff send them when they fall due.":
+    "أُضيفت التذكيرات إلى القائمة، ويرسلها الموظفون عند حلول موعدها.",
+  "The booking is made, but not every reminder was saved. Add it from the reminders screen.":
+    "تم الحجز، لكن لم تُحفظ كل التذكيرات. أضف الناقص من شاشة التذكيرات.",
 }

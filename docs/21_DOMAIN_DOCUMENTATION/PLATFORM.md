@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
@@ -208,11 +208,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
 | PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 14 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 4 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 7 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 8 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |

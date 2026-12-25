@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1308,
-    "cases": 12483,
+    "suites": 1311,
+    "cases": 12512,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 973,
+      "E2E": 974,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9043,
+      "UNIT_OR_API": 9071,
       "CONTRACT": 749,
       "DATA_FIDELITY": 23
     }
@@ -1453,6 +1453,48 @@
       "touchesRoles": [
         "parts",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
+      "file": "app/e2e/live/book-appointment.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "the front desk books a customer on record, with the suggested bay and reminders"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/org-settings",
+          "norm": "org-settings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/org-settings/org",
+          "norm": "org-settings/org"
+        },
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointment-reminders",
+          "norm": "appointment-reminders"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk"
       ]
     },
     {
@@ -10257,6 +10299,78 @@
           "norm": "fleet-portal"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BOOK-APPOINTMENT-PAGE-TEST-TSX",
+      "file": "app/tests/component/book-appointment-page.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BookAppointment: the workshop’s own days and times",
+        "BookAppointment: a page left open",
+        "BookAppointment: the suggestion",
+        "BookAppointment: the customer on record",
+        "BookAppointment: booking with reminders",
+        "BookAppointment: a booking that repeats"
+      ],
+      "cases": [
+        "marks the closed day, and will not take it",
+        "offers the times between opening and closing, and says which end too late",
+        "offers 7:00 AM to 9:00 PM when no hours are set",
+        "says so when the hours cannot be read, and still books",
+        "is worked by arrow keys, skipping what cannot be picked",
+        "stops offering a time once it has passed",
+        "suggests a free bay and technician, and fills them in when used",
+        "drops a picked time a longer visit no longer fits, and says so",
+        "fills in their only car, and gives the fields back for another",
+        "asks which car when there are several",
+        "does not leave the last customer’s car on a booking for someone else",
+        "books the saved car and puts the ticked reminders on the list",
+        "keeps the booking and says so when a reminder is refused",
+        "offers no reminder for a customer who is not on record",
+        "moves focus to the confirmation, then to the new form",
+        "says which dates clashed, and does not name a first date that was not booked",
+        "does not call it a booking when every date clashed"
+      ],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": null,
+          "path": "/book-appointment",
+          "norm": "book-appointment"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BOOKING-AVAILABILITY-TEST-TS",
+      "file": "app/tests/component/booking-availability.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "opening hours",
+        "free times",
+        "technician suggestion",
+        "customer search"
+      ],
+      "cases": [
+        "closes the day the workshop closes, and opens the others from their own hours",
+        "lists half-hour starts inside the hours, and 07:00 to 21:00 without any",
+        "refuses a visit that would end after closing, and takes one that ends at it",
+        "steps days across a month end",
+        "does not offer a time that has passed today",
+        "without a bay, is taken only when every bay is",
+        "lets a cancelled or missed booking give its bay back",
+        "names the bays free for the whole visit",
+        "skips one who is booked, and prefers the one with fewer bookings that day",
+        "names nobody when all are booked",
+        "cuts a mobile number to the digits every spelling shares"
+      ],
+      "caseCount": 11,
+      "touches": [],
       "touchesRoles": []
     },
     {

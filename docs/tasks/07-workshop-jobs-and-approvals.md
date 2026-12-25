@@ -650,6 +650,26 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-25, A015; built, waiting for the owner's decision on the differences).
+- **Identity confirmed.** `BookAppointment{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `BookAppointment` at `/book-appointment`. The candidate above, `/appointments`, is the bookings list, which has no board of its own here.
+- **What was missing.** The page was ported in November with a list of gaps. Several of them had data by now: opening hours, a customer's vehicles, the reminder list, and which bays and technicians are free.
+- **Built.**
+  - Days and times follow the workshop's opening hours, its own time zone and the bookings on every bay.
+  - A customer on record brings their saved vehicles, and the booking is linked to the one picked. Search takes a mobile number in any spelling.
+  - A free bay and technician are suggested for the chosen time.
+  - The WhatsApp and SMS reminders are put on the reminder list once the booking is made.
+  - Service tiles, the board's confirmation, both calendars on every date, and a confirm bar that stays on screen on a phone.
+- **Defects found and fixed on the way.**
+  - A repeating booking whose every date clashed was shown as made. It is now refused, and a partial one lists the dates that were not booked.
+  - The phone's confirm button sat at the end of the page, out of view.
+  - A chosen time stayed chosen when a longer visit, another bay or the clock made it impossible.
+  - In Arabic, a number field's unit was drawn over its value (`components/ui/Input.tsx`, so every such field).
+  - Two Arabic strings called a bay by the wrong word.
+- **No server change and no migration.**
+- **Tests.** `app/tests/component/{booking-availability,book-appointment-page,workshop-schedule,appointment-series}.test.ts*`, `app/e2e/quadrants/BookAppointment.spec.ts`, and `app/e2e/live/book-appointment.spec.ts`, which books a customer's own car on the real server, reads the booking and its reminders back, and scans the filled page for accessibility.
+- **Deviations.** Listed in WAVE-0, *Screens — BookAppointment*.
+- **Open for the owner.** Whether to accept those, and whether to add notes, several services with durations and prices, and a booking number, which need a migration.
+
 ### BOARD-045
 
 **Port and verify QualityCheck**
