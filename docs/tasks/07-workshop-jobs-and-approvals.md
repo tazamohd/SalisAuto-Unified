@@ -648,9 +648,9 @@ Candidate: `Appointments` `/appointments`. Identity: identity unresolved. Histor
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-25, A015; built, waiting for the owner's decision on the differences).
+Evidence (2026-12-25, A015; ready to close).
 - **Identity confirmed.** `BookAppointment{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `BookAppointment` at `/book-appointment`. The candidate above, `/appointments`, is the bookings list, which has no board of its own here.
 - **What was missing.** The page was ported in November with a list of gaps. Several of them had data by now: opening hours, a customer's vehicles, the reminder list, and which bays and technicians are free.
 - **Built.**
@@ -668,7 +668,7 @@ Evidence (2026-12-25, A015; built, waiting for the owner's decision on the diffe
 - **No server change and no migration.**
 - **Tests.** `app/tests/component/{booking-availability,book-appointment-page,workshop-schedule,appointment-series}.test.ts*`, `app/e2e/quadrants/BookAppointment.spec.ts`, and `app/e2e/live/book-appointment.spec.ts`, which books a customer's own car on the real server, reads the booking and its reminders back, and scans the filled page for accessibility.
 - **Deviations.** Listed in WAVE-0, *Screens — BookAppointment*.
-- **Open for the owner.** Whether to accept those, and whether to add notes, several services with durations and prices, and a booking number, which need a migration.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed there. Notes, several services with durations and prices, and a booking number are not built; they need a migration and would be a task of their own.
 
 ### BOARD-045
 

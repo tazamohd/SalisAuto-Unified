@@ -3210,6 +3210,7 @@ reminders, service tiles and the board's confirmation. What still differs:
 - **Added:** the repeat controls, and "Book another" on the confirmation.
 - **Arabic for "bay"** is «مسار الخدمة», the app's word, not the board's «منصة».
 - **One language** for field labels, the words on the time tiles, and hints.
+- **Owner decision (2026-12-25).** Accepted, all of the above.
 
 ## Correction — main's parallel port won, 2026-11-22
 
