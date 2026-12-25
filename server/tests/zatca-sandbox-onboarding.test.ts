@@ -28,11 +28,13 @@ import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { sql } from 'drizzle-orm'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { withAuthPlane } from '../src/auth/context'
-import { systemPrincipal } from '../src/db/tenant'
+import type { Database } from '../src/db/client'
+import { systemPrincipal, withTenant } from '../src/db/tenant'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { runCsidOnboarding } from '../src/modules/zatca/onboarding'
+import { generateKeyAndCsr } from '../src/modules/zatca/zatca.service'
 import { unseal } from '../src/zatca/keys'
 import { MockFatoora } from '../src/zatca/mock/fatoora'
 import { ZatcaService, ZATCA_JOB_USER_ID } from '../src/zatca/service'
@@ -316,6 +318,52 @@ describe('against a closed local port', () => {
   })
 })
 
+describe('two onboardings of one organization at once', () => {
+  it('stops before spending its OTP on a unit another run generated', async () => {
+    const principal = systemPrincipal(SEED.otherOrgId, ZATCA_JOB_USER_ID)
+    const zatca = new ZatcaService(
+      loadIntegrationConfig({
+        ...process.env,
+        ZATCA_MODE: 'mock',
+        ZATCA_API_BASE: mockBase,
+        ZATCA_KEY_ENCRYPTION_KEY: KEK,
+        ZATCA_HTTP_TIMEOUT_MS: '5000',
+      }),
+      harness.handle.db,
+      null,
+    )
+    const db = harness.handle.db
+    let opened = 0
+    /* The other run's CSR lands between this run's first and second
+     * transactions: after its own CSR, before it reads the unit back. */
+    const interleaved = new Proxy(db, {
+      get(target, key) {
+        if (key !== 'transaction') return Reflect.get(target, key, target) as unknown
+        return async (...args: Parameters<Database['transaction']>) => {
+          opened += 1
+          if (opened === 2) {
+            await withTenant(db, principal, (tx) =>
+              generateKeyAndCsr(tx, principal, CSR_INPUT, zatca.require().kek, zatca.environment),
+            )
+          }
+          return target.transaction(...args)
+        }
+      },
+    })
+    try {
+      await expect(
+        runCsidOnboarding({ db: interleaved, zatca, principal }, { csr: CSR_INPUT, otp: OTP }),
+      ).rejects.toMatchObject({ code: 'conflict' })
+    } finally {
+      zatca.close()
+    }
+    /* The other run's unit is untouched: no CSID was asked for or stored. */
+    const row = await unitOf(SEED.otherOrgId)
+    expect(row?.status).toBe('csr_generated')
+    expect(row?.compliance_token).toBeNull()
+  })
+})
+
 describe('the command line', () => {
   const complete = [
     '--org',
@@ -403,6 +451,26 @@ describe('the command line', () => {
     expect(Number(after[0]!.n)).toBe(Number(before[0]!.n))
     /* And the mock saw no document submission, because nothing was sent. */
     expect(mock.submissions).toHaveLength(sentBefore)
+  })
+
+  it('prints every warning of a run that passed', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    mock.warnings = ['The certificate does not certify this key']
+    let printed = ''
+    try {
+      const code = await withEnv(
+        { ZATCA_MODE: 'mock', ZATCA_API_BASE: mockBase, ZATCA_KEY_ENCRYPTION_KEY: KEK },
+        () =>
+          runSandbox([...complete.map((a) => (a === SEED.orgId ? SEED.otherOrgId : a)), '--confirm', '--otp', OTP]),
+      )
+      printed = log.mock.calls.map((call) => call.join(' ')).join('\n')
+      expect(code, printed).toBe(0)
+    } finally {
+      mock.warnings = []
+      log.mockRestore()
+    }
+    expect(printed.match(/warning  .*The certificate does not certify this key/g)).toHaveLength(6)
+    expect(printed).toContain('The unit is active.')
   })
 
   it('refuses an organization whose record carries no CR number', async () => {

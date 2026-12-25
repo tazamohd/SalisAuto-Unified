@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1262,
-    "cases": 12054,
+    "cases": 12056,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 780,
       "SECURITY": 364,
-      "UNIT_OR_API": 8678,
+      "UNIT_OR_API": 8680,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -60400,6 +60400,7 @@
       "describes": [
         "the handshake against the local Fatoora mock",
         "against a closed local port",
+        "two onboardings of one organization at once",
         "the command line"
       ],
       "cases": [
@@ -60409,15 +60410,17 @@
         "writes no OTP, token or secret into the audit log",
         "keeps the OTP out of the database entirely",
         "stops at the compliance CSID, writes no CSID, and touches no other tenant",
+        "stops before spending its OTP on a unit another run generated",
         "reads a flag as a value or as --flag=value",
         "refuses an unknown flag rather than defaulting it",
         "names the flags that are missing",
         "refuses to call anything without an explicit confirmation",
         "refuses a mode that submits nothing",
         "a dry run calls nothing and writes nothing",
+        "prints every warning of a run that passed",
         "refuses an organization whose record carries no CR number"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": []
     },

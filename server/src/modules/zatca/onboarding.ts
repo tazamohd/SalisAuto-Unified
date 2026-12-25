@@ -25,7 +25,8 @@
  *  and it does not touch the hash chain. */
 import type { Database } from '../../db/client'
 import { withTenant, type Principal } from '../../db/tenant'
-import { ZatcaService } from '../../zatca/service'
+import { conflict } from '../../http/errors'
+import { ZatcaService, type EgsUnitRow } from '../../zatca/service'
 import * as service from './zatca.service'
 import type { AuditMeta, ComplianceCheckResult, CsrInput } from './zatca.service'
 
@@ -94,8 +95,21 @@ export async function runCsidOnboarding(
   )
   steps.push({ step: 'csr', ok: true, status: csr.unit.status })
 
+  /* The steps below read "the organization's live unit". If another run or an
+   * administrator generated a new CSR meanwhile, that is a different unit with
+   * a different key, and this run's OTP must not be spent on it. The version
+   * checks cannot see it: they compare the new unit with itself. */
+  const own = (unit: EgsUnitRow): EgsUnitRow => {
+    if (unit.id !== csr.unit.id) {
+      throw conflict('Another onboarding replaced this EGS unit. Nothing more was sent to ZATCA for this run; start again.')
+    }
+    return unit
+  }
+
   /* 2 — the compliance CSID: the CSR plus the portal's OTP. */
-  const unitForCsid = await withTenant(db, principal, (tx) => service.unitForComplianceCsid(tx))
+  const unitForCsid = await withTenant(db, principal, async (tx) =>
+    own(await service.unitForComplianceCsid(tx)),
+  )
   const csid = await service.requestComplianceCsid(client, unitForCsid, input.otp)
   const withCsid = await withTenant(db, principal, (tx) =>
     service.recordComplianceCsid(tx, principal, unitForCsid, csid, kek, meta),
@@ -109,7 +123,9 @@ export async function runCsidOnboarding(
 
   /* 3 — the compliance checks: a signed sample invoice, credit note and
    * debit note for each profile the CSR's invoice-type flag enables. */
-  const unitForChecks = await withTenant(db, principal, (tx) => service.unitForComplianceChecks(tx))
+  const unitForChecks = await withTenant(db, principal, async (tx) =>
+    own(await service.unitForComplianceChecks(tx)),
+  )
   const checks = await service.runComplianceChecks(zatca, client, unitForChecks)
   const withChecks = await withTenant(db, principal, (tx) =>
     service.recordComplianceChecks(tx, principal, unitForChecks, checks.passed, checks.results, meta),
@@ -136,7 +152,9 @@ export async function runCsidOnboarding(
 
   /* 4 — the production CSID: the compliance request id buys it, and the
    * unit becomes `active` and signs from now on. */
-  const unitForProduction = await withTenant(db, principal, (tx) => service.unitForProductionCsid(tx))
+  const unitForProduction = await withTenant(db, principal, async (tx) =>
+    own(await service.unitForProductionCsid(tx)),
+  )
   const production = await service.requestProductionCsid(zatca, client, unitForProduction)
   const active = await withTenant(db, principal, (tx) =>
     service.recordProductionCsid(

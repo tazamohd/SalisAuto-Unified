@@ -380,13 +380,17 @@ export async function runSandbox(argv: readonly string[]): Promise<number> {
           `${step.ok ? '✓' : '✗'} ${step.step.padEnd(18)} ${step.status}${step.detail ? `  (${step.detail})` : ''}`,
         )
       }
-      if (report.compliance && !report.compliance.passed) {
+      /* Printed on success too: an accepted sample can carry warnings, and the
+       * run's record needs every one of them. */
+      if (report.compliance) {
         console.log('')
         for (const result of report.compliance.results) {
           console.log(`  ${result.outcome === 'accepted' ? '✓' : '✗'} ${result.sample}: ${result.status}`)
           for (const warning of result.warnings) console.log(`      warning  ${warning}`)
           for (const failure of result.errors) console.log(`      error    ${failure}`)
         }
+      }
+      if (report.compliance && !report.compliance.passed) {
         return fail('The compliance checks did not all pass; no production CSID was requested.')
       }
       console.log('\nThe unit is active. The CSID token and secret are sealed in the database.')
