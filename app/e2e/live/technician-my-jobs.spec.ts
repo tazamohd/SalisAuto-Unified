@@ -80,6 +80,16 @@ test('a technician times, ticks, photographs and hands over a job from My jobs',
   expect(start.ok(), await start.text()).toBe(true)
 
   await signInTo(page, E2E_LOGIN.technician, /\/technician-portal/)
+
+  /* The portal's Assigned figure is the server's own count (4.3.1). The demo
+   * build has no server and draws a dash, so this is where the number is held. */
+  const summary = await request.get('/api/v1/portal/technician/job-summary', { headers })
+  expect(summary.ok(), await summary.text()).toBe(true)
+  const { assigned } = (await summary.json()) as { assigned: number }
+  expect(assigned).toBeGreaterThan(0)
+  const hero = page.getByRole('region', { name: 'Technician Portal' })
+  await expect(hero.locator('dl > div').filter({ hasText: 'Assigned' }).locator('dd')).toHaveText(String(assigned))
+
   await page.goto('/technician-portal-my-jobs')
 
   /* The job with the timer is the one in hand, whatever else is assigned. */

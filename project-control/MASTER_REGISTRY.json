@@ -6057,7 +6057,6 @@
       "dataBacked": true,
       "dataSource": [
         "inspectionMedia",
-        "invoiceLines",
         "invoices",
         "jobs",
         "jobs/:id/history",
@@ -13269,8 +13268,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoiceLines",
-        "invoices",
         "job-timer/current",
         "jobs"
       ],

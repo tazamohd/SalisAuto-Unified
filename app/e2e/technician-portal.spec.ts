@@ -75,24 +75,29 @@ test.describe('Technician portal lifecycle', () => {
 
 /** Ported from the retired `scripts/journeys/portals.mjs`.
  *
- *  The portal hero is the technician's whole picture of their day, and its
- *  numbers are derived from the job rows. "Current Job" renders whether or not
- *  those rows ever arrive, so the assertion that carries weight is that the
- *  counters resolved: while the queries are in flight every one of them shows
- *  an ellipsis, and a portal stuck there has told the technician nothing. */
+ *  The portal hero is the technician's whole picture of their day. "Current
+ *  Job" renders whether or not the rows ever arrive, so the assertion that
+ *  carries weight is that the counters resolved: a portal stuck loading has
+ *  told the technician nothing.
+ *
+ *  Three of the numbers are derived from the job rows. "Assigned" is not: it is
+ *  the server's count and nobody else's (4.3.1), and this lane runs a build
+ *  with no server, so what it resolves to here is exactly the em dash that says
+ *  so. `live/technician-my-jobs.spec.ts` holds the number itself. */
 test.describe('Technician portal — the hero counters', () => {
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'technician')
   })
 
-  test('the day counters resolve to numbers, not to the loading ellipsis', async ({ page }) => {
+  test('the day counters resolve, and none is left loading', async ({ page }) => {
     await gotoReady(page, '/technician-portal')
 
     const hero = page.getByRole('region', { name: 'Technician Portal' })
     await expect(hero).toBeVisible()
-    for (const counter of ['Assigned', 'In Progress', 'Completed', 'Today']) {
-      const tile = hero.locator('dl > div').filter({ hasText: counter })
-      await expect(tile.locator('dd')).toHaveText(/^\d+$/)
+    const figure = (counter: string) => hero.locator('dl > div').filter({ hasText: counter }).locator('dd')
+    for (const counter of ['In Progress', 'Completed', 'Today']) {
+      await expect(figure(counter)).toHaveText(/^\d+$/)
     }
+    await expect(figure('Assigned')).toHaveText('—')
   })
 })

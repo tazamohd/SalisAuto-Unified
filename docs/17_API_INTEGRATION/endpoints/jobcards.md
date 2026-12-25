@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 220 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 221 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -132,6 +132,7 @@
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | token | — | — | 5 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | token | — | — | 4 | `server/src/routes/history.ts` |
 | POST | `/api/v1/jobs/:id/holds` | jobcards:e | token | — | — | 3 | `server/src/routes/workshop-floor.ts` |
+| GET | `/api/v1/jobs/:id/issued-parts` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | token | — | — | 1 | `server/src/routes/job-notes.ts` |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | token | — | — | 1 | `server/src/routes/job-notes.ts` |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | token | — | — | 2 | `server/src/routes/qc-results.ts` |
@@ -151,8 +152,8 @@
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/kb/procedures/export` | jobcards:? | token | `kbProcedures` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/part-requests` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
-| POST | `/api/v1/part-requests/:id/approve` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
-| POST | `/api/v1/part-requests/:id/decline` | jobcards:v | token | — | — | 1 | `server/src/routes/part-requests.ts` |
+| POST | `/api/v1/part-requests/:id/approve` | jobcards:v | token | — | — | 2 | `server/src/routes/part-requests.ts` |
+| POST | `/api/v1/part-requests/:id/decline` | jobcards:v | token | — | — | 2 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/part-warranties` | jobcards:? | token | `customerPartWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/part-warranties/:id` | jobcards:? | token | `customerPartWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/part-warranties/:id/close` | jobcards:e | token | — | — | 2 | `server/src/routes/part-warranties.ts` |
@@ -160,7 +161,7 @@
 | POST | `/api/v1/part-warranties/:id/photos` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/part-warranties/export` | jobcards:? | token | `customerPartWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/part-warranty-settings` | jobcards:v | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
-| POST | `/api/v1/portal/technician/part-requests` | jobcards:e | token | — | — | 1 | `server/src/routes/part-requests.ts` |
+| POST | `/api/v1/portal/technician/part-requests` | jobcards:e | token | — | — | 2 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/quality-control` | jobcards:? | token | `qualityControl` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality-control/:id` | jobcards:? | token | `qualityControl` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality-control/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import type { JobPartRequestRow } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Panel } from '@/components/ui/FieldGrid'
@@ -12,23 +13,20 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { jobTotalsApi, type JobTotalBreakdown } from '@/data/repository'
 import { isAccessRefusal } from './job-card-access'
-import { panelState, type InvoiceRow, type LineRow, type PanelRead } from './job-card-detail-parts'
+import { panelState, type InvoiceRow, type PanelRead } from './job-card-detail-parts'
+import { IssuedPartRows } from './issued-parts'
 import type { JobRow } from './stages'
 
-/** Parts consumed, read from the job's invoice lines — the only place the API
- *  records what a job actually used. */
-export function PartsPanel({
-  lines,
-  read,
-  invoice,
-}: {
-  lines: readonly LineRow[]
-  read: PanelRead
-  invoice?: InvoiceRow
-}) {
+/** The parts this card consumed: the requests the storekeeper issued to the
+ *  workshop for it.
+ *
+ *  Not the invoice's lines. An invoice line is what was *billed* — it may
+ *  carry a markup and it may sit on another job — while an issued part
+ *  request is what the workshop was handed. No price either: a part request
+ *  carries none, and what the job was billed is on the totals card. */
+export function PartsPanel({ parts, read }: { parts: readonly JobPartRequestRow[]; read: PanelRead }) {
   const { t } = usePreferences()
   const title = useBiLabel('Parts')
-  const parts = lines.filter((line) => line.kind === 'part')
 
   return (
     <Panel icon="Package" title={title.both}>
@@ -36,34 +34,10 @@ export function PartsPanel({
         <EmptyState
           icon="Package"
           title={t('No parts recorded')}
-          description={
-            invoice
-              ? t('This job card has an invoice, but no part lines on it yet.')
-              : t('Parts appear here once they are billed to this job card.')
-          }
+          description={t('Parts appear here once they are issued to this job card.')}
         />
       ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {parts.map((line, index) => (
-            <li
-              key={line._id ?? `${line.part}-${index}`}
-              className="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="m-0 truncate text-[13px] font-medium text-body">{line.desc}</p>
-                {line.part ? (
-                  <p className="m-0 mt-0.5 w-fit font-mono text-xs text-muted" dir="ltr">
-                    {line.part}
-                  </p>
-                ) : null}
-              </div>
-              <span className="flex-shrink-0 font-mono text-xs text-muted" dir="ltr">
-                ×{line.qty}
-              </span>
-              <Money sar={line.unit} className="flex-shrink-0 text-[13px] font-semibold text-heading" />
-            </li>
-          ))}
-        </ul>
+        <IssuedPartRows rows={parts} />
       ))}
     </Panel>
   )

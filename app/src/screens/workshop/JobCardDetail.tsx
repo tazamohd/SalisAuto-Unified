@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import type { JobPartRequestRow } from '@contract'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
@@ -33,6 +34,7 @@ import { isAccessRefusal } from './job-card-access'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 import { PromisedTimeControl } from './PromisedTime'
 import { fetchWorkLines, type JobWorkLine, type JobWorkLines } from './api'
+import { useIssuedParts } from './issued-parts'
 import {
   ActivityCard,
   Cell,
@@ -205,8 +207,13 @@ export function JobCardDetail() {
   const noWorkLines = (workLines.error as { code?: string } | null)?.code === 'not_found'
   const workRead: PanelRead = noWorkLines ? { loading: false } : readOf(workLines, mayReadWorkLines)
   const invoiceRead = readOf(invoices, mayReadInvoices)
-  const partsRead = invoices.isError ? invoiceRead : readOf(lines, mayReadInvoices)
-  const partsPanelRead: PanelRead = { ...partsRead, loading: invoices.isLoading || partsRead.loading }
+  /* The parts this card consumed: the requests the storekeeper issued to the
+   * workshop for it (4.2.2). `jobcards:v` is the server's whole gate, so a
+   * technician who may not read the invoice still sees what was handed over.
+   * A build with no API has nothing to ask, and says it has none. */
+  const issuedParts = useIssuedParts(job?._id)
+  const issuedRows = issuedParts.data?.rows ?? []
+  const partsRead: PanelRead = isLive ? readOf(issuedParts, true) : { loading: issuedParts.isLoading }
 
   /* The navy app bar names the card and its place on the rail, «2 من 6». */
   useMobileAppBar({
@@ -304,7 +311,8 @@ export function JobCardDetail() {
     invoiceRead,
     estimate: approvedEstimate,
     lines: (lines.data ?? []) as readonly LineRow[],
-    partsRead: partsPanelRead,
+    issuedParts: issuedRows,
+    partsRead,
     workRows,
     workRead,
     suggestions: (
@@ -423,7 +431,7 @@ export function JobCardDetail() {
           <WorkItemsPanel rows={workRows} read={workRead} />
           {shared.suggestions}
           <JobCardNotes job={job} rows={workRows} read={workRead} readOnly={!chosen} />
-          <PartsPanel lines={shared.lines} read={partsPanelRead} invoice={invoice} />
+          <PartsPanel parts={issuedRows} read={partsRead} />
           {/* The replaced parts' warranties belong to the Parts section above:
             * a sub-heading, so the page keeps the board's six sections. */}
           {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} headingLevel={3} /> : null}
@@ -554,6 +562,7 @@ function MobileLayout({
   invoiceRead,
   estimate,
   lines,
+  issuedParts,
   partsRead,
   workRows,
   workRead,
@@ -669,7 +678,7 @@ function MobileLayout({
         <PromisedTimeControl job={job} readOnly={!chosen} />
 
         <ServicesPanel job={job} />
-        <PartsPanel lines={lines} read={partsRead} invoice={invoice} />
+        <PartsPanel parts={issuedParts} read={partsRead} />
         {chosen ? <PartWarrantyPanel jobCardId={job._id} lines={lines} /> : null}
         <CostSummary invoice={invoice} invoiceRead={invoiceRead} job={job} heading />
         <CustomerPanel job={job} customer={customer} vehicle={vehicle} estimate={estimate} hideContact={hideContact} />
@@ -859,6 +868,8 @@ interface SharedProps {
   invoiceRead: PanelRead
   estimate?: EstimateRow
   lines: readonly LineRow[]
+  /** The parts issued to the workshop for this card. */
+  issuedParts: readonly JobPartRequestRow[]
   partsRead: PanelRead
   workRows: readonly JobWorkLine[]
   workRead: PanelRead
