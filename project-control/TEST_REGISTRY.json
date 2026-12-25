@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1311,
-    "cases": 12512,
+    "suites": 1312,
+    "cases": 12514,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 974,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9071,
+      "UNIT_OR_API": 9073,
       "CONTRACT": 749,
       "DATA_FIDELITY": 23
     }
@@ -24816,6 +24816,22 @@
         "owner",
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-COLOR-SCHEME-TEST-TS",
+      "file": "app/tests/unit/color-scheme.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "color-scheme"
+      ],
+      "cases": [
+        "is light by default and dark under `.dark`",
+        "is light on paper, where the page is always white"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-CONTENT-ONLY-TEST-TS",

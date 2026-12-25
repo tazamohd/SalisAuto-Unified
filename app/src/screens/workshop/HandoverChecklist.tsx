@@ -71,7 +71,7 @@ export function HandoverChecklist({
                   checked={on}
                   onChange={() => onToggle(key)}
                   aria-describedby={note}
-                  className="m-0 h-[22px] w-[22px] flex-shrink-0 accent-salis-blue dark:[color-scheme:dark] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+                  className="m-0 h-[22px] w-[22px] flex-shrink-0 accent-salis-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
                 />
                 <BiLabel label={CHECK_LABEL[key].label} className="min-w-0 text-heading" />
               </label>
