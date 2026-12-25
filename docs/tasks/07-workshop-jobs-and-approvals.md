@@ -698,6 +698,7 @@ Evidence (2026-12-25, A015; ready to close).
   - The recorded result named the inspector by an internal id.
 - **Tests.** `server/tests/stage-gates.test.ts`, `app/tests/workshop-qc-recorded.test.tsx`, `app/tests/component/workshop-qc-saved-result.test.tsx`, `app/e2e/quadrants/QualityCheck.spec.ts`, and the live specs `workshop-full-flow.spec.ts` and `journey.full.spec.ts`.
 - **Deviations.** Listed in WAVE-0, *Screens — QualityCheck*.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed there.
 
 ### BOARD-049
 

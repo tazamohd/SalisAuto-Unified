@@ -1209,6 +1209,8 @@ on 2026-12-25 (BOARD-045). This section describes the screen as it stands now.
 
 #### Differences from the boards
 
+The owner accepted these, and what is kept below, on 2026-12-25.
+
 - **The reviewer's job title** («مشرف الورشة») is the signed-in user's role, which is who
   `POST /jobs/:id/qc-result` records as `inspectedBy`. Once a pass is on file the line names whoever
   recorded it. On the phone it is under the page title, not in the navy bar.
