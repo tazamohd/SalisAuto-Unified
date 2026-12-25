@@ -730,7 +730,18 @@ Candidate: appointments. Identity: net-new proposed; confirm overlap. Historical
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; waiting for the owner to accept the differences).
+- **Identity confirmed.** `Arrivals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Reception-Queue` at `/reception-queue`, not the appointments list.
+- **What was missing.** Online requests, the late and no-show states, and the board's figures. No screen could mark a no-show.
+- **Built.** `GET /reception/queue` returns the day's bookings by state, the figures and the requests; the screen has the five figures, both tabs, and the actions each state allows. No migration.
+- **Defects found and fixed on the way.**
+  - The note a customer wrote when booking was never sent, so it was lost. It is now saved and shown on the request.
+  - Walk-in times and their order followed the device's time zone, not the workshop's.
+  - Times sat at the wrong edge of their column in Arabic.
+- **Tests.** `server/tests/workshop-floor.test.ts`, `packages/contract/test/arrival-state.test.ts`, `app/tests/component/arrivals-board.test.tsx`, `app/tests/component/appointments-port.test.tsx`, `app/e2e/quadrants/Arrivals.spec.ts` and `app/e2e/live/arrivals.spec.ts`.
+- **Deviations.** Listed in WAVE-0, *Screens — Arrivals*.
 
 ### BOARD-028
 

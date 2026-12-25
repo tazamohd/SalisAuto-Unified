@@ -1975,9 +1975,8 @@ its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue`
   generated screen tables; the routed-screens builder patch now applied in this tree gives it
   an entry. The bespoke-API parser in `build-registry.mjs` was also extended to arrow-property
   methods, so it (and `Blocked-Work`, `Floor-Board`, `WaitingRoomBoard`) now report the data
-  source they really read. **Gaps:** the «Online requests» tab with Accept / Suggest time (no
-  booking-request store; G-18); «late» and «no-show» states on the list (no lateness rule is
-  defined); Remind / Reschedule from a row (they live on the schedule).
+  source they really read. The gaps first listed here
+  were built on 2026-12-25; see *Screens — Arrivals*.
 - **CallScreen → `CallCenter`** (`/call-center`, alias pair in both maps). Reskinned: navy
   caller card (the number typed and the customer linked, with today's booking, vehicles and
   last job), quick actions (Book appointment pre-filled, Open profile or New customer, New Job
@@ -3215,6 +3214,41 @@ reminders, service tiles and the board's confirmation. What still differs:
 - **One language** for field labels, the words on the time tiles, and hints.
 - **Owner decision (2026-12-25).** Accepted, as the list stood before migration 0204. The same day the
   owner chose where prices are kept (the services list), migration 0204, and numbers for new bookings only.
+
+## Screens — Arrivals, 2026-12-25 (BOARD-066)
+
+`Arrivals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Reception-Queue` at `/reception-queue`. The November
+port had the list but not the online requests, the late and no-show states, or the board's figures.
+
+**What each figure counts.** Today is the workshop's own day, for the reader's branch and bookings with
+no branch. Cancelled bookings are left out.
+
+- **Booked** is the sum of the next three figures. Walk-ins are not in it.
+- **Arrived:** the booking has a queue ticket, or is completed.
+- **Expected:** its time has not come.
+- **Late / no-show:** its time has passed with no arrival / the desk marked it a no-show. Late starts at
+  the booked minute; there is no grace period.
+- **Online requests:** bookings a customer made in their own account, from today on, that nobody has
+  confirmed. One due today is also counted in *Booked*, and shows as unconfirmed in the list.
+
+**What differs from the board.**
+
+- **"Change time" replaces "Suggest time".** It opens the booking and moves it. The customer has no way
+  to answer a suggestion.
+- **Accepting sends the customer nothing.** The request leaves the list and staff see a confirmation;
+  the board leaves a "Confirmed" chip on the card.
+- **No "slot open / bays full" line.** A customer's booking goes in the reception bay and is refused at
+  booking time if that is taken, so a request on the list always fits.
+- **Every request says "Customer app".** Nothing records WhatsApp or fleet bookings as requests.
+- **"Mark arrived" replaces "Check in".** It gives the visitor a queue ticket, and check-in starts from it.
+- **Late rows** offer Mark arrived, Reschedule and No-show, not Remind: the server refuses a reminder once
+  the time has passed. **Remind** is on unconfirmed bookings still to come, and opens the reminder list.
+- **"Book again" replaces "Reschedule" on a no-show,** because a no-show is final.
+- **Phone figures** are two by two in the page, not four across in the navy bar.
+- **One language** on tabs, buttons, chips and the breadcrumb.
+- **The "Action" heading** is visible; the board gives it to screen readers only.
+- **Added:** the no-show action, which asks first; the customer's note on a request; ticket numbers and
+  queue moves; the waiting line; the walk-in form; the displays panel; plates.
 
 ## Correction — main's parallel port won, 2026-11-22
 

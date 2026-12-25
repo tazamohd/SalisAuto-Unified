@@ -27,16 +27,16 @@
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | token | — | — | 1 | `server/src/routes/appointment-series.ts` |
 | GET | `/api/v1/appointment-series/export` | appointments:? | token | `appointmentSeries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments` | appointments:? | token | `appointments` | — | 19 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/appointments` | appointments:? | token | `appointments` | — | 25 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/appointments` | appointments:? | token | `appointments` | — | 26 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | token | `appointments` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | token | — | — | 2 | `server/src/routes/history.ts` |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointments/bulk-update` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/appointments/export` | appointments:? | token | `appointments` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/appointments/export` | appointments:? | token | `appointments` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reception/queue` | appointments:v | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | POST | `/api/v1/reception/queue` | appointments:c | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | POST | `/api/v1/reception/queue/:id/transition` | appointments:e | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |

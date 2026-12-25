@@ -112,6 +112,8 @@ export function CustomerPortalBooking() {
              * against this value, so a taken slot is refused, not overwritten. */
             bay: WALK_IN_BAY,
             status: 'awaiting',
+            /* The desk reads it beside the request, on Today's arrivals. */
+            ...(values.notes.trim() ? { notes: values.notes.trim() } : {}),
           } as unknown as Partial<RowOf<'appointments'>>,
         })
         setConfirmed(created as AppointmentRow)

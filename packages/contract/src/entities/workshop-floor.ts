@@ -246,17 +246,96 @@ export const receptionQueueEntry = z.object({
 })
 export type ReceptionQueueEntry = z.infer<typeof receptionQueueEntry>
 
-/** Today's bookings that have not arrived yet, so the counter can mark one. */
+/** Where a booking of the day stands at the counter:
+ *
+ *   - `arrived` — it has a ticket, or it already opened its job card;
+ *   - `expected` — still open and its time has not come;
+ *   - `late` — still open and its time has passed. There is no grace period:
+ *     the minutes late are shown, and the counter judges them;
+ *   - `no_show` — somebody marked it so on the booking. Time alone never does.
+ *
+ *  A cancelled booking is none of these and is counted nowhere. */
+export const arrivalState = z.enum(['arrived', 'expected', 'late', 'no_show'])
+export type ArrivalState = z.infer<typeof arrivalState>
+
+/** The state of one booking. `startsAt` is its start as an instant. */
+export function arrivalStateOf(
+  booking: { status: string; ticketed: boolean; startsAt: Date },
+  now: Date,
+): ArrivalState | null {
+  if (booking.ticketed || booking.status === 'completed') return 'arrived'
+  if (booking.status === 'cancelled') return null
+  if (booking.status === 'no-show') return 'no_show'
+  return booking.startsAt.getTime() <= now.getTime() ? 'late' : 'expected'
+}
+
+/** A booking of the day, as the counter reads it. */
 export const expectedArrival = z.object({
   appointmentId: ulid,
   timeLabel: z.string(),
+  customerId: z.string().nullable(),
   customerName: z.string(),
+  /** The customer record's phone; null when the booking has no customer, or
+   *  for a role customer contact details are hidden from. */
+  phone: z.string().nullable(),
   vehicleLabel: z.string(),
   plate: z.string(),
   serviceLabel: z.string(),
   status: z.string(),
+  state: arrivalState,
+  /** Whole minutes past its time; null unless `late`. */
+  lateMinutes: z.number().int().nonnegative().nullable(),
+  /** The job card opened from it, when it has one. */
+  jobCardId: z.string().nullable(),
 })
 export type ExpectedArrival = z.infer<typeof expectedArrival>
+
+/** A booking the customer made in their own account that the workshop has not
+ *  confirmed yet, for today or later. */
+export const bookingRequest = z.object({
+  appointmentId: ulid,
+  number: z.string().nullable(),
+  customerName: z.string(),
+  phone: z.string().nullable(),
+  vehicleLabel: z.string(),
+  plate: z.string(),
+  serviceLabel: z.string(),
+  scheduledDate: z.string(),
+  timeLabel: z.string(),
+  /** What the customer wrote; null when nothing, or for a role booking notes
+   *  are hidden from. */
+  note: z.string().nullable(),
+  requestedAt: z.string(),
+})
+export type BookingRequest = z.infer<typeof bookingRequest>
+
+/** The day in figures. `booked` is the sum of the four after it. */
+export const arrivalFigures = z.object({
+  booked: z.number().int().nonnegative(),
+  arrived: z.number().int().nonnegative(),
+  expected: z.number().int().nonnegative(),
+  late: z.number().int().nonnegative(),
+  noShow: z.number().int().nonnegative(),
+  requests: z.number().int().nonnegative(),
+})
+export type ArrivalFigures = z.infer<typeof arrivalFigures>
+
+/** `GET /reception/queue`. */
+export const receptionQueueRead = z.object({
+  serviceDate: z.string(),
+  generatedAt: z.string(),
+  entries: z.array(receptionQueueEntry),
+  /** Bookings still open: `expected` or `late`. */
+  expected: z.array(expectedArrival),
+  /** Bookings no longer waited for that have no ticket in `entries`: a
+   *  no-show, or one whose job card was opened without a ticket. */
+  settled: z.array(expectedArrival),
+  figures: arrivalFigures,
+  /** The soonest `BOOKING_REQUEST_LIMIT`; `figures.requests` counts them all. */
+  requests: z.array(bookingRequest),
+})
+export type ReceptionQueueRead = z.infer<typeof receptionQueueRead>
+export const BOOKING_REQUEST_LIMIT = 100
 
 /* ─────────────────────────────────────────────────────── waiting-room board */
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CustomerPortalBooking } from '@/screens/portals/CustomerPortalBooking'
 import { VEHICLES } from '@/data/generated/tables'
@@ -27,7 +27,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-async function fillAndSubmit() {
+async function fillAndSubmit(note = '') {
   const user = userEvent.setup()
   renderWithProviders(<CustomerPortalBooking />, {
     route: '/customer-portal/booking',
@@ -36,6 +36,7 @@ async function fillAndSubmit() {
   await user.click(await screen.findByRole('radio', { name: new RegExp(VEHICLES[0].plate) }))
   await user.click(screen.getByRole('radio', { name: 'Maintenance' }))
   await user.click(screen.getByRole('radio', { name: '8:00 AM' }))
+  if (note) await user.type(screen.getByLabelText('Note for the workshop (optional)'), note)
   await user.click(screen.getByRole('button', { name: /Confirm Booking/ }))
   return user
 }
@@ -86,6 +87,15 @@ describe('CustomerPortalBooking (live build)', () => {
     expect(sent.durationMins).toBe(60)
     expect(sent.status).toBe('awaiting')
     expect(typeof sent.scheduledDate).toBe('string')
+    // Nothing written, nothing sent.
+    expect(sent).not.toHaveProperty('notes')
+  })
+
+  it('sends the note the customer wrote for the workshop', async () => {
+    created.mockResolvedValueOnce({ _id: '01TESTULID', status: 'awaiting' })
+    await fillAndSubmit('A noise over speed bumps')
+    await waitFor(() => expect(created).toHaveBeenCalled())
+    expect((created.mock.calls[0][0] as Record<string, unknown>).notes).toBe('A noise over speed bumps')
   })
 
   it('lands a bay conflict on the time field, in the server’s words', async () => {

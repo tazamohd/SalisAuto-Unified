@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1327,
-    "cases": 12615,
+    "suites": 1330,
+    "cases": 12628,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 975,
+      "E2E": 976,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9172,
+      "UNIT_OR_API": 9184,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -1454,6 +1454,35 @@
         "parts",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
+      "file": "app/e2e/live/arrivals.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "the desk accepts a customer’s request and marks a late booking a no-show"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/${id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": null,
+          "path": "/reception-queue",
+          "norm": "reception-queue"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
@@ -9873,9 +9902,10 @@
         "marks a slot taken when the booking asked for would overlap",
         "leaves the slots either side free",
         "writes a day as the contract’s local YYYY-MM-DD",
-        "puts a booked arrival at its booking time, a walk-in at its arrival, and an expected booking at its time"
+        "puts a booked arrival at its booking time, a walk-in at its arrival, and an expected booking at its time",
+        "puts what is settled after what still needs the desk, for the phone"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },
@@ -9967,6 +9997,29 @@
       "touches": [],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ARRIVALS-BOARD-TEST-TSX",
+      "file": "app/tests/component/arrivals-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Today’s arrivals — the day’s bookings",
+        "Today’s arrivals — online requests"
+      ],
+      "cases": [
+        "shows the figures the server counted",
+        "names each state and offers only the moves it allows",
+        "marks a no-show only after it is confirmed",
+        "offers a role that only reads bookings no way to change one",
+        "confirms a request and reads the board again"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "frontdesk",
+        "superadmin"
       ]
     },
     {
@@ -22529,9 +22582,10 @@
       "cases": [
         "refuses to submit an incomplete form, and says which choices are missing",
         "sends the create schema’s shape and shows the row the server persisted",
+        "sends the note the customer wrote for the workshop",
         "lands a bay conflict on the time field, in the server’s words"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -27792,6 +27846,19 @@
         "cannot report a connection from stale evidence when no adapter exists"
       ],
       "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-ARRIVAL-STATE-TEST-TS",
+      "file": "packages/contract/test/arrival-state.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "arrivalStateOf"
+      ],
+      "cases": [],
+      "caseCount": 0,
       "touches": [],
       "touchesRoles": []
     },
@@ -61643,6 +61710,7 @@
       "describes": [
         "blocked work",
         "reception queue",
+        "the arrivals board (BOARD-066)",
         "waiting-room display"
       ],
       "cases": [
@@ -61659,6 +61727,11 @@
         "moves a ticket waiting → called → served, links the job card, and refuses to reopen it",
         "is closed to a technician at the database, not only at the route",
         "keeps another tenant out: their queue omits the ticket and a move on it is 404, never 403 (API-002)",
+        "reads each booking as arrived, expected, late or a no-show, and the figures add up",
+        "lists what a customer booked and nobody confirmed, and drops it once it is confirmed",
+        "keeps another tenant’s bookings and requests off the board",
+        "gives a role that may not see customer contact details no phone",
+        "is refused to a customer",
         "serves the board by token without a session",
         "stores only the hash of the token",
         "can be revoked, and a revoked link answers exactly what an unknown one does",
@@ -61668,7 +61741,7 @@
         "shows only its own branch",
         "runs under a principal that may read job cards and may write none"
       ],
-      "caseCount": 21,
+      "caseCount": 26,
       "touches": [
         {
           "method": "POST",
@@ -61704,6 +61777,11 @@
           "method": "POST",
           "path": "/reception/queue/${entry.id}/transition",
           "norm": "reception/queue/*/transition"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/appointments/${asked}",
+          "norm": "appointments/*"
         },
         {
           "method": "POST",

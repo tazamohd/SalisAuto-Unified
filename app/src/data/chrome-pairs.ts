@@ -207,4 +207,6 @@ export const CHROME_PAIRS: Readonly<Record<string, string>> = {
   "Other vehicle": "مركبة أخرى",
   "WhatsApp 1 day before": "واتساب قبل يوم",
   "SMS 2 hours before": "رسالة نصية قبل ساعتين",
+  "Vehicle · Service": "المركبة · الخدمة",
+  "Action": "الإجراء",
 }

@@ -11885,6 +11885,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
         "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-FD3-APPOINTMENT-RESCHEDULE-SPEC-TS",
         "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
@@ -12013,6 +12014,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
         "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
@@ -12077,7 +12079,8 @@
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-FLOOR-TEST-TS"
       ]
     },
     {
@@ -12394,6 +12397,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-ARRIVALS-SPEC-TS",
         "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
@@ -52892,10 +52896,15 @@
       "validates": false,
       "contracts": [
         "appointment.timeLabel",
+        "crm-loyalty.appointmentStartsAt",
+        "workshop-floor.ArrivalState",
+        "workshop-floor.BOOKING_REQUEST_LIMIT",
         "workshop-floor.ExpectedArrival",
         "workshop-floor.ReceptionQueueEntry",
+        "workshop-floor.ReceptionQueueRead",
         "workshop-floor.ReceptionQueueSource",
-        "workshop-floor.ReceptionQueueStatus"
+        "workshop-floor.ReceptionQueueStatus",
+        "workshop-floor.arrivalStateOf"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
