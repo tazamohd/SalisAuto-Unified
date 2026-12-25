@@ -9,7 +9,6 @@
  *  the findings settlement are handed in, as on the OTP path.
  */
 import type { CustomerSignatureChannel } from '@salis/contract'
-import { checkEstimateFresh } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
@@ -22,7 +21,10 @@ import {
   type SettleFindings,
 } from '../estimate-otp/estimate-otp.service'
 import { listLiveLineIds, lockLiveEstimate } from '../estimate-otp/estimate-otp.repository'
+import { assertAsShown, assertStillOpen, type ShownEstimate } from '../estimate-otp/signable-estimate'
 import * as repo from './estimate-signing.repository'
+
+export { assertAsShown } from '../estimate-otp/signable-estimate'
 
 /** What a signature path asks the writer to record. */
 export interface SignatureInput {
@@ -36,12 +38,6 @@ export interface SignatureInput {
   /** Extra audit facts for the `approve` row. */
   audit: Record<string, unknown>
   reason: string
-}
-
-/** The revision and total a customer was looking at when they signed. */
-export interface ShownEstimate {
-  version?: number
-  totalHalalas: number
 }
 
 export interface WrittenSignature {
@@ -59,19 +55,8 @@ export interface WrittenSignature {
 /** Rejected or expired estimates cannot be signed; a signed one is not
  *  signed again by an alternative. */
 function assertSignable(row: EstimateRow): void {
-  if (row.status === 'rejected' || row.status === 'expired') {
-    throw ruleViolated(`This estimate is ${row.status} and can no longer be signed.`)
-  }
-  const stale = checkEstimateFresh({ validUntil: row.validUntil ? row.validUntil.toISOString() : null })
-  if (stale) throw ruleViolated('This estimate has expired and can no longer be signed.')
+  assertStillOpen(row)
   if (row.customerSignedAt) throw conflict('The customer has already signed this estimate.')
-}
-
-/** Consent is to a revision and a total, so an estimate that moved since the
- *  customer saw it is refused rather than signed unseen. */
-export function assertAsShown(shown: ShownEstimate, row: EstimateRow): void {
-  const moved = (shown.version !== undefined && shown.version !== row.version) || shown.totalHalalas !== row.totalHalalas
-  if (moved) throw conflict('This estimate changed since the customer saw it. Reload it and sign again.')
 }
 
 /** The estimate a customer is about to sign: theirs, and still signable. */
@@ -87,6 +72,11 @@ export async function signableEstimate(
   return row
 }
 
+const APPROVED_BY_SIGNER = {
+  en: 'You approved this estimate, so someone else must sign for the customer.',
+  ar: 'أنت من اعتمد عرض السعر هذا، لذلك يجب أن يوقّع شخص آخر نيابةً عن العميل.',
+}
+
 /** The rules only a signature recorded by staff has to meet. */
 function assertMaySignOnBehalf(principal: Principal, row: EstimateRow): void {
   /* A draft is still being written: the customer cannot have accepted a
@@ -97,7 +87,7 @@ function assertMaySignOnBehalf(principal: Principal, row: EstimateRow): void {
   /* Segregation of duties, mirrored on `/approve`: the shop's approver
    * cannot also be the one who says the customer agreed. */
   if (row.approvedBy && row.approvedBy === principal.userId) {
-    throw forbidden('You approved this estimate, so someone else must sign for the customer.')
+    throw forbidden(APPROVED_BY_SIGNER.en, APPROVED_BY_SIGNER)
   }
 }
 

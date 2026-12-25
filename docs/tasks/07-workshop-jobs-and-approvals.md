@@ -938,6 +938,7 @@ Acceptance: Reproduce on the identified build and role; record data mode and exp
   - a code is bound to its estimate and purpose (DEF-004);
   - a wrong code keeps the challenge, and an expired or used-up one asks for a new code;
   - a verified code signs nothing until the signature is sent;
+  - the signature names the version and total the customer was shown, and is refused if the estimate has changed since, or has been rejected or has lapsed;
   - an approval code never logs in, and a login code never signs;
   - the customer's signature is not the shop's approval: `status` stays put, and `/approve` stays closed to the customer;
   - roles without `estimates:e` get 403.

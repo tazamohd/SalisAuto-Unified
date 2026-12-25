@@ -12,15 +12,15 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1317,
-    "cases": 12570,
+    "cases": 12545,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 975,
+      "E2E": 974,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9128,
-      "CONTRACT": 749,
+      "UNIT_OR_API": 9103,
+      "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
   },
@@ -1488,11 +1488,6 @@
         },
         {
           "method": "GET",
-          "path": "/api/v1/appointments/${saved!._id}",
-          "norm": "appointments/*"
-        },
-        {
-          "method": "GET",
           "path": "/api/v1/appointment-reminders",
           "norm": "appointment-reminders"
         }
@@ -1531,42 +1526,6 @@
         }
       ],
       "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-E2E-LIVE-BOOKING-SERVICES-SPEC-TS",
-      "file": "app/e2e/live/booking-services.spec.ts",
-      "kind": "E2E",
-      "surface": "browser",
-      "describes": [],
-      "cases": [
-        "a service added and priced in settings is offered, with its price, at booking"
-      ],
-      "caseCount": 1,
-      "touches": [
-        {
-          "method": null,
-          "path": "/booking-services",
-          "norm": "booking-services"
-        },
-        {
-          "method": null,
-          "path": "/settings",
-          "norm": "settings"
-        },
-        {
-          "method": null,
-          "path": "/book-appointment",
-          "norm": "book-appointment"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/service-catalog",
-          "norm": "service-catalog"
-        }
-      ],
-      "touchesRoles": [
-        "frontdesk"
-      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-BRANCH-CREATE-SPEC-TS",
@@ -10352,10 +10311,8 @@
         "BookAppointment: a page left open",
         "BookAppointment: the suggestion",
         "BookAppointment: the customer on record",
-        "BookAppointment: several services, a note and a number",
         "BookAppointment: booking with reminders",
-        "BookAppointment: a booking that repeats",
-        "AppointmentForm: editing a booking with services"
+        "BookAppointment: a booking that repeats"
       ],
       "cases": [
         "marks the closed day, and will not take it",
@@ -10369,22 +10326,14 @@
         "fills in their only car, and gives the fields back for another",
         "asks which car when there are several",
         "does not leave the last customer’s car on a booking for someone else",
-        "adds up the times and prices of what is picked",
-        "says when a service has no time, and does not call one without a price free",
-        "sends them in order with the note, and confirms with the number",
-        "will not book with none picked, and says so by the services",
-        "takes a typed service where the workshop has no list",
         "books the saved car and puts the ticked reminders on the list",
         "keeps the booking and says so when a reminder is refused",
         "offers no reminder for a customer who is not on record",
         "moves focus to the confirmation, then to the new form",
         "says which dates clashed, and does not name a first date that was not booked",
-        "does not call it a booking when every date clashed",
-        "shows its number and note, and an edit elsewhere does not touch its services",
-        "keeps a service since taken off the list while another is added",
-        "keeps the words of a booking made before services were picked"
+        "does not call it a booking when every date clashed"
       ],
-      "caseCount": 25,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -10423,36 +10372,6 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-BOOKING-SERVICES-TEST-TSX",
-      "file": "app/tests/component/booking-services.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "BookingServices"
-      ],
-      "cases": [
-        "lists each service with its time and price, and says which are not set",
-        "saves a price as halalas, and an emptied time as none",
-        "refuses a price that is not an amount, and shows the server’s refusal of a name by the name",
-        "takes a service off the list only after asking",
-        "offers no editing to a role that may only look, and says when there is none",
-        "offers a retry when the list cannot be read"
-      ],
-      "caseCount": 6,
-      "touches": [
-        {
-          "method": null,
-          "path": "/booking-services",
-          "norm": "booking-services"
-        }
-      ],
-      "touchesRoles": [
-        "manager",
-        "owner",
-        "advisor"
-      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-BUTTON-TEST-TSX",
@@ -12597,6 +12516,21 @@
       "caseCount": 12,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-APPROVAL-REFUSAL-TEST-TSX",
+      "file": "app/tests/component/estimate-approval-refusal.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "an approval refused because the approver raised it"
+      ],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-DETAIL-DECLINE-LINE-TEST-TSX",
@@ -17490,7 +17424,6 @@
         "Appointment Calendar",
         "Financial Reports",
         "Operational Reports",
-        "Services & prices",
         "Customer Portal booking: no bookable services",
         "Workshop Reports: no technicians",
         "Purchase-agent inventory",
@@ -17503,7 +17436,7 @@
         "User Profile on a build with no account",
         "Profile on a build with no account"
       ],
-      "caseCount": 29,
+      "caseCount": 28,
       "touches": [
         {
           "method": null,
@@ -19020,6 +18953,7 @@
         "handles the SMS 503 as the honest not-connected state",
         "completes the sign-off when the code verifies and a signature is captured",
         "keeps the confirmation after the refetch shows the estimate signed",
+        "says the estimate changed, shows the new total and signs nothing",
         "a wrong code keeps the input and says how many attempts remain",
         "an expired challenge says so and offers a new code",
         "keeps Verify code disabled for a code shorter than the server accepts",
@@ -19030,9 +18964,9 @@
         "refuses to sign a rejected estimate, regardless of OTP configuration",
         "refuses to sign an expired estimate",
         "treats an id the server does not have as no estimate at all",
-        "still offers the signature step when the details failed to load for another reason"
+        "does not offer a signature while the details have not loaded"
       ],
-      "caseCount": 26,
+      "caseCount": 27,
       "touches": [
         {
           "method": null,
@@ -26609,7 +26543,7 @@
         "shows a field nobody wrote a rule for",
         "has a module mapping for every rule",
         "reports which rules are dead — hidden only from roles that cannot open the screen",
-        "keeps the nine live rules live — each hides a field from a role that can open the screen",
+        "keeps the eight live rules live — each hides a field from a role that can open the screen",
         "keeps Roles & Permissions reachable on an empty effective matrix",
         "does not hand that exemption to every other screen",
         "does not widen the editor to a role the static table excludes",
@@ -26640,7 +26574,7 @@
         "does not recognise UNKNOWN_ROLE.id as a valid RoleId",
         "returns UNKNOWN_ROLE from roleMeta for any unrecognised id",
         "reports the defence-in-depth fields as not live",
-        "reports the nine live rules as live",
+        "reports the eight live rules as live",
         "treats an unknown field as live — it is not on the defence-in-depth list",
         "DEFENCE_IN_DEPTH_FIELDS lists exactly two fields",
         "treats a zero-ceiling role as authority without money — any amount is refused",
@@ -27939,12 +27873,13 @@
       "cases": [
         "accepts either signature surface beside the verified challenge",
         "refuses a verified challenge that has no signature behind it",
+        "refuses a signature that does not say which version and total the customer saw",
         "names the signature as the missing field, so a screen can point at it",
         "refuses a challenge id that is not a ULID, and fields that are not this route's to take",
         "bounds the drawn path and the typed name",
         "describes the result: signed, when, under which challenge, and a status it did not move"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -30727,112 +30662,6 @@
       ]
     },
     {
-      "id": "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
-      "file": "server/tests/appointment-services.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "the services list",
-        "booking services",
-        "booking numbers",
-        "what a customer sees of their own booking"
-      ],
-      "cases": [
-        "is read by whoever books, and edited by the owner and the manager only",
-        "refuses a second service of the same name, in both languages",
-        "refuses a negative price and a time outside a day",
-        "is one organization’s own: another finds none of it, by list or by id",
-        "leaves the pairs the portals read as they were",
-        "writes the line other screens read from the services, in the order picked",
-        "sums only the priced services, and says nothing rather than zero when none is",
-        "links a service named in words, and leaves other words alone",
-        "refuses a service that is not on this organization’s list, and books nothing",
-        "keeps what it was booked at when the service is repriced, renamed or removed",
-        "leaves the services alone on an edit that does not mention them",
-        "opens a job card with the whole line as its complaint, and not the note",
-        "count up by one, whoever books, and never repeat when made at once",
-        "are not spent on a booking that is refused",
-        "start at one in another organization, and cannot be set by the caller",
-        "are given to each date of a recurring booking, with its services and note",
-        "is its number and services, never the note",
-        "is not another customer’s services"
-      ],
-      "caseCount": 18,
-      "touches": [
-        {
-          "method": "POST",
-          "path": "/appointments",
-          "norm": "appointments"
-        },
-        {
-          "method": "POST",
-          "path": "/service-catalog",
-          "norm": "service-catalog"
-        },
-        {
-          "method": "GET",
-          "path": "/service-catalog",
-          "norm": "service-catalog"
-        },
-        {
-          "method": "PATCH",
-          "path": "/service-catalog/${oil._id}",
-          "norm": "service-catalog/*"
-        },
-        {
-          "method": "DELETE",
-          "path": "/service-catalog/${oil._id}",
-          "norm": "service-catalog/*"
-        },
-        {
-          "method": "GET",
-          "path": "/service-catalog/${oil._id}",
-          "norm": "service-catalog/*"
-        },
-        {
-          "method": "GET",
-          "path": "/services",
-          "norm": "services"
-        },
-        {
-          "method": "GET",
-          "path": "/appointments/${made._id}",
-          "norm": "appointments/*"
-        },
-        {
-          "method": "GET",
-          "path": "/appointments",
-          "norm": "appointments"
-        },
-        {
-          "method": "PATCH",
-          "path": "/appointments/${made._id}",
-          "norm": "appointments/*"
-        },
-        {
-          "method": "POST",
-          "path": "/appointments/${made._id}/job-card",
-          "norm": "appointments/*/job-card"
-        },
-        {
-          "method": "POST",
-          "path": "/appointment-series",
-          "norm": "appointment-series"
-        },
-        {
-          "method": "GET",
-          "path": "/appointments/${mine._id}/history",
-          "norm": "appointments/*/history"
-        }
-      ],
-      "touchesRoles": [
-        "owner",
-        "manager",
-        "advisor",
-        "customer"
-      ]
-    },
-    {
       "id": "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
       "file": "server/tests/approval-link-review.test.ts",
       "kind": "UNIT_OR_API",
@@ -30984,6 +30813,24 @@
       ],
       "touchesRoles": [
         "test"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-APPROVAL-REFUSAL-WORDING-TEST-TS",
+      "file": "server/tests/approval-refusal-wording.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "approving something you raised yourself"
+      ],
+      "cases": [
+        "is refused with the reason in English and Arabic",
+        "lets somebody else approve it"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
@@ -40918,7 +40765,8 @@
         "another tenant is refused",
         "a customer's signature is not the shop's approval",
         "staff are unchanged",
-        "DEF-004: a code is bound to its estimate and its purpose"
+        "DEF-004: a code is bound to its estimate and its purpose",
+        "a signature covers only the estimate the customer was shown"
       ],
       "cases": [
         "requests by code, is told a wrong code, verifies, then signs — and only the signature moves",
@@ -40936,9 +40784,12 @@
         "refuses the legacy { code } body with 400 rather than guessing the challenge",
         "never lets an approval code log in",
         "never lets a login code sign an estimate",
-        "stores the binding where the application role cannot move it"
+        "stores the binding where the application role cannot move it",
+        "refuses one repriced after the customer read it, keeps nothing, and takes the new figures",
+        "refuses one revised to the same total",
+        "refuses a signature that does not say what was shown"
       ],
-      "caseCount": 16,
+      "caseCount": 19,
       "touches": [
         {
           "method": null,
@@ -41045,6 +40896,23 @@
         "accountant",
         "customer"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-SIGNABLE-TEST-TS",
+      "file": "server/tests/estimate-signable.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "an estimate that can still be accepted",
+        "the estimate the customer was shown"
+      ],
+      "cases": [
+        "refuses one past its validity date whatever its status says",
+        "accepts the same version and total"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
