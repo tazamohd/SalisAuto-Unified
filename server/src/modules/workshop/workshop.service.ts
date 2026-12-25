@@ -47,6 +47,9 @@ import { assertTransition, jobCode } from '../../writers/writers'
 import * as repo from './workshop.repository'
 import type { ExpectedStamp, JobRow, TechnicianRow } from './workshop.repository'
 
+/** The Arabic half of `checkQcIndependence`'s message. */
+const OWN_REPAIR_AR = 'لا يمكن للفني الذي نفّذ الإصلاح أن يعتمد فحص جودته. يجب أن يعتمده شخص آخر.'
+
 export type { JobRow, TechnicianRow } from './workshop.repository'
 
 /** The intake columns a check-in writes on the card, already resolved from the
@@ -232,7 +235,7 @@ export async function transitionJob(
       actorUserId: principal.userId,
       performedByUserId: await assignedTechUserId(tx, before.assignedTechId),
     })
-    if (conflictFound) throw forbidden(conflictFound.message)
+    if (conflictFound) throw forbidden(conflictFound.message, { en: conflictFound.message, ar: OWN_REPAIR_AR })
     await requireSodClear(db, tx, principal, {
       activity: 'Pass quality check',
       entity: 'job_card',

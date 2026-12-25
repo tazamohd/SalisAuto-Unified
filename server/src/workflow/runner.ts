@@ -578,10 +578,15 @@ function requireUndecidedBy(principal: Principal, view: RunView, step: StepRow):
     (s) => s.stepIndex < step.stepIndex && s.decidedBy === principal.userId,
   )
   if (already) {
-    throw forbidden(
+    const en =
       `You already decided "${already.stepTitle}" on this request. Another holder of the ` +
-        `${step.approverRole} role has to decide "${step.stepTitle}".`,
-    )
+      `${step.approverRole} role has to decide "${step.stepTitle}".`
+    throw forbidden(en, {
+      en,
+      ar:
+        `سبق أن اتخذت القرار في «${already.stepTitle}» لهذا الطلب. ` +
+        `يجب أن يتخذ القرار في «${step.stepTitle}» شخص آخر يحمل الدور المطلوب.`,
+    })
   }
 }
 

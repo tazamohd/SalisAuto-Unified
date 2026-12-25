@@ -6,6 +6,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useRecord } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
 import { isRefusal, transitionFailureMessage, transitionJob } from './api'
 import { nextStageOf, railLabelFor, type JobRow, type JobStage } from './stages'
 import type { JobCheckInIntake } from '@contract'
@@ -93,7 +94,7 @@ export interface JobStageValue {
  *  The page-1 `jobs` list this hook used to expose had no consumer and is
  *  gone with it. */
 export function useJobStage(): JobStageValue {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
@@ -129,7 +130,7 @@ export function useJobStage(): JobStageValue {
         setStatus('error')
         setRefused(isRefusal(cause))
         options.onRefused?.(cause)
-        const message = t(transitionFailureMessage(cause, 'The stage could not be changed.'))
+        const message = bilingualReason(cause, rtl) ?? t(transitionFailureMessage(cause, 'The stage could not be changed.'))
         setError(message)
         toast.show({ title: t(railLabelFor(to)), description: message, error: true })
         return false
@@ -148,7 +149,7 @@ export function useJobStage(): JobStageValue {
       }
       return true
     },
-    [client, job, navigate, requested, t, toast]
+    [client, job, navigate, requested, rtl, t, toast]
   )
 
   /* A card named in the URL and a build with a server behind it: the two

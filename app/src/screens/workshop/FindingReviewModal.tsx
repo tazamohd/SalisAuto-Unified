@@ -15,6 +15,7 @@ import { MAX_PAGE_SIZE, queryKeys, useCollection } from '@/data/useCollection'
 import { RepositoryError, type InspectionFindingReviewStatus, type InspectionFindingRow } from '@/data/repository'
 import { toHalalas } from '@/screens/finance/money'
 import { DATE_TIME, formatDate } from '@/lib/format'
+import { bilingualReason } from '@/lib/refusal-text'
 import { decideFinding, releaseFinding, requestFindingCheck, uploadInspectionMedia } from './inspection-api'
 
 /** The findings review flow (GL-06): photo finding → supervisor → service
@@ -71,7 +72,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 }
 
 export function FindingReviewModal({ finding, onClose }: { finding: InspectionFindingRow; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -87,7 +88,7 @@ export function FindingReviewModal({ finding, onClose }: { finding: InspectionFi
       toast.show({ title: t(success), description: finding.item })
       onClose()
     } catch (cause) {
-      toast.show({ title: t(failure), description: failureText(cause, t('Something went wrong. Nothing was saved.')), error: true })
+      toast.show({ title: t(failure), description: bilingualReason(cause, rtl) ?? failureText(cause, t('Something went wrong. Nothing was saved.')), error: true })
     } finally {
       setBusy(false)
     }
