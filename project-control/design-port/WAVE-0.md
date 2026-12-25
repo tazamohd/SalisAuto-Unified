@@ -3181,6 +3181,8 @@ The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
   "Running" keeps the app's Arabic wording, and corners, chips and headings are the shared components'.
 - **Dates.** Hijri in Arabic, Gregorian in English; a phone shows the name only, as its board does.
 - **Dark timer.** Both dark boards write the running time in navy on navy. It uses the text token.
+- **Owner decision (2026-12-25).** Accepted, all of the above. The question on declined lines is a
+  follow-up of its own.
 
 ## Correction — main's parallel port won, 2026-11-22
 
