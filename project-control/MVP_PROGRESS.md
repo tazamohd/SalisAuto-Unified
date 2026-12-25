@@ -11,11 +11,11 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-25 07:45 UTC. Main is at `6f920c626` (#558) and holds migrations up to
-0196. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status as checked on 2026-12-25 18:42 UTC. Main is at `8f288a344` (#560) and holds migrations up to
+0206. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
-**Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 of lane 5a,
-lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lanes 3 (#559) and 5a (#560) still have a pull request open.
+**Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
+lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
 Merged on 24 and 25 Dec:
 
 | PR | What it did |
@@ -40,6 +40,11 @@ Merged on 24 and 25 Dec:
 | #557 | the accountant's dashboard gets what is owed and what is late from the server, on the workshop's own day (merged 25 Dec) |
 | #540 | bookings are linked to a real bay; new organizations start with bays and message templates; the release plan (merged 25 Dec) |
 | #558 | one command walks an organization through ZATCA sandbox onboarding (merged 25 Dec) |
+| #594 | this file (merged 25 Dec) |
+| #595 | how late money is gets counted on the workshop's own day (other session, merged 25 Dec) |
+| #596 | the database driver is upgraded so that a lost connection cannot crash the API (other session, merged 25 Dec) |
+| #527 | the workshop fixes: draft approval, the calendar and check-in boards, booking services and the quality check screen (other session, merged 25 Dec) |
+| #560 | the parts on a job come from its issued part requests, and the technician's Assigned count comes from the server (merged 25 Dec) |
 
 Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
 (#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
@@ -56,7 +61,7 @@ requests and say in the pull request which audit ID it covers.
 | 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
 | 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
 | 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
-| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `e4d0a398b` | open and marked ready, but conflicts with main since #540 merged. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | carried as 0196, which #540 now uses on main; to be renumbered to 0197 |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `439b429f4` | open and marked ready; caught up with main on 25 Dec after #560 merged. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0207, directly after main's last one |
 | 4 | VAT and statements | #509 | | merged 24 Dec | none |
 | 4 | Terms and overdue | #516 | | merged 24 Dec | none |
 | 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
@@ -64,7 +69,7 @@ requests and say in the pull request which audit ID it covers.
 | 4 | Money dates on the workshop's day (1.5.2) | #585 | | merged 24 Dec | none |
 | 4 | Workshop-day forms, the whole receivables register, due dates from the billed customer (1.5.2) | #588 | | merged 24 Dec | none |
 | 4 | What is owed and what is late, on the accountant's dashboard (1.1.2, 1.2.1) | #557 | | merged 25 Dec. RAC4, 1.5.2, 1.6.1, 1.6.2 and 1.9.1 were already on main | none |
-| 5a | Job card screens (4.2.2, 4.3.1) [RT2] | #566, #560 | `674165d3a` | #566 merged 22 Dec; #560 draft, to be caught up only after #527 merges (still open) | none |
+| 5a | Job card screens (4.2.2, 4.3.1) [RT2] | #566, #560 | | #566 merged 22 Dec, #560 merged 25 Dec | 0206 on main |
 | 5b | Employee records for staff logins (5.1.1, 5.1.2) [RH7, T2] | #555 | | merged 25 Dec | none |
 | 5b | Payroll filled from the staff list (5.2.1 to 5.2.3) [RH10, WF6] | #556 | | merged 25 Dec | none |
 | 6 | Small screens | #511 | | merged 23 Dec | none |
@@ -77,6 +82,7 @@ requests and say in the pull request which audit ID it covers.
 | — | Date-dependent job card tests | #572 | | merged 24 Dec | none |
 | — | Permission limits that did not apply (other session) | #586 | | merged 24 Dec; replaces #569, which was closed without merging | 0195 on main |
 | — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 was the same fix and is closed as a duplicate | none |
+| — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
 | — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | to be assigned |
 
 **Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
@@ -124,13 +130,16 @@ GitHub secret is malformed, so no staging backup has been proved restorable. The
   term (#588).
 - 2026-12-24: an invoice raised from an estimate takes its due date from the customer the estimate bills (#588).
 - 2026-12-25: accountants can still change the default payment term, as #516 left it (#557).
+- 2026-12-25: finished jobs are left out of the technician's Assigned count (#560).
+- 2026-12-25: the parts issued to a job stay visible to whoever the job is assigned to now, also when another
+  technician requested them (#560). This came from a review finding, not from an owner answer.
 
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0196 (#540). One migration is
-waiting: #559 still carries 0196 and has to be renumbered to **0197** when it is caught up, so the next free number for
-other work is **0198**.
+be green in CI when its migration sits directly after main's last one. Main holds 0206 (#560). One migration is
+waiting: #559 carries **0207**, so the next free number for other work is **0208**. If another migration reaches main
+before #559 does, #559 has to be renumbered again.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:
@@ -150,11 +159,10 @@ None of these steps has been run on staging or production yet.
 1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
 2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
-3. Done on 25 Dec: #555, #556, #557, #540, #558.
+3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560.
 4. Deploy main to staging, run the two backfills, then price the parts there (steps above).
-5. #527, then #560 (lane 5a) once it is caught up.
-6. #559, only after the part costs are filled in on every real database.
-7. Lane 9 final audit.
+5. #559, only after the part costs are filled in on every real database.
+6. Lane 9 final audit.
 
 After each merge every other open lane merges main in and re-runs its checks.
 
@@ -164,8 +172,8 @@ After each merge every other open lane merges main in and re-runs its checks.
    longer session (merged 22 Dec).
 2. Confirm the merge order above, including where #383 lands relative to the lane 1 pull requests.
 3. #527 (workshop fixes FIX-004 to FIX-012) and #532 (appointments tests) are open and touch
-   lane 5a and lane 6 files. Do they merge before those lanes start? #532 merged 22 Dec;
-   #527 is still open.
+   lane 5a and lane 6 files. Do they merge before those lanes start? Answered by events:
+   #532 merged 22 Dec and #527 merged 25 Dec, before #560.
 4. Where are the audit source documents (12 Dec audit, 13 Dec gap list, 14 Dec build plan, the
    list of 164 scenarios)? They are not in the repository. RM1 and C8 have no definition anywhere.
 5. Another session pushed "Merge main" commits to #493, #494, #496 and #512 on 20 Dec without a
@@ -196,7 +204,7 @@ After each merge every other open lane merges main in and re-runs its checks.
     purchasing; #509, #516, #517 and #557 for money). Which session owns each lane, and which pull
     request is the one to merge? Partly settled: #510 and #559 cover different audit items; #510 merged 24 Dec
     and #559 follows it. In lane 4, #509, #516 and #517 merged 24 Dec and #557 on 25 Dec.
-    Lanes 5b, 6 and 7 merged 25 Dec. #559 and #560 are the two lane pull requests left.
+    Lanes 5b, 6 and 7 merged 25 Dec. #560 merged 25 Dec, so #559 is the only lane pull request left.
 17. #510: the agent that fixed the expected date reports two things it did not change: audit rows
     for purchase order updates store timestamps as empty objects, and one purchase order lookup
     relies on row-level security without an explicit tenant filter. Neither is confirmed. Look
