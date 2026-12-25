@@ -3272,6 +3272,8 @@ A ratio with nothing to divide by prints a dash.
 
 ### Differences from the boards
 
+The owner accepted all of these on 2026-12-25.
+
 - **No 85% target** beside billed ÷ clocked: no such target is stored.
 - **No suggestions**: nothing produces any, so the card says so.
 - **A free technician has no "free since"**, and a car no time in the bay: neither moment is recorded.
