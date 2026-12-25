@@ -3711,9 +3711,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The other side of the match": "الجانب الآخر من المطابقة",
   "Active (this page)": "نشط (هذه الصفحة)",
   "On leave (this page)": "في إجازة (هذه الصفحة)",
-  "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
   "Signed in as": "تسجيل الدخول باسم",
-  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
   // ── Workshop Flow · customer app ──
   "No connection": "لا يوجد اتصال",
   "Changes cannot be saved until you reconnect": "لا يمكن حفظ التغييرات حتى يعود الاتصال",

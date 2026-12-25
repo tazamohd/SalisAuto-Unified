@@ -4665,7 +4665,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Supervisor declined": "رفضها المشرف",
   "Awaiting customer": "بانتظار العميل",
   "With quality control": "لدى فحص الجودة",
-  "Any item not OK sends the card back to the technician with the reason. A pass needs every item OK.": "أي بند غير سليم يعيد البطاقة للفني مع السبب. الاعتماد يتطلب أن تكون كل البنود سليمة.",
   // ── finance F2-07 (2026-11): manual journal entries and the period lock ──
   //
   // Two vocabulary decisions, because getting them wrong would make the screens
