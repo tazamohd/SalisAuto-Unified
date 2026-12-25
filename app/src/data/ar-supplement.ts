@@ -5001,7 +5001,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── D-CustomerApp.Profile · account section and erasure request (2026-11) ──
   // The customer's own record (portal/customer/profile), the edit form, and
-  // the "Delete account" section that files an erasure request and stops at
+  // the data-erasure section that files an erasure request and stops at
   // "request submitted" — the flow's own words, not a promise about its outcome.
   "My account": "حسابي",
   "Customer number": "رقم العميل",
@@ -5012,15 +5012,16 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your session has expired. Sign in again to see your account.": "انتهت جلستك. سجّل الدخول مجددًا لرؤية حسابك.",
   "You are offline. Your account shows here when the connection returns.": "أنت غير متصل بالإنترنت. سيظهر حسابك هنا عند عودة الاتصال.",
   "The workshop links portal logins to customer records. Ask them to link yours, and your account appears here.": "تربط الورشة حسابات البوابة بسجلات العملاء. اطلب منهم ربط حسابك، وسيظهر حسابك هنا.",
-  "Request account deletion": "طلب حذف الحساب",
+  "Request data erasure": "طلب محو البيانات",
+  "Erase the data your workshop holds": "محو البيانات التي تحتفظ بها ورشتك",
   "Anything you want the workshop to know (optional)": "ما تريد إخبار الورشة به (اختياري)",
   "Submit request": "إرسال الطلب",
   "Request submitted": "تم إرسال الطلب",
   "The request could not be submitted.": "تعذّر إرسال الطلب.",
-  "This asks the workshop to erase your account and the personal data it holds. Nothing is deleted from here: the workshop confirms your identity first, and keeps the records the law requires — invoices, your service history.":
-    "يطلب هذا من الورشة محو حسابك والبيانات الشخصية التي تحتفظ بها. لا يُحذف شيء من هذا التطبيق: تتحقق الورشة من هويتك أولًا، وتحتفظ بالسجلات التي يوجبها القانون — الفواتير وسجل خدمتك.",
-  "The workshop has your request to erase your account and personal data. They will confirm your identity before erasing anything, and the records the law requires them to keep stay kept.":
-    "وصلت الورشة طلبك لمحو حسابك وبياناتك الشخصية. سيتحققون من هويتك قبل محو أي شيء، وتبقى السجلات التي يوجب القانون الاحتفاظ بها محفوظة.",
+  "This asks the workshop to erase the personal data it holds about you. It does not delete your sign-in. The workshop confirms your identity first, and keeps the records the law requires, such as invoices. Send this before you delete your account.":
+    "يطلب هذا من الورشة محو البيانات الشخصية التي تحتفظ بها عنك. ولا يحذف حساب دخولك. تتحقق الورشة من هويتك أولًا، وتحتفظ بالسجلات التي يوجبها القانون، مثل الفواتير. أرسل هذا الطلب قبل حذف حسابك.",
+  "The workshop has your request to erase your personal data. They will confirm your identity before erasing anything, and the records the law requires them to keep stay kept.":
+    "وصلت الورشة طلبك لمحو بياناتك الشخصية. سيتحققون من هويتك قبل محو أي شيء، وتبقى السجلات التي يوجب القانون الاحتفاظ بها محفوظة.",
   "You have been signed out of nothing yet — you may keep using the app while the workshop works on the request.":
     "لم يتم تسجيل خروجك من أي شيء بعد — يمكنك مواصلة استخدام التطبيق أثناء عمل الورشة على الطلب.",
   // ── F-226 User Settings · server-side language/theme (2026-11) ─────────────

@@ -36,6 +36,7 @@ import { formatDualDate, formatTime } from '@/lib/format'
 import { AppNavyBand, AppScreenTitle, failureText } from './bits'
 import { ApprovalPrompt, cardAwaitingApproval, useCustomerWork, useOpenApproval } from './work'
 import { CustomerAppAccount, ProfileErasure } from './CustomerAppProfile'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 
 /** The eleven customer-app screens. They render inside `CustomerAppShell`,
  *  which supplies the 430px frame, header and bottom tab bar. */
@@ -821,6 +822,7 @@ export function CustomerAppProfile() {
       />
 
       <ProfileErasure />
+      <DeleteAccountSection compact />
     </>
   )
 }

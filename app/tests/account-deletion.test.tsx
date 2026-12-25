@@ -16,6 +16,7 @@ vi.mock('@/data/repository', async (importOriginal) => ({
 }))
 
 const { Profile } = await import('@/screens/admin/Profile')
+const { CustomerAppProfile } = await import('@/screens/customer-app/CustomerApp')
 
 const REFRESH_KEY = 'salis-refresh'
 const fetchMock = vi.fn()
@@ -122,5 +123,35 @@ describe('Delete account — live', () => {
     )
     expect(message).toMatch(/[؀-ۿ]/)
     expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+})
+
+describe('Delete account — customer app, live', () => {
+  it('posts the customer’s password to /auth/delete-account', async () => {
+    window.localStorage.setItem(REFRESH_KEY, 'stored-refresh-token')
+    const pair = tokenPair()
+    fetchMock.mockImplementation((input: string) => {
+      const url = String(input)
+      if (url.endsWith('/auth/refresh')) {
+        return Promise.resolve(json(200, { ...pair, user: { ...pair.user, role: 'customer', baseRole: 'customer' } }))
+      }
+      if (url.endsWith('/auth/delete-account')) return Promise.resolve(json(200, { deleted: true }))
+      return Promise.resolve(json(404, { error: { code: 'not_found', message: 'Not found' } }))
+    })
+    renderScreen(CustomerAppProfile, { role: 'customer' })
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/auth/refresh'))).toBe(true)
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete my account' }))
+    fireEvent.change(screen.getByLabelText('Enter your password to confirm'), { target: { value: 'pass-phrase' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Permanently delete my account' }))
+
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url]) => String(url) === 'https://api.test/auth/delete-account')
+      expect(call).toBeDefined()
+      expect(JSON.parse(String((call?.[1] as RequestInit).body))).toEqual({ password: 'pass-phrase' })
+    })
+    await waitFor(() => expect(window.localStorage.getItem(REFRESH_KEY)).toBeNull())
   })
 })
