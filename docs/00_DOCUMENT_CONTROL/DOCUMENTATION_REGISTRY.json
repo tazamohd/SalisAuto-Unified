@@ -948,7 +948,7 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 61273,
+      "bytes": 61304,
       "lines": 223,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 109729,
-      "lines": 1320,
+      "bytes": 109813,
+      "lines": 1321,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
