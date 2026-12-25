@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1274,
-    "cases": 12124,
+    "suites": 1275,
+    "cases": 12125,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 786,
       "SECURITY": 364,
-      "UNIT_OR_API": 8742,
+      "UNIT_OR_API": 8743,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -37918,6 +37918,21 @@
         "advisor",
         "manager"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DB-CONNECTION-LOSS-TEST-TS",
+      "file": "server/tests/db-connection-loss.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a connection lost inside a transaction"
+      ],
+      "cases": [
+        "rejects that transaction, throws nothing else, and leaves the pool usable"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-DB-INVARIANTS-TEST-TS",
