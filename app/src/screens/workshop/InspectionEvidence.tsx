@@ -152,7 +152,7 @@ export function EvidenceThumb({
         <Loading inline />
       )}
       {item.annotations.length > 0 ? (
-        <span className="absolute bottom-0.5 end-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-salis-orange-ink text-[8px] font-bold text-white">
+        <span className="absolute bottom-0.5 end-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-salis-orange-ink text-[8px] font-bold text-white dark:text-on-orange">
           {item.annotations.length}
         </span>
       ) : null}

@@ -68,6 +68,9 @@ a light app. Declared `light` on `:root` and `dark` under `.dark`, keyed to the 
 themes, so it darkened correctly in light and, in dark, pulled a light fill toward the page and read
 as disabled. Replaced with `--salis-orange-ink-hover`, which deepens in light and lightens in dark.
 A background is also something `check-tokens` can see; a filter is not.
+Both of these were lost in the later re-palette and nothing noticed, because no CI job ran the spec.
+Restored 2026-12-25: in dark the button is the bright orange fill with on-orange text (MASTER §2), and
+`theme-quadrant.spec.ts` now runs in CI.
 
 **The matrix is why that was invisible.** `default-storage-state.json` seeded `salis-lang` and never
 `salis-theme`, so `initialTheme()` fell through to `prefers-color-scheme` — light, under Playwright

@@ -3,8 +3,8 @@
  *  Without a `color-scheme` declaration the browser paints its own parts — the
  *  date picker's icon, select popups, checkboxes, scrollbars — for a light page
  *  whatever the app's theme is, so the calendar icon is black on navy.
- *  `e2e/theme-quadrant.spec.ts` asserts the computed value in a browser, but CI
- *  does not run the quadrant projects; this holds the declaration itself. */
+ *  `e2e/theme-quadrant.spec.ts` asserts the computed value in a browser;
+ *  this holds the declaration itself, in every unit run. */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

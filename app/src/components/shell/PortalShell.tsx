@@ -762,7 +762,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           <NavLink
             to="/logout-confirmation"
             aria-label={t('Logout')}
-            className="flex h-8 items-center gap-1.5 rounded-md px-2 font-action text-xs font-medium text-salis-orange-ink no-underline transition-colors hover:bg-salis-orange-ink hover:text-white hover:no-underline"
+            className="flex h-8 items-center gap-1.5 rounded-md px-2 font-action text-xs font-medium text-salis-orange-ink no-underline transition-colors hover:bg-salis-orange-ink hover:text-white hover:no-underline dark:hover:text-on-orange"
           >
             <Icon name="LogOut" size={15} />
             <span className="hidden sm:inline">{t('Logout')}</span>
