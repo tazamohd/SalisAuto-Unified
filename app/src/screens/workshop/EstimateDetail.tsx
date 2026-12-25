@@ -149,7 +149,11 @@ export function EstimateDetail() {
     } catch (cause) {
       toast.show({
         title: action === 'approve' ? t('Approval failed') : t('Rejection failed'),
-        description: transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: serverMessage(
+          cause,
+          language,
+          transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        ),
         error: true,
       })
     } finally {

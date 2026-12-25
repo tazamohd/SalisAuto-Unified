@@ -1658,7 +1658,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Ask your advisor for a current estimate before approving.": "اطلب من مستشارك عرض سعر ساري قبل الاعتماد.",
   "Estimate details are not available here": "تفاصيل عرض السعر غير متاحة هنا",
   "It was valid until": "كان ساريًا حتى",
-  "The line items and total for this estimate could not be loaded. The one-time code below still verifies against the record on the server.": "تعذّر تحميل بنود وإجمالي هذا العرض. لا يزال الرمز أدناه لمرة واحدة يتحقق مقابل السجل على الخادم.",
+  "The line items and total for this estimate could not be loaded. Reload the page before signing.": "تعذّر تحميل بنود عرض السعر وإجماليه. أعد تحميل الصفحة قبل التوقيع.",
   "This estimate has already been approved.": "تم اعتماد عرض السعر هذا بالفعل.",
   "This estimate has already been declined.": "تم رفض عرض السعر هذا بالفعل.",
   "This estimate has expired": "انتهت صلاحية عرض السعر هذا",

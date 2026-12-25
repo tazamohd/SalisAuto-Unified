@@ -8,7 +8,7 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-22
+**Sources as of:** 2026-12-25
 
 ## Coverage
 
@@ -34,7 +34,7 @@
 | Business rules | `packages/contract/src/rules/*.ts` | 165 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1070 policies |
-| Test catalogue | the spec files | 1318 suites |
+| Test catalogue | the spec files | 1321 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
 | Capability map, requirements, traceability | all of the above | 410 requirements |
 

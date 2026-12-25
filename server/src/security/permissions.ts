@@ -110,6 +110,9 @@ export function mayApprove(
   return canApprove(principal.role, amountHalalas, module, principal.permissionMatrix)
 }
 
+/** The Arabic half of `checkSelfApproval`'s message. */
+const SELF_APPROVAL_AR = 'لا يمكن لمن أنشأ هذا الطلب أن يعتمده أيضًا. يجب أن يعتمده شخص آخر.'
+
 /** Segregation of duties: the person who raised something may not approve it.
  *
  *  This is the *submitter* half of the control, answerable from a column on the
@@ -123,7 +126,7 @@ export function requireDifferentApprover(
     actorUserId: principal.userId,
     submittedByUserId,
   })
-  if (failure) throw forbidden(failure.message)
+  if (failure) throw forbidden(failure.message, { en: failure.message, ar: SELF_APPROVAL_AR })
 }
 
 export interface RedactionRule {

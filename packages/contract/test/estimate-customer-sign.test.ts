@@ -8,8 +8,14 @@ const CHALLENGE = `01JE0TPC0DE${'0'.repeat(14)}X`
  *  carries both halves of the act (the code that proved the phone, and the
  *  signature itself) or the server has nothing worth recording. */
 describe('estimate customer sign contract', () => {
-  const drawn = { challengeId: CHALLENGE, signatureShape: 'drawn', signatureSvgPath: 'M4 20 C 10 4, 18 30, 28 8' }
-  const typed = { challengeId: CHALLENGE, signatureShape: 'typed', fullName: 'Ahmed Al-Rashid', consent: true }
+  const shown = { version: 3, totalHalalas: 98_900 }
+  const drawn = {
+    challengeId: CHALLENGE,
+    ...shown,
+    signatureShape: 'drawn',
+    signatureSvgPath: 'M4 20 C 10 4, 18 30, 28 8',
+  }
+  const typed = { challengeId: CHALLENGE, ...shown, signatureShape: 'typed', fullName: 'Ahmed Al-Rashid', consent: true }
 
   it('accepts either signature surface beside the verified challenge', () => {
     expect(estimateCustomerSign.parse(drawn)).toEqual(drawn)
@@ -18,18 +24,24 @@ describe('estimate customer sign contract', () => {
 
   it('refuses a verified challenge that has no signature behind it', () => {
     /* The point of the route: a code on its own signs nothing. */
-    expect(estimateCustomerSign.safeParse({ challengeId: CHALLENGE }).success).toBe(false)
+    expect(estimateCustomerSign.safeParse({ challengeId: CHALLENGE, ...shown }).success).toBe(false)
     /* Drawn, with no path — or an empty one. */
-    expect(estimateCustomerSign.safeParse({ challengeId: CHALLENGE, signatureShape: 'drawn' }).success).toBe(false)
+    expect(estimateCustomerSign.safeParse({ challengeId: CHALLENGE, ...shown, signatureShape: 'drawn' }).success).toBe(false)
     expect(estimateCustomerSign.safeParse({ ...drawn, signatureSvgPath: '' }).success).toBe(false)
     /* Typed: a name without the consent tick, a tick without a name. */
     expect(
-      estimateCustomerSign.safeParse({ challengeId: CHALLENGE, signatureShape: 'typed', fullName: 'Ahmed' }).success,
+      estimateCustomerSign.safeParse({ challengeId: CHALLENGE, ...shown, signatureShape: 'typed', fullName: 'Ahmed' })
+        .success,
     ).toBe(false)
     expect(estimateCustomerSign.safeParse({ ...typed, consent: false }).success).toBe(false)
-    expect(estimateCustomerSign.safeParse({ challengeId: CHALLENGE, signatureShape: 'typed', consent: true }).success).toBe(
-      false,
-    )
+    expect(
+      estimateCustomerSign.safeParse({ challengeId: CHALLENGE, ...shown, signatureShape: 'typed', consent: true }).success,
+    ).toBe(false)
+  })
+
+  it('refuses a signature that does not say which version and total the customer saw', () => {
+    expect(estimateCustomerSign.safeParse({ ...drawn, version: undefined }).success).toBe(false)
+    expect(estimateCustomerSign.safeParse({ ...drawn, totalHalalas: undefined }).success).toBe(false)
   })
 
   it('names the signature as the missing field, so a screen can point at it', () => {
