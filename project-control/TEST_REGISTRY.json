@@ -32243,7 +32243,7 @@
         "RPO"
       ],
       "cases": [
-        "defaults to the longer published retention, with the floor beneath it",
+        "keeps database backups 30 days (D-160) and media 90",
         "raises a configured retention below the 30-day floor and says why",
         "accepts a longer window without a warning, and refuses zero or nonsense",
         "reads the bucket layout without being confused by a database name",
