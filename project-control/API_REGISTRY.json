@@ -49128,6 +49128,7 @@
       "contracts": [],
       "capability": "CAP-PORTALS",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-TECHNICIAN-ASSIGNED-COUNT-TEST-TS"
       ]
     },

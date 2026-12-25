@@ -2293,6 +2293,11 @@
           "norm": "job-timer/start"
         },
         {
+          "method": "GET",
+          "path": "/api/v1/portal/technician/job-summary",
+          "norm": "portal/technician/job-summary"
+        },
+        {
           "method": null,
           "path": "/technician-portal-my-jobs",
           "norm": "technician-portal-my-jobs"
@@ -6749,7 +6754,7 @@
         "Technician portal lifecycle",
         "technician views job → owner manages schedule → technician directory",
         "Technician portal — the hero counters",
-        "the day counters resolve to numbers, not to the loading ellipsis"
+        "the day counters resolve, and none is left loading"
       ],
       "caseCount": 12,
       "touches": [
