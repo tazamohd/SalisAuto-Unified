@@ -88,9 +88,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 75 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 29 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 25 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 76 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 30 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 12 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
@@ -107,7 +107,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 36 |
 | GET | `/api/v1/invoices/default-due-date` | invoices:c | explicit | — | 25 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 25 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |

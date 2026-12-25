@@ -155,7 +155,7 @@
       "scope": "POST_MVP",
       "screens": 3,
       "dataBacked": 3,
-      "endpoints": 19
+      "endpoints": 20
     },
     {
       "capability": "CAP-IDENTITY",
@@ -301,8 +301,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1592,
-      "attributed": 1592,
+      "total": 1593,
+      "attributed": 1593,
       "ok": true
     },
     "surfaces": [

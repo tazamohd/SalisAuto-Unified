@@ -9,8 +9,9 @@
  *  Money stays integer halalas throughout: nothing here divides by 100, and
  *  nothing is smoothed — an imbalance is reported, not forced to tie.
  */
-import { INVOICE_NON_SALE_STATUSES } from '@salis/contract'
+import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
+import { orgDayForCaller } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import { num } from './finance-statements.service'
 import * as repo from './finance-reports.repository'
@@ -48,6 +49,13 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
    * just stops being added into the totals. A caller that asks for one
    * status explicitly gets that status's totals, whatever it is. */
   const excluded: readonly string[] = status ? [] : INVOICE_NON_SALE_STATUSES
+  /* What is still owed, and the late part of it. The headline is what was
+   * billed, settled invoices included; these are the invoices a customer can
+   * still pay. Late is judged on the organization's own day, by the same rule
+   * the invoice list uses. */
+  const payable = byStatus.filter((row) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(row.status))
+  const today = await orgDayForCaller(tx, principal)
+  const overdue = await repo.overdueInvoices(tx, range, status, today)
   const billed = byStatus.filter((row) => !excluded.includes(row.status))
   const total = (field: keyof (typeof byStatus)[number]) =>
     billed.reduce((sum, row) => sum + num(row[field] as number), 0)
@@ -74,6 +82,14 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
     outstandingHalalas: num(totals?.outstanding),
     /** The statuses listed in `byStatus` but left out of the totals above. */
     excludedStatuses: [...excluded],
+    /** How many invoices still carry money owed (the payable statuses). */
+    payableCount: payable.reduce((sum, row) => sum + num(row.count), 0),
+    /** What those invoices still owe, in halalas. */
+    payableOutstandingHalalas: payable.reduce((sum, row) => sum + num(row.outstanding), 0),
+    /** How many of them are late, by the one shared overdue rule. */
+    overdueCount: num(overdue?.count),
+    /** What the late ones owe, in halalas. */
+    overdueHalalas: num(overdue?.outstanding),
     byStatus: byStatus.map((row) => ({
       status: row.status,
       count: num(row.count),

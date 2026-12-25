@@ -238,6 +238,17 @@ export interface InvoiceSummary {
    *  no status filter, the ones that are not a sale (draft, pending clearance,
    *  rejected, cancelled). Empty when a single status was asked for. */
   excludedStatuses?: string[]
+  /** How many invoices still carry money owed — the payable statuses
+   *  (unpaid, partly paid, overdue). The headline above is what was *billed*;
+   *  this is what is still *owed*, and it is a different set. */
+  payableCount?: number
+  /** What those invoices still owe, in halalas. */
+  payableOutstandingHalalas?: number
+  /** How many of them are late, by the one shared overdue rule (the due date
+   *  has passed and the invoice can still be paid), on the organization's day. */
+  overdueCount?: number
+  /** What the late ones owe, in halalas. */
+  overdueHalalas?: number
   byStatus: {
     status: string
     count: number
