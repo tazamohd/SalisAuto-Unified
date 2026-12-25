@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -6283,6 +6283,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-AGING-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-AGING-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-OPEN-PAYABLES-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
@@ -7449,6 +7450,7 @@
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-AGING-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-AGING-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-ACCOUNTING-EQUATION-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-REPORTS-TEST-TS",
@@ -42152,6 +42154,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+        "TS-SERVER-TESTS-AGING-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-WORKSHOP-DAY-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",

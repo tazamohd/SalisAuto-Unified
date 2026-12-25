@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1273 spec files containing 12122 test cases.
+1274 spec files containing 12124 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 929 | 8740 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 930 | 8742 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 76 | 786 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 58 | 716 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 429 | 5436 |
+| server | 430 | 5438 |
 | app | 641 | 5208 |
 | browser | 160 | 1099 |
 
@@ -899,6 +899,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/admin-remainder-rules.test.ts` | CONTRACT | 9 | — |
 | `server/tests/admin-remainder.test.ts` | UNIT_OR_API | 32 | owner, manager, advisor, parts, technician, frontdesk |
 | `server/tests/adversarial-sweep.test.ts` | UNIT_OR_API | 19 | owner, superadmin, manager, accountant |
+| `server/tests/aging-workshop-day.test.ts` | UNIT_OR_API | 2 | accountant, owner |
 | `server/tests/aging.test.ts` | UNIT_OR_API | 16 | accountant, owner, frontdesk, manager |
 | `server/tests/ai-algorithms.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/ai-automation-durability.test.ts` | UNIT_OR_API | 7 | manager, customer |
