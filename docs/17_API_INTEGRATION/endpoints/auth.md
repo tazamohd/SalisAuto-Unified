@@ -10,7 +10,7 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 48 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 48 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@
 | POST | `/api/v1/auth/forgot-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 2 | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/auth/invite/:token` | — | public | — | — | 8 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/login` | — | public | — | — | 27 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | — | token | — | — | 21 | `server/src/auth/routes.ts` |

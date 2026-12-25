@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1263 spec files containing 12043 test cases.
+1266 spec files containing 12076 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 919 | 8661 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 922 | 8694 | Handler behaviour, repository seam, presentation |
 | E2E | 141 | 967 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 76 | 786 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 58 | 716 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 421 | 5369 |
-| app | 639 | 5196 |
+| server | 424 | 5395 |
+| app | 639 | 5203 |
 | browser | 160 | 1099 |
 
 ## Suites
@@ -643,7 +643,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/hr-fixture.test.tsx` | UNIT_OR_API | 7 | hr |
 | `app/tests/hr-leave-requests.test.tsx` | UNIT_OR_API | 5 | hr, manager |
 | `app/tests/hr-overview.test.tsx` | UNIT_OR_API | 3 | hr |
-| `app/tests/hr-payroll-management.test.tsx` | UNIT_OR_API | 6 | hr, manager |
+| `app/tests/hr-payroll-management.test.tsx` | UNIT_OR_API | 13 | hr, manager |
 | `app/tests/hr-roster-week.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/hr-staff-directory.test.tsx` | UNIT_OR_API | 5 | hr, manager |
 | `app/tests/hr-timesheets.test.tsx` | UNIT_OR_API | 8 | hr, manager |
@@ -926,6 +926,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/authz-matrix.test.ts` | SECURITY | 20 | owner, accountant, manager, superadmin, qc, technician |
 | `server/tests/authz-sod.test.ts` | SECURITY | 10 | manager, qc, parts |
 | `server/tests/backfill-finance-setup.test.ts` | FINANCIAL_INTEGRITY | 2 | — |
+| `server/tests/backfill-staff-employees.test.ts` | UNIT_OR_API | 5 | owner, advisor, technician, customer, supplier, superadmin, test |
 | `server/tests/backup-archive-regression.test.ts` | UNIT_OR_API | 3 | — |
 | `server/tests/backup-crypto-archive.test.ts` | UNIT_OR_API | 13 | — |
 | `server/tests/backup-drills.test.ts` | UNIT_OR_API | 9 | owner, superadmin, test, manager, accountant, advisor, hr, technician, frontdesk, customer |
@@ -1169,6 +1170,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payment-method-lines.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
 | `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 13 | accountant, owner, advisor, procurement |
 | `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 18 | accountant, advisor, manager |
+| `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, technician, owner, manager |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr |
 | `server/tests/pdpl.test.ts` | UNIT_OR_API | 21 | customer, owner, manager, advisor, technician |
@@ -1246,6 +1248,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/signup-finance-e2e.test.ts` | FINANCIAL_INTEGRITY | 6 | owner |
 | `server/tests/sso-ssrf.test.ts` | UNIT_OR_API | 11 | owner |
 | `server/tests/staff-duplicate-name.test.ts` | UNIT_OR_API | 4 | customer, owner, advisor |
+| `server/tests/staff-employee-record.test.ts` | UNIT_OR_API | 10 | owner, advisor, technician, manager |
 | `server/tests/staff-scheduling.test.ts` | UNIT_OR_API | 18 | owner, hr, manager, accountant, parts, customer, technician |
 | `server/tests/stage-gates.test.ts` | UNIT_OR_API | 18 | qc, owner, manager, parts, technician |
 | `server/tests/stock-posting.test.ts` | UNIT_OR_API | 8 | owner |

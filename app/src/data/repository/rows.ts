@@ -549,7 +549,7 @@ export interface EmployeeRow extends EntityMeta {
   title: string
   departmentId: string | null
   hireDate: string
-  status: 'active' | 'on_leave' | 'terminated'
+  status: 'pending' | 'active' | 'on_leave' | 'terminated'
   salary: string | null
   salaryHalalas: number | null
   /** BLK-013 pack U: the login this employee signs in with, or null. */

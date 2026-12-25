@@ -43,7 +43,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
  *  layout, borrowing the pixel-designed `HRPayroll` directory table. See `./bits`.
  */
 
-const STATUSES: readonly EmployeeRow['status'][] = ['active', 'on_leave', 'terminated']
+const STATUSES: readonly EmployeeRow['status'][] = ['pending', 'active', 'on_leave', 'terminated']
 
 type Dept = RowOf<'departments'>
 
