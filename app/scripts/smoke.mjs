@@ -1578,7 +1578,7 @@ Object.assign(EXPECTED_TEXT, {
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
   '/reception-queue': "Today's arrivals",
-  '/book-appointment': 'Book an appointment',
+  '/book-appointment': 'Book appointment',
   '/floor-board': 'Floor Board',
   '/claims/settlements': 'Insurer settlements',
   '/claims/detail': 'Insurance claim',
