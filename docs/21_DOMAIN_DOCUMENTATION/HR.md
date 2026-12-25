@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -72,15 +72,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/employees` | hr:? | generated | — | 22 |
 | POST | `/api/v1/employees` | hr:? | generated | — | 5 |
-| DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
-| GET | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
-| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 4 |
+| DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
+| GET | `/api/v1/employees/:id` | hr:? | generated | — | 3 |
+| PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 5 |
 | GET | `/api/v1/employees/:id/cost-breakdown` | hr:v | explicit | — | 1 |
 | PUT | `/api/v1/employees/:id/cost-breakdown` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | 1 |
-| POST | `/api/v1/employees/bulk-delete` | hr:? | generated | — | 2 |
-| POST | `/api/v1/employees/bulk-update` | hr:? | generated | — | 2 |
-| GET | `/api/v1/employees/export` | hr:? | generated | — | 2 |
+| POST | `/api/v1/employees/bulk-delete` | hr:? | generated | — | 3 |
+| POST | `/api/v1/employees/bulk-update` | hr:? | generated | — | 3 |
+| GET | `/api/v1/employees/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 2 |
 | GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 2 |
@@ -232,10 +232,12 @@ stateDiagram-v2
 
 ### `EMPLOYMENT_STATUS_TRANSITIONS` (hr)
 
-**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
+**Declared transition table** — 4 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
+  pending --> active
+  pending --> terminated
   active --> on_leave
   active --> terminated
   on_leave --> active

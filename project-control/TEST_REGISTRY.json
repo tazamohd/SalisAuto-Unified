@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1260,
-    "cases": 12034,
+    "suites": 1262,
+    "cases": 12049,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 780,
       "SECURITY": 364,
-      "UNIT_OR_API": 8658,
+      "UNIT_OR_API": 8673,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -30477,6 +30477,34 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-BACKFILL-STAFF-EMPLOYEES-TEST-TS",
+      "file": "server/tests/backfill-staff-employees.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "parseBackfillArgs",
+        "backfillStaffEmployees"
+      ],
+      "cases": [
+        "is a dry run by default and writes only with --apply",
+        "dry run by default: reports what it would change and writes nothing",
+        "--apply creates and links the records, and a second run changes nothing",
+        "links the owner's own unlinked record",
+        "gives an active record to a login that accepts its invitation while the backfill runs"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "customer",
+        "supplier",
+        "superadmin",
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-BACKUP-ARCHIVE-REGRESSION-TEST-TS",
       "file": "server/tests/backup-archive-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -56127,6 +56155,51 @@
         "customer",
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS",
+      "file": "server/tests/staff-employee-record.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /admin/staff creates the employee record in the same transaction"
+      ],
+      "cases": [
+        "direct mode: the active account has a linked employee record with the next EMP number",
+        "invite mode: the pending account gets a pending employee record, not an active one",
+        "accepting the invitation activates the pending record, in the audit log too",
+        "accepting the invitation leaves a linked employee who is on leave on leave",
+        "HR can activate a pending record by hand, and nothing moves back to pending",
+        "links an existing unlinked employee record with the same name instead of creating a duplicate",
+        "creates a new record when two unlinked employees share the name, and says so in the result",
+        "writes an audit row for a create and for a link",
+        "a branch-scoped manager gets a number no other branch holds, and still sees only their branch",
+        "rolls the whole account back when the employee step fails (direct and invite)"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(token as string)}/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}",
+          "norm": "employees/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "manager"
       ]
     },
     {
