@@ -101,6 +101,24 @@ describe('BayPicker', () => {
     await waitFor(() => expect(submitted).toEqual({ bay: 'Lift Bay', bayId: lift._id }))
   })
 
+  it('keeps the bay that was picked when another bay has the same name', async () => {
+    const twin = (code: string) =>
+      seed('serviceBays', { id: code, code, name: 'Twin Bay', nameAr: null, kind: 'general', status: 'active' })
+    const twins = [twin('BAY-08'), twin('BAY-09')]
+    submitted = null
+    renderWithProviders(<Harness />, { role: 'advisor' })
+
+    const select = await screen.findByLabelText(/Bay/)
+    await waitFor(() => expect(select.querySelectorAll('option').length).toBeGreaterThan(1))
+    /* Each in turn: matched by name alone, one of them would show the other. */
+    for (const bay of twins) {
+      fireEvent.change(select, { target: { value: bay._id } })
+      expect(select).toHaveValue(bay._id)
+    }
+    fireEvent.click(screen.getByRole('button', { name: /Save/i }))
+    await waitFor(() => expect(submitted).toEqual({ bay: 'Twin Bay', bayId: twins[1]!._id }))
+  })
+
   it('puts the Arabic name first when the session language is Arabic', async () => {
     seedBays()
     renderWithProviders(<Harness />, { role: 'advisor', language: 'ar' })

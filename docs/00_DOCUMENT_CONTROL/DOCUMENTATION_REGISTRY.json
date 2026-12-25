@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -827,7 +827,7 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 508296,
+      "bytes": 508298,
       "lines": 8714,
       "type": "GENERATED",
       "archived": false,
@@ -1927,7 +1927,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 108895,
+      "bytes": 108896,
       "lines": 1311,
       "type": "GENERATED",
       "archived": false,

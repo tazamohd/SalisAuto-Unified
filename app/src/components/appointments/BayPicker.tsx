@@ -54,9 +54,13 @@ export function BayPicker({
 
   const rawBay = form.values[name]
   const currentBay = typeof rawBay === 'string' ? rawBay : ''
-  const selected = activeBays.find((bay) => bay.name === currentBay) ?? null
   const rawBayId = form.values[bayIdField]
   const currentBayId = typeof rawBayId === 'string' ? rawBayId : ''
+  /* The linked bay first: only a bay's code is unique, so two bays may share a
+   * name and the name alone cannot say which was picked. A booking with no
+   * link is still matched by its name. */
+  const named = activeBays.filter((bay) => bay.name === currentBay)
+  const selected = named.find((bay) => bayIdentity(bay) === currentBayId) ?? named[0] ?? null
 
   // Registers the field for the form's error summary, as `<Field>` does.
   useEffect(() => form.registerField(name, label), [form, name, label])

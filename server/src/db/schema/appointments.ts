@@ -41,7 +41,7 @@ export const appointments = pgTable(
     vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
-    bay: varchar('bay', { length: 32 }).notNull(),
+    bay: varchar('bay', { length: 120 }).notNull(),
     /** The organization's service bay this booking names (0196). Nullable: a
      *  booking keeps its bay text when no bay of that name existed, and the
      *  overlap rule keeps comparing `bay`. */
@@ -116,7 +116,7 @@ export const appointmentSeries = pgTable(
     vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
-    bay: varchar('bay', { length: 32 }).notNull(),
+    bay: varchar('bay', { length: 120 }).notNull(),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),
     /** The last date the series may book, inclusive (0088). */

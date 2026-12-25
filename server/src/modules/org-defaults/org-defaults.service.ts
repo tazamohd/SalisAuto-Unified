@@ -14,6 +14,7 @@ import type { Tx } from '../../db/tenant'
 import {
   DEFAULT_MESSAGE_TEMPLATES,
   DEFAULT_SERVICE_BAYS,
+  type DefaultServiceBay,
 } from './org-defaults'
 import * as repo from './org-defaults.repository'
 
@@ -65,6 +66,27 @@ export interface OrgDefaultsBackfillResult extends OrgDefaultsResult {
   templatesSkipped: boolean
 }
 
+/** The default bays under codes the organization has never used. A deleted bay
+ *  keeps its code, so an organization with no live bay can still hold
+ *  `BAY-01`; its default takes the next free number instead of being dropped. */
+export function baysWithFreeCodes(
+  bays: readonly DefaultServiceBay[],
+  usedCodes: readonly string[],
+): DefaultServiceBay[] {
+  const taken = new Set(usedCodes)
+  let next = 1
+  const nextFree = () => {
+    let code: string
+    do code = `BAY-${String(next++).padStart(2, '0')}`
+    while (taken.has(code))
+    return code
+  }
+  /* The defaults whose own code is free keep it, so reserve those first. */
+  const own = new Set(bays.filter((bay) => !taken.has(bay.code)).map((bay) => bay.code))
+  for (const code of own) taken.add(code)
+  return bays.map((bay) => (own.has(bay.code) ? bay : { ...bay, code: nextFree() }))
+}
+
 /** Seeds only the categories the organization has none of. A category that
  *  already has at least one live row is skipped and reported as skipped. */
 export async function seedMissingOrganizationDefaults(
@@ -73,7 +95,14 @@ export async function seedMissingOrganizationDefaults(
 ): Promise<OrgDefaultsBackfillResult> {
   const existingBays = await repo.countLiveBays(tx, input.orgId)
   const existingTemplates = await repo.countLiveMessageTemplates(tx, input.orgId)
-  const baysCreated = existingBays === 0 ? await repo.insertDefaultBays(tx, input, DEFAULT_SERVICE_BAYS) : 0
+  const baysCreated =
+    existingBays === 0
+      ? await repo.insertDefaultBays(
+          tx,
+          input,
+          baysWithFreeCodes(DEFAULT_SERVICE_BAYS, await repo.listBayCodes(tx, input.orgId)),
+        )
+      : 0
   const templatesCreated =
     existingTemplates === 0 ? await repo.insertDefaultMessageTemplates(tx, input, DEFAULT_MESSAGE_TEMPLATES) : 0
   return {

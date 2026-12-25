@@ -2861,7 +2861,7 @@
         },
         "bay": {
           "name": "bay",
-          "type": "varchar(32)",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
         },
@@ -3320,7 +3320,7 @@
         },
         "bay": {
           "name": "bay",
-          "type": "varchar(32)",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
         },

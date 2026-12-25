@@ -20,6 +20,13 @@ export async function countLiveBays(tx: Tx, orgId: string): Promise<number> {
   return Number(rows[0]?.value ?? 0)
 }
 
+/** Every bay code the organization has used, deleted bays included: the unique
+ *  index on `(org_id, code)` covers them too. */
+export async function listBayCodes(tx: Tx, orgId: string): Promise<string[]> {
+  const rows = await tx.select({ code: serviceBays.code }).from(serviceBays).where(eq(serviceBays.orgId, orgId))
+  return rows.map((row) => row.code)
+}
+
 /** Live message templates (SMS, WhatsApp, email) of the organization. Document
  *  templates of other kinds do not count: the defaults are message templates. */
 export async function countLiveMessageTemplates(tx: Tx, orgId: string): Promise<number> {

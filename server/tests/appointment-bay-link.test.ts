@@ -73,7 +73,10 @@ async function runMigrationSql(): Promise<string[]> {
     const statements = MIGRATION_SQL.split('--> statement-breakpoint')
       .map((statement) => statement.trim())
       .filter(Boolean)
-    for (const statement of statements) await client.unsafe(statement)
+    /* One transaction, as the migrator runs it: the scope it sets is local. */
+    await client.begin(async (tx) => {
+      for (const statement of statements) await tx.unsafe(statement)
+    })
   } finally {
     await client.end({ timeout: 5 })
   }
@@ -222,6 +225,35 @@ describe('0196 · appointments link to the organization\'s service bays', () => 
     expect(counts.unmatched).toBeGreaterThanOrEqual(4)
   })
 
+  it('links under an owner role that is not a superuser, which row-level security still binds', async () => {
+    const statements = MIGRATION_SQL.split('--> statement-breakpoint')
+    const rolledBack = new Error('rolled back')
+    let linked: string | null = null
+    let scopeAfter: string | null = null
+    await expect(
+      admin.begin(async (tx) => {
+        await tx.unsafe(`update appointments set bay_id = null where plate = 'LNK 0001'`)
+        /* Production's owner role (deploy/stack/README.md 9.1). Everything here,
+         * the role included, goes with the rollback. */
+        await tx.unsafe(`create role bay_link_owner nologin nosuperuser nobypassrls`)
+        await tx.unsafe(`grant usage, create on schema public to bay_link_owner`)
+        await tx.unsafe(`alter table appointments owner to bay_link_owner`)
+        await tx.unsafe(`alter table appointment_series owner to bay_link_owner`)
+        await tx.unsafe(`alter table service_bays owner to bay_link_owner`)
+        await tx.unsafe(`set local role bay_link_owner`)
+        for (const statement of statements) await tx.unsafe(statement)
+        const [scope] = await tx.unsafe(`select current_setting('app.scope', true) as scope`)
+        scopeAfter = scope!.scope as string
+        await tx.unsafe(`reset role`)
+        const [row] = await tx.unsafe(`select bay_id from appointments where plate = 'LNK 0001'`)
+        linked = row!.bay_id as string | null
+        throw rolledBack
+      }),
+    ).rejects.toBe(rolledBack)
+    expect(linked).toBe(bayAlpha)
+    expect(scopeAfter).toBe('')
+  })
+
   it('refuses a booking linked to another organization\'s bay', async () => {
     await expect(
       admin.unsafe(
@@ -308,6 +340,31 @@ describe('6.1.3 · the bay overlap check still works with linked bookings', () =
 
     const second = await book('LNK 2004', 660, liveBay)
     expect(second.statusCode, second.body).toBe(201)
+  })
+
+  it('books a bay whose name is as long as a bay name may be', async () => {
+    const longBay = ulid()
+    const longName = 'Long Named Bay '.padEnd(120, 'x')
+    await platform((tx) =>
+      tx.execute(sql`
+        insert into service_bays (id, org_id, branch_id, code, name, kind, status)
+        values (${longBay}, ${SEED.orgId}, ${SEED.mainBranchId}, 'BAY-0190-LONG', ${longName}, 'general', 'active')
+      `),
+    )
+    const booked = await call('POST', '/appointments', tokens.advisor!, {
+      scheduledDate: day,
+      timeLabel: '9:00 AM',
+      startMinute: 540,
+      durationMins: 60,
+      customerName: 'Long Bay Customer',
+      vehicleLabel: 'Nissan Sunny 2022',
+      plate: 'LNK 2005',
+      serviceLabel: 'Oil change',
+      bay: longName,
+      bayId: longBay,
+    })
+    expect(booked.statusCode, booked.body).toBe(201)
+    expect(await appointmentRow('LNK 2005')).toMatchObject({ bay: longName, bay_id: longBay })
   })
 })
 

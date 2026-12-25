@@ -89,7 +89,7 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
         .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
         .transform(Number)
         .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
-      bay: z.string().trim().min(1, 'Pick a bay.').max(32),
+      bay: z.string().trim().min(1, 'Pick a bay.').max(120),
       bayId: z.string().optional(),
       technicianId: z.string().optional(),
       /* The series the booking repeats (MM-10). `none` books one date, the

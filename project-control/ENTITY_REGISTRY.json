@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -30212,7 +30212,7 @@
           "column": "bay",
           "type": "varchar",
           "via": null,
-          "length": "32",
+          "length": "120",
           "notNull": true,
           "primaryKey": false,
           "unique": false,
@@ -30858,7 +30858,7 @@
           "column": "bay",
           "type": "varchar",
           "via": null,
-          "length": "32",
+          "length": "120",
           "notNull": true,
           "primaryKey": false,
           "unique": false,

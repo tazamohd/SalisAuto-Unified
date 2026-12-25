@@ -15,6 +15,15 @@
 -- The key points at `service_bays_org_id_key`, the (org_id, id) pair 0190 made
 -- unique for `job_cards`.
 --
+-- A booking's bay is a service bay's name, so both `bay` columns take the
+-- length that name may have (120). At 32, a bay with a longer name could be
+-- offered on the booking form and then never saved. Widening a varchar
+-- rewrites nothing.
+--
+-- FORCE row-level security applies to an admin role that is not a superuser,
+-- and 0195 has just reset its own scope, so the update needs the platform
+-- scope to see any appointment at all; it is reset afterwards.
+--
 -- Renumber at merge if another migration has taken 0196 by then.
 
 ALTER TABLE "appointments" ADD COLUMN IF NOT EXISTS "bay_id" varchar(26);
@@ -25,6 +34,12 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "appointments_bay_id_idx" ON "appointments" ("org_id","bay_id");
+--> statement-breakpoint
+ALTER TABLE "appointments" ALTER COLUMN "bay" TYPE varchar(120);
+--> statement-breakpoint
+ALTER TABLE "appointment_series" ALTER COLUMN "bay" TYPE varchar(120);
+--> statement-breakpoint
+SELECT set_config('app.scope', 'platform', true);
 --> statement-breakpoint
 DO $$
 DECLARE
@@ -57,3 +72,5 @@ BEGIN
 
   RAISE NOTICE '0196 appointment bay link: % appointment(s) linked to a service bay, % unmatched row(s) kept their bay text with no link', v_linked, v_unmatched;
 END $$;
+--> statement-breakpoint
+SELECT set_config('app.scope', '', true);

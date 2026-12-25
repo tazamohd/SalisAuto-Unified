@@ -105,6 +105,14 @@ function sumOver(lines: BackfillOrgDefaultsLine[], orgIds: string[]) {
 
 const FIXTURE_NAMES = ['none', 'baysOnly', 'templatesOnly', 'both', 'deleted'] as const
 
+/** Soft-deletes every bay of the organization; the rows keep their codes. */
+async function deleteBays(orgId: string): Promise<void> {
+  await admin.db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+    await tx.execute(sql`update service_bays set deleted_at = now() where org_id = ${orgId}`)
+  })
+}
+
 beforeAll(async () => {
   env = await resetDatabase()
   admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 2)
@@ -284,5 +292,20 @@ describe('backfillOrgDefaults', () => {
     expect(parseBackfillArgs(['--apply'])).toEqual({ apply: true })
     expect(() => parseBackfillArgs(['--aply'])).toThrow(/unknown argument/)
     expect(() => parseBackfillArgs(['--apply', '--force'])).toThrow(/unknown argument/)
+  })
+})
+
+describe('an organization whose bays were all deleted', () => {
+  it('gets all five default bays, under codes its deleted bays do not hold', async () => {
+    const org = await createOrg('Backfill Deleted Bays Garage')
+    for (const code of ['BAY-01', 'BAY-03', 'BAY-06']) await insertCustomBay(org.orgId, org.branchId, code, `Old ${code}`)
+    await deleteBays(org.orgId)
+
+    const plan = lineFor((await backfillOrgDefaults(admin.db)).lines, org.orgId)!
+    expect(plan.baysCreated).toBe(DEFAULT_SERVICE_BAYS.length)
+    const applied = lineFor((await backfillOrgDefaults(admin.db, { apply: true })).lines, org.orgId)!
+    /* What the dry run promised is what was written. */
+    expect(applied.baysCreated).toBe(plan.baysCreated)
+    expect((await counts(org.orgId)).bayCodes).toEqual(['BAY-02', 'BAY-04', 'BAY-05', 'BAY-07', 'BAY-08'])
   })
 })

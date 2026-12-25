@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-23
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
 
 Every column of every table, 5384 in total.
 
@@ -2504,7 +2504,7 @@ Per-garage job-timer settings. No row means the defaults apply (`require_open_sh
 | `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
-| `bay` | varchar(32) | NOT NULL | — | — | — |
+| `bay` | varchar(120) | NOT NULL | — | — | — |
 | `bay_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_name` | varchar(200) | nullable | — | — | — |
@@ -2550,7 +2550,7 @@ A booking that repeats — the monthly service contract, the weekly courtesy che
 | `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
-| `bay` | varchar(32) | NOT NULL | — | — | — |
+| `bay` | varchar(120) | NOT NULL | — | — | — |
 | `technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_name` | varchar(200) | nullable | — | — | — |
 | `end_date` | date | NOT NULL | — | — | — |
