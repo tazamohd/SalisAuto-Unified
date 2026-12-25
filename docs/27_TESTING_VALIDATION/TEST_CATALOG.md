@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1312 spec files containing 12514 test cases.
+1314 spec files containing 12536 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 959 | 9073 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 961 | 9095 | Handler behaviour, repository seam, presentation |
 | E2E | 145 | 974 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 749 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 438 | 5541 |
+| server | 440 | 5563 |
 | app | 665 | 5477 |
 | browser | 164 | 1106 |
 
@@ -1349,9 +1349,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/writes.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/year-end-close.test.ts` | UNIT_OR_API | 16 | accountant, manager |
 | `server/tests/zatca-chain-migration.test.ts` | UNIT_OR_API | 9 | — |
+| `server/tests/zatca-compliance-checks.test.ts` | UNIT_OR_API | 7 | owner |
 | `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 37 | owner, manager, accountant, advisor |
 | `server/tests/zatca-fatoora-client.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/zatca-qr.test.ts` | UNIT_OR_API | 6 | accountant |
+| `server/tests/zatca-sandbox-onboarding.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/zatca-seller-identity.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/zatca-signing.test.ts` | UNIT_OR_API | 20 | — |
 | `server/tests/zatca-tax-mode-boundary.test.ts` | UNIT_OR_API | 9 | owner |

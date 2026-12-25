@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1312,
-    "cases": 12514,
+    "suites": 1314,
+    "cases": 12536,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 974,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9073,
+      "UNIT_OR_API": 9095,
       "CONTRACT": 749,
       "DATA_FIDELITY": 23
     }
@@ -62300,6 +62300,66 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-ZATCA-COMPLIANCE-CHECKS-TEST-TS",
+      "file": "server/tests/zatca-compliance-checks.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the compliance samples",
+        "the compliance checks against the local Fatoora mock"
+      ],
+      "cases": [
+        "are a tax invoice, a credit note and a debit note for each enabled profile",
+        "carry the right document type, and are valid UBL 2.1",
+        "each note corrects the invoice that was issued before it in the same chain",
+        "carry the seller the unit signs as, and no buyer on a simplified document",
+        "onboards the unit, and a failing sample stops the production CSID",
+        "passes every sample: six accepted, none rejected, no errors",
+        "the samples are not the organization\\'s invoices: no ledger, no chain, no queue"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-csid",
+          "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": null,
+          "path": "/compliance/invoices",
+          "norm": "compliance/invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-checks",
+          "norm": "zatca/onboarding/compliance-checks"
+        },
+        {
+          "method": "GET",
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/production-csid",
+          "norm": "zatca/onboarding/production-csid"
+        },
+        {
+          "method": "GET",
+          "path": "/zatca/chain/verify",
+          "norm": "zatca/chain/verify"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
       "file": "server/tests/zatca-e2e.test.ts",
       "kind": "UNIT_OR_API",
@@ -62570,6 +62630,38 @@
       "touchesRoles": [
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-SANDBOX-ONBOARDING-TEST-TS",
+      "file": "server/tests/zatca-sandbox-onboarding.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the handshake against the local Fatoora mock",
+        "against a closed local port",
+        "two onboardings of one organization at once",
+        "the command line"
+      ],
+      "cases": [
+        "runs the four steps in order and leaves the unit active",
+        "takes the seller identity from the organization\\'s own record",
+        "seals the private key and both CSID secrets, and stores no plaintext",
+        "writes no OTP, token or secret into the audit log",
+        "keeps the OTP out of the database entirely",
+        "stops at the compliance CSID, writes no CSID, and touches no other tenant",
+        "stops before spending its OTP on a unit another run generated",
+        "reads a flag as a value or as --flag=value",
+        "refuses an unknown flag rather than defaulting it",
+        "names the flags that are missing",
+        "refuses to call anything without an explicit confirmation",
+        "refuses a mode that submits nothing",
+        "a dry run calls nothing and writes nothing",
+        "prints every warning of a run that passed",
+        "refuses an organization whose record carries no CR number"
+      ],
+      "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-ZATCA-SELLER-IDENTITY-TEST-TS",
