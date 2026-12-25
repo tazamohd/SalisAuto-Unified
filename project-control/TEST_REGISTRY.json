@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1317,
-    "cases": 12545,
+    "suites": 1318,
+    "cases": 12547,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 974,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9103,
+      "UNIT_OR_API": 9105,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -29669,6 +29669,41 @@
         "superadmin",
         "manager",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AGING-WORKSHOP-DAY-TEST-TS",
+      "file": "server/tests/aging-workshop-day.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "aging with no asOf, at 01:00 in Riyadh"
+      ],
+      "cases": [
+        "is taken on Riyadh’s day when the organization has set no zone",
+        "is taken on the organization’s own day when it has set a zone"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/accounting/reports/aging",
+          "norm": "accounting/reports/aging"
+        },
+        {
+          "method": null,
+          "path": "/accounting/payables/summary",
+          "norm": "accounting/payables/summary"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/org-settings/org",
+          "norm": "org-settings/org"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner"
       ]
     },
     {
