@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1323 spec files containing 12588 test cases.
+1326 spec files containing 12614 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 969 | 9145 | Handler behaviour, repository seam, presentation |
-| E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 970 | 9166 | Handler behaviour, repository seam, presentation |
+| E2E | 147 | 976 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
-| CONTRACT | 61 | 750 | The shared rule functions both sides depend on |
+| CONTRACT | 62 | 754 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 445 | 5593 |
-| app | 668 | 5497 |
-| browser | 165 | 1107 |
+| server | 446 | 5606 |
+| app | 668 | 5505 |
+| browser | 166 | 1108 |
 
 ## Suites
 
@@ -92,6 +92,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/rt6-technician-clock-job-timer.spec.ts` | E2E | 2 | technician |
 | `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
+| `app/e2e/live/technician-board.spec.ts` | E2E | 1 | technician, owner |
 | `app/e2e/live/technician-my-jobs.spec.ts` | E2E | 1 | owner, advisor, technician, qc |
 | `app/e2e/live/two-factor.spec.ts` | E2E | 5 | — |
 | `app/e2e/live/w7-inspection-photos.spec.ts` | E2E | 2 | owner |
@@ -513,7 +514,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/sales-guide.test.tsx` | UNIT_OR_API | 3 | advisor, superadmin |
 | `app/tests/component/Select.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/server-search-registries.test.tsx` | UNIT_OR_API | 6 | owner, accountant |
-| `app/tests/component/service-bay-dashboard.test.tsx` | UNIT_OR_API | 5 | manager, technician |
+| `app/tests/component/service-bay-dashboard.test.tsx` | UNIT_OR_API | 13 | manager, technician, advisor, parts, frontdesk |
 | `app/tests/component/service-templates.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/settings-notification-settings.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/settings-role-management.phone.test.tsx` | UNIT_OR_API | 2 | — |
@@ -918,6 +919,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `packages/contract/test/stage-gates.test.ts` | CONTRACT | 12 | qc, owner, manager, advisor, technician |
 | `packages/contract/test/stock-posting.test.ts` | CONTRACT | 12 | — |
 | `packages/contract/test/tax.test.ts` | CONTRACT | 15 | — |
+| `packages/contract/test/technician-board.test.ts` | CONTRACT | 4 | — |
 | `packages/contract/test/year-end-close.test.ts` | CONTRACT | 5 | — |
 | `packages/contract/test/zatca-admin.test.ts` | CONTRACT | 5 | — |
 | `packages/contract/test/zatca-seller.test.ts` | CONTRACT | 6 | — |
@@ -1315,6 +1317,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/taxes-edge-cases.test.ts` | ACCESSIBILITY | 5 | owner, accountant |
 | `server/tests/taxes.test.ts` | ACCESSIBILITY | 7 | owner, accountant, advisor |
 | `server/tests/technician-active.test.ts` | UNIT_OR_API | 3 | technician, owner |
+| `server/tests/technician-board.test.ts` | UNIT_OR_API | 13 | technician, parts, manager, advisor, accountant, customer, owner, qc |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |
 | `server/tests/technician-profile.test.ts` | UNIT_OR_API | 7 | technician, customer |
 | `server/tests/technician-scope.test.ts` | UNIT_OR_API | 5 | technician, manager |

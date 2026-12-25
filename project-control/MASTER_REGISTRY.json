@@ -21420,6 +21420,7 @@
       "dataBacked": true,
       "dataSource": [
         "serviceBays",
+        "technicians",
         "workshop/bays/board"
       ],
       "crud": {

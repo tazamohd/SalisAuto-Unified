@@ -1122,3 +1122,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **The road test on a quality check (migration 0205), checked, 2026-12-25** — none found, none added; no row in the table above changed. The distance and the odometer after the drive stay on the workshop's own record and are sent to no authority. The periodic-inspection integrations in the table do not read them.
 
 **Database driver upgrade to postgres.js 4, checked, 2026-12-25** — none found, none added, none touched; no row in the table above changed. The change is the driver, two test files' shutdown, one new test and how CI reports an error thrown outside any test.
+
+**The technicians and bays board (BOARD-049), checked, 2026-12-25** — none found, none added; no row in the table above changed. It reads the workshop's own punches, job timers, leave, invoices, bays and bookings and sends nothing to any authority.

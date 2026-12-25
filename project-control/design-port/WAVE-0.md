@@ -3247,3 +3247,48 @@ why they are kept rather than deleted. What holds now, read from this tree:
 The ledger line closing those three entries (24 → 23, 49 of 72) was true of the branch before the
 merge and is not true here: `COVERAGE.json` is at 72 of 72 with nothing owed, and the port is
 finished.
+
+## Screens — TechBoard, 2026-12-25 (BOARD-049)
+
+`ServiceBayDashboard` at `/service-bay-dashboard`, both compositions, against
+`project/workshop-flow/TechBoard{,.Dark,.Mobile,.Mobile.Dark}.dc.html`.
+
+### What each figure counts
+
+The definitions are in `packages/contract/src/entities/technician-board.ts` and are worked out on the
+server (`server/src/modules/technician-board/`).
+
+- **On shift**: technicians with an open punch, out of all technicians. A punch or timer left open
+  longer than the workshop's longest shift is not counted; the row says the clock-out is missing.
+- **Utilisation today**: minutes on job timers ÷ minutes clocked, since midnight in the workshop's
+  time zone, breaks and pauses taken off.
+- **Billed ÷ clocked**: this week, the expected minutes of the jobs first invoiced this week ÷ the
+  minutes clocked. An invoice line holds money and no hours, so the job's expected duration stands in.
+  Billed jobs with no expected duration are counted beside the figure.
+- **Efficiency**: expected ÷ timed minutes over the technician's jobs finished this week.
+- **Late**: past the booked start or the promised time, whichever is earlier.
+
+A ratio with nothing to divide by prints a dash.
+
+### Differences from the boards
+
+- **No 85% target** beside billed ÷ clocked: no such target is stored.
+- **No suggestions**: nothing produces any, so the card says so.
+- **A free technician has no "free since"**, and a car no time in the bay: neither moment is recorded.
+  The time on a bay card is work timed on the job, and is labelled as that.
+- **Assigning opens the job card's own form** (search, technician, expected duration) in place of the
+  board's radio list, so the role rule, the duration advice and the refusals are the same in both
+  places. Each name carries what that technician is doing.
+- **Move car into bay, Add bay, Take car out, Take out of service and, on a phone, Shift rota stay**,
+  though not drawn.
+- **The vehicle is its label and the job code, not the plate**: the board reads the job card, which
+  keeps the label. Also not shown, because nothing holds or sends them here: a technician against a
+  free bay, the order and arrival date behind a parts hold, and when a break ends.
+- **Added**: the bay and job codes, and the words "Over the expected duration" with an orange bar.
+- **Arabic uses the app's existing words** for bays (مسارات الخدمة), on shift, occupied, free and
+  unassigned, which are shared with other screens and differ from the board's. The page title keeps
+  the board's منصات.
+- **The phone keeps the panel headings** under its tabs, and the note that time in bay is not measured.
+- **A role without attendance rights** sees bays, free and out of service in place of the three
+  figures that rest on attendance, and no one's state.
+

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 472,
     "screensTotal": 472,
-    "endpointsMapped": 1610,
-    "endpointsTotal": 1610
+    "endpointsMapped": 1612,
+    "endpointsTotal": 1612
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 309,
+      "endpointCount": 310,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -378,6 +378,7 @@
         "API-GET-WORKSHOP-QC-SUMMARY",
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
         "API-GET-WORKSHOP-STUCK-JOBS",
+        "API-GET-WORKSHOP-UNASSIGNED-JOBS",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
       "screenCount": 51,
@@ -1480,7 +1481,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 134,
+      "endpointCount": 135,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1615,7 +1616,8 @@
         "API-GET-TRAINING-ENROLMENTS-ID-HISTORY",
         "API-TRAININGENROLMENTS-POSTBULK-DELETE",
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
-        "API-TRAININGENROLMENTS-GETEXPORT"
+        "API-TRAININGENROLMENTS-GETEXPORT",
+        "API-GET-WORKSHOP-TECHNICIANS-BOARD"
       ],
       "screenCount": 21,
       "screens": [
@@ -1660,6 +1662,9 @@
         "BR-HR-checkShiftFree",
         "BR-HR-payrollLineNetHalalas",
         "BR-HR-sumPayrollLines",
+        "BR-TECHNICIAN-BOARD-lateMinutes",
+        "BR-TECHNICIAN-BOARD-TECHNICIAN_BOARD_STATES",
+        "BR-TECHNICIAN-BOARD-technicianBoardState",
         "BR-TECHNICIAN-KPIS-attendanceBps",
         "BR-TECHNICIAN-KPIS-avgRatingTenths",
         "BR-TECHNICIAN-KPIS-efficiencyBps",

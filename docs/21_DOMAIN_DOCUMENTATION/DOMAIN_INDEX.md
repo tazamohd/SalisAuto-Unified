@@ -18,14 +18,14 @@ One document per domain, all to the same standard: purpose, actors and their dat
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens | Wiring of the rest |
 | --- | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 309 | 32 | 50 of 51 | 50 data-backed, 1 external dependency |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 310 | 32 | 50 of 51 | 50 data-backed, 1 external dependency |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 34 | 3 | 5 of 5 | 5 data-backed |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 61 | 4 | 12 of 13 | 12 data-backed, 1 external dependency |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 253 | 29 | 42 of 43 | 42 data-backed, 1 external dependency |
-| HR and payroll | [CAP-HR](HR.md) | 21 | 134 | 12 | 19 of 21 | 19 data-backed, 2 external dependency |
+| HR and payroll | [CAP-HR](HR.md) | 21 | 135 | 12 | 19 of 21 | 19 data-backed, 2 external dependency |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 | 18 data-backed |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 | 8 data-backed |

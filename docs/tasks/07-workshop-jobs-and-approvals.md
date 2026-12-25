@@ -713,7 +713,15 @@ Candidate: `Service-Bay-Dashboard`. Identity: identity unresolved. Historical re
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; differences from the board await the owner).
+- **Identity confirmed.** `TechBoard{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Service-Bay-Dashboard` at `/service-bay-dashboard`, as the design-port plan and the route alias already say. A November note in the government register names `TechnicianManagement`; that is the page a technician's row opens.
+- **What was missing.** Who is on shift, utilisation and billing were a "not available" card although the time clock, job timers, leave and invoices hold them. The technicians had no state or time, the bays no worked time, hold or next booking, and the unassigned list read one page of job cards.
+- **Built.** `GET /workshop/technicians/board` and `GET /workshop/unassigned-jobs`; worked time, holds and the next booking on `GET /workshop/bays/board`; the four figures, bay cards, technician rows and unassigned list with assignment on the screen. No migration.
+- **What each figure counts.** Listed in WAVE-0, *Screens — TechBoard*.
+- **Who sees attendance.** State, time and the shift figures need `timeclock:v` over everyone; efficiency and leave need `hr:v`. A reader without them gets the bay counts instead.
+- **Tests.** `server/tests/technician-board.test.ts`, `packages/contract/test/technician-board.test.ts`, `app/tests/component/service-bay-dashboard.test.tsx`, `app/e2e/quadrants/TechBoard.spec.ts` and `app/e2e/live/technician-board.spec.ts`.
 
 ### BOARD-066
 

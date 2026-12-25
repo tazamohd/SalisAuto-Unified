@@ -35,6 +35,7 @@ export * from './tools'
 /* -- end GL-10 -- */
 
 /* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-board'
 export * from './technician-kpis'
 /* ── end CC-02 ── */
 /* ── BLK-013 pack W: labour economics (v5.0 WS1) ── */

@@ -238,3 +238,5 @@ export * from './zatca-admin'
 /* -- HR: employee cost breakdown -- */
 export * from './employee-cost'
 /* -- end employee cost breakdown -- */
+/* BOARD-049: the technicians and bays board. */
+export * from './technician-board'

@@ -13,7 +13,7 @@ Generated: 2026-12-25 from `project-control/mvp/lib/journeys.mjs`, validated aga
 | Screens named by a step | 51 |
 | Endpoint calls named by a step | 105 |
 | Screens in the scope ledger | 472 |
-| Endpoints in the API registry | 1610 |
+| Endpoints in the API registry | 1612 |
 | MVP screens not named by a step | 254 |
 | FULL screens (in the product, not this MVP) | 139 |
 | REFERENCE screens | 28 |
