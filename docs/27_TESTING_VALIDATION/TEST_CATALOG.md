@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1322 spec files containing 12587 test cases.
+1323 spec files containing 12588 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 968 | 9144 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 969 | 9145 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 750 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 444 | 5592 |
+| server | 445 | 5593 |
 | app | 668 | 5497 |
 | browser | 165 | 1107 |
 
@@ -1045,6 +1045,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/daily-close.test.ts` | UNIT_OR_API | 14 | manager, technician, advisor, owner |
 | `server/tests/dashboard-widgets.test.ts` | UNIT_OR_API | 6 | advisor, owner, customer |
 | `server/tests/data-import.test.ts` | UNIT_OR_API | 12 | owner, parts, customer, technician, advisor, manager |
+| `server/tests/db-connection-loss.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/db-invariants.test.ts` | UNIT_OR_API | 13 | — |
 | `server/tests/debit-notes.test.ts` | UNIT_OR_API | 19 | owner, frontdesk, technician, accountant |
 | `server/tests/declined-jobs.test.ts` | UNIT_OR_API | 14 | advisor, manager, test, customer |

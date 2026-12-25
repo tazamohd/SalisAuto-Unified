@@ -1120,3 +1120,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Notes, services and a number on a booking (migration 0204), checked, 2026-12-25** — none found, none added; no row in the table above changed. The booking note is a new free-text field about a customer, so it touches **G-07**: erasure clears it with the name (`appointment_contact`; [pdpl-retention.md](pdpl-retention.md)). A service's price is an estimate before VAT and never reaches the e-invoicing document (G-06).
 
 **The road test on a quality check (migration 0205), checked, 2026-12-25** — none found, none added; no row in the table above changed. The distance and the odometer after the drive stay on the workshop's own record and are sent to no authority. The periodic-inspection integrations in the table do not read them.
+
+**Database driver upgrade to postgres.js 4, checked, 2026-12-25** — none found, none added, none touched; no row in the table above changed. The change is the driver, two test files' shutdown, one new test and how CI reports an error thrown outside any test.

@@ -389,7 +389,7 @@ export function WorkshopQC() {
       </div>
 
       {/* Not on the board: what was done to the car, and by whom. */}
-      <div className="flex flex-wrap items-stretch gap-6">
+      <div className="flex flex-wrap items-start gap-6">
         <StagePanel icon="FileText" title="Work Summary" className="flex-[2_1_340px]">
           {lines.isLoading ? (
             <Loading inline label="Loading parts..." />
