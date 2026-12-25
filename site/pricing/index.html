@@ -3,35 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
   <title>Pricing — Talk to Sales · Salisco</title>
-  <meta name="description" content="SalisAuto pricing is scoped per engagement — branches, team size and modules — rather than a fixed rate card. Talk to sales for a quote." />
+  <meta name="description" content="SALIS AUTO pricing is scoped per engagement — branches, team size and modules — rather than a fixed rate card. Talk to sales for a quote." />
   <link rel="canonical" href="https://www.saleisco.com/pricing/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/pricing/" />
   <link rel="alternate" hreflang="ar" href="https://www.saleisco.com/ar/pricing/" />
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/pricing/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Salisco" />
-  <meta property="og:title" content="Pricing — SalisAuto" />
+  <meta property="og:title" content="Pricing — SALIS AUTO" />
   <meta property="og:description" content="Scoped per engagement — talk to sales for a quote." />
   <meta property="og:url" content="https://www.saleisco.com/pricing/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -71,7 +56,7 @@
   <main id="main">
     <section class="page-hero">
       <h1>Pricing scoped to how you actually operate</h1>
-      <p class="lede">We don't publish a fixed rate card. A single independent workshop and a ten-branch group need different things from SalisAuto, and pricing them the same way would be dishonest in one direction or the other. Talk to us and we'll quote against your actual branches, team size and modules.</p>
+      <p class="lede">We don't publish a fixed rate card. A single independent workshop and a ten-branch group need different things from SALIS AUTO. Talk to us and we'll quote against your actual branches, team size and modules.</p>
       <div class="hero-cta"><a class="btn btn-primary magnetic" href="/request-demo/">Talk to Sales</a></div>
     </section>
 
@@ -82,9 +67,7 @@
         <div class="info-card"><h3>Multi-branch service center</h3><p>Everything in the workshop tier plus multi-branch organizations, consolidated reporting and role-based access across locations.</p><a class="pillar-link" style="display:inline-flex;margin:0;" href="/request-demo/">Request a Quote <span class="arrow" aria-hidden="true">→</span></a></div>
         <div class="info-card"><h3>Enterprise &amp; fleet groups</h3><p>Larger branch counts, BI dashboards and financial statements, insurance/loan workflows, and dedicated onboarding.</p><a class="pillar-link" style="display:inline-flex;margin:0;" href="/request-demo/">Request a Quote <span class="arrow" aria-hidden="true">→</span></a></div>
       </div>
-      <div class="notice notice--info" style="margin-top:2rem;">
-        <strong>Why no numbers here.</strong> Publishing a rate card before we've onboarded enough customers to know it's fair would mean guessing in public. We'd rather quote you a real number after a real conversation than anchor you to one we might have to change.
-      </div>
+      
     </section>
 
     <section class="cta-band">
@@ -103,7 +86,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/pricing/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>

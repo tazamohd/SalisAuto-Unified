@@ -3,35 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <title>SalisAuto for Vehicle Owners · Salisco</title>
-  <meta name="description" content="Book service, approve documented estimates, track job progress and receive digital invoices through the SalisAuto customer portal." />
+  <title>SALIS AUTO for Vehicle Owners · Salisco</title>
+  <meta name="description" content="Book service, approve documented estimates, track job progress and receive digital invoices through the SALIS AUTO customer portal." />
   <link rel="canonical" href="https://www.saleisco.com/solutions/vehicle-owners/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/solutions/vehicle-owners/" />
   <link rel="alternate" hreflang="ar" href="https://www.saleisco.com/ar/solutions/vehicle-owners/" />
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/solutions/vehicle-owners/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Salisco" />
-  <meta property="og:title" content="SalisAuto for Vehicle Owners" />
+  <meta property="og:title" content="SALIS AUTO for Vehicle Owners" />
   <meta property="og:description" content="Book, approve and track your vehicle's service through a documented customer portal." />
   <meta property="og:url" content="https://www.saleisco.com/solutions/vehicle-owners/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -71,10 +56,10 @@
 
   <main id="main">
     <section class="page-hero">
-      <span class="status-pill status-pill--dev" style="margin-bottom:1rem;">In development — screens built, not yet live at every workshop</span>
+      <span class="status-pill status-pill--dev" style="margin-bottom:1rem;">In development</span>
       <h1>A documented service experience, not a verbal promise</h1>
       <p class="lede">The customer portal gives vehicle owners a record of what was agreed, what it costs, and where their vehicle is in the workshop — instead of a phone call and a memory of what was said.</p>
-      <div class="notice notice--info"><strong>Note for vehicle owners:</strong> this portal is offered by the workshop you take your vehicle to, not sold to you directly. If your workshop uses SalisAuto, they'll invite you to it. If you run a workshop and want to offer this to your customers, <a href="/request-demo/">request a demo</a>.</div>
+      <div class="notice notice--info"><strong>Note for vehicle owners:</strong> this portal is offered by the workshop you take your vehicle to, not sold to you directly. If your workshop uses SALIS AUTO, they'll invite you to it. If you run a workshop and want to offer this to your customers, <a href="/request-demo/">request a demo</a>.</div>
     </section>
 
     <section class="section" style="padding-top:0;">
@@ -101,7 +86,7 @@
     </section>
 
     <section class="section">
-      <div class="section-head"><p class="kicker">Mobile</p><h2>A customer app, packaged for iOS and Android</h2><p class="next-lede">The customer app is built with Capacitor for native iOS and Android packaging. We're not going to link you to an app-store listing until one is actually public — ask your workshop, or <a href="/contact/">contact us</a>, for the current status.</p></div>
+      <div class="section-head"><p class="kicker">Mobile</p><h2>A customer app for iPhone and Android</h2><p class="next-lede">We are preparing the customer app for the App Store and Google Play. Store links will appear here once it is published.</p></div>
     </section>
 
     <section class="section">
@@ -110,7 +95,7 @@
         <details class="faq-item"><summary>Do I need to create an account?</summary><p class="faq-a">Registration is tied to a specific workshop's organization — your workshop sends you an invitation or registration link when they onboard you.</p></details>
         <details class="faq-item"><summary>Is the portal available in Arabic?</summary><p class="faq-a">Yes — the interface is bilingual Arabic/English with full right-to-left layout support, not a translated afterthought.</p></details>
         <details class="faq-item"><summary>Is my data shared with other workshops?</summary><p class="faq-a">No. Your records belong to the workshop's organization and are isolated from every other organization on the platform at the database level.</p></details>
-        <details class="faq-item"><summary>When will the mobile app be publicly available?</summary><p class="faq-a">We'll publish store links here the moment they're live. We'd rather say "not yet" than send you to a page that doesn't exist.</p></details>
+        <details class="faq-item"><summary>When will the mobile app be publicly available?</summary><p class="faq-a">It is launching soon. We will publish the store links here the moment they are live.</p></details>
       </div>
     </section>
 
@@ -131,7 +116,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/solutions/vehicle-owners/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>
