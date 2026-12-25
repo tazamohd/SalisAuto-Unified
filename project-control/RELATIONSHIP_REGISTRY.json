@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 903,
-    "declared": 495,
+    "relationships": 904,
+    "declared": 496,
     "inferred": 408,
     "orphanReferenceColumns": 106
   },
@@ -4383,6 +4383,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-APPOINTMENTS-BAY-ID",
+      "from": "appointments",
+      "fromColumn": "bay_id",
+      "to": "service_bays",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, bay_id) → service_bays (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema/"
     },
     {

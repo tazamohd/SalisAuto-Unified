@@ -9,6 +9,8 @@ import { useCollection, usePagedCollection } from '@/data/useCollection'
 import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
+import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
+import { INVOICE_PAYABLE_STATUSES } from '@contract'
 import { MainDashboard } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
@@ -524,11 +526,13 @@ function AccountantDashboard() {
   const invoices = useCollection('invoices', { pageSize: LIST_PAGE })
   const revenue = useRevenueMetric()
 
-  /* The server's own counts of the open and the overdue invoices. */
-  const unpaid = useServerCount('invoices', { filter: { status: 'unpaid' } })
-  const overdueCount = useServerCount('invoices', { filter: { status: 'overdue' } })
-  const outstandingCount =
-    unpaid !== undefined && overdueCount !== undefined ? unpaid + overdueCount : undefined
+  /* What is still owed and how much of it is late, as the server counts them.
+   * Late means the due date has passed: nothing writes the stored `overdue`
+   * status when a day goes by, so counting that status misses the invoices
+   * that fell due last night. */
+  const summary = useInvoicesSummary({})
+  const outstandingCount = summary.data?.payableCount
+  const overdueCount = summary.data?.overdueCount
 
   if (invoices.isLoading) return <Loading label="Loading dashboard..." />
   if (invoices.isError) {
@@ -536,7 +540,9 @@ function AccountantDashboard() {
   }
 
   const invoiceRows = invoices.data ?? []
-  const outstanding = invoiceRows.filter((inv) => inv.status === 'unpaid' || inv.status === 'overdue')
+  const outstanding = invoiceRows.filter((inv) =>
+    (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(inv.status),
+  )
 
   return (
     <>

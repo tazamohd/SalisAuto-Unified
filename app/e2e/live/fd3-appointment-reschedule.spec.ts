@@ -63,8 +63,8 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     await dialog.getByLabel('Service').selectOption({ label: 'E2E Maintenance' })
     await dialog.getByRole('textbox', { name: 'Date', exact: true }).fill(date)
     await dialog.getByLabel('Time').selectOption(slot)
-    await dialog.getByLabel('Bay').fill('Bay')
-    await dialog.getByRole('option', { name: 'Bay 1' }).click()
+    // The seeded active bay now uses a native selector with its bilingual label.
+    await dialog.getByLabel('Bay').selectOption({ label: 'E2E-B1 · Bay 1 · مسار 1' })
 
     // The form renders a screen-reader-only submit with the same name as the
     // footer's; the footer one is last in the modal's DOM (children, then

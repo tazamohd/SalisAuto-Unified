@@ -2,7 +2,7 @@
  *
  *  The inspection board reports what was measured as well as the verdict:
  *  pad thickness and tread depth in millimetres, battery voltage and state of
- *  charge. Migration 0196 gave a finding a `measurements` list of
+ *  charge. Migration 0197 gave a finding a `measurements` list of
  *  `{ key, hundredths }`, where the key fixes the unit and the value is an
  *  integer number of hundredths of it.
  *

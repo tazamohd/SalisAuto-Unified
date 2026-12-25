@@ -21,6 +21,7 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { BayPicker } from '@/components/appointments/BayPicker'
 import { rowId } from './writes'
 
 type Appointment = RowOf<'appointments'>
@@ -320,7 +321,7 @@ export function Appointments() {
           {filters}
           {body}
         </PhoneBoard>
-        <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+        <AppointmentForm open={booking} onClose={() => setBooking(false)} bayPicker={<BayPicker />} />
       </>
     )
   }
@@ -338,7 +339,7 @@ export function Appointments() {
       >
         {body}
       </ListPage>
-      <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+      <AppointmentForm open={booking} onClose={() => setBooking(false)} bayPicker={<BayPicker />} />
     </>
   )
 }

@@ -110,7 +110,7 @@
 | ENT-JOB-PAUSES | `job_pauses` | 27 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-PAUSE-REASONS | `job_pause_reasons` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-TIMER-SETTINGS | `job_timer_settings` | 10 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-APPOINTMENTS | `appointments` | 29 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-APPOINTMENTS | `appointments` | 30 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-APPOINTMENT-SERIES | `appointment_series` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-REMINDERS | `appointment_reminders` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |

@@ -10,7 +10,7 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 48 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 48 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@
 | PATCH | `/api/v1/auth/me` | — | token | — | — | 12 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/refresh` | — | public | — | — | 18 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/register` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/register` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | public | — | — | 8 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | — | token | — | — | 4 | `server/src/auth/routes.ts` |

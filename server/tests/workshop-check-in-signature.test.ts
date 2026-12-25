@@ -1,5 +1,5 @@
 /** The promised time and the customer's signature on arrival (BOARD-005;
- *  drizzle 0197, 0198), both recorded by the check-in transition.
+ *  drizzle 0198, 0199), both recorded by the check-in transition.
  *
  *    - the signature covers the condition the server holds, copied at signing,
  *      so a later correction to the card does not rewrite what was agreed.

@@ -195,8 +195,8 @@ every text column of every table in `public` for the subject's name, telephone
 number and licence number after a subject erasure, so a table that gains a copy
 later fails a test rather than waiting for an audit.
 
-Both signatures on a job card have classes of their own: `arrival_signature` (0198)
-and `delivery_signature` (0199). The second is an image file, so its erasure also
+Both signatures on a job card have classes of their own: `arrival_signature` (0199)
+and `delivery_signature` (0200). The second is an image file, so its erasure also
 deletes the file — see `docs/gov-access/object-storage.md`. The signature a customer
 draws to approve an estimate (`approval_evidence`) is append-only evidence of that
 approval and no class reaches it. *Question: may that record be kept against an
@@ -235,7 +235,7 @@ unattributed review still the subject's personal data?*
 `job_card_contact` clears the customer's name on the card and keeps the work.
 The free text beside it is kept with the work: the complaint on the card, the
 note on a work line (`job_line_progress.note`) and the notes on the card
-(`job_card_notes`, 0200). Any of them can hold a name or a telephone number
+(`job_card_notes`, 0201). Any of them can hold a name or a telephone number
 somebody typed, and the coverage test cannot see that, because it seeds the
 subject's details only where the product itself copies them. **Decided by the
 product owner, 2026-12-24:** erasure keeps the text of the notes on the card, as

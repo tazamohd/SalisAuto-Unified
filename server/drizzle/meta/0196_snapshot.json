@@ -2861,7 +2861,7 @@
         },
         "bay": {
           "name": "bay",
-          "type": "varchar(32)",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
         },
@@ -3320,9 +3320,15 @@
         },
         "bay": {
           "name": "bay",
-          "type": "varchar(32)",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
+        },
+        "bay_id": {
+          "name": "bay_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
         },
         "technician_id": {
           "name": "technician_id",
@@ -3426,6 +3432,27 @@
           "method": "btree",
           "with": {}
         },
+        "appointments_bay_id_idx": {
+          "name": "appointments_bay_id_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bay_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "appointments_series_idx": {
           "name": "appointments_series_idx",
           "columns": [
@@ -3469,6 +3496,21 @@
           "columnsFrom": [
             "org_id",
             "series_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "appointments_bay_fk": {
+          "name": "appointments_bay_fk",
+          "tableFrom": "appointments",
+          "tableTo": "service_bays",
+          "columnsFrom": [
+            "org_id",
+            "bay_id"
           ],
           "columnsTo": [
             "org_id",
@@ -4021,158 +4063,6 @@
             "org_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.arrival_signoffs": {
-      "name": "arrival_signoffs",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "job_card_id": {
-          "name": "job_card_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "signed_by_name": {
-          "name": "signed_by_name",
-          "type": "varchar(200)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "signature_svg_path": {
-          "name": "signature_svg_path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "agreed_at": {
-          "name": "agreed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "condition": {
-          "name": "condition",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "arrival_signoffs_job_idx": {
-          "name": "arrival_signoffs_job_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "job_card_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"arrival_signoffs\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "arrival_signoffs_org_id_organizations_id_fk": {
-          "name": "arrival_signoffs_org_id_organizations_id_fk",
-          "tableFrom": "arrival_signoffs",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "arrival_signoffs_job_card_fk": {
-          "name": "arrival_signoffs_job_card_fk",
-          "tableFrom": "arrival_signoffs",
-          "tableTo": "job_cards",
-          "columnsFrom": [
-            "org_id",
-            "job_card_id"
-          ],
-          "columnsTo": [
-            "org_id",
             "id"
           ],
           "onDelete": "restrict",
@@ -15059,19 +14949,7 @@
           "name": "storage_key",
           "type": "varchar(255)",
           "primaryKey": false,
-          "notNull": false
-        },
-        "signature_purge_key": {
-          "name": "signature_purge_key",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "signature_archive_key": {
-          "name": "signature_archive_key",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "mime_type": {
           "name": "mime_type",
@@ -15107,22 +14985,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "delivery_signoffs_purge_idx": {
-          "name": "delivery_signoffs_purge_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"delivery_signoffs\".\"signature_purge_key\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -15143,12 +15005,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "delivery_signoffs_one_key_check": {
-          "name": "delivery_signoffs_one_key_check",
-          "value": "num_nonnulls(\"delivery_signoffs\".\"storage_key\", \"delivery_signoffs\".\"signature_purge_key\", \"delivery_signoffs\".\"signature_archive_key\") <= 1"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.departments": {
@@ -23523,13 +23380,6 @@
           "type": "varchar(16)",
           "primaryKey": false,
           "notNull": false
-        },
-        "measurements": {
-          "name": "measurements",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
         }
       },
       "indexes": {
@@ -27062,28 +26912,6 @@
           "method": "btree",
           "with": {}
         },
-        "invoices_estimate_once_idx": {
-          "name": "invoices_estimate_once_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "estimate_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "estimate_id IS NOT NULL AND deleted_at IS NULL AND status NOT IN ('cancelled', 'credited')",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "invoices_org_job_card_id_idx": {
           "name": "invoices_org_job_card_id_idx",
           "columns": [
@@ -27486,156 +27314,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.job_card_notes": {
-      "name": "job_card_notes",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "job_card_id": {
-          "name": "job_card_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "author_id": {
-          "name": "author_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "job_card_notes_job_idx": {
-          "name": "job_card_notes_job_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "job_card_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "job_card_notes_org_id_organizations_id_fk": {
-          "name": "job_card_notes_org_id_organizations_id_fk",
-          "tableFrom": "job_card_notes",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "job_card_notes_job_card_fk": {
-          "name": "job_card_notes_job_card_fk",
-          "tableFrom": "job_card_notes",
-          "tableTo": "job_cards",
-          "columnsFrom": [
-            "org_id",
-            "job_card_id"
-          ],
-          "columnsTo": [
-            "org_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "job_card_notes_body_length": {
-          "name": "job_card_notes_body_length",
-          "value": "char_length(btrim(\"job_card_notes\".\"body\")) between 1 and 2000"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.job_cards": {
       "name": "job_cards",
       "schema": "",
@@ -27817,12 +27495,6 @@
         "reported_issues": {
           "name": "reported_issues",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "promised_at": {
-          "name": "promised_at",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -59028,6 +58700,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "bb5ca3af-1069-44e6-943d-cd1999164851",
+  "id": "d8aec23a-22c2-470f-9f3a-aa4b3b65b4b8",
   "prevId": "bbc84d88-413c-42c9-8ee8-95af884c8955"
 }

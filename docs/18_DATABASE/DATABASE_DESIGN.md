@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Sources as of:** 2026-12-25
 
-PostgreSQL, accessed through Drizzle ORM. 295 tables, 5413 columns, 203 migrations.
+PostgreSQL, accessed through Drizzle ORM. 295 tables, 5414 columns, 204 migrations.
 
 ## Migrations
 
@@ -212,13 +212,14 @@ PostgreSQL, accessed through Drizzle ORM. 295 tables, 5413 columns, 203 migratio
 | `server/drizzle/0193_bank_account_opening_balance.sql` | — |
 | `server/drizzle/0194_expense_permission_overrides.sql` | — |
 | `server/drizzle/0195_rbac_matrix_org_level.sql` | — |
-| `server/drizzle/0196_inspection_finding_measurements.sql` | — |
-| `server/drizzle/0197_job_card_promised_time.sql` | — |
-| `server/drizzle/0198_arrival_signoffs.sql` | — |
-| `server/drizzle/0199_delivery_signature_erasure.sql` | — |
-| `server/drizzle/0200_job_card_notes.sql` | — |
-| `server/drizzle/0201_inspection_finding_not_applicable.sql` | — |
-| `server/drizzle/0202_invoice_estimate_release.sql` | — |
+| `server/drizzle/0196_appointment_bay_link.sql` | — |
+| `server/drizzle/0197_inspection_finding_measurements.sql` | — |
+| `server/drizzle/0198_job_card_promised_time.sql` | — |
+| `server/drizzle/0199_arrival_signoffs.sql` | — |
+| `server/drizzle/0200_delivery_signature_erasure.sql` | — |
+| `server/drizzle/0201_job_card_notes.sql` | — |
+| `server/drizzle/0202_inspection_finding_not_applicable.sql` | — |
+| `server/drizzle/0203_invoice_estimate_release.sql` | — |
 
 ## Structural guarantees
 
@@ -236,7 +237,7 @@ PostgreSQL, accessed through Drizzle ORM. 295 tables, 5413 columns, 203 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **495 of 903** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 408 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **496 of 904** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 408 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -424,6 +425,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `appointments` | `appointments_org_id_key` | yes | orgId, id |
 | `appointments` | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
 | `appointments` | `appointments_bay_idx` | no | orgId, scheduledDate, bay |
+| `appointments` | `appointments_bay_id_idx` | no | orgId, bayId |
 | `appointments` | `appointments_series_idx` | no | orgId, seriesId |
 | `appointment_series` | `appointment_series_org_id_key` | yes | orgId, id |
 | `appointment_series` | `appointment_series_org_idx` | no | orgId, status, startMinute |

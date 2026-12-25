@@ -1,4 +1,4 @@
--- 0201 — a check that does not apply to the vehicle.
+-- 0202 — a check that does not apply to the vehicle.
 --
 -- The inspection screen let a technician mark a point "N/A", but the record had
 -- no such value, so the mark lived in the open page and was gone on reload: a

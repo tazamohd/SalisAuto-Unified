@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
 
 ## The one thing to read first
 
-Of 903 relationships in the model, **495 are backed by a database foreign key** and **408 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 904 relationships in the model, **496 are backed by a database foreign key** and **408 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -283,6 +283,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-APPOINTMENTS-BRANCH-ID | `appointments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-APPOINTMENTS-CUSTOMER-ID | `appointments` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-APPOINTMENTS-VEHICLE-ID | `appointments` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-APPOINTMENTS-BAY-ID | `appointments` | `bay_id` | `service_bays` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-APPOINTMENTS-TECHNICIAN-ID | `appointments` | `technician_id` | `technicians` | many-to-one | optional | **INFERRED** | no |
 | REL-APPOINTMENTS-SERIES-ID | `appointments` | `series_id` | `appointment_series` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-APPOINTMENT-SERIES-ORG-ID | `appointment_series` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |

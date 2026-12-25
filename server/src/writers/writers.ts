@@ -146,6 +146,7 @@ import {
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
+import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
 import { recordOdometerReading } from '../odometer'
@@ -640,6 +641,11 @@ const RAW_WRITERS: Record<string, Writer> = {
       const scheduledDate = merged.scheduledDate as string | undefined
       const startMinute = merged.startMinute as number | undefined
       const durationMins = merged.durationMins as number | undefined
+
+      /* Which `service_bays` row the bay's name is (0196). */
+      const bayId = await resolveBayLink(ctx.tx, ctx.principal.orgId, value as BayChoice, existing as BayChoice | undefined)
+      if (bayId === undefined) delete value.bayId
+      else value.bayId = bayId
 
       /* A bay cannot be double-booked. Checked inside the request's
        * transaction. Staff read the rows they may see; a customer's own RLS

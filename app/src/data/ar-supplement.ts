@@ -5335,6 +5335,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Not in the total.": "غير محتسب في الإجمالي.",
   "Take off": "إزالة",
   "Mark each check below. A result is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ النتيجة فور اختيارها.",
+  "Each bay is shown with its Arabic and English names.":
+    "يظهر كل مسار خدمة باسمه العربي والإنجليزي.",
   "Fill from staff list": "تعبئة من قائمة الموظفين",
   "Filling...": "جارٍ التعبئة...",
   "Adds one line per active employee, at their salary.": "يضيف بندًا لكل موظف نشط براتبه.",

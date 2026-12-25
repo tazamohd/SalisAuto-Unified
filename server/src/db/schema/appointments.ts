@@ -15,6 +15,7 @@ import {
 import { ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { customers } from './customers-vehicles'
+import { serviceBays } from './workshop-floor'
 
 export const appointments = pgTable(
   'appointments',
@@ -40,7 +41,11 @@ export const appointments = pgTable(
     vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
-    bay: varchar('bay', { length: 32 }).notNull(),
+    bay: varchar('bay', { length: 120 }).notNull(),
+    /** The organization's service bay this booking names (0196). Nullable: a
+     *  booking keeps its bay text when no bay of that name existed, and the
+     *  overlap rule keeps comparing `bay`. */
+    bayId: varchar('bay_id', { length: ULID_LENGTH }),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),
     status: varchar('status', { length: 16 }).notNull().default('awaiting'),
@@ -55,12 +60,19 @@ export const appointments = pgTable(
       columns: [t.orgId, t.seriesId],
       foreignColumns: [appointmentSeries.orgId, appointmentSeries.id],
     }).onDelete('restrict'),
+    /** The bay must be one of the booking's own organization (`drizzle/0196`). */
+    linkedBay: foreignKey({
+      name: 'appointments_bay_fk',
+      columns: [t.orgId, t.bayId],
+      foreignColumns: [serviceBays.orgId, serviceBays.id],
+    }).onDelete('restrict'),
     /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
      *  unique already because `id` is the primary key, so this adds no
      *  uniqueness — only a target a tenant-scoped key can point at. */
     orgScopedId: uniqueIndex('appointments_org_id_key').on(t.orgId, t.id),
     byDate: index('appointments_date_idx').on(t.orgId, t.branchId, t.scheduledDate),
     byBay: index('appointments_bay_idx').on(t.orgId, t.scheduledDate, t.bay),
+    byBayId: index('appointments_bay_id_idx').on(t.orgId, t.bayId),
     /** The series' own bookings, for a series detail and for "this date of the
      *  series" lookups. */
     bySeries: index('appointments_series_idx').on(t.orgId, t.seriesId),
@@ -104,7 +116,7 @@ export const appointmentSeries = pgTable(
     vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
-    bay: varchar('bay', { length: 32 }).notNull(),
+    bay: varchar('bay', { length: 120 }).notNull(),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),
     /** The last date the series may book, inclusive (0088). */
