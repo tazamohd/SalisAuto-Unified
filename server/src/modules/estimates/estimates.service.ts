@@ -30,7 +30,7 @@ import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { assertTransition } from '../../writers/writers'
 import { requireApproval, requireDifferentApprover } from '../../security/permissions'
 import * as repo from './estimates.repository'
-import { ESTIMATE_REJECTED, ESTIMATE_SIGNED, FINDING_ON_LINE, LAST_LINE } from './refusals'
+import { ESTIMATE_REJECTED, ESTIMATE_SIGNED, FINDING_ON_LINE, LAST_LINE, SIGNED_BY_APPROVER } from './refusals'
 import type { EstimateLineRow, EstimateRow, FindingRow } from './estimates.repository'
 
 export type { EstimateLineRow, EstimateRow } from './estimates.repository'
@@ -469,7 +469,7 @@ export async function approveEstimate(
    * must stand behind an estimate nobody heard the customer accept
    * through their own device. */
   if (before.customerSignedByUserId && before.customerSignedByUserId === principal.userId) {
-    throw forbidden('You signed this estimate for the customer, so someone else must approve it.')
+    throw forbidden(SIGNED_BY_APPROVER.en, SIGNED_BY_APPROVER)
   }
 
   const after = await repo.approveAtVersion(tx, before.id, before.version, principal.userId)

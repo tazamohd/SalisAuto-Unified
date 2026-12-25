@@ -657,6 +657,10 @@ export function createDiagnosticsApi(baseUrl: string): DiagnosticsApi {
  *  authorising the spend. */
 export interface EstimateCustomerSignBody {
   challengeId: string
+  /** The version and total the customer was shown. The server refuses (409
+   *  `version_conflict`) once the estimate has moved on. */
+  version: number
+  totalHalalas: number
   signatureShape: 'drawn' | 'typed'
   signatureSvgPath?: string
   fullName?: string

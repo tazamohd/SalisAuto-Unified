@@ -21,6 +21,7 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound } from '../../http/errors'
 import * as repo from './estimate-otp.repository'
 import type { EstimateRow } from './estimate-otp.repository'
+import { assertAsShown, assertStillOpen, type ShownEstimate } from './signable-estimate'
 
 export type { EstimateRow } from './estimate-otp.repository'
 
@@ -77,7 +78,8 @@ export function requireOwnEstimate(principal: Principal, estimate: { customerId:
 }
 
 /** The estimate and the phone a code is sent to, checked under the caller's
- *  own scope so a refusal comes before any code is issued. */
+ *  own scope so a refusal comes before any code is issued. An estimate no
+ *  longer on offer gets no code: there is nothing left to sign with it. */
 export async function requestTarget(
   tx: Tx,
   principal: Principal,
@@ -86,6 +88,7 @@ export async function requestTarget(
 ): Promise<{ estimateId: string; phone: string }> {
   const estimate = await loadEstimate(tx, ref)
   if (asCustomer) requireOwnEstimate(principal, estimate)
+  assertStillOpen(estimate)
   const phone = await customerPhone(tx, estimate.customerId)
   if (!phone) {
     throw badRequest('This estimate has no customer phone on record to send a code to.', 'customerId')
@@ -171,6 +174,8 @@ export async function recordSignature(
     estimate: EstimateRow
     phone: string
     challengeId: string
+    /** The version and total the customer was shown when they signed. */
+    shown: ShownEstimate
     asCustomer: boolean
     artefact: SignatureArtefact
     origin: SignerOrigin
@@ -179,7 +184,7 @@ export async function recordSignature(
   advanceJob: AdvanceJob,
   meta: AuditMeta = {},
 ): Promise<{ outcome: SignatureOutcome; signed: { code: string; branchId: string | null } }> {
-  const { estimate, phone, challengeId, asCustomer, artefact, origin } = input
+  const { estimate, phone, challengeId, shown, asCustomer, artefact, origin } = input
 
   /* Locked, so two Approve presses on the same screen cannot both write. */
   const current = await repo.lockLiveEstimate(tx, estimate.id)
@@ -190,6 +195,11 @@ export async function recordSignature(
   if (current.customerSignatureChallengeId === challengeId) {
     throw conflict('This code has already been used to sign this estimate.')
   }
+
+  /* Re-read under the lock: between the code and this press the estimate may
+   * have been repriced, rejected or have lapsed. */
+  assertStillOpen(current)
+  assertAsShown(shown, current)
 
   /* The signature itself, kept before the estimate is touched: append-only
    * (0011), with no link to name because the signer was signed in — the
@@ -253,6 +263,10 @@ export async function recordSignature(
       challengeId,
       evidenceId,
       destination: maskPhone(phone),
+      /* What exactly was signed, so the trail holds the figure even after a
+       * later revision changes the row. */
+      version: current.version,
+      totalHalalas: current.totalHalalas,
       ...(asCustomer ? { via: 'customer_portal' } : {}),
     },
     ...meta,

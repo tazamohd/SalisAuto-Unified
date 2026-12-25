@@ -13,7 +13,7 @@
  *  originating IP and user-agent alongside the artifact.
  */
 import { z } from 'zod'
-import { halalas, isoDateTime, nonEmpty, ulid } from '../primitives'
+import { halalas, isoDateTime, nonEmpty, ulid, version } from '../primitives'
 import { declinedJobReasonCategory } from './declined-job'
 
 /** `approve` · `reject` · `request_changes`. Distinct actions because they are
@@ -97,10 +97,16 @@ export type ApprovalLinkSign = z.infer<typeof approvalLinkSign>
  *  the `approval` challenge that `verify-approval-otp` has just verified for
  *  this estimate; the server refuses a sign whose challenge was never
  *  verified, has passed its expiry, or has already signed this estimate. A
- *  verified code on its own signs nothing. */
+ *  verified code on its own signs nothing.
+ *
+ *  `version` and `totalHalalas` are the revision and total the customer was
+ *  shown, as for the PIN and the passkey: either differing on the estimate is
+ *  a 409, so a signature never lands on a price they did not see. */
 export const estimateCustomerSign = z
   .object({
     challengeId: ulid,
+    version,
+    totalHalalas: halalas,
     signatureShape: signatureShape,
     signatureSvgPath: signatureSvgPath.optional(),
     fullName: nonEmpty.max(200).optional(),
