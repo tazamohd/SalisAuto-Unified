@@ -1,7 +1,7 @@
 {
   "name": "Salisco",
   "short_name": "Salisco",
-  "description": "Salisco — Riyadh-based technology company. Systems, apps & AI, focused on Automotive (SalisAuto) and Manpower (QHR).",
+  "description": "Salisco Company. Software for the automotive sector, from Riyadh.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
@@ -9,6 +9,15 @@
   "theme_color": "#0b1220",
   "lang": "en",
   "icons": [
-    { "src": "/assets/logo.png", "sizes": "any", "type": "image/png" }
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
