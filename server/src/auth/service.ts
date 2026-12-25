@@ -53,6 +53,11 @@ import {
   users,
 } from '../db/schema'
 import { seedFinanceSetup } from '../accounting/templates/seed-finance-setup'
+import {
+  activateEmployeeRecordForAcceptedInvite,
+  ensureEmployeeRecordForStaff,
+  type EmployeeRecordOutcome,
+} from '../modules/staff-records/staff-records.service'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -1771,8 +1776,8 @@ export function createAuthService(deps: AuthDeps) {
       },
       facts: RequestFacts,
     ): Promise<
-      | { mode: 'direct'; user: AuthenticatedUser; temporaryPassword: string; warnings: StaffCreationWarning[] }
-      | { mode: 'invite'; user: AuthenticatedUser; expiresAt: Date; warnings: StaffCreationWarning[] }
+      | { mode: 'direct'; user: AuthenticatedUser; temporaryPassword: string; employeeRecord: EmployeeRecordOutcome; warnings: StaffCreationWarning[] }
+      | { mode: 'invite'; user: AuthenticatedUser; expiresAt: Date; employeeRecord: EmployeeRecordOutcome; warnings: StaffCreationWarning[] }
     > {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
@@ -1933,6 +1938,14 @@ export function createAuthService(deps: AuthDeps) {
             })
             .returning()
           await insertTechnician(tx)
+          const employeeRecord = await ensureEmployeeRecordForStaff(tx, {
+            orgId: principal.orgId,
+            userId,
+            name,
+            branchId: requestedBranchId,
+            accountStatus: row.status,
+            actor: principal,
+          })
           await writeAudit(tx, {
             actor: principal,
             action: 'create',
@@ -1948,9 +1961,9 @@ export function createAuthService(deps: AuthDeps) {
             },
             ...facts,
           })
-          return toUser(row as UserRow)
+          return { user: toUser(row as UserRow), employeeRecord }
         })
-        return { mode: 'direct', user: created, temporaryPassword, warnings }
+        return { mode: 'direct', user: created.user, temporaryPassword, employeeRecord: created.employeeRecord, warnings }
       }
 
       const created = await withTenant(db, principal, async (tx) => {
@@ -1973,7 +1986,15 @@ export function createAuthService(deps: AuthDeps) {
           })
           .returning()
         await insertTechnician(tx)
-        return toUser(row as UserRow)
+        const employeeRecord = await ensureEmployeeRecordForStaff(tx, {
+          orgId: principal.orgId,
+          userId,
+          name,
+          branchId: requestedBranchId,
+          accountStatus: row.status,
+          actor: principal,
+        })
+        return { user: toUser(row as UserRow), employeeRecord }
       })
 
       /* Inside no single transaction with the insert above by necessity —
@@ -1997,7 +2018,7 @@ export function createAuthService(deps: AuthDeps) {
         })
       })
 
-      return { mode: 'invite', user: created, expiresAt: issued.expiresAt, warnings }
+      return { mode: 'invite', user: created.user, expiresAt: issued.expiresAt, employeeRecord: created.employeeRecord, warnings }
     },
 
     /** `GET /auth/invite/:token` — a read-only look, so the acceptance screen
@@ -2155,6 +2176,11 @@ export function createAuthService(deps: AuthDeps) {
           before: { status: 'pending' },
           after: { event: 'invite_accepted', status: 'active' },
           ...facts,
+        })
+        await activateEmployeeRecordForAcceptedInvite(tx, {
+          orgId: activated.orgId,
+          userId: user.id,
+          actor: principal,
         })
         return {
           organizationName: organization.name,

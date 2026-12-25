@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1600,
-    "endpointsTotal": 1600
+    "endpointsMapped": 1601,
+    "endpointsTotal": 1601
   },
   "capabilities": [
     {
@@ -1471,7 +1471,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 133,
+      "endpointCount": 134,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1525,6 +1525,7 @@
         "API-PAYROLLRUNS-DELETEID",
         "API-PAYROLLRUNS-GETID",
         "API-PAYROLLRUNS-PATCHID",
+        "API-POST-PAYROLL-RUNS-ID-DRAFT",
         "API-GET-PAYROLL-RUNS-ID-HISTORY",
         "API-POST-PAYROLL-RUNS-ID-POST",
         "API-PAYROLLRUNS-POSTBULK-DELETE",

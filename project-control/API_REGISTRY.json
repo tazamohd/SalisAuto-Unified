@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1600,
+    "endpoints": 1601,
     "generated": 760,
-    "explicit": 840,
+    "explicit": 841,
     "unauthenticated": 36,
-    "withPermissionGuard": 1489,
+    "withPermissionGuard": 1490,
     "withOtherNamedGuard": 23,
     "idempotent": 21,
-    "withTests": 1599
+    "withTests": 1600
   },
   "collections": [
     {
@@ -9893,7 +9893,8 @@
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
-        "TS-SERVER-TESTS-STAFF-DUPLICATE-NAME-TEST-TS"
+        "TS-SERVER-TESTS-STAFF-DUPLICATE-NAME-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -13541,7 +13542,8 @@
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -27087,6 +27089,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -27147,6 +27150,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
@@ -27194,7 +27198,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -27239,7 +27244,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -27285,8 +27291,10 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -27432,7 +27440,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -27477,7 +27486,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -27522,7 +27532,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
       ]
     },
     {
@@ -46052,6 +46063,7 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
@@ -46096,6 +46108,7 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -46461,6 +46474,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
@@ -46559,6 +46573,7 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
@@ -46606,6 +46621,37 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PAYROLL-RUNS-ID-DRAFT",
+      "method": "POST",
+      "path": "/api/v1/payroll/runs/:id/draft",
+      "source": "server/src/routes/payroll.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "hr",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS"
       ]
     },
     {
@@ -46671,6 +46717,7 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
@@ -46801,6 +46848,7 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYROLL-DRAFT-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]

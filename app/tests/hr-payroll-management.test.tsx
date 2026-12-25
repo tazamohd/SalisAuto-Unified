@@ -12,6 +12,9 @@ import { renderScreen } from './helpers/render'
  */
 
 const post = vi.hoisted(() => vi.fn())
+const draft = vi.hoisted(() => vi.fn())
+const create = vi.hoisted(() => vi.fn())
+const update = vi.hoisted(() => vi.fn())
 
 const rows = vi.hoisted(
   () => ({ payrollRuns: [], payrollLines: [], employees: [] }) as Record<string, Record<string, unknown>[]>,
@@ -24,7 +27,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 vi.mock('@/screens/hr/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/screens/hr/api')>()
-  return { ...actual, postPayrollRun: post }
+  return { ...actual, postPayrollRun: post, draftPayrollRun: draft }
 })
 
 vi.mock('@/data/useCollection', async (importOriginal) => {
@@ -38,7 +41,8 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       error: null,
       refetch: () => undefined,
     }),
-    useCreate: () => ({ mutateAsync: vi.fn() }),
+    useCreate: () => ({ mutateAsync: create }),
+    useUpdate: () => ({ mutateAsync: update }),
   }
 })
 
@@ -77,6 +81,7 @@ function postedRun(over: Record<string, unknown> = {}) {
 function line(over: Record<string, unknown> = {}) {
   return {
     _id: '01LINE0001',
+    _version: 3,
     payrollRunId: '01RUN0001',
     employeeId: '01EMP0001',
     employeeName: 'Yousef Al-Otaibi',
@@ -97,6 +102,9 @@ beforeEach(() => {
   rows.payrollLines = [line()]
   rows.employees = [{ _id: '01EMP0001', employeeNumber: 'EMP-0001', name: 'Yousef Al-Otaibi' }]
   post.mockResolvedValue(postedRun())
+  draft.mockResolvedValue(draftRun())
+  create.mockResolvedValue(line())
+  update.mockResolvedValue(line())
 })
 
 afterEach(() => vi.clearAllMocks())
@@ -131,6 +139,78 @@ describe('posting a draft run', () => {
     renderScreen(PayrollManagement, { role: 'hr' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     expect(screen.getByRole('button', { name: 'Post run' })).toBeDisabled()
+  })
+})
+
+describe('filling a draft run from the staff list', () => {
+  it('fills an empty draft through the action endpoint', async () => {
+    rows.payrollLines = []
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fill from staff list' }))
+    await waitFor(() => expect(draft).toHaveBeenCalledWith('01RUN0001'))
+    expect(await screen.findByText('Run filled from the staff list')).toBeInTheDocument()
+  })
+
+  it('says so when the server refuses', async () => {
+    rows.payrollLines = []
+    draft.mockRejectedValue(new Error('network down'))
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fill from staff list' }))
+    expect(await screen.findByText('Could not fill the run')).toBeInTheDocument()
+  })
+
+  it('is not offered once the run has a line: the server would refuse it', () => {
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(screen.queryByRole('button', { name: 'Fill from staff list' })).not.toBeInTheDocument()
+  })
+
+  it('is disabled for a role that cannot edit payroll', () => {
+    rows.payrollLines = []
+    renderScreen(PayrollManagement, { role: 'manager' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(screen.getByRole('button', { name: 'Fill from staff list' })).toBeDisabled()
+  })
+})
+
+describe('correcting a line of a draft run', () => {
+  function openLine() {
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    fireEvent.click(screen.getByText('Yousef Al-Otaibi'))
+  }
+
+  it('opens with the saved figures and sends the changed ones in halalas', async () => {
+    openLine()
+    expect(screen.getByLabelText('Gross pay (SAR)')).toHaveValue('6,500.00')
+    expect(screen.getByLabelText('Employee')).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Allowances (SAR)'), { target: { value: '1,000.5' } })
+    fireEvent.change(screen.getByLabelText('Deductions (SAR)'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        id: '01LINE0001',
+        patch: { grossHalalas: 650_000, allowancesHalalas: 100_050, deductionsHalalas: 0 },
+        /* The version the form was opened on. */
+        options: { version: 3 },
+      }),
+    )
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('refuses text that is not an amount instead of reading it as zero', () => {
+    openLine()
+    fireEvent.change(screen.getByLabelText('Gross pay (SAR)'), { target: { value: 'abc' } })
+    expect(screen.getByText('Enter an amount such as 6500.00.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  })
+
+  it('does not open a line of a posted run', () => {
+    rows.payrollRuns = [postedRun()]
+    openLine()
+    expect(screen.queryByLabelText('Gross pay (SAR)')).not.toBeInTheDocument()
   })
 })
 

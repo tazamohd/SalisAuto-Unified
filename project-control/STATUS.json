@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "totals": {
     "capabilities": 471,
     "product": 410,
@@ -31,7 +31,7 @@
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
     "crudRead": 238,
-    "crudUpdate": 76,
+    "crudUpdate": 77,
     "crudDelete": 46,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
