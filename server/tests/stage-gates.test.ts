@@ -262,6 +262,96 @@ describe('repair → qc waits for the work to stop (D-216)', () => {
     expect((await move(jobId, 'qc')).statusCode).toBe(200)
   })
 
+  it('names the work the customer declined, and drops it once it is quoted again and approved', async () => {
+    const { jobId, customerName } = await jobAt('estimate')
+    const refused = await send('POST', '/estimates', owner, {
+      jobCardId: jobId,
+      customerName,
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: [LINE, { ...LINE, description: 'Rear pads' }],
+    })
+    expect(refused.statusCode, refused.body).toBe(201)
+    const refusedId = (refused.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${refusedId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    const rejected = await send('POST', `/estimates/${refusedId}/reject`, manager, { reason: 'Only the front ones' })
+    expect(rejected.statusCode, rejected.body).toBe(200)
+
+    type Declined = { declined: { description: string }[] }
+    const names = async () =>
+      ((await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as Declined).declined.map((row) => row.description)
+    expect((await names()).sort()).toEqual(['Brake pads', 'Rear pads'])
+
+    /* The next estimate asks for the brake pads alone, and is approved. */
+    const estimateId = await estimateFor(jobId, customerName)
+    await signAsCustomer(estimateId)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+    expect(await names()).toEqual(['Rear pads'])
+  })
+
+  it('takes a line staff decline off the work, and still names the refusal', async () => {
+    const { jobId, customerName } = await jobAt('estimate')
+    const made = await send('POST', '/estimates', owner, {
+      jobCardId: jobId,
+      customerName,
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: [LINE, { ...LINE, description: 'Rear pads' }],
+    })
+    expect(made.statusCode, made.body).toBe(201)
+    const estimateId = (made.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    const lines = ((await send('GET', `/estimates/${estimateId}/lines`, owner)).json() as {
+      rows: { id: string; description: string }[]
+    }).rows
+    const rear = lines.find((line) => line.description === 'Rear pads')!
+    const no = await send('POST', `/estimates/${estimateId}/lines/${rear.id}/decline`, manager, { reasonCategory: 'cost' })
+    expect(no.statusCode, no.body).toBe(201)
+    await signAsCustomer(estimateId)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+
+    const read = async () =>
+      (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as {
+        rows: { description: string }[]
+        declined: { description: string }[]
+      }
+    /* The technician is asked for the approved line only, and told about the
+     * refusal. */
+    expect((await read()).rows.map((row) => row.description)).toEqual([LINE.description])
+    expect((await read()).declined.map((row) => row.description)).toEqual(['Rear pads'])
+
+    /* The same words on a line that was already there do not answer for it. */
+    await admin`update declined_jobs set description = ${LINE.description} where estimate_line_id = ${rear.id}`
+    expect((await read()).declined.map((row) => row.description)).toEqual([LINE.description])
+  })
+
+  it('drops the refusal when the customer changes their mind and the line goes back on', async () => {
+    const { jobId, customerName } = await jobAt('estimate')
+    const rearLine = { ...LINE, description: 'Rear pads' }
+    const made = await send('POST', '/estimates', owner, {
+      jobCardId: jobId,
+      customerName,
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: [LINE, rearLine],
+    })
+    const estimateId = (made.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    const { rows } = (await send('GET', `/estimates/${estimateId}/lines`, owner)).json() as {
+      rows: { id: string; description: string }[]
+    }
+    const rear = rows.find((line) => line.description === 'Rear pads')!
+    expect((await send('POST', `/estimates/${estimateId}/lines/${rear.id}/decline`, manager, {})).statusCode).toBe(201)
+    const back = await send('PATCH', `/estimates/${estimateId}`, owner, { lines: [LINE, rearLine] })
+    expect(back.statusCode, back.body).toBe(200)
+    await signAsCustomer(estimateId)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+
+    const work = (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as {
+      rows: { description: string }[]
+      declined: unknown[]
+    }
+    expect(work.rows.map((row) => row.description).sort()).toEqual(['Brake pads', 'Rear pads'])
+    expect(work.declined).toEqual([])
+  })
+
   it('lets a line be taken back, and only marks lines while the card is at repair', async () => {
     const { jobId } = await jobAt('repair')
     const [line] = ((await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as WorkLines).rows

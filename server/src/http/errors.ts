@@ -49,6 +49,21 @@ export class ApiError extends Error {
 export const badRequest = (message: string, field?: string) =>
   new ApiError('bad_request', message, { field })
 
+/** The field a validation issue names, for the `field` of a 400 — so a form
+ *  can point at the control that caused it. Where the issue sits, or, for a
+ *  key a strict object refused, the first of those keys: Zod 4 reports an
+ *  unknown key at the root (an empty `path`, the keys in `keys`), so the path
+ *  alone leaves a form with nothing to point at. */
+export function issueField(
+  issue: { path: PropertyKey[]; keys?: PropertyKey[]; code?: string } | undefined,
+): string | undefined {
+  if (!issue) return undefined
+  const where = issue.path.join('.')
+  if (where) return where
+  const unknown = issue.code === 'unrecognized_keys' ? issue.keys?.[0] : undefined
+  return unknown === undefined ? undefined : String(unknown)
+}
+
 export const unauthenticated = (message = 'Authentication is required.') =>
   new ApiError('unauthenticated', message)
 
@@ -67,8 +82,8 @@ export const conflict = (message: string, messages?: { en: string; ar: string })
 export const versionConflict = (message = 'This record changed since you loaded it.') =>
   new ApiError('version_conflict', message)
 
-export const ruleViolated = (message: string, field?: string) =>
-  new ApiError('rule_violated', message, { field })
+export const ruleViolated = (message: string, field?: string, messages?: { en: string; ar: string }) =>
+  new ApiError('rule_violated', message, { field, ...(messages ? { messages } : {}) })
 
 export const approvalRequired = (message: string) => new ApiError('approval_required', message)
 

@@ -171,19 +171,19 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await expect(frontdesk).toHaveURL(/\/workshop-inspection\?id=/)
       await expectStage(frontdesk.request, managerToken, code, 'inspection')
 
-      /* ---- Advisor: the inspection, all checks passing. */
+      /* ---- Advisor: the inspection, all checks OK. */
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
       await expect(groups).toHaveCount(INSPECTION_CHECK_COUNT)
       for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
-        const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
+        const pass = groups.nth(index).getByRole('radio', { name: 'OK', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
       await expect(
         advisor.getByText(`${INSPECTION_CHECK_COUNT}/${INSPECTION_CHECK_COUNT} checks recorded`),
       ).toBeVisible()
-      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
+      await advisor.getByRole('button', { name: 'Build estimate' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')
 
@@ -215,7 +215,7 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
 
       /* ---- Sent to the customer: issuing the approval link marks the
        *      estimate sent (SAL-11), and the link is one screen away. */
-      await advisor.getByRole('combobox', { name: 'Send by' }).selectOption('sms')
+      await advisor.getByRole('radio', { name: 'SMS' }).click()
       await advisor.getByRole('button', { name: 'Send approval link' }).click()
       const linkField = advisor.getByRole('textbox', { name: 'Approval link' })
       await expect(linkField).toHaveValue(/token=/)
@@ -306,7 +306,8 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
         headers: { authorization: `Bearer ${managerToken}` },
       })
       expect(invoiceRes.status(), `read invoice ${invoiceCode}`).toBe(200)
-      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string }
+      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string; estimateId: string | null }
+      expect(invoice.estimateId, 'the invoice names the estimate it bills').toBeTruthy()
       expect(invoice.totalHalalas).toBe(98_900)
       /* Issuing moves a simplified (customer) invoice from draft to `unpaid`;
        * the contract has no `issued` invoice status. */
@@ -323,6 +324,9 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       /* ---- Paid in full: the gate pass (D-221 held it until now). */
       const advisorAgain = advisor
       await advisorAgain.goto(`/workshop-delivery?id=${encodeURIComponent(code)}`)
+      /* Billed through `/invoice-create`, so the desk has nothing left to raise. */
+      await expect(advisorAgain.getByText('Every invoice on this job card is settled.')).toBeVisible()
+      await expect(advisorAgain.getByText('The invoice is still to be raised or issued.')).toHaveCount(0)
       await advisorAgain.getByRole('button', { name: 'Issue Gate Pass' }).click()
       await expect(advisorAgain.getByRole('status').filter({ hasText: 'Gate pass issued' })).toBeVisible()
       await expect(advisorAgain.getByText('Show this code to the guard at the gate.')).toBeVisible()

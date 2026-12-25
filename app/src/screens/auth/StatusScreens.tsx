@@ -244,7 +244,7 @@ export function AccountLocked() {
     >
       <div className={`relative flex items-center justify-center rounded-[24px] border-2 border-salis-orange/[.15] bg-salis-orange/[.08] ${isMobile ? 'h-20 w-20' : 'h-24 w-24'}`}>
         <Icon name="Lock" size={isMobile ? 28 : 36} className="text-salis-orange-ink" />
-        <div className="absolute -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-salis-orange-ink text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(249,115,22,.4)] -end-1.5">
+        <div className="absolute -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-salis-orange-ink text-xs font-extrabold text-white dark:text-on-orange shadow-[0_2px_8px_rgba(249,115,22,.4)] -end-1.5">
           !
         </div>
       </div>
@@ -294,7 +294,7 @@ export function AccountLocked() {
         </Link>
         <Link
           to="/support"
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded border-none bg-salis-orange-ink font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(249,115,22,.3)] hover:text-white hover:no-underline"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded border-none bg-salis-orange-ink font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(249,115,22,.3)] hover:bg-salis-orange-ink-hover hover:text-white hover:no-underline dark:text-on-orange dark:hover:text-on-orange"
         >
           <Icon name="Headphones" size={16} />
           {t('Contact Support')}
@@ -341,7 +341,7 @@ export function LogoutConfirmation() {
             <button
               type="button"
               onClick={confirm}
-              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded border-none bg-salis-orange-ink font-action text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded border-none bg-salis-orange-ink font-action text-sm font-semibold text-white hover:bg-salis-orange-ink-hover focus-visible:ring-2 dark:text-on-orange focus-visible:ring-salis-blue focus-visible:ring-offset-2"
             >
               {t('Logout')}
             </button>

@@ -36,6 +36,13 @@ export interface EnrolChallenge {
   options: RegistrationOptionsJSON
 }
 
+/** The fresh texted code a customer account must verify before adding a
+ *  passkey: the challenge `requestEnrolCode` returned and the code typed. */
+export interface EnrolProof {
+  challengeId: string
+  code: string
+}
+
 export interface EnrolledPasskey {
   id: string
   name?: string | null
@@ -129,11 +136,19 @@ const root = () => API_URL.replace(/\/$/, '')
 
 /** The whole enrolment. Throws `RepositoryError` for a server refusal and
  *  `PasskeyDeviceError` for a device that could not or would not take part. */
-export async function enrolPasskey(name: string): Promise<EnrolledPasskey> {
-  const challenge = await request<EnrolChallenge>(`${root()}/auth/biometric/enrol`, { method: 'POST', body: '{}' })
+export async function enrolPasskey(name: string, proof?: EnrolProof): Promise<EnrolledPasskey> {
+  const challenge = await request<EnrolChallenge>(`${root()}/auth/biometric/enrol`, {
+    method: 'POST',
+    body: '{}',
+  })
   const response = await createPasskeyCredential(challenge.options)
   return request<EnrolledPasskey>(`${root()}/auth/biometric/enrol/verify`, {
     method: 'POST',
-    body: JSON.stringify({ challengeId: challenge.challengeId, response, name }),
+    body: JSON.stringify({
+      challengeId: challenge.challengeId,
+      response,
+      name,
+      ...(proof ? { otpChallengeId: proof.challengeId, otpCode: proof.code } : {}),
+    }),
   })
 }

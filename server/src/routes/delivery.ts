@@ -17,7 +17,7 @@
 import type { FastifyInstance } from 'fastify'
 import { DELIVERY_SIGNATURE_MAX_BYTES, DELIVERY_SIGNATURE_MIME_TYPE } from '@salis/contract'
 import { withTenant } from '../db/tenant'
-import { badRequest } from '../http/errors'
+import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
 import { collectionByKey } from '../registry'
@@ -56,17 +56,31 @@ export function registerDeliveryRoutes(app: FastifyInstance, deps: DeliveryRoute
       )
     }
 
+    /* The file is stored before the row commits. If the row does not land, nothing
+     * would hold the file's key and no erasure could ever find it. */
+    let storedKey: string | null = null
+    const mediaStore: MediaStore = {
+      ...deps.mediaStore,
+      save: async (args) => {
+        const saved = await deps.mediaStore.save(args)
+        storedKey = saved.storageKey
+        return saved
+      },
+    }
     const created = await withTenant(deps.db, principal, async (tx) => {
       const row = await delivery.captureSignoff(
         tx,
         principal,
-        deps.mediaStore,
+        mediaStore,
         jobCardIdParam,
         { mimeType: file.mimetype, bytes },
         autoAdvanceJob,
         metaOf(request),
       )
       return presentRow(signoffsDef(), principal, row)
+    }).catch(async (error: unknown) => {
+      if (storedKey) await deps.mediaStore.remove(storedKey, principal.orgId)
+      throw error
     })
 
     reply.code(201)
@@ -83,6 +97,8 @@ export function registerDeliveryRoutes(app: FastifyInstance, deps: DeliveryRoute
     const { id } = request.params as { id: string }
 
     const row = await withTenant(deps.db, principal, (tx) => delivery.loadSignoff(tx, id))
+    /* Erased with the customer's personal data: the record stays, the image does not. */
+    if (!row.storageKey) throw notFound('Signature')
     const stream = await deps.mediaStore.read(String(row.storageKey), String(row.orgId))
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')

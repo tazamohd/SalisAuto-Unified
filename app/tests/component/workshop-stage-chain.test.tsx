@@ -20,7 +20,7 @@ const FIRST = JOBS[0]
  *  tests and every default `npm run build` actually produce. */
 const STAGES = [
   { name: 'Check-In', Screen: WorkshopCheckIn, action: /Complete Check-In/ },
-  { name: 'Inspection', Screen: WorkshopInspection, action: /Submit Inspection/ },
+  { name: 'Inspection', Screen: WorkshopInspection, action: /Build estimate/ },
   { name: 'Estimate', Screen: WorkshopEstimate, action: /Approve Estimate/ },
 ] as const
 

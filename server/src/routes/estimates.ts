@@ -98,7 +98,16 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, 'estimates', 'a')
     const parsed = estimateApproveBody.safeParse(request.body ?? {})
-    if (!parsed.success) throw badRequest('Invalid approval body.')
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      if (issue?.code === 'unrecognized_keys' && issue.keys.includes('acceptedLineIds')) {
+        throw badRequest(
+          'Staff approval covers every line on the estimate. The customer chooses lines on the approval link; decline a single line with POST /estimates/:id/lines/:lineId/decline.',
+          'acceptedLineIds',
+        )
+      }
+      throw badRequest('Invalid approval body.')
+    }
     const { id } = request.params as { id: string }
 
     const after = await withTenant(deps.db, principal, (tx) =>

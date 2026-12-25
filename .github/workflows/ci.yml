@@ -674,6 +674,37 @@ jobs:
       - name: Print screens fit a phone width
         run: npx playwright test e2e/print-phone-width.spec.ts
 
+  workshop-journeys:
+    name: Workshop journeys — fixture build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # Specs no job ran, so they went stale unseen while the screens moved
+      # on: the walk from the job board through every stage screen, in English
+      # and Arabic, and the SAL-07 to SAL-12 regressions (final invoices, one
+      # status per job card, counts that are not money, estimate approval), and
+      # the keyboard walk through the shell (skip link, menu, palette, dialogs),
+      # and the sidebar (order, folding, search, what a role may not see), and
+      # the shared theme contract in light and dark, English and Arabic (native
+      # controls follow the theme, solid orange hovers away from the page).
+      # Both viewports, one build. playwright.config.ts owns the webServer.
+      - name: Stage screens, finding regressions, the keyboard walk, the sidebar and the themes
+        run: npx playwright test --project=desktop --project=mobile --project=light-en --project=dark-en --project=light-ar --project=dark-ar e2e/workshop-full-flow.spec.ts e2e/sal-batch-2.spec.ts e2e/keyboard.spec.ts e2e/nav-journey.spec.ts e2e/theme-quadrant.spec.ts
+
   a11y-inventory:
     # The same axe rules as the job above, over every registered capability at
     # desktop and phone, with no allowance: 870 checks, zero serious or
@@ -1480,6 +1511,11 @@ jobs:
       - name: Staging configuration tooling tests
         run: node --test tools/staging/staging-config-check.test.mjs
 
+      # Decides whether a green main reaches stage. A wrong "no" leaves an API
+      # change undeployed with every run still green, so the rule is tested here.
+      - name: Stage deploy decision tests
+        run: node --test tools/ci/stage-deploy-decision.test.mjs
+
       # MVP-20: the sending-domain pre-flight is what the operator runs before a
       # reset, invite or approval link can be trusted. Its suite proves every
       # refusal that matters (two SPF records, +all, a revoked DKIM key, a
@@ -1671,6 +1707,7 @@ jobs:
       - a11y
       - live-e2e
       - capture-fallbacks
+      - workshop-journeys
       - a11y-inventory
       - tablet
       - rtl-layout

@@ -29,7 +29,7 @@ import { disablePush } from '@/lib/push'
 import { authFetch, errorCode, errorMessage } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
-import { mfaTicketOf, type PasswordSignInResult, type SignInResult } from './sign-in'
+import { mfaTicketOf, withSecondFactor, type PasswordSignInResult, type SignInResult } from './sign-in'
 import { exchangePasskeyForSession } from './passkey-sign-in'
 import type {
   AdoptSession,
@@ -232,7 +232,7 @@ interface SessionValue {
   /** Send a login code through the server's configured SMS transport. */
   requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en', via?: 'sms' | 'whatsapp') => Promise<RequestPhoneCodeResult>
   /** Exchange the SMS code for the same token pair as password sign-in. */
-  signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
+  signInWithPhone: (phone: string, code: string) => Promise<PasswordSignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
   completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
@@ -255,8 +255,9 @@ interface SessionValue {
    *  every ordinary session and in demo mode, where there is no server to be
    *  impersonated through. */
   impersonation: SessionImpersonation | null
-  /** Adopt the token pair `POST /platform/impersonation` returned, so this
-   *  browser *becomes* the impersonated session (OC-07).
+  /** Adopt a token pair the server answered with, exactly as every sign-in
+   *  does: the refresh token is stored or left to the cookie, the renewal timer
+   *  is armed from `expiresIn`, and `/auth/me` is re-read.
    *
    *  The same `adopt` every sign-in path uses, so the refresh token is stored
    *  or left to the cookie exactly as login does, the renewal timer is armed
@@ -269,6 +270,10 @@ interface SessionValue {
    *  sessions with different authorities sharing them is how a console ends up
    *  acting as the wrong one. Ending the impersonation returns them to login. */
   adoptImpersonation: AdoptSession
+  /** The same `adopt`, for the sign-in paths that hand back tokens outside
+   *  this provider: customer sign-up (`verify-otp` with `signIn`) and the
+   *  passkey and PIN sign-in on the login screen. */
+  adoptSession: AdoptSession
   /** The banner's one-click end — `POST /auth/impersonation/end`. On success
    *  the server has revoked every session in the impersonation's family, so
    *  this signs out locally too: the access token still in memory would keep
@@ -550,8 +555,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
-      /* `/login` answers 200 with a ticket and no tokens when a second factor
-       * is owed: no session exists yet, so nothing is adopted. */
+      /* `/login` and `/verify-otp` answer 200 with a ticket and no tokens
+       * when a second factor is owed: no session exists yet, so nothing is
+       * adopted. */
       const mfaToken = mfaTicketOf(result.body)
       if (mfaToken) return { ok: false, message: 'A second factor is required.', code: 'second_factor', mfaToken }
       const tokens = result.body as TokenResponse
@@ -569,8 +575,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string): Promise<PasswordSignInResult> => {
       const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
       /* The password was right and the server owes a code: the ticket is this
-       * step's outcome, and the password exchange is the only one that reports it. */
-      return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result
+       * step's outcome, as it is for a phone code. */
+      return withSecondFactor(result)
     },
     [exchangeForSession],
   )
@@ -592,15 +598,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
     exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
   const signInWithPhone = useCallback(
-    async (phone: string, code: string): Promise<SignInResult> => {
+    async (phone: string, code: string): Promise<PasswordSignInResult> => {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
       }
-      return exchangeForSession(
-        '/verify-otp',
-        { destination, otp: code, purpose: 'login' },
-        'That phone number or code is not correct.',
+      /* A texted code is one factor, like a password: an enrolled
+       * authenticator is still owed. */
+      return withSecondFactor(
+        await exchangeForSession(
+          '/verify-otp',
+          { destination, otp: code, purpose: 'login' },
+          'That phone number or code is not correct.',
+        ),
       )
     },
     [exchangeForSession],
@@ -932,6 +942,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
       impersonation,
       adoptImpersonation: adopt,
+      adoptSession: adopt,
       endImpersonation,
     }
   }, [

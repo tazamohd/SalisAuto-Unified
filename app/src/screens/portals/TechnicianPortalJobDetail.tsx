@@ -24,7 +24,7 @@ import {
   transitionJob,
 } from '@/screens/workshop/api'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
-import { IssuedPartRows, useIssuedParts } from '@/screens/workshop/issued-parts'
+import { IssuedPartRows, issuedPartsFailure, useIssuedParts } from '@/screens/workshop/issued-parts'
 /* ── CC-03: accept, reject or ask for a change on the offer ── */
 import { TechnicianAssignmentActions } from '@/screens/workshop/AssignmentOffer'
 import { TechnicianRepairPanel } from './TechnicianRepairPanel'
@@ -417,6 +417,8 @@ function IssuedParts({ jobRef }: { jobRef: string }) {
   const issued = useIssuedParts(jobRef)
 
   if (issued.isLoading) return <Loading inline label="Loading parts..." />
+  const failure = issuedPartsFailure(issued)
+  if (failure) return failure
   if ((issued.data?.rows.length ?? 0) === 0) {
     return (
       <p className="text-xs text-muted">

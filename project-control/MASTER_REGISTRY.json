@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-25",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 348,
     "hasErrorState": 342,
     "hasEmptyState": 351,
-    "hasSuccessState": 95,
+    "hasSuccessState": 94,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -31,10 +31,10 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 75,
-    "crudRead": 237,
-    "crudUpdate": 75,
-    "crudDelete": 47,
+    "crudCreate": 74,
+    "crudRead": 238,
+    "crudUpdate": 77,
+    "crudDelete": 46,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 374
@@ -583,6 +583,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "jobs",
         "serviceBays",
         "technicians"
       ],
@@ -657,7 +658,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments"
+        "appointments",
+        "technicians"
       ],
       "crud": {
         "create": true,
@@ -1455,7 +1457,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance",
+        "accounting/reports/statements",
         "chartOfAccounts",
         "expenses",
         "invoices",
@@ -3860,6 +3862,7 @@
         "employees",
         "estimates",
         "invoices",
+        "invoices/summary",
         "jobs",
         "leads",
         "leaveRequests",
@@ -4372,7 +4375,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance",
+        "accounting/reports/statements",
         "chartOfAccounts",
         "customers",
         "expenses",
@@ -4416,9 +4419,9 @@
       "route": "/expenses",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
+      "module": "expenses",
       "permissions": [
-        "owner:vax",
+        "owner:vcax",
         "manager:vx",
         "accountant:vcedax",
         "superadmin:v",
@@ -4444,17 +4447,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "expenses"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
-        "delete": true
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -4518,6 +4521,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/statements",
         "accounting/reports/trial-balance",
         "appointments",
         "chartOfAccounts",
@@ -4596,7 +4600,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance",
+        "accounting/reports/statements",
         "chartOfAccounts",
         "expenses",
         "invoices",
@@ -5372,13 +5376,14 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "branches",
         "parts",
         "procurement/reports/open-payables"
       ],
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -5891,16 +5896,18 @@
       "dataSource": [
         "customers",
         "estimates",
+        "inspectionFindings",
         "invoiceLines",
         "invoices",
         "jobs",
         "technicians",
-        "vehicles"
+        "vehicles",
+        "workshop/bays/board"
       ],
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": true
       },
       "approval": false,
@@ -5971,6 +5978,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customers",
         "jobs",
         "technicians"
       ],
@@ -7460,9 +7468,6 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "chartOfAccounts",
-        "expenses",
-        "invoices",
         "jobs",
         "technicians"
       ],
@@ -11865,6 +11870,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/statements",
         "accounting/reports/trial-balance",
         "chartOfAccounts",
         "expenses",
@@ -15873,7 +15879,6 @@
         "cannedJobs",
         "inspectionFindings",
         "inspectionMedia",
-        "jobs",
         "workshop/check-in-policy"
       ],
       "crud": {
@@ -15953,7 +15958,6 @@
         "deliverySignoffs",
         "estimates",
         "gatePasses",
-        "invoiceLines",
         "invoices"
       ],
       "crud": {
@@ -16029,7 +16033,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "cannedJobs",
         "estimates",
         "inspectionFindings"
       ],
@@ -16108,7 +16111,8 @@
       "dataBacked": true,
       "dataSource": [
         "inspectionFindings",
-        "inspectionMedia"
+        "inspectionMedia",
+        "technicians"
       ],
       "crud": {
         "create": false,
@@ -24466,6 +24470,7 @@
       "dataBacked": true,
       "dataSource": [
         "jobs",
+        "parts",
         "portal/technician/part-requests",
         "portal/technician/parts"
       ],
@@ -27529,7 +27534,7 @@
       "crud": {
         "create": true,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -27950,7 +27955,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/trial-balance"
+        "accounting/reports/statements"
       ],
       "crud": {
         "create": false,
@@ -28980,9 +28985,9 @@
       "route": "/expense-tracking",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
+      "module": "expenses",
       "permissions": [
-        "owner:vax",
+        "owner:vcax",
         "manager:vx",
         "accountant:vcedax",
         "superadmin:v",
@@ -29050,9 +29055,9 @@
       "route": "/expenses-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
+      "module": "expenses",
       "permissions": [
-        "owner:vax",
+        "owner:vcax",
         "manager:vx",
         "accountant:vcedax",
         "superadmin:v",
@@ -29301,11 +29306,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "organization"
+        "org-decisions",
+        "organization",
+        "paymentTerms"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },

@@ -2,14 +2,19 @@ import { describe, expect, it } from 'vitest'
 import {
   computeInvoiceTotals,
   fromHalalas,
+  greaterDiscountHalalas,
   invoiceMoney,
+  isDiscountPercent,
   lineUnitHalalas,
   paymentHalalas,
   roundHalfUp,
   toHalalas,
+  typedDiscount,
   VAT_RATE_BPS,
 } from '@/screens/finance/money'
 import * as contract from '../../packages/contract/src/rules/money'
+import { greaterDiscountHalalas as contractDiscount } from '../../packages/contract/src/rules/promotions'
+import { invoiceCreate } from '../../packages/contract/src/entities/invoice'
 
 /** The client's money arithmetic, against the rule the server actually runs.
  *
@@ -50,6 +55,48 @@ const CASES: { name: string; lines: { qty: number; unitPriceHalalas: number }[];
     { name: 'many small lines', lines: Array.from({ length: 500 }, () => ({ qty: 1, unitPriceHalalas: 7 })), discount: 0 },
     { name: 'a price of zero', lines: [{ qty: 3, unitPriceHalalas: 0 }], discount: 0 },
   ]
+
+describe('the client transcription of the discount rule', () => {
+  const SUBTOTALS = [0, 1, 99, 33_333, 184_010, 99_999_900_000]
+  const DISCOUNTS = [
+    {},
+    { discountHalalas: 5_000 },
+    { discountPercent: 0 },
+    { discountPercent: 12.5 },
+    { discountPercent: 15.01 },
+    { discountPercent: 0.29 },
+    { discountPercent: 100 },
+    { discountHalalas: 5_000, discountPercent: 10 },
+    { discountHalalas: 900_000_000_000, discountPercent: 1 },
+  ]
+
+  it.each(SUBTOTALS)('agrees with the server rule on a subtotal of %i', (subtotal) => {
+    for (const discount of DISCOUNTS) {
+      expect(greaterDiscountHalalas(subtotal, discount)).toBe(contractDiscount(subtotal, discount))
+    }
+  })
+
+  it('applies the greater of the two, rounded half-up and capped at the subtotal', () => {
+    expect(contractDiscount(20_000, { discountHalalas: 1_000, discountPercent: 12.5 })).toBe(2_500)
+    expect(contractDiscount(20_000, { discountHalalas: 5_000, discountPercent: 12.5 })).toBe(5_000)
+    expect(contractDiscount(184_010, { discountPercent: 15 })).toBe(27_602)
+    expect(contractDiscount(20_000, { discountHalalas: 30_000 })).toBe(20_000)
+  })
+
+  it('lets through exactly the percentages the contract accepts', () => {
+    const body = { customerName: 'A', dueDate: '2031-12-31', lines: [{ description: 'A', kind: 'part', qty: 1, unitPriceHalalas: 1 }] }
+    for (const text of ['0', '0.29', '7.35', '12.5', '19.99', '100', '12.345', '100.01', '101', '-1']) {
+      const accepted = invoiceCreate.safeParse({ ...body, discountPercent: Number(text) }).success
+      expect(isDiscountPercent(text), text).toBe(accepted)
+    }
+  })
+
+  it('leaves an empty field out of the request', () => {
+    expect(typedDiscount('', '')).toEqual({})
+    expect(typedDiscount('50', '')).toEqual({ discountHalalas: 5_000 })
+    expect(typedDiscount('', '12.5')).toEqual({ discountPercent: 12.5 })
+  })
+})
 
 describe('the client transcription of the VAT rule', () => {
   it('uses the ZATCA rate the contract declares, not a number of its own', () => {

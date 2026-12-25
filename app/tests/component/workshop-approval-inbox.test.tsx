@@ -7,10 +7,9 @@ import { renderWithProviders } from '../helpers/render'
 /** The approval inbox operates on the one approvable document with a real server
  *  action — estimates. These pin the properties that keep it honest:
  *
- *  - the queue is only the estimates **waiting on a decision**, which are the
- *    *sent* ones (SAL-11): a draft has never been put in front of the
- *    customer, so it is not work awaiting a signature — and the server's own
- *    queue has read it this way since it was written;
+ *  - the queue is only the estimates **waiting on a decision**: drafts and
+ *    sent ones, the states staff may decide (SAL-D2), as the server's queue
+ *    selects them; a decided estimate is not listed;
  *  - the approve button is gated by authority + ceiling, so a role without
  *    `estimates:a` gets a disabled control, never a button that would 403;
  *  - the fixture build cannot approve, and the screen says so instead of
@@ -18,12 +17,12 @@ import { renderWithProviders } from '../helpers/render'
  *  - the segregation-of-duties control is stated as server-side, not faked as a
  *    per-row flag the client cannot compute. */
 describe('ApprovalInbox', () => {
-  it('lists the estimates awaiting a decision and drops the draft and the approved one', async () => {
+  it('lists the draft and the sent estimate, and drops the approved one', async () => {
     renderWithProviders(<ApprovalInbox />, { role: 'owner' })
-    // EST-0230 (sent) is awaiting; EST-0231 is a draft and EST-0229 is
-    // approved — neither is work waiting on a signature.
+    // EST-0230 is sent and EST-0231 is a draft: staff may decide either
+    // (SAL-D2). EST-0229 is approved, which is final.
     expect(await screen.findByText('EST-0230')).toBeInTheDocument()
-    expect(screen.queryByText('EST-0231')).toBeNull()
+    expect(screen.getByText('EST-0231')).toBeInTheDocument()
     expect(screen.queryByText('EST-0229')).toBeNull()
   })
 

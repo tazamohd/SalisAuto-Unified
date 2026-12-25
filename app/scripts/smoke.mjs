@@ -61,7 +61,7 @@ const EXPECTED_TEXT = {
   '/job-cards': 'Job Cards',
   '/job-detail': 'Timeline',
   '/workshop-check-in': 'Vehicle Check-In',
-  '/workshop-inspection': 'Vehicle Inspection',
+  '/workshop-inspection': 'Multi-point inspection',
   '/workshop-estimate': 'Cost Estimate',
   '/workshop-qc': 'Quality Check',
   '/workshop-signature': 'Customer Signature',
@@ -1564,7 +1564,7 @@ Object.assign(EXPECTED_TEXT, {
   // The estimate and inspection boards (#260) title the page itself; the
   // older screens' section headings these entries named are gone with them.
   '/workshop-estimate': 'Cost Estimate',
-  '/workshop-inspection': 'Vehicle Inspection',
+  '/workshop-inspection': 'Multi-point inspection',
   // SAL-12: the bare approval link carries no estimate, so it says so rather
   // than drawing work lines. The estimate itself (`?estimate=`) is asserted
   // in e2e/customer-estimate-approval.spec.ts and the customer-portal golden
@@ -1578,7 +1578,7 @@ Object.assign(EXPECTED_TEXT, {
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
   '/reception-queue': "Today's arrivals",
-  '/book-appointment': 'Book an appointment',
+  '/book-appointment': 'Book appointment',
   '/floor-board': 'Floor Board',
   '/claims/settlements': 'Insurer settlements',
   '/claims/detail': 'Insurance claim',

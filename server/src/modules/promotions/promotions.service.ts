@@ -27,6 +27,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { assertTransition } from '../../writers/writers'
+import { ESTIMATE_SIGNED } from '../estimates/refusals'
 import * as repo from './promotions.repository'
 import type { CodeRow, DocumentKind, DocumentTotals } from './promotions.repository'
 
@@ -317,6 +318,14 @@ export async function redemptions(tx: Tx, principal: Principal, codeId: string) 
 
 /* ───────────────────────────────────────────────────── apply and release */
 
+/** A signature is for the total the customer was shown, so a code may neither
+ *  lower nor restore it afterwards. */
+async function assertNotSigned(tx: Tx, principal: Principal, kind: DocumentKind, id: string): Promise<void> {
+  if (kind === 'estimate' && (await repo.estimateIsSigned(tx, principal.orgId, id))) {
+    throw conflict(ESTIMATE_SIGNED.en, ESTIMATE_SIGNED)
+  }
+}
+
 /** Applies a code to an estimate or invoice. The two documents differ in their
  *  table, their lock and the statuses that may still change; they do not
  *  differ in how a code is judged, quoted or recorded. */
@@ -339,6 +348,8 @@ export async function applyCode(
           'This invoice has been issued. Correct it with a credit note rather than by editing the signed document.',
     )
   }
+
+  await assertNotSigned(tx, principal, kind, document.id)
 
   const now = new Date().toISOString()
   const locked = await codeByText(tx, principal.orgId, codeText, true)
@@ -413,9 +424,9 @@ export async function releaseCode(
   documentId: string,
   meta: AuditMeta = {},
 ): Promise<{ discountHalalas: number }> {
-  const current = await repo.findDocumentStatus(tx, principal.orgId, kind, documentId)
-  if (!current) throw notFound(NOUN[kind])
-  if (!EDITABLE[kind].has(current.status)) {
+  const document = await repo.lockDocument(tx, principal.orgId, kind, documentId)
+  if (!document) throw notFound(NOUN[kind])
+  if (!EDITABLE[kind].has(document.status)) {
     throw conflict(
       kind === 'estimate'
         ? 'This estimate has been approved and its discount is part of what was agreed.'
@@ -423,9 +434,9 @@ export async function releaseCode(
     )
   }
 
+  await assertNotSigned(tx, principal, kind, document.id)
+
   const now = new Date()
-  const document = await repo.lockDocument(tx, principal.orgId, kind, documentId)
-  if (!document) throw notFound(NOUN[kind])
   const redemption = await repo.lockLiveRedemption(tx, principal.orgId, kind, documentId, document.discountCodeId ?? '')
   if (redemption) await repo.markRedemptionReleased(tx, redemption.id, now, principal.userId)
 

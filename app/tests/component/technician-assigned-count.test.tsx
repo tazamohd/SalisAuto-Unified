@@ -31,15 +31,15 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-/** The server's answer: 42 assigned out of 45 cards, 3 of them cancelled. */
+/** The server's answer: 42 still open out of 65 cards: 20 finished, 3 cancelled. */
 function portal(assigned = 42) {
   return {
     technicianJobSummary: async () => ({
       technicianId: 'tech-1',
       assigned,
-      total: assigned + 3,
-      byStatus: { pending: 10, in_progress: 12, completed: 8, delivered: 12, cancelled: 3 },
-      excludedStatuses: ['cancelled'],
+      total: assigned + 23,
+      byStatus: { pending: assigned - 5, in_progress: 5, completed: 8, delivered: 12, cancelled: 3 },
+      excludedStatuses: ['completed', 'delivered', 'cancelled'],
     }),
     technicianParts: async () => ({ lines: [], networkRequests: [], partRequests: [] }),
   }
@@ -71,8 +71,8 @@ describe('the technician\'s assigned count', () => {
   it('is the same number on the My Jobs board', async () => {
     renderWithProviders(<TechnicianPortalMyJobs />, { role: 'technician' })
     const term = await screen.findByText('Assigned Jobs')
-    const value = term.closest('div')?.querySelector('dd')?.textContent?.trim()
-    expect(value).toBe('42')
+    const value = () => term.closest('div')?.querySelector('dd')?.textContent?.trim()
+    await waitFor(() => expect(value()).toBe('42'))
   })
 
   it('is the same number on the technician\'s home board', async () => {

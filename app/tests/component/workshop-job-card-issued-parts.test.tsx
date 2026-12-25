@@ -118,6 +118,28 @@ describe('the job card\'s parts', () => {
     expect(screen.queryByText('Billed brake pads — front')).not.toBeInTheDocument()
   })
 
+  it('shows them to the technician, who may not read the invoice', async () => {
+    issued.rows = [partRequest()]
+    const [job] = seedFixtureRows(repository.jobs, [
+      {
+        id: 'JC-ISSUED-03',
+        cust: 'Ahmed Al-Rashid',
+        veh: 'Toyota Camry 2022',
+        svc: 'repair',
+        st: 'in_progress',
+        pr: 'medium',
+        stage: 'repair',
+      } as JobRow,
+    ])
+    SEEDED_JOBS.push(job)
+
+    renderWithProviders(<JobCardDetail />, { role: 'technician', route: '/job-card-detail?id=JC-ISSUED-03' })
+    const parts = await screen.findByText('Issued brake pads — front')
+    expect(parts).toBeInTheDocument()
+    // The money stays closed to them.
+    expect(screen.getAllByText('Permission Denied').length).toBeGreaterThan(0)
+  })
+
   it('says the parts are not there yet, in both languages', async () => {
     issued.rows = []
     const [job] = seedFixtureRows(repository.jobs, [

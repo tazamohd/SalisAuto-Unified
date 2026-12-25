@@ -24,6 +24,7 @@ import type {
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -226,6 +227,7 @@ export interface Repository {
   declinedJobs: Collection<DeclinedJobRow>
   inspectionFindings: Collection<InspectionFindingRow>
   inspectionMedia: Collection<InspectionMediaRow>
+  arrivalSignoffs: Collection<ArrivalSignoffRow>
   deliverySignoffs: Collection<DeliverySignoffRow>
   gatePasses: Collection<GatePassRow>
   cannedJobs: Collection<CannedJobRow>
@@ -233,7 +235,13 @@ export interface Repository {
   fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
   parts: Collection<PartRow>
   warehouseZones: Collection<WarehouseZoneRow>
-  technicians: Collection<WithMeta<(typeof T.TECHS)[number]>>
+  /* `active` is the server's answer to "is this person still here". The
+   *  `technicians` table has no status column, so it is read from the staff
+   *  account behind the row (`server/src/registry/domains/team.ts`). Optional:
+   *  a fixture row carries no account and no flag, and a server that predates
+   *  the field sends none either - the roster itself is then the list of
+   *  people working here. */
+  technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean }>
   services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
   leads: Collection<WithMeta<(typeof T.LEADS)[number]>>
   opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
@@ -387,6 +395,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   declinedJobs: 'declined-jobs',
   inspectionFindings: 'inspection-findings',
   inspectionMedia: 'inspection-media',
+  arrivalSignoffs: 'arrival-signoffs',
   deliverySignoffs: 'delivery-signoffs',
   gatePasses: 'gate-passes',
   cannedJobs: 'canned-jobs',

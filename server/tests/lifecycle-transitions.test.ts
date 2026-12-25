@@ -519,6 +519,7 @@ describe('declined-job follow-up lifecycle', () => {
         lines: [
           { description: 'Brake pad replacement', kind: 'labour', qty: 1, unitPriceHalalas: 25_000 },
           { description: 'Cabin air filter', kind: 'part', qty: 1, unitPriceHalalas: 8_000 },
+          { description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 5_000 },
         ],
       },
       201,

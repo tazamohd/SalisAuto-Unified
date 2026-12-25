@@ -40,6 +40,7 @@ const SEVERITY_LABEL: Record<Finding['severity'], string> = {
   attention: 'Attention',
   urgent: 'Urgent',
   unsafe: 'Unsafe',
+  na: 'N/A',
 }
 
 /* Brand permits blue and orange only (`check-tokens.mjs`) — the same ladder
@@ -55,6 +56,7 @@ const SEVERITY_TONE: Record<Finding['severity'], StatusTone> = {
   attention: 'attention',
   urgent: 'attention',
   unsafe: 'attention',
+  na: 'neutral',
 }
 
 const PAGE_SIZE = 25
@@ -107,6 +109,10 @@ export function VehicleInspections() {
    * aggregates; the fixture build has no server and no such ceiling, so the
    * paged envelope is exact there. */
   const pagedTotal = usePagedCollection('inspectionFindings', countQuery(), { enabled: !isLive }).data?.page.total ?? 0
+  /* The log lists a check marked not applicable, but it found nothing, so no
+   * tile counts it; the server's aggregates leave it out the same way. */
+  const pagedNa =
+    usePagedCollection('inspectionFindings', countQuery({ severity: 'na' }), { enabled: !isLive }).data?.page.total ?? 0
   const pagedOk =
     usePagedCollection('inspectionFindings', countQuery({ severity: 'ok' }), { enabled: !isLive }).data?.page.total ?? 0
   const pagedUnsafe =
@@ -136,11 +142,15 @@ export function VehicleInspections() {
       if (j._id) vehicleOfJob.set(j._id, j.veh)
       if (j.id) vehicleOfJob.set(j.id, j.veh)
     }
-    return new Set((fixtureFindings ?? []).map((f) => vehicleOfJob.get(f.jobCardId) ?? f.jobCardId)).size
+    return new Set(
+      (fixtureFindings ?? [])
+        .filter((f) => f.severity !== 'na')
+        .map((f) => vehicleOfJob.get(f.jobCardId) ?? f.jobCardId),
+    ).size
   }, [fixtureFindings, fixtureJobs])
   const vehicleCount = isLive ? (summary.data?.vehicles ?? 0) : fixtureVehicleCount
-  const total = isLive ? (summary.data?.total ?? 0) : pagedTotal
-  const failCount = isLive ? (summary.data?.failed ?? 0) : Math.max(0, pagedTotal - pagedOk)
+  const total = isLive ? (summary.data?.total ?? 0) : Math.max(0, pagedTotal - pagedNa)
+  const failCount = isLive ? (summary.data?.failed ?? 0) : Math.max(0, pagedTotal - pagedNa - pagedOk)
   const unsafeCount = isLive ? (summary.data?.unsafe ?? 0) : pagedUnsafe
   const awaitingCount = isLive ? (summary.data?.awaitingReview ?? 0) : pagedRequested + pagedApproved
 

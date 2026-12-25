@@ -63,8 +63,8 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     await dialog.getByLabel('Service').selectOption({ label: 'E2E Maintenance' })
     await dialog.getByRole('textbox', { name: 'Date', exact: true }).fill(date)
     await dialog.getByLabel('Time').selectOption(slot)
-    await dialog.getByLabel('Bay').fill('Bay')
-    await dialog.getByRole('option', { name: 'Bay 1' }).click()
+    // The seeded active bay now uses a native selector with its bilingual label.
+    await dialog.getByLabel('Bay').selectOption({ label: 'E2E-B1 · Bay 1 · مسار 1' })
 
     // The form renders a screen-reader-only submit with the same name as the
     // footer's; the footer one is last in the modal's DOM (children, then
@@ -83,11 +83,10 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     /* ── Reschedule: the calendar's edit modal, opened from the booking. */
     await page.goto('/appointment-calendar')
     await expect(page.getByRole('heading', { name: 'Appointment Schedule' })).toBeVisible()
-    // The day-hop below must not start before the board's data has loaded:
-    // the calendar fetches the whole collection once and filters days
-    // client-side, so hopping while still loading can stride straight past
-    // the booking and its block never renders. "Bookings · N" is the board's
-    // own data-loaded signal.
+    // The board has answered for today before the day-hop starts:
+    // "Bookings · N" is its own data-loaded signal. Each hop reads that day
+    // alone (`filter[scheduledDate]`), so the block assertion after the hops
+    // waits for the booking's day to load.
     await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
 
     // The calendar opens on the browser's today; the booking is two Riyadh

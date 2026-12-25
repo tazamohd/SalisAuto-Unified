@@ -4,8 +4,8 @@
  *  What this file holds the line on:
  *
  *  - **one rule**: the job cards assigned to the technician that are still
- *    open. A *cancelled* card is the one status left out, and the answer says
- *    so in `excludedStatuses` rather than leaving a reader to infer it;
+ *    open. *Completed*, *delivered* and *cancelled* are left out, and the
+ *    answer says so in `excludedStatuses` rather than leaving a reader to infer it;
  *  - **computed on the server**: the count is over every row the caller may
  *    see, in SQL, not over the page of rows the browser happens to be
  *    holding;
@@ -105,10 +105,11 @@ describe('the technician\'s assigned count', () => {
     expect(res.statusCode, res.body).toBe(200)
     const body = res.json() as Summary
 
-    /* One card per status. The cancelled one is not an open assignment, so
-     * the assigned count is the other four — and the answer says which
-     * status it left out rather than leaving a reader to infer it. */
-    expect(body.assigned).toBe(4)
+    /* One card per status. The finished two and the cancelled one are not
+     * open assignments, so the assigned count is the other two — and the
+     * answer says which statuses it left out rather than leaving a reader to
+     * infer it. */
+    expect(body.assigned).toBe(2)
     expect(body.total).toBe(5)
     expect(body.byStatus).toEqual({
       pending: 1,
@@ -117,7 +118,7 @@ describe('the technician\'s assigned count', () => {
       delivered: 1,
       cancelled: 1,
     })
-    expect(body.excludedStatuses).toEqual(['cancelled'])
+    expect(body.excludedStatuses).toEqual(['completed', 'delivered', 'cancelled'])
     expect(body.technicianId).toBe(second.technicianId)
   })
 
@@ -138,14 +139,14 @@ describe('the technician\'s assigned count', () => {
     const res = await call('GET', '/portal/technician/job-summary', await asSecond())
     expect(res.statusCode, res.body).toBe(200)
     const body = res.json() as Summary
-    expect(body.assigned).toBe(34)
+    expect(body.assigned).toBe(32)
     expect(body.total).toBe(35)
   })
 
   it('is the caller\'s own count, and nobody else\'s', async () => {
     const res = await call('GET', '/portal/technician/job-summary', await asSecond())
     const body = res.json() as Summary
-    expect(body.assigned).toBe(34)
+    expect(body.assigned).toBe(32)
 
     /* The seeded technician has their own cards; the count is not shared. */
     const seeded = await call(
@@ -202,7 +203,7 @@ describe('the technician\'s assigned count', () => {
     })
     const res = await call('GET', '/portal/technician/job-summary', await asSecond())
     const body = res.json() as Summary
-    expect(body.assigned).toBe(34)
+    expect(body.assigned).toBe(32)
     expect(body.total).toBe(35)
   })
 
@@ -215,7 +216,7 @@ describe('the technician\'s assigned count', () => {
     })
     const res = await call('GET', '/portal/technician/job-summary', await asSecond())
     const body = res.json() as Summary
-    expect(body.assigned).toBe(33)
+    expect(body.assigned).toBe(31)
     expect(body.total).toBe(34)
   })
 })

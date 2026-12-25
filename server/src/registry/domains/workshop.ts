@@ -4,7 +4,14 @@
  *  place, so the order below is the order of the final list. */
 import * as s from '../../db/schema'
 import { count, meta, sarString } from '../../present'
-import { assignedTechNameOfRow, withAssignedTechNames } from '../derive'
+import {
+  assignedTechNameOfRow,
+  serviceBayOfRow,
+  vehiclePlateOfRow,
+  withAssignedTechNames,
+  withBayNames,
+  withVehiclePlates,
+} from '../derive'
 import { define, type CollectionDef } from '../types'
 
 export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
@@ -17,11 +24,11 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     entity: 'job_card',
     search: ['code', 'customerName', 'vehicleLabel'],
     sortable: ['code', 'customerName', 'status', 'priority', 'createdAt'],
-    filterable: ['id', 'status', 'stage', 'priority', 'service', 'assignedTechId'],
+    filterable: ['id', 'status', 'stage', 'priority', 'service', 'assignedTechId', 'appointmentId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     writable: true,
-    augment: withAssignedTechNames,
+    augment: async (tx, rows) => withBayNames(tx, await withVehiclePlates(tx, await withAssignedTechNames(tx, rows))),
     present: (row) => ({
       ...meta(row),
       id: row.code,
@@ -49,6 +56,9 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       belongings: row.belongings ?? [],
       addOnsAccepted: row.addOnsAccepted ?? [],
       reportedIssues: row.reportedIssues ?? null,
+      /* The time the customer was told (0198). A person's promise, beside and
+       * never derived from the computed `etaAt` below. */
+      promisedAt: row.promisedAt ? new Date(row.promisedAt).toISOString() : null,
       svc: row.service,
       st: row.status,
       pr: row.priority,
@@ -58,6 +68,9 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
        * `withAssignedTechNames`). It travels with the card so a role that may
        * read the card but not the roster still sees who is working on it. */
       assignedTechName: assignedTechNameOfRow(row),
+      plate: vehiclePlateOfRow(row),
+      bayName: serviceBayOfRow(row)?.name ?? null,
+      bayNameAr: serviceBayOfRow(row)?.nameAr ?? null,
       /* The appointment this job card was opened from (DF-007), or null for a
        * car that arrived at the counter. */
       appointmentId: row.appointmentId ?? null,
@@ -181,6 +194,8 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       discountHalalas: count(row.discountHalalas),
       totalHalalas: count(row.totalHalalas),
       jobCardId: row.jobCardId,
+      /* The customer its invoice bills, who may not be the job card's. */
+      customerId: row.customerId ?? null,
       /* The submitter, for the SOD row check: whoever raised the estimate may
        * not also approve it (F-004 client half). `approvedBy` is exposed beside
        * it so a screen can show who did approve, once one has. */
@@ -194,6 +209,12 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
         ? new Date(row.customerSignedAt as string | Date).toISOString()
         : null,
       customerSignatureChannel: row.customerSignatureChannel ?? null,
+      /* Set only when staff recorded the signature on the customer's behalf
+       * (0187): who, why, and how the customer said yes. */
+      customerSignedByUserId: row.customerSignedByUserId ?? null,
+      customerSignedByName: row.customerSignedByName ?? null,
+      customerSignatureNote: row.customerSignatureNote ?? null,
+      customerSignatureMethod: row.customerSignatureMethod ?? null,
       /* The column has been on the schema since the estimate router accepted
        * it on create; `present()` never exposed it, so no screen could refuse
        * an approval on an expired estimate or show the customer a deadline —
@@ -283,7 +304,8 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
    * (`server/src/routes/inspection.ts`), the bespoke route gated on
    * `jobcards:e` rather than `jobcards:c`, because the matrix gives
    * technician view-and-edit on job cards and never create — and creating a
-   * finding while walking an inspection is exactly the technician's own act. */
+   * finding while walking an inspection is exactly the technician's own act.
+   * (`jobcards:c` alone is taken there for the arrival walkaround only.) */
   define({
     key: 'inspectionFindings',
     path: 'inspection-findings',
@@ -323,6 +345,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
         customerDecidedBy: row.customerDecidedBy ?? null,
         customerDecidedAt: at(row.customerDecidedAt),
         customerDecisionSource: row.customerDecisionSource ?? null,
+        measurements: row.measurements,
       }
     },
   }),
@@ -362,6 +385,30 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* The customer's signature at arrival (0199). Read-only through the generic
+   * router: a row is written with the check-in it belongs to
+   * (`POST /jobs/:id/transition`) and nothing changes it afterwards. */
+  define({
+    key: 'arrivalSignoffs',
+    path: 'arrival-signoffs',
+    table: s.arrivalSignoffs,
+    module: 'jobcards',
+    entity: 'arrival_signoff',
+    exportOmit: ['svgPath'],
+    search: [],
+    sortable: ['createdAt'],
+    filterable: ['jobCardId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      jobCardId: row.jobCardId,
+      signedByName: row.signedByName,
+      svgPath: row.signatureSvgPath ?? null,
+      agreedAt: new Date(row.agreedAt as string | Date).toISOString(),
+      condition: row.condition,
+    }),
+  }),
+
   /* Customer sign-off at delivery (Sprint 2, P0). Read + `PATCH` (checklist,
    * odometer) through the generic router; `WRITERS.deliverySignoffs.create`
    * is `z.never()` — every row is born from
@@ -389,7 +436,7 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       odometerOut: row.odometerOut ?? null,
       mimeType: row.mimeType,
       sizeBytes: row.sizeBytes,
-      url: `delivery-signoffs/${row.id}/signature`,
+      url: row.storageKey ? `delivery-signoffs/${row.id}/signature` : null,
     }),
   }),
 

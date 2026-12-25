@@ -6,9 +6,9 @@
  *  each a function of recorded dates and today's date, so they are computed on
  *  read — a stored copy would be wrong by tomorrow.
  *
- *  "Today" is the UTC calendar date, the convention every other date the
- *  server writes uses (`new Date().toISOString().slice(0, 10)` in the invoice
- *  and procurement routes). Dates are compared as `YYYY-MM-DD` strings, which
+ *  "Today" is the UTC calendar date, as in the procurement reports. Ledger
+ *  postings are dated by the organization's own day instead (`orgDay`,
+ *  `db/org-timezone.ts`). Dates are compared as `YYYY-MM-DD` strings, which
  *  order correctly, so no time-of-day or timezone arithmetic is involved.
  */
 import { DEFAULT_EXPIRY_LEAD_TIMES, daysUntilExpiry, type CalibrationState } from '@salis/contract'

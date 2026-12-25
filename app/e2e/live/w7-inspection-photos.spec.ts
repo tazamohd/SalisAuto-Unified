@@ -49,14 +49,14 @@ test.describe('W7 — inspection photos are added to a job card and shown on it'
     /* ── The inspection screen, as the technician who holds jobcards:e. */
     await signInTo(page, E2E_LOGIN.technician, /\/technician-portal/)
     await page.goto(`/workshop-inspection?id=${encodeURIComponent(job.id)}`)
-    await expect(page.getByRole('heading', { name: 'Vehicle Inspection' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Multi-point inspection' })).toBeVisible()
 
-    // Fail the first checklist point: the radiogroup is named
+    // Mark the first checklist point for repair: the radiogroup is named
     // "<point> — <system>"; the verdict buttons are radios.
     const firstCheck = page.getByRole('radiogroup', { name: /Oil Level — Engine & Transmission/ })
-    await firstCheck.getByRole('radio', { name: 'Fail', exact: true }).click()
+    await firstCheck.getByRole('radio', { name: 'Needs repair', exact: true }).click()
 
-    // A failed point asks for a severity; Urgent records the finding.
+    // Needs repair records Attention and opens the severity; Urgent raises it.
     await page.getByRole('button', { name: 'Urgent', exact: true }).click()
 
     // The finding's notes-and-evidence drawer opens from its chevron.
@@ -73,7 +73,13 @@ test.describe('W7 — inspection photos are added to a job card and shown on it'
     expect((await upload).status(), 'the evidence upload').toBe(201)
 
     // The thumbnail the strip now draws for the finding's evidence.
-    await expect(page.getByRole('button', { name: 'Photo — Before' })).toBeVisible()
+    const thumb = page.getByRole('button', { name: 'Photo — Before', exact: true })
+    await expect(thumb).toBeVisible()
+    // The picture itself: the page's security policy once refused it, and the
+    // button around a broken image passed all the same.
+    await expect
+      .poll(() => thumb.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth), { message: 'the photo is drawn' })
+      .toBeGreaterThan(0)
 
     /* ── The photo is on the job card: /job-detail's evidence list. */
     await page.goto(`/job-detail?id=${encodeURIComponent(job.id)}`)

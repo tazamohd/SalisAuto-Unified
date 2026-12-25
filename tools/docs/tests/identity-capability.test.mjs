@@ -7,7 +7,8 @@
  *  named one file (`server/src/auth/routes.ts`) and the second factor, the
  *  passkeys and the SSO live in the file beside it.
  *
- *  Run: `node --test tools/docs/tests/` — plain node:test, no dependency.
+ *  Run: `node --test tools/docs/tests/*.test.mjs` — plain node:test, no
+ *  dependency. A bare directory fails with MODULE_NOT_FOUND; pass the glob.
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -69,14 +70,32 @@ test('CAP-IDENTITY claims no permission module, because there is no `auth` one',
   assert.ok(identity, 'CAP-IDENTITY is in the capability map')
   assert.deepEqual(identity.modules, [], 'CAP-IDENTITY claims a permission module')
 
-  /* The enum the server enforces is the authority: 39 modules, and no
+  /* The enum the server enforces is the authority: 41 modules, and no
    * `auth` among them. A capability that named a module the API does not
-   * enforce would document a gate that does not exist. */
+   * enforce would document a gate that does not exist.
+   *
+   * The count was 39 until `signonbehalf` landed (2026-12-05, customer
+   * signing alternatives). It leaves this claim standing: it gates
+   * `POST /estimates/:id/sign-on-behalf` — staff recording that the customer
+   * accepted an estimate — so it is enforced on an estimates route and the
+   * capability map files it under CAP-WORKSHOP, beside `estimates`. It is
+   * not an identity-plane gate, and it is not the `auth` module whose
+   * absence is the reason CAP-IDENTITY claims none. The two assertions
+   * below say so rather than leaving the count to be read as the point.
+   * `expenses` (FI11, split from `accounting`) then made it 41; it is filed
+   * under CAP-ACCOUNTING and is not an identity-plane gate either. */
   const rbac = readFileSync(join(P.root, 'packages/contract/src/rbac.ts'), 'utf8')
   const perms = rbac.slice(rbac.indexOf('export const PERMS'), rbac.indexOf('export const ROLE_META'))
   const modules = [...perms.matchAll(/^  '([a-z0-9-]+)':/gm)].map((m) => m[1])
-  assert.equal(modules.length, 39, 'the module enum changed; re-read this test')
+  assert.equal(modules.length, 41, 'the module enum changed; re-read this test')
   assert.ok(!modules.includes('auth'), 'the module enum has an `auth` entry after all')
+
+  /* Where `signonbehalf` is claimed, stated rather than left implied: if it
+   * ever moves to the identity plane, the deepEqual above fails and this says
+   * which module moved. */
+  const workshop = CAPABILITIES.find((c) => c.id === 'CAP-WORKSHOP')
+  assert.ok(workshop, 'CAP-WORKSHOP is in the capability map')
+  assert.ok(workshop.modules.includes('signonbehalf'), 'CAP-WORKSHOP no longer claims `signonbehalf`')
 })
 
 test('the identity plane is not claimed by the administration capability', () => {

@@ -7,7 +7,7 @@ import { portalApi } from '@/data/repository'
  *  count in the browser, over the rows the browser happened to be holding, and
  *  two of those counts disagreed with each other. The rule now lives in the
  *  server's SQL — the job cards assigned to this technician that are still
- *  open, a cancelled card being the one status left out — and every
+ *  open, finished and cancelled cards left out — and every
  *  technician board reads it from here, so the portal's figure and the
  *  dashboard's figure cannot drift apart.
  *

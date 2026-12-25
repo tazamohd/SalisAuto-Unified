@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { JobPartRequestRow } from '@contract'
+import { ErrorState } from '@/components/ui/States'
+import { isLive } from '@/data/repository'
 import { fetchIssuedParts } from './api'
 
 /** The parts the workshop was issued for one job card.
@@ -20,6 +22,14 @@ export function useIssuedParts(jobRef: string | undefined) {
     enabled: Boolean(jobRef),
     retry: false,
   })
+}
+
+/** A read that failed, said as one: never "no parts yet", which would be a
+ *  claim about the card nobody established. Null when there is no failure — and
+ *  on a build with no API, which has no server to ask and holds no parts. */
+export function issuedPartsFailure(read: ReturnType<typeof useIssuedParts>) {
+  if (!isLive || !read.isError) return null
+  return <ErrorState description={read.error.message} onRetry={() => void read.refetch()} />
 }
 
 /** The issued parts as a list: what was asked for, the SKU it was issued

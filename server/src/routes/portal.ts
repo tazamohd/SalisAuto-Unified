@@ -190,8 +190,8 @@ function registerTechnicianRoutes(app: FastifyInstance, deps: PortalDeps): void 
    *  in the browser over the rows it happens to be holding, so a workshop with
    *  three hundred job cards does not report the twenty-five on its first
    *  page. **Assigned** is the job cards assigned to this technician that are
-   *  still open: a cancelled card is the one status left out, and the answer
-   *  says so.
+   *  still open: finished (completed or delivered) and cancelled cards are left
+   *  out, and the answer says so.
    *
    *  The technician persona gate, exactly as the other technician portal
    *  endpoints: "my own" has no meaning for a staff principal. */

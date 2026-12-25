@@ -1,18 +1,22 @@
-/** Expense rules: the status summary for the Expenses Management board and
- *  the two lifecycle actions, approve and pay, each with its ledger posting.
+/** Expense rules: the status summary for the Expenses Management board, the
+ *  recording of an expense, and the two lifecycle actions, approve and pay,
+ *  each with its ledger posting.
  *
  *  Each use case takes the caller's `tx` (opened by `withTenant()` in the
  *  route) and returns records; the route presents them. Queries live in
  *  `expenses.repository.ts`. The route has already checked the grant
- *  (`accounting:v`, `accounting:a`, or `accounting:e` after the
- *  impersonation refusal) before any of this runs. Why the lifecycle is a
- *  named action and which accounts each step posts to is written at the top
+ *  (`expenses:v`, `expenses:c`, `expenses:a`, or `expenses:e` after
+ *  the impersonation refusal) before any of this runs. Why the lifecycle is
+ *  a named action and which accounts each step posts to is written at the top
  *  of `routes/expenses.ts`.
  */
+import { ulid } from 'ulid'
 import type { z } from 'zod'
-import { expenseSummary } from '@salis/contract'
+import { expenseSummary, type ExpenseCreate } from '@salis/contract'
 import { postOnce } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
+import { nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound } from '../../http/errors'
@@ -25,8 +29,11 @@ export type { ExpenseRow } from './expenses.repository'
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
 
-/** The grant an expense approval's SAR ceiling is read from. */
-const EXPENSE_MODULE = 'accounting'
+/** The grant an expense approval's SAR ceiling is read from.
+ *
+ *  `expenses`, the module the route gates on — so the ceiling is read from
+ *  the same grant the caller had to hold to reach the approval at all. */
+const EXPENSE_MODULE = 'expenses'
 
 /** By id or by code (`EXP-0044`), live rows only, in the caller's tenant —
  *  RLS makes another organization's expense a 404, never a 403. */
@@ -94,6 +101,57 @@ export async function expenseStatusSummary(tx: Tx, principal: Principal): Promis
     categoryCount: categories.length,
     categories,
   })
+}
+
+/* ------------------------------------------------------ record an expense */
+
+/** Records an expense, `pending`, and posts nothing (FI11).
+ *
+ *  Nothing is recognised in the ledger before approval: a pending claim is
+ *  not a liability the workshop owes on its books, and posting here would
+ *  both anticipate the approval and post twice, since `approveExpense` posts
+ *  Dr 6000 / Cr 2000 for the row. It would also let whoever records an
+ *  expense reach the ledger, which is exactly what approval's segregation of
+ *  duties exists to prevent. The create writes the row and its audit entry;
+ *  the ledger work stays where it was, with approve and pay.
+ *
+ *  `input` is the contract's (`expenseCreate`): the day, a category, an
+ *  optional vendor and a positive whole number of halalas. The code,
+ *  EXP-NNNN, is the organization's next from `document_sequences`, taken in
+ *  this transaction so the row and its number commit or roll back together.
+ *  Returns the row as recorded. */
+export async function createExpense(
+  tx: Tx,
+  principal: Principal,
+  input: ExpenseCreate,
+  meta: AuditMeta = {},
+): Promise<ExpenseRow> {
+  const id = ulid()
+  const row = await repo.insertExpense(tx, {
+    id,
+    orgId: principal.orgId,
+    branchId: principal.branchId,
+    code: await nextDocumentCode(tx, 'EXP', { yearly: false }),
+    expenseDate: input.expenseDate,
+    category: input.category,
+    vendor: input.vendor ?? null,
+    amountHalalas: input.amountHalalas,
+    status: 'pending',
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+  if (!row) throw notFound('Expense')
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'create',
+    entity: 'expense',
+    entityId: id,
+    after: { status: row.status, amountHalalas: row.amountHalalas, expenseDate: row.expenseDate },
+    reason: `expense ${row.code} recorded`,
+    ...meta,
+  })
+  return row
 }
 
 /* ------------------------------------------------------ approve an expense */
@@ -170,11 +228,12 @@ export async function payExpense(
   if (!after) throw conflict('This expense changed since you loaded it.')
 
   /* Settle the bill: Dr 2000 / Cr 1000, for the amount on the row. */
+  const paidOn = await orgDay(tx, after.orgId)
   /* An expense records no tender, so its payment is a miscellaneous
    * operation against the cash role, as it always posted (finance F1-03). */
   await postOnce(tx, principal, {
     journal: 'MISC',
-    entryDate: new Date().toISOString().slice(0, 10),
+    entryDate: paidOn,
     ref: after.code,
     narration: `Expense ${after.code} paid`,
     source: 'expense_payment',
@@ -186,7 +245,7 @@ export async function payExpense(
         role: 'payable',
         debitHalalas: after.amountHalalas,
         name: `Expense ${after.code}`,
-        dateMaturity: new Date().toISOString().slice(0, 10),
+        dateMaturity: paidOn,
       },
       { role: 'cash', creditHalalas: after.amountHalalas, name: `Expense ${after.code}` },
     ],

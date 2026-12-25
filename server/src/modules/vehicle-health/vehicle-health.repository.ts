@@ -40,7 +40,7 @@ export function vehicleAggregates(tx: Tx) {
          where j.deleted_at is null
            and j.vehicle_id is not null
            and exists (select 1 from inspection_findings f
-                        where f.job_card_id = j.id and f.deleted_at is null)
+                        where f.job_card_id = j.id and f.deleted_at is null and f.severity <> 'na')
          order by j.vehicle_id, j.created_at desc, j.id desc
       ),
       finding_stats as (
@@ -50,7 +50,7 @@ export function vehicleAggregates(tx: Tx) {
                                    when 'urgent' then 3 when 'unsafe' then 4 else 0 end)::int as worst_rank,
                count(*) filter (where f.severity in ('attention','urgent','unsafe'))::int as flagged
           from latest_job lj
-          join inspection_findings f on f.job_card_id = lj.job_id and f.deleted_at is null
+          join inspection_findings f on f.job_card_id = lj.job_id and f.deleted_at is null and f.severity <> 'na'
          group by lj.vehicle_id
       ),
       dtc_stats as (

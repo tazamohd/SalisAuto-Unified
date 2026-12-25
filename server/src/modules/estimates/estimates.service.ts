@@ -12,9 +12,11 @@
  */
 import { ulid } from 'ulid'
 import {
+  estimateMayEdit,
   fieldHidden,
   type DeclinedJobDeclineBody,
   type EstimateCreate,
+  type EstimateLineEdit,
   type EstimateUpdate,
   type JobStage,
 } from '@salis/contract'
@@ -23,12 +25,13 @@ import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { assertFleetContractUsable } from '../fleets/fleets.service'
 import { assertTransition } from '../../writers/writers'
 import { requireApproval, requireDifferentApprover } from '../../security/permissions'
 import * as repo from './estimates.repository'
-import type { EstimateLineRow, EstimateRow } from './estimates.repository'
+import { ESTIMATE_REJECTED, ESTIMATE_SIGNED, FINDING_ON_LINE, LAST_LINE } from './refusals'
+import type { EstimateLineRow, EstimateRow, FindingRow } from './estimates.repository'
 
 export type { EstimateLineRow, EstimateRow } from './estimates.repository'
 
@@ -71,6 +74,13 @@ export async function loadEstimate(
  *  A branch-narrowed `count(*)` used to reissue another branch's code. */
 async function nextEstimateCode(tx: Tx): Promise<string> {
   return nextDocumentCode(tx, 'EST', { yearly: false })
+}
+
+/** Refuses a change to the lines or total of a signed or rejected estimate. */
+function assertOpenToChange(estimate: EstimateRow): void {
+  if (estimateMayEdit(estimate)) return
+  const why = estimate.customerSignedAt ? ESTIMATE_SIGNED : ESTIMATE_REJECTED
+  throw conflict(why.en, why)
 }
 
 type LineInput = EstimateCreate['lines'][number]
@@ -172,7 +182,9 @@ export async function updateEstimate(
   input: EstimateUpdate,
   meta: AuditMeta = {},
 ): Promise<EstimateRow> {
-  const before = await loadEstimate(tx, id)
+  /* Locked, so an edit and the customer's signature cannot cross: whichever
+   * comes second sees what the first one wrote. */
+  const before = await loadEstimate(tx, id, { forUpdate: true })
   /* A status move by edit is checked first, against the lifecycle and its
    * edit whitelist: PATCH may move only among draft, sent and expired.
    * Writing `approved` here used to bypass the ceiling, segregation of
@@ -186,12 +198,14 @@ export async function updateEstimate(
   if (before.status === 'approved') {
     throw conflict('An approved estimate cannot be edited. Raise a revision instead.')
   }
+  assertOpenToChange(before)
 
   const patch: Record<string, unknown> = { updatedBy: principal.userId }
   if (input.customerName) patch.customerName = input.customerName
   if (input.vehicleLabel) patch.vehicleLabel = input.vehicleLabel
   if (input.notes !== undefined) patch.notes = input.notes
   if (input.status) patch.status = input.status
+  if (input.validUntil !== undefined) patch.validUntil = input.validUntil ? new Date(input.validUntil) : null
 
   if (input.lines) {
     /* The discount is kept across a line edit rather than recomputed away.
@@ -206,8 +220,7 @@ export async function updateEstimate(
       before.discountHalalas,
     )
     Object.assign(patch, totals)
-    await repo.deleteLines(tx, before.id)
-    await repo.insertLines(tx, lineValues(principal, before.id, input.lines))
+    await replaceLines(tx, principal, before, input.lines, meta)
   }
 
   const after = await repo.updateEstimateAtVersion(tx, before.id, before.version, patch)
@@ -223,6 +236,181 @@ export async function updateEstimate(
     ...meta,
   })
   return after
+}
+
+/* ───────────────────────────────────────────────────── replacing lines */
+
+/** Stores `input` as the estimate's whole set of lines.
+ *
+ *  A line that is still the same line keeps its row and its id. Deleting and
+ *  re-inserting every line on each save gave them all new ids, which cut the
+ *  inspection finding from the line raised for it: the customer's answer then
+ *  never reached the finding, and the work could be offered twice. */
+async function replaceLines(
+  tx: Tx,
+  principal: Principal,
+  estimate: EstimateRow,
+  input: readonly EstimateLineEdit[],
+  meta: AuditMeta,
+): Promise<void> {
+  const stored = await repo.listLines(tx, estimate.id)
+  const kept = matchStoredLines(stored, input)
+  await repo.lockFindingsInOrder(
+    tx,
+    stored.map((row) => row.id),
+    input.flatMap((line) => line.findingId ?? []),
+  )
+
+  const removed = stored.filter((row) => !kept.includes(row)).map((row) => row.id)
+  if (removed.length > 0) {
+    await unlinkFindings(tx, principal, removed, meta)
+    await repo.retireLines(tx, estimate.id, removed, principal.userId)
+  }
+
+  const values = lineValues(principal, estimate.id, input).map((value, index) => ({
+    ...value,
+    id: kept[index]?.id ?? value.id,
+  }))
+  for (const [index, value] of values.entries()) {
+    if (!kept[index]) continue
+    const { description, descriptionAr, kind, qty, unitPriceHalalas, partSku, sort, updatedBy } = value
+    await repo.updateLine(tx, estimate.id, value.id, {
+      description,
+      descriptionAr,
+      kind,
+      qty,
+      unitPriceHalalas,
+      partSku,
+      sort,
+      updatedBy,
+    })
+  }
+  await repriceReleasedFindings(tx, principal, values.filter((_, index) => kept[index]), meta)
+  const added = values.filter((_, index) => !kept[index])
+  if (added.length > 0) await repo.insertLines(tx, added)
+
+  for (const [index, line] of input.entries()) {
+    if (line.findingId) await linkFinding(tx, principal, estimate, line.findingId, (values[index] as { id: string }).id, meta)
+  }
+}
+
+/** A released finding records the price put to the customer, so it follows its
+ *  line when the advisor changes that before they answer. */
+async function repriceReleasedFindings(
+  tx: Tx,
+  principal: Principal,
+  lines: readonly { id: string; qty: number; unitPriceHalalas: number }[],
+  meta: AuditMeta,
+): Promise<void> {
+  if (lines.length === 0) return
+  for (const finding of await repo.lockFindingsOnLines(tx, lines.map((line) => line.id))) {
+    const line = lines.find((row) => row.id === finding.estimateLineId)
+    if (!line || finding.reviewStatus !== 'advisor_released') continue
+    const customerPriceHalalas = lineAmountHalalas(line)
+    if (finding.customerPriceHalalas === customerPriceHalalas) continue
+    await moveFinding(tx, principal, finding, { customerPriceHalalas }, meta)
+  }
+}
+
+/** Which stored line each incoming one is; `undefined` for a new line. Named
+ *  by id. A caller that names none (an app version from before `id`) is
+ *  matched by kind and wording instead. */
+function matchStoredLines(
+  stored: readonly EstimateLineRow[],
+  input: readonly EstimateLineEdit[],
+): (EstimateLineRow | undefined)[] {
+  const named = input.map((line) => line.id).filter((id): id is string => id !== undefined)
+  if (new Set(named).size !== named.length) throw badRequest('The same line was sent twice.', 'lines')
+  if (named.some((id) => !stored.some((row) => row.id === id))) {
+    throw conflict('This estimate changed since you loaded it.')
+  }
+  if (named.length > 0) return input.map((line) => stored.find((row) => row.id === line.id))
+
+  const free = [...stored]
+  return input.map((line) => {
+    const at = free.findIndex((row) => row.kind === line.kind && row.description === line.description)
+    return at === -1 ? undefined : free.splice(at, 1)[0]
+  })
+}
+
+/** Ties a finding to the line raised for it, so it is no longer offered as
+ *  open work and cannot be put on an estimate twice. */
+async function linkFinding(
+  tx: Tx,
+  principal: Principal,
+  estimate: EstimateRow,
+  findingId: string,
+  lineId: string,
+  meta: AuditMeta,
+): Promise<void> {
+  const finding = estimate.jobCardId ? await repo.lockFindingOnJob(tx, findingId, estimate.jobCardId) : undefined
+  if (!finding) throw notFound('Inspection finding')
+  if (finding.estimateLineId === lineId) return
+  if (finding.estimateLineId && (await repo.isLiveLine(tx, finding.estimateLineId))) {
+    throw conflict(FINDING_ON_LINE.en, FINDING_ON_LINE)
+  }
+  if (finding.severity === 'na') {
+    throw ruleViolated('A check marked not applicable cannot be on an estimate line.', 'findingId')
+  }
+  if (finding.reviewStatus === 'customer_declined') {
+    throw ruleViolated('The customer declined this finding, so it cannot be put on an estimate line again.', 'findingId')
+  }
+  if (finding.reviewStatus === 'supervisor_declined') {
+    throw ruleViolated('A finding the supervisor declined cannot be on an estimate line.', 'findingId')
+  }
+  await moveFinding(tx, principal, finding, { estimateLineId: lineId }, meta)
+}
+
+/** Lets go of the findings behind lines that are taken off the estimate, or
+ *  that went with it when it was rejected, so the work is open again rather than tied to a line that is gone. One already
+ *  released goes back to the advisor. One the customer has answered keeps its
+ *  line: that is the record of what they answered. */
+export async function unlinkFindings(
+  tx: Tx,
+  principal: Principal,
+  lineIds: readonly string[],
+  meta: AuditMeta,
+): Promise<void> {
+  if (lineIds.length === 0) return
+  for (const finding of await repo.lockFindingsOnLines(tx, lineIds)) {
+    if (finding.reviewStatus === 'customer_approved' || finding.reviewStatus === 'customer_declined') continue
+    if (finding.reviewStatus === 'advisor_released') {
+      await moveFinding(
+        tx,
+        principal,
+        finding,
+        {
+          estimateLineId: null,
+          reviewStatus: 'supervisor_approved',
+          advisorReleasedBy: null,
+          advisorReleasedAt: null,
+          customerPriceHalalas: null,
+        },
+        meta,
+      )
+    } else {
+      await moveFinding(tx, principal, finding, { estimateLineId: null }, meta)
+    }
+  }
+}
+
+async function moveFinding(
+  tx: Tx,
+  principal: Principal,
+  finding: FindingRow,
+  patch: Partial<FindingRow>,
+  meta: AuditMeta,
+): Promise<void> {
+  await repo.updateFinding(tx, finding.id, { ...patch, updatedBy: principal.userId })
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'update',
+    entity: 'inspection_finding',
+    entityId: finding.id,
+    before: Object.fromEntries(Object.keys(patch).map((key) => [key, finding[key as keyof FindingRow]])),
+    after: patch,
+    ...meta,
+  })
 }
 
 /* ───────────────────────────────────────────────────────────── lines */
@@ -276,6 +464,13 @@ export async function approveEstimate(
    * else. */
   requireApproval(principal, before.totalHalalas)
   requireDifferentApprover(principal, before.submittedBy)
+  /* The same rule from the other side: whoever signed for the customer
+   * (`/sign-on-behalf`) cannot also be the shop's approval. Two people
+   * must stand behind an estimate nobody heard the customer accept
+   * through their own device. */
+  if (before.customerSignedByUserId && before.customerSignedByUserId === principal.userId) {
+    throw forbidden('You signed this estimate for the customer, so someone else must approve it.')
+  }
 
   const after = await repo.approveAtVersion(tx, before.id, before.version, principal.userId)
   if (!after) throw conflict('This estimate changed since you loaded it.')
@@ -360,12 +555,22 @@ export async function rejectEstimate(
   /* GL-06: the findings an advisor released onto these lines carry the
    * same answer, stamped as recorded by staff. */
   await settleFindings(tx, lines.map((l) => l.id))
+  /* The rest were never put to the customer as findings. They are open again,
+   * so the estimate raised next can take them. */
+  await unlinkFindings(tx, principal, lines.map((l) => l.id), meta)
 
   return after
 }
 
 /* ─────────────────────────────────────────────────────── decline line */
 
+/** Records that the customer said no to one line, and takes it off the
+ *  estimate: the line is marked deleted and the totals are what is left, as
+ *  when the customer deselects it on the approval link. A declined line that
+ *  stayed was approved with the rest, and the technician was asked to do it.
+ *
+ *  The new total moves the estimate's version, so a link already sent for the
+ *  old one stops working. */
 export async function declineLine(
   tx: Tx,
   principal: Principal,
@@ -375,19 +580,24 @@ export async function declineLine(
   settleFindings: SettleFindings,
   meta: AuditMeta = {},
 ): Promise<Record<string, unknown>> {
-  const estimate = await loadEstimate(tx, id)
+  /* Locked, so the line cannot be taken off by an edit while it is declined. */
+  const estimate = await loadEstimate(tx, id, { forUpdate: true })
   if (estimate.status === 'approved') {
     throw conflict('An approved estimate’s lines cannot be declined.')
   }
-  const line = await repo.findLine(tx, estimate.id, lineId)
-  if (!line) throw notFound('Estimate line')
-
-  const alreadyTracked = await activeDeclinedLineIds(tx, estimate.orgId, [line.id])
-  if (alreadyTracked.has(line.id)) {
-    throw conflict('This line is already tracked as declined.')
+  const lines = await repo.listLines(tx, estimate.id)
+  const line = lines.find((row) => row.id === lineId)
+  const tracked = await repo.findOpenDecline(tx, estimate.id, lineId)
+  if (!line) {
+    if (tracked) throw conflict('This line is already tracked as declined.')
+    throw notFound('Estimate line')
   }
+  assertOpenToChange(estimate)
+  if (lines.length === 1) throw conflict(LAST_LINE.en, LAST_LINE)
 
-  const declined = await recordDeclinedJob(
+  /* A line declined before declining took it off is still on the estimate. It
+   * comes off now, under the record it already has. */
+  const declined = tracked ?? await recordDeclinedJob(
     tx,
     principal,
     {
@@ -400,8 +610,31 @@ export async function declineLine(
     },
     meta,
   )
-  /* GL-06: a released finding on this line is declined with it. */
+  /* GL-06: a released finding on this line is declined with it. One never put
+   * to the customer is open again, for the next estimate. */
   await settleFindings(tx, [line.id])
+  await unlinkFindings(tx, principal, [line.id], meta)
+
+  await repo.retireLines(tx, estimate.id, [line.id], principal.userId)
+  const kept = lines.filter((row) => row.id !== line.id)
+  const after = await repo.updateEstimateAtVersion(tx, estimate.id, estimate.version, {
+    ...computeInvoiceTotals(
+      kept.map((row) => ({ qty: row.qty, unitPriceHalalas: row.unitPriceHalalas })),
+      estimate.discountHalalas,
+    ),
+    updatedBy: principal.userId,
+  })
+  if (!after) throw conflict('This estimate changed since you loaded it.')
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'update',
+    entity: 'estimate',
+    entityId: after.id,
+    before: estimate,
+    after,
+    reason: 'line_declined',
+    ...meta,
+  })
   return declined
 }
 

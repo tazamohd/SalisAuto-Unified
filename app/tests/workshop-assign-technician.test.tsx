@@ -57,6 +57,8 @@ vi.mock('@/screens/workshop/api', async (importOriginal) => {
     assignJob: h.assignJob,
     fetchExpectedDuration: h.fetchExpectedDuration,
     fetchJobAssignment: async () => ({ offer: null }),
+    fetchWorkLines: async () => ({ rows: [] }),
+    fetchIssuedParts: async () => ({ jobCardId: JOB._id, jobCode: JOB.id, rows: [] }),
   }
 })
 

@@ -195,7 +195,14 @@ every text column of every table in `public` for the subject's name, telephone
 number and licence number after a subject erasure, so a table that gains a copy
 later fails a test rather than waiting for an audit.
 
-Three judgements in there are open rather than settled:
+Both signatures on a job card have classes of their own: `arrival_signature` (0199)
+and `delivery_signature` (0200). The second is an image file, so its erasure also
+deletes the file — see `docs/gov-access/object-storage.md`. The signature a customer
+draws to approve an estimate (`approval_evidence`) is append-only evidence of that
+approval and no class reaches it. *Question: may that record be kept against an
+erasure request, and for how long?*
+
+Four judgements in there are open rather than settled:
 
 **a. Live sessions are revoked; push tokens cannot be.** Clearing a password
 does not sign anyone out — `auth/service.ts`'s refresh path checks the account's
@@ -223,6 +230,18 @@ the coordinates go too?*
 a review and keeps the rating and the comment, on the view that an unattributed
 review is the workshop's record of its own service quality. *Question: is an
 unattributed review still the subject's personal data?*
+
+**d. What staff wrote about a job is kept, and may name the customer.**
+`job_card_contact` clears the customer's name on the card and keeps the work.
+The free text beside it is kept with the work: the complaint on the card, the
+note on a work line (`job_line_progress.note`) and the notes on the card
+(`job_card_notes`, 0201). Any of them can hold a name or a telephone number
+somebody typed, and the coverage test cannot see that, because it seeds the
+subject's details only where the product itself copies them. **Decided by the
+product owner, 2026-12-24:** erasure keeps the text of the notes on the card, as
+the workshop's record of the job. The complaint and the work-line note behave the
+same way today. *Question for counsel: is keeping that text defensible when it
+names the customer?*
 
 Also recorded for completeness: `otp_challenges.destination` holds the address a
 one-time code was sent to and is unreachable for the same shape of reason as the

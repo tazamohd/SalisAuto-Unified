@@ -225,9 +225,17 @@ describe('pauses and net time', () => {
 
     const resume = await call('POST', '/job-timer/resume', A.token)
     expect(resume.statusCode, resume.body).toBe(200)
+    /* Counted from the resume, not only at the stop: the running timer a
+     * screen draws would otherwise include the break until it is stopped. */
+    expect(resume.json().entry).toMatchObject({ status: 'running', pausedMinutes: 30, netMinutes: null })
+    const before = (await call('GET', `/jobs/${AJob.id}/work-lines`, A.token)).json().loggedMinutes as number
     const stop = await call('POST', '/job-timer/stop', A.token)
     expect(stop.statusCode, stop.body).toBe(200)
     expect(stop.json().entry).toMatchObject({ pausedMinutes: 30, netMinutes: 70 })
+    /* The job's own read adds up the timers already stopped on it. */
+    const card = await call('GET', `/jobs/${AJob.id}/work-lines`, A.token)
+    expect(card.statusCode, card.body).toBe(200)
+    expect(card.json().loggedMinutes).toBe(before + 70)
 
     /* A note-required reason without a note is refused. */
     const next = await call('POST', '/job-timer/start', A.token, { jobCardId: AJob.id })

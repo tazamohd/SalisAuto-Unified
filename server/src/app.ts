@@ -21,6 +21,7 @@ import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerJobWorkLineRoutes } from './routes/job-work-lines'
+import { registerJobNoteRoutes } from './routes/job-notes'
 import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
@@ -32,6 +33,7 @@ import { registerEstimateRoutes } from './routes/estimates'
 import { registerExpenseRoutes } from './routes/expenses'
 import { registerEquipmentWarrantyRoutes } from './routes/equipment-warranties'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
+import { registerEstimateSigningRoutes } from './routes/estimate-signing'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
@@ -95,6 +97,7 @@ import { registerPublicLeadRoutes } from './routes/public-leads'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
+import { registerJobTotalsRoutes } from './routes/job-totals'
 /* ── end CC-03 ── */
 
 /* CC-02: expected duration advice and the comeback link. */
@@ -1043,9 +1046,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       registerJobWorkLineRoutes(api, { db: deps.db })
+      registerJobNoteRoutes(api, { db: deps.db })
       registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
+      /* FIX-009: each job card's total, for the list, by the caller's grants. */
+      registerJobTotalsRoutes(api, { db: deps.db })
 
       /* ── CC-02: expected duration and the comeback link ── */
       registerExpectedDurationRoutes(api, { db: deps.db })
@@ -1094,6 +1100,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         registerMessagingWebhooks(hooks, messagingDeps)
       })
       registerEstimateOtpRoutes(api, { db: deps.db, notifier })
+      /* Passkey, PIN and staff-on-behalf signatures — beside the OTP, never
+       * instead of it (owner request 2026-12-05). */
+      registerEstimateSigningRoutes(api, { db: deps.db, notifier })
       registerInventoryRoutes(api, { db: deps.db, notifier })
       registerPartRequestRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
@@ -1262,9 +1271,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPublicApprovalRoutes(api, { db: deps.db })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
-      registerRetentionRoutes(api, { db: deps.db })
+      registerRetentionRoutes(api, { db: deps.db, mediaStore })
       /* ── OC-03: consent and data-subject erasure ── */
-      registerErasureRequestRoutes(api, { db: deps.db })
+      registerErasureRequestRoutes(api, { db: deps.db, mediaStore })
       /* ── MM-05: per-vehicle cost of ownership ── */
       registerVehicleCostRoutes(api, { db: deps.db })
       /* ── MM-04: fuel log writes and reconciliation ── */
@@ -1293,12 +1302,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   /* Data retention (V5-04). Started unconditionally, unlike the reminder
    *  worker above: that one needs a message transport it may not have, while
-   *  this one only reads and writes this database. It is still inert for a
+   *  this one needs only this database and the media store. It erases nothing for a
    *  tenant that has set no policy — discovery visits only tenants with a
    *  policy row, and a policy acts only once it carries a period, is enabled
    *  and has counsel's confirmation recorded. The handle is closed on
    *  shutdown so a graceful exit does not leave a worker anonymising rows. */
-  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log, mediaStore })
   app.addHook('onClose', async () => {
     retention.stop()
   })

@@ -17,21 +17,22 @@ describe('EstimateDetail', () => {
   })
 
   it('offers approval to a role with estimates:a and the ceiling', async () => {
-    // EST-0230 is a *sent* estimate — a quote that was put forward, which is
-    // the only state a decision may be made on (SAL-11).
+    // EST-0230 is a *sent* estimate, one of the two states staff may decide
+    // (SAL-D2).
     renderWithProviders(<EstimateDetail />, { role: 'owner', route: '/estimate-detail?id=EST-0230' })
     await screen.findByRole('heading', { name: 'EST-0230' })
     expect(screen.getByRole('button', { name: /Approve/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Decline/ })).toBeInTheDocument()
   })
 
-  it('offers a draft no decision at all', async () => {
-    // EST-0231 is a draft: the customer has been asked to agree to nothing, so
-    // there is nothing to approve or decline — and the API refuses both.
+  it('offers a draft both decisions (SAL-D2)', async () => {
+    // EST-0231 is a draft: staff may approve or decline it directly, and the
+    // API accepts both.
     renderWithProviders(<EstimateDetail />, { role: 'owner', route: '/estimate-detail?id=EST-0231' })
     await screen.findByRole('heading', { name: 'EST-0231' })
-    expect(screen.queryByRole('button', { name: /Approve/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Decline/ })).toBeNull()
+    expect(screen.getAllByRole('button', { name: /Approve/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /Decline/ }).length).toBeGreaterThan(0)
+    expect(screen.queryByText('This estimate has to be sent before it can be decided.')).toBeNull()
   })
 
   it('withholds approval from a role without estimates:a', async () => {

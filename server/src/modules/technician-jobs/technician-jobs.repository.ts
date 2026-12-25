@@ -10,13 +10,14 @@
  *  and the row-level security under the technician's `own` scope leaves the
  *  same rows to see.
  */
-import { sql, type SQL } from 'drizzle-orm'
+import { notInArray, sql, type SQL } from 'drizzle-orm'
 import { jobCards, technicians } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
-/** The status a cancelled job card carries. A cancelled card is not an open
- *  assignment, so it is the one status the assigned count leaves out. */
-export const CANCELLED_STATUS = 'cancelled'
+/** The statuses the assigned count leaves out (the owner's rule, 25 Dec 2026):
+ *  finished work — completed or delivered — and a cancelled card are not open
+ *  assignments. What is left is the work still in front of the technician. */
+export const NOT_OPEN_STATUSES = ['completed', 'delivered', 'cancelled'] as const
 
 /** Every status a job card may carry, in the contract's order. Named here so
  *  the summary can state the whole population the count was taken over. */
@@ -49,7 +50,7 @@ export async function findTechnicianByUser(
  *
  *  One query, so the total and the per-status counts are over exactly the
  *  same rows and cannot disagree. `assigned` is the count that leaves the
- *  cancelled cards out; `total` is every card the technician is named on. */
+ *  finished and cancelled cards out; `total` is every card the technician is named on. */
 export async function countAssignedJobs(
   tx: Tx,
   technicianId: string,
@@ -66,7 +67,7 @@ export async function countAssignedJobs(
     tx,
     sql`
       select
-        count(*) filter (where ${jobCards.status} <> ${CANCELLED_STATUS})::int as assigned,
+        count(*) filter (where ${notInArray(jobCards.status, [...NOT_OPEN_STATUSES])})::int as assigned,
         count(*)::int                                                             as total,
         count(*) filter (where ${jobCards.status} = 'pending')::int               as pending,
         count(*) filter (where ${jobCards.status} = 'in_progress')::int          as in_progress,

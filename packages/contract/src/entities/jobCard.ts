@@ -5,7 +5,8 @@
  *  modelled: `status` for the board, `stage` for the gate machine, because a
  *  gate cannot be skipped and the board must still say `in_progress`. */
 import { z } from 'zod'
-import { nonEmpty, plate, ulid } from '../primitives'
+import { isoDateTime, nonEmpty, plate, ulid } from '../primitives'
+import { arrivalSignature } from './arrivalSignoff'
 import { appRow } from './common'
 import { odometerOverride } from './odometer'
 
@@ -146,7 +147,13 @@ export const jobCardCreate = z.object({
  *  route would have refused. Omitting them here is the fix — a `stage` key on a
  *  PATCH is now ignored, not obeyed. `qcPassedBy` was never in this shape and
  *  cannot be sent. */
-export const jobCardUpdate = jobCardCreate.partial().omit({ stage: true, status: true })
+export const jobCardUpdate = jobCardCreate
+  .partial()
+  .omit({ stage: true, status: true })
+  /** The time the customer was told, changed or withdrawn (`null`) after
+   *  check-in. On the edit only: a card is opened before anything is promised,
+   *  and the first promise is recorded with the check-in's intake. */
+  .extend({ promisedAt: isoDateTime.nullable().optional() })
 
 /* ── Check-in intake (the structured half of `checkin → inspection`) ──────── */
 
@@ -204,6 +211,13 @@ export const jobCheckInIntake = z.object({
   reportedIssues: z.string().max(4000).optional(),
   /** The service packages the customer accepted at the counter, by name. */
   addOnsAccepted: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
+  /** When the customer was told the car will be ready. A person's promise, not
+   *  CC-08's computed `etaAt`. Judged by `checkPromisedTime`. */
+  promisedAt: isoDateTime.optional(),
+  /** The customer's signature on the car's condition as it is recorded here
+   *  (0199). Optional: a car left with its keys in the drop box is still
+   *  checked in, and the card then says nobody signed. */
+  signature: arrivalSignature.optional(),
 })
 export type JobCheckInIntake = z.infer<typeof jobCheckInIntake>
 
@@ -214,6 +228,7 @@ export const jobCheckInIntakeRow = z.object({
   belongings: z.array(checkInBelonging),
   addOnsAccepted: z.array(z.string()),
   reportedIssues: z.string().nullable(),
+  promisedAt: z.string().nullable(),
 })
 export type JobCheckInIntakeRow = z.infer<typeof jobCheckInIntakeRow>
 
@@ -438,6 +453,15 @@ export const jobCardRow = appRow({
    *  false statement about the workshop's own work. The card names who is on
    *  it; that is a fact about the card, and it travels with the card. */
   assignedTechName: z.string().nullable(),
+  /** The linked vehicle's plate as the register holds it now, or null when the
+   *  card has no linked vehicle or the caller may not read that vehicle. Read
+   *  only: the plate belongs to the vehicle. The customer's phone is not here on
+   *  purpose; it is contact data and stays behind the customer register. */
+  plate: z.string().nullable(),
+  /** The service bay the car is in, by the names the bay carries now. Null when
+   *  it is in none, or the card is past the stages that hold a bay. */
+  bayName: z.string().nullable(),
+  bayNameAr: z.string().nullable(),
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),
@@ -478,10 +502,33 @@ export const jobWorkLine = z.object({
   qty: z.number(),
   done: z.boolean(),
   doneAt: z.string().nullable(),
+  /** Who marked it done: the account id, and its name when the reader may see
+   *  that account. */
   doneBy: z.string().nullable(),
+  doneByName: z.string().nullable(),
   note: z.string().nullable(),
 })
 export type JobWorkLine = z.infer<typeof jobWorkLine>
+
+/** Work the customer said no to on this card, named so nobody fits it. */
+export const jobDeclinedWork = z.object({
+  id: ulid,
+  description: z.string(),
+  descriptionAr: z.string().nullable(),
+})
+export type JobDeclinedWork = z.infer<typeof jobDeclinedWork>
+
+/** `GET /jobs/:id/work-lines`. `loggedMinutes` is the net time of the timers
+ *  already stopped on the card, as far as the reader may see them: a
+ *  technician's own, everybody's for a manager. A live timer is not in it. */
+export const jobWorkLines = z.object({
+  jobCardId: ulid,
+  stage: z.string(),
+  rows: z.array(jobWorkLine),
+  declined: z.array(jobDeclinedWork),
+  loggedMinutes: z.number().int(),
+})
+export type JobWorkLines = z.infer<typeof jobWorkLines>
 
 /** `POST /jobs/:id/work-lines/:lineId/done` — optional note ("pads 4mm, discs ok"). */
 export const jobWorkLineDone = z.object({ note: z.string().trim().max(500).optional() }).strict()

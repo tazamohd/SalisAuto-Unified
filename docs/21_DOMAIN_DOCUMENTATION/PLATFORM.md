@@ -92,12 +92,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | admin:d | explicit | — | 3 |
 | GET | `/api/v1/admin/rbac-matrix/:module/:role` | admin:v | explicit | — | 2 |
 | PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | admin:e | explicit | — | 3 |
-| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/admin/rbac-matrix/bulk` | admin:e | explicit | — | 2 |
 | DELETE | `/api/v1/admin/sso` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/admin/sso` | admin:v | explicit | — | 1 |
 | PUT | `/api/v1/admin/sso` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 3 |
-| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 10 |
+| POST | `/api/v1/admin/staff` | admin:c | explicit | — | 12 |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | explicit | — | 3 |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | explicit | — | 1 |
@@ -105,8 +105,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/admin/user-access-grants/:id` | admin:d | explicit | — | 2 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
-| GET | `/api/v1/branches` | dashboard:? | generated | — | 8 |
-| POST | `/api/v1/branches` | admin:c | explicit | — | 7 |
+| GET | `/api/v1/branches` | dashboard:? | generated | — | 9 |
+| POST | `/api/v1/branches` | admin:c | explicit | — | 8 |
 | GET | `/api/v1/branches/:id` | dashboard:? | generated | — | 4 |
 | PATCH | `/api/v1/branches/:id` | dashboard:? | generated | — | 4 |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | 1 |
@@ -131,7 +131,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 3 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
 | GET | `/api/v1/diagnostics/observability` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/discount-codes` | settings:e | explicit | — | 2 |
+| POST | `/api/v1/discount-codes` | settings:e | explicit | — | 4 |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/document-templates` | admin:? | generated | — | 1 |
 | POST | `/api/v1/document-templates` | admin:? | generated | — | 3 |
@@ -155,12 +155,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/documents/export` | admin:? | generated | — | 2 |
 | POST | `/api/v1/documents/upload` | admin:c | explicit | — | 3 |
 | GET | `/api/v1/erasure-requests` | admin:v | explicit | — | 1 |
-| POST | `/api/v1/erasure-requests` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests` | admin:e | explicit | — | 2 |
 | GET | `/api/v1/erasure-requests/:id` | admin:v | explicit | — | 1 |
-| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | explicit | — | 2 |
 | POST | `/api/v1/erasure-requests/:id/identify` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/erasure-requests/:id/refuse` | admin:e | explicit | — | 1 |
-| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | explicit | — | 2 |
 | POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/feature-flags` | — | explicit | — | 6 |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | explicit | — | 1 |
@@ -206,13 +206,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
 | GET | `/api/v1/notifications/export` | dashboard:? | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
-| DELETE | `/api/v1/org-decisions/:key` | — | explicit | — | 2 |
-| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | explicit | — | 14 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 3 |
+| DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 15 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 4 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 4 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 8 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |
@@ -301,12 +301,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 3 |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 3 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 4 |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 4 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 4 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 5 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 4 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 2 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 4 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 5 |
 | GET | `/health` | — | explicit | — | 5 |
 | GET | `/ready` | — | explicit | — | 3 |
 

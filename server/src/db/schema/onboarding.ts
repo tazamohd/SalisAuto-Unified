@@ -6,6 +6,7 @@ import {
   type AnyPgColumn,
   boolean,
   date,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -110,6 +111,10 @@ export const garageApplications = pgTable('garage_applications', {
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   version: integer('version').notNull().default(1),
 }, (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('garage_applications_org_id_key').on(t.orgId, t.id),
   /* One live registration per commercial registration number, platform-wide
    * (`drizzle/0180`, after `0179` checked the data). A database index and not a route-side lookup because RLS
    * hides other tenants' rows from a tenant-scoped read, and because only an
@@ -138,6 +143,13 @@ export const organizationActivities = pgTable(
     activityCode: varchar('activity_code', { length: 48 }).notNull(),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `application_id`. */
+    application: foreignKey({
+      name: 'organization_activities_application_fk',
+      columns: [t.orgId, t.applicationId],
+      foreignColumns: [garageApplications.orgId, garageApplications.id],
+    }).onDelete('restrict'),
     byOrg: index('organization_activities_org_idx').on(t.orgId, t.applicationId),
     onePerRegistration: uniqueIndex('organization_activities_key')
       .on(t.applicationId, t.activityCode)
@@ -167,6 +179,13 @@ export const organizationLicences = pgTable(
     activityCode: varchar('activity_code', { length: 48 }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `application_id`. */
+    application: foreignKey({
+      name: 'organization_licences_application_fk',
+      columns: [t.orgId, t.applicationId],
+      foreignColumns: [garageApplications.orgId, garageApplications.id],
+    }).onDelete('restrict'),
     byOrg: index('organization_licences_org_idx').on(t.orgId, t.applicationId),
     byExpiry: index('organization_licences_expiry_idx').on(t.orgId, t.expiresOn),
   }),
@@ -198,6 +217,13 @@ export const organizationRepresentatives = pgTable(
     adminPermissions: jsonb('admin_permissions').$type<string[]>().notNull().default([]),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `application_id`. */
+    application: foreignKey({
+      name: 'organization_representatives_application_fk',
+      columns: [t.orgId, t.applicationId],
+      foreignColumns: [garageApplications.orgId, garageApplications.id],
+    }).onDelete('restrict'),
     byOrg: index('organization_representatives_org_idx').on(t.orgId, t.applicationId),
     onePerRegistration: uniqueIndex('organization_representatives_key')
       .on(t.applicationId)
@@ -238,6 +264,13 @@ export const organizationVerificationStates = pgTable(
     source: varchar('source', { length: 16 }),
   },
   (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `application_id`. */
+    application: foreignKey({
+      name: 'organization_verification_states_application_fk',
+      columns: [t.orgId, t.applicationId],
+      foreignColumns: [garageApplications.orgId, garageApplications.id],
+    }).onDelete('restrict'),
     byOrg: index('organization_verification_states_org_idx').on(t.orgId, t.applicationId),
     queue: index('organization_verification_states_queue_idx').on(t.state, t.status),
     onePerState: uniqueIndex('organization_verification_states_key')

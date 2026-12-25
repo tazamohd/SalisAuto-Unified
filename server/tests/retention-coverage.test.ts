@@ -117,6 +117,15 @@ async function seedSubject(): Promise<Seeded> {
               ${SUBJECT_NAME}, ${vehicleId}, ${`Toyota Camry · ${plate}`}, 'Brake service', 'received')`)
 
     await tx.execute(sql`
+      insert into arrival_signoffs (id, org_id, branch_id, job_card_id, signed_by_name, signature_svg_path, agreed_at, condition)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCardId}, ${SUBJECT_NAME}, 'M 1 1 L 9 9', now(), '{}'::jsonb)`)
+
+    await tx.execute(sql`
+      insert into delivery_signoffs (id, org_id, branch_id, job_card_id, signed_by_name, agreed_at, storage_key, mime_type, size_bytes)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCardId}, ${SUBJECT_NAME}, now(),
+              ${`${SEED.orgId}/${ulid()}.png`}, 'image/png', 9)`)
+
+    await tx.execute(sql`
       insert into gate_passes (id, org_id, branch_id, job_card_id, code, expires_at, customer_name, vehicle_label, job_card_code)
       values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobCardId}, ${`GP${customerId.slice(-6)}`},
               now() + interval '2 days', ${SUBJECT_NAME}, ${`Toyota Camry · ${plate}`}, ${`ZZX${customerId.slice(-5)}`})`)
@@ -421,5 +430,34 @@ describe('a subject erasure leaves the person nowhere', () => {
         'gate_passes carries no customer_id; the subquery through job_cards is what finds it',
       ).toBeGreaterThan(0)
     })
+  })
+
+  it('reaches an arrival signature on a deleted card, after the card was erased, and archives it first', async () => {
+    const seeded = await seedSubject()
+    await withTenant(appDb.db, principal(), async (tx) => {
+      const card = eraserFor('job_card_contact')
+      const plan = await card.plan(tx, { subjectIds: [seeded.customerId] })
+      await card.apply(tx, plan, 'anonymise', { kind: 'erasure_request', requestId: ulid() })
+    })
+    await platform((tx) => tx.execute(sql`update job_cards set deleted_at = now() where customer_id = ${seeded.customerId}`))
+
+    const signature = eraserFor('arrival_signature')
+    await withTenant(appDb.db, principal(), async (tx) => {
+      const plan = await signature.plan(tx, { subjectIds: [seeded.customerId] })
+      expect(plan.sourceIds).toHaveLength(1)
+      const outcome = await signature.apply(tx, plan, 'archive', { kind: 'erasure_request', requestId: ulid() })
+      expect(outcome.rowsAffected).toBe(1)
+    })
+    const rows = (await platform((tx) =>
+      tx.execute(sql`
+        select s.signed_by_name, s.signature_svg_path, e.snapshot::text as snapshot
+          from arrival_signoffs s
+          join job_cards j on j.id = s.job_card_id
+          join retention_erasures e on e.source_id = s.id
+         where j.customer_id = ${seeded.customerId}`),
+    )) as unknown as { signed_by_name: string; signature_svg_path: string | null; snapshot: string }[]
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ signed_by_name: 'Erased customer', signature_svg_path: null })
+    expect(rows[0]!.snapshot).toContain('M 1 1 L 9 9')
   })
 })

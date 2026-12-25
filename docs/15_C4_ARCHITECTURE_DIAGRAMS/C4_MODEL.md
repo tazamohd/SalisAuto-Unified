@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1574 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1603 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>290 tables<br/>Row-level security on 320<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>295 tables<br/>Row-level security on 325<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>757 generated routes<br/>from registry.ts"]
-    explicit["817 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>760 generated routes<br/>from registry.ts"]
+    explicit["843 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -121,27 +121,28 @@ sequenceDiagram
 
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
-| accounting | 149 | CAP-ACCOUNTING |
+| accounting | 143 | CAP-ACCOUNTING |
 | admin | 85 | CAP-PLATFORM |
 | ai | 35 | CAP-AI |
 | aiadmin | 16 | CAP-AI |
 | appointments | 29 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 3 | CAP-GOVERNANCE |
-| auth | 40 | CAP-IDENTITY |
+| auth | 48 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
 | crm | 95 | CAP-CRM |
 | customers | 34 | CAP-CUSTOMERS |
 | dashboard | 23 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 47 | CAP-WORKSHOP |
+| estimates | 50 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
-| hr | 84 | CAP-HR |
+| expenses | 8 | CAP-ACCOUNTING |
+| hr | 85 | CAP-HR |
 | insurance | 102 | CAP-ACCOUNTING |
 | inventory | 75 | CAP-INVENTORY |
-| invoices | 37 | CAP-BILLING |
-| jobcards | 208 | CAP-WORKSHOP |
+| invoices | 38 | CAP-BILLING |
+| jobcards | 221 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
 | payments | 23 | CAP-BILLING |
 | performance | 12 | CAP-HR |
@@ -153,6 +154,7 @@ sequenceDiagram
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |
 | settings | 34 | CAP-PLATFORM |
+| signonbehalf | 1 | CAP-WORKSHOP |
 | superadmin | 2 | CAP-PLATFORM |
 | technicians | 13 | CAP-HR |
 | timeclock | 24 | CAP-HR |

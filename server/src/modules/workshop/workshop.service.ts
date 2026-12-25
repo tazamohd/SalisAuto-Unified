@@ -17,6 +17,8 @@ import { ulid } from 'ulid'
 import {
   checkInPolicy,
   FUEL_LEVEL_EIGHTHS,
+  type ArrivalCondition,
+  type ArrivalSignature,
   type CheckInPolicy,
   type ExpectedSource,
   type JobAssignBody,
@@ -25,6 +27,7 @@ import {
 } from '@salis/contract'
 import {
   checkCheckInPolicy,
+  checkPromisedTime,
   checkQcIndependence,
   checkStageTransition,
   type RuleFailure,
@@ -57,6 +60,7 @@ export interface CheckInIntake {
   belongings?: string[]
   addOnsAccepted?: string[]
   reportedIssues?: string | null
+  promisedAt?: Date
 }
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
@@ -287,10 +291,59 @@ export async function transitionJob(
     })
   }
 
-  return flow.moveStage(tx, principal, before, input.to, {
+  const moved = await flow.moveStage(tx, principal, before, input.to, {
     reason: input.reason ?? null,
     meta,
     intake,
+  })
+  if (input.intake?.signature) {
+    await recordArrivalSignoff(tx, principal, moved.after, input.intake.signature, meta)
+  }
+  return moved
+}
+
+/** Stores the customer's signature with a copy of the condition it covers, read
+ *  from the card and its walkaround as they stand inside this transaction — not
+ *  from what the caller says they are. The audit row names the card and the
+ *  time only: the log cannot be changed, so it holds nothing an erasure must
+ *  be able to reach. */
+async function recordArrivalSignoff(
+  tx: Tx,
+  principal: Principal,
+  job: JobRow,
+  signature: ArrivalSignature,
+  meta: AuditMeta,
+): Promise<void> {
+  const damage = await repo.checkInDamage(tx, job.id)
+  const walkaround = await repo.countWalkaround(tx, job.id)
+  const condition: ArrivalCondition = {
+    odometerKm: job.odometerKm,
+    fuelEighths: job.fuelEighths,
+    belongings: job.belongings ?? [],
+    reportedIssues: job.reportedIssues,
+    damage,
+    photoCount: Number(walkaround?.photos ?? 0),
+    photoMarks: Number(walkaround?.marks ?? 0),
+  }
+  const row = await repo.insertArrivalSignoff(tx, {
+    id: ulid(),
+    orgId: job.orgId,
+    branchId: job.branchId,
+    jobCardId: job.id,
+    signedByName: signature.signedByName,
+    signatureSvgPath: signature.svgPath,
+    agreedAt: new Date(),
+    condition,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'create',
+    entity: 'arrival_signoff',
+    entityId: row.id,
+    after: { jobCardId: job.id, agreedAt: row.agreedAt },
+    ...meta,
   })
 }
 
@@ -314,12 +367,18 @@ function checkInIntakeColumns(
       'intake',
     )
   }
+  const promisedAt = intake.promisedAt === undefined ? undefined : new Date(intake.promisedAt)
+  if (promisedAt) {
+    const failure = checkPromisedTime(promisedAt, new Date())
+    if (failure) throw ruleViolated(failure.message, 'intake.promisedAt')
+  }
   return {
     ...(typeof intake.odometerKm === 'number' ? { odometerKm: intake.odometerKm } : {}),
     ...(intake.fuelLevel !== undefined ? { fuelEighths: FUEL_LEVEL_EIGHTHS[intake.fuelLevel] } : {}),
     ...(intake.belongings !== undefined ? { belongings: [...intake.belongings] } : {}),
     ...(intake.addOnsAccepted !== undefined ? { addOnsAccepted: [...intake.addOnsAccepted] } : {}),
     ...(intake.reportedIssues !== undefined ? { reportedIssues: intake.reportedIssues } : {}),
+    ...(promisedAt ? { promisedAt } : {}),
   }
 }
 

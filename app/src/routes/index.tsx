@@ -277,6 +277,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Video-Estimates',
     'Routing-Optimizer',
     'OEM-Software-Subscriptions',
+    'BookAppointment',
+  ]),
+  'workshop-ops': lazyBarrel(() => import('@/screens/domains/workshop-ops'), [
     // ── BLK-013 wave 2 · pack AC ──
     'Service-Bay-Dashboard',
     'Computer-Vision-QC',
@@ -287,14 +290,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'Tire-Management',
     'Vehicle-Storage',
     'Live-Service-Tracking',
-    // ── BLK-013 wave 2 · pack AH1 ──
-    // Quality-Control graduated from the feature kit to its real screen.
-    'Quality-Control',
     // ── CC-10 · workshop floor (routed below, in FLOOR_ROUTES) ──
     'Blocked-Work',
     'Reception-Queue',
     'Floor-Board',
-    'BookAppointment',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',

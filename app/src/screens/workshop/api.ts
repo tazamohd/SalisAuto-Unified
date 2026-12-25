@@ -311,12 +311,35 @@ export interface EstimateLineRow {
 }
 
 export interface EstimateLineInput {
+  /** The stored line this one still is; left out for a new line. */
+  id?: string
+  /** The inspection finding a new line is raised for. */
+  findingId?: string
   description: string
   descriptionAr?: string
   kind: 'part' | 'labour'
   qty: number
   unitPriceHalalas: number
   partSku?: string
+}
+
+/** A stored line, the estimate's or a canned job's, as the write takes it. */
+export function lineToInput(row: {
+  description: string
+  descriptionAr?: string | null
+  kind: string
+  qty: number
+  unitPriceHalalas: number
+  partSku?: string | null
+}): EstimateLineInput {
+  return {
+    description: row.description,
+    descriptionAr: row.descriptionAr ?? undefined,
+    kind: row.kind === 'labour' ? 'labour' : 'part',
+    qty: row.qty,
+    unitPriceHalalas: row.unitPriceHalalas,
+    partSku: row.partSku ?? undefined,
+  }
 }
 
 function patch<TResult>(path: string, body: unknown): Promise<TResult> {
@@ -339,6 +362,16 @@ function patch<TResult>(path: string, body: unknown): Promise<TResult> {
  *  need a new endpoint, replacing needs none. */
 export function replaceEstimateLines(ref: string, lines: EstimateLineInput[]): Promise<Record<string, unknown>> {
   return patch(`estimates/${encodeURIComponent(ref)}`, { lines })
+}
+
+/** Sets the last instant the quoted price holds. `reopen` takes an estimate
+ *  marked expired back to draft in the same write. */
+export function setEstimateValidity(
+  ref: string,
+  validUntil: string,
+  reopen: boolean,
+): Promise<Record<string, unknown>> {
+  return patch(`estimates/${encodeURIComponent(ref)}`, { validUntil, ...(reopen ? { status: 'draft' } : {}) })
 }
 
 /** What to put in front of the user when a stage change is refused.
@@ -396,6 +429,8 @@ export interface JobWorkLine {
   done: boolean
   doneAt: string | null
   doneBy: string | null
+  /** The name behind `doneBy`, which is an account id. */
+  doneByName: string | null
   note: string | null
 }
 
@@ -403,6 +438,11 @@ export interface JobWorkLines {
   jobCardId: string
   stage: string
   rows: JobWorkLine[]
+  /** Work the customer said no to on this card, and has not approved since. */
+  declined: { id: string; description: string; descriptionAr: string | null }[]
+  /** Net minutes of the timers already stopped on the card that this reader
+   *  may see. A timer still live is not in it. */
+  loggedMinutes: number
 }
 
 /** `GET /jobs/:id/work-lines` — the live lines of the card's approved estimates. */

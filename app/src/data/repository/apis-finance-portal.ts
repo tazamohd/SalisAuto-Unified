@@ -695,9 +695,9 @@ export interface SupplierOverview {
 /** The technician's own job counts (4.3.1).
  *
  *  `assigned` is the one figure: the job cards assigned to this technician
- *  that are still open. A cancelled card is not an open assignment, so it is
- *  the one status left out — and the server says which, rather than leaving
- *  a reader to infer it. */
+ *  that are still open. Finished (completed or delivered) and cancelled cards
+ *  are not open assignments, so they are left out — and the server says which,
+ *  rather than leaving a reader to infer it. */
 export interface TechnicianJobSummary {
   technicianId: string
   assigned: number
@@ -831,6 +831,7 @@ export type OrgDecisionInputSpec =
       unit: 'halalas' | 'bps' | 'tenths' | 'days' | 'minutes' | 'month' | 'count'
     }
   | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
+  | { kind: 'paymentTerm' }
   | { kind: 'json' }
 
 /** `GET /org-decisions` rows as the settings editor reads them: the catalog

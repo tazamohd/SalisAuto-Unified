@@ -189,7 +189,7 @@ function JobTimerCard({
           ) : null}
           <Button size="lg" disabled={busy} onClick={onStop}>
             <Icon name="LogOut" size={16} />
-            {t('Stop')}
+            {t('Stop timer')}
           </Button>
         </div>
       </div>

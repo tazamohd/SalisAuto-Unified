@@ -1,6 +1,7 @@
 /** The approved work on a job card, line by line (workshop flow phase 4).
  *
- *    GET   /jobs/:id/work-lines                  jobcards:v  the approved lines and which are done
+ *    GET   /jobs/:id/work-lines                  jobcards:v  the approved lines and which are done,
+ *                                                          what was declined, time logged
  *    POST  /jobs/:id/work-lines/:lineId/done     jobcards:e  mark a line done (at repair)
  *    POST  /jobs/:id/work-lines/:lineId/undone   jobcards:e  take it back (at repair)
  *
