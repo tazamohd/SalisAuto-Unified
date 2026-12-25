@@ -3199,6 +3199,10 @@ reminders, service tiles and the board's confirmation. What still differs:
   them in when tapped. The two fields stay, so a person can choose others.
 - **Reminders go on the workshop's reminder list.** Nothing sends them by itself, and the page says
   staff do. They need a customer on record, and are not offered for a repeating booking.
+- **No confirmation is sent to the customer.** The board's last screen says one was sent, by WhatsApp
+  on the phone. Booking sends nothing, so the page says only that the booking is made.
+- **Customer on a phone.** The board shows a short row with "Change". The page keeps the search field,
+  with the customer's card under it.
 - **Confirm stays enabled.** Pressed too early it names and focuses the first gap; the board greys it.
 - **Day and time** are one section on a phone, and the bay and technician sit in it. Phone day tiles
   are wider than the board's to fit both calendars.
