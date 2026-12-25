@@ -241,7 +241,7 @@ const lastLines = (proc, n = 3) =>
 async function canConnect(url) {
   let postgres
   try {
-    postgres = createRequire(join(SERVER, 'package.json'))('postgres')
+    postgres = createRequire(join(SERVER, 'package.json'))('postgres').default
   } catch {
     return false
   }
@@ -386,7 +386,7 @@ async function provisionDatabase() {
 async function probeAppRole() {
   let postgres
   try {
-    postgres = createRequire(join(SERVER, 'package.json'))('postgres')
+    postgres = createRequire(join(SERVER, 'package.json'))('postgres').default
   } catch (cause) {
     return { probed: false, reason: `could not load the postgres driver from server/node_modules: ${cause.message}` }
   }
