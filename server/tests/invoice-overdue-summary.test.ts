@@ -180,4 +180,40 @@ describe('GET /invoices/summary — the payable set and the overdue rule (1.1.2,
     expect(otherSummary.payableCount).toBe(payable.length)
     expect(otherSummary.overdueCount).toBe(overdue.length)
   })
+
+  it("judges a customer's own invoices on the organization's day, as it does for staff", async () => {
+    /* Two zones a day apart from Riyadh for different halves of the clock:
+     * between them, one always has a different date from Riyadh now. */
+    const dayIn = (timeZone: string) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())
+    const zone = ['Pacific/Kiritimati', 'Pacific/Pago_Pago'].find((name) => dayIn(name) !== riyadhToday())!
+    const orgToday = dayIn(zone)
+    /* Due on the earlier of the two dates: late by one calendar, not by the other. */
+    const dueDate = [orgToday, riyadhToday()].sort()[0]!
+    const late = isInvoiceOverdue({ dueDate, status: 'unpaid', today: orgToday })
+    expect(isInvoiceOverdue({ dueDate, status: 'unpaid', today: riyadhToday() })).toBe(!late)
+
+    const customer = expectStatus(
+      await api('owner').post('/api/v1/customers', undefined, { name: 'Time Zone Customer', phone: '+966500000557' }),
+      201,
+    ) as { _id: string }
+    const row = await invoiceWith(dueDate, 'unpaid', 'Time Zone Customer')
+    await admin`update invoices set customer_id = ${customer._id} where id = ${row._id}`
+
+    const [before] = await admin<{ id: string; timezone: string | null }[]>`
+      select id, timezone from org_settings where org_id = ${SEED.orgId} and branch_id is null and deleted_at is null`
+    if (before) await admin`update org_settings set timezone = ${zone} where id = ${before.id}`
+    else await admin`insert into org_settings (id, org_id, timezone) values ('01JSETTINGSOVERDUEZONE0001', ${SEED.orgId}, ${zone})`
+    try {
+      const own = expectStatus(
+        await api('customer', { customerId: customer._id }).get('/api/v1/invoices/summary'),
+        200,
+      ) as Summary
+      /* One invoice, their own: the widened lookup did not widen the invoices. */
+      expect(own.payableCount).toBe(1)
+      expect(own.overdueCount).toBe(late ? 1 : 0)
+    } finally {
+      if (before) await admin`update org_settings set timezone = ${before.timezone} where id = ${before.id}`
+      else await admin`delete from org_settings where id = '01JSETTINGSOVERDUEZONE0001'`
+    }
+  })
 })

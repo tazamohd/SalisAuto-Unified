@@ -11,7 +11,7 @@
  */
 import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
-import { orgDay } from '../../db/org-timezone'
+import { orgDayForCaller } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import { num } from './finance-statements.service'
 import * as repo from './finance-reports.repository'
@@ -54,7 +54,8 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
    * still pay. Late is judged on the organization's own day, by the same rule
    * the invoice list uses. */
   const payable = byStatus.filter((row) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(row.status))
-  const overdue = await repo.overdueInvoices(tx, range, status, await orgDay(tx, principal.orgId))
+  const today = await orgDayForCaller(tx, principal)
+  const overdue = await repo.overdueInvoices(tx, range, status, today)
   const billed = byStatus.filter((row) => !excluded.includes(row.status))
   const total = (field: keyof (typeof byStatus)[number]) =>
     billed.reduce((sum, row) => sum + num(row[field] as number), 0)

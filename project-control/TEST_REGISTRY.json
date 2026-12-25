@@ -11,13 +11,13 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1262,
-    "cases": 12041,
+    "suites": 1263,
+    "cases": 12043,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
-      "FINANCIAL_INTEGRITY": 784,
+      "FINANCIAL_INTEGRITY": 786,
       "SECURITY": 364,
       "UNIT_OR_API": 8661,
       "CONTRACT": 716,
@@ -20335,6 +20335,21 @@
         "accountant",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-INVOICES-SUMMARY-REFRESH-TEST-TSX",
+      "file": "app/tests/invoices-summary-refresh.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the invoice summary"
+      ],
+      "cases": [
+        "is read again when the invoices are refreshed, even while still fresh"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
@@ -43077,9 +43092,10 @@
         "counts what is still owed, and the late part of it, by the one rule",
         "counts an invoice already marked overdue as late, whatever its due date",
         "narrows both figures to the dates and the status asked for",
-        "answers the neighbouring tenant about its own invoices only"
+        "answers the neighbouring tenant about its own invoices only",
+        "judges a customer's own invoices on the organization's day, as it does for staff"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": "POST",
@@ -43095,10 +43111,17 @@
           "method": "GET",
           "path": "/api/v1/invoices/summary",
           "norm": "invoices/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
         }
       ],
       "touchesRoles": [
-        "accountant"
+        "accountant",
+        "owner",
+        "customer"
       ]
     },
     {
