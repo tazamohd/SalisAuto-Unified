@@ -200,7 +200,7 @@ references, not run results: this freeze records no pass of its own.
 - **Matrix classes:** 7 EXTERNAL DEPENDENCY and 24 FUTURE screens system-wide.
 - **Customer app:** Insurance, Loans, Marketplace, Wallet (4 screens, 6 endpoints), pending owner decision. Insurance is outside the approved MVP per `GAP-008`.
 - **Website:** 36 marketing content-only screens.
-- **Native iOS and Android** (`D-Native.iOS`, `D-Native.Android`): excluded in the proposed scope (PRD 4.2), decision PENDING.
+- **Native iOS and Android** (`D-Native.iOS`, `D-Native.Android`): the two marketing screens stay outside the freeze. The apps themselves are in the MVP and in both stores at launch (owner, 26 December 2026).
 - **Not named by any journey:** CAP-AI, CAP-CRM, CAP-REPORTING (section 3).
 
 ## 6. Open items this freeze does not close

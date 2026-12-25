@@ -640,8 +640,8 @@
     {
       "path": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
       "section": "08_PRODUCT",
-      "bytes": 17899,
-      "lines": 287,
+      "bytes": 17977,
+      "lines": 286,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3654,8 +3654,8 @@
     {
       "path": "BACKUP_RESTORE.md",
       "section": "(root)",
-      "bytes": 4716,
-      "lines": 107,
+      "bytes": 4570,
+      "lines": 103,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3720,7 +3720,7 @@
     {
       "path": "DISASTER_RECOVERY.md",
       "section": "(root)",
-      "bytes": 3973,
+      "bytes": 3979,
       "lines": 90,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9088,7 +9088,7 @@
     {
       "path": "requirements/prd.md",
       "section": "requirements",
-      "bytes": 51598,
+      "bytes": 51637,
       "lines": 872,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9550,8 +9550,8 @@
     {
       "path": "system/operations/backup-recovery.md",
       "section": "system",
-      "bytes": 8433,
-      "lines": 188,
+      "bytes": 8550,
+      "lines": 190,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
