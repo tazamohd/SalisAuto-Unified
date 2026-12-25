@@ -43,6 +43,7 @@ import { VideoEstimates } from '../workshop/VideoEstimates'
 import { RoutingOptimizer } from '../workshop/RoutingOptimizer'
 import { OemSoftwareSubscriptions } from '../admin/OemSoftwareSubscriptions'
 import { BookAppointment } from '../workshop/BookAppointment'
+import { BookingServices } from '../workshop/BookingServices'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -93,4 +94,5 @@ export const SCREENS: DomainScreens = {
   'OEM-Software-Subscriptions': OemSoftwareSubscriptions,
   // BookAppointment.dc.html — the booking form as a page, routed in FLOOR_ROUTES.
   BookAppointment,
+  'Booking-Services': BookingServices,
 }

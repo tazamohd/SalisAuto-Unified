@@ -297,8 +297,8 @@ export const DATA_CLASSES: readonly DataClass[] = [
     id: 'appointment_contact',
     label: { en: 'Customer name on an appointment', ar: 'اسم العميل في الموعد' },
     description: {
-      en: 'The customer name copied onto a booking, with the vehicle identification number beside it. The plate is kept, as it is on the vehicle record.',
-      ar: 'اسم العميل المنسوخ في الحجز، ومعه رقم هيكل المركبة. تُحفظ اللوحة كما تُحفظ في سجل المركبة.',
+      en: 'The customer name copied onto a booking, the vehicle identification number beside it, and any note taken with the booking. The plate is kept, as it is on the vehicle record.',
+      ar: 'اسم العميل المنسوخ في الحجز، ومعه رقم هيكل المركبة، وأي ملاحظة سُجّلت مع الحجز. تُحفظ اللوحة كما تُحفظ في سجل المركبة.',
     },
     tables: ['appointments'],
     countedFrom: { en: 'the appointment date', ar: 'تاريخ الموعد' },

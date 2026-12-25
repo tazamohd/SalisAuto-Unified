@@ -1,7 +1,7 @@
 /** The booking page books a customer on record for their own car, inside the
  *  workshop's hours, with its reminders (`BookAppointment.dc.html`).
- *  What it saves is read back from the API: the car on file, the suggested
- *  bay, and the reminders on the reminder list. */
+ *  What it saves is read back from the API: the car on file, the services with
+ *  their total, the note, the booking's number, the suggested bay, and the reminders on the reminder list. */
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from './fixtures'
 import type { APIRequestContext } from '@playwright/test'
@@ -50,7 +50,7 @@ test('the front desk books a customer on record, with the suggested bay and remi
     ),
   }
 
-  const [slot] = await freeSlots(request, token, { date, bay: 'Bay 1', count: 1 })
+  const [slot] = await freeSlots(request, token, { date, bay: 'Bay 1', count: 1, durationMins: 90 })
   await signIn(page, E2E_LOGIN.frontdesk)
   await page.goto('/book-appointment')
   const main = page.getByRole('main')
@@ -59,7 +59,13 @@ test('the front desk books a customer on record, with the suggested bay and remi
   await main.getByRole('option', { name: E2E_SEED.customerSalim }).click()
   await expect(main.getByText(E2E_SEED.plateSalim)).toBeVisible()
 
-  await main.getByRole('radio', { name: /^E2E Maintenance/ }).click()
+  /* Two services: 60 + 30 minutes, 450.00 + 180.50. */
+  await main.getByRole('checkbox', { name: /^E2E Maintenance/ }).click()
+  await main.getByRole('checkbox', { name: /^E2E Diagnostics/ }).click()
+  await expect(main.getByLabel(/^Duration/)).toHaveValue('90')
+  const summary = main.getByRole('complementary', { name: 'Summary' })
+  await expect(summary).toContainText('from 630.50 SAR')
+  await summary.getByLabel(/^Notes/).fill('Noise from the front')
   const days = main.getByRole('radiogroup', { name: 'Day' }).getByRole('radio')
   await expect(days.nth(CLOSED_IN)).toHaveAttribute('aria-disabled', 'true')
   await expect(days.nth(CLOSED_IN)).toContainText('Closed')
@@ -92,6 +98,18 @@ test('the front desk books a customer on record, with the suggested bay and remi
     (row) => row.scheduledDate === date && row.time === slot && row.bay === bay && row.plate === E2E_SEED.plateSalim,
   )
   expect(saved, 'the booking is on the list').toBeTruthy()
+  const row = (await (await request.get(`/api/v1/appointments/${saved!._id}`, { headers: desk })).json()) as {
+    svc: string
+    mins: number
+    notes: string
+    number: string
+    estimateHalalas: number
+    services: { label: string }[]
+  }
+  expect(row).toMatchObject({ svc: 'E2E Maintenance + E2E Diagnostics', mins: 90, notes: 'Noise from the front', estimateHalalas: 63050 })
+  expect(row.services.map((service) => service.label)).toEqual(['E2E Maintenance', 'E2E Diagnostics'])
+  expect(row.number).toMatch(/^APT-\d{2}-\d{5,}$/)
+  await expect(main.getByText(row.number)).toBeVisible()
   const { rows } = (await (await request.get('/api/v1/appointment-reminders?status=queued', { headers: desk })).json()) as {
     rows: { appointmentId: string; channel: string; offsetMinutes: number }[]
   }

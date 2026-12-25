@@ -31,6 +31,7 @@
 export * from './repository/types'
 export type {
   AppointmentRow,
+  ServiceCatalogRow,
   ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,

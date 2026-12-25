@@ -8,11 +8,11 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Sources as of:** 2026-12-25
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 86 tables carry money; 155 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 88 tables carry money; 157 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 

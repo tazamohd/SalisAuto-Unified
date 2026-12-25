@@ -138,6 +138,9 @@ export interface SeriesCreateBody {
   vehicleLabel: string
   plate: string
   serviceLabel: string
+  /** The services picked from the workshop's list, in order (0204). */
+  serviceIds?: readonly string[]
+  notes?: string | null
   bay: string
   timeLabel: string
   durationMins: number

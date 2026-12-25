@@ -602,6 +602,7 @@ describe('field-level redaction', () => {
     // WorkshopInspection.tsx (technician-only field) and the generic
     // inspection-findings collection, both gated on jobcards.
     'Inspection internal notes': ['jobcards'],
+    'Booking notes': ['appointments'],
   }
 
   it('hides a field from exactly the roles its rule names', () => {
@@ -647,7 +648,7 @@ describe('field-level redaction', () => {
     expect(dead).toEqual(['Employee salary', 'Branch P&L'])
   })
 
-  it('keeps the eight live rules live — each hides a field from a role that can open the screen', () => {
+  it('keeps the nine live rules live — each hides a field from a role that can open the screen', () => {
     const live: Record<string, string[]> = {}
     for (const rule of FIELD_RULES) {
       const reachable = rule.hidden.filter((role) =>
@@ -675,6 +676,8 @@ describe('field-level redaction', () => {
        * who reads their own job card's findings — ever reaches a screen this
        * rule would need to redact on. */
       'Inspection internal notes': ['customer'],
+      /* A customer reads their own bookings; the note on one is the desk's. */
+      'Booking notes': ['customer'],
     })
   })
 })
@@ -1048,9 +1051,9 @@ describe('fieldRuleIsLive()', () => {
     }
   })
 
-  it('reports the eight live rules as live', () => {
+  it('reports the nine live rules as live', () => {
     const liveFields = FIELD_RULES.filter((r) => !DEFENCE_IN_DEPTH_FIELDS.includes(r.field))
-    expect(liveFields.length).toBe(8)
+    expect(liveFields.length).toBe(9)
     for (const rule of liveFields) {
       expect(fieldRuleIsLive(rule.field), `${rule.field} should be live`).toBe(true)
     }

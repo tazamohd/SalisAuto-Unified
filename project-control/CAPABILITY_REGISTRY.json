@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 471,
-    "screensTotal": 471,
-    "endpointsMapped": 1601,
-    "endpointsTotal": 1601
+    "screensMapped": 472,
+    "screensTotal": 472,
+    "endpointsMapped": 1610,
+    "endpointsTotal": 1610
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 300,
+      "endpointCount": 309,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -306,6 +306,15 @@
         "API-SERVICEBAYS-POSTBULK-DELETE",
         "API-SERVICEBAYS-POSTBULK-UPDATE",
         "API-SERVICEBAYS-GETEXPORT",
+        "API-SERVICECATALOG-GET-LIST",
+        "API-SERVICECATALOG-POST-LIST",
+        "API-SERVICECATALOG-DELETEID",
+        "API-SERVICECATALOG-GETID",
+        "API-SERVICECATALOG-PATCHID",
+        "API-GET-SERVICE-CATALOG-ID-HISTORY",
+        "API-SERVICECATALOG-POSTBULK-DELETE",
+        "API-SERVICECATALOG-POSTBULK-UPDATE",
+        "API-SERVICECATALOG-GETEXPORT",
         "API-SERVICES-GET-LIST",
         "API-SERVICES-GETID",
         "API-GET-SERVICES-ID-HISTORY",
@@ -2520,7 +2529,7 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 57,
+      "screenCount": 58,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
@@ -2549,6 +2558,7 @@
         "D-SystemIntegrations",
         "D-Templates",
         "D-UsersTeams",
+        "D-Booking-Services",
         "D-Notification-Settings",
         "D-System-Status",
         "F-001",
@@ -2580,7 +2590,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 52,
+      "dataBackedScreens": 53,
       "entities": [
         "departments",
         "branches",

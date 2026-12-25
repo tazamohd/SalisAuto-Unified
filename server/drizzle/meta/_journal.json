@@ -1427,6 +1427,13 @@
       "when": 1795709982160,
       "tag": "0203_invoice_estimate_release",
       "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1795710042160,
+      "tag": "0204_booking_services",
+      "breakpoints": true
     }
   ]
 }

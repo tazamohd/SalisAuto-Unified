@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-1314 spec files containing 12536 test cases.
+1317 spec files containing 12570 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 961 | 9095 | Handler behaviour, repository seam, presentation |
-| E2E | 145 | 974 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 963 | 9128 | Handler behaviour, repository seam, presentation |
+| E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 78 | 805 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 61 | 749 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 440 | 5563 |
-| app | 665 | 5477 |
-| browser | 164 | 1106 |
+| server | 441 | 5581 |
+| app | 666 | 5492 |
+| browser | 165 | 1107 |
 
 ## Suites
 
@@ -75,6 +75,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/api-003-blocked-work.spec.ts` | E2E | 2 | parts, advisor |
 | `app/e2e/live/book-appointment.spec.ts` | E2E | 1 | owner, frontdesk |
 | `app/e2e/live/book-demo.spec.ts` | E2E | 5 | — |
+| `app/e2e/live/booking-services.spec.ts` | E2E | 1 | frontdesk |
 | `app/e2e/live/branch-create.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/customer-persistence.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/deep-page.spec.ts` | E2E | 3 | — |
@@ -313,8 +314,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/billing/SalesManagement.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/board-approvals-roles-gaps.test.tsx` | UNIT_OR_API | 12 | owner |
 | `app/tests/component/board-page-phone.test.tsx` | UNIT_OR_API | 8 | — |
-| `app/tests/component/book-appointment-page.test.tsx` | UNIT_OR_API | 17 | owner |
+| `app/tests/component/book-appointment-page.test.tsx` | UNIT_OR_API | 25 | owner |
 | `app/tests/component/booking-availability.test.ts` | UNIT_OR_API | 11 | — |
+| `app/tests/component/booking-services.test.tsx` | UNIT_OR_API | 6 | manager, owner, advisor |
 | `app/tests/component/Button.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/call-center-logs.test.tsx` | UNIT_OR_API | 9 | callcenter, frontdesk, manager |
 | `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 8 | callcenter, owner |
@@ -565,7 +567,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/training-lms.test.tsx` | UNIT_OR_API | 6 | hr, technician |
 | `app/tests/component/TriStateControl.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/ux-states-live.test.tsx` | UNIT_OR_API | 4 | owner, accountant |
-| `app/tests/component/ux-states.test.tsx` | UNIT_OR_API | 28 | owner, manager, technician, customer, accountant, advisor, parts, procurement |
+| `app/tests/component/ux-states.test.tsx` | UNIT_OR_API | 29 | owner, manager, technician, customer, accountant, advisor, parts, procurement |
 | `app/tests/component/ValidationSummary.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/vehicle-checklist.test.tsx` | UNIT_OR_API | 10 | advisor, owner |
 | `app/tests/component/vehicle-cost-report.test.tsx` | UNIT_OR_API | 7 | accountant |
@@ -943,6 +945,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/appointment-bay-link.test.ts` | UNIT_OR_API | 11 | advisor |
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/appointment-series.test.ts` | UNIT_OR_API | 16 | advisor, technician, customer, owner |
+| `server/tests/appointment-services.test.ts` | UNIT_OR_API | 18 | owner, manager, advisor, customer |
 | `server/tests/approval-link-review.test.ts` | UNIT_OR_API | 12 | test, advisor, owner |
 | `server/tests/approval-link-sign-contract.test.ts` | CONTRACT | 10 | — |
 | `server/tests/approval-links.test.ts` | UNIT_OR_API | 15 | test |

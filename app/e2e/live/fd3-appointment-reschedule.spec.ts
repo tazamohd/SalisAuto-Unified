@@ -60,7 +60,7 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     // the no-JS path, and the stable one for a spec.
     await dialog.locator('select[name="vehicleBrand"]').selectOption('toyota')
     await dialog.locator('select[name="vehicleYear"]').selectOption('2023')
-    await dialog.getByLabel('Service').selectOption({ label: 'E2E Maintenance' })
+    await dialog.getByRole('checkbox', { name: /^E2E Maintenance/ }).click()
     await dialog.getByRole('textbox', { name: 'Date', exact: true }).fill(date)
     await dialog.getByLabel('Time').selectOption(slot)
     // The seeded active bay now uses a native selector with its bilingual label.

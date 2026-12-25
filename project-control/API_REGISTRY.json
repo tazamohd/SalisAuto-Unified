@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1601,
-    "generated": 760,
-    "explicit": 841,
+    "endpoints": 1610,
+    "generated": 768,
+    "explicit": 842,
     "unauthenticated": 36,
-    "withPermissionGuard": 1490,
+    "withPermissionGuard": 1499,
     "withOtherNamedGuard": 23,
     "idempotent": 21,
-    "withTests": 1600
+    "withTests": 1606
   },
   "collections": [
     {
@@ -858,6 +858,7 @@
       "module": "appointments",
       "entity": "appointment",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -889,6 +890,31 @@
         "appointment.timeLabel",
         "jobCard.vehicleYear"
       ]
+    },
+    {
+      "key": "serviceCatalog",
+      "path": "service-catalog",
+      "table": "services",
+      "module": "appointments",
+      "entity": "service",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "writable": true,
+      "bespoke": false,
+      "deletable": true,
+      "contracts": []
     },
     {
       "key": "appointmentSeries",
@@ -11457,6 +11483,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
       ]
     },
@@ -11759,6 +11786,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -11795,6 +11823,7 @@
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
@@ -11826,6 +11855,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -11864,6 +11894,7 @@
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-DOD-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
@@ -11899,6 +11930,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -11951,6 +11983,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -11978,7 +12011,9 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
@@ -12007,6 +12042,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -12036,6 +12072,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPOINTMENT-BAY-CLASH-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
@@ -12111,6 +12148,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
@@ -12147,6 +12185,7 @@
       "tests": [
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
         "TS-SERVER-TESTS-APPOINTMENT-SERIES-TEST-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -12219,6 +12258,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -12271,6 +12311,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -12323,6 +12364,7 @@
       "entity": "appointment",
       "table": "appointments",
       "search": [
+        "number",
         "customerName",
         "vehicleLabel",
         "plate",
@@ -12350,7 +12392,9 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-BOOK-APPOINTMENT-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
@@ -56939,6 +56983,320 @@
       ]
     },
     {
+      "id": "API-SERVICECATALOG-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/service-catalog",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "List the collection with search, sort, filter and pagination — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-SERVICECATALOG-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/service-catalog",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "Create one row — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-APP-E2E-LIVE-BOOKING-SERVICES-SPEC-TS",
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-SERVICECATALOG-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/service-catalog/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "Soft-delete one row — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-SERVICECATALOG-GETID",
+      "method": "GET",
+      "path": "/api/v1/service-catalog/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "Read one row by ULID or business code — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-SERVICECATALOG-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/service-catalog/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "Update one row (optimistic concurrency on version) — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-SERVICE-CATALOG-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/service-catalog/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "(dynamic: module)",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": []
+    },
+    {
+      "id": "API-SERVICECATALOG-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/service-catalog/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "Soft-delete many rows — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": []
+    },
+    {
+      "id": "API-SERVICECATALOG-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/service-catalog/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "Apply one patch to many rows — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": []
+    },
+    {
+      "id": "API-SERVICECATALOG-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/service-catalog/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "appointments",
+      "contracts": [],
+      "purpose": "Export the filtered collection as a file — service.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "appointments",
+      "permissionAction": null,
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "service",
+      "table": "services",
+      "search": [
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "label",
+        "createdAt"
+      ],
+      "filterable": [],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-SERVICE-REMINDERS",
       "method": "GET",
       "path": "/api/v1/service-reminders",
@@ -57116,6 +57474,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS"

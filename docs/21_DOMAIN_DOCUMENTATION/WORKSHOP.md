@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 300 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 309 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
@@ -42,8 +42,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `services` | 11 | yes | yes | yes | yes | — |
-| `appointments` | 30 | yes | yes | yes | yes | — |
+| `services` | 14 | yes | yes | yes | yes | `price_halalas` |
+| `appointments` | 32 | yes | yes | yes | yes | — |
 | `estimates` | 33 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
 
 ### Relationships
@@ -83,7 +83,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/appointment-reminders` | appointments:v | explicit | — | 2 |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series` | appointments:? | generated | — | 2 |
-| POST | `/api/v1/appointment-series` | appointments:c | explicit | — | 3 |
+| POST | `/api/v1/appointment-series` | appointments:c | explicit | — | 4 |
 | GET | `/api/v1/appointment-series/:id` | appointments:? | generated | — | 1 |
 | POST | `/api/v1/appointment-series/:id/end` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/:id/history` | appointments:v | explicit | — | 1 |
@@ -91,18 +91,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
-| GET | `/api/v1/appointments` | appointments:? | generated | — | 18 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 24 |
+| GET | `/api/v1/appointments` | appointments:? | generated | — | 19 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 25 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
-| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 7 |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 5 |
+| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 9 |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 6 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
-| GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 1 |
-| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 12 |
+| GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 2 |
+| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 13 |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | explicit | — | 1 |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:? | generated | — | 3 |
 | POST | `/api/v1/appointments/bulk-update` | appointments:? | generated | — | 3 |
-| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 6 |
+| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 8 |
 | GET | `/api/v1/arrival-signoffs` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/arrival-signoffs/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/arrival-signoffs/:id/history` | jobcards:v | explicit | — | **0** |
@@ -309,7 +309,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/service-bays/bulk-delete` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/service-bays/bulk-update` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/service-bays/export` | jobcards:? | generated | — | 2 |
-| GET | `/api/v1/services` | jobcards:? | generated | — | 3 |
+| GET | `/api/v1/service-catalog` | appointments:? | generated | — | 1 |
+| POST | `/api/v1/service-catalog` | appointments:? | generated | — | 2 |
+| DELETE | `/api/v1/service-catalog/:id` | appointments:? | generated | — | 1 |
+| GET | `/api/v1/service-catalog/:id` | appointments:? | generated | — | 1 |
+| PATCH | `/api/v1/service-catalog/:id` | appointments:? | generated | — | 1 |
+| GET | `/api/v1/service-catalog/:id/history` | appointments:v | explicit | — | **0** |
+| POST | `/api/v1/service-catalog/bulk-delete` | appointments:? | generated | — | **0** |
+| POST | `/api/v1/service-catalog/bulk-update` | appointments:? | generated | — | **0** |
+| GET | `/api/v1/service-catalog/export` | appointments:? | generated | — | 1 |
+| GET | `/api/v1/services` | jobcards:? | generated | — | 4 |
 | GET | `/api/v1/services/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/services/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/services/export` | jobcards:? | generated | — | 2 |
@@ -643,7 +652,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 300 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 309 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 16 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

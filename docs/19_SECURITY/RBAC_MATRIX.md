@@ -7,7 +7,7 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-12-25
 
 41 modules × 15 roles = 615 cells, of which 274 carry at least one grant.
 
@@ -119,3 +119,4 @@ The grant says *which module*. The scope says *which rows*, and it is enforced b
 | Bank account details | بيانات الحساب البنكي | advisor, technician, qc, parts, frontdesk, callcenter, hr, procurement, supplier, customer |
 | Branch P&L | أرباح وخسائر الفرع | advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer |
 | Inspection internal notes | ملاحظات الفحص الداخلية | customer, supplier |
+| Booking notes | ملاحظات الحجز | customer, supplier |

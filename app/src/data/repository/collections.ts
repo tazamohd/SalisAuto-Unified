@@ -24,6 +24,7 @@ import type {
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
+  ServiceCatalogRow,
   ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
@@ -243,6 +244,7 @@ export interface Repository {
    *  people working here. */
   technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean }>
   services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
+  serviceCatalog: Collection<ServiceCatalogRow>
   leads: Collection<WithMeta<(typeof T.LEADS)[number]>>
   opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
   campaigns: Collection<WithMeta<(typeof T.CAMPAIGNS)[number]>>
@@ -389,6 +391,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   /* ── end MM-01 ── */
   fleets: 'fleets',
   services: 'services',
+  serviceCatalog: 'service-catalog',
   jobs: 'jobs',
   appointments: 'appointments',
   estimates: 'estimates',

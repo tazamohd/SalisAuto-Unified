@@ -11,22 +11,22 @@
     }
   },
   "totals": {
-    "screens": 471,
-    "endpoints": 1601,
+    "screens": 472,
+    "endpoints": 1610,
     "byDeliveryClass": {
-      "DONE": 410,
+      "DONE": 411,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 9,
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 304,
+      "MVP": 305,
       "FULL": 139,
       "REFERENCE": 28
     },
     "byCapability": {
       "CAP-IDENTITY": 30,
-      "CAP-PLATFORM": 57,
+      "CAP-PLATFORM": 58,
       "CAP-AI": 22,
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
@@ -46,7 +46,7 @@
     },
     "bySurface": {
       "auth": 30,
-      "app": 345,
+      "app": 346,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -58,13 +58,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 471,
-      "attributed": 471,
+      "total": 472,
+      "attributed": 472,
       "ok": true
     },
     "endpoints": {
-      "total": 1601,
-      "attributed": 1601,
+      "total": 1610,
+      "attributed": 1610,
       "ok": true
     },
     "surfaces": [
@@ -4106,6 +4106,22 @@
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
       "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Booking-Services",
+      "capability": "CAP-PLATFORM",
+      "surface": "app",
+      "module": "settings",
+      "route": "/booking-services",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "CORE",
       "sliceScope": "MVP_REQUIRED",
       "journeys": []
     },

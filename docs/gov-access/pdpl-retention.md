@@ -240,7 +240,9 @@ somebody typed, and the coverage test cannot see that, because it seeds the
 subject's details only where the product itself copies them. **Decided by the
 product owner, 2026-12-24:** erasure keeps the text of the notes on the card, as
 the workshop's record of the job. The complaint and the work-line note behave the
-same way today. *Question for counsel: is keeping that text defensible when it
+same way today. A booking's note (`appointments.notes`, 0204) is the other kind,
+like an estimate's: what the customer asked for before any work, so
+`appointment_contact` clears it with the name. *Question for counsel: is keeping that text defensible when it
 names the customer?*
 
 Also recorded for completeness: `otp_challenges.destination` holds the address a

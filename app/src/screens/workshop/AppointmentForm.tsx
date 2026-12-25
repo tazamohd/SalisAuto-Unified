@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
+import { BOOKING_SERVICE_LABEL_MAX, MAX_BOOKING_SERVICES } from '@contract'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { Loading } from '@/components/ui/States'
+import { MonoId } from '@/components/ui/MonoId'
 import {
   Field,
   Form,
@@ -20,7 +23,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
 import { MAX_PAGE_SIZE, useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
-import { appointmentsApi, isLive, remindersApi, RepositoryError, type AppointmentRow, type ServiceBayRow } from '@/data/repository'
+import { appointmentsApi, isLive, remindersApi, RepositoryError, type AppointmentRow, type ServiceBayRow, type ServiceCatalogRow } from '@/data/repository'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
 import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
@@ -39,7 +42,8 @@ import { BookingCustomer, customerSearchTerm, type PickedVehicle } from './Booki
 import { BOOKING_REMINDERS, BookingReminders, reminderAhead, type ReminderChoice } from './BookingReminders'
 import { BookingPageLayout } from './BookingPageLayout'
 import { BookingSlots } from './BookingSlots'
-import { MAX_SERVICE_TILES, ServiceTiles } from './ServiceTiles'
+import { ServiceTiles } from './ServiceTiles'
+import { bookableServices, serviceTotals } from './booking-services'
 
 type Appointment = AppointmentRow
 
@@ -52,8 +56,8 @@ type Appointment = AppointmentRow
  *  the overlap the form sends and the overlap the server checks are the same
  *  arithmetic.
  *
- *  Nothing here is typed that the garage already knows. The service is one of
- *  the garage's own list (`services`), the technician one of its roster
+ *  Nothing here is typed that the garage already knows. The services are one
+ *  or more of the garage's own list (`serviceCatalog`), the technician one of its roster
  *  (`technicians`, by id so the booking survives a rename), the bay one of its
  *  bays (`serviceBays`, with typing allowed for a garage that has not set them
  *  up), and the customer is looked up as the name is typed. The vehicle is
@@ -82,7 +86,11 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
           message: "The VIN's check digit does not match. One character is misread or mistyped.",
         }),
       ...vehicle,
-      serviceLabel: z.string().trim().min(1, 'Select the service.').max(80),
+      /* One line for whatever was picked; typed only where the garage has no
+       * list yet, and then `serviceIds` is empty. */
+      serviceLabel: z.string().trim().min(1, 'Select the service.').max(BOOKING_SERVICE_LABEL_MAX),
+      serviceIds: z.array(z.string()).max(MAX_BOOKING_SERVICES),
+      notes: z.string().trim().max(1000, 'Keep the note under 1000 characters.'),
       scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
       timeLabel: z.string().trim().refine(isValidTimeLabel, 'Pick a time.'),
       durationMins: z
@@ -217,6 +225,9 @@ export interface BookedSummary {
   timeLabel: string
   /** The bay's name as this reader sees it. */
   bay: string
+  /** `APT-26-00001`. Absent for a repeating booking, whose every date has its
+   *  own number. */
+  number?: string | null
   /** A repeating booking: how many dates were booked, and the ones that
    *  clashed and were not. */
   series?: { booked: number; clashed: readonly string[] }
@@ -278,19 +289,14 @@ export function AppointmentForm({
   const editing = Boolean(existingRecord)
 
   // ── The garage's own lists ────────────────────────────────────────────────
-  const services = useCollection('services')
+  const services = useCollection('serviceCatalog', { pageSize: MAX_PAGE_SIZE })
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE })
 
-  const serviceOptions = useMemo<FieldOption[]>(() => {
-    // `GET /services` presents each row as the design's `[icon, label]` pair.
-    const rows = (services.data ?? []) as unknown as readonly (readonly [string, string])[]
-    const options = rows.map(([, label]) => ({ value: label, label }))
-    // An existing booking's label stays choosable even if the list changed.
-    const current = existingRecord?.svc
-    if (current && !options.some((option) => option.value === current)) options.unshift({ value: current, label: current })
-    return options
-  }, [services.data, existingRecord?.svc])
+  const pickable = useMemo(
+    () => bookableServices((services.data ?? []) as readonly ServiceCatalogRow[], existingRecord?.services),
+    [services.data, existingRecord?.services],
+  )
 
   const technicianOptions = useMemo<FieldOption[]>(() => {
     const rows = (technicians.data ?? []) as readonly (RowOf<'technicians'> & { _id?: string })[]
@@ -347,6 +353,8 @@ export function AppointmentForm({
       vin: existingRecord?.vin ?? '',
       ...vehicleInitialValues(existingRecord),
       serviceLabel: existingRecord?.svc ?? '',
+      serviceIds: (existingRecord?.services ?? []).map((service) => service.serviceId),
+      notes: existingRecord?.notes ?? '',
       scheduledDate: existingRecord?.scheduledDate ?? defaultDate ?? '',
       timeLabel: existingRecord?.time ?? '',
       durationMins: existingRecord?.mins != null ? String(existingRecord.mins) : '60',
@@ -371,6 +379,8 @@ export function AppointmentForm({
         repeat,
         repeatUntil,
         onConflict,
+        serviceIds,
+        notes,
         ...rest
       } = values
       const technician = technicianOptions.find((option) => option.value === technicianId)
@@ -392,6 +402,10 @@ export function AppointmentForm({
         ...rest,
         plate: values.plate.toUpperCase(),
         startMinute,
+        notes: notes || null,
+        /* Only when they were picked here: an edit that leaves the services
+         * alone keeps each at the price it was booked. */
+        ...(serviceIds.length > 0 && (!editing || form.dirtyFields.serviceIds) ? { serviceIds } : {}),
         ...vehicle,
         vin: normalisedVin || null,
         customerId,
@@ -411,6 +425,7 @@ export function AppointmentForm({
       } as unknown as Partial<RowOf<'appointments'>>
 
       let bookedId: string | undefined
+      let bookedNumber: string | null | undefined
       let seriesResult: BookedSummary['series']
       try {
         if (existingRecord) {
@@ -431,6 +446,8 @@ export function AppointmentForm({
             vehicleLabel: vehicle.vehicleLabel ?? '',
             plate: values.plate.toUpperCase(),
             serviceLabel: values.serviceLabel,
+            ...(serviceIds.length > 0 ? { serviceIds } : {}),
+            notes: notes || null,
             bay: values.bay,
             timeLabel: values.timeLabel,
             durationMins: values.durationMins,
@@ -456,11 +473,17 @@ export function AppointmentForm({
           seriesResult = { booked: series.booked, clashed: series.conflicts.map((conflict) => conflict.date) }
           toast.show({ title: t('Recurring booking made'), description: seriesOutcome(seriesResult, t) })
         } else {
-          bookedId = rowId(await create.mutateAsync({ input }))
+          const made = await create.mutateAsync({ input })
+          bookedId = rowId(made)
+          bookedNumber = made.number
         }
       } catch (cause) {
         if (cause instanceof RepositoryError) {
-          if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
+          /* A refused service is shown where the services are picked. */
+          if (cause.field) {
+            const field = cause.field === 'serviceIds' ? 'serviceLabel' : cause.field
+            throw new ServerValidationError({ [field]: cause.message })
+          }
           throw new Error(cause.message)
         }
         throw cause
@@ -487,6 +510,7 @@ export function AppointmentForm({
           scheduledDate: values.scheduledDate,
           timeLabel: values.timeLabel,
           bay: bookableBays.find((bay) => bay.name === values.bay)?.label ?? values.bay,
+          number: bookedNumber,
           series: seriesResult,
           reminders: {
             added: kept.filter((result) => result.status === 'fulfilled').length,
@@ -623,28 +647,27 @@ export function AppointmentForm({
     </>
   )
 
-  /* The garage's own list when it has one. A garage that has not set one up
-   * yet — every newly registered one, since registration creates no services
-   * and the collection is read-only — would face a required select with
-   * nothing in it, so there the field takes typing, the way the bay does. */
-  const serviceRows = (services.data ?? []) as unknown as readonly (readonly [string, string])[]
+  /* The garage's own list when it has one. Where it has none the field takes
+   * typing, the way the bay does, rather than being a required choice of
+   * nothing. */
   const serviceField =
-    onPage && serviceRows.length > 0 && serviceRows.length <= MAX_SERVICE_TILES ? (
-      <ServiceTiles services={serviceRows.map(([icon, label]) => ({ icon, label }))} />
+    services.isLoading ? (
+      <Loading label={t('Loading services…')} />
+    ) : pickable.length > 0 ? (
+      <ServiceTiles services={pickable} />
     ) : (
-    <Field
-      name="serviceLabel"
-      label="Service"
-      kind={serviceOptions.length > 0 || services.isLoading ? 'select' : 'combobox'}
-      required
-      options={serviceOptions}
-      placeholder="Select service"
-      hint={
-        serviceOptions.length === 0 && !services.isLoading
-          ? 'This garage has no services listed yet — type the service.'
-          : undefined
-      }
-    />
+      <Field
+        name="serviceLabel"
+        label="Service"
+        kind="combobox"
+        required
+        options={[]}
+        placeholder="Type the service"
+        hint={services.isError ? undefined : 'This garage has no services listed yet — type the service.'}
+      />
+    )
+  const notesField = (
+    <Field name="notes" label="Notes" kind="textarea" rows={3} placeholder="Example: a noise from the front" />
   )
 
   const bayField = bayPicker ?? (
@@ -713,7 +736,7 @@ export function AppointmentForm({
         technicianLabel={technicianOptions.find((option) => option.value === form.values.technicianId)?.label}
         sections={[
           { title: 'Customer & vehicle', body: customerFields },
-          { title: 'Service', body: <>{serviceField}{durationField}</> },
+          { title: 'Services (pick one or more)', body: <>{serviceField}{durationField}</> },
           {
             title: 'Day & time',
             needs: Number(form.values.durationMins),
@@ -740,6 +763,8 @@ export function AppointmentForm({
           ) : null
         }
         extra={repeatSection}
+        estimateHalalas={serviceTotals(pickable, form.values.serviceIds).estimateHalalas}
+        notes={notesField}
       />
     )
   }
@@ -791,8 +816,16 @@ export function AppointmentForm({
       <Form form={form}>
         <FormErrorSummary />
 
+        {existingRecord?.number ? (
+          <p className="m-0 text-sm text-muted">
+            {t('Booking number')}: <MonoId id={existingRecord.number} />
+          </p>
+        ) : null}
         {customerFields}
-        {serviceField}
+        <div className="flex flex-col gap-2">
+          {pickable.length > 0 ? <Bilingual en="Services" className="text-sm" /> : null}
+          {serviceField}
+        </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field name="scheduledDate" label="Date" kind="date" required />
@@ -803,6 +836,7 @@ export function AppointmentForm({
           {durationField}
         </div>
         {technicianField}
+        {notesField}
         {repeatSection}
 
         <button type="submit" className="sr-only" tabIndex={-1}>

@@ -665,10 +665,11 @@ Evidence (2026-12-25, A015; ready to close).
   - A chosen time stayed chosen when a longer visit, another bay or the clock made it impossible.
   - In Arabic, a number field's unit was drawn over its value (`components/ui/Input.tsx`, so every such field).
   - Two Arabic strings called a bay by the wrong word.
-- **No server change and no migration.**
+- **No server change and no migration in that round.**
 - **Tests.** `app/tests/component/{booking-availability,book-appointment-page,workshop-schedule,appointment-series}.test.ts*`, `app/e2e/quadrants/BookAppointment.spec.ts`, and `app/e2e/live/book-appointment.spec.ts`, which books a customer's own car on the real server, reads the booking and its reminders back, and scans the filled page for accessibility.
 - **Deviations.** Listed in WAVE-0, *Screens — BookAppointment*.
-- **Owner decision (2026-12-25).** Accepted: all the differences listed there. Notes, several services with durations and prices, and a booking number are not built; they need a migration and would be a task of their own.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed there. Notes, several services with durations and prices, and a booking number were left out then, as they needed a migration.
+- **Added later the same day (migration 0204).** All four. A booking takes up to ten services; its time and estimated price add up from the services list, which the workshop edits at `/booking-services`. The confirmation shows the booking's number. Tests: `server/tests/appointment-services.test.ts`, `app/tests/component/{booking-services,book-appointment-page}.test.tsx`, and the live specs `book-appointment.spec.ts` and `booking-services.spec.ts`.
 
 ### BOARD-045
 

@@ -33,6 +33,14 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
     { ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] },
     { ruleField: 'Bank account details', rowKeys: ['iban', 'bankName'] },
   ],
+  /* A booking's price is an estimate before one is written, and its note is
+   * the workshop's own: the customer who reads their booking gets neither
+   * the note nor, through its history, an earlier one. */
+  appointments: [
+    { ruleField: 'Booking notes', rowKeys: ['notes'] },
+    { ruleField: 'Estimate prices', rowKeys: ['estimateHalalas'] },
+  ],
+  serviceCatalog: [{ ruleField: 'Estimate prices', rowKeys: ['priceHalalas'] }],
   /* Salary and pay (vertical B). The raw `*Halalas` keys are already swept by
    * `GLOBAL_REDACTIONS` for the `Employee salary` rule; these entries add the
    * *formatted* strings the presenter emits beside them, so a role the rule

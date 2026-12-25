@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
 
-295 tables. 284 are tenant-scoped (carry `org_id`) and 293 have row-level security enabled and forced.
+296 tables. 285 are tenant-scoped (carry `org_id`) and 294 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -75,7 +75,7 @@
 | ENT-TYRE-SETS | `tyre_sets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TYRES | `tyres` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-TYRE-MEASUREMENTS | `tyre_measurements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-SERVICES | `services` | 11 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-SERVICES | `services` | 14 | yes | yes | yes | yes | yes | yes | 1 | 11 |
 | ENT-JOB-CARDS | `job_cards` | 43 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 33 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -110,7 +110,8 @@
 | ENT-JOB-PAUSES | `job_pauses` | 27 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-PAUSE-REASONS | `job_pause_reasons` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-TIMER-SETTINGS | `job_timer_settings` | 10 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-APPOINTMENTS | `appointments` | 30 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-APPOINTMENTS | `appointments` | 32 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-APPOINTMENT-SERVICES | `appointment_services` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-APPOINTMENT-SERIES | `appointment_series` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-REMINDERS | `appointment_reminders` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |

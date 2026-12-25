@@ -55,6 +55,7 @@ import type {
   ReorderRuleRow,
   RequisitionRow,
   SavedReportRow,
+  ServiceCatalogRow,
   SupplierRow,
   SupportTicketRow,
   TimeClockEntryRow,
@@ -547,6 +548,17 @@ export const mockRepository: Repository = {
   warehouseZones: fixture<WarehouseZoneRow>(WAREHOUSE_ZONE_FIXTURE),
   technicians: fixture(T.TECHS),
   services: fixture(T.SERVICES),
+  /* The same eight, whole. The design gives them no time or price, so neither
+   * is made up here. */
+  serviceCatalog: fixture<ServiceCatalogRow>(
+    T.SERVICES.map(([icon, label]) => ({
+      icon,
+      label,
+      labelAr: null,
+      durationMins: null,
+      priceHalalas: null,
+    })),
+  ),
   leads: fixture(T.LEADS),
   opportunities: fixture(T.OPPORTUNITIES),
   campaigns: fixture(T.CAMPAIGNS),

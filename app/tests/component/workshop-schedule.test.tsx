@@ -101,7 +101,7 @@ describe('BookAppointment', () => {
     await user.selectOptions(screen.getByLabelText(/^Brand/), 'toyota')
     await user.type(screen.getByLabelText(/^Series/), 'Corolla')
     await user.selectOptions(screen.getByLabelText(/^Model Year/), '2020')
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Service' })).getByRole('radio', { name: /^Maintenance/ }))
+    await user.click(within(screen.getByRole('group', { name: 'Services' })).getByRole('checkbox', { name: /^Maintenance/ }))
     await user.type(screen.getByLabelText(/^Bay/), 'Bay 1')
     const days = screen.getByRole('radiogroup', { name: 'Day' })
     const day = within(days).getAllByRole('radio')[1]!

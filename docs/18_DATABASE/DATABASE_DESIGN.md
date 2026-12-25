@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-25
 
-PostgreSQL, accessed through Drizzle ORM. 295 tables, 5414 columns, 204 migrations.
+PostgreSQL, accessed through Drizzle ORM. 296 tables, 5435 columns, 205 migrations.
 
 ## Migrations
 
@@ -220,24 +220,25 @@ PostgreSQL, accessed through Drizzle ORM. 295 tables, 5414 columns, 204 migratio
 | `server/drizzle/0201_job_card_notes.sql` | — |
 | `server/drizzle/0202_inspection_finding_not_applicable.sql` | — |
 | `server/drizzle/0203_invoice_estimate_release.sql` | — |
+| `server/drizzle/0204_booking_services.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 325 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 325 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 42 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 325 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 326 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 326 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 43 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 326 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 275 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 86 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 276 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **496 of 904** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 408 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **499 of 908** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 409 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -339,6 +340,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `tyres` | `tyres_org_id_key` | yes | orgId, id |
 | `tyres` | `tyres_set_idx` | no | orgId, tyreSetId |
 | `tyre_measurements` | `tyre_measurements_tyre_idx` | no | orgId, tyreId, measuredAt |
+| `services` | `services_org_id_key` | yes | orgId, id |
 | `job_cards` | `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards` | `job_cards_org_code_idx` | yes | orgId, code |
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
@@ -423,10 +425,13 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_pause_reasons` | `job_pause_reasons_org_code_idx` | yes | orgId, code |
 | `job_timer_settings` | `job_timer_settings_org_idx` | yes | orgId |
 | `appointments` | `appointments_org_id_key` | yes | orgId, id |
+| `appointments` | `appointments_org_number_idx` | yes | orgId, number |
 | `appointments` | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
 | `appointments` | `appointments_bay_idx` | no | orgId, scheduledDate, bay |
 | `appointments` | `appointments_bay_id_idx` | no | orgId, bayId |
 | `appointments` | `appointments_series_idx` | no | orgId, seriesId |
+| `appointment_services` | `appointment_services_once_idx` | yes | orgId, appointmentId, serviceId |
+| `appointment_services` | `appointment_services_service_idx` | no | orgId, serviceId |
 | `appointment_series` | `appointment_series_org_id_key` | yes | orgId, id |
 | `appointment_series` | `appointment_series_org_idx` | no | orgId, status, startMinute |
 | `appointment_series` | `appointment_series_end_idx` | no | orgId, endDate |

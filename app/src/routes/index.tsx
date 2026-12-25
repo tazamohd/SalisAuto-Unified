@@ -278,6 +278,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Routing-Optimizer',
     'OEM-Software-Subscriptions',
     'BookAppointment',
+    'Booking-Services',
   ]),
   'workshop-ops': lazyBarrel(() => import('@/screens/domains/workshop-ops'), [
     // ── BLK-013 wave 2 · pack AC ──
@@ -674,6 +675,8 @@ const FLOOR_ROUTES = [
   { name: 'Purchase-Order-Detail', path: '/purchase-order-detail' },
   /* BookAppointment.dc.html: the booking form as a page of its own. */
   { name: 'BookAppointment', path: '/book-appointment' },
+  /* The list a booking picks from, opened from the settings hub. */
+  { name: 'Booking-Services', path: '/booking-services' },
   { name: 'Floor-Board', path: '/floor-board' },
   /* Workshop flow phase 6: the guard's barrier scanner (MM-09), built with
    * the gate-pass routes but never given a path until now. */

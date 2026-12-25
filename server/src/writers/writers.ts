@@ -24,6 +24,8 @@ import {
 } from '@salis/contract'
 import {
   appointmentCreate,
+  serviceCatalogCreate,
+  serviceCatalogUpdate,
   appointmentUpdate,
   campaignCreate,
   campaignUpdate,
@@ -202,6 +204,18 @@ import { STAFF_WRITERS } from './staff-writers'
 import { COA_WRITERS } from './coa-writers'
 import { JOURNAL_WRITERS } from './journal-writers'
 import { PARTNER_WRITERS } from './partner-writers'
+import {
+  nextAppointmentNumber,
+  resolveBookingServices,
+  saveBookingServices,
+  serviceLineFor,
+  type ServiceChoice,
+} from '../modules/appointment-services/appointment-services.service'
+import {
+  assertNameFree,
+  NEW_SERVICE_ICON,
+  requireCatalogEditor,
+} from '../modules/service-catalog/service-catalog.service'
 import { TAX_WRITERS } from './tax-writers'
 import { PAYMENT_WRITERS } from './payment-writers'
 
@@ -258,6 +272,10 @@ export interface Writer {
    *  knowing about lifecycles. */
   lifecycle?: LifecycleKey
 }
+
+/** The booking being edited, as the services rule reads it. */
+const bookingOf = (existing: Record<string, unknown> | null) =>
+  existing ? { id: String(existing.id), serviceLabel: String(existing.serviceLabel) } : undefined
 
 const passthrough = async (input: Record<string, unknown>) => input
 
@@ -627,6 +645,14 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* The one-line summary of the services picked from the list (0204);
+       * `afterWrite` stores the services themselves. */
+      const chosen = value as ServiceChoice
+      const booked = await resolveBookingServices(ctx.tx, ctx.principal.orgId, chosen, bookingOf(existing))
+      const line = serviceLineFor(chosen, booked)
+      if (line !== undefined) value.serviceLabel = line
+      delete value.serviceIds
+      if (value.notes === '') value.notes = null
       /* A customer's booking is a request: the workshop confirms it and picks
        * the technician. Overwritten, not defaulted, as `vehicles` does with
        * the owner's name. Create only — the customer holds no edit on
@@ -687,7 +713,40 @@ const RAW_WRITERS: Record<string, Writer> = {
         )
         if (failure) throw ruleViolated(failure.message, failure.field)
       }
+      /* Last, after the bay's lock: see the lock order in the service. */
+      if (!existing) value.number = await nextAppointmentNumber(ctx.tx)
       return value
+    },
+    async afterWrite(ctx, row, input, existing) {
+      const booked = await resolveBookingServices(
+        ctx.tx,
+        ctx.principal.orgId,
+        input as ServiceChoice,
+        bookingOf(existing),
+      )
+      if (booked) {
+        const { id, orgId, branchId } = row as { id: string; orgId: string; branchId: string | null }
+        await saveBookingServices(ctx.tx, ctx.principal, { id, orgId, branchId }, booked, !existing)
+      }
+    },
+  },
+
+  /* The same `services` rows the read-only `services` collection presents as
+   * pairs. Org-wide, as the ones a garage opens with are. */
+  serviceCatalog: {
+    create: serviceCatalogCreate,
+    update: serviceCatalogUpdate,
+    async toColumns(input, ctx, existing) {
+      requireCatalogEditor(ctx.principal)
+      const value = { ...input } as Record<string, unknown>
+      if (value.labelAr === '') value.labelAr = null
+      if (typeof value.label === 'string') {
+        await assertNameFree(ctx.tx, ctx.principal.orgId, value.label, existing?.id as string | undefined)
+      }
+      return existing ? value : { ...value, icon: NEW_SERVICE_ICON, branchId: null }
+    },
+    async beforeDelete(ctx) {
+      requireCatalogEditor(ctx.principal)
     },
   },
 

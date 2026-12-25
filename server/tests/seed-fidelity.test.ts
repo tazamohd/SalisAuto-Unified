@@ -71,6 +71,9 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   trainingEnrolments: [],
   technicians: T.TECHS,
   services: T.SERVICES,
+  /** The same eight whole (0204). The design gives them no time or price, and
+   *  the seed makes none up. */
+  serviceCatalog: T.SERVICES.map(([icon, label]) => ({ icon, label, labelAr: null, durationMins: null, priceHalalas: null })),
   leads: T.LEADS,
   opportunities: T.OPPORTUNITIES,
   campaigns: T.CAMPAIGNS,

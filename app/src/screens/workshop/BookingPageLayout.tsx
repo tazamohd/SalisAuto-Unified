@@ -2,6 +2,7 @@
 import { useId, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Money } from '@/components/ui/Money'
 import { Form, FormErrorSummary } from '@/components/ui/Form'
 import type { ZodForm } from '@/components/ui/form/useZodForm'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
@@ -33,6 +34,8 @@ export function BookingPageLayout<TValues extends BookingValues>({
   technicianLabel,
   sections,
   extra,
+  estimateHalalas,
+  notes,
   reminders,
 }: {
   form: ZodForm<TValues>
@@ -44,6 +47,10 @@ export function BookingPageLayout<TValues extends BookingValues>({
   /** `needs`: the minutes the visit takes, said beside the heading. */
   sections: readonly { title: string; body: ReactNode; needs?: number }[]
   extra: ReactNode
+  /** What the services picked come to before VAT; null when none is priced. */
+  estimateHalalas: number | null
+  /** The note field. */
+  notes: ReactNode
   /** The reminder ticks, above the confirm. */
   reminders: ReactNode
 }) {
@@ -62,6 +69,14 @@ export function BookingPageLayout<TValues extends BookingValues>({
       <BookingWhen date={values.scheduledDate} time={values.timeLabel} />
     ) : (
       t('No time yet')
+    )
+  /* "From", as the board has it: the job may turn out to need more, and a
+   * service without a price is not in the sum. */
+  const estimate =
+    estimateHalalas === null ? null : (
+      <>
+        {t('from')} <Money halalas={estimateHalalas} />
+      </>
     )
   const confirm = (
     <Button
@@ -106,10 +121,20 @@ export function BookingPageLayout<TValues extends BookingValues>({
         {notice}
         {body}
         {extra}
+        <Card className="p-3.5">{notes}</Card>
         {reminders ? <Card className="p-3.5">{reminders}</Card> : null}
         {/* The shell pads for the bar alone; this clears its note line too. */}
         <div aria-hidden="true" className="h-6" />
-        <BottomActionBar note={why ?? <span className="text-[13px] font-semibold text-heading">{when}</span>}>
+        <BottomActionBar
+          note={
+            why ?? (
+              <span className="flex flex-wrap justify-between gap-x-3 text-[13px] font-semibold text-heading">
+                {when}
+                {estimate ? <span>{estimate}</span> : null}
+              </span>
+            )
+          }
+        >
           {confirm}
         </BottomActionBar>
       </Form>
@@ -136,6 +161,8 @@ export function BookingPageLayout<TValues extends BookingValues>({
             <SummaryRow label="Bay & technician">
               {[bayLabel || null, technicianLabel ?? null].filter(Boolean).join(' · ') || '—'}
             </SummaryRow>
+            <SummaryRow label="Estimated cost before VAT">{estimate ?? '—'}</SummaryRow>
+            {notes}
             {reminders ? <div className="border-0 border-t border-solid border-border pt-3">{reminders}</div> : null}
             <FormErrorSummary />
             {confirm}
@@ -187,13 +214,14 @@ export function BookingWhen({ date, time }: { date: string; time: string }) {
 }
 
 /** `90` as the board writes it: 1.5 h, and under an hour in minutes. */
-function DurationText({ minutes }: { minutes: number }) {
+export function DurationText({ minutes }: { minutes: number }) {
   const { t } = usePreferences()
   const hours = minutes >= 60
   return (
-    <>
+    /* One unit: a line break must not leave the number without its word. */
+    <span className="whitespace-nowrap">
       <span dir="ltr" className="font-mono">{hours ? Math.round((minutes / 60) * 100) / 100 : minutes}</span>{' '}
       {t(hours ? 'h' : 'min')}
-    </>
+    </span>
   )
 }

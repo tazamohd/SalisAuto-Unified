@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -319,6 +319,14 @@
     {
       "field": "Inspection internal notes",
       "fieldAr": "ملاحظات الفحص الداخلية",
+      "hiddenFrom": [
+        "customer",
+        "supplier"
+      ]
+    },
+    {
+      "field": "Booking notes",
+      "fieldAr": "ملاحظات الحجز",
       "hiddenFrom": [
         "customer",
         "supplier"

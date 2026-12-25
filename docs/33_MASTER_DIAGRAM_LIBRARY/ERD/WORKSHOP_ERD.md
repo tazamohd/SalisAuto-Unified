@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-23 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 12 tables
 
 ### WORKSHOP
 
@@ -18,6 +18,9 @@ erDiagram
     varchar id PK
     varchar icon
     varchar label
+    varchar label_ar
+    integer duration_mins
+    bigint price_halalas
   }
   job_cards {
     varchar id PK

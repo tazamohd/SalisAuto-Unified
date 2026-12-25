@@ -1815,7 +1815,9 @@ linking to its owning screen: **Integrations** (integration-center entries that 
 with their real status badge), **Subscription** (`subscriptionApi` plan name — moved here from
 the workshop-profile card), **Audit log** (`GET /audit-log?limit=3`). Omitted, not stubbed:
 - **Users & roles card** — its target `SettingsRoles` is class C, unsettled by T5.
-- **Price list & labour rates card** — still no source located.
+- **Price list & labour rates card** — half served since 2026-12-25: *Services & prices*
+  (`/booking-services`, migration 0204) lists what a booking can pick and its price. Labour rates
+  still have no source.
 - **Per-card status chips** (مكتمل / دعوات / تجديد قريب / محدّث / نشطة) — no field holds them.
 - **Currency and Hijri/Gregorian line** on the tax card — not a recorded setting.
 - **Pending-invitations count, "1 awaiting WhatsApp approval", certificate-days on the card.**
@@ -3189,10 +3191,15 @@ The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
 workshop's opening hours, a customer's saved vehicles, a suggested bay and technician, the two
 reminders, service tiles and the board's confirmation. What still differs:
 
-- **Needs a database change, not built.** Notes (a booking has no field for them), several services on
-  one booking, a duration and price per service (the services list has neither, so the estimated price
-  is not shown), and a booking number.
-- **Duration** is typed, one hour to start with. The board adds it up from the services.
+- **Built the same day, with migration 0204.** Notes, several services on one booking, their duration
+  and price, and a booking number. This entry used to list them as needing a database change.
+  - A workshop enters each service's time and price on a new screen, *Services & prices*
+    (`/booking-services`, opened from Settings). No board draws that screen.
+  - A service with no price is not guessed: the total says "from", and with no price at all it says so.
+    Prices are before VAT and the page says so; the board prints no VAT wording.
+  - Only new bookings are numbered (`APT-26-00001`, per workshop per year). Older ones show no number.
+  - A repeating booking makes several, so its confirmation shows no single number.
+- **Duration** adds up from the services and can still be changed, as a visit may need longer.
 - **Hours.** Closed days and times outside the hours are not offered. With no hours set, 7:00 AM to
   9:00 PM is. The server itself still checks only that the bay is free.
 - **Times.** Without a bay, a time is taken when every bay is. A time that has passed, or whose visit
@@ -3213,7 +3220,8 @@ reminders, service tiles and the board's confirmation. What still differs:
 - **Added:** the repeat controls, and "Book another" on the confirmation.
 - **Arabic for "bay"** is «مسار الخدمة», the app's word, not the board's «منصة».
 - **One language** for field labels, the words on the time tiles, and hints.
-- **Owner decision (2026-12-25).** Accepted, all of the above.
+- **Owner decision (2026-12-25).** Accepted, as the list stood before migration 0204. The same day the
+  owner chose where prices are kept (the services list), migration 0204, and numbers for new bookings only.
 
 ## Correction — main's parallel port won, 2026-11-22
 

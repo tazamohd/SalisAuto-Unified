@@ -18,6 +18,11 @@
  *        Batch 6 may move allocation to issue if ZATCA requires it.
  *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-, BUD-NNNN   never reset: the
  *        format carries no year, and adding one would change visible codes.
+ *    APT-YY-NNNNN  yearly, five digits: a booking (0204). Moved on by the SQL
+ *        function `next_appointment_number()` and not by this module, because
+ *        a customer books from the portal and their scope cannot see this
+ *        table. It is taken after the bay's booking lock, and a booking takes
+ *        no other sequence row.
  *    NNNN is zero-padded to four digits and widens naturally past 9999.
  *
  *  ATOMICITY — the counter is advanced by INSERT … ON CONFLICT DO UPDATE …

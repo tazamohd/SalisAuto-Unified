@@ -28,6 +28,7 @@ export * from './gatePass'
 /* -- end MM-09 -- */
 export * from './odometer'
 export * from './cannedJob'
+export * from './service-catalog'
 export * from './fleet'
 export * from './fleet-portal'
 export * from './department'
