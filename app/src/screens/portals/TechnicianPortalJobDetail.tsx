@@ -27,6 +27,7 @@ import {
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 /* ── CC-03: accept, reject or ask for a change on the offer ── */
 import { TechnicianAssignmentActions } from '@/screens/workshop/AssignmentOffer'
+import { bilingualReason } from '@/lib/refusal-text'
 import { TechnicianRepairPanel } from './TechnicianRepairPanel'
 /* ── end CC-03 ── */
 
@@ -93,7 +94,7 @@ export function TechnicianPortalJobDetail() {
     try {
       await transitionJob(job._id ?? job.id, to, reason)
     } catch (cause) {
-      const message = transitionFailureMessage(cause, t('The stage could not be changed.'))
+      const message = bilingualReason(cause, rtl) ?? transitionFailureMessage(cause, t('The stage could not be changed.'))
       setFailure({ message, refused: isRefusal(cause) })
       toast.show({ title: t('Job Detail'), description: message, error: true })
       setSaving(false)

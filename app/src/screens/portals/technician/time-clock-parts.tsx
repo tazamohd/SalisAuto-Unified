@@ -22,6 +22,7 @@ import {
   type TimeClockEntryRow,
   type TimeClockSummary,
 } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
 
 /** Presentational pieces of the technician time clock (BLK-013, pack T).
  *
@@ -122,9 +123,11 @@ export function useServerClock(serverNow: string | undefined, everyMs = 30_000):
 
 /** The message an API refusal carries, for inline display beside the field
  *  it names. */
-export function errorText(error: unknown): { message: string; field?: string } | null {
+export function errorText(error: unknown, rtl = false): { message: string; field?: string } | null {
   if (!error) return null
-  if (error instanceof RepositoryError) return { message: error.message, field: error.field }
+  if (error instanceof RepositoryError) {
+    return { message: bilingualReason(error, rtl) ?? error.message, field: error.field }
+  }
   return { message: error instanceof Error ? error.message : String(error) }
 }
 
@@ -672,7 +675,7 @@ export function CorrectionModal({
   error: unknown
   orgTimeZone: string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [clockIn, setClockIn] = useState('')
   const [clockOut, setClockOut] = useState('')
   const [breakMinutes, setBreakMinutes] = useState('')
@@ -685,7 +688,7 @@ export function CorrectionModal({
   }, [entry])
 
   const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const failure = errorText(error)
+  const failure = errorText(error, rtl)
   const fieldError = (field: string) => (failure?.field === field ? failure.message : null)
 
   const submit = () => {
@@ -767,10 +770,10 @@ export function VoidModal({
   busy: boolean
   error: unknown
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [reason, setReason] = useState('')
   useEffect(() => setReason(''), [entry])
-  const failure = errorText(error)
+  const failure = errorText(error, rtl)
   return (
     <Modal
       open={entry !== null}

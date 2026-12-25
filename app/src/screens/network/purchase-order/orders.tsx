@@ -15,6 +15,7 @@ import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
 import { errorText } from '@/lib/errorMessage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { bilingualReason } from '@/lib/refusal-text'
 import { type ProcurementApi } from '../Procurement'
 import { ExpectedDateModal, ReceiveLineModal } from './modals'
 
@@ -57,7 +58,7 @@ function OrderCard({
   mayReceive: boolean
   maySend: boolean
 }) {
-  const { t, language } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const { role } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -103,7 +104,6 @@ function OrderCard({
     } catch (error) {
       // The server names which rule refused — the ceiling, or self-approval.
       // Surface its words rather than a generic failure.
-      const refusal = error instanceof RepositoryError
       const title =
         error instanceof RepositoryError && error.code === 'approval_required'
           ? 'Above the approval ceiling'
@@ -112,11 +112,8 @@ function OrderCard({
             : 'Error'
       toast.show({
         title: t(title),
-        description: refusal
-          ? (error as RepositoryError).message
-          : error instanceof Error
-            ? error.message
-            : t('The request failed.'),
+        description:
+          bilingualReason(error, rtl) ?? (error instanceof Error ? error.message : t('The request failed.')),
         error: true,
       })
     }

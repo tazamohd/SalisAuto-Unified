@@ -38,6 +38,7 @@ import { VendorBillView } from './VendorBillView'
 import { PaymentRunSummary, SupplierBillCard, SupplierCreditPanel, isOpenBill } from './supplier-bills-board'
 import { defaultInputVat, halalasToInput, zeroVatWarning } from './supplier-bill-vat'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { bilingualReason } from '@/lib/refusal-text'
 
 /* Design: project/workshop-flow/SupplierBills.dc.html (and .Mobile) — the list
  * is the board's bill cards, payment-run sum and credit-note panel
@@ -465,7 +466,7 @@ function SummaryPanel({ summary }: { summary: PayablesSummary }) {
  *  list and the summary and say so; on a refusal, keep the dialog open and show
  *  the server's sentence inline; on anything else, a toast. */
 function useActionOutcome(onClose: () => void) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -486,7 +487,7 @@ function useActionOutcome(onClose: () => void) {
       onClose()
     },
     failed(cause: unknown, title: string) {
-      const message = actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'))
+      const message = bilingualReason(cause, rtl) ?? actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'))
       if (isRefusal(cause)) {
         setRefusal(message)
         return

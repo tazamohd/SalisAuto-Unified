@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1318,
-    "cases": 12547,
+    "suites": 1319,
+    "cases": 12549,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 974,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9105,
+      "UNIT_OR_API": 9107,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -12516,6 +12516,30 @@
       "caseCount": 12,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DUTY-REFUSAL-LANGUAGE-TEST-TSX",
+      "file": "app/tests/component/duty-refusal-language.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a refusal because the same person did both halves"
+      ],
+      "cases": [
+        "is shown in Arabic by the stock movement and time entry forms",
+        "leaves a refusal without an Arabic half to the screen"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-APPROVAL-REFUSAL-TEST-TSX",
@@ -30856,7 +30880,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "approving something you raised yourself"
+        "approving something you raised yourself",
+        "doing both halves of a segregated pair"
       ],
       "cases": [
         "is refused with the reason in English and Arabic",

@@ -23,6 +23,7 @@ import { canApprove, approvalLimit, canScreen } from '@/data/rbac'
 import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { approvals, type ApprovalItem, type ApprovalQueue } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
 import { approveQueueItem, rejectQueueItem, transitionFailureMessage } from './api'
 
 type Estimate = RowOf<'estimates'> & { _id?: string; totalHalalas?: number }
@@ -143,7 +144,7 @@ const LINK_BUTTON =
  *  submitter (`requireDifferentApprover`). The client cannot preflight it in the
  *  fixture build, so the banner states the control is server-side. */
 export function ApprovalInbox() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -275,7 +276,7 @@ export function ApprovalInbox() {
     } catch (cause) {
       toast.show({
         title: action === 'approve' ? t('Approval failed') : t('Rejection failed'),
-        description: transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: bilingualReason(cause, rtl) ?? transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
     } finally {
