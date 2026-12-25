@@ -892,7 +892,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "This invoice is overdue by 15 days. Send a reminder?": "هذه الفاتورة متأخرة 15 يومًا. هل تريد إرسال تذكير؟",
   "This is a plain-language template provided for transparency while the platform is being built. It has not been reviewed by legal counsel and is not a substitute for professional legal advice.": "هذا نموذج بلغة مبسّطة مقدَّم للشفافية أثناء بناء المنصة. لم تتم مراجعته من قِبل مستشار قانوني وليس بديلاً عن الاستشارة القانونية المهنية.",
   "This is an estimate only and does not constitute an invoice. Prices may vary based on actual work performed.": "هذا عرض سعر فقط ولا يشكّل فاتورة. قد تختلف الأسعار بناءً على العمل الفعلي المنجز.",
-  "This job card has an invoice, but no part lines on it yet.": "تحمل بطاقة العمل هذه فاتورة، لكن دون أي بنود قطع عليها بعد.",
   "This job card is not at a stage quality control can act on.": "بطاقة العمل هذه ليست في مرحلة يمكن لضبط الجودة التصرف بشأنها.",
   "This job has not reached the repair bay yet — check-in, inspection and the estimate move at the service desk.": "لم تصل هذه المهمة إلى مسار الإصلاح بعد — تجري إجراءات تسجيل الدخول والفحص وعرض السعر عند مكتب الخدمة.",
   "This job is through quality control. Delivery and invoicing happen at the front desk.": "اجتازت هذه المهمة ضبط الجودة. يجري التسليم والفوترة عند مكتب الاستقبال.",

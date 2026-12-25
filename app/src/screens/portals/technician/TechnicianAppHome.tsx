@@ -19,6 +19,7 @@ import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone } from '../portal-data'
 import { TIME_CLOCK_KEYS, formatHm, localDate } from './time-clock-parts'
+import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 
 /** Stages a technician is working in — the same set `TechnicianPortalMyJobs`
  *  treats as active. A job that is booked, awaiting delivery or closed is
@@ -105,6 +106,10 @@ export function TechnicianAppHome() {
   const assigned = rows.filter((job) => !isDone(job))
   const inProgress = assigned.filter((job) => ACTIVE_STAGES.has(job.stage ?? ''))
   const completed = rows.filter(isDone)
+  /* "Assigned" is the server's figure (4.3.1): the job cards assigned to this
+   * technician that are still open, counted in SQL over every row the
+   * technician may see — not over the page of rows the browser is holding. */
+  const summary = useTechnicianJobSummary()
 
   /** The job the board's blue-bordered card holds: the one in repair, or the
    *  earliest active job on the rail. */
@@ -157,7 +162,7 @@ export function TechnicianAppHome() {
     navigate(`/technician-portal/job-detail?id=${encodeURIComponent(job.id)}`)
 
   const kpis = [
-    { label: 'Assigned', value: jobFigure(assigned.length) },
+    { label: 'Assigned', value: assignedFigure(summary) },
     { label: 'In Progress', value: jobFigure(inProgress.length) },
     { label: 'Completed', value: jobFigure(completed.length) },
     { label: 'Hours Today', value: hours },
