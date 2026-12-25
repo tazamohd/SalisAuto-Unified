@@ -13,7 +13,7 @@ import { payrollEntryDate, postOnce } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { assertTransition } from '../../writers/writers'
 import * as repo from './payroll.repository'
 import type { PayrollRunRecord } from './payroll.repository'
@@ -22,6 +22,16 @@ export type { PayrollRunRecord } from './payroll.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
+
+/** A run is one per organization and month, so it pays every branch. An
+ *  account limited to one branch reads only that branch's roster and lines:
+ *  its draft would leave the other branches out, and its posting would freeze
+ *  totals that miss them. The shipped roles with `hr:e` are organization-wide;
+ *  this holds when an owner grants the edit to a branch role. */
+function assertWholeOrganization(principal: Principal): void {
+  if (principal.scope === 'all' || principal.scope === 'platform') return
+  throw forbidden('A payroll run covers every branch. Only an account with access to all branches can draft or post it.')
+}
 
 async function loadRun(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}): Promise<PayrollRunRecord> {
   const row = await repo.findRun(tx, ref, options)
@@ -58,6 +68,7 @@ export async function draftPayrollRun(
   ref: string,
   meta: AuditMeta = {},
 ): Promise<PayrollRunRecord> {
+  assertWholeOrganization(principal)
   const run = await loadRun(tx, ref, { forUpdate: true })
   /* A posted run's lines are frozen with its totals, so its lines cannot be
    * touched — the same refusal the payroll writer makes for a line write. */
@@ -79,6 +90,7 @@ export async function draftPayrollRun(
       id: ulid(),
       employeeId: employee.id,
       employeeName: employee.name,
+      branchId: employee.branchId,
       grossHalalas,
       allowancesHalalas: 0,
       deductionsHalalas: 0,
@@ -106,6 +118,7 @@ export async function postPayrollRun(
   ref: string,
   meta: AuditMeta = {},
 ): Promise<PayrollRunRecord> {
+  assertWholeOrganization(principal)
   const before = await loadRun(tx, ref, { forUpdate: true })
   /* The invariant: a run posts exactly once. A second post — or any attempt
    * to reopen — is refused rather than silently recomputing frozen totals. */

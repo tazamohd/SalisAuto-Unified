@@ -940,6 +940,9 @@ const RAW_WRITERS: Record<string, Writer> = {
         const run = await loadRunForWrite(ctx.tx, String(value.payrollRunId))
         const employee = await loadEmployee(ctx.tx, String(value.employeeId))
         value.employeeName = employee.name
+        /* The employee's branch, not the caller's: `r_branch` shows a line's
+         * pay to the branch the line carries. */
+        value.branchId = employee.branchId
         const gross = Number(value.grossHalalas ?? 0)
         const allowances = Number(value.allowancesHalalas ?? 0)
         const deductions = Number(value.deductionsHalalas ?? 0)
@@ -2237,9 +2240,12 @@ async function loadRunForWrite(tx: Tx, runId: string): Promise<{ id: string; sta
   return run
 }
 
-async function loadEmployee(tx: Tx, employeeId: string): Promise<{ id: string; name: string }> {
+async function loadEmployee(
+  tx: Tx,
+  employeeId: string,
+): Promise<{ id: string; name: string; branchId: string | null }> {
   const [employee] = await tx
-    .select({ id: employees.id, name: employees.name })
+    .select({ id: employees.id, name: employees.name, branchId: employees.branchId })
     .from(employees)
     .where(and(eq(employees.id, employeeId), isNull(employees.deletedAt)))
     .limit(1)

@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1263,
-    "cases": 12065,
+    "cases": 12067,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 780,
       "SECURITY": 364,
-      "UNIT_OR_API": 8689,
+      "UNIT_OR_API": 8691,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -48894,9 +48894,11 @@
         "refuses a run that already carries lines",
         "refuses a role without the edit grant, and drafts nothing",
         "answers 404 for another tenant\\'s run, and that tenant sees no line",
-        "audits the draft"
+        "audits the draft",
+        "keeps each salary in its employee's own branch, drafted or added by hand",
+        "refuses a draft or a posting by an account that sees one branch only"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [
         {
           "method": "GET",
@@ -48937,12 +48939,18 @@
           "method": "POST",
           "path": "/api/v1/payroll/runs/:id/post",
           "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
         }
       ],
       "touchesRoles": [
         "hr",
         "technician",
-        "owner"
+        "owner",
+        "manager"
       ]
     },
     {

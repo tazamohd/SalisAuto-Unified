@@ -81,6 +81,7 @@ function postedRun(over: Record<string, unknown> = {}) {
 function line(over: Record<string, unknown> = {}) {
   return {
     _id: '01LINE0001',
+    _version: 3,
     payrollRunId: '01RUN0001',
     employeeId: '01EMP0001',
     employeeName: 'Yousef Al-Otaibi',
@@ -192,6 +193,8 @@ describe('correcting a line of a draft run', () => {
       expect(update).toHaveBeenCalledWith({
         id: '01LINE0001',
         patch: { grossHalalas: 650_000, allowancesHalalas: 100_050, deductionsHalalas: 0 },
+        /* The version the form was opened on. */
+        options: { version: 3 },
       }),
     )
     expect(create).not.toHaveBeenCalled()

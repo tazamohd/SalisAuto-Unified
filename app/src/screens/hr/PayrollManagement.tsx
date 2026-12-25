@@ -435,7 +435,14 @@ function LineForm({ runId, line, onClose }: { runId: string; line?: PayrollLineR
         deductionsHalalas,
       }
       if (line) {
-        await update.mutateAsync({ id: line._id ?? '', patch: input as unknown as Partial<PayrollLineRow> })
+        /* The version these figures were read at, not whatever the list has
+         * refetched since: another person's change must be a conflict here,
+         * never silently overwritten. */
+        await update.mutateAsync({
+          id: line._id ?? '',
+          patch: input as unknown as Partial<PayrollLineRow>,
+          options: line._version === undefined ? undefined : { version: line._version },
+        })
       } else {
         await create.mutateAsync({ input: input as unknown as Partial<PayrollLineRow> })
       }

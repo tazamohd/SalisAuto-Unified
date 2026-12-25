@@ -104,7 +104,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/leave-requests/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/lines` | hr:? | generated | — | 4 |
-| POST | `/api/v1/payroll/lines` | hr:? | generated | — | 7 |
+| POST | `/api/v1/payroll/lines` | hr:? | generated | — | 8 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 3 |
 | GET | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 2 |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:? | generated | — | 2 |

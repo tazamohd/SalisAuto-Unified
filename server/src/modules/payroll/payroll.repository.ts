@@ -36,6 +36,8 @@ export async function findRun(
 export interface ActiveEmployee {
   id: string
   name: string
+  /** The branch they work at; null for one tied to no branch. */
+  branchId: string | null
   /** Money in integer halalas — the employee's monthly salary. */
   salaryHalalas: number
 }
@@ -55,6 +57,7 @@ export async function listActiveEmployees(tx: Tx, orgId: string): Promise<Active
     .select({
       id: employees.id,
       name: employees.name,
+      branchId: employees.branchId,
       salaryHalalas: employees.salaryHalalas,
     })
     .from(employees)
@@ -67,6 +70,7 @@ export interface DraftLine {
   id: string
   employeeId: string
   employeeName: string
+  branchId: string | null
   grossHalalas: number
   allowancesHalalas: number
   deductionsHalalas: number
@@ -86,13 +90,13 @@ export async function countLiveLines(tx: Tx, runId: string): Promise<number> {
 
 /** Writes a run's drafted lines.
  *
- *  The run's own row is already written, so the foreign key holds; the lines
- *  carry the run's organization and branch, which is the same tenant the
- *  caller wrote the run in.
+ *  The run's own row is already written, so the foreign key holds. A line
+ *  carries its employee's branch, not the run's: one run pays every branch,
+ *  and `r_branch` decides who may read a line's pay from the line's branch.
  */
 export async function insertDraftLines(
   tx: Tx,
-  run: { id: string; orgId: string; branchId: string | null },
+  run: { id: string; orgId: string },
   lines: readonly DraftLine[],
   actor: { userId: string },
 ): Promise<void> {
@@ -101,7 +105,7 @@ export async function insertDraftLines(
     lines.map((line) => ({
       id: line.id,
       orgId: run.orgId,
-      branchId: run.branchId,
+      branchId: line.branchId,
       payrollRunId: run.id,
       employeeId: line.employeeId,
       employeeName: line.employeeName,

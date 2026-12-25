@@ -23,6 +23,9 @@
  *     organization's employee is never paid, and the draft is audited.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import postgres from 'postgres'
+import { withTenant, type Principal } from '../src/db/tenant'
+import { draftPayrollRun, postPayrollRun } from '../src/modules/payroll/payroll.service'
 import { SEED, startHarness, type Harness, type TokenOverrides } from './harness'
 import { auditFor, client, expectStatus } from './route-client'
 
@@ -219,5 +222,58 @@ describe('drafting a payroll run', () => {
     const trail = await auditFor(api('owner'), run._id, 'draft')
     expect(trail).toHaveLength(1)
     expect(trail[0]).toMatchObject({ action: 'draft', entity: 'payroll_run' })
+  })
+
+  it("keeps each salary in its employee's own branch, drafted or added by hand", async () => {
+    const admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
+    const active = (await employees()).filter((employee) => employee.status === 'active')
+    const moved = active[0]!
+    const [was] = await admin<{ branch_id: string | null }[]>`select branch_id from employees where id = ${moved._id}`
+    try {
+      await admin`update employees set branch_id = ${SEED.secondBranchId} where id = ${moved._id}`
+
+      /* HR signs in at the main branch, so the run itself belongs to it. */
+      const drafted = await draftRun('2032-11')
+      expectStatus(await api('hr').post('/api/v1/payroll/runs/:id/draft', { id: drafted._id }), 200)
+      const manual = await draftRun('2032-12')
+      expectStatus(
+        await api('hr').post('/api/v1/payroll/lines', undefined, {
+          payrollRunId: manual._id,
+          employeeId: moved._id,
+          grossHalalas: 500_000,
+        }),
+        201,
+      )
+
+      for (const run of [drafted, manual]) {
+        const seenBy = async (branchId: string) =>
+          (await linesOf(run._id, 'manager', { branchId })).map((line) => line.employeeId)
+        expect(await seenBy(SEED.mainBranchId)).not.toContain(moved._id)
+        expect(await seenBy(SEED.secondBranchId)).toContain(moved._id)
+        /* HR pays everyone, so HR still reads the line. */
+        expect((await linesOf(run._id)).map((line) => line.employeeId)).toContain(moved._id)
+      }
+    } finally {
+      await admin`update employees set branch_id = ${was!.branch_id} where id = ${moved._id}`
+      await admin.end()
+    }
+  })
+
+  it('refuses a draft or a posting by an account that sees one branch only', async () => {
+    const run = await draftRun('2033-01')
+    const principal: Principal = {
+      userId: 'branch-hr',
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      role: 'manager',
+      scope: 'branch',
+      name: 'Branch HR',
+    }
+    for (const act of [draftPayrollRun, postPayrollRun]) {
+      await expect(
+        withTenant(harness.handle.db, principal, (tx) => act(tx, principal, run._id)),
+      ).rejects.toMatchObject({ code: 'forbidden' })
+    }
+    expect(await linesOf(run._id)).toHaveLength(0)
   })
 })
