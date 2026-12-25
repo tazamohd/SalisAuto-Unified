@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1266,
-    "cases": 12076,
+    "suites": 1271,
+    "cases": 12100,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 967,
       "FINANCIAL_INTEGRITY": 786,
       "SECURITY": 364,
-      "UNIT_OR_API": 8694,
+      "UNIT_OR_API": 8718,
       "CONTRACT": 716,
       "DATA_FIDELITY": 23
     }
@@ -9848,6 +9848,43 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BAY-PICKER-EMPTY-TEST-TSX",
+      "file": "app/tests/component/bay-picker-empty.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BayPicker with no bays"
+      ],
+      "cases": [
+        "falls back to the free-text Bay field and says why"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BAY-PICKER-TEST-TSX",
+      "file": "app/tests/component/bay-picker.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BayPicker"
+      ],
+      "cases": [
+        "lists active bays with Arabic and English labels, hides blocked ones, and submits name + id",
+        "keeps the bay that was picked when another bay has the same name",
+        "puts the Arabic name first when the session language is Arabic",
+        "is the bay picker the Appointments screen shows on its booking form"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
@@ -29322,6 +29359,51 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-APPOINTMENT-BAY-LINK-TEST-TS",
+      "file": "server/tests/appointment-bay-link.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "0196 · appointments link to the organization\\'s service bays",
+        "6.1.3 · the bay overlap check still works with linked bookings",
+        "6.1.3 · a bay id is checked against the organization, the bay\\'s status and the stored bay name"
+      ],
+      "cases": [
+        "moves the bay text into bay_id by bay name within the organization and reports counts",
+        "links under an owner role that is not a superuser, which row-level security still binds",
+        "refuses a booking linked to another organization\\'s bay",
+        "is idempotent: a second run links nothing new and keeps the unmatched count",
+        "stores the bay link on a new booking and still refuses the same bay and time twice",
+        "books a bay whose name is as long as a bay name may be",
+        "accepts the organization\\'s own active bay named in English or Arabic, trimmed and case-insensitively",
+        "refuses another organization\\'s bay, an unknown id, a deleted bay, a blocked bay and a name that does not match",
+        "links the bay the name says when no id is sent, and follows the name when it is edited",
+        "lets a booking be moved and cancelled after its bay was blocked or renamed",
+        "links every booking of a recurring series"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/appointments/${row!.id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointment-series",
+          "norm": "appointment-series"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-APPOINTMENT-REMINDERS-TEST-TS",
       "file": "server/tests/appointment-reminders.test.ts",
       "kind": "UNIT_OR_API",
@@ -30518,6 +30600,28 @@
       "caseCount": 2,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-BACKFILL-ORG-DEFAULTS-TEST-TS",
+      "file": "server/tests/backfill-org-defaults.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "backfillOrgDefaults",
+        "an organization whose bays were all deleted"
+      ],
+      "cases": [
+        "is a dry run by default: reports the plan per organization and writes nothing",
+        "apply seeds only the empty categories and leaves organizations that already have some alone",
+        "a second apply finds every category taken and creates nothing",
+        "refuses unknown flags",
+        "gets all five default bays, under codes its deleted bays do not hold"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-BACKFILL-STAFF-EMPLOYEES-TEST-TS",
@@ -47386,6 +47490,29 @@
         "customer",
         "manager"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ORG-DEFAULTS-TEST-TS",
+      "file": "server/tests/org-defaults.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "sign-up seeds the default service bays and message templates"
+      ],
+      "cases": [
+        "names the default bays with the word the app already uses for a bay",
+        "creates every default bay and message template, in Arabic and English, for a new organization",
+        "seeding twice does not duplicate the bays or the templates"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/register",
+          "norm": "auth/register"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",

@@ -5256,6 +5256,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No messages": "لا رسائل",
   "NPS": "مؤشر رضا العملاء",
   "Availability": "التوفّر",
+  "Each bay is shown with its Arabic and English names.":
+    "يظهر كل مسار خدمة باسمه العربي والإنجليزي.",
   "Fill from staff list": "تعبئة من قائمة الموظفين",
   "Filling...": "جارٍ التعبئة...",
   "Adds one line per active employee, at their salary.": "يضيف بندًا لكل موظف نشط براتبه.",

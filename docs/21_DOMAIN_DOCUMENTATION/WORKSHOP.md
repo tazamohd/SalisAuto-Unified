@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-23
 
 ## Purpose and scope
 
@@ -43,7 +43,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `services` | 11 | yes | yes | yes | yes | — |
-| `appointments` | 29 | yes | yes | yes | yes | — |
+| `appointments` | 30 | yes | yes | yes | yes | — |
 | `estimates` | 33 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
 
 ### Relationships
@@ -56,6 +56,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `appointments` | `branch_id` | `branches` | optional | **convention only** |
 | `appointments` | `customer_id` | `customers` | optional | **convention only** |
 | `appointments` | `vehicle_id` | `vehicles` | optional | **convention only** |
+| `appointments` | `bay_id` | `service_bays` | optional | FK |
 | `appointments` | `technician_id` | `technicians` | optional | **convention only** |
 | `appointments` | `series_id` | `appointment_series` | optional | FK |
 | `estimates` | `org_id` | `organizations` | mandatory | FK |
@@ -82,7 +83,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/appointment-reminders` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series` | appointments:? | generated | — | 2 |
-| POST | `/api/v1/appointment-series` | appointments:c | explicit | — | 2 |
+| POST | `/api/v1/appointment-series` | appointments:c | explicit | — | 3 |
 | GET | `/api/v1/appointment-series/:id` | appointments:? | generated | — | 1 |
 | POST | `/api/v1/appointment-series/:id/end` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/:id/history` | appointments:v | explicit | — | 1 |
@@ -91,10 +92,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
 | GET | `/api/v1/appointments` | appointments:? | generated | — | 17 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 21 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 22 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
 | GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 7 |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 4 |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 5 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 11 |
@@ -633,7 +634,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **9 of 15 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **9 of 16 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 51 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

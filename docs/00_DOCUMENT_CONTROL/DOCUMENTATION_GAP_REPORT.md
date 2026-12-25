@@ -18,10 +18,10 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 139 |
-| Documents authored by hand | 731 |
+| Documents authored by hand | 732 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 293 of 293 |
-| Relationships documented | 897 (492 FK-backed, 405 convention only) |
+| Relationships documented | 898 (493 FK-backed, 405 convention only) |
 | Endpoints documented | 1593 of 1593 |
 | Endpoints with a linked test | 1593 of 1593 |
 | Business rules documented | 162, each naming its enforcing function |
@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1266 containing 12076 cases |
+| Test suites catalogued | 1271 containing 12100 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-405 of 897 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+405 of 898 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 76 of 106 lifecycles declare their legal transitions
 

@@ -15,7 +15,7 @@
     "audited": 271,
     "withMoneyColumns": 86,
     "rlsEnabled": 291,
-    "columns": 5383
+    "columns": 5384
   },
   "entities": [
     {
@@ -603,7 +603,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS"
+        "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS",
+        "TS-SERVER-TESTS-BACKFILL-ORG-DEFAULTS-TEST-TS"
       ]
     },
     {
@@ -25307,7 +25308,8 @@
         "REL-SERVICE-BAYS-BRANCH-ID"
       ],
       "relationshipsIn": [
-        "REL-JOB-CARDS-BAY-ID"
+        "REL-JOB-CARDS-BAY-ID",
+        "REL-APPOINTMENTS-BAY-ID"
       ],
       "rlsEnabled": true,
       "tests": []
@@ -30210,8 +30212,23 @@
           "column": "bay",
           "type": "varchar",
           "via": null,
-          "length": "32",
+          "length": "120",
           "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "bayId",
+          "column": "bay_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -30309,6 +30326,14 @@
           ]
         },
         {
+          "name": "appointments_bay_id_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "bayId"
+          ]
+        },
+        {
           "name": "appointments_series_idx",
           "unique": false,
           "columns": [
@@ -30353,6 +30378,30 @@
           ],
           "referencesTable": "appointment_series",
           "referencesColumn": "id"
+        },
+        {
+          "name": "appointments_bay_fk",
+          "columns": [
+            "orgId",
+            "bayId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "serviceBays",
+              "column": "orgId"
+            },
+            {
+              "table": "serviceBays",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "bay_id"
+          ],
+          "referencesTable": "service_bays",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -30383,6 +30432,7 @@
         "REL-APPOINTMENTS-BRANCH-ID",
         "REL-APPOINTMENTS-CUSTOMER-ID",
         "REL-APPOINTMENTS-VEHICLE-ID",
+        "REL-APPOINTMENTS-BAY-ID",
         "REL-APPOINTMENTS-TECHNICIAN-ID",
         "REL-APPOINTMENTS-SERIES-ID"
       ],
@@ -30400,6 +30450,7 @@
         "TS-APP-E2E-QUADRANTS-APPOINTMENTSCALENDAR-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-BAY-PICKER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",
@@ -30807,7 +30858,7 @@
           "column": "bay",
           "type": "varchar",
           "via": null,
-          "length": "32",
+          "length": "120",
           "notNull": true,
           "primaryKey": false,
           "unique": false,

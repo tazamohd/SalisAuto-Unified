@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12476,7 +12476,8 @@
       "server/drizzle/0192_expense_document_sequence.sql",
       "server/drizzle/0193_bank_account_opening_balance.sql",
       "server/drizzle/0194_expense_permission_overrides.sql",
-      "server/drizzle/0195_rbac_matrix_org_level.sql"
+      "server/drizzle/0195_rbac_matrix_org_level.sql",
+      "server/drizzle/0196_appointment_bay_link.sql"
     ]
   },
   "authenticationSurface": [

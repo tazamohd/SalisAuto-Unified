@@ -53,6 +53,7 @@ import {
   users,
 } from '../db/schema'
 import { seedFinanceSetup } from '../accounting/templates/seed-finance-setup'
+import { seedOrganizationDefaults } from '../modules/org-defaults/org-defaults.service'
 import {
   activateEmployeeRecordForAcceptedInvite,
   ensureEmployeeRecordForStaff,
@@ -1232,6 +1233,7 @@ export function createAuthService(deps: AuthDeps) {
          * finds its accounts. Idempotent, and RLS (platform scope here) is
          * what keeps the rows inside `orgId`. */
         const finance = await seedFinanceSetup(tx, { orgId, userId })
+        await seedOrganizationDefaults(tx, { orgId, branchId, actorId: userId })
         return { user: toUser(row as UserRow), financeAccounts: finance.accountsCreated }
       })
 
