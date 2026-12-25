@@ -3249,6 +3249,7 @@ no branch. Cancelled bookings are left out.
 - **The "Action" heading** is visible; the board gives it to screen readers only.
 - **Added:** the no-show action, which asks first; the customer's note on a request; ticket numbers and
   queue moves; the waiting line; the walk-in form; the displays panel; plates.
+- **Owner decision (2026-12-25).** Accepted, as listed here.
 
 ## Correction — main's parallel port won, 2026-11-22
 
