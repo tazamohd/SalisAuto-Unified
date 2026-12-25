@@ -2240,7 +2240,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Jobs assigned to you appear here.": "تظهر هنا مهام العمل المسندة إليك.",
   "No assigned jobs": "لا توجد مهام مسندة",
   "Pause reason": "سبب الإيقاف المؤقت",
-  "Paused for": "متوقف منذ",
+  "Paused for": "سبب التوقف",
   "Reject pause": "رفض الإيقاف المؤقت",
   "Track time on an assigned job": "سجّل الوقت على مهمة عمل مسندة",
 
@@ -2282,7 +2282,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Skip The Clashing Date": "تخطَّ التاريخ المتعارض",
   "Refuse The Whole Series": "ارفض السلسلة كاملة",
   "The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.":
-    "يُنشأ الحجز نفسه لكل تاريخ تسمّيه السلسلة. ولا يُحجز فوق تاريخ مشغول رَفه، بل يُبلَّغ عنه.",
+    "يُنشأ الحجز نفسه لكل تاريخ تسمّيه السلسلة. ولا يُحجز فوق تاريخ مشغول مساره، بل يُبلَّغ عنه.",
   "Skipping books the dates it can and reports the rest. Refusing books none of them.":
     "التخطّي يحجز ما يمكنه ويبلّغ عن الباقي. والرفض لا يحجز أيًّا منها.",
   "Recurring booking made": "تم إنشاء حجز متكرر",
@@ -3711,9 +3711,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The other side of the match": "الجانب الآخر من المطابقة",
   "Active (this page)": "نشط (هذه الصفحة)",
   "On leave (this page)": "في إجازة (هذه الصفحة)",
-  "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
   "Signed in as": "تسجيل الدخول باسم",
-  "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
   // ── Workshop Flow · customer app ──
   "No connection": "لا يوجد اتصال",
   "Changes cannot be saved until you reconnect": "لا يمكن حفظ التغييرات حتى يعود الاتصال",
@@ -3738,7 +3736,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Choose at least one vehicle": "اختر مركبة واحدة على الأقل",
   "Choose due and overdue": "اختيار المستحقة والمتأخرة",
   "Not booked": "لم يتم الحجز",
-  "Pick a bay": "اختر منصة",
+  "Pick a bay": "اختر مسار الخدمة",
   "Pick a date": "اختر تاريخًا",
   "Some appointments were not booked": "لم يتم حجز بعض المواعيد",
   "Start time": "وقت البدء",
@@ -5070,7 +5068,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Try a code, a name or a contact.": "جرّب الرمز أو الاسم أو جهة الاتصال.",
   "Suppliers you add here are the ones purchase orders are raised against.": "الموردون الذين تضيفهم هنا هم من تُصدر لهم أوامر الشراء.",
   "Build estimate": "إعداد عرض السعر",
-  "Mark each check below. A Pass or Fail is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ نتيجة النجاح أو الإخفاق فور اختيارها.",
   "Recommended from inspection": "موصى به من الفحص",
   "Customer optional": "اختياري للعميل",
   "Interior": "المقصورة الداخلية",

@@ -1,9 +1,11 @@
 /** Workshop jobs: services, job cards, holds and line progress, canned and
  *  declined jobs, inspections, quality control, delivery and gate passes, job
  *  moves, part requests and assignment offers. */
+import type { ArrivalCondition } from '@salis/contract'
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   date,
   foreignKey,
   index,
@@ -25,7 +27,16 @@ export const services = pgTable('services', {
   ...tenant,
   icon: varchar('icon', { length: 64 }).notNull(),
   label: varchar('label', { length: 120 }).notNull(),
-})
+  labelAr: varchar('label_ar', { length: 120 }),
+  /** How long it takes and what it costs before VAT (0204). Null: not said,
+   *  which the booking page shows as unknown, never as zero. */
+  durationMins: integer('duration_mins'),
+  priceHalalas: money('price_halalas'),
+}, (t) => ({
+  orgScopedId: uniqueIndex('services_org_id_key').on(t.orgId, t.id),
+  durationRange: check('services_duration_range', sql`${t.durationMins} between 5 and 1440`),
+  priceNonNegative: check('services_price_non_negative', sql`${t.priceHalalas} >= 0`),
+}))
 
 export const jobCards = pgTable(
   'job_cards',
@@ -74,6 +85,10 @@ export const jobCards = pgTable(
     /** The customer's own words about the problem, as typed at the counter.
      *  Beside `complaint` (what the booking said), never over it. */
     reportedIssues: text('reported_issues'),
+    /** When the customer was told the car will be ready (0198). A person's
+     *  promise, first given at check-in and changed through the generic PATCH;
+     *  never `etaAt`, which the job timer computes. Null: nothing promised. */
+    promisedAt: timestamp('promised_at', { withTimezone: true }),
     /* ── end check-in intake ── */
     qcPassedBy: varchar('qc_passed_by', { length: ULID_LENGTH }),
     /** The appointment this job card was opened from, when it came from one
@@ -248,7 +263,9 @@ export const inspectionFindings = pgTable(
     categoryAr: varchar('category_ar', { length: 64 }),
     item: varchar('item', { length: 120 }).notNull(),
     itemAr: varchar('item_ar', { length: 120 }),
-    /** The DVHC ladder: ok, monitor, attention, urgent, unsafe. */
+    /** The DVHC ladder: ok, monitor, attention, urgent, unsafe. Or `na`: the
+     *  point does not apply to this vehicle, and then the row carries no
+     *  reading, price or review (CHECK in `drizzle/0202`). */
     severity: varchar('severity', { length: 16 }).notNull().default('ok'),
     internalNote: text('internal_note'),
     customerNote: text('customer_note'),
@@ -276,6 +293,9 @@ export const inspectionFindings = pgTable(
     customerDecidedBy: varchar('customer_decided_by', { length: ULID_LENGTH }),
     customerDecidedAt: timestamp('customer_decided_at', { withTimezone: true }),
     customerDecisionSource: varchar('customer_decision_source', { length: 16 }),
+    /** FIX-008 · what was measured at this point, as `{ key, hundredths }`
+     *  (`inspectionMeasurements` in the contract). Empty is "not measured". */
+    measurements: jsonb('measurements').notNull().default(sql`'[]'::jsonb`),
   },
   (t) => ({
     byJob: index('inspection_findings_job_idx').on(t.orgId, t.jobCardId),
@@ -312,6 +332,30 @@ export const inspectionMedia = pgTable(
   }),
 )
 
+/** The customer's signature on the car's condition at arrival (0199). One live
+ *  row per job card, written with the check-in transition and never changed:
+ *  `condition` is what the card said when it was signed. `signatureSvgPath` is
+ *  null only once the customer's personal data has been erased. */
+export const arrivalSignoffs = pgTable(
+  'arrival_signoffs',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    signedByName: varchar('signed_by_name', { length: 200 }).notNull(),
+    signatureSvgPath: text('signature_svg_path'),
+    agreedAt: timestamp('agreed_at', { withTimezone: true }).notNull(),
+    condition: jsonb('condition').$type<ArrivalCondition>().notNull(),
+  },
+  (t) => ({
+    onePerJob: uniqueIndex('arrival_signoffs_job_idx').on(t.orgId, t.jobCardId).where(sql`${t.deletedAt} is null`),
+    jobCard: foreignKey({
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+      name: 'arrival_signoffs_job_card_fk',
+    }).onDelete('restrict'),
+  }),
+)
+
 /** Customer sign-off at delivery (Sprint 2, P0). One row per job card — the
  *  signature image lives on disk (`server/src/storage/media.ts`), `storageKey`
  *  is the only pointer to it a row carries, and it is served only through
@@ -326,16 +370,28 @@ export const deliverySignoffs = pgTable(
      *  the staff principal making the call. */
     signedByName: varchar('signed_by_name', { length: 200 }).notNull(),
     agreedAt: timestamp('agreed_at', { withTimezone: true }).notNull(),
-    /** `customerNotified`/`keysReturned`/`documentsReady`/`invoiceAttached`/
-     *  `cleaned`/`qualityCheck` — filled in once the advisor has walked it. */
+    /** The handover checks by key (the contract's `deliverySignoffChecklist`),
+     *  filled in once the advisor has walked them. Older rows also carry
+     *  `documentsReady`/`invoiceAttached`/`cleaned`/`qualityCheck`. */
     checklist: jsonb('checklist').notNull().default(sql`'{}'::jsonb`),
     odometerOut: integer('odometer_out'),
-    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    /** Null once the signature is erased (0200). */
+    storageKey: varchar('storage_key', { length: 255 }),
+    /** An erased image still to be deleted from storage; cleared when it is
+     *  gone (`retention/erased-files.ts`). */
+    signaturePurgeKey: varchar('signature_purge_key', { length: 255 }),
+    /** An image a retention policy archived: kept, no longer served. */
+    signatureArchiveKey: varchar('signature_archive_key', { length: 255 }),
     mimeType: varchar('mime_type', { length: 100 }).notNull(),
     sizeBytes: integer('size_bytes').notNull(),
   },
   (t) => ({
     byJob: index('delivery_signoffs_job_idx').on(t.orgId, t.jobCardId),
+    purge: index('delivery_signoffs_purge_idx').on(t.orgId).where(sql`${t.signaturePurgeKey} is not null`),
+    oneKeyCheck: check(
+      'delivery_signoffs_one_key_check',
+      sql`num_nonnulls(${t.storageKey}, ${t.signaturePurgeKey}, ${t.signatureArchiveKey}) <= 1`,
+    ),
   }),
 )
 
@@ -465,6 +521,27 @@ export const jobLineProgress = pgTable(
   }),
 )
 
+/** Notes staff write on a job card, at any stage (0201). Add-only, and never
+ *  shown to a customer: RLS gives `self` and `external` no row. */
+export const jobCardNotes = pgTable(
+  'job_card_notes',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    authorId: varchar('author_id', { length: ULID_LENGTH }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'job_card_notes_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJob: index('job_card_notes_job_idx').on(t.orgId, t.jobCardId, t.createdAt),
+    bodyLength: check('job_card_notes_body_length', sql`char_length(btrim(${t.body})) between 1 and 2000`),
+  }),
+)
+
 /** Canned Jobs — predefined, priced service packages (build-order item 5).
  *  `priceHalalas`/`lineCount` are stored, computed at write time from `lines`
  *  the same way `estimates.subtotalHalalas` is computed from `estimate_lines`
@@ -559,6 +636,10 @@ export const qualityControl = pgTable('quality_control', {
   checklist: jsonb('checklist').notNull().default(sql`'[]'::jsonb`),
   /** `pass` · `return`; null on rows from before 0144. */
   result: varchar('result', { length: 16 }),
+  /** The road test (`drizzle/0205`): metres driven, and the odometer after.
+   *  Null when none was recorded. */
+  roadTestM: integer('road_test_m'),
+  odometerAfterKm: integer('odometer_after_km'),
 }, (t) => ({ byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId) }))
 
 /* ── CC-08: customer notification on every job move ── */

@@ -6,31 +6,30 @@ import {
   estimateStatus,
 } from '../src/entities/estimate'
 
-/** Which estimate states may be decided (SAL-11).
+/** Which estimate states staff may decide (SAL-D2, product decision
+ *  2026-12-19, reversing the earlier sent-only SAL-11 rule).
  *
- *  A draft is not a quote yet: the customer has been asked to agree to
- *  nothing. So it may not be approved, and the approvals queue does not list
- *  it as work waiting on a signature — the server's queue has read it this
- *  way since it was written, and the contract now agrees with it.
- *
- *  A rejection is the customer saying no, so an expired estimate may still be
- *  declined. An expired estimate is never approved: it is past the validity
- *  the customer was quoted. */
+ *  A draft or a sent estimate may be approved or declined: the shop's
+ *  approval authorises the spend, and the customer's agreement is recorded
+ *  separately. An expired estimate may be declined but never approved: it
+ *  is past the validity the customer was quoted. Both decisions are final. */
 
 const EVERY_STATUS = estimateStatus.options
 
 describe('estimate eligibility', () => {
-  it('approves a sent estimate only', () => {
+  it('approves a draft or a sent estimate, and nothing else', () => {
+    expect(estimateMayApprove('draft')).toBe(true)
     expect(estimateMayApprove('sent')).toBe(true)
-    for (const status of EVERY_STATUS.filter((s) => s !== 'sent')) {
+    for (const status of ['approved', 'rejected', 'expired']) {
       expect(estimateMayApprove(status), status).toBe(false)
     }
   })
 
-  it('declines a sent or expired estimate, and nothing else', () => {
-    expect(estimateMayReject('sent')).toBe(true)
-    expect(estimateMayReject('expired')).toBe(true)
-    for (const status of ['draft', 'approved', 'rejected']) {
+  it('declines a draft, sent or expired estimate, and nothing else', () => {
+    for (const status of ['draft', 'sent', 'expired']) {
+      expect(estimateMayReject(status), status).toBe(true)
+    }
+    for (const status of ['approved', 'rejected']) {
       expect(estimateMayReject(status), status).toBe(false)
     }
   })
@@ -46,19 +45,20 @@ describe('estimate eligibility', () => {
     const approvable = EVERY_STATUS.filter((status) =>
       (ESTIMATE_STATUS_TRANSITIONS[status] ?? []).includes('approved'),
     )
-    expect(approvable).toEqual(['sent'])
+    expect(approvable).toEqual(['draft', 'sent'])
     for (const status of EVERY_STATUS) {
       expect(estimateMayApprove(status), status).toBe(approvable.includes(status))
     }
   })
 
-  it('leaves the draft no way to reach a decision', () => {
+  it('lets a draft reach either decision directly', () => {
     /* The table is the server's enforcement: `assertTransition('estimate',
-     * …)` reads it, so a draft that cannot reach `approved` is a draft the
-     * approve route refuses. */
-    expect(ESTIMATE_STATUS_TRANSITIONS.draft).not.toContain('approved')
-    expect(ESTIMATE_STATUS_TRANSITIONS.draft).not.toContain('rejected')
+     * …)` reads it, so these entries are what the approve and reject routes
+     * accept. */
+    expect(ESTIMATE_STATUS_TRANSITIONS.draft).toContain('approved')
+    expect(ESTIMATE_STATUS_TRANSITIONS.draft).toContain('rejected')
     expect(ESTIMATE_STATUS_TRANSITIONS.sent).toContain('approved')
+    expect(ESTIMATE_STATUS_TRANSITIONS.expired).not.toContain('approved')
   })
 
   it('keeps both decisions final', () => {

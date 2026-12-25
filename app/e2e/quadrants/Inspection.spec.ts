@@ -22,11 +22,9 @@ import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/inspection-po
  *  nothing once already, with every gate green over it, so this measures a
  *  real rendered height rather than trusting that a class name did something.
  *
- *  The measurement list the result panel draws (pad thickness, tread depth,
- *  battery voltage) and its fault-code line are deliberately absent — no
- *  column holds a reading, and no fault code is linked to a job card. The
- *  card-level add-photo tiles are absent too: evidence attaches to a finding.
- *  See WAVE-0.
+ *  The result panel's fault-code line is deliberately absent: no fault code is
+ *  linked to a job card. The card-level add-photo tiles are absent too:
+ *  evidence attaches to a finding. See WAVE-0.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated, so a
  *  name matcher passes in `light-en` and matches nothing in either `-ar`
@@ -92,9 +90,8 @@ test.describe('Inspection — desktop', () => {
     try {
       const main = page.locator('main')
       // Six categories over twenty-one points, one radiogroup per point. The
-      // escalation rungs behind the third reading are a second radiogroup and
-      // appear only on a point already marked for repair, of which a build
-      // with no findings has none — so the point count exactly.
+      // severities behind the third reading are plain buttons, not a second
+      // radiogroup, so the point count exactly.
       //
       // The count is read from the page rather than written down: «Coolant»
       // was on the checklist twice and is now asked once, so a literal
@@ -122,8 +119,8 @@ test.describe('Inspection — desktop', () => {
     try {
       // The board ships a filled-in result panel: front pads 2 mm, rear pads
       // 3 mm, tyre tread 5.5 mm, a battery at 12.5 V and 82 %, and OBD codes
-      // "None". None of that may appear from air — no column holds a reading,
-      // and fault codes are keyed by device with no link to a job card, so a
+      // "None". None of that may appear from air: nothing is recorded in this
+      // build, so every reading must say it was not measured, and fault codes are keyed by device with no link to a job card, so a
       // clean scan would be an assertion about a customer's car made from
       // nothing.
       const body = await page.locator('main').innerText()
@@ -230,7 +227,7 @@ test.describe('Inspection — mobile', () => {
       // The shell's one navy app bar, titled by the screen through
       // `useMobileAppBar`, and its menu opener; no navy header of the
       // screen's own, and one `h1` on the page.
-      await expectShellAppBar(page, say(lang, 'Vehicle Inspection'))
+      await expectShellAppBar(page, say(lang, 'Multi-point inspection'))
 
       // The board's six-segment stage bar (`StageProgressBar`): one
       // progressbar named for the job stage that says "n of 6" in words, its
@@ -239,6 +236,10 @@ test.describe('Inspection — mobile', () => {
       await expect(bar).toHaveCount(1)
       await expect(bar).toHaveAttribute('aria-valuemax', '6')
       await expect(bar.locator('> span[aria-hidden="true"]')).toHaveCount(6)
+
+      // The board's bottom bar: its one action in reach without scrolling.
+      const action = page.getByRole('button', { name: say(lang, 'Build estimate') })
+      await expect(action).toBeInViewport({ ratio: 1 })
 
       const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

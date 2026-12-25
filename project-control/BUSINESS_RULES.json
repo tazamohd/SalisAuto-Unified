@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 162,
-    "guards": 32,
+    "rules": 165,
+    "guards": 33,
     "calculations": 4,
-    "constants": 32
+    "constants": 33
   },
   "rules": [
     {
@@ -960,7 +960,7 @@
       "name": "riyadhToday",
       "domain": "overdue",
       "kind": "HELPER",
-      "statement": "Today in the workshop's calendar, as `YYYY-MM-DD`. The same call the server's ageing route makes, so the two halves of \"how late is it?\" are asked about the same day.",
+      "statement": "Today in Riyadh, as `YYYY-MM-DD`: the day of a workshop that has set no time zone of its own. The server's ageing report and the receivables screen use the organization's zone where it has set one.",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/overdue.ts",
@@ -1208,6 +1208,17 @@
       "domain": "promotions",
       "kind": "HELPER",
       "statement": "The discount a code takes off a subtotal: never negative, never more than the subtotal, and never more than the code's own ceiling. A subtotal of zero is worth 0 — a document with nothing on it is not made cheaper by a code, and a percentage of nothing is not a rounding error to be carried into a total.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-PROMOTIONS-greaterDiscountHalalas",
+      "name": "greaterDiscountHalalas",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "The discount a typed document takes when it is given an amount, a percentage of the subtotal, or both: the greater of the two, never more than the subtotal. `percent` is 0 to 100 with at most two decimals, so it is a whole number of basis points; the result is rounded half-up once.",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/promotions.ts",
@@ -1806,6 +1817,20 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-checkPromisedTime",
+      "name": "checkPromisedTime",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether a time may be promised to a customer now. Judged only when the promise is made or changed: one that has since passed is a late job, and stays on the card as it was given.",
+      "section": "§Workshop",
+      "messages": [
+        "The promised time must be later than now.",
+        "The promised time is more than a year away. Check the date."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkStageGates",
       "name": "checkStageGates",
       "domain": "workshop",
@@ -1873,6 +1898,17 @@
       "statement": "An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide.",
       "section": "§Workshop",
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-PROMISED_TIME_MAX_DAYS",
+      "name": "PROMISED_TIME_MAX_DAYS",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "How far ahead a promise may be. Not a policy: a promise further out than this is a mistyped year.",
+      "section": "§Workshop",
+      "value": "365",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },

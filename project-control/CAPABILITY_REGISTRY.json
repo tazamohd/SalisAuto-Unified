@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 471,
-    "screensTotal": 471,
-    "endpointsMapped": 1593,
-    "endpointsTotal": 1593
+    "screensMapped": 472,
+    "screensTotal": 472,
+    "endpointsMapped": 1613,
+    "endpointsTotal": 1613
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 292,
+      "endpointCount": 310,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -100,6 +100,10 @@
         "API-APPOINTMENTS-POSTBULK-DELETE",
         "API-APPOINTMENTS-POSTBULK-UPDATE",
         "API-APPOINTMENTS-GETEXPORT",
+        "API-ARRIVALSIGNOFFS-GET-LIST",
+        "API-ARRIVALSIGNOFFS-GETID",
+        "API-GET-ARRIVAL-SIGNOFFS-ID-HISTORY",
+        "API-ARRIVALSIGNOFFS-GETEXPORT",
         "API-CANNEDJOBS-GET-LIST",
         "API-POST-CANNED-JOBS",
         "API-CANNEDJOBS-GETID",
@@ -238,6 +242,8 @@
         "API-POST-JOB-CARDS-ID-INSPECTION-FINDINGS",
         "API-POST-JOB-CARDS-ID-PART-WARRANTIES",
         "API-POST-JOB-HOLDS-ID-RELEASE",
+        "API-GET-JOB-TOTALS",
+        "API-GET-JOB-TOTALS-ID",
         "API-JOBS-GET-LIST",
         "API-JOBS-POST-LIST",
         "API-JOBS-DELETEID",
@@ -253,6 +259,9 @@
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
         "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-HOLDS",
+        "API-GET-JOBS-ID-ISSUED-PARTS",
+        "API-GET-JOBS-ID-NOTES",
+        "API-POST-JOBS-ID-NOTES",
         "API-POST-JOBS-ID-QC-RESULT",
         "API-POST-JOBS-ID-TRANSITION",
         "API-GET-JOBS-ID-WORK-LINES",
@@ -298,6 +307,15 @@
         "API-SERVICEBAYS-POSTBULK-DELETE",
         "API-SERVICEBAYS-POSTBULK-UPDATE",
         "API-SERVICEBAYS-GETEXPORT",
+        "API-SERVICECATALOG-GET-LIST",
+        "API-SERVICECATALOG-POST-LIST",
+        "API-SERVICECATALOG-DELETEID",
+        "API-SERVICECATALOG-GETID",
+        "API-SERVICECATALOG-PATCHID",
+        "API-GET-SERVICE-CATALOG-ID-HISTORY",
+        "API-SERVICECATALOG-POSTBULK-DELETE",
+        "API-SERVICECATALOG-POSTBULK-UPDATE",
+        "API-SERVICECATALOG-GETEXPORT",
         "API-SERVICES-GET-LIST",
         "API-SERVICES-GETID",
         "API-GET-SERVICES-ID-HISTORY",
@@ -421,6 +439,7 @@
       "entities": [
         "appointmentSeries",
         "appointments",
+        "arrivalSignoffs",
         "cannedJobs",
         "checklistTemplates",
         "declinedJobs",
@@ -1463,7 +1482,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 133,
+      "endpointCount": 134,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1517,6 +1536,7 @@
         "API-PAYROLLRUNS-DELETEID",
         "API-PAYROLLRUNS-GETID",
         "API-PAYROLLRUNS-PATCHID",
+        "API-POST-PAYROLL-RUNS-ID-DRAFT",
         "API-GET-PAYROLL-RUNS-ID-HISTORY",
         "API-POST-PAYROLL-RUNS-ID-POST",
         "API-PAYROLLRUNS-POSTBULK-DELETE",
@@ -2053,7 +2073,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 17,
+      "endpointCount": 18,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2068,6 +2088,7 @@
         "API-GET-PORTAL-LOYALTY",
         "API-GET-PORTAL-SUPPLIER-OVERVIEW",
         "API-GET-PORTAL-TECHNICIAN-DOCUMENTATION",
+        "API-GET-PORTAL-TECHNICIAN-JOB-SUMMARY",
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",
@@ -2511,7 +2532,7 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 57,
+      "screenCount": 58,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
@@ -2540,6 +2561,7 @@
         "D-SystemIntegrations",
         "D-Templates",
         "D-UsersTeams",
+        "D-Booking-Services",
         "D-Notification-Settings",
         "D-System-Status",
         "F-001",
@@ -2571,7 +2593,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 52,
+      "dataBackedScreens": 53,
       "entities": [
         "departments",
         "branches",

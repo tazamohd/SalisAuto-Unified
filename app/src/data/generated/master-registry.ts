@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-12-22'
+export const REGISTRY_GENERATED_AT = '2026-12-25'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -4687,6 +4687,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": "project/workshop-flow/BookAppointment.dc.html",
     "designMobileSource": "project/workshop-flow/BookAppointment.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Booking-Services",
+    "name": "Booking-Services",
+    "title": "Booking-Services",
+    "route": "/booking-services",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "settings",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {

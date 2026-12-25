@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
@@ -100,7 +100,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journals/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/opening-balances` | accounting:v | explicit | — | 2 |
 | POST | `/api/v1/accounting/opening-balances` | accounting:c | explicit | — | 2 |
-| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 3 |
+| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 4 |
 | GET | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/accounting/payment-method-lines` | accounting:? | generated | — | 3 |
 | DELETE | `/api/v1/accounting/payment-method-lines/:id` | accounting:? | generated | — | 2 |
@@ -129,7 +129,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/periods/:period/lock` | accounting:a | explicit | — | 5 |
 | POST | `/api/v1/accounting/periods/:period/unlock` | accounting:a | explicit | — | 4 |
 | GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | 5 |
-| GET | `/api/v1/accounting/reports/aging` | accounting:v | explicit | — | 4 |
+| GET | `/api/v1/accounting/reports/aging` | accounting:v | explicit | — | 5 |
 | GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | explicit | — | 4 |
 | GET | `/api/v1/accounting/reports/general-ledger` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 5 |

@@ -147,8 +147,8 @@ export async function apiCreateEstimate(
   return (await res.json()) as { _id: string; id: string; totalHalalas: number }
 }
 
-/** SAL-11: an estimate is priced first and put forward second — the customer
- *  may only decide on one that was sent. */
+/** Puts an estimate forward to the customer, who decides on a sent quote.
+ *  (Staff may also decide a draft directly, SAL-D2.) */
 export async function apiSendEstimate(request: APIRequestContext, token: string, estimateId: string): Promise<void> {
   const res = await request.patch(`/api/v1/estimates/${estimateId}`, {
     headers: { authorization: `Bearer ${token}` },

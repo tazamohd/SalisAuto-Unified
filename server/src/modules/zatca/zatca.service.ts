@@ -38,8 +38,13 @@ import type { SignedDocumentType } from './zatca.repository'
 
 export type { SignedDocumentType } from './zatca.repository'
 
-/** Request facts for the audit trail; empty when no request is behind the call. */
-export type AuditMeta = Partial<RequestMeta>
+/** Request facts for the audit trail; empty when no request is behind the call.
+ *  
+ *  `source` is here because not every call comes from a request: the sandbox
+ *  onboarding script (`scripts/zatca-sandbox.ts`) walks the same steps with no
+ *  HTTP behind them, and an audit row that said `api` for a run that had no
+ *  API would be a small lie in the one log support staff read. */
+export type AuditMeta = Partial<RequestMeta> & { source?: 'api' | 'seed' | 'job' | 'import' }
 
 /** The onboarding request, as the route has parsed it. */
 export interface CsrInput {

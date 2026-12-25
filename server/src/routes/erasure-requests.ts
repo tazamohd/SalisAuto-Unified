@@ -54,6 +54,7 @@ import { requirePermission } from '../security/permissions'
 import { registerDefaultIdentityVerifiers } from '../gov/adapters/registry'
 import * as erasure from '../modules/erasure-requests/erasure-requests.service'
 import { present } from '../modules/erasure-requests/erasure-requests.service'
+import type { MediaStore } from '../storage/media'
 import type { RouteDeps } from './collections'
 
 const MODULE = 'admin'
@@ -67,7 +68,7 @@ function requireStaff(principal: Principal): void {
   }
 }
 
-export function registerErasureRequestRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export function registerErasureRequestRoutes(app: FastifyInstance, deps: RouteDeps & { mediaStore: MediaStore }): void {
   /* The adapters this build ships with. Registered at route setup, so a test
    * can replace one and put it back. */
   registerDefaultIdentityVerifiers()
@@ -155,7 +156,7 @@ export function registerErasureRequestRoutes(app: FastifyInstance, deps: RouteDe
 
     /* The checks that fence the erasure, then the erasure in its own
      * transaction, then the request re-read in a third. */
-    const result = await erasure.runErasure(deps.db, principal, existing, request.log)
+    const result = await erasure.runErasure(deps.db, deps.mediaStore, principal, existing, request.log)
 
     return withTenant(deps.db, principal, (tx) => erasure.erasureOutcome(tx, id, result))
   })

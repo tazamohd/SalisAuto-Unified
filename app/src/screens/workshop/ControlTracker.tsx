@@ -294,7 +294,7 @@ function BayMapView() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className={cn('flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-black', bay.status === 'active' ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]' : bay.status === 'waiting' ? 'bg-salis-orange-ink text-white' : 'bg-border text-muted')}>
+                  <span className={cn('flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-black', bay.status === 'active' ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]' : bay.status === 'waiting' ? 'bg-salis-orange-ink text-white dark:text-on-orange' : 'bg-border text-muted')}>
                     {bay.id.replace('Bay ', '')}
                   </span>
                   <div>

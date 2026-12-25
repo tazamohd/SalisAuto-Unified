@@ -36,7 +36,7 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
  *  accounts. Here:
  *  - the four tiles (0–30, 31–60, 61–90, 90+) are the server's ageing report
  *    (`GET /accounting/reports/aging`), which buckets every open invoice in SQL
- *    as of the server's own calendar date. The «0–30» tile prints the server's
+ *    as of the organization's own day. The «0–30» tile prints the server's
  *    not-yet-due and 1–30-days-overdue balances as one tile; nothing is summed
  *    from invoice rows in the browser.
  *  - the accounts list is the report's per-customer split: each customer's

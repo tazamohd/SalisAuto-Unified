@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
 
-Every column of every table, 5383 in total.
+Every column of every table, 5437 in total.
 
 ## `organizations`
 
@@ -1429,6 +1429,13 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `version` | integer | NOT NULL | — | 1 | — |
 | `icon` | varchar(64) | NOT NULL | — | — | — |
 | `label` | varchar(120) | NOT NULL | — | — | — |
+| `label_ar` | varchar(120) | nullable | — | — | — |
+| `duration_mins` | integer | nullable | — | — | — |
+| `price_halalas` | bigint | nullable | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `services_org_id_key` | yes | orgId, id |
 
 ## `job_cards`
 
@@ -1463,6 +1470,7 @@ Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the aud
 | `belongings` | text | nullable | — | — | — |
 | `addons_accepted` | text | nullable | — | — | — |
 | `reported_issues` | text | nullable | — | — | — |
+| `promised_at` | timestamptz | nullable | — | — | — |
 | `qc_passed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `booked_start_at` | timestamptz | nullable | — | — | — |
@@ -1565,6 +1573,7 @@ Digital Vehicle Health Check — inspection findings (Sprint 2, P0). One row per
 | `customer_decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `customer_decided_at` | timestamptz | nullable | — | — | — |
 | `customer_decision_source` | varchar(16) | nullable | — | — | — |
+| `measurements` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1602,6 +1611,31 @@ Photo/video evidence attached to an inspection finding. The bytes live on disk (
 | `inspection_media_finding_idx` | no | orgId, findingId |
 | `inspection_media_job_idx` | no | orgId, jobCardId |
 
+## `arrival_signoffs`
+
+The customer's signature on the car's condition at arrival (0199). One live row per job card, written with the check-in transition and never changed: `condition` is what the card said when it was signed. `signatureSvgPath` is null only once the customer's personal data has been erased.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `signed_by_name` | varchar(200) | NOT NULL | — | — | — |
+| `signature_svg_path` | text | nullable | — | — | — |
+| `agreed_at` | timestamptz | NOT NULL | — | — | — |
+| `condition` | jsonb | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `arrival_signoffs_job_idx` | yes | orgId, jobCardId |
+
 ## `delivery_signoffs`
 
 Customer sign-off at delivery (Sprint 2, P0). One row per job card — the signature image lives on disk (`server/src/storage/media.ts`), `storageKey` is the only pointer to it a row carries, and it is served only through `GET /delivery-signoffs/:id/signature`.
@@ -1622,13 +1656,16 @@ Customer sign-off at delivery (Sprint 2, P0). One row per job card — the signa
 | `agreed_at` | timestamptz | NOT NULL | — | — | — |
 | `checklist` | jsonb | NOT NULL | — | sql`'{}'::jsonb` | — |
 | `odometer_out` | integer | nullable | — | — | — |
-| `storage_key` | varchar(255) | NOT NULL | — | — | — |
+| `storage_key` | varchar(255) | nullable | — | — | — |
+| `signature_purge_key` | varchar(255) | nullable | — | — | — |
+| `signature_archive_key` | varchar(255) | nullable | — | — | — |
 | `mime_type` | varchar(100) | NOT NULL | — | — | — |
 | `size_bytes` | integer | NOT NULL | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `delivery_signoffs_job_idx` | no | orgId, jobCardId |
+| `delivery_signoffs_purge_idx` | no | orgId |
 
 ## `gate_passes`
 
@@ -1716,6 +1753,29 @@ Which approved lines of work are done (workshop flow phase 4, `drizzle/0143`). O
 | `job_line_progress_live_idx` | yes | orgId, estimateLineId |
 | `job_line_progress_job_idx` | no | orgId, jobCardId |
 
+## `job_card_notes`
+
+Notes staff write on a job card, at any stage (0201). Add-only, and never shown to a customer: RLS gives `self` and `external` no row.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `author_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `body` | text | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_card_notes_job_idx` | no | orgId, jobCardId, createdAt |
+
 ## `canned_jobs`
 
 Canned Jobs — predefined, priced service packages (build-order item 5). `priceHalalas`/`lineCount` are stored, computed at write time from `lines` the same way `estimates.subtotalHalalas` is computed from `estimate_lines` — never derived from a join at read time.
@@ -1799,6 +1859,8 @@ Quality Control — final inspection process before vehicle delivery. One row pe
 | `notes` | text | nullable | — | — | — |
 | `checklist` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
 | `result` | varchar(16) | nullable | — | — | — |
+| `road_test_m` | integer | nullable | — | — | — |
+| `odometer_after_km` | integer | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -2503,19 +2565,52 @@ Per-garage job-timer settings. No row means the defaults apply (`require_open_sh
 | `vehicle_year` | integer | nullable | — | — | — |
 | `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
-| `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
-| `bay` | varchar(32) | NOT NULL | — | — | — |
+| `service_label` | varchar(240) | NOT NULL | — | — | presentation string from the design bundle |
+| `bay` | varchar(120) | NOT NULL | — | — | — |
+| `bay_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_name` | varchar(200) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'awaiting' | — |
 | `series_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `number` | varchar(24) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `appointments_org_id_key` | yes | orgId, id |
+| `appointments_org_number_idx` | yes | orgId, number |
 | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
 | `appointments_bay_idx` | no | orgId, scheduledDate, bay |
+| `appointments_bay_id_idx` | no | orgId, bayId |
 | `appointments_series_idx` | no | orgId, seriesId |
+
+## `appointment_services`
+
+The services on a booking, in the order they were picked (0204), each with its name, time and price as they stood then: repricing a service later does not change what a customer was told. `appointments.service_label` stays the one line the calendar, the reminders and the job card read.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `appointment_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `service_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `position` | integer | NOT NULL | — | — | — |
+| `label` | varchar(120) | NOT NULL | — | — | — |
+| `label_ar` | varchar(120) | nullable | — | — | — |
+| `duration_mins` | integer | nullable | — | — | — |
+| `price_halalas` | bigint | nullable | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `appointment_services_once_idx` | yes | orgId, appointmentId, serviceId |
+| `appointment_services_service_idx` | no | orgId, serviceId |
 
 ## `appointment_series`
 
@@ -2547,8 +2642,8 @@ A booking that repeats — the monthly service contract, the weekly courtesy che
 | `vehicle_year` | integer | nullable | — | — | — |
 | `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
-| `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
-| `bay` | varchar(32) | NOT NULL | — | — | — |
+| `service_label` | varchar(240) | NOT NULL | — | — | presentation string from the design bundle |
+| `bay` | varchar(120) | NOT NULL | — | — | — |
 | `technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `technician_name` | varchar(200) | nullable | — | — | — |
 | `end_date` | date | NOT NULL | — | — | — |
@@ -2857,6 +2952,7 @@ Video Estimates — a walkthrough clip on an estimate. The bytes live in the A1 
 | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
+| `invoices_estimate_once_idx` | yes | orgId, estimateId |
 | `invoices_org_job_card_id_idx` | yes | orgId, jobCardId |
 | `invoices_customer_idx` | no | orgId, customerId |
 | `invoices_org_id_key` | yes | orgId, id |

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { isoDate, nonEmpty, plate, ulid, vin } from '../primitives'
 import { appRow } from './common'
 import { vehicleYear } from './jobCard'
+import { appointmentServiceRow } from './service-catalog'
 
 /** How often a series books again: `weekly` every seven days from the first
  *  date, `monthly` on the same day-of-month, skipping a month whose day the
@@ -138,6 +139,23 @@ export const timeLabel = z
   .string()
   .regex(/^(0?[1-9]|1[0-2]):[0-5][0-9] (AM|PM)$/, 'expected h:mm AM/PM')
 
+/** The most services one booking may name. */
+export const MAX_BOOKING_SERVICES = 10
+/** The longest service text a booking stores (`appointments.service_label`). */
+export const BOOKING_SERVICE_LABEL_MAX = 240
+
+/** The one line a booking with these services is read by: the calendar, the
+ *  reminder and the job card's complaint all show a single service text. Names
+ *  that do not fit are counted rather than cut in half. */
+export function bookingServiceLabel(labels: readonly string[]): string {
+  for (let shown = labels.length; shown > 0; shown -= 1) {
+    const rest = labels.length - shown
+    const text = labels.slice(0, shown).join(' + ') + (rest > 0 ? ` +${rest}` : '')
+    if (text.length <= BOOKING_SERVICE_LABEL_MAX) return text
+  }
+  return ''
+}
+
 export const appointmentCreate = z.object({
   scheduledDate: isoDate,
   timeLabel,
@@ -163,8 +181,28 @@ export const appointmentCreate = z.object({
    *  the vehicle record without asking again. */
   vin: vin.nullable().optional(),
   plate,
-  serviceLabel: nonEmpty.max(80),
-  bay: nonEmpty.max(32),
+  /** What the booking is for, in words. With `serviceIds` the server writes it
+   *  from the services' names, so the two cannot disagree. */
+  serviceLabel: nonEmpty.max(BOOKING_SERVICE_LABEL_MAX),
+  /** The services from the workshop's own list, in the order picked (0204).
+   *  The server copies each one's name, time and price as they stand. Left
+   *  out, a `serviceLabel` that names one of them is linked to it. */
+  serviceIds: z
+    .array(ulid)
+    .min(1)
+    .max(MAX_BOOKING_SERVICES)
+    .refine((ids) => new Set(ids).size === ids.length, 'A service is listed once.')
+    .optional(),
+  /** What the workshop should know before the visit. Staff only: a customer
+   *  reading their own booking is not sent it. */
+  notes: z.string().trim().max(1000).nullable().optional(),
+  /** The bay's name — the text the bay-overlap rule compares. As long as a
+   *  service bay's name may be (`serviceBayCreate`). */
+  bay: nonEmpty.max(120),
+  /** The organization's service bay this booking names (0196). Optional: when
+   *  it is left out the server links the bay that `bay` names, if there is one.
+   *  `null` stores the name with no link. */
+  bayId: ulid.nullable().optional(),
   technicianId: ulid.nullable().optional(),
   technicianName: z.string().max(160).nullable().optional(),
   status: appointmentStatus.default('awaiting'),
@@ -220,6 +258,14 @@ export const appointmentRow = appRow({
   vin: z.string().nullable(),
   plate: z.string(),
   svc: z.string(),
+  /** `APT-26-00001`; null on a booking made before bookings were numbered. */
+  number: z.string().nullable(),
+  notes: z.string().nullable(),
+  /** The listed services on it; empty for a booking made with typed words. */
+  services: z.array(appointmentServiceRow),
+  /** The sum of its services' prices before VAT, as booked. Null when none has
+   *  a price, or for a role prices are hidden from. */
+  estimateHalalas: z.number().int().nullable(),
   status: appointmentStatus,
   bay: z.string(),
   tech: z.string(),

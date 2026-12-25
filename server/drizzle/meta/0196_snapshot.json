@@ -2861,7 +2861,7 @@
         },
         "bay": {
           "name": "bay",
-          "type": "varchar(32)",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
         },
@@ -3320,9 +3320,15 @@
         },
         "bay": {
           "name": "bay",
-          "type": "varchar(32)",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
+        },
+        "bay_id": {
+          "name": "bay_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
         },
         "technician_id": {
           "name": "technician_id",
@@ -3426,6 +3432,27 @@
           "method": "btree",
           "with": {}
         },
+        "appointments_bay_id_idx": {
+          "name": "appointments_bay_id_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bay_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "appointments_series_idx": {
           "name": "appointments_series_idx",
           "columns": [
@@ -3469,6 +3496,21 @@
           "columnsFrom": [
             "org_id",
             "series_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "appointments_bay_fk": {
+          "name": "appointments_bay_fk",
+          "tableFrom": "appointments",
+          "tableTo": "service_bays",
+          "columnsFrom": [
+            "org_id",
+            "bay_id"
           ],
           "columnsTo": [
             "org_id",
@@ -37529,7 +37571,7 @@
           "name": "cost_halalas",
           "type": "bigint",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "on_hand": {
           "name": "on_hand",
@@ -58658,6 +58700,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "707f37d6-b460-4b68-ac57-f6669293fc6e",
+  "id": "d8aec23a-22c2-470f-9f3a-aa4b3b65b4b8",
   "prevId": "bbc84d88-413c-42c9-8ee8-95af884c8955"
 }

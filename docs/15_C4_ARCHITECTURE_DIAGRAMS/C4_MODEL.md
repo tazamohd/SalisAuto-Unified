@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1593 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1613 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>293 tables<br/>Row-level security on 323<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>296 tables<br/>Row-level security on 326<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>757 generated routes<br/>from registry.ts"]
-    explicit["836 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>768 generated routes<br/>from registry.ts"]
+    explicit["845 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -125,7 +125,7 @@ sequenceDiagram
 | admin | 85 | CAP-PLATFORM |
 | ai | 35 | CAP-AI |
 | aiadmin | 16 | CAP-AI |
-| appointments | 29 | CAP-WORKSHOP |
+| appointments | 38 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 3 | CAP-GOVERNANCE |
 | auth | 48 | CAP-IDENTITY |
@@ -138,18 +138,18 @@ sequenceDiagram
 | estimates | 50 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
 | expenses | 8 | CAP-ACCOUNTING |
-| hr | 84 | CAP-HR |
+| hr | 85 | CAP-HR |
 | insurance | 102 | CAP-ACCOUNTING |
 | inventory | 75 | CAP-INVENTORY |
 | invoices | 38 | CAP-BILLING |
-| jobcards | 212 | CAP-WORKSHOP |
+| jobcards | 221 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
 | payments | 23 | CAP-BILLING |
 | performance | 12 | CAP-HR |
 | platform | 50 | CAP-PLATFORM |
 | portalcustomer | 31 | CAP-PORTALS |
 | portalsupplier | 1 | CAP-PORTALS |
-| portaltech | 5 | CAP-PORTALS |
+| portaltech | 6 | CAP-PORTALS |
 | procurement | 40 | CAP-PROCUREMENT |
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |

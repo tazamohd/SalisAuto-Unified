@@ -1,5 +1,62 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Estimate approval eligibility (SAL-D2, 2026-12) ─────────────────────────
+  // Staff may now decide a draft; only a lapsed or decided estimate is refused.
+  "This estimate can no longer be approved.": "لم يعد من الممكن اعتماد عرض السعر هذا.",
+
+  // ── Customer per-line acceptance (FIX-012, 2026-12) ─────────────────────────
+  // The approval link no longer promises a signed PDF by email or a collection
+  // booking: neither exists. The partial-approve button names both totals.
+  "Thank you. Your advisor will confirm the work and schedule the repair.": "شكرًا لك. سيؤكد المستشار العمل ويحدد موعد الإصلاح.",
+  "Your decision has been sent to the workshop. Nothing has been charged.": "أُرسل قرارك إلى الورشة. لم يتم تحصيل أي مبلغ.",
+  "Signing confirms you authorise the ticked work at the price shown.": "التوقيع يؤكد موافقتك على الأعمال المحددة بالسعر المعروض.",
+  "Approve {accepted} of {total}": "اعتماد {accepted} من أصل {total}",
+
+  // ── Approval-link retry (FIX-011, 2026-12) ──────────────────────────────────
+  // Shown beside Try again after a failed send: a new link replaces the old.
+  "The message could not be sent. Try again, or copy the link and send it yourself.": "تعذّر إرسال الرسالة. حاول مرة أخرى، أو انسخ الرابط وأرسله بنفسك.",
+  "Sending again issues a new link, and the current one stops working.": "الإرسال مرة أخرى يُصدر رابطًا جديدًا، ويتوقف الرابط الحالي عن العمل.",
+
+  // ── Estimate validity (FIX-010, 2026-12) ────────────────────────────────────
+  // The estimate board's validity line. «عرض سعر» is the app's word for an
+  // estimate; «ساري» follows the existing "Valid until".
+  "No validity date was set on this estimate.": "لم يُحدَّد تاريخ سريان لعرض السعر هذا.",
+  "This quote has lapsed, so it cannot be approved. The customer needs a quote with a current date.": "انتهت مدة سريان عرض السعر هذا، فلا يمكن اعتماده. يحتاج العميل إلى عرض سعر بتاريخ ساري.",
+
+  // ── Job-card totals (FIX-009, 2026-12) ──────────────────────────────────────
+  // The list's Total column: the job's invoices, else its approved quote.
+  // «عرض سعر» is the app's word for an estimate.
+  "Approved estimate": "عرض سعر معتمد",
+  "Several invoices": "عدة فواتير",
+  "Total unavailable": "الإجمالي غير متاح",
+
+  // ── Inspection readings (FIX-008, 2026-12) ──────────────────────────────────
+  // The figures measured at a point: brake pads and tread in millimetres, the
+  // battery's voltage and state of charge. «فولت» is the unit, not a symbol.
+  "Pad thickness": "سماكة الفحمات",
+  "Tread depth": "عمق نقشة الإطار",
+  "Battery voltage": "جهد البطارية",
+  "State of charge": "نسبة الشحن",
+  "V": "فولت",
+  "Could not save the reading": "تعذّر حفظ القراءة",
+  "Enter a number with at most two decimals.": "أدخل رقمًا بمنزلتين عشريتين على الأكثر.",
+  "That reading is higher than this check allows.": "هذه القراءة أعلى مما يسمح به هذا الفحص.",
+
+  // ── Check-in technician and bay (FIX-004, 2026-12) ──────────────────────────
+  // The counter assigns the technician and the service bay while receiving the
+  // car. «مسار الخدمة» follows the override already used for "Bay".
+  "Technician and bay": "الفني ومسار الخدمة",
+  "Optional. Assign now, or later from the job card.": "اختياري. عيّن الآن أو لاحقًا من بطاقة العمل.",
+  "Service bay": "مسار الخدمة",
+  "The bays could not be loaded.": "تعذّر تحميل مسارات الخدمة.",
+  "In bay now": "في مسار الخدمة الآن",
+  "Move to another bay": "النقل إلى مسار خدمة آخر",
+  "No free bay right now. Check-in can still go ahead; move the car into a bay later from the bay board.":
+    "لا يوجد مسار خدمة متاح الآن. يمكن إتمام الاستلام، ثم إدخال السيارة إلى مسار خدمة لاحقًا من لوحة المسارات.",
+  "Moving...": "جارٍ النقل...",
+  "Take out of the bay": "إخراج من مسار الخدمة",
+  "The bay could not be assigned.": "تعذّر تعيين مسار الخدمة.",
+
   // ── ZATCA Phase 2 onboarding panel (2026-12) ────────────────────────────────
   // The e-invoicing settings screen's four onboarding steps. «فاتورة» is the
   // authority's portal name; CSR/CSID stay as the authority's own terms.
@@ -231,8 +288,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":
     "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
-  "This workshop requires the exterior-condition walkaround to be recorded before continuing.":
-    "تشترط هذه الورشة تسجيل جولة فحص الحالة الخارجية قبل المتابعة.",
+  "This workshop requires the arrival walkaround before continuing. Take a photo under Photos to record it.":
+    "تشترط هذه الورشة تسجيل جولة الاستلام قبل المتابعة. التقط صورة من قسم الصور لتسجيلها.",
   "Add-On Suggestions": "اقتراحات الخدمات الإضافية",
   "Offer these to the customer and mark what they accepted. The advisor prices them on the estimate.":
     "اعرضها على العميل وحدِّد ما قَبِله، ويسعّرها مستشار الخدمة في عرض السعر.",
@@ -355,12 +412,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "This manufacturer code is not in the decoder. Pick the brand by hand.": "رمز الصانع هذا غير موجود في المفكك. اختر العلامة يدوياً.",
   "A VIN is 17 characters.": "رقم الهيكل مكوّن من 17 حرفاً.",
   "Select the service.": "اختر الخدمة.",
-  "Select service": "اختر الخدمة",
   "Select time": "اختر الوقت",
   "Pick a time.": "اختر الوقت.",
   "This garage has no services listed yet — type the service.": "لا توجد خدمات مدرجة لهذه الورشة بعد — اكتب الخدمة.",
   "Save your changes first. The job card is opened from the booking as it was saved.": "احفظ تغييراتك أولاً. تُفتح بطاقة العمل من الحجز كما حُفظ.",
-  "No bays set up yet — type the bay name.": "لم تُجهّز أي خلجان بعد — اكتب اسم الخليج.",
+  "No bays set up yet — type the bay name.": "لم تُجهَّز مسارات الخدمة بعد — اكتب اسم المسار.",
   "No technicians on the roster yet.": "لا يوجد فنيون في القائمة بعد.",
   "Open Job Card": "فتح بطاقة عمل",
   "Opening...": "جارٍ الفتح…",
@@ -4420,10 +4476,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "This invoice is already paid in full.": "هذه الفاتورة مدفوعة بالكامل بالفعل.",
   "This invoice cannot take a payment.": "لا يمكن لهذه الفاتورة أن تستقبل دفعة.",
 
-  // ── SAL-11 · an estimate that has to be sent before it can be decided ──
-  "This estimate has to be sent before it can be decided.":
-    "يجب إرسال عرض السعر قبل أن يتخذ قرار بشأنه.",
-
   // ── SAL-10 · a licence is not a connection ──
   // The three screens that talk about an integration must not contradict
   // each other: one counts what is licensed, one reports the runtime health
@@ -4603,7 +4655,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Design port · technician floor tablet (2026-11) ─────────────────────────
   // TechJobs / TechJob / TechQC artboards. «فتح المهمة» and the supervisor
   // note are the artboards' own Arabic.
-  "No jobs here right now.": "لا مهام هنا الآن.",
   "Open the job": "فتح المهمة",
   "Back to My Jobs": "رجوع إلى مهامي",
   "No findings recorded on this job card.": "لا ملاحظات مسجّلة على هذه البطاقة.",
@@ -4614,7 +4665,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Supervisor declined": "رفضها المشرف",
   "Awaiting customer": "بانتظار العميل",
   "With quality control": "لدى فحص الجودة",
-  "Any item not OK sends the card back to the technician with the reason. A pass needs every item OK.": "أي بند غير سليم يعيد البطاقة للفني مع السبب. الاعتماد يتطلب أن تكون كل البنود سليمة.",
   // ── finance F2-07 (2026-11): manual journal entries and the period lock ──
   //
   // Two vocabulary decisions, because getting them wrong would make the screens
@@ -4874,8 +4924,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "My jobs": "مهامي",
   "Also in hand": "قيد التنفيذ أيضاً",
   "Time on job": "الوقت على المهمة",
-  "Pause with a reason": "إيقاف مؤقت بسبب",
-  "Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen.": "إيقاف المؤقت مع ذكر السبب غير متاح في هذه الشاشة بعد. استخدم شاشة مؤقت المهمة.",
   "On shift, utilisation and billing efficiency": "على رأس العمل والإشغال وكفاءة الفوترة",
   "Nothing records who is on shift today or the hours clocked and billed per day, so these figures are not shown.": "لا شيء يسجّل من هو على رأس العمل اليوم ولا الساعات المسجّلة والمفوترة يومياً، لذا لا تُعرض هذه الأرقام.",
   "This week: hours, efficiency and comebacks": "هذا الأسبوع: الساعات والكفاءة وإعادة العمل",
@@ -5021,7 +5069,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "On the estimate": "على عرض السعر",
   "Edit draft lines": "تحرير بنود المسودة",
   "The draft has no lines yet. Add one below, or pull the inspection’s failed items in.": "لا تحتوي المسودة على بنود بعد. أضف بندًا أدناه، أو اسحب بنود الفحص المتعثّرة.",
-  "A draft is not a quote yet. Send it to the customer — issuing the approval link marks it sent — before approving.": "المسودة ليست عرضًا بعد. أرسلها إلى العميل — إصدار رابط الموافقة يجعلها مرسلة — قبل الاعتماد.",
   // ── Check-in job card picker (H9/P1-4) ──────────────────────────────────────
   "Choose a job card to check in": "اختر بطاقة عمل للاستلام",
   "No other job cards are waiting at check-in.": "لا توجد بطاقات عمل أخرى في انتظار الاستلام.",
@@ -5138,6 +5185,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "That PIN is not correct.": "رمز PIN غير صحيح.",
   "The estimate total has not loaded, so a PIN cannot sign it yet.": "لم يُحمَّل إجمالي عرض السعر، لذا لا يمكن التوقيع برمز PIN بعد.",
   "The estimate has not loaded, so a passkey cannot sign it yet.": "لم يُحمَّل عرض السعر، لذا لا يمكن التوقيع بمفتاح المرور بعد.",
+  "The estimate has not loaded, so it cannot be signed yet.": "لم يُحمَّل عرض السعر، لذا لا يمكن توقيعه بعد.",
+  "This estimate changed while you were signing. Check the new total, then send a new code.": "تغيّر عرض السعر هذا أثناء التوقيع. راجع الإجمالي الجديد، ثم أرسل رمزًا جديدًا.",
   "Too many wrong PINs. Try again in": "أخطأت في رمز PIN مرات كثيرة. حاول مجددًا بعد",
   "Too many wrong PINs. Try again later.": "أخطأت في رمز PIN مرات كثيرة. حاول لاحقًا.",
   "You have not set a PIN. Set one in your profile, or use a one-time code.": "لم تعيّن رمز PIN. عيّن واحدًا من ملفك الشخصي أو استخدم رمز التحقق.",
@@ -5256,4 +5305,131 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No messages": "لا رسائل",
   "NPS": "مؤشر رضا العملاء",
   "Availability": "التوفّر",
+  // BOARD-007 · the job card's work items, totals and the board's own actions.
+  "Update customer": "تحديث العميل",
+  "No work items yet": "لا بنود عمل بعد",
+  "Work items appear once an estimate for this job card is approved.":
+    "تظهر بنود العمل بعد اعتماد عرض سعر لبطاقة العمل هذه.",
+  "A total appears once an estimate is approved or the job card is invoiced.":
+    "يظهر الإجمالي بعد اعتماد عرض سعر أو إصدار فاتورة لبطاقة العمل.",
+  "From the approved estimate. This job card is not invoiced yet.":
+    "من عرض السعر المعتمد. لم تصدر فاتورة لبطاقة العمل هذه بعد.",
+  "From the approved estimate.": "من عرض السعر المعتمد.",
+  "New note": "ملاحظة جديدة",
+  "Write a note for the team": "اكتب ملاحظة للفريق",
+  "Only workshop staff can read these notes.": "لا يقرأ هذه الملاحظات إلا موظفو الورشة.",
+  "Write a note first.": "اكتب ملاحظة أولًا.",
+  "The note could not be saved.": "تعذّر حفظ الملاحظة.",
+  "Notes the team writes on this job card appear here.": "تظهر هنا الملاحظات التي يكتبها الفريق على بطاقة العمل.",
+  "Showing the newest {shown} of {total} notes.": "تُعرض أحدث {shown} من أصل {total} ملاحظة.",
+  "Couldn't load the photos.": "تعذّر تحميل الصور.",
+  "Record a check, then add photos from its notes and evidence button.": "سجّل نتيجة البند، ثم أضف الصور من زر الملاحظات والأدلة.",
+  "Showing {shown} of {total}. The rest are under each check.": "تُعرض {shown} من أصل {total}. البقية تحت كل بند.",
+  "The customer sees a photo only after its finding is released to them.": "لا يرى العميل الصورة إلا بعد إصدار النتيجة المرتبطة بها إليه.",
+  "Not applicable to this vehicle": "لا ينطبق على هذه المركبة",
+  "Released to the customer, so the result can no longer change.": "أُصدرت للعميل، لذا لم يعد بالإمكان تغيير النتيجة.",
+  "Other findings": "ملاحظات فحص أخرى",
+  "It comes off the estimate, the total goes down, and it is kept for follow-up.": "يُزال البند من عرض السعر، وينخفض الإجمالي، ويُحفظ للمتابعة.",
+  "An approval link already sent stops working, so send a new one.": "يتوقف رابط الموافقة المُرسل سابقًا عن العمل، لذا أرسل رابطًا جديدًا.",
+  "Declined and taken off": "مرفوض ومُزال من العرض",
+  "Not in the total.": "غير محتسب في الإجمالي.",
+  "Take off": "إزالة",
+  "Mark each check below. A result is saved as soon as you choose it.": "حدِّد نتيجة كل بند أدناه. تُحفظ النتيجة فور اختيارها.",
+  "Each bay is shown with its Arabic and English names.":
+    "يظهر كل مسار خدمة باسمه العربي والإنجليزي.",
+  "Fill from staff list": "تعبئة من قائمة الموظفين",
+  "Filling...": "جارٍ التعبئة...",
+  "Adds one line per active employee, at their salary.": "يضيف بندًا لكل موظف نشط براتبه.",
+  "Run filled from the staff list": "تمت تعبئة الدورة من قائمة الموظفين",
+  "Could not fill the run": "تعذّرت تعبئة الدورة",
+  "Fill the run from the staff list, or add a line per employee.": "عبّئ الدورة من قائمة الموظفين، أو أضف بندًا لكل موظف.",
+  "Create a draft run for a month, fill it from the staff list, then post it.": "أنشئ دورة مسودة لشهر، ثم عبّئها من قائمة الموظفين، ثم رحّلها.",
+  "Open a line to change its pay, allowances or deductions.": "افتح بندًا لتعديل راتبه أو بدلاته أو استقطاعاته.",
+  "Edit payroll line": "تعديل بند الرواتب",
+  "Line saved": "تم حفظ البند",
+  "Could not save the line": "تعذّر حفظ البند",
+  "Enter an amount such as 6500.00.": "أدخل مبلغًا مثل 6500.00.",
+  // BOARD-042 · the booking page.
+  "Ends after closing": "ينتهي بعد الإغلاق",
+  "Pick a day to see which times are free.": "اختر يومًا لعرض الأوقات المتاحة.",
+  "Checking the bookings…": "جارٍ التحقق من الحجوزات…",
+  "Could not read this day’s bookings. Every time is offered; the server still checks the bay.":
+    "تعذّرت قراءة حجوزات هذا اليوم. تُعرض كل الأوقات، ويبقى الخادم يتحقق من مسار الخدمة.",
+  "Could not read the opening hours, so they are not applied here.":
+    "تعذّرت قراءة ساعات العمل، لذا لم تُطبَّق هنا.",
+  "{time} is no longer free for this booking. Pick another time.": "لم يعد الوقت {time} متاحًا لهذا الحجز. اختر وقتًا آخر.",
+  "free for the whole visit": "متاح طوال المدة",
+  "Use this suggestion": "استخدام الاقتراح",
+  "Search by name or mobile number.": "ابحث بالاسم أو رقم الجوال.",
+  "last reading": "آخر قراءة",
+  "Loading their vehicles…": "جارٍ تحميل مركبات العميل…",
+  "Could not load their vehicles. Type the vehicle below.": "تعذّر تحميل مركبات العميل. اكتب بيانات المركبة أدناه.",
+  "No saved vehicle. Type it below.": "لا توجد مركبة محفوظة. اكتب بياناتها أدناه.",
+  "Pick one of their vehicles, or type another below.": "اختر إحدى مركبات العميل، أو اكتب بيانات مركبة أخرى أدناه.",
+  "Their vehicles": "مركبات العميل",
+  "Other vehicle": "مركبة أخرى",
+  "needs": "تحتاج",
+  "Time passed": "انقضى الوقت",
+  "Pick a time and a free bay is suggested.": "اختر وقتًا ليُقترح مسار خدمة متاح.",
+  "Nothing was booked: this bay is taken at this time on every date. Pick another time or bay.": "لم يُحجز شيء: مسار الخدمة مشغول في هذا الوقت في كل التواريخ. اختر وقتًا أو مسارًا آخر.",
+  "Dates booked: {n}.": "التواريخ المحجوزة: {n}.",
+  "Dates not booked because the bay is taken: {n}.": "تواريخ لم تُحجز لأن المسار مشغول: {n}.",
+  "WhatsApp 1 day before": "واتساب قبل يوم",
+  "SMS 2 hours before": "رسالة نصية قبل ساعتين",
+  "Too late for this booking": "فات أوانه لهذا الحجز",
+  "Added to the reminder list. Staff send them when they fall due.":
+    "تُضاف إلى قائمة التذكيرات، ويرسلها الموظفون عند حلول موعدها.",
+  "Pick a customer on record to add reminders.": "اختر عميلًا مسجّلًا لإضافة التذكيرات.",
+  "Reminders added to the list. Staff send them when they fall due.":
+    "أُضيفت التذكيرات إلى القائمة، ويرسلها الموظفون عند حلول موعدها.",
+  "The booking is made, but not every reminder was saved. Add it from the reminders screen.":
+    "تم الحجز، لكن لم تُحفظ كل التذكيرات. أضف الناقص من شاشة التذكيرات.",
+  /* Booking services, notes and numbers (0204). */
+  "Services & prices": "الخدمات والأسعار",
+  "What a booking can pick, with its time and price": "ما يمكن اختياره عند الحجز، مع مدته وسعره",
+  "What a booking can pick, how long each takes and its price before VAT": "ما يمكن اختياره عند الحجز، ومدة كل خدمة وسعرها قبل ضريبة القيمة المضافة",
+  "services on the booking list": "خدمات في قائمة الحجز",
+  "Booking number": "رقم الحجز",
+  "Loading services…": "جارٍ تحميل الخدمات…",
+  "from": "من",
+  "Estimated cost before VAT": "التكلفة التقديرية قبل الضريبة",
+  "Name in English": "الاسم بالإنجليزية",
+  "Name in Arabic": "الاسم بالعربية",
+  "Time it takes": "المدة اللازمة",
+  "Price before VAT": "السعر قبل الضريبة",
+  "Add service": "إضافة خدمة",
+  "Edit service": "تعديل الخدمة",
+  "Service added": "أُضيفت الخدمة",
+  "Service updated": "حُدّثت الخدمة",
+  "Bookings already made keep the time and price they were made at.": "تحتفظ الحجوزات السابقة بالمدة والسعر اللذين حُجزت بهما.",
+  "Brake check": "فحص الفرامل",
+  "Could not load the services": "تعذّر تحميل الخدمات",
+  "It can no longer be booked. Bookings that have it keep it.": "لن يمكن حجزها بعد الآن، وتبقى في الحجوزات التي تتضمنها.",
+  "No price set": "لم يُحدّد سعر",
+  "No services yet": "لا توجد خدمات بعد",
+  "No time set": "لم تُحدّد مدة",
+  "Service taken off the list": "أُزيلت الخدمة من القائمة",
+  "Take off the list": "إزالة من القائمة",
+  "Take this service off the list?": "هل تريد إزالة هذه الخدمة من القائمة؟",
+  "Until you add one, the booking form takes a service typed by hand, with no price.": "إلى أن تضيف خدمة، يقبل نموذج الحجز خدمة مكتوبة يدويًا بلا سعر.",
+  "Booked as": "محجوزة باسم",
+  "Not every service here has a set time. Check the duration.": "ليست لكل خدمة هنا مدة محدّدة. راجع المدة.",
+  "Services (pick one or more)": "الخدمات (اختر واحدة أو أكثر)",
+  "Type the service": "اكتب الخدمة",
+  "Example: a noise from the front": "مثال: صوت من الجهة الأمامية",
+  "Keep the note under 1000 characters.": "اجعل الملاحظة أقل من 1000 حرف.",
+  "Enter the service name.": "أدخل اسم الخدمة.",
+  "Enter a time from 5 to 1440 minutes, or leave it empty.": "أدخل مدة من 5 إلى 1440 دقيقة، أو اتركها فارغة.",
+  "Enter an amount such as 450 or 450.00, or leave it empty.": "أدخل مبلغًا مثل 450 أو 450.00، أو اتركه فارغًا.",
+  "Road test": "تجربة القيادة",
+  "Odometer after": "العداد بعد",
+  "Enter kilometres, for example 6.4.": "أدخل المسافة بالكيلومتر، مثل 6.4.",
+  "Below the reading at check-in.": "أقل من القراءة عند الاستلام.",
+  "Required to return the car to repair.": "مطلوبة لإعادة السيارة إلى الإصلاح.",
+  "QC progress": "تقدم فحص الجودة",
+  "Items remaining": "بنود متبقية",
+  "Approve QC": "اعتماد الجودة",
+  "Could not load the checklist": "تعذّر تحميل قائمة الفحص",
+  "Nothing can be recorded until it loads.": "لا يمكن تسجيل أي نتيجة حتى تُحمَّل.",
+  "Loading the checklist…": "جارٍ تحميل قائمة الفحص…",
 }

@@ -204,6 +204,13 @@ describe('the condition log is a separate switch from the photo', () => {
     expect(before.json().error.code).toBe('rule_violated')
 
     await insertWalkaroundFinding(jobId)
+    /* Marked not applicable, it logged no condition. */
+    const mark = (severity: string) =>
+      asOrg(SEED.orgId, (tx) => tx.execute(sql`update inspection_findings set severity = ${severity} where job_card_id = ${jobId}`))
+    await mark('na')
+    expect((await transition(jobId, owner)).statusCode).toBe(422)
+
+    await mark('ok')
     const after = await transition(jobId, owner)
     expect(after.statusCode, after.body).toBe(200)
     expect(after.json().stage).toBe('inspection')

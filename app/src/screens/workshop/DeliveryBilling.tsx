@@ -1,6 +1,7 @@
 /* Design: project/finance-flow/JobBilling.dc.html */
 import { useId, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { BiLabel } from '@/components/ui/BiLabel'
 import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -15,7 +16,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import type { EstimateRow, InvoiceRow } from '@/data/repository'
-import { INVOICE_PAYABLE_STATUSES } from '@contract'
+import { INVOICE_PAYABLE_STATUSES, invoiceHoldsJobCard } from '@contract'
 import {
   invoiceFromEstimate,
   issueInvoice,
@@ -54,6 +55,12 @@ const DESK_METHODS: readonly { value: PaymentMethod; label: string }[] = [
  *  the same one the Register Payment route applies). */
 const PAYABLE: ReadonlySet<string> = new Set(INVOICE_PAYABLE_STATUSES)
 
+/** Whether an invoice's balance is an amount the customer can be told. The
+ *  server works a balance out whatever the status, so a cancelled or rejected
+ *  invoice carries its whole total; only one that can take money is owed, and
+ *  a paid one says nothing is left. */
+const statesAmountDue = (status: string): boolean => PAYABLE.has(status) || status === 'paid'
+
 /** How the desk settles (finance F1-09, H3): the whole balance now, part of
  *  it now, or nothing now with the invoice left open on the customer's
  *  account (F1-07 D1; the gate pass decides whether the car may leave). */
@@ -64,16 +71,30 @@ const SETTLED = new Set(['paid', 'credited', 'cancelled'])
 
 /** What the delivery desk still has to do about money on this card, read from
  *  the rows the server sent — the same split the panel below acts on, shared
- *  so the screen can tell which of its actions is the next step. */
+ *  so the screen can tell which of its actions is the next step.
+ *
+ *  One live invoice bills a job card (`invoiceHoldsJobCard`, drizzle/0184), and
+ *  the server refuses another whichever way the first was raised. So nothing is
+ *  left to invoice while the card has one, even when that invoice was typed in
+ *  and names no estimate. An approved estimate it may not cover is listed as
+ *  `toCompare` instead: any estimate beside the one it names, or every one when
+ *  it names none and there are several. */
 export function billingState(invoices: readonly InvoiceRow[], estimates: readonly EstimateRow[]) {
-  const invoiced = new Set(invoices.map((row) => row.estimateId).filter(Boolean))
-  const toInvoice = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
+  const invoiced = new Set(
+    invoices.filter((row) => invoiceHoldsJobCard(row.status)).map((row) => row.estimateId).filter(Boolean),
+  )
+  const unlinked = estimates.filter((row) => row.status === 'approved' && row._id && !invoiced.has(row._id))
+  const holder = invoices.find((row) => invoiceHoldsJobCard(row.status))
+  const toInvoice = holder ? [] : unlinked
+  const toCompare = holder && (holder.estimateId || unlinked.length > 1) ? unlinked : []
   const drafts = invoices.filter((row) => row.status === 'draft')
   const payable = invoices.filter((row) => PAYABLE.has(row.status) && (row.balanceHalalas ?? 0) > 0)
   const settled =
     invoices.length > 0 && toInvoice.length === 0 && invoices.every((row) => SETTLED.has(row.status))
   return {
     toInvoice,
+    toCompare,
+    holder,
     drafts,
     payable,
     settled,
@@ -223,7 +244,7 @@ export function DeliveryBilling({
   const mayPay = isLive && can('payments', 'c')
   const mayRegister = isLive && can('accounting', 'c')
 
-  const { toInvoice, payable } = billingState(invoices, estimates)
+  const { toInvoice, toCompare, holder, payable } = billingState(invoices, estimates)
   const billed = byBilledCustomer(toInvoice)
   const refOf = (row: InvoiceRow) => row._id ?? row.id
   const settleOf = (row: InvoiceRow): Settle => settleBy[refOf(row)] ?? 'now'
@@ -368,6 +389,15 @@ export function DeliveryBilling({
         </div>
       ) : null}
 
+      {holder && toCompare.length > 0 ? (
+        <p className="m-0 text-sm text-muted">
+          {t('Check that the invoice covers every approved estimate.')}{' '}
+          <span dir="ltr" className="font-mono">{holder.id}</span>
+          {' · '}
+          <span dir="ltr" className="font-mono">{toCompare.map((row) => row.id).join(', ')}</span>
+        </p>
+      ) : null}
+
       {payable.some((row) => settleOf(row) !== 'account') && mayPay ? (
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-2 p-0 text-sm font-semibold text-heading">{t('Payment journal')}</legend>
@@ -415,7 +445,7 @@ export function DeliveryBilling({
                     <MonoId id={row.id} />
                     <StatusChip tone={statusTone(row.status)}>{t(row.status.replace(/_/g, ' '))}</StatusChip>
                   </span>
-                  {row.balanceHalalas != null && row.status !== 'draft' ? (
+                  {row.balanceHalalas != null && statesAmountDue(row.status) ? (
                     <span className="text-sm text-muted">
                       {t('Amount due')}{' '}
                       <Money
@@ -534,9 +564,13 @@ const KIND_LABEL: Record<string, string> = { labour: 'Labour', part: 'Parts', fe
 export function InvoicePreview({
   invoice,
   lines,
+  ledgerNote = true,
 }: {
   invoice: InvoiceRow & { zatcaStatus?: string | null }
   lines: readonly InvoiceLine[]
+  /** The posting rule under the totals. A card with several invoices says it
+   *  once, under the last. */
+  ledgerNote?: boolean
 }) {
   const { t, rtl } = usePreferences()
   const money = invoiceMoney(invoice)
@@ -550,6 +584,19 @@ export function InvoicePreview({
           {t(zatcaLabel(invoice.status, invoice.zatcaStatus))}
         </StatusChip>
       </div>
+
+      {/* `Delivery.dc.html` leads with what the customer owes. The balance is the
+       * server's. A draft, a cancelled or a rejected invoice owes nothing
+       * (`statesAmountDue`), so it shows its total alone. */}
+      {statesAmountDue(invoice.status) && invoice.balanceHalalas != null ? (
+        <div className="flex flex-col gap-1 rounded-lg bg-inset p-3 desktop:p-5">
+          <BiLabel label="Amount due incl. VAT" inline size="sm" />
+          <Money
+            sar={fromHalalas(invoice.balanceHalalas)}
+            className="self-start font-mono text-[30px] font-semibold leading-tight text-heading desktop:text-[34px]"
+          />
+        </div>
+      ) : null}
 
       {lines.length === 0 ? (
         <p className="m-0 text-sm text-muted">{t('This invoice carries no priced lines.')}</p>
@@ -640,14 +687,16 @@ export function InvoicePreview({
 
       {/* What issuing does to the books — the posting `POST /invoices/:id/issue`
        * makes (routes/invoices.ts, DF-001), stated as the server writes it. */}
-      <div className="rounded-lg bg-page px-3.5 py-3 text-[13px] leading-5 text-muted">
-        <p className="m-0 font-semibold text-heading">{t('What the ledger does')}</p>
-        <p className="m-0">
-          {t(
-            'On issue, the invoice is posted to the sales journal: receivables are debited with the total; revenue is credited with the net and VAT payable with the tax. A standard (B2B) invoice is posted once ZATCA clears it.'
-          )}
-        </p>
-      </div>
+      {ledgerNote ? (
+        <div className="rounded-lg bg-page px-3.5 py-3 text-[13px] leading-5 text-muted">
+          <p className="m-0 font-semibold text-heading">{t('What the ledger does')}</p>
+          <p className="m-0">
+            {t(
+              'On issue, the invoice is posted to the sales journal: receivables are debited with the total; revenue is credited with the net and VAT payable with the tax. A standard (B2B) invoice is posted once ZATCA clears it.'
+            )}
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }

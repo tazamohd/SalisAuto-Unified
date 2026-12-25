@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-24
 
 ## Purpose and scope
 
@@ -165,7 +165,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-driver-documents` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-driver-documents/:id/verify` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | vehicles:e | explicit | — | 1 |
-| GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 2 |
 | GET | `/api/v1/vehicle-parties` | vehicles:? | generated | — | 2 |
 | POST | `/api/v1/vehicle-parties` | vehicles:? | generated | — | 2 |
 | DELETE | `/api/v1/vehicle-parties/:id` | vehicles:? | generated | — | 1 |

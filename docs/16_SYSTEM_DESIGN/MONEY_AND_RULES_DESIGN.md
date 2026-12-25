@@ -8,11 +8,11 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Sources as of:** 2026-12-25
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 86 tables carry money; 155 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 88 tables carry money; 157 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 
@@ -118,7 +118,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-MONEY-VAT_RATE_BPS | ZATCA standard rate. Stored as basis points so the rate itself is exact. | CONSTANT | money | `money.ts` |
 | BR-OVERDUE-isInvoiceOverdue | Whether an invoice is late. Late means two things together: the due date has passed, and the invoice can still be paid. A draft is not money yet, a cancelled or credited invoice is finished, and a paid one is not owed — so none of them is late. An invoice the ageing job has already marked `overdue` is late whatever the dates say: the job looked, and the board does not argue with it. A row with no due date is not late — there is nothing for it to be late against, and a figure invented from a missing date is a lie. | HELPER | overdue | `overdue.ts` |
 | BR-OVERDUE-isPastDue | Whether a date has passed. Both dates are plain `YYYY-MM-DD` calendar days, so the comparison is the comparison: no clock, no instant, and no day that is out of step with the reader's own zone. A day that has not passed is not late, and a day that passes today is not late either — it is due today. | HELPER | overdue | `overdue.ts` |
-| BR-OVERDUE-riyadhToday | Today in the workshop's calendar, as `YYYY-MM-DD`. The same call the server's ageing route makes, so the two halves of "how late is it?" are asked about the same day. | HELPER | overdue | `overdue.ts` |
+| BR-OVERDUE-riyadhToday | Today in Riyadh, as `YYYY-MM-DD`: the day of a workshop that has set no time zone of its own. The server's ageing report and the receivables screen use the organization's zone where it has set one. | HELPER | overdue | `overdue.ts` |
 | BR-OVERDUE-WORKSHOP_TIME_ZONE | The workshop's own time zone. Riyadh observes no daylight saving, so a day there is the same length every day of the year and never moves by an hour. | CONSTANT | overdue | `overdue.ts` |
 | BR-OVERDUE-workshopDay | The calendar day an instant falls on, in the workshop's own calendar. A date column is stored at UTC midnight, and a workshop east of Greenwich reads that as the same day it was written for — which is Riyadh's day, whatever the reader's own clock says. | HELPER | overdue | `overdue.ts` |
 | BR-PAYABLES-apAgingBucket | The aging bucket of a bill due on `dueDate`, as of `asOf`. Days past due is `asOf − dueDate`. Zero or fewer (not yet due, or due today) is `current`; then 1–30, 31–60, 61–90, and over 90. The server's summary computes the same CASE in SQL (`routes/payables.ts`), and `server/tests/supplier-bills.test.ts` holds the two to the same fixtures. | HELPER | payables | `payables.ts` |
@@ -139,6 +139,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PROMOTIONS-DISCOUNT_CODE_ALPHABET | Crockford-ish alphabet for a code that gets read aloud across a counter and typed on a phone: no `I`, `L`, `O`, `U`, so a code cannot be mistyped into a different code. Mirrors `REFERRAL_CODE_ALPHABET`, which exists for the same reason. | CONSTANT | promotions | `promotions.ts` |
 | BR-PROMOTIONS-discountAvailability | `discountAvailability` | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-discountHalalasFor | The discount a code takes off a subtotal: never negative, never more than the subtotal, and never more than the code's own ceiling. A subtotal of zero is worth 0 — a document with nothing on it is not made cheaper by a code, and a percentage of nothing is not a rounding error to be carried into a total. | HELPER | promotions | `promotions.ts` |
+| BR-PROMOTIONS-greaterDiscountHalalas | The discount a typed document takes when it is given an amount, a percentage of the subtotal, or both: the greater of the two, never more than the subtotal. `percent` is 0 to 100 with at most two decimals, so it is a whole number of basis points; the result is rounded half-up once. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-isDiscountCapRefusal | Whether a refusal from `checkDiscountCode` is one of the two cap refusals. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-normalizeDiscountCode | Normalizes a typed code for lookup and for storage: trimmed, upper-cased, spaces and dashes removed. `save 10` and `SAVE-10` are the same code. | HELPER | promotions | `promotions.ts` |
 | BR-PROMOTIONS-PERCENT_MAX_BPS | 100 % in basis points. A code cannot be worth more than the document. | CONSTANT | promotions | `promotions.ts` |
@@ -191,12 +192,14 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-WORKSHOP-checkGatePassRelease | Whether a gate pass may be issued for a card, given its invoices. `requiresPayment` is the garage's D-221 answer. On, the car leaves only once the card has an issued invoice and none of its issued invoices is still unpaid — the same counting the invoiced → closed gate uses. Off, the pass is released on account (a fleet or an insurer settles later), and this rule never refuses. The stage rule (`delivery` or later) is the route's own and runs before this one. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkInvoiceable | A completed job card is required before invoicing. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkJobDeletable | Whether a job card can still be deleted. One rule for the screen, which hides the Delete action, and for the server, which refuses the delete itself, so neither can let through what the other blocks. Board statuses `completed` and `delivered` are checked as well as the stage, so a row whose two columns disagree is still protected. | GUARD | workshop | `workshop.ts` |
+| BR-WORKSHOP-checkPromisedTime | Whether a time may be promised to a customer now. Judged only when the promise is made or changed: one that has since passed is a late job, and stays on the card as it was given. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkStageGates | The business gate on one stage edge, after `checkStageTransition` has said the edge exists. Pure, so the route and the automatic moves share it and it is tested without a database. A gate the garage switched off never fails. The `field` names the gate, so a screen can say which step is missing. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-checkStageTransition | A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append " closed is final." to the closed case. | GUARD | workshop | `workshop.ts` |
 | BR-WORKSHOP-GATE_PASS_PAYMENT_DECISION | The org-decision key behind the gate-pass rule (D-221). Unset reads as on. | CONSTANT | workshop | `workshop.ts` |
 | BR-WORKSHOP-LATE_ARRIVAL_GRACE_MINUTES | How late an arrival may be before `workshop.checkInLateArrivalApproval` bites, in minutes past the booked start. A garage that turns the flag on is asking for a manager's eye on a car that missed its slot, not on one that pulled in four minutes after the hour. Stated here rather than configured: the four flags are the four questions the owner was asked (D-090 to D-093) and a grace length is not one of them, so inventing a fifth decision key would be inventing a question. The one grace the system does configure — `time_clock_policies.late_grace_minutes`, default 0 — is deliberately not reused: it is about an employee clocking in against their own shift, not a customer arriving for a booking, and binding the two would mean a garage tightening its payroll rule silently tightened what it does to its customers' cars. If a garage asks for its own number, this is the constant that becomes a decision key. | CONSTANT | workshop | `workshop.ts` |
 | BR-WORKSHOP-mayCloseJobByHand | `mayCloseJobByHand` | HELPER | workshop | `workshop.ts` |
 | BR-WORKSHOP-overlaps | An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide. | HELPER | workshop | `workshop.ts` |
+| BR-WORKSHOP-PROMISED_TIME_MAX_DAYS | How far ahead a promise may be. Not a policy: a promise further out than this is a mistyped year. | CONSTANT | workshop | `workshop.ts` |
 | BR-WORKSHOP-STAGE_GATE_DECISIONS | The org-decision key behind each gate, for the server's one reader. | CONSTANT | workshop | `workshop.ts` |
 
 ## Money rule detail

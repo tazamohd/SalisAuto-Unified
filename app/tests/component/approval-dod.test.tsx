@@ -108,7 +108,8 @@ const customer = (language: 'en' | 'ar' = 'en') =>
     language,
   })
 
-/** A sent estimate is waiting on a decision; a draft or an approved one is not. */
+/** A draft or a sent estimate is waiting on a decision (SAL-D2: staff may decide a
+ *  draft); an approved or rejected one is not. */
 const row = (id: string, status: string) => ({
   _id: `id-${id}`,
   id,
@@ -155,8 +156,9 @@ describe('Approval inbox — the estimates read', () => {
   })
 
   it('with nothing waiting it says everything is handled, with a count of 0', async () => {
-    /* A draft and an approved estimate: neither waits on a signature. */
-    overrides.set('estimates', { data: [row('EST-9401', 'draft'), row('EST-9402', 'approved')] })
+    /* A rejected and an approved estimate: both are decided, so neither waits.
+     * (A draft does wait since SAL-D2 — `workshop-approval-inbox.test.tsx`.) */
+    overrides.set('estimates', { data: [row('EST-9401', 'rejected'), row('EST-9402', 'approved')] })
     inbox()
     expect(await screen.findByText('Everything is handled')).toBeInTheDocument()
     expect(screen.getByText('Nothing is waiting on a decision. New requests show up here.')).toBeInTheDocument()

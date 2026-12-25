@@ -111,6 +111,11 @@ export const invoices = pgTable(
       .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
+    /* `drizzle/0203`: one live invoice per estimate. Cancelled and fully
+     *  credited invoices release it, as they do the job card below. */
+    estimateOnce: uniqueIndex('invoices_estimate_once_idx')
+      .on(t.orgId, t.estimateId)
+      .where(sql`estimate_id IS NOT NULL AND deleted_at IS NULL AND status NOT IN ('cancelled', 'credited')`),
     /* ADR-009 Tier 1 (`drizzle/0188`): the code that set the discount
      *  charged. A single-column key until `0188`. */
     discountCode: foreignKey({

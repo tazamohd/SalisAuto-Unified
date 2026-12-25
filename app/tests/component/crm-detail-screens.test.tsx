@@ -102,8 +102,8 @@ vi.mock('@/screens/workshop/api', async (importOriginal) => {
         jobCardId: code,
         stage: 'repair',
         rows: [
-          { lineId: 'L1', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Oil filter', descriptionAr: null, kind: 'part', qty: 1, done: true, doneAt: null, doneBy: null, note: null },
-          { lineId: 'L2', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Front brake pads', descriptionAr: null, kind: 'part', qty: 2, done: false, doneAt: null, doneBy: null, note: null },
+          { lineId: 'L1', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Oil filter', descriptionAr: null, kind: 'part', qty: 1, done: true, doneAt: null, doneBy: null, doneByName: null, note: null },
+          { lineId: 'L2', estimateId: 'E1', estimateCode: 'EST-0231', description: 'Front brake pads', descriptionAr: null, kind: 'part', qty: 2, done: false, doneAt: null, doneBy: null, doneByName: null, note: null },
         ],
       }
     },

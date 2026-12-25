@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 922 |
+| Documents in `docs/` | 924 |
 | In the numbered architecture | 278 |
-| In the pre-existing folders (classified, not yet migrated) | 644 |
+| In the pre-existing folders (classified, not yet migrated) | 646 |
 | Machine-generated from source | 139 |
-| Authored | 731 |
-| Substantive (> 1.2 kB) | 801 |
+| Authored | 733 |
+| Substantive (> 1.2 kB) | 803 |
 | Thin — placeholder or stub | 121 |
 | Required documents present | 37 of 37 |
 
@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 293 tables |
-| Relationship catalogue | `server/src/db/schema/` | 897 relationships |
-| API reference | the route files | 1593 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema/` | 296 tables |
+| Relationship catalogue | `server/src/db/schema/` | 908 relationships |
+| API reference | the route files | 1613 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 615 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 162 rules |
+| Business rules | `packages/contract/src/rules/*.ts` | 165 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 1060 policies |
-| Test catalogue | the spec files | 1261 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
-| Capability map, requirements, traceability | all of the above | 407 requirements |
+| Isolation and policies | `server/drizzle/*.sql` | 1079 policies |
+| Test catalogue | the spec files | 1328 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 472 screens |
+| Capability map, requirements, traceability | all of the above | 411 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

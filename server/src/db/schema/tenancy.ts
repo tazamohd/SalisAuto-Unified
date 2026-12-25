@@ -306,6 +306,7 @@ export const TENANT_TABLES = [
   'services',
   'job_cards',
   'appointments',
+  'appointment_services',
   'estimates',
   'estimate_lines',
   'invoices',

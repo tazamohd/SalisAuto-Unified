@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Field, Form, FormErrorSummary, useZodForm } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { bilingualReason } from '@/lib/refusal-text'
 import { NoWritesNotice, serverFieldError } from './writes'
 import { RepositoryError, actionFailureMessage, decideFleetVersion } from '../crm/api'
 
@@ -41,7 +42,7 @@ export function FleetDecisionModal({
   versionNo: number
   onDone: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
 
@@ -58,9 +59,10 @@ export function FleetDecisionModal({
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
         throw new Error(
-          cause instanceof RepositoryError
-            ? actionFailureMessage(cause, t('The revision could not be decided.'))
-            : t('The revision could not be decided.'),
+          bilingualReason(cause, rtl) ??
+            (cause instanceof RepositoryError
+              ? actionFailureMessage(cause, t('The revision could not be decided.'))
+              : t('The revision could not be decided.')),
         )
       }
       void client.invalidateQueries({ queryKey: ['fleet-versions', fleetRef] })

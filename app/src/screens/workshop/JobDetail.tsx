@@ -13,6 +13,7 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { Money } from '@/components/ui/Money'
+import { IssuedPartRows, issuedPartsFailure, useIssuedParts } from './issued-parts'
 import { useModal } from '@/components/ui/Modal'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
@@ -25,7 +26,7 @@ import { MAX_PAGE_SIZE, useCollection, useDelete, useEntity, useRecord, type Row
 import { history, RepositoryError, type EntityHistory, type InspectionMediaRow } from '@/data/repository'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
-import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { AUDIT_ACTION, railIndexFor, railLabelFor, type JobRow } from './stages'
 import { jobDeletable } from './job-delete'
 import { isDone } from '@/screens/portals/portal-data'
 
@@ -65,7 +66,9 @@ export function JobDetail() {
    * its invoice. Filtered server-side; an empty id matches nothing. */
   const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
+  /* The parts this card consumed: the requests the storekeeper issued to the
+   * workshop for it — not the invoice's lines, which are what was billed. */
+  const issuedParts = useIssuedParts(job?._id)
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   /* What used to be two constant lists — the same three file names and the
@@ -135,7 +138,6 @@ export function JobDetail() {
    * card and holds no roster grant — still sees who is working on it. The
    * roster read stays as the fallback for the offline fixture. */
   const technicianName = job.assignedTechName ?? technician?.name
-  const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
 
   const evidence: AttachmentFile[] = ((media.data ?? []) as readonly InspectionMediaRow[]).map((row, index) => ({
     id: row._id ?? `${row.url}-${index}`,
@@ -276,29 +278,16 @@ export function JobDetail() {
 
           <Card padded>
             <h2 className="m-0 mb-3 text-base font-bold text-heading">{t('Parts Used')}</h2>
-            {lines.isLoading ? (
+            {issuedParts.isLoading ? (
               <Loading inline label="Loading parts..." />
-            ) : parts.length === 0 ? (
+            ) : issuedPartsFailure(issuedParts) ? (
+              issuedPartsFailure(issuedParts)
+            ) : (issuedParts.data?.rows.length ?? 0) === 0 ? (
               <p className="text-[13px] text-muted">
-                {t('Parts appear here once they are billed to this job card.')}
+                {t('Parts appear here once they are issued to this job card.')}
               </p>
             ) : (
-              <div className="flex flex-col gap-2">
-                {parts.map((part, index) => (
-                  <div
-                    key={part._id ?? `${part.part}-${index}`}
-                    className="flex justify-between gap-3 text-[13px]"
-                  >
-                    <span className="min-w-0 truncate text-body">{part.desc}</span>
-                    {/* Part prices follow the same redaction rule as the totals. */}
-                    {hideCosts ? (
-                      <span className="text-muted">—</span>
-                    ) : (
-                      <Money sar={part.unit} className="flex-shrink-0 text-muted" />
-                    )}
-                  </div>
-                ))}
-              </div>
+              <IssuedPartRows rows={issuedParts.data?.rows ?? []} />
             )}
           </Card>
 
@@ -342,7 +331,7 @@ export function JobDetail() {
               <EmptyState
                 icon="MessageSquare"
                 title={t('Activity')}
-                description={t('Who moved this job card and why is read from the live API; this build has none.')}
+                description={t("Read from the workshop's server, which this build is not connected to, so nothing is shown.")}
               />
             </Card>
           ) : activity.length > 0 ? (
@@ -368,16 +357,6 @@ export function JobDetail() {
       </div>
     </div>
   )
-}
-
-/** The audit verbs a job card's trail carries, as people say them. An action
- *  not listed shows as the server names it. */
-const AUDIT_ACTION: Readonly<Record<string, string>> = {
-  create: 'Job card opened',
-  update: 'Job card edited',
-  transition: 'Stage changed',
-  assign: 'Technician assigned',
-  escalate: 'Flagged as stuck',
 }
 
 function CostRow({ label, halalas }: { label: string; halalas?: number }) {
@@ -420,4 +399,3 @@ type InvoiceRow = RowOf<'invoices'> & {
   taxHalalas?: number
   totalHalalas?: number
 }
-type LineRow = RowOf<'invoiceLines'> & { _id?: string }

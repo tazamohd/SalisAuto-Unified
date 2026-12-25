@@ -17,6 +17,13 @@ import { lockBayDates } from '../../db/bay-lock'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
+import {
+  nextAppointmentNumber,
+  resolveBookingServices,
+  saveBookingServices,
+  serviceLineFor,
+} from '../appointment-services/appointment-services.service'
+import { resolveBayLink } from '../appointment-bays/appointment-bays.service'
 import * as repo from './appointment-series.repository'
 import type { SeriesRow } from './appointment-series.repository'
 
@@ -123,6 +130,10 @@ export async function bookSeries(
   meta: AuditMeta = {},
 ): Promise<{ series: SeriesRow; booked: number; conflicts: { date: string; message: string }[] }> {
   const { dates, startMinute, seriesId } = plan
+  const bayId = (await resolveBayLink(tx, principal.orgId, body)) ?? null
+  /* One set of services for every date, priced once, as the plan is one. */
+  const services = (await resolveBookingServices(tx, principal.orgId, body)) ?? []
+  const serviceLabel = serviceLineFor(body, services) ?? body.serviceLabel
 
   /* The bay is checked per occurrence, against the bookings that exist for
    * that bay across the series' own range. The rule is the one the
@@ -152,7 +163,7 @@ export async function bookSeries(
     vehicleYear: body.vehicleYear ?? null,
     vin: body.vin ?? null,
     plate: body.plate,
-    serviceLabel: body.serviceLabel,
+    serviceLabel,
     bay: body.bay,
     technicianId: body.technicianId ?? null,
     technicianName: body.technicianName ?? null,
@@ -209,8 +220,11 @@ export async function bookSeries(
       vehicleYear: body.vehicleYear ?? null,
       vin: body.vin ?? null,
       plate: body.plate,
-      serviceLabel: body.serviceLabel,
+      serviceLabel,
+      number: await nextAppointmentNumber(tx),
+      notes: body.notes || null,
       bay: body.bay,
+      bayId,
       technicianId: body.technicianId ?? null,
       technicianName: body.technicianName ?? null,
       status: body.status,
@@ -219,6 +233,13 @@ export async function bookSeries(
       updatedBy: principal.userId,
     })
     if (!booking) throw notFound('Appointment')
+    await saveBookingServices(
+      tx,
+      principal,
+      { id: booking.id, orgId: principal.orgId, branchId: principal.branchId },
+      services,
+      true,
+    )
     created.push(booking.id)
     await writeAudit(tx, {
       actor: principal,

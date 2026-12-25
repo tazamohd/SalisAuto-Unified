@@ -67,8 +67,10 @@ export function issueField(
 export const unauthenticated = (message = 'Authentication is required.') =>
   new ApiError('unauthenticated', message)
 
-export const forbidden = (message = 'You do not have permission to do that.') =>
-  new ApiError('forbidden', message)
+/** `messages` carries both languages when the refusal is about who is asking
+ *  rather than what their role may do, so the screen can say so. */
+export const forbidden = (message = 'You do not have permission to do that.', messages?: { en: string; ar: string }) =>
+  new ApiError('forbidden', message, messages ? { messages } : {})
 
 /** Used for a genuinely absent record **and** for one that exists in another
  *  tenant. The two cases are indistinguishable to the caller on purpose. */
@@ -79,11 +81,13 @@ export const notFound = (what = 'Record') => new ApiError('not_found', `${what} 
 export const conflict = (message: string, messages?: { en: string; ar: string }) =>
   new ApiError('conflict', message, messages ? { messages } : {})
 
-export const versionConflict = (message = 'This record changed since you loaded it.') =>
-  new ApiError('version_conflict', message)
+export const versionConflict = (
+  message = 'This record changed since you loaded it.',
+  messages?: { en: string; ar: string },
+) => new ApiError('version_conflict', message, messages ? { messages } : {})
 
-export const ruleViolated = (message: string, field?: string) =>
-  new ApiError('rule_violated', message, { field })
+export const ruleViolated = (message: string, field?: string, messages?: { en: string; ar: string }) =>
+  new ApiError('rule_violated', message, { field, ...(messages ? { messages } : {}) })
 
 export const approvalRequired = (message: string) => new ApiError('approval_required', message)
 

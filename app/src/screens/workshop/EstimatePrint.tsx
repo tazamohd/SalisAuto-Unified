@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
 import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { formatDualDate } from '@/lib/format'
 import { useRecord, type RowOf } from '@/data/useCollection'
 import {
   fetchEstimateLines,
@@ -83,6 +84,7 @@ export function EstimatePrint() {
   }
 
   const lineRows = lines.data?.rows ?? []
+  const validUntilPair = estimate.validUntil ? formatDualDate(estimate.validUntil) : null
 
   return (
     <PrintLayout
@@ -90,17 +92,23 @@ export function EstimatePrint() {
       documentNumber={estimate.id}
       date={new Date().toISOString().slice(0, 10)}
       headerExtra={
-        estimate.validUntil ? (
+        /* FIX-010: the date the estimate carries, as a day in Riyadh with its
+         * Hijri reading — not the raw instant, and never a period the shop did
+         * not set. This sheet goes to the customer; "30 days from date of
+         * issue" printed here was a term no one had agreed. */
+        validUntilPair ? (
           <p className="text-sm text-body">
             <span className="font-semibold text-heading">{t('Valid Until')}:</span>{' '}
-            <span dir="ltr" className="font-mono">{estimate.validUntil}</span>
+            <span dir="ltr" lang="en">{validUntilPair.gregorian}</span>
+            <span aria-hidden="true"> · </span>
+            <span lang="ar" dir="rtl">{validUntilPair.hijri}</span>
           </p>
-        ) : (
+        ) : estimate.validUntil === null ? (
           <p className="text-sm text-body">
             <span className="font-semibold text-heading">{t('Valid Until')}:</span>{' '}
-            {t('30 days from date of issue')}
+            {t('Not set')}
           </p>
-        )
+        ) : null
       }
       customerInfo={
         <>
@@ -131,8 +139,10 @@ export function EstimatePrint() {
             <h4 className="mb-1.5 text-xs font-bold uppercase text-heading">
               {t('Terms & Conditions')}
             </h4>
+            {/* No validity term here: the header states the estimate's own
+             *  date, or that none was set. A fixed "valid for 30 days" beside
+             *  it would contradict any other date (FIX-010). */}
             <ul className="list-inside list-disc space-y-0.5 text-xs text-body">
-              <li>{t('This estimate is valid for 30 days from the date of issue.')}</li>
               <li>{t('Actual costs may vary if additional work is required.')}</li>
               <li>{t('Customer approval is required before work commences.')}</li>
               <li>{t('All parts carry manufacturer warranty.')}</li>

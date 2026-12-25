@@ -31,6 +31,7 @@ import {
   checkRefund,
   computeCreditNoteTotals,
   computeInvoiceTotals,
+  greaterDiscountHalalas,
   quantityToMilli,
 } from '@salis/contract/rules'
 import { alreadyPosted, postJournalEntry, postedEntryIdOf } from '../../accounting/posting'
@@ -69,6 +70,7 @@ import type {
   CreditNoteListQuery,
   CreditNoteRecord,
   CreditNoteRefundRecord,
+  EstimateRow,
   InvoiceInsert,
   InvoiceLineRecord,
   InvoiceRow,
@@ -191,6 +193,49 @@ async function assertJobNotInvoiced(tx: Tx, jobCardId: string): Promise<void> {
   }
 }
 
+/** One live invoice per estimate (`drizzle/0203`), refused by name; the partial
+ *  unique index `invoices_estimate_once_idx` decides a race. Cancelled and
+ *  fully credited invoices release the estimate, as they do the job card. */
+async function assertEstimateNotInvoiced(tx: Tx, estimate: EstimateRow): Promise<void> {
+  const existing = await repo.findInvoiceCodeForEstimate(tx, estimate.id, INVOICE_JOB_RELEASED_STATUSES)
+  if (existing) throw conflict(`${estimate.code} has already been invoiced as ${existing}.`)
+}
+
+/** The estimate a drafted invoice says its lines came from, locked: approved,
+ *  on the same job card, and not billed yet. Read under the caller's RLS
+ *  context, so another tenant's is the same 400 as one that never existed. */
+async function lockEstimateToBill(tx: Tx, estimateId: string, jobCardId: string | undefined): Promise<EstimateRow> {
+  const estimate = await repo.findEstimateForUpdate(tx, estimateId)
+  if (!estimate) throw badRequest('That estimate does not exist.', 'estimateId')
+  if ((estimate.jobCardId ?? null) !== (jobCardId ?? null)) {
+    throw ruleViolated(`${estimate.code} does not belong to the job card this invoice bills.`, 'estimateId')
+  }
+  if (estimate.status !== 'approved') {
+    throw ruleViolated(`Only an approved estimate can be invoiced — ${estimate.code} is ${estimate.status}.`, 'estimateId')
+  }
+  await assertEstimateNotInvoiced(tx, estimate)
+  return estimate
+}
+
+/** An invoice that names an estimate never bills more than the customer
+ *  approved. Less is accepted: a line dropped or a price lowered in the
+ *  customer's favour needs no new approval. */
+function assertWithinApproved(estimate: Pick<EstimateRow, 'code' | 'totalHalalas'>, totalHalalas: number): void {
+  if (totalHalalas <= estimate.totalHalalas) return
+  const total = sarString(totalHalalas)
+  const approved = sarString(estimate.totalHalalas)
+  const en = `This invoice comes to ${total}, more than the ${approved} the customer approved on ${estimate.code}. Lower it, or have the extra work approved first.`
+  const ar = `إجمالي هذه الفاتورة ${total}، وهو أكثر من ${approved} التي وافق عليها العميل في التسعيرة ${estimate.code}. خفّض المبلغ، أو احصل على الموافقة على العمل الإضافي أولاً.`
+  throw conflict(en, { en, ar })
+}
+
+/** The same rule for an invoice already linked to its estimate, or to none. */
+async function assertLinkedWithinApproved(tx: Tx, estimateId: string | null, totalHalalas: number): Promise<void> {
+  if (!estimateId) return
+  const estimate = await repo.findEstimateForUpdate(tx, estimateId)
+  if (estimate) assertWithinApproved(estimate, totalHalalas)
+}
+
 type DraftLine = InvoiceCreate['lines'][number]
 
 function invoiceLineRows(principal: Principal, invoiceId: string, lines: readonly DraftLine[], taxIds: readonly string[]) {
@@ -228,6 +273,7 @@ export async function createInvoice(
     await assertJobInvoiceable(tx, input.jobCardId)
     await assertJobNotInvoiced(tx, input.jobCardId)
   }
+  const estimate = input.estimateId ? await lockEstimateToBill(tx, input.estimateId, input.jobCardId) : undefined
 
   /* Who pays (V5-05): an invoice for a known vehicle raised without a customer
    * named is billed to the responsible payer recorded on that vehicle. Only
@@ -246,10 +292,14 @@ export async function createInvoice(
    * any INV number is consumed. */
   await assertFleetContractUsable(tx, billingCustomerId ?? undefined)
 
-  const totals = computeInvoiceTotals(
-    input.lines.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
-    input.discountHalalas,
-  )
+  const priced = input.lines.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }))
+  const { subtotalHalalas } = computeInvoiceTotals(priced)
+  const totals = computeInvoiceTotals(priced, greaterDiscountHalalas(subtotalHalalas, input))
+  if (estimate) assertWithinApproved(estimate, totals.totalHalalas)
+  /* MM-11: the promotion travels only with the discount it produced. One the
+   * user changed is their own figure, and the code stays with the estimate. */
+  const discountCodeId =
+    estimate?.discountCodeId && totals.discountHalalas === estimate.discountHalalas ? estimate.discountCodeId : null
 
   const id = ulid()
   const invoice = await repo.insertInvoice(tx, {
@@ -260,6 +310,8 @@ export async function createInvoice(
     customerId: billingCustomerId,
     customerName: billingCustomerName,
     jobCardId: input.jobCardId ?? null,
+    estimateId: estimate?.id ?? null,
+    discountCodeId,
     vehicleId: input.vehicleId ?? null,
     dueDate: input.dueDate,
     status: 'draft',
@@ -278,8 +330,47 @@ export async function createInvoice(
   const lineTaxIds = await prepareDocumentLines(tx, principal, input.lines)
   await repo.insertInvoiceLines(tx, invoiceLineRows(principal, id, input.lines, lineTaxIds))
 
-  await writeAudit(tx, { actor: principal, action: 'create', entity: 'invoice', entityId: id, after: invoice, ...meta })
+  if (estimate && discountCodeId) {
+    await repo.moveRedemptionToInvoice(tx, {
+      orgId: principal.orgId,
+      discountCodeId,
+      estimateId: estimate.id,
+      invoiceId: id,
+      userId: principal.userId,
+    })
+  }
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'create',
+    entity: 'invoice',
+    entityId: id,
+    after: invoice,
+    ...(estimate ? { reason: `raised from estimate ${estimate.code}` } : {}),
+    ...meta,
+  })
+  if (estimate) await auditEstimateInvoiced(tx, principal, estimate.id, invoice, meta)
   return invoice
+}
+
+/** The estimate's own trail, so the chain reads forwards from either end. */
+async function auditEstimateInvoiced(
+  tx: Tx,
+  principal: Principal,
+  estimateId: string,
+  invoice: InvoiceRow,
+  meta: AuditMeta,
+): Promise<void> {
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'transition',
+    entity: 'estimate',
+    entityId: estimateId,
+    before: { invoiceId: null },
+    after: { invoiceId: invoice.id, invoiceCode: invoice.code },
+    reason: 'invoiced',
+    ...meta,
+  })
 }
 
 /** Edits a draft. An issued invoice is immutable (409): raise a credit note. */
@@ -316,6 +407,7 @@ export async function updateInvoice(
       input.lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })),
       input.discountHalalas ?? before.discountHalalas,
     )
+    await assertLinkedWithinApproved(tx, before.estimateId, totals.totalHalalas)
     Object.assign(patch, totals)
     const patchTaxIds = await prepareDocumentLines(tx, principal, input.lines)
     await repo.deleteInvoiceLines(tx, before.id)
@@ -365,8 +457,7 @@ export async function invoiceFromEstimate(
 
   /* The route's own check, so the caller gets the existing invoice's code
    * rather than a bare unique-violation. */
-  const existing = await repo.findInvoiceCodeForEstimate(tx, estimate.id)
-  if (existing) throw conflict(`${estimate.code} has already been invoiced as ${existing}.`)
+  await assertEstimateNotInvoiced(tx, estimate)
   /* One live invoice per job card (drizzle/0184): an estimate that names a
    * job already billed by another invoice — one typed in by hand, or raised
    * from a second estimate for the same job — is refused here rather than
@@ -461,17 +552,7 @@ export async function invoiceFromEstimate(
     reason: `raised from estimate ${estimate.code}`,
     ...meta,
   })
-  /* And on the estimate's own trail, so the chain reads forwards from either end. */
-  await writeAudit(tx, {
-    actor: principal,
-    action: 'transition',
-    entity: 'estimate',
-    entityId: estimate.id,
-    before: { invoiceId: null },
-    after: { invoiceId, invoiceCode: invoice.code },
-    reason: 'invoiced',
-    ...meta,
-  })
+  await auditEstimateInvoiced(tx, principal, estimate.id, invoice, meta)
   return invoice
 }
 
@@ -502,6 +583,9 @@ export async function issueInvoice(
   /* Issuing commits the amount, so it must be within the issuer's ceiling —
    * the same rule the approval inbox applies. */
   requireApproval(principal, before.totalHalalas)
+  /* Checked again where the amount becomes final: a draft's total can also rise
+   * by taking its discount code off, which is another module's route. */
+  await assertLinkedWithinApproved(tx, before.estimateId, before.totalHalalas)
 
   /* ZATCA Phase 2 with an active EGS unit; without one the invoice issues as
    * Phase 1 (QR, v1 hash). Decided before the chain lock, with the profile's

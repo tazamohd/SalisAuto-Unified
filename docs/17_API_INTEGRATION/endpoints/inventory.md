@@ -10,7 +10,7 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 75 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 75 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/inventory/reports/low-stock` | inventory:v | token | — | — | 1 | `server/src/routes/inventory.ts` |
 | GET | `/api/v1/inventory/reports/valuation` | inventory:v | token | — | — | 1 | `server/src/routes/inventory.ts` |
-| POST | `/api/v1/part-requests/:id/issue` | inventory:e | token | — | — | 1 | `server/src/routes/part-requests.ts` |
+| POST | `/api/v1/part-requests/:id/issue` | inventory:e | token | — | — | 2 | `server/src/routes/part-requests.ts` |
 | GET | `/api/v1/parts-catalog/lookups` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
 | GET | `/api/v1/parts-catalog/search` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |
 | GET | `/api/v1/parts-catalog/status` | inventory:v | token | — | — | 1 | `server/src/routes/parts-catalog.ts` |

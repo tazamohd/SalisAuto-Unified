@@ -10,11 +10,11 @@
 
 # API — signonbehalf
 
-**Status:** GENERATED · **Sources as of:** 2026-12-05 · 1 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-24 · 1 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | token | — | — | 2 | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | token | — | — | 4 | `server/src/routes/estimate-signing.ts` |
 
 ## Query contract for generated collection routes
 

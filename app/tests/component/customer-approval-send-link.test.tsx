@@ -151,7 +151,7 @@ describe('CustomerApproval — Send approval link', () => {
     ['unavailable', 'Messaging is not set up for this garage. Copy the link and send it yourself.'],
     ['opted_out', 'The customer turned off estimate messages on this channel. Copy the link instead.'],
     ['no_phone', 'The customer record has no phone number. Copy the link instead.'],
-    ['failed', 'The message could not be sent. Copy the link instead.'],
+    ['failed', 'The message could not be sent. Try again, or copy the link and send it yourself.'],
   ])('reports non-accepted delivery outcome %s and still shows the copyable link', async (outcome, expectedText) => {
     const user = userEvent.setup()
     wire.issueLink.mockResolvedValueOnce(issuedResponse('whatsapp', outcome))

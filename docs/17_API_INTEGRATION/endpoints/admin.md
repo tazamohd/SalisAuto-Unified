@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-24 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-22 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@
 | GET | `/api/v1/admin/sso` | admin:v | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | PUT | `/api/v1/admin/sso` | admin:e | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/admin/staff` | admin:v | token | — | — | 3 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 11 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 12 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | token | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | token | — | — | 1 | `server/src/routes/access-policy.ts` |
@@ -64,12 +64,12 @@
 | GET | `/api/v1/documents/export` | admin:? | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/documents/upload` | admin:c | token | — | — | 3 | `server/src/routes/documents.ts` |
 | GET | `/api/v1/erasure-requests` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
-| POST | `/api/v1/erasure-requests` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests` | admin:e | token | — | — | 2 | `server/src/routes/erasure-requests.ts` |
 | GET | `/api/v1/erasure-requests/:id` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
-| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/execute` | admin:x | token | — | — | 2 | `server/src/routes/erasure-requests.ts` |
 | POST | `/api/v1/erasure-requests/:id/identify` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | POST | `/api/v1/erasure-requests/:id/refuse` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
-| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
+| POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | token | — | — | 2 | `server/src/routes/erasure-requests.ts` |
 | POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | token | — | — | 1 | `server/src/routes/franchise.ts` |
 | GET | `/api/v1/franchise/units` | admin:? | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -93,12 +93,12 @@
 | PUT | `/api/v1/security/admin-ip-allowlist` | admin:e | token | — | — | 1 | `server/src/routes/security.ts` |
 | POST | `/api/v1/security/admin-ip-allowlist/rules` | admin:e | token | — | — | 1 | `server/src/routes/security.ts` |
 | DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | admin:e | token | — | — | 1 | `server/src/routes/security.ts` |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 5 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 4 | `server/src/routes/zatca.ts` |
+| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 5 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes
 
