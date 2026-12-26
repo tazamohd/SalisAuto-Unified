@@ -850,16 +850,31 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 **Port and verify TechnicianProfile**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Built and checked; the differences and two questions await the owner
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-050
 
-Candidate: `Technician-Portal-Profile`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Identity resolved: the board is one technician's page in `Technician-Management`, at `/technician-management?tech=<id>`. The earlier candidate, `Technician-Portal-Profile`, is the technician's own page for their phone number and emergency contact, and is a different screen.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **Already there.** The page, its job cards, the specialty, the certificates recorded by HR, and hours by week.
+- **Built.** `GET /reports/technician-kpis/:technicianId/board` (`hr:v`) reads what the technician is doing now, their bay and today's shift, this week and last week by day, comebacks, today's time log, and the service they finish fastest. The page draws these where it said "not available yet". No migration: every figure comes from the punch ledger, the job timer, the published rota, job cards and issued invoices.
+- **Who sees it.** The hours, log and suggestion need HR view access, as the hours did before. The log shows a job's number and car only to a reader who may open job cards. A technician in another organization is a 404.
+- **Defects found and fixed on the way.**
+  - HR may not open job cards, yet the page asked for them and showed HR an error. It no longer asks.
+  - The browser test for this page still looked for two headings the page had stopped using.
+  - The certificates panel said "API" to the reader. It now says a live server is needed.
+  - The planning list named the wrong screen for this board.
+- **Fixed after review.** A job or pause that began before today and reaches into it stays in the log with its real start. A shift open longer than the time clock allows reads "Clock-out needs correction", with no hours. The open-shift note shows only in the week the shift began. "No suggestion yet" waits for the certificates to be read. A paused job's own line says so. Efficiency leaves the days of an open shift out of both sides.
+- **Evidence.** `server/tests/technician-overview.test.ts`, `packages/contract/test/faster-service.test.ts`, `app/tests/component/technician-profile-board.test.tsx`, `app/e2e/quadrants/TechnicianProfile.spec.ts` and `app/e2e/live/technician-profile.spec.ts` (real punches on a real server).
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — TechnicianProfile*, awaiting the owner.
+- **Questions for the owner.** Whether to store a list of skills with levels for each technician, and whether to set an efficiency target. Until then the page shows the one specialty on record and no target.
 
 ### BOARD-063
 

@@ -3388,3 +3388,33 @@ Differences from the board, awaiting the owner:
 | Standard time in hours | In minutes, as the library stores it | A rounded hour hides the difference between 70 and 75 minutes |
 | Not drawn | Category filters, the guide's category and code, the service bulletin mark, torque in words, a step count, the search icon | The library already held them |
 | Not drawn | Who ticked each step and when | It is what makes the tick a record |
+
+## Screens — TechnicianProfile, 2026-12-26 (BOARD-050)
+
+Boards: `TechnicianProfile{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `Technician-Management` at `/technician-management?tech=<id>`.
+
+Now as drawn: the status chip, job title, bay and shift under the name; the four figures; the daily hours with "This week" and "Last week"; today's time log with pauses and whether they count; the skills and certificates card, with the days left on a certificate about to expire; the "Suggestion only" card; and "Their jobs" at the bottom edge of the phone.
+
+Differences from the board, awaiting the owner:
+
+| Board | Screen | Why |
+|---|---|---|
+| Five skills, some with a level | The one specialty on record | No list of skills is stored |
+| "Target 85%" under efficiency | "Billed ÷ clocked", over days with no open shift | No target is stored. An open shift has no hours until its clock-out while invoices already count, so its days are left out of both sides. The words also tell this figure from the leaderboard's efficiency, which divides expected time by time worked |
+| Comebacks "of 19 jobs" under "This week" | Comebacks over every completed job | Work rarely comes back in the week it was done, and this matches the leaderboard |
+| Today's hours grow during the day | Today's bar is added at clock-out; a line gives the open shift so far | The hours tables count a shift once it is closed |
+| Hours as 8.5 | Hours as 8:30 | The rest of the page and the time clock use hours and minutes |
+| Six days and "Friday off" | Seven days | The weekly day off is not stored for a technician |
+| "Saturday to Thursday, 8:00 to 6:00" | Today's published shift | The rota is stored day by day |
+| "Fingerprint reader, entrance" on the clock-in | The time only | No reader or door is recorded |
+| The suggestion compares brake jobs with a standard | It compares one kind of service with its expected time, and only after 10 jobs in 12 months that nobody else timed, at least 10% faster | Job cards record a service, not brakes, and a smaller sample would mislead |
+| The phone has no suggestion | The phone shows it too | The same facts for the same reader |
+| Name, status and job line in one card with the photo initials | The name is the page header, and the card under it holds the initials, status and job line | Every record page names its record in the page header |
+| "Rota" and "His jobs" in the header | Also "Technician Schedule" and "Edit Technician" | The screen already had both actions |
+| Small tiles: 22px figures, 14px padding | The shared tile, 34px figures on a desktop | One tile size across the screens |
+| The week choice as a joined two-part switch | The shared pill tabs | One tab style across the screens |
+| The log names the next technician | It does not | A timer records its own technician only |
+| A finished break is a line in the log | Only a break still going on is a line | A shift stores the minutes of its finished breaks, not when each began |
+| "His jobs" opens "My jobs" | It goes to the job cards assigned to this technician, further down | "My jobs" is the signed-in technician's own list |
+| Professional accreditation, valid to a Hijri year | Listed with the other certificates when HR records it, with a Gregorian date | Certificates are stored with one calendar |
+| Only the week | Active jobs, rating, open and completed cards, the assigned job cards and hours by week are below | The screen already held them |

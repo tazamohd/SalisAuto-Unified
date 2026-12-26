@@ -128,6 +128,15 @@ describe('the certificates region of a technician profile', () => {
     expect(screen.getByText('Expired')).toBeTruthy()
   })
 
+  it('gives the days left on one about to expire', async () => {
+    api.reads['certifications/records?technicianId=tech-1'] = {
+      linked: true,
+      rows: [certificate({ state: 'expiring', daysLeft: 20 })],
+    }
+    renderWithProviders(<TechnicianCertificates technicianId="tech-1" />, { role: 'hr' })
+    expect(await screen.findByText('Expires in 20 days')).toBeTruthy()
+  })
+
   it('is absent for a role that does not hold staff records', () => {
     renderWithProviders(<TechnicianCertificates technicianId="tech-1" />, { role: 'technician' })
     expect(screen.queryByText('Certificates')).toBeNull()

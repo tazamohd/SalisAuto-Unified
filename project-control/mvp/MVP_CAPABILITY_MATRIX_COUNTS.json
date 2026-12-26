@@ -140,7 +140,7 @@
       "scope": "NOT_FROZEN",
       "screens": 4,
       "dataBacked": 4,
-      "endpoints": 82
+      "endpoints": 83
     },
     {
       "capability": "CAP-HR",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1660,
-      "attributed": 1660,
+      "total": 1661,
+      "attributed": 1661,
       "ok": true
     },
     "surfaces": [

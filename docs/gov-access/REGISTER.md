@@ -1132,6 +1132,8 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Inspection templates (BOARD-043), checked, 2026-12-26** — none found, none added; no row in the table above changed. Checklist photos go to the workshop's own file store.
 
+**Technician profile (BOARD-050), checked, 2026-12-26** — none found, none added; no row in the table above changed. The board's professional accreditation is a certificate HR records by hand; no authority is asked about it.
+
 **Database install locks, checked, 2026-12-26** — none found, none added; no row in the table above changed. Only how our own migrations are committed changed.
 
 **Repair guides (BOARD-044), checked, 2026-12-26** — none found, none added; no row in the table above changed. Guides are written by the workshop; no manufacturer's service is called.

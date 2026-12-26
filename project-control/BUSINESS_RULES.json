@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 174,
+    "rules": 177,
     "guards": 33,
     "calculations": 4,
-    "constants": 35
+    "constants": 37
   },
   "rules": [
     {
@@ -1452,6 +1452,39 @@
       "statement": "Minutes a garage will accept as an expected duration for one job card. The upper bound is a day of clock time; a longer job is recorded as the work it is, not as one expectation nobody can read. Mirrored by the `job_cards_expected_minutes_chk` CHECK in drizzle/0106.",
       "section": null,
       "value": "1",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-FASTER_SERVICE_MIN_BPS",
+      "name": "FASTER_SERVICE_MIN_BPS",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "1_000",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-FASTER_SERVICE_MIN_JOBS",
+      "name": "FASTER_SERVICE_MIN_JOBS",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": "Completed jobs of one service before a technician's speed on it is worth a suggestion, and how far under the expected time it must be.",
+      "section": null,
+      "value": "10",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-fasterService",
+      "name": "fasterService",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "The service a technician finishes furthest under its expected time, or null when none has enough jobs and a wide enough margin.",
+      "section": null,
+      "messages": [],
       "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
       "evidence": "packages/contract/src/rules/technician-kpis.ts"
     },

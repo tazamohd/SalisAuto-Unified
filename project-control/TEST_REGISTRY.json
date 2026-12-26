@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1357,
-    "cases": 12900,
+    "suites": 1361,
+    "cases": 12926,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 979,
+      "E2E": 981,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9401,
-      "CONTRACT": 754,
+      "UNIT_OR_API": 9424,
+      "CONTRACT": 755,
       "DATA_FIDELITY": 23
     }
   },
@@ -2443,6 +2443,33 @@
         "advisor",
         "technician",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-TECHNICIAN-PROFILE-SPEC-TS",
+      "file": "app/e2e/live/technician-profile.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a manager reads what a technician is doing now and what they did today"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-management",
+          "norm": "technician-management"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
       ]
     },
     {
@@ -5766,9 +5793,10 @@
         "sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow",
         "TechnicianProfile — board regions",
         "opens a real fixture technician: key figures, assigned job cards, skills, and what is not recorded",
+        "phone: «Their jobs» sits at the bottom edge and leads to the assigned job cards",
         "an unknown technician is said to be not found, not drawn from the board"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -10811,6 +10839,7 @@
         "offers a retry when the read fails, and speaks Arabic",
         "says the document is missing",
         "lists the technician’s certificates for HR",
+        "gives the days left on one about to expire",
         "is absent for a role that does not hold staff records",
         "narrows to what is expiring soon",
         "records a certificate, leaving the expiry to the type",
@@ -10823,7 +10852,7 @@
         "counts the seats taken in other branches, and says how many are not shown",
         "says when nothing is scheduled"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -17556,6 +17585,34 @@
       ],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-PROFILE-BOARD-TEST-TSX",
+      "file": "app/tests/component/technician-profile-board.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "technician board"
+      ],
+      "cases": [
+        "says who they are and what they are doing now",
+        "draws the week and follows the choice of week, comebacks aside",
+        "takes efficiency from the closed days, not from the week’s totals",
+        "says a forgotten clock-out needs correction, in the week it began, with no hours",
+        "says a paused job is paused, and dates a line carried over",
+        "lists today in the workshop’s time, with what each line came to",
+        "shows job work without the card when the reader has no job-card access, and asks for no job cards",
+        "suggests from the recorded facts, and says when there is nothing to suggest",
+        "gives no figure where nothing is recorded",
+        "offers a retry when the board cannot be read",
+        "reads in Arabic, reasons and bay included"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "hr"
       ]
     },
     {
@@ -28551,6 +28608,21 @@
       ],
       "cases": [
         "accepts whole-scope counts and refuses fractional or unsafe counts"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-FASTER-SERVICE-TEST-TS",
+      "file": "packages/contract/test/faster-service.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "fasterService"
+      ],
+      "cases": [
+        "names the service with the widest margin"
       ],
       "caseCount": 1,
       "touches": [],
@@ -61080,6 +61152,42 @@
         "supplier",
         "hr",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-OVERVIEW-TEST-TS",
+      "file": "server/tests/technician-overview.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /reports/technician-kpis/:technicianId/board"
+      ],
+      "cases": [
+        "says what they are doing now, in which bay, and who they are",
+        "logs the shift, each job and each pause in order, and only takes a counted pause off the time",
+        "keeps job codes and cars from a reader without job-card access",
+        "gives this week and last week by day, in the hours the KPI series reports",
+        "keeps a job and a pause carried over from an earlier day, with their real start",
+        "keeps work that ended today and drops work that ended before it",
+        "reads a shift open past the time clock’s limit as needing correction, with no hours",
+        "leaves the days an open shift reaches out of both sides of efficiency",
+        "counts a comeback against the technician of the original job",
+        "suggests a service only from ten jobs nobody else timed",
+        "refuses the technician and the advisor, and answers 404 for another organization"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/reports/technician-kpis/${id}/board",
+          "norm": "reports/technician-kpis/*/board"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "hr",
+        "technician",
+        "advisor"
       ]
     },
     {

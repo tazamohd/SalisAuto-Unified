@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 163 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 164 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -153,6 +153,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:? | generated | — | 1 |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:? | generated | — | 1 |
 | GET | `/api/v1/performance/criteria/export` | hr:? | generated | — | 1 |
+| GET | `/api/v1/reports/technician-kpis/:technicianId/board` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-kpis/:technicianId/series` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-kpis/day-lengths` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
@@ -241,6 +242,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-TECHNICIAN-KPIS-efficiencyBps | *Efficiency** — expected against net worked time, the brief's definition. efficiency = expected minutes of completed jobs / net minutes on them `netMinutes` is CC-01's net time, and its exact definition matters here because this is the figure that divides into it: floored whole clocked minutes less the summed minutes of the pauses whose status is `auto` or `approved`. A **pending** pause and a **rejected** pause are both working time and never enter that sum, so either pulls efficiency down — and approving a pause after the timer stopped lowers the already-stopped row's net minutes, which raises this ratio retrospectively. That is correct, not a drift: the supervisor's decision is what says whether the time was worked. `jobNetMinutes` in `rules/job-timer.ts` is the one place that sum is defined. Above 10_000 bps means the work beat its expectation. Null when no timer was ever stopped on those jobs — `net_minutes` is NULL until a stop, so there is nothing to divide by, which is exactly why this column could not exist before CC-01. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX | `EXPECTED_MINUTES_MAX` | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN | Minutes a garage will accept as an expected duration for one job card. The upper bound is a day of clock time; a longer job is recorded as the work it is, not as one expectation nobody can read. Mirrored by the `job_cards_expected_minutes_chk` CHECK in drizzle/0106. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-FASTER_SERVICE_MIN_BPS | `FASTER_SERVICE_MIN_BPS` | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-FASTER_SERVICE_MIN_JOBS | Completed jobs of one service before a technician's speed on it is worth a suggestion, and how far under the expected time it must be. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
+| BR-TECHNICIAN-KPIS-fasterService | The service a technician finishes furthest under its expected time, or null when none has enough jobs and a wide enough margin. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-KPI_FORMULAS | The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation. | CONSTANT | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-kpiFigures | `kpiFigures` | HELPER | `packages/contract/src/rules/technician-kpis.ts` |
 | BR-TECHNICIAN-KPIS-kpiSeries | Every day of `from`..`to`, folded into day or week buckets. A day with no records is still in its bucket, as zeroes. `days` outside the range are ignored. | HELPER | `packages/contract/src/rules/technician-kpis.ts` |

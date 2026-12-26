@@ -3577,7 +3577,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   // PR K: technician hours and utilisation.
   "Billed": "المفوتر",
   "Billed hours": "الساعات المفوترة",
-  "Clocked": "المسجل",
+  "Clocked": "الحضور",
   "Clocked hours": "ساعات الحضور",
   "Hours and utilisation": "الساعات ونسبة الاستغلال",
   "Hours appear once the account is linked to a technician record.": "تظهر الساعات بعد ربط الحساب بسجل فني.",
@@ -3590,9 +3590,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Utilisation is billed hours divided by available hours: the published shift, or the standard working day on a day worked without one. Billed hours count on the day the invoice was issued.": "نسبة الاستغلال هي الساعات المفوترة مقسومة على الساعات المتاحة: المناوبة المنشورة، أو يوم العمل القياسي في يوم عمل بلا مناوبة. تُحتسب الساعات المفوترة في يوم إصدار الفاتورة.",
   "Loading hours...": "جارٍ تحميل الساعات...",
   "Hours by week": "الساعات حسب الأسبوع",
-  "Today's time log and comebacks": "سجل وقت اليوم وحالات العودة",
   "Technician hours need a live server and HR view access.": "تتطلب ساعات الفنيين خادماً مباشراً وصلاحية عرض الموارد البشرية.",
-  "The time log and comebacks are not shown on this profile yet.": "لا يعرض هذا الملف سجل الوقت وحالات العودة حتى الآن.",
   "Your hours need a live server.": "تتطلب ساعاتك خادماً مباشراً.",
   "Week from": "الأسبوع بدءاً من",
 }
