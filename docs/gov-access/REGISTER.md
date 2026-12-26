@@ -1126,6 +1126,8 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Customer card payment checked, 2026-12-26.** No government or regulated authority is called and no provider was added. **G-16**: the `OnlinePaymentProvider` port is retired; the customer app and customer portal open a checkout through the same `PaymentGateway` the staff checkout uses (`server/src/modules/payments/payments.service.ts`). Rows above that still name `onlinePaymentProvider()` or `/pay-online` are history. Open questions: `docs/gov-access/online-payment.md`. Would reuse it: the fleet portal "Pay" region and platform subscription billing (Control Room), neither built.
 
+**Customer phone removed from the public estimate link, checked, 2026-12-26** — none found, none touched; no row in the table above changed. `GET /public/estimates/:token` no longer returns the customer's phone number. The one-time code still goes to the number on file through the existing SMS transport.
+
 **Importing services and labour fees; employee numbers an import assigns, checked, 2026-12-26** — none found, none added; no row in the table above changed. The files are parsed on our own server (`server/src/modules/data-import/`) and nothing is sent anywhere. A service's price is an estimate before VAT and never reaches the e-invoice by itself; an employee number is the workshop's own, not an Iqama, GOSI or other government number.
 
 **Old-address redirects checked, 2026-12-26** — none found, none added; no row in the table above changed. Seven duplicate routes now open their canonical screen, and the part-request queue and the account's language and theme moved with them. Every read and write involved is the workshop's own.
