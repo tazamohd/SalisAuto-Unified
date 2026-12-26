@@ -25,7 +25,7 @@
 | DELETE | `/api/v1/drivers/:id` | vehicles:? | token | `drivers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/drivers/:id` | vehicles:? | token | `drivers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/drivers/:id` | vehicles:? | token | `drivers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/drivers/:id/history` | vehicles:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| GET | `/api/v1/drivers/:id/history` | vehicles:v | token | — | — | 2 | `server/src/routes/history.ts` |
 | POST | `/api/v1/drivers/bulk-delete` | vehicles:? | token | `drivers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/drivers/bulk-update` | vehicles:? | token | `drivers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/drivers/export` | vehicles:? | token | `drivers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
