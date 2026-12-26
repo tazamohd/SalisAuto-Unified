@@ -1452,8 +1452,15 @@
     {
       "idx": 207,
       "version": "7",
-      "when": 1795710163160,
-      "tag": "0207_driver_reminder_details",
+      "when": 1795710222160,
+      "tag": "0207_customer_card_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 208,
+      "version": "7",
+      "when": 1795710223160,
+      "tag": "0208_driver_reminder_details",
       "breakpoints": true
     }
   ]

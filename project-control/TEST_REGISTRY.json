@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1329,
-    "cases": 12629,
+    "suites": 1332,
+    "cases": 12672,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 805,
+      "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9186,
+      "UNIT_OR_API": 9181,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -10578,6 +10578,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CARD-PAYMENT-RETURN-TEST-TSX",
+      "file": "app/tests/component/card-payment-return.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "CardPaymentReturn"
+      ],
+      "cases": [
+        "ignores a gateway address claiming success and shows the server answer",
+        "shows the receipt once paid and offers no second payment",
+        "cancels a pending payment through the server"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CHART-OF-ACCOUNTS-TREE-TEST-TSX",
       "file": "app/tests/component/chart-of-accounts-tree.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12024,18 +12049,21 @@
         "ready for pickup: shows the gate-pass code when issued",
         "ready for pickup: says plainly that the code waits for payment, and shows no code",
         "invoice: shows the total, paid and balance exactly as the server sent them",
-        "pay online: shows the server refusal and does not pretend to take a payment",
-        "pay at the counter: says where to pay and asks the server for nothing",
-        "offers all four methods of the Pay board, and only the counter without the online refusal",
+        "pay by card: sends no amount, names no method, and goes to the server-checked return screen",
         "a settled invoice has no pay button",
         "fixture build (no API): renders nothing rather than a substitute"
       ],
-      "caseCount": 9,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
           "path": "/estimate-approval",
           "norm": "estimate-approval"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
         }
       ],
       "touchesRoles": [
@@ -17509,6 +17537,27 @@
       "caseCount": 7,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-UNAPPLIED-CARD-PAYMENTS-TEST-TSX",
+      "file": "app/tests/component/unapplied-card-payments.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "UnappliedCardPayments"
+      ],
+      "cases": [
+        "alerts with the count, and applies or refunds only on the second click",
+        "offers only the gateway check while a refund is unconfirmed, and says when it stays unknown",
+        "offers to book a refund that went back and is not in the books",
+        "lists a charge whose outcome was never learned, with nothing to press"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
@@ -38465,6 +38514,140 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-CARD-PAYMENTS-TEST-TS",
+      "file": "server/tests/customer-card-payments.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "opening a checkout",
+        "the return and the webhook",
+        "reconciliation",
+        "whose invoice",
+        "money the books cannot take",
+        "unapplied money, for staff",
+        "a refund whose outcome is unknown",
+        "a token charge whose reply is lost",
+        "open checkouts staff and customer share",
+        "the job",
+        "limits",
+        "the mock gateway in a deployment with real customers",
+        "what staff are told, and what the job leaves alone",
+        "with no gateway configured"
+      ],
+      "cases": [
+        "charges the server balance after a partial counter payment, whatever the client sends",
+        "hands the same page back on a second click and after the first",
+        "opens one checkout when two tabs race",
+        "replaces the open checkout when the counter has since taken part of the balance",
+        "records, rather than cancels, a checkout that was in fact paid",
+        "stays pending, posting nothing, while the gateway has not decided",
+        "applies money that arrives after the customer cancelled",
+        "refuses to refund applied money through the unapplied route",
+        "records a paid checkout nobody came back from, and expires an unpaid old one",
+        "is 404 to another customer and another organization, for the invoice and the payment",
+        "lets the database show a customer their own payment rows and change none",
+        "refuses staff with 403",
+        "writes no payment, receipt or account payment when posting refuses a locked month",
+        "lists it with what the gateway took, and not to the customer",
+        "applies the captured amount once, linked to a payment, and then refuses a refund",
+        "refuses to apply more than is owed, or money already refunded",
+        "opens no further checkout on the invoice while it is held",
+        "refuses a refund through a gateway the money did not come from, writing nothing",
+        "may be retried after a definite refusal",
+        "is settled by staff from the gateway record when the money did go back",
+        "is closed as failed by the job once the gateway still shows no refund",
+        "is not recorded as failed, blocks a second charge, and is applied by the webhook",
+        "ignores a webhook naming a charge whose metadata is another row",
+        "lets a staff token payment supersede an abandoned hosted page",
+        "refuses a customer cancelling a staff token charge, and lets staff cancel it",
+        "re-reads a failed checkout that the gateway later reports paid",
+        "never settles anything from the mock gateway",
+        "backs off a checkout it has just asked about",
+        "asks about at most fifty checkouts of an organization in one tick",
+        "cannot hold a negative captured amount",
+        "keeps a token charge of unknown outcome on the list after it expires",
+        "re-reads the amount taken before moving money a row does not record",
+        "files the checkout under the invoice’s branch",
+        "leaves another provider’s rows to staff",
+        "asks about unanswered refunds in bounded batches, and backs off",
+        "cannot hold a status nothing knows",
+        "says online payment is not available, in both languages, and writes nothing"
+      ],
+      "caseCount": 37,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customer-app/invoices/${invoiceId}/card-payment",
+          "norm": "customer-app/invoices/*/card-payment"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/card-payments/${id}/confirm",
+          "norm": "customer-app/card-payments/*/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/webhooks/payments/moyasar",
+          "norm": "webhooks/payments/moyasar"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/card-payments/${first.payment.id}/cancel",
+          "norm": "customer-app/card-payments/*/cancel"
+        },
+        {
+          "method": null,
+          "path": "/gateway-payments/${first.payment.id}/refund-unapplied",
+          "norm": "gateway-payments/*/refund-unapplied"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${first.payment.id}/refund-unapplied",
+          "norm": "gateway-payments/*/refund-unapplied"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/card-payments",
+          "norm": "customer-app/card-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoiceId}/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": "GET",
+          "path": "/gateway-payments/attention",
+          "norm": "gateway-payments/attention"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${paymentId}/apply",
+          "norm": "gateway-payments/*/apply"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-refunds/${refundId}/resolve",
+          "norm": "gateway-refunds/*/resolve"
+        },
+        {
+          "method": "POST",
+          "path": "/gateway-payments/${paymentId}/cancel",
+          "norm": "gateway-payments/*/cancel"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
       "file": "server/tests/customer-fleet-link-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -39155,8 +39338,7 @@
       "surface": "server",
       "describes": [
         "GET /customer-app/work",
-        "POST /customer-app/work/:id/approval-link",
-        "POST /customer-app/invoices/:id/pay-online"
+        "POST /customer-app/work/:id/approval-link"
       ],
       "cases": [
         "shows the approval card, the owing job and the pickup code to the customer who owns them",
@@ -39165,12 +39347,9 @@
         "agrees with the portal gate-pass endpoint on the pass and its state for the same card",
         "refuses staff with 403 instead of serving every customer",
         "mints a link the public approval page accepts, for the customer\\'s own estimate",
-        "answers 404 for another customer\\'s job and 409 when nothing awaits approval",
-        "refuses with the localized not-configured message and takes no payment",
-        "is a 404 for another customer\\'s invoice and a 409 for a settled one",
-        "refuses staff with 403"
+        "answers 404 for another customer\\'s job and 409 when nothing awaits approval"
       ],
-      "caseCount": 10,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",
@@ -39201,11 +39380,6 @@
           "method": "GET",
           "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
           "norm": "public/estimates/*"
-        },
-        {
-          "method": "POST",
-          "path": "/customer-app/invoices/${ahmed.owingInvoice}/pay-online",
-          "norm": "customer-app/invoices/*/pay-online"
         }
       ],
       "touchesRoles": [
@@ -51368,6 +51542,7 @@
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
         "credit-note refunds to the card, through the gateway",
+        "a refund that left the card and is not in the books yet",
         "diagnostics"
       ],
       "cases": [
@@ -51386,11 +51561,15 @@
         "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
+        "settles a refund whose reply was a 502 from the gateway record, booking it once",
+        "cannot be paid again once the job has settled it, and is booked exactly once",
+        "cannot be paid again when recording it failed after the gateway paid, and a retry books it",
+        "counts towards the approval limit of the next counter refund",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 18,
+      "caseCount": 22,
       "touches": [
         {
           "method": "POST",
@@ -51453,6 +51632,21 @@
           "norm": "refund"
         },
         {
+          "method": "POST",
+          "path": "/gateway-refunds/${row!.id}/resolve",
+          "norm": "gateway-refunds/*/resolve"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${cn}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": "GET",
+          "path": "/gateway-payments/attention",
+          "norm": "gateway-payments/attention"
+        },
+        {
           "method": "GET",
           "path": "/diagnostics/integrations",
           "norm": "diagnostics/integrations"
@@ -51460,6 +51654,7 @@
       ],
       "touchesRoles": [
         "accountant",
+        "owner",
         "advisor",
         "manager"
       ]

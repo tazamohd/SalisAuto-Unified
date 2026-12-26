@@ -118,6 +118,7 @@ export async function findVisibleInvoice(tx: Tx, id: string, customerId: string)
     .select({
       id: invoices.id,
       code: invoices.code,
+      branchId: invoices.branchId,
       totalHalalas: invoices.totalHalalas,
       paidHalalas: invoices.paidHalalas,
       creditAppliedHalalas: invoices.creditAppliedHalalas,

@@ -84,6 +84,7 @@ export * from './import-templates'
 export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'
+export * from './card-payments'
 export * from './customer-work'
 // ── MM-08 · customer notification preferences and marketing consent ──
 export * from './customer-notification-preferences'
