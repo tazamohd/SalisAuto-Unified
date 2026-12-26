@@ -1134,4 +1134,6 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Database install locks, checked, 2026-12-26** — none found, none added; no row in the table above changed. Only how our own migrations are committed changed.
 
+**Repair guides (BOARD-044), checked, 2026-12-26** — none found, none added; no row in the table above changed. Guides are written by the workshop; no manufacturer's service is called.
+
 **Customer card payment checked, 2026-12-26.** No government or regulated authority is called and no provider was added. **G-16**: the `OnlinePaymentProvider` port is retired; the customer app and customer portal open a checkout through the same `PaymentGateway` the staff checkout uses (`server/src/modules/payments/payments.service.ts`). Rows above that still name `onlinePaymentProvider()` or `/pay-online` are history. Open questions: `docs/gov-access/online-payment.md`. Would reuse it: the fleet portal "Pay" region and platform subscription billing (Control Room), neither built.

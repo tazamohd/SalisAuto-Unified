@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 933 relationships in the model, **513 are backed by a database foreign key** and **420 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 937 relationships in the model, **516 are backed by a database foreign key** and **421 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -843,8 +843,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-DTC-CODES-BRANCH-ID | `dtc_codes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-OEM-TOOLS-ORG-ID | `oem_tools` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-OEM-TOOLS-BRANCH-ID | `oem_tools` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-KB-PROCEDURES-ORG-ID | `kb_procedures` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-KB-PROCEDURES-ORG-ID | `kb_procedures` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-KB-PROCEDURES-BRANCH-ID | `kb_procedures` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-GUIDE-STEPS-ORG-ID | `job_guide_steps` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-GUIDE-STEPS-BRANCH-ID | `job_guide_steps` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-JOB-GUIDE-STEPS-JOB-CARD-ID | `job_guide_steps` | `job_card_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-JOB-GUIDE-STEPS-PROCEDURE-ID | `job_guide_steps` | `procedure_id` | `kb_procedures` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-STAGES-ORG-ID | `diag_stages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-STAGES-BRANCH-ID | `diag_stages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DIAG-FINDINGS-ORG-ID | `diag_findings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |

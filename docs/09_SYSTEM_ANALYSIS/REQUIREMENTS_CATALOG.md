@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-26 · 418 requirements
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 419 requirements
 
 ## What these requirements are, and what they are not
 
@@ -36,7 +36,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 
 | ID | Statement | Capability | Endpoints | Screens | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| FR-WORKSHOP-001 | The system provides workshop operations through 51 screens and 311 API endpoints, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules. | CAP-WORKSHOP | 311 | 51 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-WORKSHOP-001 | The system provides workshop operations through 51 screens and 317 API endpoints, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules. | CAP-WORKSHOP | 317 | 51 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERS-001 | The system provides customer management through 5 screens and 34 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 34 | 5 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 19 screens and 135 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 135 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 13 screens and 75 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 75 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -365,7 +365,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-OBD-DTC-READINGS | `obd_dtc_readings` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DTC-CODES | `dtc_codes` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-OEM-TOOLS | `oem_tools` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-KB-PROCEDURES | `kb_procedures` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-KB-PROCEDURES | `kb_procedures` holds 28 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-JOB-GUIDE-STEPS | `job_guide_steps` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DIAG-STAGES | `diag_stages` holds 20 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DIAG-FINDINGS | `diag_findings` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DIAG-PARTS | `diag_parts` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

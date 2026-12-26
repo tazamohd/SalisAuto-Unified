@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-25 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 12 tables
 
 ### WORKSHOP
 
@@ -103,6 +103,7 @@ erDiagram
     integer views
     boolean tsb
     varchar media
+    jsonb step_items
   }
   diag_stages {
     varchar id PK

@@ -1,5 +1,8 @@
 // Design: project/workshop-flow/RepairGuide.dc.html
 import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Link, useSearchParams } from 'react-router'
+import type { RepairGuide } from '@contract'
 import { BoardPage, type BoardCrumb } from '@/components/shell/BoardPage'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Card } from '@/components/ui/Card'
@@ -12,45 +15,30 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { repairGuidesApi } from '@/data/repository'
 import { usePagedCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
+import { guideDraft, RepairGuideEditor, type GuideDraft } from './RepairGuideEditor'
+import { RepairGuideSteps } from './RepairGuideSteps'
+import { guideHref, guideQueryKey, GuideValuesCard, useBothWords, type GuideValues } from './repair-guide-parts'
 
 type Procedure = RowOf<'kbProcedures'> & { _id?: string }
 
-const CATEGORY_ICON: Record<string, string> = {
-  Brakes: 'Disc3',
-  Engine: 'Cog',
-  HVAC: 'Wind',
-  Electrical: 'Zap',
-  Drivetrain: 'Settings2',
-  'EV / Hybrid': 'BatteryCharging',
-}
-
-/** `kb_procedures.steps` and `.mins` are nullable columns the server presents
- *  as 0 when unset, and a row still in flight may not carry them at all. A
- *  guide has no zero-step or zero-minute reading, so either case is shown as
- *  not recorded rather than as a figure. */
-function recorded(value: number | null | undefined): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0
-}
-
 /** «دليل الإصلاح · Repair guide» — the technician knowledge base, drawn to
- *  `RepairGuide{,.Mobile}.dc.html`: the chosen guide on the left, its values and
- *  the library on the right.
+ *  `RepairGuide{,.Mobile}.dc.html`: the chosen guide's warning and steps on one
+ *  side, its values and the library on the other.
  *
- *  Real, from `kbProcedures`: the library, search, category, torque spec,
- *  standard time, code, vehicle and the service-bulletin flag.
+ *  The library is the `kbProcedures` collection; the chosen guide is read whole
+ *  from `/repair-guides/:id`. Its steps are ticked on a job card, which
+ *  `?guide=…&job=…` names, so a job card can link straight back to it. Managers
+ *  and advisors write and change guides here.
  *
- *  NOT modelled, and said so rather than drawn: the board's step checklist
- *  (with a per-step done state and progress bar) and its warning note. The
- *  table holds only a step COUNT — no step text, no completion state — so the
- *  step count is shown as a number and the checklist is a localized
- *  not-available panel. No step is ever invented. The board's «in use by
- *  Saeed now on JC-…» line, its tools list and its per-bolt torque rows are
- *  absent for the same reason: the row carries one free-text torque value. */
+ *  Without an API there is only the library: the steps and ticks live on the
+ *  server, and none is ever made up for the build that has none. */
 export function TechnicianKB() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
-  const { canScreen } = useSession()
+  const { can, canScreen } = useSession()
+  const [params, setParams] = useSearchParams()
   /* The whole library, not page one. `useCollection` reads the API's default
    * page of 25 rows, and a procedure past row 25 was in the file but not on
    * the screen — a technician searching for a guide by its title was told
@@ -65,7 +53,29 @@ export function TechnicianKB() {
   const counted = usePagedCollection('kbProcedures', { pageSize: 1 })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
-  const [openKey, setOpenKey] = useState<string | null>(null)
+  /* The guide as it stood when "Edit guide" was pressed, so a background read
+   * cannot slip a newer version under a half-written change. The draft is held
+   * here because turning a tablet swaps the page's frame, and with it the form. */
+  const [editing, setEditing] = useState<{ guide: RepairGuide | null; draft: GuideDraft } | null>(null)
+  const edit = (guide: RepairGuide | null) => setEditing({ guide, draft: guideDraft(guide) })
+  const openKey = params.get('guide')
+  const jobRef = params.get('job')
+  const go = (next: Record<string, string | null>) =>
+    setParams(
+      (current) => {
+        const merged = new URLSearchParams(current)
+        for (const [name, value] of Object.entries(next)) {
+          if (value) merged.set(name, value)
+          else merged.delete(name)
+        }
+        return merged
+      },
+      { replace: true },
+    )
+  const choose = (guide: string | null) => {
+    setEditing(null)
+    go({ guide })
+  }
 
   const rows = (procedures.data ?? []) as readonly Procedure[]
   const keyOf = (p: Procedure) => p._id ?? p.id
@@ -84,13 +94,23 @@ export function TechnicianKB() {
     })
   }, [rows, query, category])
 
+  const mayWrite = repairGuidesApi !== null && can('jobcards', 'c') && can('jobcards', 'e')
+  /* One guide, whole. A link may name a guide the library has not loaded yet,
+   * so the read does not wait for the list. */
+  const whole = useQuery<RepairGuide>({
+    queryKey: guideQueryKey(openKey ?? ''),
+    queryFn: () => repairGuidesApi!.get(openKey!),
+    enabled: repairGuidesApi !== null && openKey !== null,
+  })
+  const guide = whole.data
+
   const titleOf = (p: Procedure) => (rtl ? p.ar || p.title : p.title)
 
   const library = (
-    <Card className={'flex flex-col gap-3 ' + (isMobile ? 'p-4' : 'p-5')}>
-      <h2 className="m-0 flex flex-wrap items-baseline justify-between gap-2 text-base font-bold text-heading">
-        {t('Library')}
-        <span className="text-xs font-normal text-muted">{`${counted.data?.page.total ?? rows.length} ${t('Procedures')}`}</span>
+    <Card className={'flex flex-col gap-3 ' + (isMobile ? 'p-3.5' : 'px-5 py-4')}>
+      <h2 className="m-0 flex flex-wrap items-baseline gap-1.5 text-base font-bold text-heading">
+        {t('Library')}{' '}
+        <span className="text-xs font-normal text-muted">{`· ${counted.data?.page.total ?? rows.length}`}</span>
       </h2>
       <label className="block">
         <span className="sr-only">{t('Search by procedure, code, or vehicle...')}</span>
@@ -99,7 +119,7 @@ export function TechnicianKB() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('Search by procedure, code, or vehicle...')}
-          inputSize={isMobile ? 'lg' : 'md'}
+          inputSize="lg"
         />
       </label>
       <ChipGroup label={t('Category')}>
@@ -142,18 +162,15 @@ export function TechnicianKB() {
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                onClick={() => setOpenKey(keyOf(p))}
+                onClick={() => choose(keyOf(p))}
                 className={
-                  'flex min-h-[52px] cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-start focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue ' +
+                  'flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2 text-start focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright ' +
                   (selected ? 'border-2 border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-card text-heading')
                 }
               >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-chip text-blue-ink">
-                  <Icon name={CATEGORY_ICON[p.cat] ?? 'Wrench'} size={17} />
-                </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm font-semibold leading-5">{titleOf(p)}</span>
-                  <span className="truncate text-xs text-muted">{t(p.make)}</span>
+                  <span className={'truncate text-xs ' + (selected ? '' : 'text-muted')}>{t(p.make)}</span>
                 </span>
                 {p.tsb ? <StatusChip tone="attention">{t('TSB')}</StatusChip> : null}
               </button>
@@ -164,51 +181,120 @@ export function TechnicianKB() {
     </Card>
   )
 
-  const specRow = (label: string, value: string) => (
-    <div className="flex items-baseline justify-between gap-3 border-t border-border py-2 text-sm first:border-t-0">
-      <dt className="text-muted">{label}</dt>
-      <dd className="m-0 font-mono font-semibold text-heading" dir="ltr">
-        {value}
-      </dd>
-    </div>
-  )
+  const both = useBothWords()
+  const title = guide ? both(guide.title, guide.titleAr) : open ? both(open.title, open.ar) : null
+  const facts = guide
+    ? { vehicle: guide.vehicle, category: guide.category, code: guide.code, bulletin: guide.bulletin }
+    : open
+      ? { vehicle: open.make, category: open.cat, code: open.id, bulletin: open.tsb }
+      : null
+  const warning = guide ? both(guide.warning, guide.warningAr) : null
+  const values: GuideValues | null =
+    guide ??
+    (open && !repairGuidesApi
+      ? {
+          torque: open.torque || null,
+          torqueAr: open.ar_torque || null,
+          minutes: open.mins || null,
+          stepCount: open.steps || null,
+          values: [],
+          tools: null,
+          toolsAr: null,
+          partNumber: null,
+        }
+      : null)
 
-  const detail = open ? (
-    <section aria-label={t('Repair guide')} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-display text-2xl font-bold leading-8 text-heading">{titleOf(open)}</h2>
-        <span className="text-[15px] text-muted">
-          {t(open.make)} · {t(open.cat)} · <span dir="ltr" className="font-mono">{open.id}</span>
-        </span>
+  const minutes = guide?.minutes ?? open?.mins
+
+  const header =
+    title && facts ? (
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+          <h2 className="m-0 break-words font-display text-2xl font-bold leading-8 text-heading"><bdi>{title.first}</bdi></h2>
+          <span className="text-[15px] text-muted">
+            {title.second ? <><bdi>{title.second}</bdi> · </> : null}
+            {[facts.vehicle, facts.category].filter(Boolean).map((part) => <span key={part}><bdi>{t(part as string)}</bdi> · </span>)}
+            <span dir="ltr" className="font-mono">{facts.code}</span>
+          </span>
+          {guide?.inUse ? (
+            <span className="text-[15px] text-muted">
+              {guide.inUse.byName ? <>{t('In use by')} <bdi>{guide.inUse.byName}</bdi> · </> : <>{t('In use on')} </>}
+              {guide.inUse.jobCardId === jobRef ? (
+                <span dir="ltr" className="font-mono">{guide.inUse.jobCode}</span>
+              ) : (
+                <Link
+                  to={guideHref(guide.id, guide.inUse.jobCardId)}
+                  aria-label={`${t('Open the steps ticked on job card')} ${guide.inUse.jobCode}`}
+                  className="font-mono font-semibold text-blue-ink"
+                  dir="ltr"
+                >
+                  {guide.inUse.jobCode}
+                </Link>
+              )}
+            </span>
+          ) : null}
+        </div>
+        {guide && mayWrite ? (
+          <Button variant="outline" onClick={() => edit(guide)}>
+            <Icon name="Pencil" size={16} />
+            {t('Edit guide')}
+          </Button>
+        ) : null}
       </div>
-      {open.tsb ? (
-        <StatusChip tone="attention" icon={<Icon name="AlertTriangle" size={12} />}>
-          {t('Service bulletin')}
-        </StatusChip>
-      ) : null}
-      <Card className="flex flex-col gap-1 p-5">
-        <h3 className="m-0 text-base font-bold text-heading">{t('Values and tools')}</h3>
-        <dl className="m-0">
-          {specRow(t('Torque specification'), (rtl ? open.ar_torque || open.torque : open.torque) || '—')}
-          {specRow(t('Standard time'), recorded(open.mins) ? `${open.mins} ${t('min')}` : '—')}
-          {specRow(t('Steps'), recorded(open.steps) ? String(open.steps) : '—')}
-          {specRow(t('Views'), (open.views ?? 0).toLocaleString('en-US'))}
-        </dl>
+    ) : null
+
+  const detail =
+    editing ? (
+      <RepairGuideEditor
+        guide={editing.guide}
+        draft={editing.draft}
+        onDraft={(change) => setEditing((now) => now && { ...now, draft: change(now.draft) })}
+        onCancel={() => setEditing(null)}
+        onSaved={(saved) => choose(saved.id)}
+      />
+    ) : openKey === null ? (
+      <Card className="p-6">
+        <EmptyState
+          icon="BookOpen"
+          title={t('Choose a guide')}
+          description={t('Pick a procedure from the library to see its values.')}
+        />
       </Card>
-      <NotAvailable
-        title="Step checklist"
-        reason="This guide has a step count only. Its step text, warnings and per-step progress are not recorded in the system, so none are shown."
-      />
-    </section>
-  ) : (
-    <Card className="p-6">
-      <EmptyState
-        icon="BookOpen"
-        title={t('Choose a guide')}
-        description={t('Pick a procedure from the library to see its values.')}
-      />
-    </Card>
-  )
+    ) : (
+      <section aria-label={t('Repair guide')} className="flex flex-col gap-4">
+        {facts?.bulletin ? (
+          <StatusChip tone="attention" icon={<Icon name="AlertTriangle" size={12} />} className="self-start">
+            {t('Service bulletin')}
+          </StatusChip>
+        ) : null}
+        {warning?.first ? (
+          <div role="note" aria-label={t('Safety warning')} className="flex gap-2.5 rounded-lg border border-solid border-orange-tint-border bg-orange-tint px-4 py-3.5 text-[13px] font-semibold text-orange-ink">
+            <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
+            <p className="m-0 flex min-w-0 flex-col break-words">
+              <bdi>{warning.first}</bdi>
+              {warning.second ? <bdi>{warning.second}</bdi> : null}
+            </p>
+          </div>
+        ) : null}
+        {guide ? (
+          <RepairGuideSteps key={`${guide.id}:${jobRef ?? ''}`} guide={guide} jobRef={jobRef} onJob={(job) => go({ job })} />
+        ) : whole.isError ? (
+          <Card className="p-6">
+            <ErrorState title={t("Couldn't load this")} description={whole.error.message} onRetry={() => void whole.refetch()} />
+          </Card>
+        ) : whole.isLoading || procedures.isLoading ? (
+          <Loading label="Loading guide..." />
+        ) : open ? (
+          <NotAvailable
+            title="Step checklist"
+            reason="Guide steps and their ticks are kept on the server. This build is not connected to one, so only the library’s values are shown."
+          />
+        ) : (
+          <Card className="p-6"><EmptyState icon="SearchX" title={t('This guide is not in the library')} /></Card>
+        )}
+      </section>
+    )
+  const valuesCard = values && !editing ? <GuideValuesCard guide={values} /> : null
 
   /* The board's crumb is «Inspection templates», the screen it is reached
    * from; a role that cannot open that screen gets the dashboard instead of a
@@ -217,18 +303,28 @@ export function TechnicianKB() {
     ? [{ label: 'Inspection templates', to: '/vehicle-checklist' }]
     : [{ label: 'Dashboard', to: '/dashboard' }]
 
+  const newGuide = mayWrite && !editing ? (
+    <Button variant="outline" onClick={() => edit(null)}>
+      <Icon name="Plus" size={16} />
+      {t('New guide')}
+    </Button>
+  ) : null
+
   return (
     <BoardPage
       crumbs={crumbs}
       title="Repair guide"
       subtitle={
-        <>
+        isMobile && facts ? (
+          [facts.vehicle, minutes ? `${minutes} ${t('min')}` : null].filter(Boolean).join(' · ')
+        ) : <>
           {rtl ? <span lang="en">Repair guide · </span> : null}
           {t('Procedures, torque specs and service bulletins')}
         </>
       }
       backTo={crumbs[0].to}
       ownsChrome={false}
+      actions={newGuide}
     >
       {isMobile ? (
         /* A phone is the library OR one guide, never both: side by side they
@@ -236,23 +332,40 @@ export function TechnicianKB() {
          * nothing chosen yet, is an empty panel a technician has to scroll
          * past to reach the list. So the list is the screen until a guide is
          * picked, and the guide then replaces it with a way back. */
-        <div className="flex flex-col gap-4">
-          {open ? (
+        <div className="flex flex-col gap-3">
+          {editing || openKey !== null ? (
             <>
-              <Button variant="outline" size="lg" onClick={() => setOpenKey(null)}>
-                <Icon name="ArrowLeft" size={16} className="rtl:rotate-180" />
-                {t('Back to the library')}
-              </Button>
+              {editing ? null : (
+                <Button variant="outline" size="lg" onClick={() => choose(null)}>
+                  <Icon name="ArrowLeft" size={16} className="rtl:rotate-180" />
+                  {t('Back to the library')}
+                </Button>
+              )}
+              {editing ? null : header}
               {detail}
+              {valuesCard}
             </>
           ) : (
-            library
+            <>
+              {library}
+              {newGuide}
+            </>
           )}
         </div>
       ) : (
+        <div className="flex flex-col gap-4">
+        {editing ? null : header}
         <div className="flex flex-wrap items-start gap-6">
           <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{detail}</div>
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">{library}</div>
+          {/* Away while a guide is being written: picking another would throw
+            * the draft away. */}
+          {editing ? null : (
+            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+              {valuesCard}
+              {library}
+            </div>
+          )}
+        </div>
         </div>
       )}
     </BoardPage>

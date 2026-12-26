@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1352,
-    "cases": 12851,
+    "suites": 1356,
+    "cases": 12884,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 978,
+      "E2E": 979,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9357,
-      "CONTRACT": 750,
+      "UNIT_OR_API": 9385,
+      "CONTRACT": 754,
       "DATA_FIDELITY": 23
     }
   },
@@ -2083,6 +2083,40 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-REPAIR-GUIDE-SPEC-TS",
+      "file": "app/e2e/live/repair-guide.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a guide written in the library is ticked on a job card, which shows how far it got"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${job._id}/repair-guides",
+          "norm": "jobs/*/repair-guides"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-RH13-LEAVE-DECISIONS-SPEC-TS",
@@ -16075,6 +16109,45 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-REPAIR-GUIDE-STEPS-TEST-TSX",
+      "file": "app/tests/component/repair-guide-steps.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "following a guide on a job card",
+        "writing a guide",
+        "the guides on a job card"
+      ],
+      "cases": [
+        "shows the warning, both languages of a step and the values, and asks for a card before anything is ticked",
+        "ticks a step with the words on screen, and takes the tick back",
+        "does not count a tick on other words, and keeps what was ticked on a step since removed",
+        "puts a late answer on the card it was for, not the one now on screen",
+        "says a refused tick was not saved, and reads the guide again",
+        "names the card a guide is in use on, and a guide with no step text says so",
+        "is offered to a manager, and not to a technician",
+        "writes a new guide and opens it",
+        "keeps each step’s key through a move, on the version it was opened at",
+        "keeps the draft when a tablet is turned",
+        "does not leave a message on the wrong step when steps move",
+        "keeps the draft when the save is refused",
+        "links each one back to its steps on that card, and stays away when there are none"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-kb",
+          "norm": "technician-kb"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-REPORTING-SCREENS-TEST-TSX",
       "file": "app/tests/component/reporting-screens.test.tsx",
       "kind": "UNIT_OR_API",
@@ -29107,6 +29180,26 @@
       "touchesRoles": [
         "manager",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-REPAIR-GUIDE-TEST-TS",
+      "file": "packages/contract/test/repair-guide.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "repair guide rules"
+      ],
+      "cases": [
+        "counts a tick only on the words it was made on",
+        "treats a changed translation as a changed step",
+        "closes with the repair",
+        "refuses a guide without a title, an empty step and a value without a figure"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
       ]
     },
     {
@@ -58661,6 +58754,99 @@
         "technician",
         "accountant",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REPAIR-GUIDES-TEST-TS",
+      "file": "server/tests/repair-guides.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "writing a guide",
+        "ticking a guide on a job card",
+        "who may do what"
+      ],
+      "cases": [
+        "numbers it, keeps every field and shows it in the library",
+        "refuses a guide with no title, a blank step, a value without a figure or an unknown field",
+        "keeps a step’s key through a rewording and a move, and names only new steps",
+        "refuses a change made to an older copy, and records who changed what",
+        "keeps an imported step count until the steps are written",
+        "records who ticked which words, once, and takes a tick back",
+        "stops counting a step the guide has reworded, and refuses a tick on the old words",
+        "stops at delivery",
+        "makes one tick of two sent at once",
+        "says which open card a guide is in use on, until its last step is done",
+        "lets only those who may both create and edit a card write a guide",
+        "lets staff who only view cards read the ticks, and not make them",
+        "shows a customer nothing, in the routes and in the database",
+        "answers 404 for another organization’s guide or card, and the database refuses to join the two",
+        "gives a technician the guides and ticks of their own cards only"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/repair-guides",
+          "norm": "repair-guides"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/repair-guides/${guide.id}/steps/${step.key}",
+          "norm": "jobs/*/repair-guides/*/steps/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/repair-guides/${guide.id}",
+          "norm": "jobs/*/repair-guides/*"
+        },
+        {
+          "method": "GET",
+          "path": "/repair-guides/${guide.id}",
+          "norm": "repair-guides/*"
+        },
+        {
+          "method": "GET",
+          "path": "/kb/procedures/${guide.id}",
+          "norm": "kb/procedures/*"
+        },
+        {
+          "method": "PUT",
+          "path": "/repair-guides/${guide.id}",
+          "norm": "repair-guides/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/repair-guides",
+          "norm": "jobs/*/repair-guides"
+        },
+        {
+          "method": null,
+          "path": "/repair-guides/${guide.id}",
+          "norm": "repair-guides/*"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${jobId}/repair-guides",
+          "norm": "jobs/*/repair-guides"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${jobId}/repair-guides/${guide.id}",
+          "norm": "jobs/*/repair-guides/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "advisor",
+        "qc",
+        "frontdesk",
+        "parts",
+        "hr",
+        "customer",
+        "supplier"
       ]
     },
     {

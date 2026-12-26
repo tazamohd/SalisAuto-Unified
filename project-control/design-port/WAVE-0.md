@@ -692,7 +692,7 @@ only `JobCards` and `JobCardDetail` have names that match. It reported the other
 | `Estimate` | `WorkshopEstimate` |
 | `QualityCheck` | `WorkshopQC` |
 | `Delivery` | `WorkshopDelivery` |
-| `RepairGuide` | `AR-Repair-Guide` (to confirm when it is ported) |
+| `RepairGuide` | `TechnicianKB` at `/technician-kb` (confirmed under BOARD-044) |
 
 `STEM_ALIAS` could not express this. It folds two *canvas stems* into one screen and doubles as a
 registry lookup only because the Dashboard's second stem (`Dashboard`) happens to also be its
@@ -3366,3 +3366,25 @@ Differences from the board, accepted by the owner on 2026-12-26:
 | No way to correct an item | An edit button per item: name, Arabic name, section, answer type | Sections and types are new, so templates written before them need a way in |
 | No way to remove an item | A saved item cannot be removed, only one not saved yet | A saved point is never dropped silently |
 | Only the editor | The checklists walked from the templates are listed below | The screen already held them and nothing else does |
+
+## Screens — RepairGuide, 2026-12-26 (BOARD-044)
+
+Boards: `RepairGuide{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `TechnicianKB` at `/technician-kb`.
+
+Now as drawn: the guide's name and car, who is using it on which job card, the safety warning, the steps with a tick on each, "Values and tools" above the library, and the library's search. A tick is saved on the job card, and the job card lists the guides followed on it with how far each got.
+
+Differences from the board, awaiting the owner:
+
+| Board | Screen | Why |
+|---|---|---|
+| Steps and figures are already there | A guide has them once a manager or service advisor writes them; the seeded guides hold a step count only | Torque and thickness figures belong to the manufacturer and the exact car. None is invented |
+| No way to write a guide | "New guide" and "Edit guide" for managers and service advisors | The steps have to come from somewhere. A guide cannot be deleted yet |
+| The guide is always on one job card | Opened from the library, it asks for the job card first | A tick has to belong to a car |
+| A done step stays done | A step reworded since it was ticked asks to be done again, and a tick on a removed step is still listed | A tick stands for the words the technician read |
+| Ticks can always change | They close once the car is ready for delivery | The card is then the record of a finished repair |
+| The guide's name is the page's main title | "Repair guide" is, and the guide's name is the title under it | Every screen names itself in the same place |
+| The phone shows the guide and the library | It shows one or the other, with "Back to the library" | With a real library the guide would sit under a long list |
+| Headings and labels in Arabic and English side by side | In the reader's own language; the guide's own words show in both | As on every other screen |
+| Standard time in hours | In minutes, as the library stores it | A rounded hour hides the difference between 70 and 75 minutes |
+| Not drawn | Category filters, the guide's category and code, the service bulletin mark, torque in words, a step count, the search icon | The library already held them |
+| Not drawn | Who ticked each step and when | It is what makes the tick a record |

@@ -164,6 +164,9 @@ export type SequencePrefix =
    * expense is recorded, in the format rows already carry; 0192's resync
    * teaches the counter the codes a tenant already holds. */
   | 'EXP'
+  /* Repair guides written in the workshop, RG-NNNN, never reset (0213). An
+   * imported guide keeps the code it came with. */
+  | 'RG'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

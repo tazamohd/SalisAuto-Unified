@@ -22,6 +22,7 @@ import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerJobWorkLineRoutes } from './routes/job-work-lines'
 import { registerJobNoteRoutes } from './routes/job-notes'
+import { registerRepairGuideRoutes } from './routes/repair-guides'
 import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
@@ -1054,6 +1055,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       registerJobWorkLineRoutes(api, { db: deps.db })
       registerJobNoteRoutes(api, { db: deps.db })
+      registerRepairGuideRoutes(api, { db: deps.db })
       registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })

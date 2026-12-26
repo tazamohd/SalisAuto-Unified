@@ -161,6 +161,7 @@
       "job_assignment_offers",
       "job_card_notes",
       "job_cards",
+      "job_guide_steps",
       "job_holds",
       "job_line_progress",
       "job_part_requests",
@@ -496,6 +497,7 @@
       "job_assignment_offers",
       "job_card_notes",
       "job_cards",
+      "job_guide_steps",
       "job_holds",
       "job_line_progress",
       "job_part_requests",
@@ -10821,6 +10823,51 @@
         "predicate": "(SELECT app_scope()) NOT IN ('own','assigned')",
         "purpose": null,
         "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "job_guide_steps",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0213_repair_guide_steps.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "job_guide_steps",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0213_repair_guide_steps.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "job_guide_steps",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('own','assigned') OR job_card_id IN (SELECT id FROM job_cards)",
+        "purpose": null,
+        "file": "server/drizzle/0213_repair_guide_steps.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "job_guide_steps",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0213_repair_guide_steps.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "job_guide_steps",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0213_repair_guide_steps.sql"
       }
     ],
     "triggers": [
@@ -12954,6 +13001,12 @@
         "table": "training_sessions",
         "function": "bump_version",
         "file": "server/drizzle/0211_training_sessions.sql"
+      },
+      {
+        "name": "job_guide_steps_bump_version",
+        "table": "job_guide_steps",
+        "function": "bump_version",
+        "file": "server/drizzle/0213_repair_guide_steps.sql"
       }
     ],
     "contextFunctions": [
@@ -12963,9 +13016,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 292,
-      "rlsEnabled": 333,
-      "forced": 333,
+      "tenantScopedTables": 293,
+      "rlsEnabled": 334,
+      "forced": 334,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -13182,7 +13235,8 @@
       "server/drizzle/0209_shift_rotation.sql",
       "server/drizzle/0210_staff_certificates.sql",
       "server/drizzle/0211_training_sessions.sql",
-      "server/drizzle/0212_checklist_photos_and_attention.sql"
+      "server/drizzle/0212_checklist_photos_and_attention.sql",
+      "server/drizzle/0213_repair_guide_steps.sql"
     ]
   },
   "authenticationSurface": [

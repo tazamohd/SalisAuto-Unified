@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-Every column of every table, 5569 in total.
+Every column of every table, 5590 in total.
 
 ## `organizations`
 
@@ -7562,6 +7562,43 @@ Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-code
 | `views` | integer | nullable | — | — | — |
 | `tsb` | boolean | NOT NULL | — | false | — |
 | `media` | varchar(64) | nullable | — | — | — |
+| `step_items` | jsonb | NOT NULL | — | [] | — |
+| `warning` | text | nullable | — | — | — |
+| `warning_ar` | text | nullable | — | — | — |
+| `value_rows` | jsonb | NOT NULL | — | [] | — |
+| `tools` | text | nullable | — | — | — |
+| `tools_ar` | text | nullable | — | — | — |
+| `part_number` | varchar(64) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `kb_procedures_org_id_id_idx` | yes | orgId, id |
+
+## `job_guide_steps`
+
+A step of a repair guide ticked on a job card (0213), in the words it had. `created_by` ticked it; taking it back sets `deleted_at`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `procedure_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `step_key` | varchar(26) | NOT NULL | — | — | — |
+| `step_text` | text | NOT NULL | — | — | — |
+| `step_text_ar` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `job_guide_steps_live_idx` | yes | orgId, jobCardId, procedureId, stepKey |
+| `job_guide_steps_procedure_idx` | no | orgId, procedureId, createdAt |
 
 ## `diag_stages`
 

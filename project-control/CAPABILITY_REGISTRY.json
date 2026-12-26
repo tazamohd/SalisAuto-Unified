@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 474,
     "screensTotal": 474,
-    "endpointsMapped": 1654,
-    "endpointsTotal": 1654
+    "endpointsMapped": 1660,
+    "endpointsTotal": 1660
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 311,
+      "endpointCount": 317,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -263,6 +263,9 @@
         "API-GET-JOBS-ID-NOTES",
         "API-POST-JOBS-ID-NOTES",
         "API-POST-JOBS-ID-QC-RESULT",
+        "API-GET-JOBS-ID-REPAIR-GUIDES",
+        "API-GET-JOBS-ID-REPAIR-GUIDES-GUIDEID",
+        "API-PUT-JOBS-ID-REPAIR-GUIDES-GUIDEID-STEPS-KEY",
         "API-POST-JOBS-ID-TRANSITION",
         "API-GET-JOBS-ID-WORK-LINES",
         "API-POST-JOBS-ID-WORK-LINES-LINEID-DONE",
@@ -296,6 +299,9 @@
         "API-GET-RECEPTION-QUEUE",
         "API-POST-RECEPTION-QUEUE",
         "API-POST-RECEPTION-QUEUE-ID-TRANSITION",
+        "API-POST-REPAIR-GUIDES",
+        "API-GET-REPAIR-GUIDES-ID",
+        "API-PUT-REPAIR-GUIDES-ID",
         "API-GET-REPORTS-DECLINED-JOBS",
         "API-GET-REPORTS-WORKSHOP",
         "API-SERVICEBAYS-GET-LIST",

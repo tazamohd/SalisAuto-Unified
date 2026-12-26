@@ -779,7 +779,6 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "The ZATCA Phase 2 pipeline — UBL 2.1, TLV QR, hash chain, X.509 signature, Fatoora clearance — is implemented; production onboarding is in progress.": "مسار مرحلة ZATCA الثانية — UBL 2.1، ورمز QR بنظام TLV، وسلسلة البصمات، وتوقيع X.509، وتخليص فاتورة — منفَّذ، والتأهيل للإنتاج قيد التنفيذ.",
   "The full balance was received and the invoice is settled.": "تم استلام الرصيد كاملًا وتمت تسوية الفاتورة.",
   "The full product, not a cut-down one": "المنتج كاملًا، وليس نسخة مختصرة",
-  "The full step-by-step body loads from the document store, which is not connected yet.": "يُحمَّل النص الكامل خطوة بخطوة من مخزن المستندات الذي لم يُوصَّل بعد.",
   "The gate: opens the card, takes the payment. Approves nothing": "البوابة: يفتح البطاقة، ويستلم الدفعة. لا يعتمد شيئًا",
   "The hard part was never the diagnosis. It was that six people wrote the same number into four systems and one of them was wrong by Thursday.": "لم يكن الجزء الصعب يومًا هو التشخيص. بل أن ستة أشخاص كتبوا الرقم نفسه في أربعة أنظمة، وكان أحدها خاطئًا بحلول الخميس.",
   "The insurance report is being prepared for download.": "يجري إعداد تقرير التأمين للتنزيل.",

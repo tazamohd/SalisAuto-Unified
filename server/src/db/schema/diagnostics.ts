@@ -1,15 +1,20 @@
 /** Diagnostics and knowledge: OBD devices and readings, DTC codes, OEM
  *  tools, knowledge-base procedures and the diagnosis workspace. */
+import { sql } from 'drizzle-orm'
+import type { RepairGuideStep, RepairGuideValue } from '@salis/contract'
 import {
   boolean,
+  check,
   date,
   doublePrecision,
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
@@ -88,21 +93,70 @@ export const oemTools = pgTable('oem_tools', {
   subscriptionStatus: varchar('subscription_status', { length: 16 }),
 })
 
-export const kbProcedures = pgTable('kb_procedures', {
-  ...tenant,
-  code: varchar('code', { length: 32 }).notNull(),
-  title: varchar('title', { length: 300 }).notNull(),
-  titleAr: varchar('title_ar', { length: 300 }),
-  category: varchar('category', { length: 64 }),
-  make: varchar('make', { length: 160 }),
-  mins: integer('mins'),
-  torque: text('torque'),
-  torqueAr: text('torque_ar'),
-  steps: integer('steps'),
-  views: integer('views'),
-  tsb: boolean('tsb').notNull().default(false),
-  media: varchar('media', { length: 64 }),
-})
+export const kbProcedures = pgTable(
+  'kb_procedures',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    title: varchar('title', { length: 300 }).notNull(),
+    titleAr: varchar('title_ar', { length: 300 }),
+    category: varchar('category', { length: 64 }),
+    make: varchar('make', { length: 160 }),
+    mins: integer('mins'),
+    torque: text('torque'),
+    torqueAr: text('torque_ar'),
+    steps: integer('steps'),
+    views: integer('views'),
+    tsb: boolean('tsb').notNull().default(false),
+    media: varchar('media', { length: 64 }),
+    /** Its steps in order (0213). `steps` is the count, and the only fact a
+     *  guide imported without step text has. */
+    stepItems: jsonb('step_items').$type<RepairGuideStep[]>().notNull().default([]),
+    warning: text('warning'),
+    warningAr: text('warning_ar'),
+    valueRows: jsonb('value_rows').$type<RepairGuideValue[]>().notNull().default([]),
+    tools: text('tools'),
+    toolsAr: text('tools_ar'),
+    partNumber: varchar('part_number', { length: 64 }),
+  },
+  (t) => ({
+    orgId: uniqueIndex('kb_procedures_org_id_id_idx').on(t.orgId, t.id),
+    listsAreArrays: check(
+      'kb_procedures_lists_are_arrays',
+      sql`jsonb_typeof(${t.stepItems}) = 'array' and jsonb_typeof(${t.valueRows}) = 'array'`,
+    ),
+  }),
+)
+
+/** A step of a repair guide ticked on a job card (0213), in the words it had.
+ *  `created_by` ticked it; taking it back sets `deleted_at`. */
+export const jobGuideSteps = pgTable(
+  'job_guide_steps',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    procedureId: varchar('procedure_id', { length: ULID_LENGTH }).notNull(),
+    stepKey: varchar('step_key', { length: 26 }).notNull(),
+    stepText: text('step_text').notNull(),
+    stepTextAr: text('step_text_ar'),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'job_guide_steps_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    procedure: foreignKey({
+      name: 'job_guide_steps_procedure_fk',
+      columns: [t.orgId, t.procedureId],
+      foreignColumns: [kbProcedures.orgId, kbProcedures.id],
+    }).onDelete('restrict'),
+    live: uniqueIndex('job_guide_steps_live_idx')
+      .on(t.orgId, t.jobCardId, t.procedureId, t.stepKey)
+      .where(sql`${t.deletedAt} is null`),
+    byProcedure: index('job_guide_steps_procedure_idx').on(t.orgId, t.procedureId, t.createdAt),
+  }),
+)
 
 /* ── Diagnostic report rows (0174) ───────────────────────────────────────────
  * Each of the five tables carries the job card it is a record of. Null on a

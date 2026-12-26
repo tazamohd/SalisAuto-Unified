@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-303 tables. 292 are tenant-scoped (carry `org_id`) and 301 have row-level security enabled and forced.
+304 tables. 293 are tenant-scoped (carry `org_id`) and 302 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -273,7 +273,8 @@
 | ENT-OBD-DTC-READINGS | `obd_dtc_readings` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DTC-CODES | `dtc_codes` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-OEM-TOOLS | `oem_tools` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-KB-PROCEDURES | `kb_procedures` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-KB-PROCEDURES | `kb_procedures` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-GUIDE-STEPS | `job_guide_steps` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DIAG-STAGES | `diag_stages` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DIAG-FINDINGS | `diag_findings` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DIAG-PARTS | `diag_parts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |

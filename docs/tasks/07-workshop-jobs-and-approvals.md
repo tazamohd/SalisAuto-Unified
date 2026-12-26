@@ -824,17 +824,26 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 **Port and verify RepairGuide**
 
-- Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Priority / suggested owner: P2 / Workshop
+- Status: Built and checked; differences from the board await the owner (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-044
 
-Candidate: `TechnicianKB` `/technician-kb`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Identity resolved: the board is `TechnicianKB` at `/technician-kb`.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
 - [ ] Evidence and closure disposition recorded.
+
+**Progress (2026-12-26).** Charter A015.
+
+- **Owner decisions (2026-12-26).** Build the steps with a migration; save each tick on the job card; managers and service advisors write the guides.
+- **Built.** A guide holds its steps in English and Arabic, a safety warning, named figures, tools and a part number. A technician picks the job card and ticks each step on it. The tick keeps the wording that was read, who ticked it and when. A step reworded since then asks to be done again. The job card lists the guides followed on it.
+- **Rules on the server.** A technician reaches only their own job cards and another workshop's card is not found. Ticks close once the car is ready for delivery (422). A guide or step that changed since it was opened is refused (409), never overwritten.
+- **Migration 0213** adds the guide's own columns to `kb_procedures` and the table `job_guide_steps`. Existing guides keep their step count and get no steps.
+- **Evidence.** `server/tests/repair-guides.test.ts`, `packages/contract/test/repair-guide.test.ts`, `app/tests/component/repair-guide-steps.test.tsx`, `app/e2e/quadrants/RepairGuide.spec.ts` and `app/e2e/live/repair-guide.spec.ts`.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — RepairGuide, 2026-12-26 (BOARD-044)*. The box stays open until the owner accepts them.
 
 ### BOARD-050
 

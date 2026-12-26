@@ -170,10 +170,10 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Main holds 0211 (#604). Two migrations are
-waiting. #597 (BOARD-043) carries **0212**. #559 still carries 0207, which main has used since, so it has to be
-renumbered to the next free number when it is caught up: **0213** once #597 merges, 0212 if it goes first, and
-then #597 moves on.
+be green in CI when its migration sits directly after main's last one. Main holds 0211 (#604). Three migrations are
+waiting. #597 carries **0212** (BOARD-043) and **0213** (BOARD-044). #559 still carries 0207, which main has used
+since, so it has to be renumbered to the next free number when it is caught up: **0214** once #597 merges, 0212 if it
+goes first, and then both of #597's move on.
 
 The migration in #559 makes a part's cost required. It must not be applied to a real database until every
 existing part has a cost. On each database, after a deploy of main that includes #591:
