@@ -9,14 +9,14 @@
 
 # Production readiness
 
-**Sources as of:** 2026-12-26 · **10 of 15 criteria met**
+**Sources as of:** 2026-12-26 · **11 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
 | ID | Criterion | Met | Evidence |
 | --- | --- | --- | --- |
 | PR-01 | Every registered screen renders | yes | project-control/STATUS.json — placeholder: 0 |
-| PR-02 | Every screen has an end-to-end assertion on its content | **no** | contentAsserted: 472 of 474 |
+| PR-02 | Every screen has an end-to-end assertion on its content | yes | contentAsserted: 474 of 474 |
 | PR-03 | Golden paths pass | yes | 23 passing, 0 failing, 0 unwritten |
 | PR-04 | Screens are wired to the live API rather than design fixtures | **no** | 362 of 474 wired; 1 no backend, 0 mock-only |
 | PR-05 | Tenant isolation covers every tenant-scoped table | yes | 333 tables with RLS, all FORCEd; 0 uncovered |
@@ -33,6 +33,6 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 
 ## What the failing criteria mean together
 
-The product is much further along than a 10-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **1 of 474 product screens are not yet connected to the API** (1 with no backend collection, 0 on design fixtures), so a large share of the product has never exchanged a byte with the API under real conditions.
+The product is much further along than a 11-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **1 of 474 product screens are not yet connected to the API** (1 with no backend collection, 0 on design fixtures), so a large share of the product has never exchanged a byte with the API under real conditions.
 
 That single fact is why the remaining criteria fail the way they do, and why a release decision should turn on it rather than on the overall count.

@@ -267,7 +267,7 @@
 | Accounting-Dashboard | `/accounting` | app | accounting | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
 | Notification-Settings | `/notification-settings` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
 | System-Status | `/system-status` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
-| Certifications | `/certifications` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
+| Certifications | `/certifications` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | My-Training | `/my-training` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 13 roles | route | IMPLEMENTED |
 | Part-Detail | `/part-detail` | app | inventory | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Goods-Receipt | `/goods-receipt` | app | procurement | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |

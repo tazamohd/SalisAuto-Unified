@@ -9,7 +9,6 @@ Computed from the registry. Every line is a query, not an opinion.
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
 | BLK-013 | HIGH | 1 rendered capabilities have no backend collection yet | 05 | W3 |
-| BLK-012 | HIGH | 2 rendering capabilities are visited but assert nothing | 07 | W2 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -24,7 +23,6 @@ Computed from the registry. Every line is a query, not an opinion.
 | Flag | Count | Meaning |
 |---|---|---|
 | CONTENT_ONLY | 52 | auth or public surface: renders content, reads no collection by design |
-| NO_CONTENT_ASSERTION | 2 | the route is visited but nothing is asserted about it |
 | NO_BACKEND | 1 | shows the honest gap state: no collection exists yet for it to read |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
@@ -32,6 +30,7 @@ Computed from the registry. Every line is a query, not an opinion.
 | DUPLICATE | 0 | two entries claim one route |
 | MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
+| NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
 | NO_RBAC_MODULE | 0 | no RBAC module maps to this screen |
 | PLACEHOLDER | 0 | product route renders PendingScreen |
 | RTL_BROKEN | 0 | a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror |

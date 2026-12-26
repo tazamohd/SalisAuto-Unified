@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-26",
-  "open": 2,
+  "open": 1,
   "blockers": [
     {
       "id": "BLK-013",
@@ -25,14 +25,6 @@
           "owner": "08"
         }
       ]
-    },
-    {
-      "id": "BLK-012",
-      "severity": "HIGH",
-      "title": "2 rendering capabilities are visited but assert nothing",
-      "detail": "The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test.",
-      "owner": "07",
-      "wave": "W2"
     }
   ]
 }

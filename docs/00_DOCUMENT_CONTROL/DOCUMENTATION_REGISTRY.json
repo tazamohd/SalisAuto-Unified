@@ -541,8 +541,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 12566,
-      "lines": 125,
+      "bytes": 12369,
+      "lines": 124,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2488,7 +2488,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 3017,
+      "bytes": 3014,
       "lines": 39,
       "type": "GENERATED",
       "archived": false,
@@ -3852,8 +3852,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 5220,
-      "lines": 101,
+      "bytes": 5133,
+      "lines": 100,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3995,7 +3995,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 71586,
+      "bytes": 71591,
       "lines": 483,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -8956,8 +8956,8 @@
     {
       "path": "requirements/functional/hr-team.md",
       "section": "requirements",
-      "bytes": 12413,
-      "lines": 239,
+      "bytes": 13560,
+      "lines": 248,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

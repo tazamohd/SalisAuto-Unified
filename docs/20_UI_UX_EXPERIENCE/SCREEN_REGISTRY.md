@@ -24,7 +24,7 @@
 | Mock-only (design fixtures) | 0 | 474 |
 | No backend collection yet | 1 | 474 |
 | End-to-end covered | 474 | 474 |
-| Content-asserted (not just routed) | 472 | 474 |
+| Content-asserted (not just routed) | 474 | 474 |
 | Has a loading state | 351 | 474 |
 | Has an error state | 345 | 474 |
 | Has an empty state | 354 | 474 |

@@ -35,7 +35,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | API endpoints | 1644 | the route files |
 | Test cases | 12715 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 2 | `BLOCKERS.json` |
+| Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 13 of 14 (measured 2026-12-22) | `RELEASE_GATES.json` |
 
@@ -48,7 +48,6 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
 | BLK-013 | HIGH | 1 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
-| BLK-012 | HIGH | 2 rendering capabilities are visited but assert nothing | The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test. | 07 |
 
 ## BLK-013 — per-screen inventory
 

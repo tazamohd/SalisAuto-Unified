@@ -14,11 +14,10 @@
     "screens": 474,
     "endpoints": 1644,
     "byDeliveryClass": {
-      "DONE": 411,
+      "DONE": 412,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 9,
       "FUTURE": 24,
-      "NEEDS OWNERSHIP FIX": 1,
       "MVP GAP": 1
     },
     "byScopeClass": {
@@ -4439,9 +4438,9 @@
       "route": "/certifications",
       "domain": "workshop",
       "accountAbilityOwner": "08",
-      "repoStatus": "DATA_BACKED",
+      "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
-      "deliveryClassification": "NEEDS OWNERSHIP FIX",
+      "deliveryClassification": "DONE",
       "scopeClass": "MVP",
       "slice": "MINIMUM_MECHANICS",
       "sliceScope": "MVP_REQUIRED",
