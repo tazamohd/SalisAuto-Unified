@@ -15,19 +15,19 @@
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | token | — | yes | 9 | `server/src/routes/payables.ts` |
-| POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | token | — | yes | 4 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | token | — | yes | 5 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | token | — | yes | 9 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/daily-close` | payments:v | token | — | — | 3 | `server/src/routes/daily-close.ts` |
 | POST | `/api/v1/daily-close` | payments:a | token | — | yes | 3 | `server/src/routes/daily-close.ts` |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | token | — | yes | 6 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/gateway-payments/:id/apply` | payments:c | token | — | — | 1 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/gateway-payments/:id/cancel` | payments:c | token | — | — | 1 | `server/src/routes/payments.ts` |
-| POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | token | — | — | 5 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | token | — | — | 6 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/gateway-payments/:id/refund-unapplied` | payments:c | token | — | yes | 1 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | token | — | — | 1 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/gateway-payments/attention` | payments:v | token | — | — | 2 | `server/src/routes/payments.ts` |
 | POST | `/api/v1/gateway-refunds/:id/resolve` | payments:c | token | — | — | 2 | `server/src/routes/payments.ts` |
-| POST | `/api/v1/invoices/:id/checkout` | payments:c | token | — | yes | 6 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/invoices/:id/checkout` | payments:c | token | — | yes | 7 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | token | — | — | 2 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | token | — | — | 6 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 39 | `server/src/routes/invoices.ts` |

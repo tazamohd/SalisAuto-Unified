@@ -12,7 +12,10 @@ import type { RoleId } from '@salis/contract'
 import { riyadhToday } from '@salis/contract/rules'
 import { withTenant, type Principal, type Tx } from '../src/db/tenant'
 import { customerCash, customerCashForBranch } from '../src/modules/finance/finance-reports.repository'
+import { buildApp } from '../src/app'
+import { cardConfig, connectWorkshop, useSealingKey } from './card-account-fixture'
 import { SEED, startHarness, type Harness } from './harness'
+import { startMoyasarMock } from './provider-mocks'
 
 let harness: Harness
 const A = SEED.mainBranchId
@@ -114,6 +117,60 @@ describe('collected cash by the branch of the invoice', () => {
     expect(minus(after.b, before.b)).toEqual([0, TOTAL])
     expect(minus(after.org, before.org)).toEqual([0, TOTAL])
     expect(await shown('2009-01-10')).toEqual({ a: [0, 0], b: [TOTAL, 0], org: [TOTAL, 0] })
+  })
+
+  it('counts a card payment confirmed in A on a B invoice for B, and its card refund too', async () => {
+    useSealingKey()
+    const secretKey = 'sk_test_branch_cash'
+    const moyasar = await startMoyasarMock(secretKey)
+    const live = await buildApp({
+      db: harness.handle.db,
+      env: harness.env,
+      integrationConfig: cardConfig(`${moyasar.url}/v1`),
+    })
+    try {
+      await live.ready()
+      await connectWorkshop(live, harness, {
+        secretKey,
+        publishableKey: 'pk_test_branch_cash',
+        webhookSecret: 'whsec_branch_cash',
+      })
+      const card = async <T>(url: string, body: object = {}): Promise<T> => {
+        const res = await live.inject({
+          method: 'POST',
+          url: `/api/v1${url}`,
+          headers: {
+            authorization: `Bearer ${await harness.token('accountant', { branchId: A })}`,
+            'idempotency-key': crypto.randomUUID(),
+          },
+          payload: body,
+        })
+        expect(res.statusCode, `${url}: ${res.body}`).toBeLessThan(300)
+        return res.json() as T
+      }
+
+      const invoice = await issued(B)
+      const today = riyadhToday()
+      const before = await shown(today)
+      const { gatewayPayment } = await card<{ gatewayPayment: { _id: string } }>(`/invoices/${invoice}/checkout`, { mode: 'hosted' })
+      moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
+      expect(await card(`/gateway-payments/${gatewayPayment._id}/confirm`)).toMatchObject({ outcome: 'captured' })
+      const paid = await shown(today)
+      expect(minus(paid.a, before.a)).toEqual([0, 0])
+      expect(minus(paid.b, before.b)).toEqual([TOTAL, 0])
+      expect(minus(paid.org, before.org)).toEqual([TOTAL, 0])
+
+      const note = await card<{ _id: string }>(`/invoices/${invoice}/credit-notes`, { reasonCode: 'cancellation', reason: 'Work not carried out' })
+      await card(`/credit-notes/${note._id}/issue`)
+      await card(`/credit-notes/${note._id}/card-refund`, { gatewayPaymentId: gatewayPayment._id, amountHalalas: 2_300 })
+      const refunded = await shown(today)
+      expect(minus(refunded.a, before.a)).toEqual([0, 0])
+      expect(minus(refunded.b, before.b)).toEqual([TOTAL, 2_300])
+      expect(minus(refunded.org, before.org)).toEqual([TOTAL, 2_300])
+    } finally {
+      await live.close()
+      await moyasar.close()
+    }
   })
 
   it('counts a payment taken by someone with no home branch once, for the invoice', async () => {

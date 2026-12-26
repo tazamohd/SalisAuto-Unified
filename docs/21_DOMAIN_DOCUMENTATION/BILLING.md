@@ -70,7 +70,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
-| POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 4 |
+| POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 5 |
 | POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 17 |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 9 |
 | GET | `/api/v1/daily-close` | payments:v | explicit | — | 3 |
@@ -84,7 +84,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 14 |
 | POST | `/api/v1/gateway-payments/:id/apply` | payments:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/cancel` | payments:c | explicit | — | 1 |
-| POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 5 |
+| POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 6 |
 | POST | `/api/v1/gateway-payments/:id/refund-unapplied` | payments:c | explicit | yes | 1 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/gateway-payments/attention` | payments:v | explicit | — | 2 |
@@ -99,7 +99,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 15 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 2 |
-| POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 6 |
+| POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 7 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 16 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 2 |
