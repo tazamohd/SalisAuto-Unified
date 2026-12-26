@@ -38994,6 +38994,11 @@
         },
         {
           "method": "POST",
+          "path": "/api/v1/public/estimates/${encodeURIComponent(issued.token)}/quote",
+          "norm": "public/estimates/*/quote"
+        },
+        {
+          "method": "POST",
           "path": "/api/v1/public/estimates/${encodeURIComponent(issued.token)}/request-otp",
           "norm": "public/estimates/*/request-otp"
         },
