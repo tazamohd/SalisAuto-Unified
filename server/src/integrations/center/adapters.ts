@@ -257,6 +257,17 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
           },
         }
       }
+      if (messaging.name === 'msegat' && messaging.configured) {
+        return {
+          ok: true,
+          mode: 'live',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Live messaging through Msegat: plain SMS from the sender name active on the account. WhatsApp is not available on this provider, and there are no delivery reports yet, so a send stops at "sent".',
+            ar: 'مراسلة فعلية عبر مسجات: رسائل نصية فقط من اسم المُرسل المفعّل في الحساب. واتساب غير متاح عبر هذا المزوّد، ولا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
+          },
+        }
+      }
       if (messaging.name === 'smsgate' && messaging.configured) {
         return {
           ok: true,
