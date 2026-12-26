@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1327,
-    "cases": 12615,
+    "suites": 1328,
+    "cases": 12624,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 805,
       "SECURITY": 364,
-      "UNIT_OR_API": 9172,
+      "UNIT_OR_API": 9181,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -8958,7 +8958,7 @@
         "says \"no opening balance\", and draws no figure, for an account without one",
         "keeps the lines imported with no account label as they are: no balance, and no account to record one for",
         "says a withheld balance is for those who see every branch, which is not \"no opening balance\"",
-        "says it in Arabic, and still lets a branch’s accountant change what is recorded",
+        "says it in Arabic, and offers a branch’s accountant no form over a balance they cannot read",
         "offers the form only to a role that holds accounting:e",
         "renders the labels in Arabic",
         "opens on the day before the first line, and sends the contract: the label as the lines carry it, whole halalas, the day",
@@ -18377,7 +18377,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "DeclinedJobs on a phone"
+        "DeclinedJobs on a phone",
+        "DeclinedJobs for a technician"
       ],
       "cases": [
         "moves the status filter into a sheet and draws a card per record, in both languages",
@@ -18385,7 +18386,9 @@
       ],
       "caseCount": 2,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DECLINED-JOBS-TEST-TSX",
@@ -20717,7 +20720,8 @@
       "touches": [],
       "touchesRoles": [
         "hr",
-        "accountant"
+        "accountant",
+        "manager"
       ]
     },
     {
@@ -23663,7 +23667,7 @@
         "each FIELD_RULES entry hides for the listed roles",
         "each FIELD_RULES entry is visible to roles NOT in hidden list",
         "unknown field is visible to all",
-        "Employee salary is hidden from 9 roles, visible to owner/manager/accountant/hr/superadmin and the test account",
+        "Employee salary is hidden from 10 roles, visible to owner/accountant/hr/superadmin and the test account",
         "Bank account details is the most restricted field",
         "${roleId} has limit ${expected === null ? 'unlimited' : expected}",
         "owner can approve any amount (unlimited)",
@@ -26703,7 +26707,7 @@
         "shows a field nobody wrote a rule for",
         "has a module mapping for every rule",
         "reports which rules are dead — hidden only from roles that cannot open the screen",
-        "keeps the nine live rules live — each hides a field from a role that can open the screen",
+        "keeps the ten live rules live — each hides a field from a role that can open the screen",
         "keeps Roles & Permissions reachable on an empty effective matrix",
         "does not hand that exemption to every other screen",
         "does not widen the editor to a role the static table excludes",
@@ -26734,9 +26738,9 @@
         "does not recognise UNKNOWN_ROLE.id as a valid RoleId",
         "returns UNKNOWN_ROLE from roleMeta for any unrecognised id",
         "reports the defence-in-depth fields as not live",
-        "reports the nine live rules as live",
+        "reports the ten live rules as live",
         "treats an unknown field as live — it is not on the defence-in-depth list",
-        "DEFENCE_IN_DEPTH_FIELDS lists exactly two fields",
+        "DEFENCE_IN_DEPTH_FIELDS lists exactly the branch P&L rule",
         "treats a zero-ceiling role as authority without money — any amount is refused",
         "handles very large amounts for unlimited roles",
         "requires both matrix authority and a nonzero ceiling for money approval",
@@ -27825,9 +27829,9 @@
       "cases": [
         "defines explicit integer halalas, signed movement, nullable imported labels and server totals",
         "reports an account’s balance only whole: the opening balance, its day, the movement since and the balance, or none of them",
-        "carries the opening balance and its day, and says why the rest is missing",
-        "is refused without its reason, with an unknown one, or beside any figure derived from hidden lines",
-        "is not the same as no opening balance: there is nothing to withhold there",
+        "carries no part of the balance side, and says why",
+        "is refused with an unknown reason, or beside the opening figure, its day or anything derived from them",
+        "is told apart from no opening balance by its reason alone",
         "accepts the label as the lines carry it, a signed whole number of halalas, and a real day",
         "refuses anything else, each a field the route can name"
       ],
@@ -31947,7 +31951,7 @@
         "never lets the engine and the approvals grant disagree",
         "escalates exactly at the ceiling, in halalas",
         "gives a role it has never heard of no ceiling at all (F-006, server side)",
-        "names the two rules that guard nothing today rather than counting them as working",
+        "names the rule that guards nothing today rather than counting it as working",
         "applies them globally, so they start working the day a payload carries the value",
         "leaves a row alone when it carries none of the keys",
         "has a key list for each defence-in-depth rule",
@@ -32062,12 +32066,15 @@
         "apply seeds only the empty categories and leaves organizations that already have some alone",
         "a second apply finds every category taken and creates nothing",
         "refuses unknown flags",
-        "gets all five default bays, under codes its deleted bays do not hold"
+        "gets all five default bays, under codes its deleted bays do not hold",
+        "gives an organization with no approver list the default one, only when applied"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "manager",
+        "parts"
       ]
     },
     {
@@ -32243,7 +32250,7 @@
         "RPO"
       ],
       "cases": [
-        "defaults to the longer published retention, with the floor beneath it",
+        "keeps database backups 30 days (D-160) and media 90",
         "raises a configured retention below the 30-day floor and says why",
         "accepts a longer window without a warning, and refuses zero or nonsense",
         "reads the bucket layout without being confused by a database name",
@@ -32358,10 +32365,10 @@
         "posts nothing to the ledger",
         "a neighbouring organization records its own balance for the same label, added to its own lines, and never sees this one",
         "keeps the table to its organization by policy, forced on every role",
-        "gets the opening balance and no balance, while the accountant and the owner get the whole sum",
+        "gets no opening balance and no balance, while the accountant and the owner get the whole sum",
         "is told the same thing when no line is hidden, so the answer does not say whether one is",
         "still reads \"no opening balance\" where none is recorded: that is not a withheld one",
-        "records an opening balance when it may, and is answered without a balance",
+        "may not record one: a balance it cannot read would be replaced unseen",
         "replacing: the second names the figure the first left, not the one before it",
         "first recording: one creates, the other replaces what it created and says so"
       ],
@@ -39526,7 +39533,8 @@
         "rejecting a whole estimate fans out one declined job per line",
         "the follow-up lifecycle",
         "tenant isolation",
-        "GET /reports/declined-jobs"
+        "GET /reports/declined-jobs",
+        "what declined work was worth, for a technician"
       ],
       "cases": [
         "creates a tracked declined job carrying the line value and reason",
@@ -39542,9 +39550,10 @@
         "cannot be created directly through the generic collection route",
         "does not serve another organization's declined job",
         "a customer-scoped principal sees none of it, even with estimates:v",
-        "sums lost and recovered revenue server-side"
+        "sums lost and recovered revenue server-side",
+        "is null on every route that carries it, and unchanged for the manager"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [
         {
           "method": "POST",
@@ -39605,13 +39614,19 @@
           "method": "GET",
           "path": "/reports/declined-jobs",
           "norm": "reports/declined-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/declined-jobs/${id}/history",
+          "norm": "declined-jobs/*/history"
         }
       ],
       "touchesRoles": [
         "advisor",
         "manager",
         "test",
-        "customer"
+        "customer",
+        "technician"
       ]
     },
     {
@@ -48105,6 +48120,103 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MANAGER-PAY-HIDDEN-TEST-TS",
+      "file": "server/tests/manager-pay-hidden.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a manager reads the staff and payroll records without pay",
+        "a manager cannot write pay"
+      ],
+      "cases": [
+        "cannot order rows by net pay, which would rank people by what they earn",
+        "gets no cost breakdown figure, per employee or in the totals",
+        "gets no amount of one employee’s commission rule, and no statement figure",
+        "is refused with the shipped grants",
+        "is still refused when the organization grants the manager the whole hr module"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${runId}/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": null,
+          "path": "/export",
+          "norm": "export"
+        },
+        {
+          "method": "GET",
+          "path": "/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": "GET",
+          "path": "/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "POST",
+          "path": "/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "GET",
+          "path": "/commissions/rules",
+          "norm": "commissions/rules"
+        },
+        {
+          "method": "POST",
+          "path": "/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "PATCH",
+          "path": "/employees/${employeeId}",
+          "norm": "employees/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/payroll/lines/${lineId}",
+          "norm": "payroll/lines/*"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${runId}/draft",
+          "norm": "payroll/runs/*/draft"
+        },
+        {
+          "method": "PUT",
+          "path": "/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "owner",
+        "accountant",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-MARKETING-AUTOMATION-TEST-TS",
       "file": "server/tests/marketing-automation.test.ts",
       "kind": "UNIT_OR_API",
@@ -49709,9 +49821,10 @@
       "cases": [
         "names the default bays with the word the app already uses for a bay",
         "creates every default bay and message template, in Arabic and English, for a new organization",
+        "names owner, manager and storekeeper as part-request approvers, and never replaces a list already set",
         "seeding twice does not duplicate the bays or the templates"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": "POST",
@@ -49719,7 +49832,11 @@
           "norm": "auth/register"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
@@ -49993,6 +50110,7 @@
         "is a technician’s act: a manager is not a technician here",
         "refuses every decision while D-096 is unset, and names the open decision",
         "lets only a configured role approve, and never the requester",
+        "lets the storekeeper see the queue can decide, and decide, under the list a new organization starts with",
         "refuses self-approval at the row too, whatever wrote it",
         "declines with a note, and a declined request is final",
         "cannot issue an unapproved request, and books nothing trying",
@@ -50007,7 +50125,7 @@
         "gives the queue to staff, with the approval configuration, and 404s another tenant",
         "refuses an unknown status filter"
       ],
-      "caseCount": 20,
+      "caseCount": 21,
       "touches": [
         {
           "method": "POST",
@@ -50025,6 +50143,11 @@
           "norm": "part-requests/*/approve"
         },
         {
+          "method": "GET",
+          "path": "/part-requests",
+          "norm": "part-requests"
+        },
+        {
           "method": "POST",
           "path": "/part-requests/${created.id}/decline",
           "norm": "part-requests/*/decline"
@@ -50038,11 +50161,6 @@
           "method": "GET",
           "path": "/portal/technician/parts",
           "norm": "portal/technician/parts"
-        },
-        {
-          "method": "GET",
-          "path": "/part-requests",
-          "norm": "part-requests"
         }
       ],
       "touchesRoles": [

@@ -364,3 +364,40 @@ describe('GET /reports/declined-jobs', () => {
     expect(body.byReason.length).toBeGreaterThan(0)
   })
 })
+
+describe('what declined work was worth, for a technician', () => {
+  it('is null on every route that carries it, and unchanged for the manager', async () => {
+    const advisor = await harness.token('advisor')
+    const manager = await harness.token('manager')
+    const technician = await harness.token('technician')
+    const { estimate, lines } = await seedEstimate(advisor)
+    const created = await api('POST', `/estimates/${estimate._id}/lines/${lines[0]!.id}/decline`, manager, {
+      reasonCategory: 'cost',
+    })
+    const id = (created.json() as { _id: string })._id
+    /* A technician's own-scope rules decide which rows; the manager's token
+     * proves the figures are there to be hidden. */
+    type Money = { value: unknown; valueHalalas: unknown }
+    const listed = (await api('GET', '/declined-jobs?pageSize=200', technician)).json() as { rows: Money[] }
+    for (const row of listed.rows) expect(row).toMatchObject({ value: null, valueHalalas: null })
+    const seen = (await api('GET', `/declined-jobs/${id}`, manager)).json() as Money
+    expect(seen.valueHalalas).toBe(25_000)
+
+    const report = (await api('GET', '/reports/declined-jobs', technician)).json() as {
+      lostRevenueHalalas: unknown
+      recoveredRevenueHalalas: unknown
+      openCount: number
+      byReason: { valueHalalas: unknown }[]
+      byAdvisor: { recoveredHalalas: unknown }[]
+    }
+    expect(report).toMatchObject({ lostRevenueHalalas: null, recoveredRevenueHalalas: null })
+    expect(report.openCount).toBeGreaterThan(0)
+    for (const row of report.byReason) expect(row.valueHalalas).toBeNull()
+    for (const row of report.byAdvisor) expect(row.recoveredHalalas).toBeNull()
+
+    const history = await api('GET', `/declined-jobs/${id}/history`, technician)
+    if (history.statusCode === 200) expect(history.body).not.toContain('25000')
+    else expect(history.statusCode).toBe(404)
+    expect((await api('GET', '/declined-jobs?sort=valueHalalas:desc', technician)).statusCode).toBe(403)
+  })
+})

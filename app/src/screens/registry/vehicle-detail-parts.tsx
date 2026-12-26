@@ -116,7 +116,7 @@ export function DeferredWork({ rows }: { rows: readonly DeclinedJobRow[] }) {
           <li key={row._id ?? `${row.estimateId}-${row.description}`} className="flex flex-col gap-0.5">
             <span className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-heading">
               <span className="min-w-0">{row.description}</span>
-              <Money halalas={row.valueHalalas} className="font-semibold" />
+              {row.valueHalalas === null ? null : <Money halalas={row.valueHalalas} className="font-semibold" />}
             </span>
             <span className="text-xs text-orange-ink">
               {row.declinedAt ? `${t('Declined')} ${formatDate(row.declinedAt, language)}` : t('Declined')}

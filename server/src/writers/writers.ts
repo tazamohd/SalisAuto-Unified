@@ -15,6 +15,7 @@ import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
 import { assertActivatable } from '../workflow/runner'
 import { checkJobDeletable, checkPromisedTime } from '@salis/contract/rules'
 import {
+  fieldHidden,
   canWorkflowTransition,
   workflowCreate,
   workflowUpdate,
@@ -968,6 +969,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'employment',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
+      if (value.salaryHalalas !== undefined) assertMayWritePay(ctx.principal)
       /* The server assigns the employee number when one is not supplied, so a
        * screen never invents it — `EMP-0001`, sequential within the tenant. */
       if (!existing && !value.employeeNumber) {
@@ -1014,6 +1016,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: payrollLineCreate,
     update: payrollLineUpdate,
     async toColumns(input, ctx, existing) {
+      assertMayWritePay(ctx.principal)
       const value = { ...input } as Record<string, unknown>
 
       if (!existing) {
@@ -1047,6 +1050,7 @@ const RAW_WRITERS: Record<string, Writer> = {
      * The run is read whether or not it is itself soft-deleted, so an orphaned
      * draft line stays deletable. */
     async beforeDelete(ctx, existing) {
+      assertMayWritePay(ctx.principal)
       const [run] = await ctx.tx
         .select({ status: payrollRuns.status })
         .from(payrollRuns)
@@ -2165,6 +2169,14 @@ function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<strin
     }
   }
   return guarded
+}
+
+/** A role that is not given pay may not set it either, whatever grant an
+ *  organization adds: it would be writing over a figure it cannot read. */
+function assertMayWritePay(principal: Principal): void {
+  if (fieldHidden('Employee salary', principal.role)) {
+    throw forbidden('Your role cannot see salaries, so it cannot change pay.', { en: 'Your role cannot see salaries, so it cannot change pay.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير الأجور.' })
+  }
 }
 
 /** The writers the generic collection router uses (`collections.ts` reads

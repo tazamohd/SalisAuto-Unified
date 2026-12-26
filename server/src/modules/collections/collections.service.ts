@@ -10,11 +10,12 @@
  *  themselves, so the API registry can still read them off its handlers.
  */
 import { ulid } from 'ulid'
-import { SERVER_OWNED_KEYS, type ListQuery } from '@salis/contract'
+import { SERVER_OWNED_KEYS, fieldHidden, type ListQuery } from '@salis/contract'
 import type { Principal, Tx } from '../../db/tenant'
 import { badRequest, forbidden, notFound, versionConflict } from '../../http/errors'
 import type { ListResult } from '../../query'
 import type { CollectionDef } from '../../registry'
+import { SORT_REDACTIONS } from '../../registry/redactions'
 import type { Writer } from '../../writers/writers'
 import * as repo from './collections.repository'
 
@@ -91,7 +92,17 @@ export function validatePatch(writer: Writer, body: unknown): Row {
 
 /* ──────────────────────────────────────────────────────────────── reads */
 
+/** Refuses an order by a figure this role is not given (`SORT_REDACTIONS`). */
+function assertSortAllowed(def: CollectionDef, principal: Principal, query: ListQuery): void {
+  const field = query.sort?.split(':')[0]
+  const rule = field ? SORT_REDACTIONS[def.key]?.[field] : undefined
+  if (rule && fieldHidden(rule, principal.role)) {
+    throw forbidden(`Your role cannot sort on "${field}".`)
+  }
+}
+
 export function listPage(tx: Tx, def: CollectionDef, principal: Principal, query: ListQuery): Promise<ListResult> {
+  assertSortAllowed(def, principal, query)
   return repo.listPage(tx, def, query, { extra: repo.ownScopeNarrow(tx, def, principal) })
 }
 
@@ -127,6 +138,7 @@ export async function gatherExport(
   principal: Principal,
   query: ListQuery,
 ): Promise<ExportGathered> {
+  assertSortAllowed(def, principal, query)
   const ownNarrow = repo.ownScopeNarrow(tx, def, principal)
   /* Gather the *whole* scoped set, not a single page. `listRows` is paged
    * (its ceiling is the contract's 200), so an export that took only page

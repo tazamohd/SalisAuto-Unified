@@ -91,7 +91,10 @@ export function DeclinedJobs() {
    * `declinedJobs` collection route, registered under the `estimates` module
    * (`server/src/registry.ts`), so updating a follow-up is `estimates:e`.
    * The controls are hidden, not disabled, from a role without it. */
-  const { can } = useSession()
+  const { can, fieldHidden } = useSession()
+  /* The server nulls what declined work was worth for this role, so no value
+   * column and no revenue tile is drawn — not a dash, not a zero. */
+  const pricesHidden = fieldHidden('Estimate prices')
   const mayFollowUp = can('estimates', 'e')
   const toast = useToast()
   const [filter, setFilter] = useState<'open' | 'all' | (typeof STATUS_OPTIONS)[number]>('open')
@@ -102,7 +105,7 @@ export function DeclinedJobs() {
   const report = useQuery({
     queryKey: ['reports', 'declined-jobs'],
     queryFn: () => fetchDeclinedJobsReport(),
-    enabled: isLive,
+    enabled: isLive && !pricesHidden,
     retry: false,
   })
 
@@ -150,18 +153,23 @@ export function DeclinedJobs() {
   }
 
   const openCount = rows.filter((row) => OPEN_STATUSES.has(row.status)).length
-  const lostSar = report.data ? report.data.lostRevenueHalalas / 100 : null
-  const recoveredSar = report.data ? report.data.recoveredRevenueHalalas / 100 : null
+  const sarOf = (halalas: number | null | undefined) => (halalas == null ? null : halalas / 100)
+  const lostSar = sarOf(report.data?.lostRevenueHalalas)
+  const recoveredSar = sarOf(report.data?.recoveredRevenueHalalas)
 
   const stats: { n: string; label: string; icon: string }[] = [
     { n: String(openCount), label: t('Open follow-ups'), icon: 'Clock' },
-    { n: lostSar === null ? '—' : formatSar(lostSar, { bare: true }), label: t('Lost revenue'), icon: 'TrendingDown' },
-    {
-      n: recoveredSar === null ? '—' : formatSar(recoveredSar, { bare: true }),
-      label: t('Recovered revenue'),
-      icon: 'TrendingUp',
-    },
   ]
+  if (!pricesHidden) {
+    stats.push(
+      { n: lostSar === null ? '—' : formatSar(lostSar, { bare: true }), label: t('Lost revenue'), icon: 'TrendingDown' },
+      {
+        n: recoveredSar === null ? '—' : formatSar(recoveredSar, { bare: true }),
+        label: t('Recovered revenue'),
+        icon: 'TrendingUp',
+      },
+    )
+  }
 
   const filterOptions = [
     { value: 'open' as const, label: t('Open') },
@@ -192,8 +200,10 @@ export function DeclinedJobs() {
         </div>
 
         <div className={isMobile ? 'flex items-center justify-between gap-2' : 'min-w-[88px] flex-shrink-0 text-end'}>
-          <Money sar={job.valueHalalas / 100} className="text-sm font-extrabold text-heading" />
-          <p className={isMobile ? 'm-0' : 'mt-1'}>
+          {pricesHidden || job.valueHalalas === null ? null : (
+            <Money sar={job.valueHalalas / 100} className="text-sm font-extrabold text-heading" />
+          )}
+          <p className={isMobile || pricesHidden ? 'm-0' : 'mt-1'}>
             <StatusBadge value={job.status} label={t(STATUS_LABEL[job.status as (typeof STATUS_OPTIONS)[number]] ?? job.status)} />
           </p>
         </div>
@@ -314,7 +324,7 @@ export function DeclinedJobs() {
         ))}
       </div>
 
-      {!isLive ? (
+      {!isLive && !pricesHidden ? (
         <div role="note" className="flex items-start gap-3 rounded-xl border border-border bg-inset p-3.5">
           <Icon name="Info" size={15} className="mt-0.5 flex-shrink-0 text-muted" />
           <p className="text-xs leading-relaxed text-body">

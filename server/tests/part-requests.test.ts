@@ -209,6 +209,15 @@ describe('approval', () => {
     expect(approved.json()).toMatchObject({ status: 'approved', decisionNote: 'Go ahead' })
   })
 
+  it('lets the storekeeper see the queue can decide, and decide, under the list a new organization starts with', async () => {
+    await setApprovers(['owner', 'manager', 'parts'])
+    const created = await raiseOnSaeedsJob(1)
+    const queue = await call('GET', '/part-requests', await asStorekeeper())
+    expect(queue.json().approval).toMatchObject({ canDecide: true })
+    const declined = await call('POST', `/part-requests/${created.id}/decline`, await asStorekeeper(), { note: 'In stock next week' })
+    expect(declined.statusCode, declined.body).toBe(200)
+  })
+
   it('refuses self-approval at the row too, whatever wrote it', async () => {
     const created = await raiseOnSaeedsJob(1)
     const principal: Principal = { userId: saeed.userId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'technician', scope: 'own' }

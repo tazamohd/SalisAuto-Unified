@@ -10,6 +10,8 @@
  *  placeholders each kind allows in `TEMPLATE_PLACEHOLDERS` (checked by
  *  `org-defaults.test.ts`). */
 
+import type { PartRequestApproverRole } from '@salis/contract'
+
 export type DefaultServiceBayKind = 'general' | 'lift' | 'alignment' | 'diagnostic' | 'wash'
 
 export interface DefaultServiceBay {
@@ -82,3 +84,9 @@ export const DEFAULT_MESSAGE_TEMPLATES: readonly DefaultMessageTemplate[] = [
     body: 'مرحبًا {{customer.name}}،\n\nتم تأكيد موعدك في {{org.name}} ({{branch.name}}).\nالتاريخ: {{appointment.date}}\nالوقت: {{appointment.time}}\nالمركبة: {{vehicle.plate}}\n\nإذا رغبت في إعادة الجدولة، ردّ على هذه الرسالة.\n\n{{org.name}}',
   },
 ]
+
+/** Who may approve or decline a technician's request for more parts in a new
+ *  workshop (D-096, owner's decision): the owner, the manager and the
+ *  storekeeper (role id `parts`). The workshop can change the list, and
+ *  whoever raised a request still never decides it. */
+export const DEFAULT_PART_REQUEST_APPROVER_ROLES: readonly PartRequestApproverRole[] = ['owner', 'manager', 'parts']

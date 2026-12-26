@@ -419,7 +419,9 @@ export const STAFF_ACCOUNT_ROLES: readonly RoleId[] = [
 export const FIELD_RULES: readonly { field: string; ar: string; hidden: readonly RoleId[] }[] = [
   { field: 'Part cost / margin', ar: 'تكلفة القطعة / الهامش', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'supplier'] },
   { field: 'Labour cost rate', ar: 'تكلفة أجر العمل', hidden: ['technician', 'qc', 'frontdesk', 'callcenter', 'customer', 'supplier'] },
-  { field: 'Employee salary', ar: 'راتب الموظف', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer'] },
+  /* D-1 (owner, option B): a manager keeps the `hr` grant for the staff
+   * directory but is never given a pay figure. */
+  { field: 'Employee salary', ar: 'راتب الموظف', hidden: ['manager', 'advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer'] },
   { field: 'Supplier purchase price', ar: 'سعر الشراء من المورد', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer'] },
   { field: 'Customer contact details', ar: 'بيانات اتصال العميل', hidden: ['technician', 'qc', 'supplier'] },
   /* P0-2: a technician's data ends at the cars assigned to them. What a
