@@ -13,6 +13,7 @@ matter; inbound messaging is row **G-18** and is a different dependency.
 | SMS send | `server/src/integrations/messaging.ts:319` | `POST {smsBase}/rest/SMS/messages`, form-encoded, via `callProvider('Unifonic', …)` |
 | WhatsApp template send | `server/src/integrations/messaging.ts:340` | `POST {waBase}/v1/messages`, headers `PublicId` / `Secret` |
 | Twilio SMS send | `server/src/integrations/messaging.ts:394` | `POST {TWILIO_API_BASE}/2010-04-01/Accounts/{AccountSid}/Messages.json`, HTTP Basic auth (`MESSAGING_TRANSPORT=twilio`, SMS only) |
+| Msegat SMS send | `msegatClient` in `server/src/integrations/messaging.ts` | `POST {MSEGAT_API_BASE}/sendsms.php`, JSON body (`MESSAGING_TRANSPORT=msegat`, SMS only) |
 | One-time code | `server/src/integrations/messaging.ts:455-467` | SMS or WhatsApp template, chosen by `OTP_SMS_CHANNEL` |
 | Refusal | `server/src/integrations/messaging.ts:114`, `:334`, `:458`, `:461` | `MessagingUnavailable` → 503 `external_dependency_unavailable`, naming the missing keys |
 | Delivery-report webhook | `server/src/routes/messaging.ts:51` | HMAC-SHA256 over the raw body under `MESSAGING_WEBHOOK_SECRET`, header `x-unifonic-signature` |
@@ -67,6 +68,21 @@ Twilio (`MESSAGING_TRANSPORT=twilio`, `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN`
 `TWILIO_FROM`, with `OTP_TRANSPORT=live`) needs no code change to carry these codes: it is
 a deployment configuration step, and the owner actions below still apply to it.
 
+### Msegat (owner's choice, 2026-12-26)
+
+`MESSAGING_TRANSPORT=msegat` with `MSEGAT_USERNAME`, `MSEGAT_API_KEY` and
+`MSEGAT_SENDER`. Written from Msegat's published guide
+(<https://www.msegat.com/en/api/docs/>); no request has been made to a real account.
+Go-live steps: `docs/17_API_INTEGRATION/PROVIDERS.md` §4.5. Open questions for the owner:
+
+1. Is the sender name active on the account? Registration needs the attested letter.
+2. Which fixed public IP address does the production API send from? Msegat refuses
+   every send (`M0037`) until that address is registered, or the option is turned off.
+3. Msegat's own regulatory status, its data region and how long it keeps message bodies
+   are not recorded here and were not verified (the two sections below apply to it).
+4. Is delivery status wanted? Msegat has no callback in its guide, only a status query;
+   polling it is not built.
+
 ### Webhook and security
 
 - Signature: HMAC-SHA256 of the **raw** request body, hex digest, constant-time
@@ -91,7 +107,8 @@ a deployment configuration step, and the owner actions below still apply to it.
 `TWILIO_VERIFY_SERVICE_SID` / `TWILIO_VERIFY_API_BASE` — with a Verify service set,
 one-time codes go out through `POST {TWILIO_VERIFY_API_BASE}/v2/Services/{VA…}/Verifications`
 as custom codes (the server still generates and checks them), and an accepted code is
-reported back as `Status=approved`.
+reported back as `Status=approved`. Msegat: `MSEGAT_USERNAME`, `MSEGAT_API_KEY`,
+`MSEGAT_SENDER`, and optionally `MSEGAT_API_BASE`.
 
 ## KSA authorization evidence the owner must obtain and record
 
@@ -140,7 +157,7 @@ is sent today, and that should stay a deliberate rule rather than an accident.
    both languages; record the approved template names.
 3. Configure the delivery-report callback to the deployment's
    `/api/v1/webhooks/messaging/unifonic`, signed with `MESSAGING_WEBHOOK_SECRET`.
-4. Set `MESSAGING_TRANSPORT=unifonic` and `OTP_TRANSPORT=live`; restart; read
+4. Set `MESSAGING_TRANSPORT=unifonic` (for Msegat, `msegat`; steps 2 and 3 do not apply to it) and `OTP_TRANSPORT=live`; restart; read
    `GET /diagnostics/integrations` and confirm `messaging` and `otp_sms`.
 5. Send one test OTP to a staff phone in Arabic and in English, and confirm the
    delivery report moves the row to `delivered`.

@@ -59,10 +59,10 @@ const schema = z.object({
 
   /** The SMS/WhatsApp provider for campaign dispatch and — through
    *  `OTP_TRANSPORT=live` in `auth/config.ts` — for one-time codes.
-   *  `unifonic` and `twilio` are the live providers; `smsgate` is a
+   *  `unifonic`, `twilio` and `msegat` are the live providers; `smsgate` is a
    *  self-hosted test gateway that texts from an Android phone's SIM while no
    *  provider account is approved (docs/17_API_INTEGRATION/PROVIDERS.md §4.4). */
-  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock', 'unifonic', 'twilio', 'smsgate']).default('unconfigured'),
+  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock', 'unifonic', 'twilio', 'msegat', 'smsgate']).default('unconfigured'),
   /** Unifonic's REST root for SMS (e.g. `https://el.cloud.unifonic.com`). */
   MESSAGING_PROVIDER_URL: z.string().default(''),
   /** Unifonic `AppSid`. */
@@ -150,6 +150,21 @@ const schema = z.object({
     .trim()
     .default('')
     .transform((value) => value || 'https://verify.twilio.com'),
+  /** Msegat (`MESSAGING_TRANSPORT=msegat`), a Saudi SMS provider, SMS only:
+   *  the account's user name, its API key (Msegat portal, account settings)
+   *  and the sender name active on the account, at most 11 characters. */
+  MSEGAT_USERNAME: z.string().default(''),
+  MSEGAT_API_KEY: z.string().default(''),
+  MSEGAT_SENDER: z.string().default(''),
+  /** Msegat's API root. Fixed in practice; overridable for tests, like
+   *  TWILIO_API_BASE. Blank means Msegat's own root. The API key travels in
+   *  the request body, so anything but https is refused at boot. */
+  MSEGAT_API_BASE: z
+    .string()
+    .trim()
+    .default('')
+    .transform((value) => value || 'https://www.msegat.com/gw')
+    .refine((value) => /^https:\/\/[^/\s]+/i.test(value), 'MSEGAT_API_BASE must be an https URL: the API key is sent to it.'),
   /** The SMSGate test gateway (`MESSAGING_TRANSPORT=smsgate`): the
    *  self-hosted server's origin (no path), and the Basic login the SMSGate
    *  Android app generates when the phone registers. Testing only: no approved
@@ -309,7 +324,7 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
    *  credential missing keeps it false: no environment variable combination
    *  makes a half-configured bridge command a device. */
   obdConfigured: boolean
-  /** True when `MESSAGING_TRANSPORT` is `unifonic` or `twilio` and every SMS
+  /** True when `MESSAGING_TRANSPORT` is a sending provider and every SMS
    *  credential that provider needs is set. */
   messagingConfigured: boolean
   /** True when `PUSH_TRANSPORT=live` *and* that platform's credentials are
@@ -380,16 +395,19 @@ export function twilioKeysFor(
 ): readonly string[] {
   return twilioUsesApiKey(value) ? TWILIO_API_KEY_KEYS : TWILIO_KEYS
 }
+/** What `MESSAGING_TRANSPORT=msegat` needs to send one SMS. */
+export const MSEGAT_KEYS = ['MSEGAT_USERNAME', 'MSEGAT_API_KEY', 'MSEGAT_SENDER'] as const
 /** What `MESSAGING_TRANSPORT=smsgate` needs to send one SMS. */
 export const SMSGATE_KEYS = ['SMSGATE_API_BASE', 'SMSGATE_USERNAME', 'SMSGATE_PASSWORD'] as const
 
 /** The SMS key list the selected transport is held to. Unifonic's list is the
- *  answer for anything that is not Twilio or SMSGate, so a deployment that
+ *  answer for anything that is not Twilio, Msegat or SMSGate, so a deployment that
  *  selected nothing is told what the default live provider needs. */
 export function smsKeysFor(
   value: Pick<IntegrationConfig, 'MESSAGING_TRANSPORT' | 'TWILIO_API_KEY' | 'TWILIO_API_SECRET'>,
 ): readonly string[] {
   if (value.MESSAGING_TRANSPORT === 'twilio') return twilioKeysFor(value)
+  if (value.MESSAGING_TRANSPORT === 'msegat') return MSEGAT_KEYS
   if (value.MESSAGING_TRANSPORT === 'smsgate') return SMSGATE_KEYS
   return MESSAGING_KEYS
 }
@@ -449,9 +467,12 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
   }
   const payments = missingOf(value, PAYMENT_KEYS)
   /* The SMS key list follows the selected provider. WhatsApp stays
-   * Unifonic-only: the Twilio and SMSGate clients send plain SMS. */
+   * Unifonic-only: the Twilio, Msegat and SMSGate clients send plain SMS. */
   const smsTransport =
-    value.MESSAGING_TRANSPORT === 'unifonic' || value.MESSAGING_TRANSPORT === 'twilio' || value.MESSAGING_TRANSPORT === 'smsgate'
+    value.MESSAGING_TRANSPORT === 'unifonic' ||
+    value.MESSAGING_TRANSPORT === 'twilio' ||
+    value.MESSAGING_TRANSPORT === 'msegat' ||
+    value.MESSAGING_TRANSPORT === 'smsgate'
   const messaging = missingOf(value, smsKeysFor(value))
   const whatsapp = missingOf(value, WHATSAPP_KEYS)
   const email = missingOf(value, EMAIL_KEYS)
