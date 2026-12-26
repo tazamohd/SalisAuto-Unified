@@ -222,7 +222,7 @@ export function TechnicianPortalJobDetail() {
             <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={24} />
           </Link>
           <div className="flex min-w-0 flex-col">
-            <h1 className="m-0 flex flex-wrap items-baseline gap-x-2 font-display text-lg font-bold">
+            <h1 className="m-0 flex flex-wrap items-baseline gap-x-2 font-display text-lg font-bold text-white">
               <span className="truncate">{job.veh}</span>
               <span className="font-mono text-base" dir="ltr">
                 {job.id}

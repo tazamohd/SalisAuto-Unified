@@ -97,7 +97,7 @@ export function listBooked(tx: Tx, orgId: string, sessionIds: string[]): Promise
  *  bookings: capacity belongs to the session, not to who is looking.
  *
  *  Runs at organization scope for this one count (`all`, which `p_tenant`
- *  still confines to `app.org_id`), as `orgDayForCaller` does, and returns
+ *  still confines to `app.org_id`), as `orgTimeZoneForCaller` does, and returns
  *  numbers only. The caller's own scope is put back before it returns; a
  *  failure in between aborts the transaction and the setting goes with it.
  *  Await it on its own, never beside another query on the same transaction. */

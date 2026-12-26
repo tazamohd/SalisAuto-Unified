@@ -131,7 +131,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/referrals/:id/cancel` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals/:id/reward` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals/codes` | crm:c | explicit | — | 1 |
-| GET | `/api/v1/crm/reports/customer-value` | crm:v | explicit | — | 1 |
+| GET | `/api/v1/crm/reports/customer-value` | crm:v | explicit | — | 2 |
 | GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 2 |
 | GET | `/api/v1/crm/reports/first-visit-conversion` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments` | crm:? | generated | — | 2 |

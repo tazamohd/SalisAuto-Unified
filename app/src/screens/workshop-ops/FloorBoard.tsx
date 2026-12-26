@@ -14,7 +14,6 @@ import { Icon } from '@/components/ui/Icon'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { workshopFloorApi, type BlockedWorkItem } from '@/data/repository'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -51,11 +50,6 @@ const REASON_LABEL: Record<BlockedWorkItem['reason'], string> = {
   approval: 'Waiting on customer',
 }
 
-interface TechnicianRow {
-  _id?: string
-  name?: string
-}
-
 export function FloorBoard() {
   const { t, language } = usePreferences()
   const { can } = useSession()
@@ -67,7 +61,6 @@ export function FloorBoard() {
   /* Deferred so typing does not send six requests per keystroke. */
   const search = useDeferredValue(query)
   const jobs = useFloorJobs(search)
-  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const blocked = useQuery({
     queryKey: BLOCKED_WORK_KEY,
     queryFn: () => workshopFloorApi!.blockedWork(),
@@ -86,14 +79,6 @@ export function FloorBoard() {
     }
     return (job: JobRow) => (job._id ? byKey.get(job._id) : undefined) ?? byKey.get(job.id)
   }, [blocked.data])
-
-  const techName = useMemo(() => {
-    const names = new Map<string, string>()
-    for (const tech of (technicians.data ?? []) as readonly TechnicianRow[]) {
-      if (tech._id && tech.name) names.set(tech._id, tech.name)
-    }
-    return (id: string | null | undefined) => (id ? names.get(id) : undefined)
-  }, [technicians.data])
 
   const columns = WORKSHOP_STAGES.map((stage, index) => ({
     stage,
@@ -226,7 +211,7 @@ export function FloorBoard() {
                   key={job.id}
                   job={job}
                   block={blockFor(job)}
-                  technician={techName(job.assignedTechId)}
+                  technician={job.assignedTechName ?? undefined}
                   language={language}
                 />
               ))}
@@ -277,7 +262,7 @@ function FloorCard({
       <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-muted">
         <span className="inline-flex items-center gap-1">
           <Icon name="User" size={13} />
-          {technician ?? t('Unassigned')}
+          {technician ?? t(job.assignedTechId ? 'Assigned' : 'Unassigned')}
         </span>
         {eta ? (
           <span className="inline-flex items-center gap-1">

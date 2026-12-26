@@ -11,8 +11,9 @@
  */
 import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
-import { orgDayForCaller } from '../../db/org-timezone'
+import { dayInZone, orgTimeZoneForCaller } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
+import { hasPermission } from '../../security/permissions'
 import { num } from './finance-statements.service'
 import * as repo from './finance-reports.repository'
 import type { DateRange } from './finance-reports.repository'
@@ -21,9 +22,50 @@ export type { DateRange } from './finance-reports.repository'
 
 /* -------------------------------------------------------- invoice summary */
 
+/** What happened in a dated period, each figure by its own date: notes by the
+ *  day the note was issued, cash by the day it was paid.
+ *
+ *  The summary's headline describes the invoices ISSUED in the period, so its
+ *  `paidHalalas` and `creditedHalalas` are everything ever paid and credited
+ *  on those invoices, whenever that happened. That answers "how are March's
+ *  invoices doing", not "what did we collect in March". These figures answer
+ *  the second question and do not change once the period is over.
+ *
+ *  `netInvoicedHalalas` is invoiced plus debit notes less credit notes: the
+ *  VAT return's gross sales when the organization keeps Riyadh time. None of
+ *  these is recognized revenue, which only the ledger reports.
+ *
+ *  The three cash figures need `payments:v`, the grant the payments list is
+ *  behind, and are null without it: a role that may read invoices (the call
+ *  centre) is not thereby shown the workshop's takings. */
+export async function periodActivity(
+  tx: Tx,
+  principal: Principal,
+  range: DateRange,
+  invoicedHalalas: number,
+  timeZone: string,
+) {
+  const credit = await repo.creditNoteOutputVat(tx, range, timeZone)
+  const debit = await repo.debitNoteOutputVat(tx, range, timeZone)
+  const cash = hasPermission(principal, 'payments', 'v') ? await repo.customerCash(tx, range) : null
+  return {
+    creditNoteCount: num(credit?.count),
+    creditNoteHalalas: num(credit?.gross),
+    debitNoteCount: num(debit?.count),
+    debitNoteHalalas: num(debit?.gross),
+    netInvoicedHalalas: invoicedHalalas + num(debit?.gross) - num(credit?.gross),
+    receivedHalalas: cash === null ? null : num(cash?.received),
+    refundedHalalas: cash === null ? null : num(cash?.refunded),
+    collectedHalalas: cash === null ? null : num(cash?.received) - num(cash?.refunded),
+  }
+}
+
 /** The period's invoiced, paid, outstanding and VAT totals over every invoice
  *  in scope, with the split by status. */
 export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRange, status: string | null) {
+  /* The range is over the day each invoice was issued, as the VAT return's is.
+   * Its days, and today, are the organization's own calendar days. */
+  const timeZone = await orgTimeZoneForCaller(tx, principal)
   /* Two sources, one answer. Without a date range the figures come from
    * `invoice_summary_rollup` (DEF-012, drizzle/0129): totals kept per
    * (org, branch, status) by triggers on `invoices` in the same
@@ -40,7 +82,7 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
   const byStatus =
     range.from === null && range.to === null && principal.scope !== 'self'
       ? await repo.summaryFromRollup(tx, status)
-      : await repo.summaryFromInvoices(tx, range, status)
+      : await repo.summaryFromInvoices(tx, range, status, timeZone)
   /* The headline is what was billed. Without a status filter it leaves out
    * the statuses that are not a sale (INVOICE_NON_SALE_STATUSES: draft,
    * pending clearance, rejected, cancelled) — a cancelled draft used to be
@@ -54,8 +96,7 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
    * still pay. Late is judged on the organization's own day, by the same rule
    * the invoice list uses. */
   const payable = byStatus.filter((row) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(row.status))
-  const today = await orgDayForCaller(tx, principal)
-  const overdue = await repo.overdueInvoices(tx, range, status, today)
+  const overdue = await repo.overdueInvoices(tx, range, status, dayInZone(timeZone), timeZone)
   const billed = byStatus.filter((row) => !excluded.includes(row.status))
   const total = (field: keyof (typeof byStatus)[number]) =>
     billed.reduce((sum, row) => sum + num(row[field] as number), 0)
@@ -69,9 +110,20 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
     credited: total('credited'),
     outstanding: total('outstanding'),
   }
+  /* Only for a dated request over whole sales. A status picks out invoices, and
+   * a note or a payment has no invoice status to match; a customer reading
+   * their own invoices is not shown the workshop's cash position. */
+  const dated = range.from !== null || range.to !== null
+  const period =
+    dated && status === null && principal.scope !== 'self'
+      ? await periodActivity(tx, principal, range, totals.invoiced, timeZone)
+      : null
 
   return {
     range,
+    /** Notes and cash by their own dates; null when the request is not for a
+     *  dated period of all sales. */
+    period,
     count: num(totals?.count),
     invoicedHalalas: num(totals?.invoiced),
     subtotalHalalas: num(totals?.subtotal),

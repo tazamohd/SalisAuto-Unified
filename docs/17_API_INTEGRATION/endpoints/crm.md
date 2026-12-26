@@ -74,7 +74,7 @@
 | POST | `/api/v1/crm/referrals/:id/cancel` | crm:e | token | — | — | 1 | `server/src/routes/referrals.ts` |
 | POST | `/api/v1/crm/referrals/:id/reward` | crm:e | token | — | — | 1 | `server/src/routes/referrals.ts` |
 | POST | `/api/v1/crm/referrals/codes` | crm:c | token | — | — | 1 | `server/src/routes/referrals.ts` |
-| GET | `/api/v1/crm/reports/customer-value` | crm:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
+| GET | `/api/v1/crm/reports/customer-value` | crm:v | token | — | — | 2 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/crm/reports/feedback-summary` | crm:v | token | — | — | 2 | `server/src/routes/crm-reports.ts` |
 | GET | `/api/v1/crm/reports/first-visit-conversion` | crm:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/crm/segments` | crm:? | token | `segments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
