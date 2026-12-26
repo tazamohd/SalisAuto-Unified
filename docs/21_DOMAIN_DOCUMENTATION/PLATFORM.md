@@ -526,7 +526,7 @@ stateDiagram-v2
 | F-222 | `/data-backup` | app | data-backed | yes | yes | yes | verified | yes |
 | F-224 | `/user-profile` | app | data-backed | yes | yes | yes | verified | yes |
 | F-225 | `/system-settings` | app | data-backed | yes | yes | yes | verified | yes |
-| F-226 | `/user-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-226 | `/user-settings` | app | redirect | yes | — | yes | verified | yes |
 | F-228 | `/security-settings` | app | data-backed | yes | yes | yes | verified | yes |
 | F-229 | `/role-management` | app | data-backed | yes | yes | yes | verified | yes |
 | F-233 | `/dashboard-widgets` | app | data-backed | yes | yes | yes | verified | yes |
@@ -538,7 +538,7 @@ stateDiagram-v2
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 of 59 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **6 of 59 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
