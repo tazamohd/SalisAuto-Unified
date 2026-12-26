@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1346 spec files containing 12820 test cases.
+1347 spec files containing 12823 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 988 | 9329 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 989 | 9332 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 457 | 5762 |
-| app | 678 | 5560 |
+| server | 457 | 5764 |
+| app | 679 | 5561 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -389,6 +389,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/document-management.test.tsx` | UNIT_OR_API | 4 | owner, manager |
 | `app/tests/component/document-verification.test.tsx` | UNIT_OR_API | 6 | advisor |
 | `app/tests/component/Drawer.test.tsx` | UNIT_OR_API | 12 | — |
+| `app/tests/component/driver-papers-access.test.tsx` | UNIT_OR_API | 1 | owner, manager, advisor, frontdesk, technician, qc, accountant, callcenter |
 | `app/tests/component/duty-refusal-language.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/estimate-approval-refusal.test.tsx` | UNIT_OR_API | 0 | owner |
 | `app/tests/component/estimate-detail-decline-line.test.tsx` | UNIT_OR_API | 3 | owner |
@@ -1073,10 +1074,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/document-numbering.test.ts` | UNIT_OR_API | 14 | manager, owner, customer |
 | `server/tests/document-storage-boundary.test.ts` | UNIT_OR_API | 9 | — |
 | `server/tests/document-template-starters.test.ts` | UNIT_OR_API | 5 | — |
-| `server/tests/document-verification.test.ts` | UNIT_OR_API | 10 | advisor, parts |
+| `server/tests/document-verification.test.ts` | UNIT_OR_API | 11 | advisor, technician, qc, accountant, callcenter, parts |
 | `server/tests/driver-gate-pass-envelope.test.ts` | UNIT_OR_API | 2 | owner |
 | `server/tests/driver-reminder-details-migration.test.ts` | UNIT_OR_API | 1 | — |
-| `server/tests/drivers.test.ts` | UNIT_OR_API | 8 | advisor, technician, customer |
+| `server/tests/drivers.test.ts` | UNIT_OR_API | 9 | advisor, technician, customer, owner, manager, frontdesk, qc, accountant, callcenter |
 | `server/tests/email-delivery-boundary.test.ts` | UNIT_OR_API | 18 | owner, parts, manager, accountant |
 | `server/tests/employee-cost.test.ts` | UNIT_OR_API | 12 | hr, manager, accountant, technician, advisor |
 | `server/tests/env-example.test.ts` | UNIT_OR_API | 1 | — |

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1346,
-    "cases": 12820,
+    "suites": 1347,
+    "cases": 12823,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9329,
+      "UNIT_OR_API": 9332,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -12716,6 +12716,36 @@
       "caseCount": 12,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DRIVER-PAPERS-ACCESS-TEST-TSX",
+      "file": "app/tests/component/driver-papers-access.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a driver’s licence and residence permit"
+      ],
+      "cases": [
+        "says why in Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/driver-detail",
+          "norm": "driver-detail"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "qc",
+        "accountant",
+        "callcenter"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DUTY-REFUSAL-LANGUAGE-TEST-TSX",
@@ -40799,13 +40829,14 @@
         "will not mark a document verified without saying why",
         "records a failed check as a failure, not as an error",
         "files a driver document against the person, and lists it beside the car",
+        "keeps a driver's papers to roles that may change vehicles",
         "refuses the official check explicitly, and invents nothing",
         "refuses a document that does not belong to the subject it was filed against",
         "refuses a subject that does not exist, and a second document of the same kind",
         "keeps another tenant's document out of reach",
         "refuses a role that has no business reading documents"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": "POST",
@@ -40830,6 +40861,10 @@
       ],
       "touchesRoles": [
         "advisor",
+        "technician",
+        "qc",
+        "accountant",
+        "callcenter",
         "parts"
       ]
     },
@@ -40903,9 +40938,10 @@
         "derives the licence state from the date, on read",
         "refuses the same licence twice in one tenant, on the licence field",
         "gates the roster on the vehicles module",
+        "gives the licence and iqama only to the staff who keep them",
         "keeps one tenant\\'s roster out of another tenant\\'s"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "POST",
@@ -40921,12 +40957,33 @@
           "method": "GET",
           "path": "/drivers/${driver._id}",
           "norm": "drivers/*"
+        },
+        {
+          "method": null,
+          "path": "/drivers",
+          "norm": "drivers"
+        },
+        {
+          "method": "GET",
+          "path": "/drivers/${id}/history",
+          "norm": "drivers/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/drivers/export",
+          "norm": "drivers/export"
         }
       ],
       "touchesRoles": [
         "advisor",
         "technician",
-        "customer"
+        "customer",
+        "owner",
+        "manager",
+        "frontdesk",
+        "qc",
+        "accountant",
+        "callcenter"
       ]
     },
     {

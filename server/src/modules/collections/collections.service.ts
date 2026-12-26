@@ -10,12 +10,13 @@
  *  themselves, so the API registry can still read them off its handlers.
  */
 import { ulid } from 'ulid'
-import { SERVER_OWNED_KEYS, fieldHidden, type ListQuery } from '@salis/contract'
+import { SERVER_OWNED_KEYS, type ListQuery } from '@salis/contract'
 import type { Principal, Tx } from '../../db/tenant'
 import { badRequest, forbidden, notFound, versionConflict } from '../../http/errors'
 import type { ListResult } from '../../query'
 import type { CollectionDef } from '../../registry'
-import { SORT_REDACTIONS } from '../../registry/redactions'
+import { SEARCH_REDACTIONS, SORT_REDACTIONS } from '../../registry/redactions'
+import { withheld } from '../../security/permissions'
 import type { Writer } from '../../writers/writers'
 import * as repo from './collections.repository'
 
@@ -95,15 +96,22 @@ export function validatePatch(writer: Writer, body: unknown): Row {
 /** Refuses an order by a figure this role is not given (`SORT_REDACTIONS`). */
 function assertSortAllowed(def: CollectionDef, principal: Principal, query: ListQuery): void {
   const field = query.sort?.split(':')[0]
-  const rule = field ? SORT_REDACTIONS[def.key]?.[field] : undefined
-  if (rule && fieldHidden(rule, principal.role)) {
+  const gate = field ? SORT_REDACTIONS[def.key]?.[field] : undefined
+  if (gate && withheld(principal, gate)) {
     throw forbidden(`Your role cannot sort on "${field}".`)
   }
 }
 
+/** The collection, searched only on the columns this role is given. */
+function searchableBy(principal: Principal, def: CollectionDef): CollectionDef {
+  const gates = SEARCH_REDACTIONS[def.key]
+  if (!gates) return def
+  return { ...def, search: def.search.filter((name) => !gates[name] || !withheld(principal, gates[name])) }
+}
+
 export function listPage(tx: Tx, def: CollectionDef, principal: Principal, query: ListQuery): Promise<ListResult> {
   assertSortAllowed(def, principal, query)
-  return repo.listPage(tx, def, query, { extra: repo.ownScopeNarrow(tx, def, principal) })
+  return repo.listPage(tx, searchableBy(principal, def), query, { extra: repo.ownScopeNarrow(tx, def, principal) })
 }
 
 export function getRow(tx: Tx, def: CollectionDef, principal: Principal, id: string): Promise<Row> {
@@ -140,6 +148,7 @@ export async function gatherExport(
 ): Promise<ExportGathered> {
   assertSortAllowed(def, principal, query)
   const ownNarrow = repo.ownScopeNarrow(tx, def, principal)
+  const searchable = searchableBy(principal, def)
   /* Gather the *whole* scoped set, not a single page. `listRows` is paged
    * (its ceiling is the contract's 200), so an export that took only page
    * one would silently ship the first 200 rows and drop the rest — the kind
@@ -153,7 +162,7 @@ export async function gatherExport(
   let totalIsLowerBound = false
   let truncated = false
   for (;;) {
-    const result = await repo.listPage(tx, def, { ...query, page, pageSize: EXPORT_PAGE_SIZE }, { extra: ownNarrow })
+    const result = await repo.listPage(tx, searchable, { ...query, page, pageSize: EXPORT_PAGE_SIZE }, { extra: ownNarrow })
     total = result.page.total
     totalIsLowerBound = result.page.totalIsLowerBound
     for (const row of result.rows) gathered.push(row)
