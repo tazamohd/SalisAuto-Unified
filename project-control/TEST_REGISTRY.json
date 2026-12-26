@@ -11,12 +11,12 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1358,
-    "cases": 12901,
+    "suites": 1357,
+    "cases": 12900,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 980,
+      "E2E": 979,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
       "UNIT_OR_API": 9401,
@@ -2919,50 +2919,6 @@
           "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
-        }
-      ],
-      "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-E2E-LIVE-ZZ-SHOT-SPEC-TS",
-      "file": "app/e2e/live/zz-shot.spec.ts",
-      "kind": "E2E",
-      "surface": "browser",
-      "describes": [],
-      "cases": [
-        "shots"
-      ],
-      "caseCount": 1,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/api/v1/jobs",
-          "norm": "jobs"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/repair-guides",
-          "norm": "repair-guides"
-        },
-        {
-          "method": "PUT",
-          "path": "/api/v1/jobs/${job._id}/repair-guides/${g.id}/steps/${g.steps[0].key}",
-          "norm": "jobs/*/repair-guides/*/steps/*"
-        },
-        {
-          "method": null,
-          "path": "/technician-kb",
-          "norm": "technician-kb"
-        },
-        {
-          "method": null,
-          "path": "/tmp/claude-0/s/541002117526/scratchpad/shots44/",
-          "norm": "tmp/*/s/*/scratchpad/shots44"
-        },
-        {
-          "method": null,
-          "path": "/tmp/claude-0/s/541002117526/scratchpad/shots44/edit.png",
-          "norm": "tmp/*/s/*/scratchpad/shots44/edit.png"
         }
       ],
       "touchesRoles": []

@@ -65,7 +65,7 @@ export function GuideValuesCard({ guide }: { guide: GuideValues }) {
         {row('part', t('Part number'), guide.partNumber || '—')}
       </dl>
       {tools.first ? (
-        <p className="m-0 flex flex-col text-xs leading-5 text-muted">
+        <p className="m-0 flex flex-col items-start text-xs leading-5 text-muted">
           <span className="font-semibold text-body">{t('Tools')}</span>
           <bdi>{tools.first}</bdi>
           {tools.second ? <bdi>{tools.second}</bdi> : null}

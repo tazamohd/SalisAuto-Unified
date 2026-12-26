@@ -270,7 +270,7 @@ export function TechnicianKB() {
         {warning?.first ? (
           <div role="note" aria-label={t('Safety warning')} className="flex gap-2.5 rounded-lg border border-solid border-orange-tint-border bg-orange-tint px-4 py-3.5 text-[13px] font-semibold text-orange-ink">
             <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
-            <p className="m-0 flex min-w-0 flex-col break-words">
+            <p className="m-0 flex min-w-0 flex-col items-start break-words">
               <bdi>{warning.first}</bdi>
               {warning.second ? <bdi>{warning.second}</bdi> : null}
             </p>
