@@ -1462,6 +1462,13 @@
       "when": 1795710223160,
       "tag": "0208_driver_reminder_details",
       "breakpoints": true
+    },
+    {
+      "idx": 209,
+      "version": "7",
+      "when": 1795710282160,
+      "tag": "0209_checklist_photos_and_attention",
+      "breakpoints": true
     }
   ]
 }

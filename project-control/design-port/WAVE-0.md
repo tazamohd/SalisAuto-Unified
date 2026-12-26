@@ -3348,3 +3348,21 @@ reading taken, and the advisor's words. A line nobody inspected shows none of th
 - **Arrows an inspector drew on a photo are not shown.** They can carry staff wording.
 - **Kept beyond the board:** the vehicle, advisor, version and link expiry; "Request changes"; and the
   signature and one-time code, which approval requires.
+
+## Screens — InspectionTemplates, 2026-12-26 (BOARD-043)
+
+Boards: `InspectionTemplates{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `Vehicle-Checklist` at `/vehicle-checklist`.
+
+Now as drawn: a card per section, the answer type under each item, the "Photo required" switch, Add item with a section and an answer type, Save template with "applies to new checklists only", the templates list with use counts, and the "Suggestion only" card.
+
+Differences from the board:
+
+| Board | Screen | Why |
+|---|---|---|
+| The templates are the job card's inspection | They drive the vehicle checklists on the same page | The job-card inspection has a fixed 22-point list that findings, estimates and approvals are built on |
+| The suggestion counts points left blank | It counts points marked "not applicable", and only once a template has 10 completed in the last 12 months and the point was set aside in at least 20% | A completed checklist has no blank points, so that figure would always be zero |
+| Pass, attention, fail | The same, plus "not applicable" | Not every point exists on every car |
+| A reading in mm stands alone | The technician gives a verdict beside it | The template holds no limits to judge a reading by, and the screen does not invent one |
+| No way to correct an item | An edit button per item: name, Arabic name, section, answer type | Sections and types are new, so templates written before them need a way in |
+| No way to remove an item | A saved item cannot be removed, only one not saved yet | A saved point is never dropped silently |
+| Only the editor | The checklists walked from the templates are listed below | The screen already held them and nothing else does |

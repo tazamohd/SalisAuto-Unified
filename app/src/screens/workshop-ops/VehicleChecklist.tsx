@@ -14,13 +14,16 @@ import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import type { ChecklistAnswerRow, ChecklistPoint, ChecklistResult } from '@/data/repository'
+import type { ChecklistPoint } from '@/data/repository'
 import { useCollection, useCreate, useUpdate, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { refusalText } from '@/lib/refusal-text'
 import { useSession } from '@/providers/SessionProvider'
-import { InspectionTemplateEditor, pointsFrom } from './InspectionTemplateEditor'
+import { ChecklistWalk } from './ChecklistWalk'
+import { InspectionTemplateEditor } from './InspectionTemplateEditor'
+import { cleanSection, SectionNames } from './PointFields'
+import { pointsFrom, type PointSection } from './checklist-points'
 import { AbsentNote, KpiGrid, Labeled, Section, ServerTotalsNote, VehicleSelect, useOpsAction, when } from './OpsKit'
 import { liveOnly, opsApi } from './ops-api'
 import { useChecklistSummary } from './useWorkshopOps'
@@ -38,12 +41,13 @@ import { useChecklistSummary } from './useWorkshopOps'
  *  checklist when it starts, so a later template edit never rewrites one that
  *  was already walked.
  *
- *  Real on the board: the templates list, the editor's item table, «add item»
- *  and «Save template» (a PATCH of `items` through the generic collection).
- *  Not modelled, and drawn as not-available regions rather than dropped: the
- *  board's sections, typed items (measurements in mm, text + photo) and the
- *  per-item «required photo» switch — a template point is a key and a label —
- *  and the «Suggestion only» card, which nothing computes.
+ *  Sections, answer types (a verdict, a reading in millimetres, a short text)
+ *  and the «photo required» switch are fields of a template's point (0209). The
+ *  «Suggestion only» card names the point most often answered "not applicable",
+ *  once the server has enough completed checklists to say so; a finished
+ *  checklist has no blank points, so the board's "left blank" share cannot
+ *  arise. These templates drive the checklists below, not the job card's own
+ *  inspection, whose points are fixed.
  *
  *  On the phone the shell's header is the top of the viewport, as on every
  *  screen, and `BoardPage` draws the title block under it.
@@ -57,17 +61,22 @@ import { useChecklistSummary } from './useWorkshopOps'
 type Template = RowOf<'checklistTemplates'>
 type Checklist = RowOf<'vehicleChecklists'>
 
-const RESULTS: readonly { value: ChecklistResult; label: string }[] = [
-  { value: 'pass', label: 'Pass' },
-  { value: 'fail', label: 'Fail' },
-  { value: 'na', label: 'Not applicable' },
-]
-
 function statusBadge(t: (s: string) => string, row: Checklist) {
   if (row.status === 'in_progress') return <StatusChip tone="progress">{t('In Progress')}</StatusChip>
   if (row.failCount > 0) return <StatusChip tone="attention">{t('Needs Work')}</StatusChip>
+  if (row.attentionCount > 0) return <StatusChip tone="attention">{t('Attention')}</StatusChip>
   return <StatusChip tone="done">{t('Completed')}</StatusChip>
 }
+
+interface NewTemplate {
+  open: boolean
+  name: string
+  nameAr: string
+  section: PointSection
+  points: string
+}
+
+const BLANK_TEMPLATE: NewTemplate = { open: false, name: '', nameAr: '', section: {}, points: '' }
 
 export function VehicleChecklist() {
   const { t, rtl, language } = usePreferences()
@@ -86,17 +95,19 @@ export function VehicleChecklist() {
   /** Walking a checklist is the server's: no API, no walk. */
   const canWalk = mayWalk && opsApi !== null
 
-  const [newTemplate, setNewTemplate] = useState<{ open: boolean; name: string; points: string }>({ open: false, name: '', points: '' })
+  const [newTemplate, setNewTemplate] = useState<NewTemplate>(BLANK_TEMPLATE)
   const [start, setStart] = useState<{ open: boolean; templateId: string; vehicleId: string }>({ open: false, templateId: '', vehicleId: '' })
   const [walking, setWalking] = useState<Checklist | null>(null)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  const [answers, setAnswers] = useState<Record<string, ChecklistAnswerRow>>({})
+  /** Unsaved edits by template, so switching between templates keeps them. */
+  const [drafts, setDrafts] = useState<Record<string, ChecklistPoint[]>>({})
 
   const templateRows = (templates.data ?? []) as readonly Template[]
   const checklistRows = (checklists.data ?? []) as readonly Checklist[]
-  const pointLabel = (point: ChecklistPoint) => (rtl && point.labelAr ? point.labelAr : point.label)
   const templateName = (row: Template) => (rtl && row.nameAr ? row.nameAr : row.name)
   const selected = templateRows.find((row) => (row._id ?? row.name) === selectedKey) ?? templateRows[0]
+
+  const usageOf = (row: Template) => summary.data?.byTemplate.find((entry) => entry.templateId === row._id)
 
   const kpis = summary.data
     ? [
@@ -109,11 +120,17 @@ export function VehicleChecklist() {
 
   const saveTemplate = async () => {
     const created = await action.run(
-      () => createTemplate.mutateAsync({ input: { name: newTemplate.name.trim(), items: pointsFrom(newTemplate.points) } }),
+      () => createTemplate.mutateAsync({
+          input: {
+            name: newTemplate.name.trim(),
+            ...(newTemplate.nameAr.trim() ? { nameAr: newTemplate.nameAr.trim() } : {}),
+            items: pointsFrom(newTemplate.points, cleanSection(newTemplate.section)),
+          },
+        }),
       'Checklist template saved',
     )
     // A refused write keeps the form, so the typed points are not lost.
-    if (created) setNewTemplate({ open: false, name: '', points: '' })
+    if (created) setNewTemplate(BLANK_TEMPLATE)
   }
 
   /** The editor's «Save template»: the whole ordered list, as the contract's
@@ -122,7 +139,9 @@ export function VehicleChecklist() {
     const id = selected?._id
     if (!id) return false
     const saved = await action.run(() => updateTemplate.mutateAsync({ id, patch: { items } }), 'Checklist template saved')
-    return saved !== null
+    if (saved === null) return false
+    setDrafts(({ [id]: _saved, ...rest }) => rest)
+    return true
   }
 
   const startChecklist = async () => {
@@ -131,22 +150,7 @@ export function VehicleChecklist() {
       return opsApi.startChecklist({ templateId: start.templateId, vehicleId: start.vehicleId })
     }, 'Checklist started')
     setStart({ open: false, templateId: '', vehicleId: '' })
-    if (started) openWalk(started)
-  }
-
-  const openWalk = (row: Checklist) => {
-    setWalking(row)
-    setAnswers(Object.fromEntries(row.answers.map((a) => [a.key, a])))
-  }
-
-  const saveAnswers = async (complete: boolean) => {
-    if (!walking?._id) return
-    const id = walking._id
-    const done = await action.run(async () => {
-      if (!opsApi) throw liveOnly()
-      return opsApi.answerChecklist(id, Object.values(answers), complete)
-    }, complete ? 'Checklist completed' : 'Answers saved')
-    if (done) setWalking(null)
+    if (started) setWalking(started)
   }
 
   const columns: Column<Checklist>[] = [
@@ -154,6 +158,7 @@ export function VehicleChecklist() {
     { header: 'Checklist', cell: (row) => row.templateName },
     { header: 'Status', cell: (row) => statusBadge(t, row) },
     { header: 'Pass', cell: (row) => String(row.passCount), className: 'text-end' },
+    { header: 'Attention', cell: (row) => String(row.attentionCount), className: 'text-end' },
     { header: 'Fail', cell: (row) => String(row.failCount), className: 'text-end' },
     { header: 'N/A', cell: (row) => String(row.naCount), className: 'text-end' },
     { header: 'Completed', cell: (row) => when(row.completedAt, language) },
@@ -164,6 +169,7 @@ export function VehicleChecklist() {
       <MobileCardHeader title={row.vehicleLabel} trailing={statusBadge(t, row)} />
       <MobileCardRow label={t('Checklist')} value={row.templateName} />
       <MobileCardRow label={t('Pass')} value={String(row.passCount)} />
+      <MobileCardRow label={t('Attention')} value={String(row.attentionCount)} />
       <MobileCardRow label={t('Fail')} value={String(row.failCount)} />
     </>
   )
@@ -195,8 +201,9 @@ export function VehicleChecklist() {
     editor = (
       <InspectionTemplateEditor
         key={selected._id ?? selected.name}
-        name={templateName(selected)}
         items={selected.items}
+        draft={drafts[selected._id ?? selected.name] ?? null}
+        onDraft={(items) => setDrafts({ ...drafts, [selected._id ?? selected.name]: items })}
         mayEdit={mayEditTemplate && Boolean(selected._id)}
         busy={action.busy}
         onSave={saveItems}
@@ -238,10 +245,13 @@ export function VehicleChecklist() {
                   (on ? 'border-2 border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-card text-heading')
                 }
               >
-                <span className="min-w-0 truncate font-medium">{templateName(row)}</span>
-                <span className="flex-shrink-0 text-muted">
-                  {`${row.itemCount} ${t('points')}`}
-                  {row.active ? '' : ` · ${t('Retired')}`}
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-semibold">{templateName(row)}</span>
+                  <span className="text-xs text-muted">
+                    {`${row.itemCount} ${t('points')}`}
+                    {summary.data ? ` · ${t('Uses')}: ${(usageOf(row)?.checklists ?? 0).toLocaleString('en-US')}` : ''}
+                    {row.active ? '' : ` · ${t('Retired')}`}
+                  </span>
                 </span>
               </button>
             )
@@ -251,20 +261,43 @@ export function VehicleChecklist() {
     </Card>
   )
 
-  const subtitleLine = selected
-    ? `${templateName(selected)} · ${selected.itemCount} ${t('points')}`
-    : t('Standard condition checks, walked point by point')
+  const skipped = selected ? usageOf(selected)?.mostSkipped : null
+  const skippedPoint = skipped ? selected?.items.find((point) => point.key === skipped.key) : undefined
+  const suggestion = (
+    <Card tint="blue" className="flex flex-col gap-1.5 px-4 py-3.5">
+      <h2 className="m-0 text-xs font-semibold text-blue-ink">{t('Suggestion only')}</h2>
+      {skipped && skippedPoint ? (
+        <p className="m-0 text-sm text-heading">
+          <bdi>{(rtl && skippedPoint.labelAr) || skippedPoint.label}</bdi>
+          {': '}
+          {t('marked not applicable in {percent}% of checklists completed in the last 12 months ({n} of {total}). Check that it belongs on this template.')
+            .replace('{percent}', String(Math.round((skipped.skipped * 100) / skipped.answered)))
+            .replace('{n}', String(skipped.skipped))
+            .replace('{total}', String(skipped.answered))}
+        </p>
+      ) : (
+        <p className="m-0 text-sm text-heading">
+          {t('No suggestion yet. One appears after 10 completed checklists, if a point is often marked not applicable.')}
+        </p>
+      )}
+    </Card>
+  )
+
+  const subtitleLine = selected ? (
+    <>
+      <bdi>{templateName(selected)}</bdi>
+      {' · '}
+      <bdi>{`${selected.itemCount} ${t('points')}`}</bdi>
+    </>
+  ) : (
+    t('Standard condition checks, walked point by point')
+  )
 
   return (
     <BoardPage
       crumbs={[{ label: 'Dashboard', to: '/dashboard' }]}
       title="Inspection templates"
-      subtitle={
-        <>
-          {rtl ? <span lang="en">Inspection templates · </span> : null}
-          {subtitleLine}
-        </>
-      }
+      subtitle={subtitleLine}
       backTo="/dashboard"
       actions={repairGuides}
       ownsChrome={false}
@@ -274,14 +307,10 @@ export function VehicleChecklist() {
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
           {editor}
-          <NotAvailable
-            title="Sections, measurements and required photos"
-            reason="Every point is answered pass, fail or not applicable. Sections, measurements and a required photo per point are not recorded for templates."
-          />
         </div>
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
           {templateList}
-          <NotAvailable title="Suggestion only" reason="There is no source for suggestions yet." />
+          {suggestion}
         </div>
       </div>
 
@@ -310,7 +339,9 @@ export function VehicleChecklist() {
           ) : null}
           <KpiGrid kpis={kpis} />
           {summary.data ? (
-            <AbsentNote>{`${t('Failed points across completed checklists')}: ${summary.data.failedItems}`}</AbsentNote>
+            <AbsentNote>
+              {`${t('Failed points across completed checklists')}: ${summary.data.failedItems} · ${t('Completed with attention points only')}: ${summary.data.completedWithAttention}`}
+            </AbsentNote>
           ) : null}
           {checklists.isError ? (
             <ErrorState description={refusalText(checklists.error, t, rtl)} onRetry={() => void checklists.refetch()} />
@@ -321,7 +352,7 @@ export function VehicleChecklist() {
               rows={checklistRows}
               loading={checklists.isLoading}
               rowKey={(row, index) => row._id ?? `${row.templateId}-${index}`}
-              onRowClick={canWalk ? openWalk : undefined}
+              onRowClick={canWalk ? setWalking : undefined}
               empty={<EmptyState icon="ClipboardCheck" title={t('No checklists walked yet')} description={t('Start one from a template to record each point.')} />}
               mobileCard={mobileCard}
             />
@@ -344,6 +375,10 @@ export function VehicleChecklist() {
           <Labeled label={t('Name')}>
             <Input value={newTemplate.name} onChange={(e) => setNewTemplate({ ...newTemplate, name: e.target.value })} aria-label={t('Name')} />
           </Labeled>
+          <Labeled label={t('Name in Arabic')}>
+            <Input value={newTemplate.nameAr} onChange={(e) => setNewTemplate({ ...newTemplate, nameAr: e.target.value })} aria-label={t('Name in Arabic')} />
+          </Labeled>
+          <SectionNames value={newTemplate.section} onChange={(section) => setNewTemplate({ ...newTemplate, section })} />
           <Labeled label={t('Points, one per line')}>
             <Textarea
               rows={6}
@@ -385,67 +420,7 @@ export function VehicleChecklist() {
         </div>
       </Modal>
 
-      <Modal
-        open={walking !== null}
-        onClose={() => setWalking(null)}
-        title="Walk Checklist"
-        icon="ClipboardCheck"
-        variant="data"
-        footer={
-          walking?.status === 'in_progress' ? (
-            <>
-              <Button variant="outline" onClick={() => void saveAnswers(false)} disabled={action.busy || !opsApi}>
-                {t('Save')}
-              </Button>
-              <Button
-                onClick={() => void saveAnswers(true)}
-                disabled={action.busy || !opsApi || Object.keys(answers).length < (walking?.items.length ?? 0)}
-              >
-                {t('Complete')}
-              </Button>
-            </>
-          ) : undefined
-        }
-      >
-        {walking ? (
-          <div className="flex flex-col gap-3">
-            <p className="m-0 text-[13px] text-muted">{`${walking.templateName} · ${walking.vehicleLabel}`}</p>
-            {walking.status === 'completed' ? <AbsentNote>{t('This checklist is completed; its answers are the record.')}</AbsentNote> : null}
-            {walking.items.map((point) => {
-              const answer = answers[point.key]
-              return (
-                <div key={point.key} className="flex flex-col gap-1.5 rounded-lg border border-border p-3">
-                  <p className="m-0 text-[13px] font-medium text-heading">{pointLabel(point)}</p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <Select
-                      value={answer?.result ?? ''}
-                      disabled={walking.status === 'completed'}
-                      onChange={(e) =>
-                        setAnswers({ ...answers, [point.key]: { key: point.key, result: e.target.value as ChecklistResult, note: answer?.note } })
-                      }
-                      aria-label={`${t('Result')}: ${pointLabel(point)}`}
-                    >
-                      <option value="">{t('Not answered')}</option>
-                      {RESULTS.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {t(r.label)}
-                        </option>
-                      ))}
-                    </Select>
-                    <Input
-                      value={answer?.note ?? ''}
-                      disabled={walking.status === 'completed' || !answer}
-                      onChange={(e) => answer && setAnswers({ ...answers, [point.key]: { ...answer, note: e.target.value || undefined } })}
-                      placeholder={t('Note')}
-                      aria-label={`${t('Note')}: ${pointLabel(point)}`}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        ) : null}
-      </Modal>
+      {walking ? <ChecklistWalk key={walking._id} checklist={walking} onClose={() => setWalking(null)} /> : null}
     </BoardPage>
   )
 }

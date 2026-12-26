@@ -1129,4 +1129,6 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Customer estimate link (BOARD-038), checked, 2026-12-26** — none found, none added; no row in the table above changed. Photos come from the workshop's own file store and are sent only to the holder of an open approval link. The one-time code still goes through the existing message transport.
 
+**Inspection templates (BOARD-043), checked, 2026-12-26** — none found, none added; no row in the table above changed. Checklist photos go to the workshop's own file store.
+
 **Customer card payment checked, 2026-12-26.** No government or regulated authority is called and no provider was added. **G-16**: the `OnlinePaymentProvider` port is retired; the customer app and customer portal open a checkout through the same `PaymentGateway` the staff checkout uses (`server/src/modules/payments/payments.service.ts`). Rows above that still name `onlinePaymentProvider()` or `/pay-online` are history. Open questions: `docs/gov-access/online-payment.md`. Would reuse it: the fleet portal "Pay" region and platform subscription billing (Control Room), neither built.

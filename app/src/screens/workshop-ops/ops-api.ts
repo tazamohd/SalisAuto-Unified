@@ -140,10 +140,20 @@ export interface ChecklistSummary {
   completed: number
   inProgress: number
   completedClean: number
+  /** Attention on some point and a failure on none. */
+  completedWithAttention: number
   completedWithFailures: number
   failedItems: number
   templates: number
   activeTemplates: number
+  /** One entry per template a checklist was started from. `mostSkipped` is the
+   *  point answered "not applicable" most often in the last 12 months, and
+   *  null until the server has enough of them to say so. */
+  byTemplate: {
+    templateId: string
+    checklists: number
+    mostSkipped: { key: string; skipped: number; answered: number } | null
+  }[]
 }
 
 export interface WalkaroundSummary {
@@ -309,6 +319,7 @@ export interface OpsApi {
   checklistSummary(): Promise<ChecklistSummary>
   startChecklist(input: ChecklistStart): Promise<VehicleChecklistRow>
   answerChecklist(id: string, answers: ChecklistAnswerRow[], complete: boolean): Promise<VehicleChecklistRow>
+  uploadChecklistPhoto(id: string, itemKey: string, file: File): Promise<WorkshopPhotoRow>
   walkaroundSummary(): Promise<WalkaroundSummary>
   recordWalkaround(input: WalkaroundInput): Promise<VehicleWalkaroundRow>
   uploadWalkaroundPhoto(id: string, file: File, caption?: string): Promise<WorkshopPhotoRow>
@@ -343,6 +354,8 @@ export function createOpsApi(): OpsApi {
     startChecklist: (input) => send('POST', 'vehicle-checklists', input),
     answerChecklist: (checklistId, answers, complete) =>
       send('POST', `vehicle-checklists/${id(checklistId)}/answers`, { answers, complete }),
+    uploadChecklistPhoto: (checklistId, itemKey, file) =>
+      send('POST', `vehicle-checklists/${id(checklistId)}/photos?item=${id(itemKey)}`, undefined, photoForm(file)),
     walkaroundSummary: () => send('GET', 'workshop/walkarounds/summary'),
     recordWalkaround: (input) => send('POST', 'vehicle-walkarounds', input),
     uploadWalkaroundPhoto: (walkaroundId, file, caption) =>
