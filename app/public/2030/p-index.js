@@ -8,6 +8,8 @@
   var OS = window.SalisOS;
   var $ = OS.$, $$ = OS.$$, rand = OS.rand, pick = OS.pick, between = OS.between, pad = OS.pad;
   var reduced = OS.reduced;
+  var pal = OS.palette();
+  OS.onMood(function (p) { pal = p; });
 
   /* ── Substrate telemetry ─────────────────────────────────────────── */
   var METERS = [
@@ -66,7 +68,7 @@
         '<article class="panel bay rise' + (alert ? ' alert' : '') + '">' +
           '<i class="corner tl"></i><i class="corner br"></i>' +
           '<div class="id"><b>BAY ' + pad(i + 1) + '</b><span>AL-MALAZ</span></div>' +
-          '<h4>' + job[0] + '</h4>' +
+          '<h3 class="lvl4">' + job[0] + '</h3>' +
           '<div class="sub">' + job[1] + '</div>' +
           '<div class="state"><i class="dot"></i>' + state + '</div>' +
           '<div class="foot"><span>ETA <b>' + Math.round(between(3, 26)) + ' min</b></span>' +
@@ -94,7 +96,7 @@
   /* ── Chrono rail ─────────────────────────────────────────────────── */
   var ERAS = [
     ['2026', 'Shipping now', 'The job card, and everything hanging off it',
-     'Check-in, multi-point inspection with severity, an estimate signed on the customer&rsquo;s phone, ZATCA Phase 2 e-invoicing, parts, CRM, HR and three portals. Fourteen roles, thirty-four modules, and an audit row for every change.'],
+     'Check-in, multi-point inspection with severity, an estimate signed on the customer&rsquo;s phone, ZATCA Phase 2 e-invoicing, parts, CRM, HR and three portals. Fourteen roles, thirty-nine modules, and an audit row for every change.'],
     ['2027', 'Next', 'The port, read on every visit',
      'The OBD integration stops being optional. Every car that comes in has its codes and live values pulled at check-in and written to the vehicle record — so the history stops being what somebody remembered to type.'],
     ['2028', 'Then', 'Stock ordered against the diary, not a minimum',
@@ -188,7 +190,7 @@
         var s = stars[i];
         s.x -= s.s; if (s.x < -4) { s.x = w + 4; s.y = Math.random() * h; }
         ctx.globalAlpha = s.o;
-        ctx.fillStyle = i % 9 === 0 ? '#F97316' : '#0BB3FF';
+        ctx.fillStyle = i % 9 === 0 ? pal.ember : pal.cyan;
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -196,7 +198,7 @@
       /* Horizon sweep */
       var hy = h * 0.78;
       var sweep = ((t * 0.16) % 1);
-      ctx.strokeStyle = 'rgba(11,179,255,.10)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(' + pal.cyanRgb + ',.10)'; ctx.lineWidth = 1;
       for (var g = 0; g < 16; g++) {
         var p = ((g / 16) + sweep) % 1;
         var yy = hy + Math.pow(p, 2.4) * (h - hy) * 1.5;
@@ -217,37 +219,44 @@
       var pts = verts.map(function (v) { return project(v, ry, rx, cx, cy + hover, scale); });
 
       ctx.lineWidth = 1.3;
-      ctx.shadowColor = 'rgba(11,179,255,.85)';
+      ctx.shadowColor = pal.glow;
       ctx.shadowBlur = 9;
       for (var e = 0; e < edges.length; e++) {
         var A = pts[edges[e][0]], B = pts[edges[e][1]];
         var depth = (A[2] + B[2]) / 2;
         var alpha = 0.22 + Math.max(0, (depth + 1) / 2) * 0.70;
-        ctx.strokeStyle = 'rgba(11,179,255,' + alpha.toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(' + pal.cyanRgb + ',' + alpha.toFixed(3) + ')';
         ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
       }
       ctx.shadowBlur = 0;
       /* Vertices, with one ember node travelling the hull. */
-      var live = Math.floor(t * 3) % pts.length;
+      var hot = Math.floor(t * 3) % pts.length;
       for (var v2 = 0; v2 < pts.length; v2++) {
         var P = pts[v2];
-        ctx.fillStyle = v2 === live ? '#F97316' : 'rgba(255,255,255,.55)';
-        ctx.beginPath(); ctx.arc(P[0], P[1], v2 === live ? 3.2 : 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = v2 === hot ? pal.ember : pal.vertex;
+        ctx.beginPath(); ctx.arc(P[0], P[1], v2 === hot ? 3.2 : 1.2, 0, Math.PI * 2); ctx.fill();
       }
       /* Ground reflection pad */
       var grad = ctx.createRadialGradient(cx, cy + scale * 1.5, 0, cx, cy + scale * 1.5, scale * 2.6);
-      grad.addColorStop(0, 'rgba(11,179,255,.16)');
-      grad.addColorStop(1, 'rgba(11,179,255,0)');
+      grad.addColorStop(0, 'rgba(' + pal.cyanRgb + ',.16)');
+      grad.addColorStop(1, 'rgba(' + pal.cyanRgb + ',0)');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.ellipse(cx, cy + scale * 1.55, scale * 2.4, scale * 0.34, 0, 0, Math.PI * 2); ctx.fill();
 
-      raf = requestAnimationFrame(frame);
+      raf = live ? requestAnimationFrame(frame) : 0;
     }
 
-    var raf = 0;
+    var raf = 0, live = !reduced;
     resize();
     window.addEventListener('resize', resize);
-    if (reduced) { frame(performance.now()); cancelAnimationFrame(raf); }
+    /* Off-screen or hidden tab: stop repainting. */
+    OS.onVisible(cv, function (on) {
+      live = on && !reduced;
+      if (live) { if (!raf) raf = requestAnimationFrame(frame); }
+      else { cancelAnimationFrame(raf); raf = 0; }
+    });
+    OS.onMood(function () { if (reduced) frame(performance.now()); });
+    if (reduced) frame(performance.now());
     else raf = requestAnimationFrame(frame);
   }
 
@@ -292,7 +301,7 @@
       ctx.clearRect(0, 0, w, h);
 
       /* Abstract territory: a soft polygon, drawn once per frame. */
-      ctx.strokeStyle = 'rgba(11,179,255,.16)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(' + pal.cyanRgb + ',.16)'; ctx.lineWidth = 1;
       ctx.beginPath();
       var shape = [[0.10, 0.18], [0.42, 0.06], [0.72, 0.14], [0.92, 0.34], [0.86, 0.62],
                    [0.62, 0.88], [0.34, 0.92], [0.16, 0.66], [0.08, 0.40]];
@@ -301,7 +310,7 @@
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.closePath(); ctx.stroke();
-      ctx.fillStyle = 'rgba(10,94,215,.06)'; ctx.fill();
+      ctx.fillStyle = 'rgba(' + pal.blueRgb + ',.06)'; ctx.fill();
 
       if (!reduced && now - lastSpawn > 900) { spawnArc(); lastSpawn = now; }
 
@@ -311,7 +320,7 @@
         var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2 - Math.abs(B[0] - A[0]) * 0.28 - 20;
         if (arc.t < 1) arc.t = Math.min(1, arc.t + arc.sp * dt * 2.4);
         else arc.fade *= reduced ? 1 : 0.955;          // the run lands, then dims out
-        var col = arc.pri ? '249,115,22' : '11,179,255';
+        var col = arc.pri ? pal.emberRgb : pal.cyanRgb;
         var f = arc.fade;
 
         /* Trail behind the runner, brightest at the head. */
@@ -345,30 +354,37 @@
         var p = P(nd), pri = nd[3] === 1;
         var puls = pri ? 1 + Math.sin(t * 2 + i) * 0.35 : 1;
         ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4);
-        ctx.strokeStyle = pri ? '#F97316' : '#0BB3FF'; ctx.lineWidth = 1.2;
+        ctx.strokeStyle = pri ? pal.ember : pal.cyan; ctx.lineWidth = 1.2;
         ctx.strokeRect(-3.4, -3.4, 6.8, 6.8);
-        ctx.fillStyle = pri ? 'rgba(249,115,22,.9)' : 'rgba(11,179,255,.55)';
+        ctx.fillStyle = pri ? 'rgba(' + pal.emberRgb + ',.9)' : 'rgba(' + pal.cyanRgb + ',.55)';
         ctx.fillRect(-1.6, -1.6, 3.2, 3.2);
         ctx.restore();
         if (pri) {
-          ctx.strokeStyle = 'rgba(249,115,22,' + (0.35 / puls).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + pal.emberRgb + ',' + (0.35 / puls).toFixed(3) + ')';
           ctx.beginPath(); ctx.arc(p[0], p[1], 11 * puls, 0, Math.PI * 2); ctx.stroke();
         }
         if (w > 620) {
           ctx.font = '9px ui-monospace, monospace';
-          ctx.fillStyle = 'rgba(141,160,184,.75)';
+          ctx.fillStyle = 'rgba(' + pal.labelRgb + ',.75)';
           ctx.fillText(nd[0], p[0] + 10, p[1] + 3);
         }
       });
 
-      raf = requestAnimationFrame(frame);
+      raf = live ? requestAnimationFrame(frame) : 0;
     }
 
-    var raf = 0;
+    var raf = 0, live = !reduced;
     resize();
     window.addEventListener('resize', resize);
     for (var s = 0; s < 4; s++) spawnArc();
-    if (reduced) { frame(performance.now()); cancelAnimationFrame(raf); }
+    /* Off-screen or hidden tab: stop repainting. */
+    OS.onVisible(cv, function (on) {
+      live = on && !reduced;
+      if (live) { if (!raf) raf = requestAnimationFrame(frame); }
+      else { cancelAnimationFrame(raf); raf = 0; }
+    });
+    OS.onMood(function () { if (reduced) frame(performance.now()); });
+    if (reduced) frame(performance.now());
     else raf = requestAnimationFrame(frame);
   }
 
@@ -382,21 +398,29 @@
     ['Customer collected', 'RUH 1157', 0], ['Reorder raised from forecast', '18 lines', 0]
   ];
   function logStream() {
-    var ul = $('#logList'), last = -1;
-    function push() {
-      var idx = Math.floor(rand() * EVENTS.length);
-      if (idx === last) idx = (idx + 1) % EVENTS.length;
-      last = idx;
+    var ul = $('#logList');
+    ul.innerHTML = '';   /* the baked rows are the no-JS fallback, not the feed */
+    function push(ageMs) {
+      var used = Array.prototype.map.call(ul.children, function (n) {
+        return parseInt(n.getAttribute('data-i'), 10);
+      });
+      var free = [];
+      for (var k = 0; k < EVENTS.length; k++) if (used.indexOf(k) === -1) free.push(k);
+      if (!free.length) free = EVENTS.map(function (_, k) { return k; });
+      var idx = free[Math.floor(rand() * free.length)];
       var e = EVENTS[idx];
       var li = document.createElement('li');
+      li.setAttribute('data-i', idx);
       if (e[2]) li.className = 'e';
-      var d = new Date();
+      var d = new Date(Date.now() - (ageMs || 0));
       li.innerHTML = '<time>' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) +
                      '</time><span>' + e[0] + ' <b>' + e[1] + '</b></span>';
       ul.insertBefore(li, ul.firstChild);
       while (ul.children.length > 9) ul.removeChild(ul.lastChild);
     }
-    for (var i = 0; i < 9; i++) push();
+    var ages = [0];
+    for (var i = 1; i < 9; i++) ages.push(ages[i - 1] + between(15, 55) * 1000);
+    for (var j = 8; j >= 0; j--) push(ages[j]);
     if (!reduced) window.setInterval(push, 2600);
   }
 
@@ -536,6 +560,7 @@
   }
 
   function deck() {
+    out.innerHTML = '';   /* the built page ships these lines in its HTML */
     say('SALIS AUTO v2030.3 — local shell, Al-Malaz branch.');
     say('No network, no backend, no vehicle data. Type <b>help</b>.');
     say('');
