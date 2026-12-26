@@ -112,12 +112,14 @@ export async function ledgerSplitRows(tx: Tx, period: Range) {
 
 /* ─────────────────────────────────────────────────── invoices, jobs, people */
 
-/** Live invoices issued in the period: count, invoiced and paid. */
+/** Live invoices issued in the period: count, invoiced, paid, and what they
+ *  still owe by the invoice summary's rule (`total - paid - credit applied`). */
 export async function invoiceTotals(tx: Tx, period: Range, timeZone: string) {
-  const [row] = await rows<{ count: number; invoiced: number; paid: number }>(tx, sql`
+  const [row] = await rows<{ count: number; invoiced: number; paid: number; outstanding: number }>(tx, sql`
     select count(*)::int as count,
            coalesce(sum(${invoices.totalHalalas}), 0)::bigint as invoiced,
-           coalesce(sum(${invoices.paidHalalas}), 0)::bigint as paid
+           coalesce(sum(${invoices.paidHalalas}), 0)::bigint as paid,
+           coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
       from ${invoices}
      where ${LIVE_INVOICE} and ${issuedIn(period, timeZone)}
   `)

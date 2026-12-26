@@ -6,7 +6,7 @@ import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { fromHalalas } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
-import { percentChange, revenueRanges } from '@/screens/dashboard-metrics'
+import { netInvoiced, percentChange, revenueRanges } from '@/screens/dashboard-metrics'
 import { jobStatusCounts, type BoardStatus } from '@/screens/workshop/stages'
 
 /** Total Revenue KPI: the server-computed period total (§A10 — the server
@@ -37,9 +37,11 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
     return { value: '—', footer: <span className="text-xs text-orange-ink">{t('Could not load revenue')}</span> }
   }
 
-  const value = formatSar(fromHalalas(thisMonth.data.invoicedHalalas))
+  /* A credit note issued this month lowers this month, whichever month its
+   * invoice was issued in. */
+  const value = formatSar(fromHalalas(netInvoiced(thisMonth.data)))
   const change =
-    lastMonth.data ? percentChange(thisMonth.data.invoicedHalalas, lastMonth.data.invoicedHalalas) : null
+    lastMonth.data ? percentChange(netInvoiced(thisMonth.data), netInvoiced(lastMonth.data)) : null
 
   return {
     value,
@@ -53,7 +55,7 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
             {Math.abs(change).toFixed(1)}%
           </span>
         ) : null}
-        <span className="text-xs text-muted">{t('Month to date')}</span>
+        <span className="text-xs text-muted">{t('Month to date, net of credit notes, incl. VAT')}</span>
       </div>
     ),
   }

@@ -1,5 +1,5 @@
 import { request } from './http'
-import { type OrgTaxProfile, reportUrl } from './apis-core'
+import { type OrgTaxProfile, type PeriodActivity, reportUrl } from './apis-core'
 import { API_URL } from './active'
 import type { OrgDecisionRow } from './accessors'
 
@@ -345,7 +345,7 @@ export interface BiBranch {
 export interface BiOverview {
   period: StatementPeriod
   ledger: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
-  invoices: { count: number; invoicedHalalas: number; paidHalalas: number; outstandingHalalas: number }
+  invoices: { count: number; invoicedHalalas: number; paidHalalas: number; outstandingHalalas: number } & Partial<PeriodActivity>
   jobs: { opened: number; byStatus: { status: string; count: number }[] }
   customers: { total: number; addedInPeriod: number }
   appointments: { scheduledInPeriod: number }

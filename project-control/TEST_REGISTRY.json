@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1348,
-    "cases": 12847,
+    "suites": 1349,
+    "cases": 12865,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 861,
+      "FINANCIAL_INTEGRITY": 874,
       "SECURITY": 364,
-      "UNIT_OR_API": 9348,
+      "UNIT_OR_API": 9353,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -14489,6 +14489,7 @@
       "cases": [
         "keeps the income-statement region, says it is not available in plain words, and shows no money",
         "Business Intelligence shows the ledger and invoicing figures and says completions are not dated",
+        "Business Intelligence shows the period’s notes and cash, and is not quiet when only cash moved",
         "the BI Dashboard lists only months with activity",
         "Business Heatmaps says the grid is UTC and names D-016 while unset",
         "Profit Analysis shows the server margin and shares",
@@ -14502,7 +14503,7 @@
         "keeps the stat row and the table on a desktop",
         "keeps the no-API, empty and error states on a phone"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -24310,6 +24311,8 @@
         "shows the close report number as unavailable on a closed day",
         "translates the unavailable labels into Arabic",
         "draws the period totals the server computed, and no figures it does not serve",
+        "shows the cash paid in the period, never what was ever paid on its invoices",
+        "lists the notes and the cash of the period beside the invoiced totals",
         "marks the totals unavailable when there is no API",
         "keeps the status split apart from the service mix the server does not serve, with translated labels",
         "draws the period tabs as 44px targets",
@@ -24317,7 +24320,7 @@
         "lists the server split by status and marks service, margin and branch regions unavailable",
         "labels an empty or unknown status instead of crashing or echoing it"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -26131,10 +26134,13 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "netInvoiced",
         "percentChange",
         "revenueRanges"
       ],
       "cases": [
+        "is the period net of its notes, negative when the notes are larger",
+        "is the gross figure when the server sends no period",
         "computes a normal increase and decrease",
         "is null on a zero base rather than Infinity or NaN",
         "is null on a negative base rather than a nonsensical sign flip",
@@ -26143,7 +26149,7 @@
         "runs from the first of this month to today, against the whole of last month",
         "crosses the year end and finds the last day of February"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": []
     },
@@ -42936,6 +42942,121 @@
         "advisor",
         "manager",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
+      "file": "server/tests/finance-period-consistency.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "a period counts each document by its own date",
+        "a debit note",
+        "cash is counted on the day it was paid",
+        "what the period figures are for",
+        "the ledger keeps its own dates"
+      ],
+      "cases": [
+        "puts an invoice in the month and year it was issued, not the month it was written up",
+        "turns the month at midnight in Riyadh, for invoices and for credit notes",
+        "leaves out a draft and a cancelled draft",
+        "takes a credit note off the year it was issued in and leaves the invoice’s year as it was",
+        "adds to the month it was issued in, and its payment to the month it was paid in",
+        "splits part payments over the months and the year they were paid in",
+        "counts an advance when it is received: cash, not sales and not VAT",
+        "counts a registered payment once, on its date, and its cancellation when it was reversed",
+        "takes a refund off the month it was paid back in, not the note’s month",
+        "sends them for a dated request over all sales only",
+        "adds the months of a year back up to the year",
+        "is not changed by reading any report",
+        "posts revenue on the Riyadh day of issue and reverses it on the credit note’s day"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${made._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${note._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/tax/return",
+          "norm": "accounting/tax/return"
+        },
+        {
+          "method": "GET",
+          "path": "/bi/reports/overview",
+          "norm": "bi/reports/overview"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/debit-notes",
+          "norm": "invoices/*/debit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${note._id}/issue",
+          "norm": "debit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/debit-notes/${note._id}/payments",
+          "norm": "debit-notes/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/accounting/payments/${payment._id}/cancel",
+          "norm": "accounting/payments/*/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/credit-notes/${note}/refund",
+          "norm": "credit-notes/*/refund"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner"
       ]
     },
     {

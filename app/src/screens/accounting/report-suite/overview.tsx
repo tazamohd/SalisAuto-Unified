@@ -78,6 +78,8 @@ export function PeriodTabs({ value, onChange }: { value: Period; onChange: (next
   )
 }
 
+const CASH_NOT_SERVED = 'The server did not send the notes and payments of this period.'
+
 /** The strip and the revenue panels for one period's summary, or for none:
  *  `summary` undefined renders every figure as unavailable. */
 export function OverviewView({ summary, reason }: { summary?: InvoiceSummary; reason: string }) {
@@ -92,8 +94,32 @@ export function OverviewView({ summary, reason }: { summary?: InvoiceSummary; re
         <Kpi label={t('Invoices')}>
           {summary ? <span dir="ltr" className="font-mono">{summary.count}</span> : none('Invoices')}
         </Kpi>
-        <Kpi label={t('Collected')}>
-          {summary ? <Money halalas={summary.paidHalalas} /> : none('Collected')}
+        <Kpi
+          label={t('Collected')}
+          hint={summary?.period ? t('Paid in the period, less refunds') : undefined}
+        >
+          {summary?.period ? (
+            <Money halalas={summary.period.collectedHalalas} />
+          ) : (
+            <Unavailable label="Collected" reason={summary ? CASH_NOT_SERVED : reason} />
+          )}
+        </Kpi>
+        <Kpi label={t('Credit notes')} hint={summary?.period ? t('Issued in the period') : undefined}>
+          {summary?.period ? (
+            <Money halalas={summary.period.creditNoteHalalas} />
+          ) : (
+            <Unavailable label="Credit notes" reason={summary ? CASH_NOT_SERVED : reason} />
+          )}
+        </Kpi>
+        <Kpi
+          label={t('Net invoiced')}
+          hint={summary?.period ? t('Invoices and debit notes, less credit notes') : undefined}
+        >
+          {summary?.period ? (
+            <Money halalas={summary.period.netInvoicedHalalas} />
+          ) : (
+            <Unavailable label="Net invoiced" reason={summary ? CASH_NOT_SERVED : reason} />
+          )}
         </Kpi>
         <Kpi label={t('Gross margin')}>
           <Unavailable label="Gross margin" reason="The server holds no cost figures to work a margin from." />

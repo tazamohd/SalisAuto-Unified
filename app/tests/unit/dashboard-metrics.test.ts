@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { percentChange, revenueRanges } from '@/screens/dashboard-metrics'
+import type { InvoiceSummary } from '@/data/repository'
+import { netInvoiced, percentChange, revenueRanges } from '@/screens/dashboard-metrics'
 
 /** The Dashboard's Total Revenue KPI used to render a hardcoded
  *  `value="$128,450"` and a fabricated `+12%` badge regardless of what the
@@ -7,6 +8,20 @@ import { percentChange, revenueRanges } from '@/screens/dashboard-metrics'
  *  division now runs on every render, including the period when there is no
  *  prior month to compare against (a zero base) — exactly the shape that used
  *  to render `NaN%` or `Infinity%` elsewhere in the app. */
+
+describe('netInvoiced', () => {
+  const summary = { invoicedHalalas: 11_500 } as InvoiceSummary
+  const period = { netInvoicedHalalas: -2_300 } as InvoiceSummary['period']
+
+  it('is the period net of its notes, negative when the notes are larger', () => {
+    expect(netInvoiced({ ...summary, period })).toBe(-2_300)
+  })
+
+  it('is the gross figure when the server sends no period', () => {
+    expect(netInvoiced(summary)).toBe(11_500)
+    expect(netInvoiced({ ...summary, period: null })).toBe(11_500)
+  })
+})
 
 describe('percentChange', () => {
   it('computes a normal increase and decrease', () => {

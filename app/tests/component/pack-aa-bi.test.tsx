@@ -233,6 +233,39 @@ describe('live BI screens', () => {
     expect(screen.getAllByText('800.00 SAR').length).toBeGreaterThan(0)
     expect(screen.getByText('Riyadh Main')).toBeInTheDocument()
     expect(screen.getByText('Why there is no jobs-completed figure')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /Net invoiced/ })).toBeNull()
+  })
+
+  it('Business Intelligence shows the period’s notes and cash, and is not quiet when only cash moved', async () => {
+    const none = { count: 0, invoicedHalalas: 0, paidHalalas: 0, outstandingHalalas: 0 }
+    live.bi = {
+      ...biApi(),
+      overview: vi.fn(async () => ({
+        ...overview,
+        ledger: { revenueHalalas: 0, expenseHalalas: 0, netIncomeHalalas: 0 },
+        invoices: {
+          ...none,
+          creditNoteCount: 1,
+          creditNoteHalalas: 115_00,
+          debitNoteCount: 0,
+          debitNoteHalalas: 0,
+          netInvoicedHalalas: -115_00,
+          receivedHalalas: 60_00,
+          refundedHalalas: 10_00,
+          collectedHalalas: 50_00,
+        },
+        jobs: { opened: 0, byStatus: [] },
+        customers: { total: 30, addedInPeriod: 0 },
+        appointments: { scheduledInPeriod: 0 },
+        monthly: [],
+        byBranch: [],
+      })),
+    } as never
+    const { BusinessIntelligence } = await import('@/screens/bi/BusinessIntelligence')
+    renderWithProviders(<BusinessIntelligence />, { role: 'owner' })
+    expect(await screen.findByText('50.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('115.00 SAR')).toBeInTheDocument()
+    expect(screen.queryByText('No activity in this period')).toBeNull()
   })
 
   it('the BI Dashboard lists only months with activity', async () => {

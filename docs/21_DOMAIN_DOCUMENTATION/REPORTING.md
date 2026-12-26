@@ -48,7 +48,7 @@ _No entity is owned exclusively by this domain._
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/bi/reports/heatmap` | execreports:v | explicit | — | 2 |
 | GET | `/api/v1/bi/reports/kpis` | execreports:v | explicit | — | 1 |
-| GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 2 |
+| GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 3 |
 | GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 2 |
 | GET | `/api/v1/bi/reports/revenue-by-service` | execreports:v | explicit | — | 1 |
 

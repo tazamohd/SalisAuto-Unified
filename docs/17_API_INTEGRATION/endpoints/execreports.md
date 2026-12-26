@@ -16,7 +16,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/bi/reports/heatmap` | execreports:v | token | — | — | 2 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/bi/reports/kpis` | execreports:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
-| GET | `/api/v1/bi/reports/overview` | execreports:v | token | — | — | 2 | `server/src/routes/bi-reports.ts` |
+| GET | `/api/v1/bi/reports/overview` | execreports:v | token | — | — | 3 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/bi/reports/profit` | execreports:v | token | — | — | 2 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/bi/reports/revenue-by-service` | execreports:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
 

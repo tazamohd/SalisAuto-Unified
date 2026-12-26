@@ -2,6 +2,8 @@
  *  the guard logic — the part a bad input can actually break — is unit
  *  testable without mounting the screen. */
 
+import type { InvoiceSummary } from '@/data/repository'
+
 /** The two ranges the revenue figure compares: this month so far, and the
  *  whole of last month, as inclusive calendar days.
  *
@@ -20,6 +22,12 @@ export function revenueRanges(today: string): {
     thisMonth: { from: day(month - 1, 1), to: today },
     lastMonth: { from: day(month - 2, 1), to: day(month - 1, 0) },
   }
+}
+
+/** What a dated period invoiced, net of the credit and debit notes issued in
+ *  it. A server that does not send the period's notes gives the gross figure. */
+export function netInvoiced(summary: InvoiceSummary): number {
+  return summary.period?.netInvoicedHalalas ?? summary.invoicedHalalas
 }
 
 /** Percentage change from `previous` to `current`, or `null` when it cannot

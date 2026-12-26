@@ -45,6 +45,10 @@ function periodIsQuiet(data: BiOverview): boolean {
     invoices.invoicedHalalas === 0 &&
     invoices.paidHalalas === 0 &&
     invoices.outstandingHalalas === 0 &&
+    !invoices.creditNoteHalalas &&
+    !invoices.debitNoteHalalas &&
+    !invoices.receivedHalalas &&
+    !invoices.refundedHalalas &&
     data.jobs.opened === 0 &&
     data.customers.addedInPeriod === 0 &&
     data.appointments.scheduledInPeriod === 0 &&
@@ -98,11 +102,25 @@ export function BusinessIntelligence() {
         {
           label: 'Outstanding',
           value: formatSar(fromHalalas(data.invoices.outstandingHalalas)),
-          caption: 'Invoiced less paid',
+          caption: 'Invoiced less paid and credited',
           tone: data.invoices.outstandingHalalas > 0 ? 'warning' : undefined,
         },
       ]
     : []
+
+  const { netInvoicedHalalas, creditNoteHalalas, debitNoteHalalas, collectedHalalas } = data?.invoices ?? {}
+  const moved: Stat[] =
+    netInvoicedHalalas !== undefined &&
+    creditNoteHalalas !== undefined &&
+    debitNoteHalalas !== undefined &&
+    collectedHalalas !== undefined
+      ? [
+          { label: 'Net invoiced', value: formatSar(fromHalalas(netInvoicedHalalas)), caption: 'Invoices and debit notes, less credit notes' },
+          { label: 'Credit notes', value: formatSar(fromHalalas(creditNoteHalalas)), caption: 'Issued in the period' },
+          { label: 'Debit notes', value: formatSar(fromHalalas(debitNoteHalalas)), caption: 'Issued in the period' },
+          { label: 'Collected', value: formatSar(fromHalalas(collectedHalalas)), caption: 'Paid in the period, less refunds' },
+        ]
+      : []
 
   const activity: Stat[] = data
     ? [
@@ -147,6 +165,7 @@ export function BusinessIntelligence() {
           ) : (
             <>
               <StatRow stats={stats} />
+              {moved.length ? <StatRow stats={moved} /> : null}
               <StatRow stats={activity} />
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <Section title="Job cards by status" subtitle="Opened in the period">

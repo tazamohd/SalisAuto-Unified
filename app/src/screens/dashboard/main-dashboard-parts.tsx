@@ -12,6 +12,7 @@ import { isLive, workshopReports, type RepositoryError, type WorkshopReport } fr
 import { useCollection, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
+import { netInvoiced } from '@/screens/dashboard-metrics'
 import { fromHalalas } from '@/screens/finance/money'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { isDone } from '@/screens/portals/portal-data'
@@ -29,7 +30,7 @@ import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
  *     `jobs.byStage`, the same aggregate Live Service Tracking reads;
  *   - awaiting customer approval — the `page.total` of `GET /estimates` filtered
  *     to `status = sent`, which the server counts;
- *   - today's revenue — `GET /invoices/summary` for today, `invoicedHalalas`,
+ *   - today's revenue — `GET /invoices/summary` for today, `period.netInvoicedHalalas`,
  *     which is the VAT-inclusive invoiced total;
  *   - bays — `GET /workshop/bays/board`, which derives occupancy from the job
  *     cards and says so when a reader cannot see them all.
@@ -119,7 +120,7 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
     : data.revenue.isLoading
       ? '…'
       : data.revenue.data
-        ? formatSar(fromHalalas(data.revenue.data.invoicedHalalas))
+        ? formatSar(fromHalalas(netInvoiced(data.revenue.data)))
         : '—'
   const pad = compact ? 'p-4' : 'p-6'
   return (

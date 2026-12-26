@@ -92,6 +92,29 @@ description of it.
 | 11 | **Which legal entity issues the invoice** for each pilot organisation (and for the parts store), with which VAT number and which Fatoora onboarding? | The organisation's own recorded VAT number is stamped at issue (`routes/invoices.ts:699-711`); under Phase 2 the EGS unit's registration is used | A new organisation row per entity, or a transfer-pricing question — it decides whose CSID signs |
 | 12 | Does the pilot need Phase 2 at all, or is a Phase-1-only operation lawful for these supplies while onboarding is incomplete? | Phase 1 is complete and works (§1); Phase 2 is opt-in per deployment | This is the owner's decision under advice — it is **P-16**, and a Phase-1-only answer is a lawful alternative only if it is written down and the customer-facing promises match (§8) |
 
+### 4a. Which VAT period a sale belongs to (reviewed 2026-12-26)
+
+These four apply in **every** mode, `off` included: they decide the period of the VAT return, not the e-invoice. The
+review read the published texts and changed no VAT code. The rule is Article 23(1) of the
+[GCC VAT Agreement](https://zatca.gov.sa/ar/RulesRegulations/Taxes/Documents/GCC%20VAT%20Agreement.pdf): tax falls due
+on the date of supply, of the invoice, or of full or partial payment, "whichever comes first, and to the extent of the
+received amount". For a service the date of supply is the day it was completed (Article 23(2)(d)).
+
+**What agrees with it.** An issued invoice is returned by its issue instant, read as a Riyadh day, which is right
+whenever the invoice comes before the payment and not after the work. Drafts and cancelled drafts are left out. A
+credit note is taken off its own period, never the invoice's, as
+[ZATCA's invoicing guideline](https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-for-Tax-Invoicing-and-Records-under-VAT-Provisions.pdf)
+§7.1.1 sets out.
+
+| # | Question | What the code does today | What the published rule says |
+|---|---|---|---|
+| 15 | **Advance payments.** How should a deposit taken before the work be invoiced and returned? | A payment on account (`POST /accounting/payments` with no invoice) credits the customer's receivable. No VAT is due on it and no tax invoice is made until the job is invoiced (`server/tests/finance-period-consistency.test.ts` pins this) | Tax is due on receipt, to the extent received, and a tax invoice for the advance is due within 15 days of the end of that month (guideline §4.5.1) |
+| 16 | **Work finished in one period and invoiced in the next.** Which period is it returned in, and should the system warn? | The invoice's issue date decides. A job card records its status and not when it was completed, so the case cannot be detected | The completion date comes first, so it decides; the invoice itself is due by the 15th of the month after the supply (Implementing Regulations, Article 53(1)(b)) |
+| 17 | **A note issued later than what caused it.** Is the note's issue date always enough? | Credit and debit notes are both returned by their own issue date; the date of the return or price change is not recorded | A decrease goes in the period of the note or the event, **whichever is later**; an increase goes in the period of the **event** (Article 40(4) and (5) of the [Implementing Regulations](https://zatca.gov.sa/en/RulesRegulations/Taxes/Documents/Implmenting%20Regulations%20of%20the%20VAT%20Law_EN.pdf)) |
+| 18 | **Special bases.** Does any workshop use the cash accounting basis, or supply a government body under the procurement law? | Neither is modelled: every return is on the invoice basis | Both have their own dates (the cash accounting article; Article 20(5)) |
+
+Until these are answered, a workshop that takes deposits or invoices late has to check its return by hand.
+
 ---
 
 ## 5. The owner's decisions, and the only place they can be recorded
@@ -223,6 +246,7 @@ it points at it.
 | Q12 | Phase 2, or a documented Phase-1-only operation for the pilot | Owner, on the adviser's advice (P-16) |
 | Q13 | Who may see the deployment's tax mode (item 2 in §7) | Owner / security |
 | Q14 | Should the unconfigured refusal carry Arabic as well (item 6 in §7) | Engineering owner |
+| Q15–Q18 | The VAT period of advances, late invoices, late notes and the special bases (§4a) | Qualified tax adviser |
 
 Until Q1–Q12 are answered and §9 is filled in, the required state is `ZATCA_MODE=off`: invoices issue as Phase-1
 documents, every onboarding route answers 503, and nothing claims a clearance. That is tested, not asserted — see

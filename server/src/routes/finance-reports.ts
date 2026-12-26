@@ -72,7 +72,9 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
    * paid, outstanding and VAT totals, computed over every invoice in scope
    * rather than the page on screen. `from`/`to` are the day each invoice was
    * issued (`issued_at`), as whole days in the organization's own time zone; a
-   * draft has no issue date and is in no dated period. Gated on
+   * draft has no issue date and is in no dated period. `period` adds what
+   * happened in those dates whatever the invoice's own month: notes by the day
+   * they were issued and cash by the day it was paid. Gated on
    * `invoices:v` — the same grant the Sales Reports card is shown under
    * (server/src/registry.ts, ReportSuite). */
   app.get('/invoices/summary', async (request) => {

@@ -1641,7 +1641,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18493,
+      "bytes": 18536,
       "lines": 118,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1905,7 +1905,7 @@
     {
       "path": "26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 35689,
+      "bytes": 35802,
       "lines": 397,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 116803,
-      "lines": 1394,
+      "bytes": 116904,
+      "lines": 1395,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 493629,
-      "lines": 1134,
+      "bytes": 494466,
+      "lines": 1136,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5458,8 +5458,8 @@
     {
       "path": "gov-access/zatca-tax-mode.md",
       "section": "gov-access",
-      "bytes": 21841,
-      "lines": 230,
+      "bytes": 24927,
+      "lines": 254,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

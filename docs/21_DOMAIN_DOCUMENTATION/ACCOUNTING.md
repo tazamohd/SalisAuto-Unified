@@ -120,9 +120,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/payment-terms/bulk-update` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payment-terms/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/payments` | accounting:? | generated | — | 2 |
-| POST | `/api/v1/accounting/payments` | accounting:c | explicit | yes | 10 |
+| POST | `/api/v1/accounting/payments` | accounting:c | explicit | yes | 11 |
 | GET | `/api/v1/accounting/payments/:id` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/payments/:id/cancel` | accounting:e | explicit | yes | 3 |
+| POST | `/api/v1/accounting/payments/:id/cancel` | accounting:e | explicit | yes | 4 |
 | GET | `/api/v1/accounting/payments/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/payments/export` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/periods` | accounting:v | explicit | — | 2 |
@@ -153,7 +153,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/export` | accounting:? | generated | — | 1 |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 7 |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 8 |
 | GET | `/api/v1/accounting/taxes` | accounting:? | generated | — | 3 |
 | POST | `/api/v1/accounting/taxes` | accounting:? | generated | — | 6 |
 | DELETE | `/api/v1/accounting/taxes/:id` | accounting:? | generated | — | 2 |

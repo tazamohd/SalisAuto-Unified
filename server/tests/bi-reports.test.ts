@@ -260,7 +260,9 @@ describe('GET /bi/reports/overview', () => {
     expect(body.invoices.invoicedHalalas).toBe(live.reduce((s, r) => s + r.invoicedHalalas, 0))
     expect(body.invoices.count).toBe(live.reduce((s, r) => s + r.count, 0))
     expect(body.invoices.count).toBeGreaterThan(0)
-    expect(body.invoices.outstandingHalalas).toBe(body.invoices.invoicedHalalas - body.invoices.paidHalalas)
+    /* What a credit note settled is not owed, so this is the summary's balance
+     * and not invoiced less paid. */
+    expect(body.invoices.outstandingHalalas).toBe(summary.body.outstandingHalalas)
   })
 
   it('counts every job card opened, split by status', async () => {

@@ -222,11 +222,32 @@ export interface ReportRange {
   to?: string
 }
 
+/** Notes and cash of a period, each by its own date: a note by the day it was
+ *  issued, money by the day it was paid. In integer halalas. */
+export interface PeriodActivity {
+  creditNoteCount: number
+  creditNoteHalalas: number
+  debitNoteCount: number
+  debitNoteHalalas: number
+  /** Invoiced plus debit notes less credit notes. Not recognized revenue,
+   *  which only the ledger reports. */
+  netInvoicedHalalas: number
+  receivedHalalas: number
+  /** Money paid back, and payments that were cancelled. */
+  refundedHalalas: number
+  /** Received less refunded. */
+  collectedHalalas: number
+}
+
 /** The period totals `GET /invoices/summary` computes — what SalesReports and
  *  the invoice dashboards display. Every figure is integer halalas the server
  *  summed over the whole tenant scope, never a page the client added up. */
 export interface InvoiceSummary {
   range: { from: string | null; to: string | null }
+  /** The dated period's own notes and cash. Null when the request named no
+   *  dates or picked one status. `paidHalalas` below is different: everything
+   *  ever paid on the invoices issued in the period, whenever it was paid. */
+  period?: PeriodActivity | null
   count: number
   invoicedHalalas: number
   subtotalHalalas: number

@@ -11,13 +11,17 @@
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import { INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import {
+  accountPayments,
   chartOfAccounts,
+  creditNoteRefunds,
   creditNotes,
+  debitNotePayments,
   debitNotes,
   invoiceSummaryRollup,
   invoices,
   journalEntries,
   journalLines,
+  payments,
 } from '../../db/schema'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBills } from '../../db/schema'
@@ -250,8 +254,16 @@ export async function invoiceOutputVat(tx: Tx, range: DateRange): Promise<Output
 /** The same period's issued credit notes, by the NOTE's tax point. The
  *  note stores its own subtotal/discount/tax/total, computed under the
  *  invoice lock at issue with the contract's exact money rules, so the
- *  subtraction is of what was actually reversed — never re-derived. */
-export async function creditNoteOutputVat(tx: Tx, range: DateRange): Promise<OutputVatRow | undefined> {
+ *  subtraction is of what was actually reversed — never re-derived.
+ *
+ *  The VAT return reads it on the filing zone's days; the management reports
+ *  pass the organization's own zone, so a note is in the period it was issued
+ *  in there too. */
+export async function creditNoteOutputVat(
+  tx: Tx,
+  range: DateRange,
+  timeZone: string = TAX_TIME_ZONE,
+): Promise<OutputVatRow | undefined> {
   const [credit] = await rows<OutputVatRow>(tx, sql`
     select
       count(*)::int                                                                  as count,
@@ -263,14 +275,18 @@ export async function creditNoteOutputVat(tx: Tx, range: DateRange): Promise<Out
       sql`${creditNotes.deletedAt} is null`,
       sql`${creditNotes.status} = 'issued'`,
       notAwaitingClearance(creditNotes.zatcaStatus),
-      ...taxPointRange(creditNotes.issuedAt, range),
+      ...taxPointRange(creditNotes.issuedAt, range, timeZone),
     ])}
   `)
   return credit
 }
 
 /** And the period's issued debit notes, by the debit note's tax point. */
-export async function debitNoteOutputVat(tx: Tx, range: DateRange): Promise<OutputVatRow | undefined> {
+export async function debitNoteOutputVat(
+  tx: Tx,
+  range: DateRange,
+  timeZone: string = TAX_TIME_ZONE,
+): Promise<OutputVatRow | undefined> {
   const [debit] = await rows<OutputVatRow>(tx, sql`
     select
       count(*)::int                                                                as count,
@@ -282,10 +298,72 @@ export async function debitNoteOutputVat(tx: Tx, range: DateRange): Promise<Outp
       sql`${debitNotes.deletedAt} is null`,
       sql`${debitNotes.status} = 'issued'`,
       notAwaitingClearance(debitNotes.zatcaStatus),
-      ...taxPointRange(debitNotes.issuedAt, range),
+      ...taxPointRange(debitNotes.issuedAt, range, timeZone),
     ])}
   `)
   return debit
+}
+
+/* ---------------------------------------------------------- cash collected */
+
+/** Customer money that moved in the period, by the date it moved.
+ *
+ *  Received: payments taken on invoices and on debit notes, and the payments
+ *  the Register Payment wizard recorded, on-account money included. The first
+ *  two also write an `account_payments` row, which is why only the wizard's
+ *  rows are read from that table: each payment is counted once.
+ *
+ *  Refunded: money paid back against a credit note or by an outbound wizard
+ *  payment, and an inbound wizard payment that was cancelled. A cancelled
+ *  payment stays received on its own date and comes back out on the date of
+ *  the entry that reversed it, as it does in the ledger, so a closed month
+ *  does not change afterwards. A cancelled refund is the mirror of that.
+ *
+ *  Every date here is a `date` the organization recorded, never an instant. */
+export async function customerCash(
+  tx: Tx,
+  range: DateRange,
+): Promise<{ received: number; refunded: number } | undefined> {
+  const wizard = sql`${accountPayments.deletedAt} is null
+    and ${accountPayments.source} = 'register_payment'
+    and ${accountPayments.partnerType} = 'customer'
+    and ${accountPayments.state} not in ('draft', 'rejected')`
+  const [row] = await rows<{ received: number; refunded: number }>(tx, sql`
+    with moved (received, refunded) as (
+      select ${payments.amountHalalas}, 0
+        from ${payments}
+       where ${whereFrom([sql`${payments.deletedAt} is null`, ...rangeOn(payments.paidOn, range)])}
+      union all
+      select ${debitNotePayments.amountHalalas}, 0
+        from ${debitNotePayments}
+       where ${whereFrom([sql`${debitNotePayments.deletedAt} is null`, ...rangeOn(debitNotePayments.paidOn, range)])}
+      union all
+      select 0, ${creditNoteRefunds.amountHalalas}
+        from ${creditNoteRefunds}
+       where ${whereFrom([sql`${creditNoteRefunds.deletedAt} is null`, ...rangeOn(creditNoteRefunds.paidOn, range)])}
+      union all
+      select case when ${accountPayments.paymentType} = 'inbound' then ${accountPayments.amountHalalas} else 0 end,
+             case when ${accountPayments.paymentType} = 'outbound' then ${accountPayments.amountHalalas} else 0 end
+        from ${accountPayments}
+       where ${whereFrom([wizard, ...rangeOn(accountPayments.paymentDate, range)])}
+      union all
+      select case when ${accountPayments.paymentType} = 'outbound' then ${accountPayments.amountHalalas} else 0 end,
+             case when ${accountPayments.paymentType} = 'inbound' then ${accountPayments.amountHalalas} else 0 end
+        from ${accountPayments}
+        join ${journalEntries}
+          on ${journalEntries.id} = ${accountPayments.reversalMoveId}
+         and ${journalEntries.orgId} = ${accountPayments.orgId}
+       where ${whereFrom([
+         wizard,
+         sql`${accountPayments.state} = 'canceled'`,
+         ...rangeOn(journalEntries.entryDate, range),
+       ])}
+    )
+    select coalesce(sum(received), 0)::bigint as received,
+           coalesce(sum(refunded), 0)::bigint as refunded
+      from moved
+  `)
+  return row
 }
 
 /* ── BLK-013 pack S: accounts payable & refunds ──

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1348 spec files containing 12847 test cases.
+1349 spec files containing 12865 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 990 | 9348 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 990 | 9353 | Handler behaviour, repository seam, presentation |
 | E2E | 146 | 975 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 81 | 861 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 82 | 874 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 364 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 457 | 5770 |
-| app | 680 | 5579 |
+| server | 458 | 5783 |
+| app | 680 | 5584 |
 | browser | 165 | 1107 |
 
 ## Suites
@@ -448,7 +448,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/otp-alternatives-signin.test.tsx` | UNIT_OR_API | 9 | customer |
 | `app/tests/component/otp-alternatives-signing.test.tsx` | UNIT_OR_API | 18 | customer, advisor, technician, owner, manager |
 | `app/tests/component/otp-alternatives-signup.test.tsx` | UNIT_OR_API | 12 | customer |
-| `app/tests/component/pack-aa-bi.test.tsx` | UNIT_OR_API | 14 | owner |
+| `app/tests/component/pack-aa-bi.test.tsx` | UNIT_OR_API | 15 | owner |
 | `app/tests/component/pack-aa-finance.test.tsx` | FINANCIAL_INTEGRITY | 11 | accountant, owner, manager |
 | `app/tests/component/pack-ah-admin.test.tsx` | UNIT_OR_API | 7 | owner, test, manager |
 | `app/tests/component/parts-catalog-seam.test.tsx` | UNIT_OR_API | 10 | parts, procurement |
@@ -768,7 +768,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/register-payment.test.tsx` | FINANCIAL_INTEGRITY | 16 | customer, accountant, owner, frontdesk |
 | `app/tests/registry-appointments-date.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/registry-appointments-technician.test.tsx` | UNIT_OR_API | 5 | owner, technician |
-| `app/tests/report-boards.test.tsx` | UNIT_OR_API | 11 | owner |
+| `app/tests/report-boards.test.tsx` | UNIT_OR_API | 13 | owner |
 | `app/tests/role-gated-reads.test.tsx` | UNIT_OR_API | 4 | technician, manager, accountant, advisor |
 | `app/tests/route-redirects.test.tsx` | UNIT_OR_API | 4 | owner, technician |
 | `app/tests/route-smoke.test.tsx` | UNIT_OR_API | 1 | owner |
@@ -815,7 +815,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/crm-api.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/csv.test.ts` | UNIT_OR_API | 18 | — |
 | `app/tests/unit/customer-app-contract-parity.test.ts` | CONTRACT | 2 | — |
-| `app/tests/unit/dashboard-metrics.test.ts` | UNIT_OR_API | 7 | — |
+| `app/tests/unit/dashboard-metrics.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/default-services.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/derivations.test.ts` | UNIT_OR_API | 14 | owner, advisor, technician, accountant |
 | `app/tests/unit/design-nav-role-matrix.test.ts` | UNIT_OR_API | 2 | — |
@@ -1110,6 +1110,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/field-crypto.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/field-encryption-at-rest.test.ts` | UNIT_OR_API | 10 | owner |
 | `server/tests/finance-ledgers.test.ts` | FINANCIAL_INTEGRITY | 12 | hr, owner, advisor, manager, accountant |
+| `server/tests/finance-period-consistency.test.ts` | FINANCIAL_INTEGRITY | 13 | accountant, owner |
 | `server/tests/finance-reports.test.ts` | FINANCIAL_INTEGRITY | 9 | owner, technician, accountant |
 | `server/tests/finance-statements-accounting-equation.test.ts` | FINANCIAL_INTEGRITY | 7 | owner, accountant |
 | `server/tests/finance-statements.test.ts` | FINANCIAL_INTEGRITY | 14 | owner, test, accountant, technician, advisor, customer, manager |

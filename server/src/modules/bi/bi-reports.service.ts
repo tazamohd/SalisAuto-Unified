@@ -44,6 +44,7 @@ import {
   resolvePeriod,
   type Period,
 } from '../finance/finance-statements.service'
+import { periodActivity } from '../finance/finance-reports.service'
 import * as repo from './bi-reports.repository'
 
 /** Revenue and expense per month and per branch from posted journal lines,
@@ -128,6 +129,7 @@ export async function biOverview(tx: Tx, principal: Principal, query: unknown) {
 
   const invoiced = num(inv?.invoiced)
   const paid = num(inv?.paid)
+  const activity = await periodActivity(tx, period, invoiced, timeZone)
   const revenue = classes.Revenue.movementHalalas
   const expense = classes.Expense.movementHalalas
 
@@ -138,7 +140,10 @@ export async function biOverview(tx: Tx, principal: Principal, query: unknown) {
       count: num(inv?.count),
       invoicedHalalas: invoiced,
       paidHalalas: paid,
-      outstandingHalalas: invoiced - paid,
+      outstandingHalalas: num(inv?.outstanding),
+      /* The period's notes and cash, each by its own date: the same figures
+       * `/invoices/summary` returns as `period`. */
+      ...activity,
     },
     jobs: {
       opened: jobsByStatus.reduce((s, r) => s + num(r.count), 0),

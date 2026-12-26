@@ -78,12 +78,24 @@ export function RevenueBoardView({ summary }: { summary: InvoiceSummary }) {
           <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
             <dt className="text-body">{t('Invoiced')}</dt>
             <dd className="m-0 text-end"><Money halalas={summary.invoicedHalalas} className="font-semibold text-heading" /></dd>
-            <dt className="text-body">{t('Paid')}</dt>
+            <dt className="text-body">{t('Paid on these invoices')}</dt>
             <dd className="m-0 text-end"><Money halalas={summary.paidHalalas} /></dd>
             <dt className="text-body">{t('Outstanding')}</dt>
             <dd className="m-0 text-end"><Money halalas={summary.outstandingHalalas} /></dd>
             <dt className="text-body">{t('Output VAT')}</dt>
             <dd className="m-0 text-end"><Money halalas={summary.vatHalalas} /></dd>
+            {summary.period ? (
+              <>
+                <dt className="text-body">{t('Debit notes')}</dt>
+                <dd className="m-0 text-end"><Money halalas={summary.period.debitNoteHalalas} /></dd>
+                <dt className="text-body">{t('Credit notes')}</dt>
+                <dd className="m-0 text-end"><Money halalas={summary.period.creditNoteHalalas} /></dd>
+                <dt className="text-body">{t('Net invoiced')}</dt>
+                <dd className="m-0 text-end"><Money halalas={summary.period.netInvoicedHalalas} className="font-semibold text-heading" /></dd>
+                <dt className="text-body">{t('Collected in the period')}</dt>
+                <dd className="m-0 text-end"><Money halalas={summary.period.collectedHalalas} /></dd>
+              </>
+            ) : null}
           </dl>
         </Card>
         <Card padded className="flex flex-col gap-3">

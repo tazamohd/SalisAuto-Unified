@@ -375,7 +375,7 @@ The mock is not ZATCA. It applies no BR-KSA business rules. Passing it proves th
 1. **Profile rule.** A buyer VAT number makes an invoice standard (cleared); its absence makes it simplified. Should a B2B buyer without a VAT number, identified by CRN or other ID, be treated as standard?
 2. **Rounding adjustment (§5.3).** Carrying the per-line rounding difference as a document-level allowance or charge named "Rounding adjustment". Confirm that ZATCA accepts a document-level **charge**, for the rare case where the lines round down.
 3. **Credit-note VAT (§5.4).** Printing the ledger's proportional VAT, which may be one halala from taxable × 15 %.
-4. **Supply date (KSA-5)** is the tax point, because the system records no separate delivery date. Is the job card's completion date the better value?
+4. **Supply date (KSA-5)** is the tax point, because the system records no separate delivery date. Is the job card's completion date the better value? The VAT return has the same question for its period, with three others: `docs/gov-access/zatca-tax-mode.md` §4a.
 5. **Chain continuity at onboarding (§9.2).** The first signed document continues the org's existing ICV numbering, and its PIH is the last Phase-1 invoice's hash, rather than restarting at ICV 1 with the initial PIH. The alternative is a one-line change in `pihOf`.
 6. **Rejected documents stay in the chain.** A rejected invoice keeps its ICV, and the next document's PIH is its hash. Confirm this against ZATCA's current guidance.
 7. **Standard documents post to the ledger at clearance, not at issue (§8.2, §8.3).** This covers invoices, credit notes and debit notes. Simplified documents post at issue.
