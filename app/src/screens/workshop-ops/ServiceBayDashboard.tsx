@@ -145,7 +145,7 @@ export function ServiceBayDashboard() {
       id: (tech as { _id?: string })._id ?? tech.name,
       name: tech.name,
       specialty: tech.specialty ?? null,
-      activeJobs: tech.jobs ?? 0,
+      activeJobs: tech.jobs,
       state: null,
       currentJob: null,
       bay: null,

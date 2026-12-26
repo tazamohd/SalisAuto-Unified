@@ -201,7 +201,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
        * never through this token-scoped tenant transaction. Checks first, so
        * a refused link never issues a code; audit last, after the send. */
       const principal = publicPrincipal(found.orgId, found.link.branchId)
-      const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToSendTo(tx, found.link.estimateId))
+      const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToSendTo(tx, principal, found.link.estimateId))
       /* Bound to this estimate on the `approval` row channel (DEF-004), so
        * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
        * login code. Still delivered as an SMS. */
@@ -244,7 +244,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
      * consumed whatever happens to the link write below), then the link write
      * back under the token's scope. */
     const principal = publicPrincipal(found.orgId, found.link.branchId)
-    const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToVerify(tx, found.link.estimateId))
+    const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToVerify(tx, principal, found.link.estimateId))
 
     const verdict = await verifyBoundChallengeOnAuthPlane(
       deps.db,

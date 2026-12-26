@@ -282,6 +282,15 @@ describe('how many visits one customer may hold', () => {
     expect((await book(ahmed, { scheduledDate: open[3], startMinute: 600 })).status).toBe(201)
   })
 
+  it('counts the visits held at every branch', async () => {
+    const branch = '01J00000000000000000BRANCH'
+    await admin(sql`insert into branches (id, org_id, name) values (${branch}, ${SEED.orgId}, 'Olaya Branch')`)
+    for (const day of [0, 1, 2]) await book(ahmed, { scheduledDate: open[day] })
+    await admin(sql`update appointments set branch_id = ${branch} where customer_name = 'Ahmed Al-Rashid' and scheduled_date = ${open[0]} and status = 'awaiting'`)
+    expect(await held(ahmed)).toEqual({ held: 3, max: 3 })
+    expect((await book(ahmed, { scheduledDate: open[3] })).status).toBe(422)
+  })
+
   it('does not count a visit whose time has passed', async () => {
     for (const day of [0, 1, 2]) await book(ahmed, { scheduledDate: open[day] })
     await admin(sql`update appointments set scheduled_date = scheduled_date - 30

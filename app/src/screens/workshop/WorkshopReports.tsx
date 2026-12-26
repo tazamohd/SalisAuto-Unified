@@ -99,7 +99,7 @@ export function WorkshopReports() {
   const techColumns: Column<Technician>[] = [
     { header: 'Technician', cell: (tech) => tech.name },
     { header: 'Specialty', cell: (tech) => tech.specialty || '—' },
-    { header: 'Active Jobs', cell: (tech) => <span className="font-mono">{tech.jobs}</span> },
+    { header: 'Active Jobs', cell: (tech) => <span className="font-mono">{tech.jobs ?? '—'}</span> },
     { header: 'Rating', cell: (tech) => <span className="font-mono font-semibold">{tech.rating || '—'}</span> },
   ]
 
@@ -257,7 +257,7 @@ export function WorkshopReports() {
                   trailing={<span className="font-mono text-[13px] font-bold text-heading">{tech.rating || '—'}</span>}
                 />
                 <MobileCardRow label={t('Specialty')} value={tech.specialty || '—'} />
-                <MobileCardRow label={t('Active Jobs')} value={<span className="font-mono">{tech.jobs}</span>} />
+                <MobileCardRow label={t('Active Jobs')} value={<span className="font-mono">{tech.jobs ?? '—'}</span>} />
               </>
             )}
           />

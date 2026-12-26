@@ -81,7 +81,7 @@ export function DashboardMain() {
     { header: '#', cell: (tech) => <span className="font-mono text-muted">{tech.rank}</span>, code: true },
     { header: 'Technician', cell: (tech) => <span className="font-medium text-heading">{tech.name}</span> },
     { header: 'Specialty', cell: (tech) => (tech.specialty ? t(tech.specialty) : '—') },
-    { header: 'Active Jobs', cell: (tech) => <span className="font-mono" dir="ltr">{tech.jobs}</span> },
+    { header: 'Active Jobs', cell: (tech) => <span className="font-mono" dir="ltr">{tech.jobs ?? '—'}</span> },
     { header: 'Rating', cell: (tech) => <span className="font-mono font-semibold text-heading" dir="ltr">{tech.rating || '—'}</span> },
   ]
 
@@ -212,7 +212,7 @@ export function DashboardMain() {
               />
               <MobileCardRow label={t('Specialty')}>{tech.specialty ? t(tech.specialty) : '—'}</MobileCardRow>
               <MobileCardRow label={t('Active Jobs')}>
-                <span className="font-mono" dir="ltr">{tech.jobs}</span>
+                <span className="font-mono" dir="ltr">{tech.jobs ?? '—'}</span>
               </MobileCardRow>
             </>
           )}

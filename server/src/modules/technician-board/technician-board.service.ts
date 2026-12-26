@@ -61,7 +61,9 @@ export async function technicianBoard(tx: Tx, principal: Principal): Promise<Tec
       id: person.id,
       name: person.name,
       specialty: person.specialty,
-      activeJobs: Number(person.active_jobs),
+      /* Row-level security hides a colleague's cards from an own-scope reader,
+       * so their count would be a false zero. */
+      activeJobs: wholeGarage || person.user_id === principal.userId ? Number(person.active_jobs) : null,
       state: seesAttendance
         ? rules.technicianBoardState({
             shift: shift && !shift.stale ? shift.status : null,

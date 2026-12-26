@@ -1,9 +1,10 @@
 /** Derivations the collection presenters and `augment` hooks share: partner
  *  resolution (finance F1-05) and the time & attendance value normalisers. */
-import { and, inArray, isNull, or } from 'drizzle-orm'
+import { and, inArray, isNull, notInArray, or, sql } from 'drizzle-orm'
 import { BAY_OCCUPYING_STAGES } from '@salis/contract'
 import * as s from '../db/schema'
 import type { Tx } from '../db/tenant'
+import { NOT_OPEN_STATUSES } from '../modules/technician-jobs/technician-jobs.repository'
 import type { DbRow } from './types'
 
 /* ── finance F1-05: partner resolution for presenters ── */
@@ -94,6 +95,46 @@ export async function withAssignedTechNames(tx: Tx, rows: DbRow[]): Promise<DbRo
 
 export const assignedTechNameOfRow = (row: object): string | null =>
   (row as { assignedTechName?: string | null }).assignedTechName ?? null
+
+/** Each technician's open job cards, counted from the cards assigned to them
+ *  (LIVE-D07).
+ *
+ *  The rule is the technician's own job summary's (4.3.1): a card that is not
+ *  completed, delivered or cancelled. One rule, so the directory, the reports
+ *  and the technician's own page cannot disagree about how busy somebody is.
+ *  `technicians.active_jobs` is a stored number nothing ever updated, and is
+ *  no longer read.
+ *
+ *  The count is taken under the caller's own row-level security. A technician
+ *  sees only their own cards, so the count of a colleague would come out as a
+ *  false zero: it is `null` instead, which the screens show as a dash. */
+export async function withOpenJobCounts(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {
+  const ids = rows.map((row) => String(row.id))
+  if (ids.length === 0) return rows
+  const [viewer] = (await tx.execute(
+    sql`select app_scope() as scope, app_user() as "userId"`,
+  )) as unknown as Array<{ scope: string | null; userId: string | null }>
+  const ownOnly = viewer?.scope === 'own' || viewer?.scope === 'assigned'
+  const found = await tx
+    .select({ techId: s.jobCards.assignedTechId, open: sql<number>`count(*)::int` })
+    .from(s.jobCards)
+    .where(
+      and(
+        inArray(s.jobCards.assignedTechId, ids),
+        isNull(s.jobCards.deletedAt),
+        notInArray(s.jobCards.status, [...NOT_OPEN_STATUSES]),
+      ),
+    )
+    .groupBy(s.jobCards.assignedTechId)
+  const openById = new Map(found.map((row) => [String(row.techId), row.open]))
+  return rows.map((row) => ({
+    ...row,
+    openJobs: ownOnly && row.userId !== viewer?.userId ? null : (openById.get(String(row.id)) ?? 0),
+  }))
+}
+
+export const openJobsOfRow = (row: object): number | null =>
+  (row as { openJobs?: number | null }).openJobs ?? null
 
 /** Who recorded each quality check, by name: the row holds the person's id, and
  *  a role that reads the check may hold no staff list to look it up in. */

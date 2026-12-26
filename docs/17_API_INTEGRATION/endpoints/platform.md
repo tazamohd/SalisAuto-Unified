@@ -50,12 +50,12 @@
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
-| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 9 | `server/src/routes/public-approval.ts` |
+| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 11 | `server/src/routes/public-approval.ts` |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 5 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 5 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 5 | `server/src/routes/public.ts` |
 | GET | `/api/v1/public/vehicle-history/:token` | — | public | — | — | 1 | `server/src/routes/public-vehicle-history.ts` |
 | GET | `/api/v1/public/waiting-room/:token` | — | public | — | — | 1 | `server/src/routes/public-waiting-room.ts` |

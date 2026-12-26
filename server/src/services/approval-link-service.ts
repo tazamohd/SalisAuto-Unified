@@ -104,7 +104,12 @@ export async function issueLink(
   issuerId: string | null = principal.userId,
 ): Promise<IssuedLink> {
   const [estimate] = await tx
-    .select({ id: estimates.id, version: estimates.version, customerId: estimates.customerId })
+    .select({
+      id: estimates.id,
+      version: estimates.version,
+      customerId: estimates.customerId,
+      branchId: estimates.branchId,
+    })
     .from(estimates)
     .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
     .limit(1)
@@ -139,7 +144,9 @@ export async function issueLink(
   await tx.insert(approvalLinks).values({
     id,
     orgId: principal.orgId,
-    branchId: principal.branchId,
+    /* The estimate's branch, not the issuer's: the public page opens under the
+     * link's branch, so a link stamped with another one finds no estimate. */
+    branchId: estimate.branchId ?? principal.branchId,
     estimateId: estimate.id,
     estimateVersion: estimate.version,
     /* The customer the link is *for* — the estimate's own customer, never the

@@ -13,7 +13,8 @@ import { BoardPage } from '@/components/shell/BoardPage'
 import { ListToolbar } from '@/components/shell/ListPage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
+import { averageOpenJobs } from '@/lib/technician-load'
 import { rowId } from '../registry/writes'
 import { TechnicianFormModal } from '../registry/TechnicianFormModal'
 import { TechnicianProfile } from './TechnicianProfile'
@@ -41,7 +42,7 @@ export function TechnicianManagement() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
-  const { data: techs = [], isLoading, isError, error, refetch } = useCollection('technicians')
+  const { data: techs = [], isLoading, isError, error, refetch } = useWholeCollection('technicians')
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Tech | null>(null)
@@ -56,7 +57,7 @@ export function TechnicianManagement() {
 
   const stats = useMemo(() => {
     const total = techs.length
-    const avgJobs = total ? techs.reduce((sum, x) => sum + (x.jobs ?? 0), 0) / total : 0
+    const avgJobs = averageOpenJobs(techs)
     /* `present()` serves `rating` as a string, and an unrated technician as
      * `''` rather than null (server/src/registry.ts). `Number('')` is 0, not
      * NaN, so parsing first and filtering NaN would count every unrated
@@ -98,7 +99,7 @@ export function TechnicianManagement() {
   const columns: Column<Tech>[] = [
     { header: 'Name', cell: (x) => <span className="font-semibold text-heading">{x.name}</span> },
     { header: 'Specialty', cell: (x) => (x.specialty ? t(x.specialty) : '—') },
-    { header: 'Active Jobs', cell: (x) => x.jobs ?? 0 },
+    { header: 'Active Jobs', cell: (x) => x.jobs ?? '—' },
     {
       header: 'Rating',
       cell: (x) =>

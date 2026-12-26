@@ -252,10 +252,11 @@ const STATE: Record<NonNullable<TechnicianBoardRow['state']>, { label: string; t
 }
 
 /** What to call a technician: what they are doing when the reader may see it,
- *  otherwise what the job cards alone say. */
-export function technicianStatus(row: TechnicianBoardRow): { label: string; tone: StatusTone } {
+ *  otherwise what the job cards alone say. Null when the reader may see neither. */
+export function technicianStatus(row: TechnicianBoardRow): { label: string; tone: StatusTone } | null {
   if (row.state) return STATE[row.state]
   if (row.bay) return { label: 'In a bay', tone: 'done' }
+  if (row.activeJobs === null) return null
   return { label: row.activeJobs > 0 ? 'Has jobs' : 'No active job', tone: 'neutral' }
 }
 
@@ -301,7 +302,7 @@ function TechnicianLine({ row }: { row: TechnicianBoardRow }) {
           aria-hidden="true"
           className={cn(
             'flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-            status.tone === 'done' ? 'bg-salis-blue text-white' : 'bg-chip text-heading',
+            status?.tone === 'done' ? 'bg-salis-blue text-white' : 'bg-chip text-heading',
           )}
         >
           {initials(row.name)}
@@ -309,7 +310,7 @@ function TechnicianLine({ row }: { row: TechnicianBoardRow }) {
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-heading">{row.name}</span>
-            <StatusChip tone={status.tone}>{t(status.label)}</StatusChip>
+            {status ? <StatusChip tone={status.tone}>{t(status.label)}</StatusChip> : null}
           </span>
           <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
             <span>{row.specialty ? t(row.specialty) : t('Technician')}</span>
@@ -370,7 +371,8 @@ export function UnassignedQueue({
   const [done, setDone] = useState<string | null>(null)
   const statusOf = (id: string) => {
     const row = technicians.find((technician) => technician.id === id)
-    return row ? t(technicianStatus(row).label) : undefined
+    const status = row ? technicianStatus(row) : null
+    return status ? t(status.label) : undefined
   }
 
   return (

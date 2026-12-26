@@ -1,7 +1,8 @@
 /** Every query behind a customer booking their own visit. Each takes the
- *  caller's `tx`, opened by `withTenant()`: under the `self` scope `r_self`
- *  leaves only the customer's own car, their own record and their own branch,
- *  so another customer's id finds nothing. */
+ *  caller's `tx`, opened by `withTenant()`: under the `self` scope the
+ *  database leaves only the customer's own cars and visits, at every branch,
+ *  their own record and the branch they are registered at, so another
+ *  customer's id finds nothing. */
 import { and, asc, count, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm'
 import { appointments, branches, customers, services, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
@@ -81,7 +82,8 @@ export async function findHeldVisit(
   return row
 }
 
-/** How many visits this customer still has to come, waiting or confirmed. */
+/** How many visits this customer still has to come, waiting or confirmed, at
+ *  every branch. */
 export async function countOpenVisits(
   tx: Tx,
   customerId: string,

@@ -926,7 +926,7 @@
     {
       "path": "16_SYSTEM_DESIGN/DATA_ACCESS_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 12951,
+      "bytes": 12945,
       "lines": 198,
       "type": "GENERATED",
       "archived": false,
@@ -1080,7 +1080,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/appointments.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 7003,
+      "bytes": 7004,
       "lines": 65,
       "type": "GENERATED",
       "archived": false,
@@ -1267,7 +1267,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 37400,
+      "bytes": 37401,
       "lines": 279,
       "type": "GENERATED",
       "archived": false,
@@ -1311,7 +1311,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/platform.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 6867,
+      "bytes": 6868,
       "lines": 76,
       "type": "GENERATED",
       "archived": false,
@@ -1421,8 +1421,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/technicians.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 4954,
-      "lines": 54,
+      "bytes": 5759,
+      "lines": 59,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 65046,
-      "lines": 878,
+      "bytes": 65113,
+      "lines": 879,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,7 +1542,7 @@
     {
       "path": "19_SECURITY/SECURITY_ARCHITECTURE.md",
       "section": "19_SECURITY",
-      "bytes": 13410,
+      "bytes": 13559,
       "lines": 149,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1553,8 +1553,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 189154,
-      "lines": 1554,
+      "bytes": 210165,
+      "lines": 1662,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1718,8 +1718,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32155,
-      "lines": 441,
+      "bytes": 32535,
+      "lines": 446,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1751,7 +1751,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 33108,
+      "bytes": 33109,
       "lines": 553,
       "type": "GENERATED",
       "archived": false,
@@ -1828,7 +1828,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 40205,
+      "bytes": 40207,
       "lines": 679,
       "type": "GENERATED",
       "archived": false,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 119586,
-      "lines": 1425,
+      "bytes": 119979,
+      "lines": 1429,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 497066,
-      "lines": 1164,
+      "bytes": 497565,
+      "lines": 1168,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9803,8 +9803,8 @@
     {
       "path": "tasks/07-workshop-jobs-and-approvals.md",
       "section": "tasks",
-      "bytes": 132860,
-      "lines": 1308,
+      "bytes": 135639,
+      "lines": 1318,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

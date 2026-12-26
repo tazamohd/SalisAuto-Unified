@@ -883,10 +883,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "OEM Software Subscriptions": "اشتراكات برامج الشركات المصنّعة",
   "Of allocated": "من المخصَّص",
   "Seats In Use": "المقاعد المستخدمة",
-  "Average load": "متوسط الحِمل",
   "Bandar Al-Qahtani": "بندر القحطاني",
   "In this period": "في هذه الفترة",
-  "Jobs per Technician": "الأعمال لكل فني",
   "On strength": "على رأس العمل",
   "Yousef Al-Otaibi": "يوسف العتيبي",
   "Add Opportunity": "إضافة فرصة",
@@ -5543,4 +5541,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "You can always replace the keys of the same account. While payments are open or a refund is unfinished, you cannot remove the keys or move to another account.": "يمكنك دائمًا استبدال مفاتيح الحساب نفسه. ما دامت هناك مدفوعات مفتوحة أو استرداد غير مكتمل، لا يمكنك إزالة المفاتيح أو الانتقال إلى حساب آخر.",
   "After a move to another account, refund earlier payments from the old account’s Moyasar dashboard.": "بعد الانتقال إلى حساب آخر، استرد المدفوعات السابقة من لوحة تحكم «ميسر» للحساب القديم.",
   "Pay with mada, Visa or Mastercard.": "ادفع بمدى أو فيزا أو ماستركارد.",
+
+  /* ── LIVE-D07: technician load ── */
+  "General Service": "خدمة عامة",
+  "Open job cards assigned to each technician. Finished, cancelled and unassigned cards are not counted.": "بطاقات العمل المفتوحة المسندة إلى كل فني. لا تُحتسب البطاقات المنتهية أو الملغاة أو غير المسندة.",
 }

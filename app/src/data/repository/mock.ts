@@ -20,6 +20,7 @@ import type {
   WasteDisposalRow,
 } from '../compliance-types'
 import { type Collection, type EntityMeta, type Query, RepositoryError } from './types'
+import type { TechnicianRow } from './collections'
 import { deferredCollectionKey } from './deferred-fixtures'
 import type {
   ArrivalSignoffRow,
@@ -378,6 +379,37 @@ export const PART_ZONE_CODES: Readonly<Record<string, string>> = {
   'SP-SET-04': 'A2',
 }
 
+/** Who each demo job card is assigned to, by job code (LIVE-D07).
+ *
+ *  Mirrored by `JOB_TECHNICIANS` in `server/scripts/seed.ts`;
+ *  `server/tests/repository-swap.test.ts` compares the two row for row. */
+const JOB_TECHNICIANS: Readonly<Record<string, string>> = {
+  A3F8B2C1: 'Saeed Al-Zahrani',
+  B7E4D9A2: 'Yousef Al-Otaibi',
+  C2A9F4E3: 'Bandar Al-Qahtani',
+  D8C1B6F4: 'Faisal Al-Harbi',
+  E5D7A3B5: 'Nasser Al-Dosari',
+}
+
+const JOB_FIXTURE = T.JOBS.map((job) => ({ ...job, assignedTechName: JOB_TECHNICIANS[job.id] ?? null }))
+
+/** The demo technicians. The design bundle lists four and types a job count
+ *  beside each that no job card backs, and its appointment board names three
+ *  more people who are not on that list. Here the directory is everyone the
+ *  demo gives work to, and `jobs` is counted from the demo job cards under the
+ *  server's rule: not completed, delivered or cancelled. */
+export const TECHNICIAN_FIXTURE = [
+  ...T.TECHS,
+  ...[...new Set(T.APPOINTMENTS.map((appointment) => appointment.tech))]
+    .filter((name) => !T.TECHS.some((tech) => tech.name === name))
+    .map((name) => ({ name, specialty: 'General Service', rating: '' })),
+].map((tech) => ({
+  ...tech,
+  jobs: JOB_FIXTURE.filter(
+    (job) => job.assignedTechName === tech.name && !['completed', 'delivered', 'cancelled'].includes(job.st),
+  ).length,
+}))
+
 /** The eight training courses the fixture build serves (BLK-004).
  *
  *  Most collections new to BLK-004 ship an **empty** fixture, because
@@ -493,7 +525,7 @@ export const mockRepository: Repository = {
   invoices: fixture(T.INVOICES),
   invoiceLines: fixture(T.INVOICE_LINES),
   invoicePayments: fixture(T.INVOICE_PAYMENTS),
-  jobs: fixture(T.JOBS),
+  jobs: fixture(JOB_FIXTURE),
   appointments: fixture(T.APPOINTMENTS),
   estimates: fixture(T.ESTIMATES),
   /* No design fixture — declined job tracking is new (Sprint 1, P0). An empty
@@ -546,7 +578,7 @@ export const mockRepository: Repository = {
     T.PARTS.map((part) => ({ ...part, zoneCode: PART_ZONE_CODES[part.sku] ?? null }) as PartRow),
   ),
   warehouseZones: fixture<WarehouseZoneRow>(WAREHOUSE_ZONE_FIXTURE),
-  technicians: fixture(T.TECHS),
+  technicians: fixture<TechnicianRow>(TECHNICIAN_FIXTURE),
   services: fixture(T.SERVICES),
   /* The same eight, whole. The design gives them no time or price, so neither
    * is made up here. */

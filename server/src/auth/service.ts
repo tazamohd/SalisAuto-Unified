@@ -61,6 +61,7 @@ import {
   ensureEmployeeRecordForStaff,
   type EmployeeRecordOutcome,
 } from '../modules/staff-records/staff-records.service'
+import { linkTechnicianAccount } from '../writers/technician-writers'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -1903,6 +1904,7 @@ export function createAuthService(deps: AuthDeps) {
       const userId = ulid()
       const insertTechnician = async (tx: Tx) => {
         if (role !== 'technician') return
+        if (await linkTechnicianAccount(tx, principal, { userId, name, branchId: requestedBranchId })) return
         await tx.insert(technicians).values({
           id: ulid(),
           orgId: principal.orgId,

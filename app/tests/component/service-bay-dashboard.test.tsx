@@ -212,6 +212,16 @@ describe('ServiceBayDashboard', () => {
     expect(screen.queryByText(/Efficiency/)).toBeNull()
   })
 
+  it('shows no job status for a colleague whose job cards the reader may not see', async () => {
+    const row = { ...PERSON, state: null, currentJob: null, bay: null, efficiencyBps: null, activeJobs: null }
+    live.api = serve({ technicianBoard: async () => ({ ...TECHS, technicians: [row], totals: null }) })
+    const { ServiceBayDashboard } = await import('@/screens/workshop-ops/ServiceBayDashboard')
+    renderWithProviders(<ServiceBayDashboard />, { role: 'technician' })
+    expect(await screen.findByText('Brakes')).toBeInTheDocument()
+    expect(screen.queryByText('No active job')).toBeNull()
+    expect(screen.queryByText('Has jobs')).toBeNull()
+  })
+
   it('shows each technician’s state, the time on the job and their efficiency', async () => {
     const forgot = { ...PERSON, id: 'T2', name: 'Nawaf Al-Harbi', state: 'off', currentJob: null, bay: null, efficiencyBps: null, needsCorrection: true }
     live.api = serve({ technicianBoard: async () => ({ ...TECHS, technicians: [PERSON, forgot] }) })

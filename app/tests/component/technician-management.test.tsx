@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TechnicianManagement } from '@/screens/hr/TechnicianManagement'
-import { repository, type CollectionKey, type Collection } from '@/data/repository'
+import { RepositoryError, repository, type CollectionKey, type Collection } from '@/data/repository'
 import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
@@ -50,6 +50,48 @@ describe('TechnicianManagement (fixture build)', () => {
     expect(update).toHaveBeenCalledTimes(1)
     expect(update.mock.calls[0]![1]).toMatchObject({ specialty: 'Transmission' })
     update.mockRestore()
+  })
+
+  it('sends an emptied specialization, and asks for nothing the list does not hold', async () => {
+    await seed({ name: 'Clears It', specialty: 'Electrical', jobs: 0, rating: '' })
+    const update = vi.spyOn(repository.technicians, 'update').mockImplementation(async (_id, patch) => patch as never)
+    const user = userEvent.setup()
+    renderWithProviders(<TechnicianManagement />, { role: 'owner' })
+    await user.click(await screen.findByText('Clears It'))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getAllByRole('textbox')).toHaveLength(2)
+    await user.clear(within(dialog).getByLabelText(/^Specialization/))
+    await user.click(within(dialog).getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    expect(update.mock.calls[0]![1]).toEqual({ name: 'Clears It', specialty: '' })
+    update.mockRestore()
+  })
+
+  it('says in Arabic why a name or a removal is refused', async () => {
+    await seed({ name: 'Refused Tech', specialty: 'Engine', jobs: 1, rating: '' })
+    const messages = (ar: string) => ({ messages: { en: 'English reason', ar } })
+    const update = vi
+      .spyOn(repository.technicians, 'update')
+      .mockRejectedValue(new RepositoryError('rule_violated', 'English reason', { field: 'name', ...messages('الاسم مستخدم') }))
+    const remove = vi
+      .spyOn(repository.technicians, 'delete')
+      .mockRejectedValue(new RepositoryError('conflict', 'English reason', messages('لديه عمل قائم')))
+    const user = userEvent.setup()
+    renderWithProviders(<TechnicianManagement />, { role: 'owner', language: 'ar' })
+    await user.click(await screen.findByText('Refused Tech'))
+    const dialog = await screen.findByRole('dialog')
+    const name = within(dialog).getByLabelText(/^اسم الفني/)
+    await user.type(name, ' 2')
+    await user.click(within(dialog).getByRole('button', { name: 'حفظ التغييرات' }))
+    await waitFor(() => expect(name).toHaveAccessibleDescription(/الاسم مستخدم/))
+
+    await user.click(within(dialog).getByRole('button', { name: 'حذف' }))
+    const confirm = (await screen.findAllByRole('button', { name: 'حذف' })).at(-1)!
+    await user.click(confirm)
+    expect(await screen.findByText(/لديه عمل قائم/)).toBeInTheDocument()
+    expect(screen.queryByText('English reason')).toBeNull()
+    update.mockRestore()
+    remove.mockRestore()
   })
 
   it('excludes an unrated technician from Avg Rating rather than scoring it zero', async () => {

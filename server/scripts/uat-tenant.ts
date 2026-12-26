@@ -509,9 +509,9 @@ export async function generateUatTenant(db: Database, options: UatTenantOptions)
      * scope resolves `assigned_tech_id` through, F-015) plus two colleagues. */
     const techUser = users.find((u) => u.role === 'technician')!
     const techRows = [
-      row({ name: techUser.name, specialty: 'General Service', activeJobs: 3, userId: techUser.id }),
-      row({ name: 'UAT Technician Two', specialty: 'Electrical', activeJobs: 0 }),
-      row({ name: 'UAT Technician Three', specialty: 'Brakes & Suspension', activeJobs: 0 }),
+      row({ name: techUser.name, specialty: 'General Service', userId: techUser.id }),
+      row({ name: 'UAT Technician Two', specialty: 'Electrical' }),
+      row({ name: 'UAT Technician Three', specialty: 'Brakes & Suspension' }),
     ]
     await tx.insert(s.technicians).values(techRows)
     track('technicians', techRows.map((r) => r.id))
