@@ -15,6 +15,7 @@ import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
 import { assertActivatable } from '../workflow/runner'
 import { checkJobDeletable, checkPromisedTime } from '@salis/contract/rules'
 import {
+  fieldHidden,
   canWorkflowTransition,
   workflowCreate,
   workflowUpdate,
@@ -151,6 +152,7 @@ import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fie
 import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
+import { assignEmployeeNumber } from '../modules/staff-records/staff-records.service'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -217,6 +219,10 @@ import {
   requireCatalogEditor,
 } from '../modules/service-catalog/service-catalog.service'
 import { TAX_WRITERS } from './tax-writers'
+import {
+  assertCompletionRemovable,
+  issueFromCompletion,
+} from '../modules/certifications/certifications.service'
 import { PAYMENT_WRITERS } from './payment-writers'
 
 export interface WriteContext {
@@ -253,6 +259,10 @@ export interface Writer {
     input: Record<string, unknown>,
     rows: readonly Record<string, unknown>[],
   ): Promise<void>
+  /** Runs once in a bulk delete, before the first row is read or deleted, with
+   *  the ids as sent. For a writer that must take its row locks in one order,
+   *  as `beforeBulkUpdate` does. */
+  beforeBulkDelete?(ctx: WriteContext, ids: readonly string[]): Promise<void>
   /** Writes the row's child rows, in the same transaction, once the row
    *  itself is written — the one thing `toColumns` cannot do, because on a
    *  create the row a child's foreign key names does not exist yet. Runs after
@@ -968,10 +978,12 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'employment',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
+      if (value.salaryHalalas !== undefined) assertMayWritePay(ctx.principal)
       /* The server assigns the employee number when one is not supplied, so a
-       * screen never invents it — `EMP-0001`, sequential within the tenant. */
+       * screen never invents it — `EMP-0001`, after the highest number the
+       * tenant holds, by the rule a staff login's record is numbered with. */
       if (!existing && !value.employeeNumber) {
-        value.employeeNumber = await nextEmployeeNumber(ctx.tx)
+        value.employeeNumber = await assignEmployeeNumber(ctx.tx, ctx.principal.orgId)
       }
       return value
     },
@@ -1014,6 +1026,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: payrollLineCreate,
     update: payrollLineUpdate,
     async toColumns(input, ctx, existing) {
+      assertMayWritePay(ctx.principal)
       const value = { ...input } as Record<string, unknown>
 
       if (!existing) {
@@ -1047,6 +1060,7 @@ const RAW_WRITERS: Record<string, Writer> = {
      * The run is read whether or not it is itself soft-deleted, so an orphaned
      * draft line stays deletable. */
     async beforeDelete(ctx, existing) {
+      assertMayWritePay(ctx.principal)
       const [run] = await ctx.tx
         .select({ status: payrollRuns.status })
         .from(payrollRuns)
@@ -1105,7 +1119,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'trainingCourse',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing && !value.code) value.code = await nextCourseCode(ctx.tx)
+      if (!existing && !value.code) value.code = await nextCourseCode(ctx.tx, ctx.principal.orgId)
       if ('status' in value) {
         const status = value.status
         /* `publishedAt` is when the course first went into the catalogue, so a
@@ -1170,7 +1184,10 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
 
         const employeeId = String(value.employeeId)
-        value.employeeName = (await loadEmployee(ctx.tx, employeeId)).name
+        const employee = await loadEmployee(ctx.tx, employeeId)
+        value.employeeName = employee.name
+        /* The employee's branch, not the caller's, as for a payroll line. */
+        value.branchId = employee.branchId
 
         const [duplicate] = await ctx.tx
           .select({ id: trainingEnrolments.id })
@@ -1189,9 +1206,28 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
 
       if ('status' in value) {
+        if (existing?.status === 'completed' && value.status !== 'completed') {
+          await assertCompletionRemovable(ctx.tx, ctx.principal, String(existing.id))
+        }
         value.completedAt = value.status === 'completed' ? new Date() : null
       }
       return value
+    },
+    /* Deleting a completion takes it back as surely as editing it does. */
+    async beforeDelete(ctx, existing) {
+      await assertCompletionRemovable(ctx.tx, ctx.principal, String(existing.id))
+    },
+    /* The certificate a completion earns, issued once (0210). After the write,
+     * because its foreign key names the enrolment. */
+    async afterWrite(ctx, row, _input, existing) {
+      if (row.status !== 'completed' || existing?.status === 'completed') return
+      await issueFromCompletion(ctx.tx, ctx.principal, {
+        id: String(row.id),
+        courseCode: String(row.courseCode),
+        employeeId: String(row.employeeId),
+        employeeName: String(row.employeeName),
+        completedAt: row.completedAt as Date,
+      })
     },
   },
 
@@ -2167,6 +2203,14 @@ function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<strin
   return guarded
 }
 
+/** A role that is not given pay may not set it either, whatever grant an
+ *  organization adds: it would be writing over a figure it cannot read. */
+function assertMayWritePay(principal: Principal): void {
+  if (fieldHidden('Employee salary', principal.role)) {
+    throw forbidden('Your role cannot see salaries, so it cannot change pay.', { en: 'Your role cannot see salaries, so it cannot change pay.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير الأجور.' })
+  }
+}
+
 /** The writers the generic collection router uses (`collections.ts` reads
  *  `WRITERS[def.key]`), with the lifecycle guard applied. */
 export const WRITERS: Readonly<Record<string, Writer>> = guardLifecycles(RAW_WRITERS)
@@ -2303,16 +2347,12 @@ async function nextZoneCode(tx: Tx): Promise<string> {
  *  catalogue code of its own (BLK-004). Counted rather than guessed, so two
  *  courses never collide on the unique `(org_id, code)` constraint that every
  *  `training_enrolments.course_code` references. */
-async function nextCourseCode(tx: Tx): Promise<string> {
+async function nextCourseCode(tx: Tx, orgId: string): Promise<string> {
+  /* Held to the end of the transaction, so two courses saved at once do not
+   * count the same rows. */
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'training-courses:' + orgId}))`)
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(trainingCourses)
   return `TRN-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
-}
-
-/** The next `EMP-0001` within the tenant. Counted, not a placeholder, so two
- *  employees never collide on the unique `(org_id, employee_number)` index. */
-async function nextEmployeeNumber(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(employees)
-  return `EMP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
 /** Loads a payroll run the caller may see and refuses a line write against one

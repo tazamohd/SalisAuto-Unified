@@ -583,13 +583,13 @@ check-in requires a walkaround photo (D-090) or a recorded exterior condition
 needs approval (D-093), which roles may assign a job card and set its expected
 duration (D-094), whether a missing duration is auto-filled from this garage's
 own median for that service (D-095), and which roles may approve a technician's
-request for more parts (D-096). **If you do nothing:** check-in proceeds with no
+request for more parts (D-096, decided on 26 December 2026: a new workshop starts
+with owner, manager and storekeeper). **If you do nothing:** check-in proceeds with no
 photo and no condition record, no add-ons are suggested, late arrivals are not
 separately gated, the assign route is governed by the `jobcards:e` permission
-alone, nothing is auto-filled — and, the one that bites, **no part request can
-be decided at all**: the approve and decline routes refuse and name D-096. That
-last default blocks a real workflow rather than merely omitting a feature, so
-D-096 is the key in this group to set first. One rule is fixed regardless: the
+alone, nothing is auto-filled. A workshop created before the D-096 decision has no
+approvers until the defaults backfill runs or it sets its own list; until then the
+approve and decline routes refuse and name D-096. One rule is fixed regardless: the
 technician who requested the parts may never approve their own request,
 whatever role they hold.
 *Source: `project-control/DECISIONS.md` rows D-090 through D-096.*

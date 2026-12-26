@@ -9,7 +9,7 @@ import { renderScreen } from './helpers/render'
  *  page-size ceiling, and the count is the server's total, which can be larger
  *  than the rows one request returns.
  */
-const { list } = vi.hoisted(() => ({ list: vi.fn() }))
+const { list, technicians } = vi.hoisted(() => ({ list: vi.fn(), technicians: vi.fn() }))
 
 function job(code: string, stage: string, st = 'in_progress') {
   return { id: code, _id: `01${code}`, cust: `Customer ${code}`, veh: `Vehicle ${code}`, svc: 'repair', st, pr: 'medium', stage }
@@ -24,7 +24,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
     repository: {
       ...actual.repository,
       jobs: { ...actual.repository.jobs, list },
-      technicians: { ...actual.repository.technicians, list: async () => ({ rows: [], page: { page: 1, pageSize: 200, total: 0, totalPages: 1 } }) },
+      technicians: { ...actual.repository.technicians, list: technicians },
     },
   }
 })
@@ -79,5 +79,25 @@ describe('FloorBoard (live API)', () => {
     renderScreen(FloorBoard, { role: 'manager' })
     const card = (await screen.findByText('Vehicle JC-C1')).closest('a')!
     expect(card).toHaveAttribute('href', '/job-card-detail?id=JC-C1')
+  })
+
+  it('names the technician from the card, for a role that may not read the technician list', async () => {
+    list.mockImplementation(async (query: { filter?: { stage?: string } }) => {
+      const rows =
+        query.filter?.stage === 'repair'
+          ? [
+              { ...job('JC-R1', 'repair'), assignedTechId: '01TECH', assignedTechName: 'Saeed Al-Zahrani' },
+              { ...job('JC-R2', 'repair'), assignedTechId: null, assignedTechName: null },
+            ]
+          : []
+      return { rows, page: { page: 1, pageSize: 200, total: rows.length, totalPages: 1 } }
+    })
+    renderScreen(FloorBoard, { role: 'accountant' })
+
+    const card = (await screen.findByText('Vehicle JC-R1')).closest('a')!
+    expect(within(card).getByText('Saeed Al-Zahrani')).toBeInTheDocument()
+    const open = screen.getByText('Vehicle JC-R2').closest('a')!
+    expect(within(open).getByText('Unassigned')).toBeInTheDocument()
+    expect(technicians).not.toHaveBeenCalled()
   })
 })

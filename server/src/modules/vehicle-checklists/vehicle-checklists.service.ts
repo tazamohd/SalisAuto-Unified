@@ -10,9 +10,14 @@
  */
 import { ulid } from 'ulid'
 import {
+  CHECKLIST_HINT_MIN_ANSWERS,
+  CHECKLIST_HINT_MIN_PERCENT,
+  checklistAnswerConflict,
+  checklistPointGaps,
   mergeChecklistAnswers,
   tallyChecklist,
   type ChecklistAnswer,
+  type ChecklistGap,
   type ChecklistTemplateItem,
   type VehicleChecklistAnswerBody,
   type VehicleChecklistCreate,
@@ -23,10 +28,11 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
+import type { MediaStore } from '../../storage/media'
 import * as repo from './vehicle-checklists.repository'
-import type { ChecklistRow } from './vehicle-checklists.repository'
+import type { ChecklistPhotoRow, ChecklistRow } from './vehicle-checklists.repository'
 
-export type { ChecklistRow } from './vehicle-checklists.repository'
+export type { ChecklistPhotoRow, ChecklistRow } from './vehicle-checklists.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
@@ -43,19 +49,47 @@ function num(value: number | string | null | undefined): number {
   return typeof value === 'number' ? value : Number(value)
 }
 
-function refuseUnknownKeys(items: readonly ChecklistTemplateItem[], answers: readonly ChecklistAnswer[]): void {
-  const keys = new Set(items.map((item) => item.key))
-  const unknown = answers.find((answer) => !keys.has(answer.key))
-  if (unknown) throw badRequest(`"${unknown.key}" is not a point on this checklist.`, 'answers')
+/** Every answer must be to a point on this checklist, and carry only what that
+ *  point asks for. */
+function refuseMisfitAnswers(items: readonly ChecklistTemplateItem[], answers: readonly ChecklistAnswer[]): void {
+  const byKey = new Map(items.map((item) => [item.key, item]))
+  for (const answer of answers) {
+    const item = byKey.get(answer.key)
+    if (!item) throw badRequest(`"${answer.key}" is not a point on this checklist.`, 'answers')
+    const conflict = checklistAnswerConflict(item, answer)
+    if (conflict) {
+      throw badRequest(`"${answer.key}" takes no ${conflict === 'text' ? 'text' : 'reading'} with this answer.`, 'answers')
+    }
+  }
 }
 
-function outcome(items: readonly ChecklistTemplateItem[], answers: readonly ChecklistAnswer[], complete: boolean) {
+const GAP_WORDS: Record<Exclude<ChecklistGap, 'answer'>, string> = {
+  reading: 'a reading',
+  text: 'its text',
+  photo: 'its required photo',
+}
+
+function outcome(
+  items: readonly ChecklistTemplateItem[],
+  answers: readonly ChecklistAnswer[],
+  complete: boolean,
+  photographed: ReadonlySet<string>,
+) {
   const tally = tallyChecklist(items, answers)
   if (complete && tally.unanswered > 0) {
     throw ruleViolated(
       `${tally.unanswered} point${tally.unanswered === 1 ? ' is' : 's are'} still unanswered; a checklist is completed only when every point has a result.`,
       'answers',
     )
+  }
+  if (complete) {
+    const byKey = new Map(answers.map((answer) => [answer.key, answer]))
+    for (const item of items) {
+      const [gap] = checklistPointGaps(item, byKey.get(item.key), photographed.has(item.key))
+      if (gap && gap !== 'answer') {
+        throw ruleViolated(`"${item.label}" still needs ${GAP_WORDS[gap]} before this checklist can be completed.`, 'answers')
+      }
+    }
   }
   return tally
 }
@@ -94,10 +128,12 @@ export async function start(
     vehicleLabel = vehicleLabel || `${vehicle.makeModel} · ${vehicle.plate}`
   }
 
-  refuseUnknownKeys(items, body.answers)
+  refuseMisfitAnswers(items, body.answers)
   const answers = mergeChecklistAnswers(items, [], body.answers)
   const complete = body.complete === true
-  const tally = outcome(items, answers, complete)
+  /* Nothing can have been photographed yet: photos are added to a checklist
+   * that exists. A template that requires one cannot start completed. */
+  const tally = outcome(items, answers, complete, new Set())
 
   const row = await repo.insertChecklist(tx, {
     id: ulid(),
@@ -112,6 +148,7 @@ export async function start(
     answers,
     status: complete ? 'completed' : 'in_progress',
     passCount: tally.pass,
+    attentionCount: tally.attention,
     failCount: tally.fail,
     naCount: tally.na,
     completedAt: complete ? new Date() : null,
@@ -147,14 +184,15 @@ export async function recordAnswers(
     throw ruleViolated('This checklist is completed; its answers are the record.', 'status')
   }
   const items = before.items as ChecklistTemplateItem[]
-  refuseUnknownKeys(items, body.answers)
+  refuseMisfitAnswers(items, body.answers)
   const answers = mergeChecklistAnswers(items, before.answers as ChecklistAnswer[], body.answers)
   const complete = body.complete === true
-  const tally = outcome(items, answers, complete)
+  const tally = outcome(items, answers, complete, complete ? await repo.photographedKeys(tx, before.orgId, before.id) : new Set())
 
   const after = await repo.updateChecklistAtVersion(tx, before.id, before.version, {
     answers,
     passCount: tally.pass,
+    attentionCount: tally.attention,
     failCount: tally.fail,
     naCount: tally.na,
     status: complete ? 'completed' : 'in_progress',
@@ -176,7 +214,82 @@ export async function recordAnswers(
   return after
 }
 
+/* ──────────────────────────────────────────────────────────────── photos */
+
+/** Store a photo of one point. The checklist is locked first, so a photo can
+ *  neither land on a checklist that is being completed nor be missed by the
+ *  completion's own count of photographed points. */
+export async function addPhoto(
+  tx: Tx,
+  principal: Principal,
+  mediaStore: MediaStore,
+  id: string,
+  photo: { itemKey: string; mimeType: string; bytes: Buffer },
+  meta: AuditMeta = {},
+): Promise<ChecklistPhotoRow> {
+  const checklist = await repo.lockLiveChecklist(tx, id)
+  if (!checklist) throw notFound('Vehicle checklist')
+  if (checklist.status === 'completed') {
+    throw ruleViolated('This checklist is completed; its answers are the record.', 'status')
+  }
+  const item = (checklist.items as ChecklistTemplateItem[]).find((point) => point.key === photo.itemKey)
+  if (!item) throw badRequest('That is not a point on this checklist.', 'item')
+  const { storageKey, sizeBytes } = await mediaStore.save({
+    orgId: principal.orgId,
+    mimeType: photo.mimeType,
+    bytes: photo.bytes,
+  })
+  const row = await repo.insertChecklistPhoto(tx, {
+    id: ulid(),
+    orgId: principal.orgId,
+    branchId: checklist.branchId,
+    purpose: 'checklist',
+    vehicleChecklistId: checklist.id,
+    checklistItemKey: item.key,
+    jobCardId: checklist.jobCardId,
+    caption: item.label,
+    storageKey,
+    mimeType: photo.mimeType,
+    sizeBytes,
+    uploadedBy: principal.userId,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+  if (!row) throw notFound('Workshop photo')
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'create',
+    entity: 'workshop_photo',
+    entityId: row.id,
+    after: row,
+    ...meta,
+  })
+  return row
+}
+
 /* ────────────────────────────────────────────────────────────── summary */
+
+/** Each used template: how many checklists were started from it, and the point
+ *  most often answered "not applicable", when that is often enough to mention. */
+async function templateUsage(tx: Tx) {
+  const used = await repo.checklistsByTemplate(tx)
+  const skips = await repo.pointSkips(tx)
+  return used.map((row) => {
+    const [most] = skips
+      .filter(
+        (point) =>
+          point.template_id === row.template_id &&
+          point.answered >= CHECKLIST_HINT_MIN_ANSWERS &&
+          point.skipped * 100 >= point.answered * CHECKLIST_HINT_MIN_PERCENT,
+      )
+      .sort((a, b) => b.skipped / b.answered - a.skipped / a.answered || a.key.localeCompare(b.key))
+    return {
+      templateId: row.template_id,
+      checklists: num(row.checklists),
+      mostSkipped: most ? { key: most.key, skipped: num(most.skipped), answered: num(most.answered) } : null,
+    }
+  })
+}
 
 /** Counted over every checklist in scope (§A10), not a page of them. */
 export async function summary(tx: Tx) {
@@ -187,9 +300,12 @@ export async function summary(tx: Tx) {
     completed: num(totals?.completed),
     inProgress: num(totals?.in_progress),
     completedClean: num(totals?.clean),
+    /* Clean, attention only and with failures add up to `completed`. */
+    completedWithAttention: num(totals?.with_attention),
     completedWithFailures: num(totals?.with_failures),
     failedItems: num(totals?.failed_items),
     templates: num(templates?.total),
     activeTemplates: num(templates?.active),
+    byTemplate: await templateUsage(tx),
   }
 }

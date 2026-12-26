@@ -1,17 +1,18 @@
 {
-  "total": 472,
+  "total": 474,
   "counts": {
-    "DONE": 411,
+    "DONE": 405,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 9,
-    "FUTURE": 24
+    "FUTURE": 24,
+    "MVP GAP": 8
   },
   "scopeClasses": {
-    "MVP": 305,
+    "MVP": 307,
     "FULL": 139,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -59,7 +60,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 12,
       "dataBacked": 12,
-      "endpoints": 61
+      "endpoints": 66
     },
     {
       "capability": "CAP-BILLING",
@@ -99,7 +100,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 7,
       "dataBacked": 7,
-      "endpoints": 17
+      "endpoints": 24
     },
     {
       "capability": "CAP-CUSTOMERS",
@@ -139,15 +140,15 @@
       "scope": "NOT_FROZEN",
       "screens": 4,
       "dataBacked": 4,
-      "endpoints": 66
+      "endpoints": 83
     },
     {
       "capability": "CAP-HR",
       "slice": "MINIMUM_MECHANICS",
       "scope": "MVP_REQUIRED",
-      "screens": 12,
-      "dataBacked": 12,
-      "endpoints": 48
+      "screens": 13,
+      "dataBacked": 13,
+      "endpoints": 63
     },
     {
       "capability": "CAP-HR",
@@ -177,9 +178,9 @@
       "capability": "CAP-PLATFORM",
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
-      "screens": 52,
-      "dataBacked": 52,
-      "endpoints": 238
+      "screens": 53,
+      "dataBacked": 51,
+      "endpoints": 243
     },
     {
       "capability": "CAP-PLATFORM",
@@ -203,7 +204,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 40,
       "dataBacked": 40,
-      "endpoints": 18
+      "endpoints": 19
     },
     {
       "capability": "CAP-PORTALS",
@@ -275,7 +276,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 49,
       "dataBacked": 49,
-      "endpoints": 310
+      "endpoints": 318
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -296,13 +297,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 472,
-      "attributed": 472,
+      "total": 474,
+      "attributed": 474,
       "ok": true
     },
     "endpoints": {
-      "total": 1613,
-      "attributed": 1613,
+      "total": 1671,
+      "attributed": 1671,
       "ok": true
     },
     "surfaces": [

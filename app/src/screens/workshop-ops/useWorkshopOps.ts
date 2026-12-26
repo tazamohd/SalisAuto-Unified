@@ -3,6 +3,8 @@ import type { RepositoryError } from '@/data/repository'
 import {
   opsApi,
   type BayBoard,
+  type TechnicianBoard,
+  type UnassignedJobs,
   type ChecklistSummary,
   type LoanerSummary,
   type PartWarrantySettings,
@@ -31,7 +33,29 @@ function live<T>(key: string, read: (api: NonNullable<typeof opsApi>) => Promise
   }
 }
 
-export const useBayBoard = () => useQuery<BayBoard, RepositoryError>(live('bay-board', (api) => api.bayBoard()))
+/** The floor changes while the board is open, so its three reads repeat. */
+const FLOOR_REFRESH_MS = 60_000
+
+export const useTechnicianBoard = (allowed: boolean) => {
+  const read = live('technician-board', (api) => api.technicianBoard())
+  return useQuery<TechnicianBoard, RepositoryError>({
+    ...read,
+    enabled: read.enabled && allowed,
+    refetchInterval: FLOOR_REFRESH_MS,
+  })
+}
+
+export const useUnassignedJobs = () =>
+  useQuery<UnassignedJobs, RepositoryError>({
+    ...live('unassigned-jobs', (api) => api.unassignedJobs()),
+    refetchInterval: FLOOR_REFRESH_MS,
+  })
+
+export const useBayBoard = () =>
+  useQuery<BayBoard, RepositoryError>({
+    ...live('bay-board', (api) => api.bayBoard()),
+    refetchInterval: FLOOR_REFRESH_MS,
+  })
 export const useQcResults = () => useQuery<QcResults, RepositoryError>(live('qc-results', (api) => api.qcResults()))
 export const useQcSummary = () => useQuery<QcSummary, RepositoryError>(live('qc-summary', (api) => api.qcSummary()))
 export const useChecklistSummary = () =>

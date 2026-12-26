@@ -7,6 +7,7 @@ import type { VisionScorer } from '../../integrations/vision'
 import type { MediaStore } from '../../storage/media'
 import { registerLoanerRoutes } from './loaners'
 import { registerServiceBayRoutes } from './service-bays'
+import { registerTechnicianBoardRoutes } from './technician-board'
 import { registerServiceTemplateRoutes } from './service-templates'
 import { registerTyreRoutes } from './tyres'
 import { registerVehicleChecklistRoutes } from './vehicle-checklists'
@@ -23,6 +24,7 @@ export interface WorkshopOpsDeps {
 
 export function registerWorkshopOpsRoutes(app: FastifyInstance, deps: WorkshopOpsDeps): void {
   registerServiceBayRoutes(app, deps)
+  registerTechnicianBoardRoutes(app, deps)
   registerWorkshopQcRoutes(app, deps)
   registerVehicleChecklistRoutes(app, deps)
   registerWalkaroundRoutes(app, deps)

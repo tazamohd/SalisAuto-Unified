@@ -13,6 +13,17 @@ const table = JSON.parse(
 ) as Record<string, string>
 const REDIRECTS = Object.entries(table).filter(([from]) => from.startsWith('/'))
 
+/** Each canonical screen's own page title. Not every one is drawn with the
+ *  shared `PageHeader`, so the spec reads the level-1 heading itself. */
+const TITLES: Record<string, RegExp> = {
+  '/customers': /^Customers/,
+  '/vehicles': /^Vehicles$/,
+  '/inventory': /^Inventory/,
+  '/dashboard': /^(Good (morning|afternoon|evening)|Dashboard)/,
+  '/settings': /^Settings$/,
+  '/profile': /^Profile$/,
+}
+
 test.describe('redirects', () => {
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'owner')
@@ -22,7 +33,9 @@ test.describe('redirects', () => {
     test(`${from} → ${to}`, async ({ page }) => {
       await gotoReady(page, from)
       await expect(page).toHaveURL(new RegExp(`${to.replace(/\//g, '\\/')}(\\?|#|$)`))
-      await expect(page.getByTestId('page-header-title').first()).toBeVisible()
+      const title = TITLES[to]
+      expect(title, `add the page title of ${to} to TITLES`).toBeDefined()
+      await expect(page.getByRole('heading', { level: 1, name: title! })).toBeVisible()
       // `replace`, so the back button never lands on the loser.
       const depth = await page.evaluate(() => window.history.length)
       expect(depth).toBeLessThanOrEqual(2)

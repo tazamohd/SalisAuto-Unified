@@ -22997,9 +22997,49 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "captured_halalas": {
+          "name": "captured_halalas",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "receipt_code": {
+          "name": "receipt_code",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checked_at": {
+          "name": "checked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
+        "gateway_payments_one_open_idx": {
+          "name": "gateway_payments_one_open_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "invoice_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "status = 'initiated' AND deleted_at IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "gateway_payments_invoice_idx": {
           "name": "gateway_payments_invoice_idx",
           "columns": [
@@ -23135,7 +23175,7 @@
           "name": "credit_note_id",
           "type": "varchar(26)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "idempotency_key": {
           "name": "idempotency_key",
@@ -23180,6 +23220,18 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checked_at": {
+          "name": "checked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -38193,7 +38245,7 @@
           "name": "cost_halalas",
           "type": "bigint",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "on_hand": {
           "name": "on_hand",
@@ -59383,6 +59435,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "e2e895f7-5fd3-4b2b-b869-e81646cc5af5",
+  "id": "e7e3c6d9-5e0b-476a-8c56-20d494bf26da",
   "prevId": "b65b0a2d-56cd-4799-9668-eba61fc46cad"
 }

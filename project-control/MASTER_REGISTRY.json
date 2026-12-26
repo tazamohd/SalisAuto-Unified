@@ -1,30 +1,31 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 472,
-    "product": 411,
+    "capabilities": 474,
+    "product": 406,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "rendered": 472,
+    "redirect": 7,
+    "rendered": 474,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 0,
+    "noBackend": 1,
     "dataBacked": 361,
-    "e2eCovered": 472,
-    "contentAsserted": 472,
+    "e2eCovered": 474,
+    "contentAsserted": 474,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 349,
-    "hasErrorState": 343,
-    "hasEmptyState": 352,
+    "hasLoadingState": 351,
+    "hasErrorState": 344,
+    "hasEmptyState": 354,
     "hasSuccessState": 95,
-    "axeSwept": 472,
+    "axeSwept": 474,
     "successStateOwed": 0,
-    "tabletVerified": 472,
-    "arabicVerified": 472,
+    "tabletVerified": 474,
+    "arabicVerified": 474,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -32,12 +33,12 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 239,
-    "crudUpdate": 77,
-    "crudDelete": 47,
+    "crudRead": 241,
+    "crudUpdate": 78,
+    "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 375
+    "productionReady": 369
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -2297,8 +2298,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "jobs"
+        "appointments"
       ],
       "crud": {
         "create": false,
@@ -2962,6 +2962,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/work/:id",
         "jobs"
       ],
       "crud": {
@@ -3414,16 +3415,14 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "services",
         "vehicles"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": false,
         "delete": false
@@ -13418,6 +13417,7 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
+        "reports/technician-kpis/day-lengths",
         "technicians"
       ],
       "crud": {
@@ -16557,18 +16557,19 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "reception/queue",
-        "waiting-room/displays"
+        "waiting-room/displays",
+        "waiting-room/displays/:id/revoke"
       ],
       "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
+        "create": true,
+        "read": true,
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -16926,7 +16927,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "technicians",
         "workshop/blocked-work"
       ],
       "crud": {
@@ -18279,6 +18279,156 @@
       "flags": []
     },
     {
+      "screenId": "D-Certifications",
+      "name": "Certifications",
+      "title": "Certifications",
+      "route": "/certifications",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "hr",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vx",
+        "hr:vcedax",
+        "accountant:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "employees",
+        "trainingCourses"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-My-Training",
+      "name": "My-Training",
+      "title": "My-Training",
+      "route": "/my-training",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "workshop",
+      "owner": "08",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": false,
+      "dataSource": [],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "IMPLEMENTED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": [
+        "NO_BACKEND"
+      ]
+    },
+    {
       "screenId": "D-Part-Detail",
       "name": "Part-Detail",
       "title": "Part-Detail",
@@ -18647,7 +18797,7 @@
         "superadmin:vedx",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -18698,7 +18848,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18807,7 +18957,7 @@
         "superadmin:vedx",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -18857,7 +19007,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18882,7 +19032,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -18931,7 +19081,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -19773,7 +19923,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -19822,7 +19972,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -21417,6 +21567,7 @@
       "dataBacked": true,
       "dataSource": [
         "serviceBays",
+        "technicians",
         "workshop/bays/board"
       ],
       "crud": {
@@ -21995,7 +22146,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -22045,7 +22196,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -24686,6 +24837,7 @@
       "dataBacked": true,
       "dataSource": [
         "technician-profile/me",
+        "technician-profile/me/kpis",
         "timeClockEntries"
       ],
       "crud": {
@@ -32558,7 +32710,7 @@
         "superadmin:vcedax",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -32608,7 +32760,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -32637,7 +32789,7 @@
         "superadmin:vedx",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "REDIRECT",
       "domain": "featuremap",
       "owner": "08–17",
       "source": [
@@ -32656,13 +32808,11 @@
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "DONE",
+      "errorState": "MISSING",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "user-preferences"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
         "read": false,
@@ -32686,7 +32836,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "PRODUCTION_READY",
+      "status": "REDIRECT",
       "blockers": [],
       "dependencies": [],
       "evidence": [],

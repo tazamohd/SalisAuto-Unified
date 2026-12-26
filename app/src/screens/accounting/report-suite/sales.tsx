@@ -21,7 +21,8 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '../ReportControls'
-import { inDateRange, rowDateIso } from '../reporting'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
+import { issuedInRange } from '../reporting'
 import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { useInvoicesSummary } from '../useFinanceReports'
 import { RevenueBoardView } from './revenue-board'
@@ -46,6 +47,7 @@ export function SalesReports() {
   const [status, setStatus] = useState<(typeof SALES_STATUSES)[number]>('all')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const timeZone = useWorkshopTimeZone()
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -54,8 +56,8 @@ export function SalesReports() {
       .filter((invoice) =>
         needle ? [invoice.id, invoice.cust].some((v) => String(v).toLowerCase().includes(needle)) : true,
       )
-      .filter((invoice) => inDateRange(rowDateIso(invoice as unknown as Record<string, unknown>, 'issuedAt'), from, to))
-  }, [invoices, query, status, from, to])
+      .filter((invoice) => issuedInRange(invoice as unknown as Record<string, unknown>, from, to, timeZone))
+  }, [invoices, query, status, from, to, timeZone])
 
   /* Each bar is one invoice's server-computed total — never a sum. */
   const largest = useMemo(

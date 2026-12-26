@@ -37,13 +37,14 @@ import { LiveOnlyNotice, failureText } from './bits'
  *  editable in place through `PATCH /portal/customer/profile` — the record the
  *  workshop actually reads, validated by the same contract the server parses.
  *
- *  The menu rows stay navigation: every destination is a real screen. And
- *  "Delete account" is an erasure request, not a deletion — the app files one
- *  through `POST /customer-app/erasure-requests` (the same `erasure_requests`
- *  flow the staff queue works), with a confirm dialog, and stops at "request
- *  submitted". Who may follow a request mid-flight is the access question 0105
- *  left open, so the app promises nothing about what happens next; rows are
- *  never deleted from the client. */
+ *  The menu rows stay navigation: every destination is a real screen.
+ *  "Delete account" (the shared `DeleteAccountSection`, mounted by the screen)
+ *  deletes the customer's own sign-in. Erasing what the *workshop* holds is a
+ *  different act and stays a request: `ProfileErasure` files one through
+ *  `POST /customer-app/erasure-requests` (the same `erasure_requests` flow the
+ *  staff queue works), with a confirm step, and stops at "request submitted".
+ *  Who may follow a request mid-flight is the access question 0105 left open,
+ *  so the app promises nothing about what happens next. */
 function profileFailureText(error: unknown, t: (s: string) => string): string | undefined {
   const status = (error as { status?: number } | null)?.status
   if (status === 401) return t('Your session has expired. Sign in again to see your account.')
@@ -82,7 +83,7 @@ export function ProfileErasure() {
         </div>
         <p className="m-0 text-pretty text-xs leading-[1.6] text-muted">
           {t(
-            'The workshop has your request to erase your account and personal data. They will confirm your identity before erasing anything, and the records the law requires them to keep stay kept.',
+            'The workshop has your request to erase your personal data. They will confirm your identity before erasing anything, and the records the law requires them to keep stay kept.',
           )}
         </p>
         <p className="m-0 text-pretty text-xs leading-[1.6] text-muted">
@@ -99,17 +100,17 @@ export function ProfileErasure() {
           <Icon name="UserMinus" size={18} />
         </span>
         <h2 id="profile-erasure-title" className="text-base font-bold text-heading">
-          {t('Delete account')}
+          {t('Erase the data your workshop holds')}
         </h2>
       </div>
       <p className="m-0 text-pretty text-xs leading-[1.6] text-muted">
         {t(
-          'This asks the workshop to erase your account and the personal data it holds. Nothing is deleted from here: the workshop confirms your identity first, and keeps the records the law requires — invoices, your service history.',
+          'This asks the workshop to erase the personal data it holds about you. It does not delete your sign-in. The workshop confirms your identity first, and keeps the records the law requires, such as invoices. Send this before you delete your account.',
         )}
       </p>
       {!confirming ? (
         <Button variant="outline" className="border-salis-orange text-salis-orange" onClick={() => setConfirming(true)}>
-          {t('Request account deletion')}
+          {t('Request data erasure')}
         </Button>
       ) : (
         <div className="flex flex-col gap-3">
@@ -278,7 +279,7 @@ export function CustomerAppAccount() {
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => submitEdit()} loading={save.isPending} disabled={save.isPending}>
+              <Button onClick={() => submitEdit()} loading={save.isPending}>
                 {t('Save changes')}
               </Button>
               <Button variant="ghost" onClick={() => setEditing(false)} disabled={save.isPending}>

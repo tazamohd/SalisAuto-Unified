@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 296,
-    "tenantScoped": 285,
-    "branchScoped": 278,
-    "softDelete": 276,
-    "versioned": 278,
-    "audited": 274,
+    "entities": 304,
+    "tenantScoped": 293,
+    "branchScoped": 286,
+    "softDelete": 284,
+    "versioned": 286,
+    "audited": 282,
     "withMoneyColumns": 88,
-    "rlsEnabled": 294,
-    "columns": 5437
+    "rlsEnabled": 302,
+    "columns": 5599
   },
   "entities": [
     {
@@ -496,6 +496,13 @@
         "REL-COMMISSION-LINES-ORG-ID",
         "REL-EMPLOYEE-COST-PROFILES-ORG-ID",
         "REL-EMPLOYEE-COST-LINES-ORG-ID",
+        "REL-SHIFT-TEMPLATES-ORG-ID",
+        "REL-ROTATION-PATTERNS-ORG-ID",
+        "REL-ROTATION-PATTERN-DAYS-ORG-ID",
+        "REL-ROTATION-ASSIGNMENTS-ORG-ID",
+        "REL-CERTIFICATE-TYPES-ORG-ID",
+        "REL-EMPLOYEE-CERTIFICATES-ORG-ID",
+        "REL-TRAINING-SESSIONS-ORG-ID",
         "REL-LEADS-ORG-ID",
         "REL-OPPORTUNITIES-ORG-ID",
         "REL-CAMPAIGNS-ORG-ID",
@@ -552,6 +559,7 @@
         "REL-DTC-CODES-ORG-ID",
         "REL-OEM-TOOLS-ORG-ID",
         "REL-KB-PROCEDURES-ORG-ID",
+        "REL-JOB-GUIDE-STEPS-ORG-ID",
         "REL-DIAG-STAGES-ORG-ID",
         "REL-DIAG-FINDINGS-ORG-ID",
         "REL-DIAG-PARTS-ORG-ID",
@@ -607,7 +615,8 @@
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS",
-        "TS-SERVER-TESTS-BACKFILL-ORG-DEFAULTS-TEST-TS"
+        "TS-SERVER-TESTS-BACKFILL-ORG-DEFAULTS-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-BOARD-TEST-TS"
       ]
     },
     {
@@ -1938,6 +1947,13 @@
         "REL-COMMISSION-LINES-BRANCH-ID",
         "REL-EMPLOYEE-COST-PROFILES-BRANCH-ID",
         "REL-EMPLOYEE-COST-LINES-BRANCH-ID",
+        "REL-SHIFT-TEMPLATES-BRANCH-ID",
+        "REL-ROTATION-PATTERNS-BRANCH-ID",
+        "REL-ROTATION-PATTERN-DAYS-BRANCH-ID",
+        "REL-ROTATION-ASSIGNMENTS-BRANCH-ID",
+        "REL-CERTIFICATE-TYPES-BRANCH-ID",
+        "REL-EMPLOYEE-CERTIFICATES-BRANCH-ID",
+        "REL-TRAINING-SESSIONS-BRANCH-ID",
         "REL-LEADS-BRANCH-ID",
         "REL-OPPORTUNITIES-BRANCH-ID",
         "REL-CAMPAIGNS-BRANCH-ID",
@@ -1994,6 +2010,7 @@
         "REL-DTC-CODES-BRANCH-ID",
         "REL-OEM-TOOLS-BRANCH-ID",
         "REL-KB-PROCEDURES-BRANCH-ID",
+        "REL-JOB-GUIDE-STEPS-BRANCH-ID",
         "REL-DIAG-STAGES-BRANCH-ID",
         "REL-DIAG-FINDINGS-BRANCH-ID",
         "REL-DIAG-PARTS-BRANCH-ID",
@@ -2047,6 +2064,7 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-AUTH-VERIFICATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-BRANCH-PIN-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CERTIFICATIONS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-IDENTITY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-BRANCHES-TEST-TSX",
@@ -3543,7 +3561,7 @@
       "id": "ENT-ORG-SETTINGS",
       "property": "orgSettings",
       "table": "org_settings",
-      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
+      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes), the odometer rollback tolerance and the technician efficiency target are org-only, held to that by `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0215). No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
       "columns": [
         {
           "property": "id",
@@ -3867,6 +3885,21 @@
         {
           "property": "odometerRollbackToleranceKm",
           "column": "odometer_rollback_tolerance_km",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "technicianEfficiencyTargetPct",
+          "column": "technician_efficiency_target_pct",
           "type": "integer",
           "via": null,
           "length": null,
@@ -12584,6 +12617,8 @@
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -13164,7 +13199,6 @@
         "TS-APP-TESTS-COMPONENT-DOCUMENT-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FLEET-PORTAL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
-        "TS-APP-TESTS-COMPONENT-PORTAL-CUSTOMER-BOOKING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-COST-REPORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
@@ -13182,6 +13216,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-VERIFICATION-TEST-TS",
         "TS-SERVER-TESTS-DRIVERS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
@@ -17257,14 +17292,18 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMER-BOOKING-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-BOOK-APPOINTMENT-PAGE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PORTAL-CUSTOMER-BOOKING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-KIOSK-PHONE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-CONTROL-ROOM-HEALTH-GROUP-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-PACKAGES-CONTRACT-TEST-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -18145,7 +18184,8 @@
         "REL-INSURANCE-CLAIMS-JOB-CARD-ID",
         "REL-DAMAGE-ASSESSMENTS-JOB-CARD-ID",
         "REL-INSURANCE-REPAIR-AUTHORIZATIONS-JOB-CARD-ID",
-        "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID"
+        "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID",
+        "REL-JOB-GUIDE-STEPS-JOB-CARD-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -18160,9 +18200,11 @@
         "TS-APP-TESTS-COMPONENT-DASHBOARD-SERVER-COUNTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-DASHBOARDHOME-PHONE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-SERVICE-BAY-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-DASHBOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-PROFILE-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-DIAGNOSTIC-WRITE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
@@ -26220,6 +26262,36 @@
           "presentational": false
         },
         {
+          "property": "vehicleChecklistId",
+          "column": "vehicle_checklist_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checklistItemKey",
+          "column": "checklist_item_key",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "caption",
           "column": "caption",
           "type": "varchar",
@@ -26319,6 +26391,14 @@
             "orgId",
             "partWarrantyId"
           ]
+        },
+        {
+          "name": "workshop_photos_checklist_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "vehicleChecklistId"
+          ]
         }
       ],
       "primaryKey": [
@@ -26405,6 +26485,30 @@
           ],
           "referencesTable": "job_cards",
           "referencesColumn": "id"
+        },
+        {
+          "name": "workshop_photos_vehicle_checklist_fk",
+          "columns": [
+            "orgId",
+            "vehicleChecklistId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicleChecklists",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicleChecklists",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_checklist_id"
+          ],
+          "referencesTable": "vehicle_checklists",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -26422,7 +26526,8 @@
         "REL-WORKSHOP-PHOTOS-BRANCH-ID",
         "REL-WORKSHOP-PHOTOS-JOB-CARD-ID",
         "REL-WORKSHOP-PHOTOS-WALKAROUND-ID",
-        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID"
+        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID",
+        "REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -26982,6 +27087,21 @@
           "presentational": false
         },
         {
+          "property": "attentionCount",
+          "column": "attention_count",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "failCount",
           "column": "fail_count",
           "type": "integer",
@@ -27043,6 +27163,14 @@
         }
       ],
       "indexes": [
+        {
+          "name": "vehicle_checklists_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
         {
           "name": "vehicle_checklists_org_idx",
           "unique": false,
@@ -27166,7 +27294,9 @@
         "REL-VEHICLE-CHECKLISTS-JOB-CARD-ID",
         "REL-VEHICLE-CHECKLISTS-VEHICLE-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -31203,6 +31333,7 @@
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-BOARD-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
@@ -33449,6 +33580,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
+        "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
@@ -36028,6 +36160,7 @@
         "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TAX-MANAGEMENT-VAT-RETURN-EXPORT-TEST-TSX",
         "TS-APP-TESTS-CUSTOMER-APP-PAYMENTS-LIVE-TEST-TSX",
+        "TS-APP-TESTS-DASHBOARD-ACCOUNTANT-RECEIVABLES-TEST-TSX",
         "TS-APP-TESTS-FINANCE-REPORT-EXPORT-TEST-TSX",
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-INVOICE-BOARDS-TEST-TSX",
@@ -36036,6 +36169,7 @@
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-PORTAL-SEAM-WIRING-TEST-TSX",
         "TS-APP-TESTS-REGISTER-PAYMENT-TEST-TSX",
+        "TS-APP-TESTS-REPORT-BOARDS-TEST-TSX",
         "TS-APP-TESTS-UNIT-DERIVATIONS-TEST-TS",
         "TS-APP-TESTS-UNIT-FINANCE-INVOICE-ELIGIBILITY-TEST-TS",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
@@ -36054,6 +36188,7 @@
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-DEFAULT-DUE-DATE-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
@@ -37622,6 +37757,7 @@
         "TS-APP-TESTS-UNIT-CONTRACT-PRIMITIVES-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS"
       ]
     },
@@ -41329,11 +41465,13 @@
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
         "TS-SERVER-TESTS-DAILY-CLOSE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-IDENTITY-CALLBACKS-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-JOB-CARD-ONCE-TEST-TS",
@@ -42211,6 +42349,21 @@
           "presentational": false
         },
         {
+          "property": "accountRef",
+          "column": "account_ref",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "provider",
           "column": "provider",
           "type": "varchar",
@@ -42404,9 +42557,62 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "capturedHalalas",
+          "column": "captured_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "receiptCode",
+          "column": "receipt_code",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checkedAt",
+          "column": "checked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
+        {
+          "name": "gateway_payments_one_open_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "invoiceId"
+          ]
+        },
         {
           "name": "gateway_payments_invoice_idx",
           "unique": false,
@@ -42444,7 +42650,8 @@
       "audited": true,
       "moneyColumns": [
         "amount_halalas",
-        "refunded_halalas"
+        "refunded_halalas",
+        "captured_halalas"
       ],
       "presentationalColumns": [],
       "missingUniversal": [],
@@ -42628,7 +42835,7 @@
           "type": "varchar",
           "via": null,
           "length": "ULID_LENGTH",
-          "notNull": true,
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -42738,6 +42945,36 @@
           "unique": false,
           "hasDefault": true,
           "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "sentAt",
+          "column": "sent_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checkedAt",
+          "column": "checked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
           "references": null,
           "money": false,
           "presentational": false
@@ -55464,6 +55701,7 @@
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-TECHNICIAN-PHONE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PURCHASE-AGENT-QUOTATIONS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-SERVICE-BAY-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PART-REQUESTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-SCOPE-TEST-TSX",
@@ -64383,6 +64621,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "skills",
+          "column": "skills",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -64471,9 +64724,9 @@
         "TS-APP-TESTS-COMPONENT-REGISTRY-TECHNICIANS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-SKILLS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
-        "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
         "TS-APP-TESTS-REGISTRY-APPOINTMENTS-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-UNIT-RBAC-TEST-TS",
         "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
@@ -64482,7 +64735,8 @@
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS",
-        "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS"
+        "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-SKILLS-TEST-TS"
       ]
     },
     {
@@ -64851,13 +65105,16 @@
         "REL-COMMISSION-RULES-EMPLOYEE-ID",
         "REL-COMMISSION-LINES-EMPLOYEE-ID",
         "REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID",
-        "REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID"
+        "REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID",
+        "REL-ROTATION-ASSIGNMENTS-EMPLOYEE-ID",
+        "REL-EMPLOYEE-CERTIFICATES-EMPLOYEE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
         "TS-APP-TESTS-HR-ROSTER-WEEK-TEST-TS",
         "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
+        "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-STAFF-EMPLOYEE-RECORD-TEST-TS"
@@ -66598,7 +66855,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS"
+      ]
     },
     {
       "id": "ENT-TRAINING-ENROLMENTS",
@@ -66821,6 +67080,36 @@
           "presentational": false
         },
         {
+          "property": "sessionId",
+          "column": "session_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "attendance",
+          "column": "attendance",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'pending'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "notes",
           "column": "notes",
           "type": "text",
@@ -66837,6 +67126,14 @@
         }
       ],
       "indexes": [
+        {
+          "name": "training_enrolments_session_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "sessionId"
+          ]
+        },
         {
           "name": "training_enrolments_org_course_employee_idx",
           "unique": true,
@@ -66892,7 +67189,9 @@
         "REL-TRAINING-ENROLMENTS-BRANCH-ID",
         "REL-TRAINING-ENROLMENTS-EMPLOYEE-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-EMPLOYEE-CERTIFICATES-TRAINING-ENROLMENT-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -68508,6 +68807,66 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'manual'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "rotationAssignmentId",
+          "column": "rotation_assignment_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "shiftTemplateId",
+          "column": "shift_template_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "rotationDate",
+          "column": "rotation_date",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -68528,6 +68887,24 @@
             "employeeId",
             "workDate"
           ]
+        },
+        {
+          "name": "staff_schedules_rotation_draft_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId",
+            "workDate"
+          ]
+        },
+        {
+          "name": "staff_schedules_rotation_day_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "rotationAssignmentId",
+            "rotationDate"
+          ]
         }
       ],
       "primaryKey": [
@@ -68542,7 +68919,56 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "staff_schedules_rotation_assignment_fk",
+          "columns": [
+            "orgId",
+            "rotationAssignmentId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "rotationAssignments",
+              "column": "orgId"
+            },
+            {
+              "table": "rotationAssignments",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "rotation_assignment_id"
+          ],
+          "referencesTable": "rotation_assignments",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "staff_schedules_shift_template_fk",
+          "columns": [
+            "orgId",
+            "shiftTemplateId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "shiftTemplates",
+              "column": "orgId"
+            },
+            {
+              "table": "shiftTemplates",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "shift_template_id"
+          ],
+          "referencesTable": "shift_templates",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -68558,7 +68984,9 @@
       "relationshipsOut": [
         "REL-STAFF-SCHEDULES-ORG-ID",
         "REL-STAFF-SCHEDULES-BRANCH-ID",
-        "REL-STAFF-SCHEDULES-EMPLOYEE-ID"
+        "REL-STAFF-SCHEDULES-EMPLOYEE-ID",
+        "REL-STAFF-SCHEDULES-ROTATION-ASSIGNMENT-ID",
+        "REL-STAFF-SCHEDULES-SHIFT-TEMPLATE-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -71007,6 +71435,2284 @@
       "tests": []
     },
     {
+      "id": "ENT-SHIFT-TEMPLATES",
+      "property": "shiftTemplates",
+      "table": "shift_templates",
+      "description": null,
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "startMinute",
+          "column": "start_minute",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "endMinute",
+          "column": "end_minute",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "breakMinutes",
+          "column": "break_minutes",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "roleLabel",
+          "column": "role_label",
+          "type": "varchar",
+          "via": null,
+          "length": "80",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": true
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [
+        "role_label"
+      ],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-SHIFT-TEMPLATES-ORG-ID",
+        "REL-SHIFT-TEMPLATES-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-STAFF-SCHEDULES-SHIFT-TEMPLATE-ID",
+        "REL-ROTATION-PATTERN-DAYS-SHIFT-TEMPLATE-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-ROTATION-PATTERNS",
+      "property": "rotationPatterns",
+      "table": "rotation_patterns",
+      "description": null,
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cycleDays",
+          "column": "cycle_days",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "anchorDate",
+          "column": "anchor_date",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "notes",
+          "column": "notes",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "rotation_patterns_branch_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId",
+            "active"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-ROTATION-PATTERNS-ORG-ID",
+        "REL-ROTATION-PATTERNS-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-ROTATION-PATTERN-DAYS-PATTERN-ID",
+        "REL-ROTATION-ASSIGNMENTS-PATTERN-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-ROTATION-PATTERN-DAYS",
+      "property": "rotationPatternDays",
+      "table": "rotation_pattern_days",
+      "description": null,
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "patternId",
+          "column": "pattern_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "dayIndex",
+          "column": "day_index",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "shiftTemplateId",
+          "column": "shift_template_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "rotation_pattern_days_once_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "patternId",
+            "dayIndex"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "rotation_pattern_days_pattern_fk",
+          "columns": [
+            "orgId",
+            "patternId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "rotationPatterns",
+              "column": "orgId"
+            },
+            {
+              "table": "rotationPatterns",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "pattern_id"
+          ],
+          "referencesTable": "rotation_patterns",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "rotation_pattern_days_template_fk",
+          "columns": [
+            "orgId",
+            "shiftTemplateId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "shiftTemplates",
+              "column": "orgId"
+            },
+            {
+              "table": "shiftTemplates",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "shift_template_id"
+          ],
+          "referencesTable": "shift_templates",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-ROTATION-PATTERN-DAYS-ORG-ID",
+        "REL-ROTATION-PATTERN-DAYS-BRANCH-ID",
+        "REL-ROTATION-PATTERN-DAYS-PATTERN-ID",
+        "REL-ROTATION-PATTERN-DAYS-SHIFT-TEMPLATE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-ROTATION-ASSIGNMENTS",
+      "property": "rotationAssignments",
+      "table": "rotation_assignments",
+      "description": null,
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "patternId",
+          "column": "pattern_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "employeeId",
+          "column": "employee_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "offsetDays",
+          "column": "offset_days",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "effectiveFrom",
+          "column": "effective_from",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "effectiveTo",
+          "column": "effective_to",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "rotation_assignments_pattern_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "patternId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "rotation_assignments_pattern_fk",
+          "columns": [
+            "orgId",
+            "patternId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "rotationPatterns",
+              "column": "orgId"
+            },
+            {
+              "table": "rotationPatterns",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "pattern_id"
+          ],
+          "referencesTable": "rotation_patterns",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "rotation_assignments_employee_fk",
+          "columns": [
+            "orgId",
+            "employeeId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "employees",
+              "column": "orgId"
+            },
+            {
+              "table": "employees",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "employee_id"
+          ],
+          "referencesTable": "employees",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-ROTATION-ASSIGNMENTS-ORG-ID",
+        "REL-ROTATION-ASSIGNMENTS-BRANCH-ID",
+        "REL-ROTATION-ASSIGNMENTS-PATTERN-ID",
+        "REL-ROTATION-ASSIGNMENTS-EMPLOYEE-ID"
+      ],
+      "relationshipsIn": [
+        "REL-STAFF-SCHEDULES-ROTATION-ASSIGNMENT-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-CERTIFICATE-TYPES",
+      "property": "certificateTypes",
+      "table": "certificate_types",
+      "description": "Organization-wide: `branch_id` is always NULL.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "issuingBody",
+          "column": "issuing_body",
+          "type": "varchar",
+          "via": null,
+          "length": "160",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "category",
+          "column": "category",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'other'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "validityMonths",
+          "column": "validity_months",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reminderDays",
+          "column": "reminder_days",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "30",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "requiresDocument",
+          "column": "requires_document",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "issuedByCourseCode",
+          "column": "issued_by_course_code",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "active",
+          "column": "active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "certificate_types_org_code_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "code"
+          ]
+        },
+        {
+          "name": "certificate_types_org_course_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "issuedByCourseCode"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-CERTIFICATE-TYPES-ORG-ID",
+        "REL-CERTIFICATE-TYPES-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-EMPLOYEE-CERTIFICATES-CERTIFICATE-TYPE-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-EMPLOYEE-CERTIFICATES",
+      "property": "employeeCertificates",
+      "table": "employee_certificates",
+      "description": "One certificate an employee holds, as HR recorded it. `status` is `active` or `revoked`; whether it has expired is derived from `expiresOn`.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "employeeId",
+          "column": "employee_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "employeeName",
+          "column": "employee_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "certificateTypeId",
+          "column": "certificate_type_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "certificateNumber",
+          "column": "certificate_number",
+          "type": "varchar",
+          "via": null,
+          "length": "60",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "issuedOn",
+          "column": "issued_on",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "expiresOn",
+          "column": "expires_on",
+          "type": "date",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'active'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "revokedAt",
+          "column": "revoked_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "revokedBy",
+          "column": "revoked_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "revokeReason",
+          "column": "revoke_reason",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'manual'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "trainingEnrolmentId",
+          "column": "training_enrolment_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "documentId",
+          "column": "document_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "recordedBy",
+          "column": "recorded_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "notes",
+          "column": "notes",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "employee_certificates_employee_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "employeeId"
+          ]
+        },
+        {
+          "name": "employee_certificates_expiry_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "expiresOn"
+          ]
+        },
+        {
+          "name": "employee_certificates_org_enrolment_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "trainingEnrolmentId"
+          ]
+        },
+        {
+          "name": "employee_certificates_number_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "certificateTypeId",
+            "certificateNumber"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-EMPLOYEE-CERTIFICATES-ORG-ID",
+        "REL-EMPLOYEE-CERTIFICATES-BRANCH-ID",
+        "REL-EMPLOYEE-CERTIFICATES-EMPLOYEE-ID",
+        "REL-EMPLOYEE-CERTIFICATES-CERTIFICATE-TYPE-ID",
+        "REL-EMPLOYEE-CERTIFICATES-TRAINING-ENROLMENT-ID",
+        "REL-EMPLOYEE-CERTIFICATES-DOCUMENT-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-TRAINING-SESSIONS",
+      "property": "trainingSessions",
+      "table": "training_sessions",
+      "description": "A dated sitting of a course. `branch_id` is the course's branch, NULL for an organization-wide course.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "courseCode",
+          "column": "course_code",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "startsAt",
+          "column": "starts_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "endsAt",
+          "column": "ends_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "location",
+          "column": "location",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "trainerName",
+          "column": "trainer_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "capacity",
+          "column": "capacity",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'scheduled'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "notes",
+          "column": "notes",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "training_sessions_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "startsAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-TRAINING-SESSIONS-ORG-ID",
+        "REL-TRAINING-SESSIONS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-LEADS",
       "property": "leads",
       "table": "leads",
@@ -71323,9 +74029,11 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-E2E-QUADRANTS-TECHNICIANPROFILE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-BILABEL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-SERVICE-TRACKING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
@@ -90962,9 +93670,123 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "stepItems",
+          "column": "step_items",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "warning",
+          "column": "warning",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "warningAr",
+          "column": "warning_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "valueRows",
+          "column": "value_rows",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "tools",
+          "column": "tools",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "toolsAr",
+          "column": "tools_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partNumber",
+          "column": "part_number",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "kb_procedures_org_id_id_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -90991,6 +93813,332 @@
       "relationshipsOut": [
         "REL-KB-PROCEDURES-ORG-ID",
         "REL-KB-PROCEDURES-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-JOB-GUIDE-STEPS-PROCEDURE-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-JOB-GUIDE-STEPS",
+      "property": "jobGuideSteps",
+      "table": "job_guide_steps",
+      "description": "A step of a repair guide ticked on a job card (0214), in the words it had. `created_by` ticked it; taking it back sets `deleted_at`.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "jobCardId",
+          "column": "job_card_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "procedureId",
+          "column": "procedure_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stepKey",
+          "column": "step_key",
+          "type": "varchar",
+          "via": null,
+          "length": "26",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stepText",
+          "column": "step_text",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stepTextAr",
+          "column": "step_text_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "job_guide_steps_live_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "jobCardId",
+            "procedureId",
+            "stepKey"
+          ]
+        },
+        {
+          "name": "job_guide_steps_procedure_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "procedureId",
+            "createdAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "job_guide_steps_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "job_guide_steps_procedure_fk",
+          "columns": [
+            "orgId",
+            "procedureId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "kbProcedures",
+              "column": "orgId"
+            },
+            {
+              "table": "kbProcedures",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "procedure_id"
+          ],
+          "referencesTable": "kb_procedures",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-JOB-GUIDE-STEPS-ORG-ID",
+        "REL-JOB-GUIDE-STEPS-BRANCH-ID",
+        "REL-JOB-GUIDE-STEPS-JOB-CARD-ID",
+        "REL-JOB-GUIDE-STEPS-PROCEDURE-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -97777,7 +100925,8 @@
       ],
       "relationshipsIn": [
         "REL-EXPIRY-ALERTS-DOCUMENT-ID",
-        "REL-ZATCA-SUBMISSIONS-DOCUMENT-ID"
+        "REL-ZATCA-SUBMISSIONS-DOCUMENT-ID",
+        "REL-EMPLOYEE-CERTIFICATES-DOCUMENT-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -97794,6 +100943,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-TOTALS-TEST-TS",
         "TS-SERVER-TESTS-LOOP-TABLES-ISOLATION-TEST-TS",
+        "TS-SERVER-TESTS-MESSAGING-MSEGAT-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-SIGNING-TEST-TS"
       ]
@@ -102383,6 +105533,96 @@
           "type": "varchar",
           "via": null,
           "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cardPaymentsEnabled",
+          "column": "card_payments_enabled",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cardAccountRef",
+          "column": "card_account_ref",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "cardCheckedDigest",
+          "column": "card_checked_digest",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "webhookCode",
+          "column": "webhook_code",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "webhookCodeAt",
+          "column": "webhook_code_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "webhookReceivedAt",
+          "column": "webhook_received_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
           "notNull": false,
           "primaryKey": false,
           "unique": false,

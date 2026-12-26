@@ -129,29 +129,32 @@ export function requireDifferentApprover(
   if (failure) throw forbidden(failure.message, { en: failure.message, ar: SELF_APPROVAL_AR })
 }
 
-export interface RedactionRule {
-  ruleField: string
-  rowKeys: readonly string[]
+/** What decides whether a role is given a field: a named `FIELD_RULES` entry,
+ *  or a grant the caller must hold in this organization's own matrix. */
+export type FieldGate =
+  | { ruleField: string; needs?: never }
+  | { needs: { module: ModuleId; action: GrantAction }; ruleField?: never }
+
+export type RedactionRule = FieldGate & { rowKeys: readonly string[] }
+
+export function withheld(principal: Principal, gate: FieldGate): boolean {
+  return gate.needs
+    ? !hasPermission(principal, gate.needs.module, gate.needs.action)
+    : fieldHidden(gate.ruleField, principal.role)
 }
 
 /** Redactions that apply to **every** presented row, whatever collection it
  *  came from.
  *
- *  F-005. Two `FIELD_RULES` entries — "Employee salary" and "Branch P&L" — hide
- *  a field only from roles that the module gate already turns away, so they
- *  fire nowhere and look like protection they do not provide. There is no HR
- *  payroll or branch-P&L payload on the server yet for them to guard, so the
- *  honest reading is: they are **defence in depth, not working redaction**, and
- *  they are recorded as such in `DEFENCE_IN_DEPTH_FIELDS` below and in
- *  `app/src/data/rbac.ts`.
- *
- *  Recording it is not enough on its own, because the rule stays dead until
- *  someone remembers it. So the keys those values would arrive under are
- *  redacted globally rather than per collection: the day agent 14 adds
- *  `salaryHalalas` to a payload, or agent 12 adds `netProfitHalalas`, the rule
- *  starts firing without anyone wiring it up. `tests/authz-fields.test.ts`
- *  fails if a collection emits one of these keys, so the coverage cannot rot
- *  quietly either.
+ *  F-005. The keys a pay figure or a branch P&L figure arrives under are
+ *  redacted globally rather than per collection, so a new payload carrying
+ *  `salaryHalalas` or `netProfitHalalas` is covered without anyone wiring it
+ *  up. "Employee salary" is live: it hides pay from the `manager`, who holds
+ *  `hr:v` (D-1, option B). "Branch P&L" hides only from roles the module gate
+ *  already turns away, so it is **defence in depth, not working redaction**,
+ *  and is recorded as such in `DEFENCE_IN_DEPTH_FIELDS` below and in
+ *  `app/src/data/rbac.ts`. `tests/authz-fields.test.ts` fails if a collection
+ *  emits one of these keys, so the coverage cannot rot quietly either.
  */
 export const GLOBAL_REDACTIONS: readonly RedactionRule[] = [
   {
@@ -179,11 +182,9 @@ export const GLOBAL_REDACTIONS: readonly RedactionRule[] = [
   },
 ]
 
-/** The two rules that guard nothing today, named so nobody counts them as
+/** The global rules that guard nothing today, named so nobody counts them as
  *  redaction that works. */
-export const DEFENCE_IN_DEPTH_FIELDS: readonly string[] = GLOBAL_REDACTIONS.map(
-  (rule) => rule.ruleField,
-)
+export const DEFENCE_IN_DEPTH_FIELDS: readonly string[] = ['Branch P&L']
 
 /** Field-level redaction. Applied on the way out, so a redacted field is never
  *  serialised — hiding it in CSS would still have put it on the wire. */
@@ -194,7 +195,7 @@ export function redact<T extends Record<string, unknown>>(
 ): T {
   let result = row
   for (const rule of [...rules, ...GLOBAL_REDACTIONS]) {
-    if (!fieldHidden(rule.ruleField, principal.role)) continue
+    if (!withheld(principal, rule)) continue
     for (const key of rule.rowKeys) {
       if (!(key in result)) continue
       if (result === row) result = { ...row }

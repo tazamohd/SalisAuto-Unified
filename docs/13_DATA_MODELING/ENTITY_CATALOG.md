@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-296 tables. 285 are tenant-scoped (carry `org_id`) and 294 have row-level security enabled and forced.
+304 tables. 293 are tenant-scoped (carry `org_id`) and 302 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -34,7 +34,7 @@
 | ENT-DEPARTMENTS | `departments` | 15 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-ORG-DECISIONS | `org_decisions` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DASHBOARD-WIDGET-PREFS | `dashboard_widget_prefs` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-ORG-SETTINGS | `org_settings` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ORG-SETTINGS | `org_settings` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-IMPERSONATION-SESSIONS | `impersonation_sessions` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-LOGIN-DEVICES | `user_login_devices` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -98,9 +98,9 @@
 | ENT-WORKSHOP-TOOL-CHECKOUTS | `workshop_tool_checkouts` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKSHOP-TOOL-REQUESTS | `workshop_tool_requests` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SERVICE-BAYS | `service_bays` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-WORKSHOP-PHOTOS | `workshop_photos` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WORKSHOP-PHOTOS | `workshop_photos` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHECKLIST-TEMPLATES | `checklist_templates` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-VEHICLE-CHECKLISTS | `vehicle_checklists` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLE-CHECKLISTS | `vehicle_checklists` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-WALKAROUNDS | `vehicle_walkarounds` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-STORAGE-SLOTS | `storage_slots` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-STORED-ITEMS | `stored_items` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
@@ -136,8 +136,8 @@
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-DAILY-CLOSES | `daily_closes` | 21 | yes | yes | yes | yes | yes | yes | 5 | 0 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
-| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 23 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-GATEWAY-REFUNDS | `gateway_refunds` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-GATEWAY-PAYMENTS | `gateway_payments` | 27 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-GATEWAY-REFUNDS | `gateway_refunds` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-WEBHOOK-EVENTS | `webhook_events` | 6 | no | no | no | no | no | **no** | — | 0 |
 | ENT-PAYMENT-TOKENS | `payment_tokens` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHART-OF-ACCOUNTS | `chart_of_accounts` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -192,24 +192,31 @@
 | ENT-PARTS-NETWORK-REQUEST-LINES | `parts_network_request_lines` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-QUOTATION-LINES | `parts_network_quotation_lines` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS-NETWORK-ORDER-LINES | `parts_network_order_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-TECHNICIANS | `technicians` | 14 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-TECHNICIANS | `technicians` | 15 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-EMPLOYEES | `employees` | 18 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-PAYROLL-RUNS | `payroll_runs` | 17 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-PAYROLL-LINES | `payroll_lines` | 16 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-TIMESHEETS | `timesheets` | 16 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-LEAVE-REQUESTS | `leave_requests` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TRAINING-COURSES | `training_courses` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-TRAINING-ENROLMENTS | `training_enrolments` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TRAINING-ENROLMENTS | `training_enrolments` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TIME-CLOCK-ENTRIES | `time_clock_entries` | 44 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TIME-CLOCK-POLICIES | `time_clock_policies` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TECHNICIAN-PROFILES | `technician_profiles` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-STAFF-SCHEDULES | `staff_schedules` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-STAFF-SCHEDULES | `staff_schedules` | 24 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-CRITERIA | `performance_criteria` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-COMMISSION-RULES | `commission_rules` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-COMMISSION-LINES | `commission_lines` | 25 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-EMPLOYEE-COST-PROFILES | `employee_cost_profiles` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-EMPLOYEE-COST-LINES | `employee_cost_lines` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-SHIFT-TEMPLATES | `shift_templates` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ROTATION-PATTERNS | `rotation_patterns` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ROTATION-PATTERN-DAYS | `rotation_pattern_days` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ROTATION-ASSIGNMENTS | `rotation_assignments` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CERTIFICATE-TYPES | `certificate_types` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-EMPLOYEE-CERTIFICATES | `employee_certificates` | 24 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TRAINING-SESSIONS | `training_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-LEADS | `leads` | 17 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-OPPORTUNITIES | `opportunities` | 16 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |
@@ -266,7 +273,8 @@
 | ENT-OBD-DTC-READINGS | `obd_dtc_readings` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DTC-CODES | `dtc_codes` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-OEM-TOOLS | `oem_tools` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-KB-PROCEDURES | `kb_procedures` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-KB-PROCEDURES | `kb_procedures` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-GUIDE-STEPS | `job_guide_steps` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DIAG-STAGES | `diag_stages` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DIAG-FINDINGS | `diag_findings` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DIAG-PARTS | `diag_parts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -301,7 +309,7 @@
 | ENT-REGISTRATION-FORM-DEFINITIONS | `registration_form_definitions` | 8 | no | no | no | yes | no | yes | — | 0 |
 | ENT-SUPPLIER-APPLICATIONS | `supplier_applications` | 13 | no | no | no | no | no | yes | — | 0 |
 | ENT-SUBSCRIPTION-REQUESTS | `subscription_requests` | 12 | yes | no | no | no | no | yes | — | 0 |
-| ENT-INTEGRATIONS | `integrations` | 29 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-INTEGRATIONS | `integrations` | 35 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-INTEGRATION-EVENTS | `integration_events` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FEATURE-FLAGS | `feature_flags` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SUPPORT-TICKETS | `support_tickets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |

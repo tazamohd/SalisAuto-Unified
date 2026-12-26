@@ -264,6 +264,7 @@ const EXPECTED_FKS: ReadonlyArray<{ conname: string; references: string }> = [
     { conname: 'workflow_run_steps_run_fk', references: 'FOREIGN KEY (org_id, run_id) REFERENCES workflow_runs(org_id, id) ON DELETE RESTRICT' },
     { conname: 'workshop_photos_part_warranty_fk', references: 'FOREIGN KEY (org_id, part_warranty_id) REFERENCES customer_part_warranties(org_id, id) ON DELETE RESTRICT' },
     { conname: 'workshop_photos_walkaround_fk', references: 'FOREIGN KEY (org_id, walkaround_id) REFERENCES vehicle_walkarounds(org_id, id) ON DELETE RESTRICT' },
+    { conname: 'workshop_photos_vehicle_checklist_fk', references: 'FOREIGN KEY (org_id, vehicle_checklist_id) REFERENCES vehicle_checklists(org_id, id) ON DELETE RESTRICT' },
     { conname: 'zatca_submissions_egs_unit_fk', references: 'FOREIGN KEY (org_id, egs_unit_id) REFERENCES zatca_egs_units(org_id, id) ON DELETE RESTRICT' },
     //    configuration, catalogue and resource rows
     { conname: 'commission_rules_canned_job_fk', references: 'FOREIGN KEY (org_id, canned_job_id) REFERENCES canned_jobs(org_id, id) ON DELETE RESTRICT' },

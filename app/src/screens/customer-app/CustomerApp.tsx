@@ -1,4 +1,4 @@
-// Design: project/workshop-flow/CustomerHome.dc.html (Home) · CustomerJob.dc.html (Service tracking)
+// Design: project/workshop-flow/CustomerHome.dc.html (Home)
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -33,9 +33,10 @@ import { localIsoDate } from '@/screens/call-center/call-log'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDualDate, formatTime } from '@/lib/format'
-import { AppNavyBand, AppScreenTitle, failureText } from './bits'
-import { ApprovalPrompt, cardAwaitingApproval, useCustomerWork, useOpenApproval } from './work'
+import { AppNavyBand } from './bits'
+import { ApprovalPrompt, cardAwaitingApproval, useCustomerWork } from './work'
 import { CustomerAppAccount, ProfileErasure } from './CustomerAppProfile'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 
 /** The eleven customer-app screens. They render inside `CustomerAppShell`,
  *  which supplies the 430px frame, header and bottom tab bar. */
@@ -585,196 +586,7 @@ function BookingDetails({ booking, onClose }: { booking: RowOf<'appointments'>; 
 }
 
 // ── Service tracking ────────────────────────────────────────────────────────
-/** `C06-Track` in the customer-flow canvas — one job, tracked from the
- *  customer side.
- *
- *  The navy band carries the title, the job card number and the ready-by
- *  panel; under it the orange "an estimate waits for you" card when the server
- *  says one does, the six workshop stages as a vertical rail, and what the
- *  workshop recorded at check-in (`C05-CheckIn`).
- *
- *  The rail is filled to the job card's real `stage` — the same helper
- *  `JobDetail.tsx` uses. Left out, because no field holds them: per-stage
- *  times (the audit log has them and no endpoint shows them to a customer),
- *  the technician card with chat (a job card carries an id at most, and there
- *  is no customer chat channel, G-18), and the intake photos, fuel level and
- *  signature the check-in board draws — none is readable by a customer. */
-export function CustomerAppServiceTracking() {
-  const { t, rtl, language } = usePreferences()
-  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
-  const work = useCustomerWork()
-  const rows = jobs as readonly JobRow[]
-  /* Row scope is the server's, same as every other customer-app screen: the
-   * jobs a customer session gets back are already theirs. */
-  const active = rows.find(isInProgress) ?? rows.find((row) => !isDone(row))
-  /* The approval belongs to this job, not to any job: matched on the card's
-   * code, which is the job card number the jobs collection shows as `id`. */
-  const waiting = cardAwaitingApproval(work.data?.cards.filter((card) => card.code === active?.id))
-  const open = useOpenApproval(waiting)
-
-  if (isLoading) return <Loading label="Loading..." />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
-
-  if (!active) {
-    return (
-      <>
-        <AppScreenTitle back="/customer-app/home" title={t('Service Tracking')} />
-        <EmptyState
-          icon="Radio"
-          title={t('No active service')}
-          description={t('A job in progress on one of your vehicles appears here.')}
-        />
-      </>
-    )
-  }
-
-  /* The stage the car is in is reached but not complete, so only the stages
-   * before it count as done. */
-  const reached = railIndexFor(active.stage)
-  const eta = !active.etaPaused && active.etaAt ? formatTime(active.etaAt, language) : null
-  const stageLabel = WORKSHOP_STAGES[reached] ?? WORKSHOP_STAGES[0]
-
-  return (
-    <>
-      <AppScreenTitle
-        back="/customer-app/home"
-        title={t('Service Tracking')}
-        caption={
-          <span dir="ltr" className="font-mono text-xs text-on-navy-muted">
-            {active.id}
-          </span>
-        }
-      >
-        <section
-          aria-labelledby="tracking-car"
-          className="flex items-center justify-between gap-3 rounded-xl border border-navy-line bg-navy-raised p-3.5"
-        >
-          <div className="min-w-0">
-            <p className="m-0 text-xs text-on-navy-muted">{t('Expected ready')}</p>
-            <p className="m-0 font-display text-xl font-bold text-on-navy" dir={eta ? 'ltr' : undefined}>
-              {eta ?? (active.etaPaused ? t('Paused') : '—')}
-            </p>
-            <h2 id="tracking-car" className="m-0 truncate text-xs font-normal text-on-navy-idle">
-              {active.veh}
-            </h2>
-          </div>
-          <StatusChip tone={waiting ? 'attention' : 'progress'}>{waiting ? t('Awaiting your approval') : t(stageLabel)}</StatusChip>
-        </section>
-      </AppScreenTitle>
-
-      {waiting ? (
-        <div className="flex flex-col gap-1.5">
-          <button
-            type="button"
-            onClick={() => open.mutate()}
-            disabled={open.isPending}
-            aria-busy={open.isPending}
-            aria-label={t('Review and approve')}
-            className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-2 border-salis-orange bg-card p-3.5 text-start text-heading focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
-          >
-            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-orange-tint text-orange-ink">
-              <Icon name="AlertTriangle" size={20} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-bold">{t('Approval needed')}</span>
-              <span className="block text-xs text-muted">
-                {t('An estimate is waiting for your approval.')}{' '}
-                <span dir="ltr" className="font-mono">
-                  {waiting.approval?.estimateCode}
-                </span>
-              </span>
-            </span>
-            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={20} className="flex-shrink-0 text-link" />
-          </button>
-          {open.isError ? (
-            <p role="alert" className="m-0 text-xs text-orange-ink">
-              {failureText(open.error, t) ?? t('The approval page could not be opened.')}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      <section aria-labelledby="tracking-progress" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-        <h2 id="tracking-progress" className="m-0 text-[15px] font-bold text-heading">
-          <Bilingual en="Progress" inline />
-        </h2>
-        <p className="m-0 text-xs text-muted">
-          <span dir="ltr" className="font-mono">
-            {reached} / {WORKSHOP_STAGES.length}
-          </span>{' '}
-          {t('stages complete')}
-        </p>
-        <StageRail reached={reached} waiting={!!waiting} />
-      </section>
-
-      {active.odometerKm != null ? (
-        <section aria-labelledby="tracking-checkin" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
-          <h2 id="tracking-checkin" className="m-0 text-[15px] font-bold text-heading">
-            <Bilingual en="Check-in" inline />
-          </h2>
-          <dl className="m-0">
-            <dt className="text-xs text-muted">{t('Odometer')}</dt>
-            <dd className="m-0 font-mono text-[15px] font-semibold text-heading" dir="ltr">
-              {active.odometerKm.toLocaleString('en-US')} km
-            </dd>
-          </dl>
-        </section>
-      ) : null}
-    </>
-  )
-}
-
-/** The board's vertical stage rail: a done stage is a blue dot with a tick,
- *  the stage the car is in is orange (an exclamation while it waits on the
- *  customer, its number otherwise), and the stages to come are outlined. */
-function StageRail({ reached, waiting }: { reached: number; waiting: boolean }) {
-  const { t } = usePreferences()
-  return (
-    <ol aria-label={t('Progress')} className="m-0 flex list-none flex-col p-0">
-      {WORKSHOP_STAGES.map((stage, index) => {
-        const done = index < reached
-        const now = index === reached
-        const last = index === WORKSHOP_STAGES.length - 1
-        return (
-          <li key={stage} aria-current={now ? 'step' : undefined} className="flex gap-3">
-            <div className="flex w-6 flex-shrink-0 flex-col items-center">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'box-border flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold',
-                  done
-                    ? 'bg-salis-blue text-white'
-                    : now
-                      ? 'bg-salis-orange text-on-orange'
-                      : 'border-2 border-border bg-card text-muted'
-                )}
-              >
-                {done ? <Icon name="Check" size={14} strokeWidth={3} /> : now && waiting ? '!' : <span dir="ltr">{index + 1}</span>}
-              </span>
-              {!last ? (
-                <span aria-hidden="true" className={cn('min-h-5 w-0.5 flex-1', done ? 'bg-salis-blue' : 'bg-border')} />
-              ) : null}
-            </div>
-            <div className="flex-1 pb-4">
-              <span
-                className={cn(
-                  'text-sm',
-                  done ? 'font-semibold text-heading' : now ? 'font-bold text-orange-ink' : 'text-muted'
-                )}
-              >
-                {t(stage)}
-              </span>
-              <span className="sr-only">
-                {' — '}
-                <span>{done ? t('Done') : now ? t('In progress') : t('Pending')}</span>
-              </span>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
+export { CustomerAppServiceTracking } from './CustomerAppServiceTracking'
 
 // ── Wallet · Orders · Marketplace · Notifications · Insurance ────────────────
 // Graduated to their own files in BLK-013 (pack AH1) and the NS7 portal slice,
@@ -821,6 +633,7 @@ export function CustomerAppProfile() {
       />
 
       <ProfileErasure />
+      <DeleteAccountSection compact customer />
     </>
   )
 }

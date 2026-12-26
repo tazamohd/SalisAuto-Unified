@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 58 screens, 238 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 243 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -48,7 +48,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `departments` | 15 | yes | yes | yes | yes | — |
 | `notifications` | 15 | yes | yes | yes | yes | — |
 | `documents` | 19 | yes | yes | yes | yes | — |
-| `integrations` | 29 | yes | yes | yes | yes | — |
+| `integrations` | 35 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -120,6 +120,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/branded-documents/:id/file` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
 | POST | `/api/v1/branded-documents/:id/send` | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | explicit | — | 1 |
 | POST | `/api/v1/branded-documents/preview` | (dynamic: MODULE_FOR_KIND[input.kind]):v | explicit | — | 1 |
+| GET | `/api/v1/certifications/mine` | — | explicit | — | 1 |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/dashboard-widgets` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/dashboard-widgets/:id` | dashboard:? | generated | — | 3 |
@@ -148,7 +149,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/documents/:id` | admin:? | generated | — | 1 |
 | GET | `/api/v1/documents/:id` | admin:? | generated | — | 2 |
 | PATCH | `/api/v1/documents/:id` | admin:? | generated | — | 1 |
-| GET | `/api/v1/documents/:id/file` | admin:v | explicit | — | 1 |
+| GET | `/api/v1/documents/:id/file` | admin:v | explicit | — | 2 |
 | GET | `/api/v1/documents/:id/history` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/documents/bulk-delete` | admin:? | generated | — | 1 |
 | POST | `/api/v1/documents/bulk-update` | admin:? | generated | — | 1 |
@@ -174,13 +175,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/franchise/units/bulk-update` | admin:? | generated | — | 1 |
 | GET | `/api/v1/franchise/units/export` | admin:? | generated | — | 2 |
 | GET | `/api/v1/integration-center` | settings:v | explicit | — | 2 |
-| GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 2 |
-| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 1 |
-| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 2 |
+| GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 3 |
+| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 2 |
+| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 3 |
 | GET | `/api/v1/integration-center/:key/events` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 2 |
+| POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 3 |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/integration-center/card_gateway/card-payments` | settings:v | explicit | — | 1 |
+| PUT | `/api/v1/integration-center/card_gateway/card-payments` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/integrations` | settings:? | generated | — | 5 |
 | GET | `/api/v1/integrations/:id` | settings:? | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
@@ -195,12 +198,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/job-timer/settings` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
 | PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
-| GET | `/api/v1/notifications` | dashboard:? | generated | — | 6 |
+| GET | `/api/v1/notifications` | dashboard:? | generated | — | 8 |
 | POST | `/api/v1/notifications` | dashboard:? | generated | — | 4 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/notifications/:id` | dashboard:? | generated | — | 6 |
 | PATCH | `/api/v1/notifications/:id` | dashboard:? | generated | — | 3 |
-| GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | 1 |
+| GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | 2 |
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:? | generated | — | 2 |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:? | generated | — | 3 |
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 2 |
@@ -208,11 +211,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
 | PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 15 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 4 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 5 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
-| GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 9 |
+| GET | `/api/v1/org-settings/effective` | — | explicit | — | 2 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 12 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |
@@ -272,8 +275,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 7 |
-| POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 1 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 9 |
+| GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |
+| POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 2 |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 4 |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 3 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 4 |
@@ -295,10 +299,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | GET | `/api/v1/system/status` | settings:v | explicit | — | 1 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/training/mine` | — | explicit | — | 1 |
 | GET | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | PATCH | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
+| POST | `/api/v1/webhooks/payments/moyasar/:workshop` | — | explicit | — | 6 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 4 |
@@ -498,6 +503,7 @@ stateDiagram-v2
 | D-Booking-Services | `/booking-services` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Notification-Settings | `/notification-settings` | app | data-backed | yes | yes | yes | verified | yes |
 | D-System-Status | `/system-status` | app | data-backed | yes | yes | yes | verified | yes |
+| D-My-Training | `/my-training` | app | no backend | yes | yes | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | data-backed | yes | yes | yes | verified | yes |
 | F-002 | `/welcome-page` | app | data-backed | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | data-backed | yes | yes | yes | verified | yes |
@@ -521,7 +527,7 @@ stateDiagram-v2
 | F-222 | `/data-backup` | app | data-backed | yes | yes | yes | verified | yes |
 | F-224 | `/user-profile` | app | data-backed | yes | yes | yes | verified | yes |
 | F-225 | `/system-settings` | app | data-backed | yes | yes | yes | verified | yes |
-| F-226 | `/user-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-226 | `/user-settings` | app | redirect | yes | — | yes | verified | yes |
 | F-228 | `/security-settings` | app | data-backed | yes | yes | yes | verified | yes |
 | F-229 | `/role-management` | app | data-backed | yes | yes | yes | verified | yes |
 | F-233 | `/dashboard-widgets` | app | data-backed | yes | yes | yes | verified | yes |
@@ -529,10 +535,11 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **1 of 59 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 of 58 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
+- **6 of 59 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

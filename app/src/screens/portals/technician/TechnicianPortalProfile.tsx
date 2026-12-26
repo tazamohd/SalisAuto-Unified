@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { TechnicianKpis } from '@/components/workforce/TechnicianKpis'
+import { technicianKpiApi } from '@/data/repository/apis-technician-kpis'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -30,7 +33,9 @@ const PROFILE_KEY = ['technician-profile', 'me'] as const
  *    fields a technician maintains about themselves. The server refuses any
  *    other key, and resolves the row from the session, never from the request;
  *  - the `timeClockEntries` collection for a small recent-attendance strip,
- *    own-scoped by RLS.
+ *    own-scoped by RLS;
+ *  - `GET /technician-profile/me/kpis` for the technician's own hours and
+ *    utilisation, never a colleague's.
  *
  * Name edits stay on Profile (`PATCH /auth/me`). Employee ID, department,
  * hire date and certifications still have no source and are said to have none.
@@ -83,6 +88,15 @@ export function TechnicianPortalProfile() {
       </Card>
     ) : null
 
+  const kpis = technicianKpiApi ? (
+    <TechnicianKpis
+      queryKey={[...PROFILE_KEY, 'kpis']}
+      load={async (bucket) => (await technicianKpiApi!.own(bucket)).series}
+    />
+  ) : (
+    <NotAvailable title="Hours and utilisation" reason="Your hours need a live server." />
+  )
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -106,6 +120,7 @@ export function TechnicianPortalProfile() {
           ))}
         </MobileCard>
         {form}
+        {kpis}
         <AttendanceStrip
           rows={recent.data ?? []}
           loading={recent.isLoading}
@@ -134,6 +149,7 @@ export function TechnicianPortalProfile() {
         />
         <CertificationsNote title="Work Details & Certifications" />
       </div>
+      {kpis}
     </div>
   )
 }

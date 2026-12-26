@@ -148,14 +148,16 @@ export const employeeCostLineRow = z.object({
   labelAr: z.string().nullable(),
   category: costLineCategory,
   basis: costLineBasis,
-  amountHalalas: z.number().int().min(0),
+  /** Null, like `monthlyHalalas`, for a role the `Employee salary` rule hides
+   *  pay from. */
+  amountHalalas: z.number().int().min(0).nullable(),
   periodMonths: z.number().int().nullable(),
   rateBasisPoints: z.number().int().nullable(),
   inWageBase: z.boolean(),
   active: z.boolean(),
   sort: z.number().int(),
   /** Worked out by the server. */
-  monthlyHalalas: z.number().int().min(0),
+  monthlyHalalas: z.number().int().min(0).nullable(),
 })
 export type EmployeeCostLineRow = z.infer<typeof employeeCostLineRow>
 
@@ -172,7 +174,7 @@ export const employeeCostBreakdownRow = z.object({
   profile: z.object({
     nationality: employeeNationality,
     annualLeaveDays: z.number().int().nullable(),
-    overheadHalalas: z.number().int().min(0),
+    overheadHalalas: z.number().int().min(0).nullable(),
     markupBasisPoints: z.number().int().min(0),
     notes: z.string().nullable(),
   }),

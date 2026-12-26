@@ -82,15 +82,14 @@ export async function findDocument(tx: Tx, id: string): Promise<DocumentRow | un
   return row as DocumentRow | undefined
 }
 
-/** The live documents, all of them or those on one subject. */
+/** The live documents: all of them, one kind of subject's, or one subject's. */
 export async function listDocuments(
   tx: Tx,
-  on: { subject: 'vehicle' | 'driver'; subjectId: string } | null,
+  on: { subject: 'vehicle' | 'driver'; subjectId?: string } | null,
 ): Promise<DocumentRow[]> {
   const conditions = [isNull(vehicleDriverDocuments.deletedAt)]
-  if (on) {
-    conditions.push(eq(vehicleDriverDocuments.subject, on.subject), eq(vehicleDriverDocuments.subjectId, on.subjectId))
-  }
+  if (on) conditions.push(eq(vehicleDriverDocuments.subject, on.subject))
+  if (on?.subjectId) conditions.push(eq(vehicleDriverDocuments.subjectId, on.subjectId))
   return (await selectDocuments(tx)
     .where(and(...conditions))
     .orderBy(vehicleDriverDocuments.subject, vehicleDriverDocuments.documentType)) as DocumentRow[]

@@ -20,8 +20,8 @@
  *   - it posts nothing to the ledger;
  *   - a neighbouring organization records its own and never sees this one;
  *   - the table is tenant-isolated by policy, forced on every role;
- *   - a reader confined to a branch gets the opening balance and no balance,
- *     and the reason, never a sum over the lines they happen to see;
+ *   - a reader confined to a branch gets no part of the balance side, only the
+ *     reason, and may not record an opening balance;
  *   - two changes at once are recorded one after the other, so each audit
  *     entry names the figure it really replaced. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -556,13 +556,13 @@ describe('a reader who sees one branch', () => {
     }
   })
 
-  it('gets the opening balance and no balance, while the accountant and the owner get the whole sum', async () => {
+  it('gets no opening balance and no balance, while the accountant and the owner get the whole sum', async () => {
     const manager = await accountAs('manager', LABEL)
     /* 1,100,000 is the wrong figure this used to report: the organization's
      * opening balance plus one branch's lines. */
     expect(manager).toMatchObject({
-      openingBalanceHalalas: 1_000_000,
-      openingAsOf: '2026-11-01',
+      openingBalanceHalalas: null,
+      openingAsOf: null,
       movementSinceOpeningHalalas: null,
       balanceHalalas: null,
       balanceWithheld: 'branch_scope',
@@ -589,7 +589,7 @@ describe('a reader who sees one branch', () => {
     expect(row).not.toHaveProperty('balanceWithheld')
   })
 
-  it('records an opening balance when it may, and is answered without a balance', async () => {
+  it('may not record one: a balance it cannot read would be replaced unseen', async () => {
     /* An accountant the organization confines to their branch: `accounting:e`
      * with a branch's sight. */
     const policy = ulid()
@@ -597,25 +597,25 @@ describe('a reader who sees one branch', () => {
       values (${policy}, ${SEED.orgId}, 'staff', ${subjectOf('owner')})`
     clearAccessCachesForTests()
     try {
-      const res = await record(opening(LABEL, 1_000_050, '2026-11-01'))
-      expect(res.statusCode, res.body).toBe(200)
-      expect(res.json()).toMatchObject({
-        account: LABEL,
-        openingBalanceHalalas: 1_000_050,
-        openingAsOf: '2026-11-01',
-        movementSinceOpeningHalalas: null,
-        balanceHalalas: null,
-        balanceWithheld: 'branch_scope',
-      })
-      const fresh = await record(opening('FI6 Confined New', 5_000, '2026-11-01'))
-      expect(fresh.statusCode, fresh.body).toBe(200)
-      expect(fresh.json()).toMatchObject({ openingBalanceHalalas: 5_000, balanceHalalas: null, balanceWithheld: 'branch_scope' })
+      const summary = async (role: RoleId) =>
+        (await app.inject({
+          method: 'GET',
+          url: '/api/v1/accounting/bank-accounts/summary',
+          headers: { authorization: `Bearer ${await token(role)}` },
+        })).json() as { mayRecordOpeningBalance: boolean }
+      expect((await summary('accountant')).mayRecordOpeningBalance).toBe(false)
+      expect((await summary('owner')).mayRecordOpeningBalance).toBe(true)
+      for (const label of [LABEL, 'FI6 Confined New']) {
+        const res = await record(opening(label, 5_000, '2026-11-01'))
+        expect(res.statusCode, res.body).toBe(403)
+        expect(res.body).not.toContain('1000000')
+      }
     } finally {
       await admin`delete from org_access_policy where id = ${policy}`
       clearAccessCachesForTests()
     }
-    /* The write is the organization's: the owner reads the whole balance. */
-    expect(await accountAs('owner', LABEL)).toMatchObject({ balanceHalalas: 1_800_050 })
+    /* Nothing moved. */
+    expect(await accountAs('owner', LABEL)).toMatchObject({ openingBalanceHalalas: 1_000_000, balanceHalalas: 1_800_000 })
   })
 })
 

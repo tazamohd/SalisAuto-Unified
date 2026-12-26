@@ -104,10 +104,12 @@ export const INVENTORY = Object.freeze([
   { name: 'ANDROID_KEYSTORE_PASSWORD', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Password of the Android keystore file.' },
   { name: 'ANDROID_KEY_ALIAS', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Alias of the Android signing key.' },
   { name: 'ANDROID_KEY_PASSWORD', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Password of the Android signing key.' },
+  { name: 'ANDROID_GOOGLE_SERVICES_JSON_BASE64', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Base64 google-services.json (Firebase push); a signed Android build fails without it.' },
   { name: 'IOS_CERTIFICATE_P12_BASE64', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Base64 distribution certificate.' },
   { name: 'IOS_CERTIFICATE_PASSWORD', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Password of the iOS distribution certificate.' },
   { name: 'IOS_PROVISIONING_PROFILE_BASE64', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Base64 provisioning profile.' },
   { name: 'IOS_TEAM_ID', kind: 'secret', scope: 'mobile', required: 'conditional', purpose: 'Apple team identifier.' },
+  { name: 'MOBILE_API_URL', kind: 'variable', scope: 'mobile', required: 'conditional', purpose: 'API address (https://<api-host>/api/v1) built into the live apps; a live build fails without it.' },
   // Provided by GitHub, listed so "every referenced name is inventoried" is true.
   { name: 'GITHUB_TOKEN', kind: 'secret', scope: 'builtin', required: 'provided', purpose: 'Supplied by Actions to the run that asks for it; never set by hand.' },
 ])

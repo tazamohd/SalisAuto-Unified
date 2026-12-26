@@ -4,188 +4,210 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { StatusChip } from '@/components/ui/StatusChip'
-import type { ChecklistPoint } from '@/data/repository'
+import { Toggle } from '@/components/ui/Toggle'
+import type { ChecklistPoint, ChecklistPointKind } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { cleanSection, EditPointModal, KindSelect, SectionPicker } from './PointFields'
+import { groupPoints, kindLabel, MAX_LABEL, MAX_POINTS, pointKey, type PointGroup, type PointSection } from './checklist-points'
 
-/** The contract's ceiling on a template's points (`checklistItems.max(60)`)
- *  and on one point's label (`label.max(120)`). */
-const MAX_POINTS = 60
-const MAX_LABEL = 120
+const ICON_BUTTON =
+  'inline-flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-muted hover:text-salis-blue focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
 
-/** A label → a key the contract accepts (`^[a-z0-9][a-z0-9_-]*$`, ≤ 40),
- *  unique against `taken`. A label with no Latin letters (an Arabic point) is
- *  keyed by its position. */
-function pointKey(label: string, position: number, taken: ReadonlySet<string>): string {
-  const base =
-    label
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 32) || `p${position}`
-  let key = base
-  for (let n = 2; taken.has(key); n += 1) key = `${base}-${n}`
-  return key
-}
-
-/** One point per line → points with stable, unique keys. */
-export function pointsFrom(text: string): ChecklistPoint[] {
-  const taken = new Set<string>()
-  return text
-    .split('\n')
-    .map((line) => line.trim().slice(0, MAX_LABEL))
-    .filter(Boolean)
-    .map((label, index) => {
-      const key = pointKey(label, index + 1, taken)
-      taken.add(key)
-      return { key, label }
-    })
-}
-
-/** The template editor half of `InspectionTemplates.dc.html`: the chosen
- *  template's points as an item table, «add item» and «Save template».
+/** The template editor half of `InspectionTemplates.dc.html`: a card per
+ *  section with a «photo required» switch on each point, then «add item» and
+ *  «Save template».
  *
- *  A template here is a flat, ordered list of points, each answered pass,
- *  fail or not applicable (`checklist_templates.items`). Saving PATCHes that
- *  list through the generic collection — the server recomputes `itemCount`,
- *  and a checklist already walked keeps the copy it started with, which is
- *  what the board's «applies to new inspections only» line says.
+ *  Every change (a switch, an added or corrected point) is a draft until the
+ *  one orange action saves the whole ordered list. The draft belongs to the
+ *  screen, so looking at another template does not lose it. A checklist already
+ *  started keeps the points it copied, which is what the board's «applies to
+ *  new inspections only» line says.
  *
- *  Only points added in this sitting can be taken back before saving; a saved
- *  point is never silently dropped from here. */
+ *  Only points added in this sitting can be taken back; a saved point is never
+ *  silently dropped from here. */
 export function InspectionTemplateEditor({
-  name,
   items,
+  draft,
+  onDraft,
   mayEdit,
   busy,
   onSave,
 }: {
-  name: string
   items: readonly ChecklistPoint[]
+  /** The unsaved list, or null when nothing has been changed. */
+  draft: ChecklistPoint[] | null
+  onDraft: (items: ChecklistPoint[]) => void
   mayEdit: boolean
   busy: boolean
   /** Resolves true when the server accepted the new list. */
   onSave: (items: ChecklistPoint[]) => Promise<boolean>
 }) {
   const { t, rtl } = usePreferences()
-  const [added, setAdded] = useState<ChecklistPoint[]>([])
+  const all = draft ?? items
+  const groups = groupPoints(all)
+  const [section, setSection] = useState<PointSection>(() => cleanSection(groups[0] ?? {}))
+  const [kind, setKind] = useState<ChecklistPointKind>('check')
   const [newItem, setNewItem] = useState('')
   const [saved, setSaved] = useState(false)
+  const [editing, setEditing] = useState<ChecklistPoint | null>(null)
+  /** Remounts the picker once a new section exists, so it is then chosen by
+   *  name rather than still being typed. */
+  const [added, setAdded] = useState(0)
 
-  const all = [...items, ...added]
+  const savedKeys = new Set(items.map((point) => point.key))
   const label = (point: ChecklistPoint) => (rtl && point.labelAr ? point.labelAr : point.label)
-  const addedKeys = new Set(added.map((point) => point.key))
-  const canAdd = newItem.trim().length > 0 && all.length < MAX_POINTS
+  const full = all.length >= MAX_POINTS
+  const canAdd = newItem.trim().length > 0 && !full
+
+  const change = (next: ChecklistPoint[]) => {
+    setSaved(false)
+    onDraft(next)
+  }
+
+  const replace = (point: ChecklistPoint) => change(all.map((entry) => (entry.key === point.key ? point : entry)))
+
+  const flipPhoto = (point: ChecklistPoint) => {
+    const { photoRequired, ...rest } = point
+    replace(photoRequired ? rest : { ...rest, photoRequired: true })
+  }
 
   const add = () => {
     if (!canAdd) return
     const text = newItem.trim().slice(0, MAX_LABEL)
     const key = pointKey(text, all.length + 1, new Set(all.map((point) => point.key)))
-    setAdded([...added, { key, label: text }])
+    const home = cleanSection(section)
+    change([...all, { key, label: text, ...home, ...(kind === 'check' ? {} : { kind }) }])
+    setSection(home)
     setNewItem('')
-    setSaved(false)
+    setAdded(added + 1)
   }
 
   const save = async () => {
-    if (await onSave(all)) {
-      setAdded([])
-      setSaved(true)
-    }
+    if (await onSave([...all])) setSaved(true)
+  }
+
+  const sectionName = (group: PointGroup) => {
+    if (group.section) return (rtl && group.sectionAr) || group.section
+    return groups.length > 1 ? t('Other points') : t('Points')
   }
 
   return (
-    <Card className="flex flex-col gap-4 p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="m-0 font-display text-base font-bold text-heading">{name}</h2>
-        <span className="text-xs text-muted">{`${all.length} ${t('points')}`}</span>
-      </div>
-
+    <>
       {saved ? (
-        <p role="status" className="m-0 flex items-center gap-2 text-sm font-semibold text-blue-ink">
-          <Icon name="CheckCircle" size={16} />
-          {t('Template saved · applies to new checklists only')}
-        </p>
+        <Card tint="blue" className="px-4 py-3.5">
+          <p role="status" className="m-0 flex items-center gap-2 text-sm font-semibold text-blue-ink">
+            <Icon name="CheckCircle" size={16} />
+            {t('Template saved · applies to new checklists only')}
+          </p>
+        </Card>
       ) : null}
 
-      <table className="w-full table-fixed border-collapse text-sm">
-        <caption className="sr-only">{t('Template points')}</caption>
-        <thead>
-          <tr className="text-start text-xs text-muted">
-            <th scope="col" className="w-10 pb-2 text-start font-semibold">
-              #
-            </th>
-            <th scope="col" className="pb-2 text-start font-semibold">
-              {t('Item')}
-            </th>
-            <th scope="col" className="hidden w-48 pb-2 text-start font-semibold sm:table-cell">
-              {t('Answer')}
-            </th>
-            {mayEdit && added.length > 0 ? (
-              <th scope="col" className="w-12 pb-2">
-                <span className="sr-only">{t('Actions')}</span>
-              </th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {all.map((point, index) => (
-            <tr key={point.key} className="border-0 border-t border-solid border-border">
-              <td className="py-3 font-mono text-xs text-muted" dir="ltr">
-                {index + 1}
-              </td>
-              <td className="break-words py-3 text-heading">
-                <span className="me-2">{label(point)}</span>
-                {addedKeys.has(point.key) ? <StatusChip tone="progress">{t('Not saved yet')}</StatusChip> : null}
-              </td>
-              <td className="hidden py-3 text-xs text-muted sm:table-cell">{t('Pass / Fail / Not applicable')}</td>
-              {mayEdit && added.length > 0 ? (
-                <td className="py-1 text-end">
-                  {addedKeys.has(point.key) ? (
-                    <button
-                      type="button"
-                      onClick={() => setAdded(added.filter((a) => a.key !== point.key))}
-                      aria-label={`${t('Remove')}: ${label(point)}`}
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-muted hover:text-salis-blue focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
-                    >
-                      <Icon name="X" size={16} />
-                    </button>
-                  ) : null}
-                </td>
-              ) : null}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {groups.map((group) => (
+        <Card key={group.section ?? ''} className="flex flex-col gap-2.5 px-5 py-4">
+          <h2 className="m-0 font-display text-base font-bold text-heading">
+            <bdi>{sectionName(group)}</bdi>{' '}
+            <span className="text-xs font-normal text-muted"><bdi>{`${group.points.length} ${t('points')}`}</bdi></span>
+          </h2>
+          <div aria-hidden="true" className="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
+            <span>{t('Item')}</span>
+            <span>{t('Photo required')}</span>
+          </div>
+          <ul aria-label={sectionName(group)} className="m-0 flex list-none flex-col p-0">
+            {group.points.map((point) => (
+              <li
+                key={point.key}
+                className="flex min-h-14 items-center gap-2 border-0 border-t border-solid border-border py-1.5"
+              >
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="break-words text-sm font-semibold text-heading">
+                    <span className="me-2">{label(point)}</span>
+                    {savedKeys.has(point.key) ? null : <StatusChip tone="progress">{t('Not saved yet')}</StatusChip>}
+                  </span>
+                  <span className="text-xs text-muted">{t(kindLabel(point))}</span>
+                </span>
+                {mayEdit && !savedKeys.has(point.key) ? (
+                  <button
+                    type="button"
+                    onClick={() => change(all.filter((entry) => entry.key !== point.key))}
+                    aria-label={`${t('Remove')}: ${label(point)}`}
+                    className={ICON_BUTTON}
+                  >
+                    <Icon name="X" size={16} />
+                  </button>
+                ) : null}
+                {mayEdit ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(point)}
+                    aria-label={`${t('Edit item')}: ${label(point)}`}
+                    className={ICON_BUTTON}
+                  >
+                    <Icon name="Pencil" size={16} />
+                  </button>
+                ) : null}
+                <Toggle
+                  on={point.photoRequired === true}
+                  onToggle={() => flipPhoto(point)}
+                  label={`${t('Photo required')}: ${label(point)}`}
+                  disabled={!mayEdit || busy}
+                />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
 
       {mayEdit ? (
-        <>
+        <Card className="flex flex-col gap-3 px-5 py-4">
+          <h2 className="m-0 font-display text-base font-bold text-heading">{t('Add item')}</h2>
           <form
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault()
               add()
             }}
           >
-            <div className="min-w-0 flex-[1_1_220px]">
-              <Input
-                value={newItem}
-                maxLength={MAX_LABEL}
-                onChange={(event) => setNewItem(event.target.value)}
-                placeholder={t('New item')}
-                aria-label={t('New item')}
-              />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <SectionPicker key={added} sections={groups} value={section} onChange={setSection} />
+              <KindSelect value={kind} onChange={setKind} />
             </div>
-            <Button type="submit" variant="outline" disabled={!canAdd}>
-              <Icon name="Plus" size={16} />
-              {t('Add item')}
-            </Button>
+            <div className="flex gap-2">
+              <div className="min-w-0 flex-1">
+                <Input
+                  value={newItem}
+                  maxLength={MAX_LABEL}
+                  onChange={(event) => setNewItem(event.target.value)}
+                  placeholder={t('New item')}
+                  aria-label={t('New item')}
+                />
+              </div>
+              <Button type="submit" variant="outline" disabled={!canAdd}>
+                <Icon name="Plus" size={16} />
+                {t('Add item')}
+              </Button>
+            </div>
           </form>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button onClick={() => void save()} disabled={busy || added.length === 0} loading={busy}>
+          {full ? <p className="m-0 text-xs text-muted">{t('A template holds at most 60 points.')}</p> : null}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={() => void save()} disabled={busy || draft === null} loading={busy}>
               {t('Save template')}
             </Button>
+            {draft ? <span className="text-xs text-muted">{t('Changes not saved yet')}</span> : null}
           </div>
-        </>
+        </Card>
       ) : null}
-    </Card>
+
+      {editing ? (
+        <EditPointModal
+          point={editing}
+          sections={groups}
+          onClose={() => setEditing(null)}
+          onApply={(point) => {
+            replace(point)
+            setEditing(null)
+          }}
+        />
+      ) : null}
+    </>
   )
 }

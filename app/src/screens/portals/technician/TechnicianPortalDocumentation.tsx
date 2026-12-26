@@ -64,7 +64,7 @@ export function TechnicianPortalDocumentation() {
           <Card key={job.id} className="rounded-lg p-4">
             <MobileCardHeader
               title={job.vehicle}
-              trailing={<StatusBadge value={job.status} label={t(job.status)} />}
+              trailing={<StatusBadge value={job.status} label={t(job.status.replace(/_/g, ' '))} />}
             />
             <MobileCardRow label={t('Job Card')}>
               <span dir="ltr" className="font-mono text-[12px]">{job.code}</span>
@@ -103,7 +103,7 @@ export function TechnicianPortalDocumentation() {
               <p className="m-0 text-sm font-semibold text-heading">{job.vehicle}</p>
               <p className="m-0 font-mono text-[12px] text-muted" dir="ltr">{job.code}</p>
             </div>
-            <StatusBadge value={job.status} label={t(job.status)} />
+            <StatusBadge value={job.status} label={t(job.status.replace(/_/g, ' '))} />
           </div>
           {job.procedures.length === 0 ? (
             <p className="m-0 text-[13px] text-muted">{t('No procedure in the knowledge base is written for this vehicle.')}</p>

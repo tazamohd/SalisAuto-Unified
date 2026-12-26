@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "domains": [
     {
       "id": "workshop",
@@ -427,6 +427,24 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Certifications",
+          "route": "/certifications",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "My-Training",
+          "route": "/my-training",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -2512,7 +2530,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Welcome Page",
@@ -2530,7 +2548,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Customers List",
@@ -2539,7 +2557,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Customer Loyalty",
@@ -2647,7 +2665,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Vehicle Inspections",
@@ -2908,7 +2926,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Parts Availability",
@@ -4222,7 +4240,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "User Settings",
@@ -4231,7 +4249,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "REDIRECT"
         },
         {
           "name": "Security Settings",
@@ -4363,8 +4381,8 @@
     }
   ],
   "totals": {
-    "total": 472,
-    "built": 472,
+    "total": 474,
+    "built": 474,
     "designedMobile": 114
   }
 }

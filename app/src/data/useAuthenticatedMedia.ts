@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_URL, getAccessToken, isLive } from './repository'
-
-function readAsDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(reader.error ?? new Error('unreadable image'))
-    reader.readAsDataURL(blob)
-  })
-}
+import { readAsDataUrl } from '@/lib/readAsDataUrl'
 
 /** Fetches a protected file through the authenticated route it is actually
  *  served from — today, DVHC evidence at `GET /inspection-media/:id/file` —

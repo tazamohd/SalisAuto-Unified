@@ -698,6 +698,7 @@ Evidence (2026-12-25, A015; ready to close).
   - The recorded result named the inspector by an internal id.
 - **Tests.** `server/tests/stage-gates.test.ts`, `app/tests/workshop-qc-recorded.test.tsx`, `app/tests/component/workshop-qc-saved-result.test.tsx`, `app/e2e/quadrants/QualityCheck.spec.ts`, and the live specs `workshop-full-flow.spec.ts` and `journey.full.spec.ts`.
 - **Deviations.** Listed in WAVE-0, *Screens — QualityCheck*.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed there.
 
 ### BOARD-049
 
@@ -713,7 +714,16 @@ Candidate: `Service-Bay-Dashboard`. Identity: identity unresolved. Historical re
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; ready to close).
+- **Identity confirmed.** `TechBoard{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Service-Bay-Dashboard` at `/service-bay-dashboard`, as the design-port plan and the route alias already say. A November note in the government register names `TechnicianManagement`; that is the page a technician's row opens.
+- **What was missing.** Who is on shift, utilisation and billing were a "not available" card although the time clock, job timers, leave and invoices hold them. The technicians had no state or time, the bays no worked time, hold or next booking, and the unassigned list read one page of job cards.
+- **Built.** `GET /workshop/technicians/board` and `GET /workshop/unassigned-jobs`; worked time, holds and the next booking on `GET /workshop/bays/board`; the four figures, bay cards, technician rows and unassigned list with assignment on the screen. No migration.
+- **What each figure counts.** Listed in WAVE-0, *Screens — TechBoard*.
+- **Who sees attendance.** State, time and the shift figures need `timeclock:v` over everyone; efficiency and leave need `hr:v`. A reader without them gets the bay counts instead.
+- **Tests.** `server/tests/technician-board.test.ts`, `packages/contract/test/technician-board.test.ts`, `app/tests/component/service-bay-dashboard.test.tsx`, `app/e2e/quadrants/TechBoard.spec.ts` and `app/e2e/live/technician-board.spec.ts`.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed in WAVE-0, *Screens — TechBoard*.
 
 ### BOARD-066
 
@@ -729,7 +739,19 @@ Candidate: appointments. Identity: net-new proposed; confirm overlap. Historical
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; ready to close).
+- **Identity confirmed.** `Arrivals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Reception-Queue` at `/reception-queue`, not the appointments list.
+- **What was missing.** Online requests, the late and no-show states, and the board's figures. No screen could mark a no-show.
+- **Built.** `GET /reception/queue` returns the day's bookings by state, the figures and the requests; the screen has the five figures, both tabs, and the actions each state allows. No migration.
+- **Defects found and fixed on the way.**
+  - The note a customer wrote when booking was never sent, so it was lost. It is now saved and shown on the request.
+  - Walk-in times and their order followed the device's time zone, not the workshop's.
+  - Times sat at the wrong edge of their column in Arabic.
+- **Tests.** `server/tests/workshop-floor.test.ts`, `packages/contract/test/arrival-state.test.ts`, `app/tests/component/arrivals-board.test.tsx`, `app/tests/component/appointments-port.test.tsx`, `app/e2e/quadrants/Arrivals.spec.ts` and `app/e2e/live/arrivals.spec.ts`.
+- **Deviations.** Listed in WAVE-0, *Screens — Arrivals*.
+- **Owner decision (2026-12-25).** Accepted: all the differences listed there.
 
 ### BOARD-028
 
@@ -745,7 +767,15 @@ Candidate: `ApprovalInbox` `/approval-inbox`. Identity: counterpart reported. Hi
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-25, A015; ready to close).
+- **Identity confirmed.** `Approvals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `ApprovalInbox` at `/approval-inbox`.
+- **What was missing.** Leave requests and contract changes, the note its raiser wrote, why each row needs approval, the board's three filters, and the decision left on the row. Figures and a warning banner the board does not have stood above the queue.
+- **Built.** `GET /approvals` also returns submitted leave requests and undecided fleet contract revisions, to people who may decide them, and each row's note. The screen follows the board. No migration, and no change to who may approve what.
+- **Tests.** `server/tests/approvals-queue.test.ts`, `app/tests/component/approval-inbox-live.test.tsx`, `app/tests/component/workshop-approval-inbox.test.tsx`, `app/e2e/quadrants/Approvals.spec.ts`, `app/e2e/live/approvals.spec.ts` and `app/e2e/live/wf9-approval-escalation.spec.ts`.
+- **Deviations.** Listed in WAVE-0, *Screens — Approvals*.
+- **Owner decision (2026-12-26).** Accepted: all the differences listed there.
 
 ### BOARD-038
 
@@ -761,87 +791,162 @@ Candidate: `EstimateApproval` `/estimate-approval`. Identity: counterpart report
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-26, A015; ready to close).
+- **Identity confirmed.** `CustomerEstimate{,.Dark}.dc.html` (phone only) is `EstimateApproval` at `/estimate-approval`, the page a customer opens from the approval link.
+- **What was missing.** Everything the inspection found: urgency, photos, the reading, the advisor's words, and the job number.
+- **Owner decision (2026-12-26).** Show the inspection photos, limited to findings the advisor released, and stop once the link has expired or been used.
+- **Built.** The link returns the released findings behind each line. `GET /public/estimates/:token/photos/:photoId` serves one photo, uncached, and answers 410 once the link is used or expired and 404 for any other photo. The database still refuses the link itself these tables. No migration.
+- **Defects found and fixed on the way.**
+  - Every line read "Advisory", because no urgency was ever sent, and "Critical only" unticked all the work.
+  - The title was dark navy on the navy bar in the light theme, so it could not be read.
+  - In Arabic: the hours left and a refused link's explanation were in English, the estimate number sat on the wrong side, and the "Type" signature tab read "kind".
+  - Dates followed the phone's own language and time zone rather than the workshop's.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerEstimate*. The owner accepted them on 2026-12-26.
 
 ### BOARD-043
 
 **Port and verify InspectionTemplates**
 
-- Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Priority / suggested owner: P2 / Workshop
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-043
 
-Candidate: `Service-Templates`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Identity resolved: the board is `Vehicle-Checklist` at `/vehicle-checklist`. The earlier candidate, `Service-Templates`, holds priced service packages and is a different screen.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **Owner decision (2026-12-26).** Store checklist photos with a migration, so "photo required" is enforced and not only drawn.
+- **Built.** A template's points carry a section, an answer type (pass, attention or fail; a reading in mm; a short text) and a "photo required" switch. The walk asks for each, and `POST /vehicle-checklists/:id/photos` stores a photo against its point. The server answers 422 to completing a checklist while a reading, a text or a required photo is missing. The templates list shows how often each was used, and the suggestion card names the point most often set aside.
+- **Migration 0213** adds `vehicle_checklists.attention_count` and the checklist and point a `workshop_photos` row belongs to. Existing rows keep their meaning; nothing is rewritten.
+- **Evidence.** `server/tests/checklist-points.test.ts`, `app/tests/component/vehicle-checklist.test.tsx`, `app/e2e/quadrants/InspectionTemplates.spec.ts` and `app/e2e/live/inspection-templates.spec.ts` (a real photo on a real server).
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — InspectionTemplates*. The owner accepted them on 2026-12-26.
 
 ### BOARD-044
 
 **Port and verify RepairGuide**
 
-- Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Priority / suggested owner: P2 / Workshop
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-044
 
-Candidate: `TechnicianKB` `/technician-kb`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Identity resolved: the board is `TechnicianKB` at `/technician-kb`.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **Owner decisions (2026-12-26).** Build the steps with a migration; save each tick on the job card; managers and service advisors write the guides.
+- **Built.** A guide holds its steps in English and Arabic, a safety warning, named figures, tools and a part number. A technician picks the job card and ticks each step on it. The tick keeps the wording that was read, who ticked it and when. A step reworded since then asks to be done again. The job card lists the guides followed on it.
+- **Rules on the server.** A technician reaches only their own job cards and another workshop's card is not found. Ticks close once the car is ready for delivery (422). A guide or step that changed since it was opened is refused (409), never overwritten.
+- **Migration 0214** adds the guide's own columns to `kb_procedures` and the table `job_guide_steps`. Existing guides keep their step count and get no steps.
+- **Evidence.** `server/tests/repair-guides.test.ts`, `packages/contract/test/repair-guide.test.ts`, `app/tests/component/repair-guide-steps.test.tsx`, `app/e2e/quadrants/RepairGuide.spec.ts` and `app/e2e/live/repair-guide.spec.ts`.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — RepairGuide, 2026-12-26 (BOARD-044)*. The owner accepted them on 2026-12-26.
 
 ### BOARD-050
 
 **Port and verify TechnicianProfile**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Built and checked; the owner accepted the differences (2026-12-26).
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-050
 
-Candidate: `Technician-Portal-Profile`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Identity resolved: the board is one technician's page in `Technician-Management`, at `/technician-management?tech=<id>`. The earlier candidate, `Technician-Portal-Profile`, is the technician's own page for their phone number and emergency contact, and is a different screen.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **Already there.** The page, its job cards, the specialty, the certificates recorded by HR, and hours by week.
+- **Built.** `GET /reports/technician-kpis/:technicianId/board` (`hr:v`) reads what the technician is doing now, their bay and today's shift, this week and last week by day, comebacks, today's time log, and the service they finish fastest. The page draws these where it said "not available yet". No migration: every figure comes from the punch ledger, the job timer, the published rota, job cards and issued invoices.
+- **Who sees it.** The hours, log and suggestion need HR view access, as the hours did before. The log shows a job's number and car only to a reader who may open job cards. A technician in another organization is a 404.
+- **Defects found and fixed on the way.**
+  - HR may not open job cards, yet the page asked for them and showed HR an error. It no longer asks.
+  - The browser test for this page still looked for two headings the page had stopped using.
+  - The certificates panel said "API" to the reader. It now says a live server is needed.
+  - The planning list named the wrong screen for this board.
+- **Fixed after review.** A job or pause that began before today and reaches into it stays in the log with its real start. A shift open longer than the time clock allows reads "Clock-out needs correction", with no hours. The open-shift note shows only in the week the shift began. "No suggestion yet" waits for the certificates to be read. A paused job's own line says so. Efficiency leaves the days of an open shift out of both sides.
+- **Evidence.** `server/tests/technician-overview.test.ts`, `packages/contract/test/faster-service.test.ts`, `app/tests/component/technician-profile-board.test.tsx`, `app/e2e/quadrants/TechnicianProfile.spec.ts` and `app/e2e/live/technician-profile.spec.ts` (real punches on a real server).
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — TechnicianProfile*. The owner accepted them on 2026-12-26.
+- **Owner decisions (2026-12-26), built.** A technician holds up to 20 skills, each with an Arabic name and a level from 1 to 3, both optional (`PUT /technicians/:id/skills`, for roles that may edit technicians). The workshop sets one efficiency target in Settings, a whole percent; it is blank until set, and then no target is shown (migration 0215).
 
 ### BOARD-063
 
 **Port and verify CustomerBooking**
 
-- Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Priority / suggested owner: P2 / Workshop
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-063
 
-Candidate: `CustomerApp.Appointments`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Identity resolved: the board is `CustomerPortal.Booking` at `/customer-portal/booking`. The earlier candidate, `CustomerApp.Appointments`, lists the bookings a customer already has.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **Already there.** An earlier port had the form, for one service, over a fixed list of eight times.
+- **Built.** A customer picks one of their cars, up to 10 services with their times and prices, a day and a time, and gets a booking number. Three routes serve it: `GET /customer-app/booking`, `GET /customer-app/booking/slots` and `POST /customer-app/bookings`. The server sets the bay, the length, the customer and the status; a request that names any of them is refused. No migration.
+- **Defects found and fixed on the way.**
+  - A full time looked free, because a customer cannot read other people's bookings. The booking then failed with a message naming the bay.
+  - Days the workshop is closed, and times already past, were offered.
+  - Every visit was held for one hour, whatever the services take.
+  - The booking was not linked to the car's record.
+  - "Choose a service" and "Choose a time" had no Arabic.
+  - On a phone the action bar covered the portal's tabs, here and on the other portal screens that have one. It now stands on them (`BottomActionBar`, `PortalShell`).
+  - A booking whose answer was lost was refused when sent again, as if someone else had the time. The customer now gets the booking they already have.
+- **Evidence.** `packages/contract/test/customer-booking.test.ts`, `server/tests/customer-booking.test.ts` (another customer, another workshop, staff, and two customers asking for one time), `app/tests/component/portal-customer-booking.test.tsx`, `app/e2e/quadrants/CustomerBooking.spec.ts` and `app/e2e/live/customer-booking.spec.ts`.
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerBooking*. The owner accepted them on 2026-12-26.
+- **Owner decisions (2026-12-26).** One customer holds 3 visits to come at most: built here, checked under a lock so two sent at once cannot pass it. Customer bookings stay in "Bay 1" until a branch can set its own. Still to build as its own task: customers may no longer book through `POST /appointments`, which takes a bay and a past date from them and does not apply the limit.
 
 ### BOARD-067
 
 **Port and verify CustomerJob**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Built and checked; the owner accepted the differences (2026-12-26)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-067
 
-Candidate: customer-app. Identity: net-new proposed; confirm overlap. Historical report: Not assessed in this review.
+Identity resolved: the board is `CustomerApp.ServiceTracking` at `/customer-app/service-tracking`, not a new screen. `Client-Portal-Live-Tracking` lists every job in the portal and `Live-Service-Tracking` is the staff floor view; neither follows one job.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+**Closure (2026-12-26).** Charter A015.
+
+- **What was missing.** The screen showed six stage names. It had no stage times, photos, plate, branch, bay, advisor, agreed amount or added item, and it lost the car the moment it was ready for pickup.
+- **Built.** `GET /customer-app/work/:id` returns one of the customer's own jobs, stage by stage. It carries when each stage ended, the odometer and fuel at check-in, the photos of findings an advisor released, the agreed work and its total, the estimate waiting for an answer, the bay, the branch's phone and the advisor's name. The screen draws the board from it, with the pinned "Review the added item". A customer with several cars in the workshop can move between them. "Message the workshop" opens the existing conversation, already about this job.
+- **What a customer cannot reach.** Another customer's job is 404, as is a job in another workshop; staff are refused with 403. Staff notes, the reason a stage was moved, unreleased findings and their photos, and draft estimates are not in the answer. The bay and staff tables stay closed to customers; the server looks up those two names, and the branch the car is at, itself.
+- **Known limit, not changed here.** `r_branch` holds a customer's jobs to the branch in their login. A car at another branch is a 404 here and is missing from their other screens too.
+- **Defects found and fixed on the way.**
+  - Work found during the repair could be answered from the text-message link but not from the app, which offered an approval only at the estimate stage.
+  - When a customer opened the approval page from the app, it named the customer as the service advisor, and a line they declined was assigned to them for follow-up.
+  - The app still offered an estimate the advisor had changed and not sent again.
+- **No migration.** The stage times come from the audit log, which already records every move. Number 0216 was not used.
+- **Evidence.** `server/tests/customer-work.test.ts`, `app/tests/component/customer-app-service-tracking.test.tsx`, `app/e2e/quadrants/CustomerJob.spec.ts` and `app/e2e/live/customer-tracks-job.spec.ts` (a real photo and a real message on a real server).
+- **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — CustomerJob*. The owner accepted them on 2026-12-26.
+- **Owner decisions (2026-12-26).** The technician is named on the repair once it begins: built here. Whoever received the car is not named. Still to build as its own task: customers see their cars at every branch.
 
 ### LIVE-D07
 

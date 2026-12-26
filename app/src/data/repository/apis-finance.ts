@@ -39,8 +39,8 @@ export interface ExpenseRecordInput {
  *  `openingBalanceHalalas`, `openingAsOf`, `movementSinceOpeningHalalas` and
  *  `balanceHalalas`, or none of them: an account reports a balance only once
  *  an opening balance is recorded for it (FI6), and a negative one is an
- *  overdrawn account. A reader confined to a branch gets the opening balance
- *  and its day only, with `balanceWithheld` saying why the rest is null.
+ *  overdrawn account. A reader confined to a branch gets all four null, with
+ *  `balanceWithheld` saying why.
  *  `account` is null for lines imported with no label;
  *  that account can never take an opening balance. */
 export interface BankAccountView {
@@ -69,6 +69,8 @@ export interface BankAccountView {
 
 export interface BankAccountSummaryView {
   accounts: BankAccountView[]
+  /** False for a reader confined to a branch: the server refuses the write. */
+  mayRecordOpeningBalance: boolean
   totals: {
     accountCount: number
     lineCount: number

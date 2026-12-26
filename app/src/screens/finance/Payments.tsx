@@ -12,6 +12,7 @@ import { InvoiceStatusBadge } from './Invoices'
 import { InvoiceRowActions } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { RegisterPaymentModal } from './RegisterPaymentModal'
+import { UnappliedCardPayments } from './UnappliedCardPayments'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
 import { PAYMENT_METHOD_LABELS, type PaymentMethodCode } from '@contract'
 import { fromHalalas, invoiceMoney } from './money'
@@ -167,6 +168,7 @@ export function Payments() {
           }
         />
 
+        <UnappliedCardPayments />
         {statCards}
 
         {error ? (
@@ -238,6 +240,7 @@ export function Payments() {
         }
       />
 
+      <UnappliedCardPayments />
       {statCards}
 
       {error ? (

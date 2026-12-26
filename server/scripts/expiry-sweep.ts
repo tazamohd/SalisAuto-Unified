@@ -25,7 +25,7 @@ import { createDb } from '../src/db/client'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 import { sweepExpiry } from '../src/expiry/engine'
 import { loadIntegrationConfig } from '../src/integrations/config'
-import { todayIso } from '../src/jobs/document-expiry'
+import { tenantDay } from '../src/jobs/document-expiry'
 import { createNotifier } from '../src/notifications/events'
 import { pushTransportFor } from '../src/notifications/push'
 
@@ -63,6 +63,10 @@ try {
              select 1 from drivers dr
               where dr.org_id = o.id and dr.deleted_at is null
            )
+           or exists (
+             select 1 from employee_certificates c
+              where c.org_id = o.id and c.deleted_at is null and c.status = 'active'
+           )
          )
        order by o.id
     `)) as unknown as { org_id: string }[]
@@ -70,7 +74,6 @@ try {
   })
 
   const notifier = createNotifier({ db: app.db, push: pushTransportFor(config) })
-  const today = todayIso()
   let raised = 0
   let broken = 0
 
@@ -78,6 +81,7 @@ try {
     /* One tenant failing (a malformed document, a broken row) must not stop
      * every other workshop's alerts from being raised. */
     try {
+      const today = await tenantDay(app.db, orgId)
       const result = await sweepExpiry({ db: app.db, notifier }, { orgId, today })
       raised += result.raised
       console.log(

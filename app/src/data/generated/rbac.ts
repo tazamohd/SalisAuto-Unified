@@ -1528,6 +1528,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Goods-Receipt": "procurement",
   "Notification-Settings": "settings",
   "System-Status": "settings",
+  "Certifications": "hr",
+  "My-Training": "dashboard",
   "Control-Room": "superadmin",
   "Control-Room-Staff": "superadmin",
   "Control-Room-Security": "superadmin",
@@ -1756,6 +1758,7 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "field": "Employee salary",
     "ar": "راتب الموظف",
     "hidden": [
+      "manager",
       "advisor",
       "technician",
       "qc",

@@ -51,6 +51,10 @@ const aging = vi.hoisted(() => ({
 const invoiceSummary = vi.hoisted(() => ({
   data: undefined as unknown,
 }))
+/** The same summary asked for one day: what was invoiced today. */
+const issuedToday = vi.hoisted(() => ({
+  data: undefined as unknown,
+}))
 vi.mock('@/screens/accounting/useFinanceReports', async () => {
   const actual = await vi.importActual<typeof import('@/screens/accounting/useFinanceReports')>(
     '@/screens/accounting/useFinanceReports',
@@ -59,7 +63,10 @@ vi.mock('@/screens/accounting/useFinanceReports', async () => {
   return {
     ...actual,
     useAging: () => ({ ...idle, data: aging.data }),
-    useInvoicesSummary: () => ({ ...idle, data: invoiceSummary.data }),
+    useInvoicesSummary: (range: { from?: string }) => ({
+      ...idle,
+      data: range.from ? issuedToday.data : invoiceSummary.data,
+    }),
   }
 })
 
@@ -99,6 +106,7 @@ beforeEach(() => {
   rows.invoicePayments = []
   aging.data = undefined
   invoiceSummary.data = undefined
+  issuedToday.data = undefined
 })
 
 /** The not-available value slot inside a KPI tile. The tile itself is also a
@@ -123,6 +131,8 @@ const SERVER_SUMMARY = {
   discountHalalas: 0,
   paidHalalas: 6_000_000,
   outstandingHalalas: 3_100_000,
+  /* Late by due date: more than the 5,000.00 already stored as `overdue`. */
+  overdueHalalas: 700_000,
   byStatus: [
     { status: 'draft', count: 2, invoicedHalalas: 100_000, outstandingHalalas: 100_000 },
     { status: 'unpaid', count: 10, invoicedHalalas: 2_000_000, outstandingHalalas: 2_000_000 },
@@ -145,7 +155,14 @@ describe('Invoices board', () => {
     expect(within(second).getByText('ZATCA: pending clearance')).toBeInTheDocument()
   })
 
-  it('adds no invoice rows up: invoiced today is not available, and the ZATCA tile counts', async () => {
+  it('reads invoiced today from the server summary for today, not from the rows', async () => {
+    issuedToday.data = { ...SERVER_SUMMARY, invoicedHalalas: 432_100 }
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    renderScreen(Invoices, { role: 'owner' })
+    expect(screen.getByText('4,321.00')).toBeInTheDocument()
+  })
+
+  it('adds no invoice rows up: invoiced today needs the server, and the ZATCA tile counts', async () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'owner' })
     // One invoice was issued today (1,150.00), but a sum of loaded rows is
@@ -163,7 +180,7 @@ describe('Invoices board', () => {
     renderScreen(Invoices, { role: 'owner' })
     // unpaid 20,000 + partial 5,000 + overdue 5,000; the draft is not owed.
     expect(screen.getByText('30,000.00')).toBeInTheDocument()
-    expect(screen.getByText(/of it overdue/)).toHaveTextContent('5,000.00')
+    expect(screen.getByText(/of it overdue/)).toHaveTextContent('7,000.00')
   })
 
   it('says outstanding needs the live server when there is no summary', async () => {

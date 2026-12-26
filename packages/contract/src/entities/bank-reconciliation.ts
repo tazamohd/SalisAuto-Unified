@@ -123,12 +123,12 @@ export const BANK_BALANCE_WITHHELD_REASONS = ['branch_scope'] as const
  *  A negative balance is an overdrawn account.
  *
  *  The opening balance is the organization's and a statement line can belong
- *  to a branch, so a reader confined to a branch cannot be given a balance:
- *  the opening figure plus the lines they see is a wrong number. For them an
- *  opened account carries `openingBalanceHalalas` and `openingAsOf`, the other
- *  two null, and `balanceWithheld: 'branch_scope'` saying why. It depends on
- *  the reader alone, never on whether a line was hidden from them, and it is
- *  absent for an account with no opening balance: nothing is withheld there.
+ *  to a branch, so a reader confined to a branch is given no part of the
+ *  balance side: all four fields are null, with
+ *  `balanceWithheld: 'branch_scope'` saying why. It depends on the reader
+ *  alone, never on whether a line was hidden from them, and it is absent for
+ *  an account with no opening balance: nothing is withheld there. Such a
+ *  reader cannot record an opening balance either.
  *
  *  An account with an opening balance and no lines yet is listed, with every
  *  count 0 and both statement days null. */
@@ -155,24 +155,19 @@ export const bankAccountSummaryRow = z
   })
   .strict()
   .superRefine((row, ctx) => {
-    /* A withheld balance is exactly this: the opening figure and its day,
-     * and neither the movement since nor the balance. */
+    const side = [row.openingBalanceHalalas, row.openingAsOf, row.movementSinceOpeningHalalas, row.balanceHalalas]
+    const present = side.filter((value) => value !== null).length
+    /* A withheld balance carries no part of itself: not the opening figure,
+     * not its day, nothing derived from them. */
     if (row.balanceWithheld !== undefined) {
-      if (
-        row.openingBalanceHalalas === null ||
-        row.openingAsOf === null ||
-        row.movementSinceOpeningHalalas !== null ||
-        row.balanceHalalas !== null
-      ) {
-        ctx.addIssue({ code: 'custom', path: ['balanceWithheld'], message: 'a withheld balance carries the opening balance and its day, and nothing derived from them' })
+      if (present !== 0) {
+        ctx.addIssue({ code: 'custom', path: ['balanceWithheld'], message: 'a withheld balance carries no part of the balance side' })
       }
       return
     }
     /* Otherwise the balance side is all four fields or none: an opening figure
      * with no balance beside it, and no reason given, is a half-truth a screen
      * would draw as a number. */
-    const side = [row.openingBalanceHalalas, row.openingAsOf, row.movementSinceOpeningHalalas, row.balanceHalalas]
-    const present = side.filter((value) => value !== null).length
     if (present !== 0 && present !== side.length) {
       ctx.addIssue({ code: 'custom', message: 'a bank account’s balance is reported whole or not at all' })
       return
@@ -194,9 +189,11 @@ export type BankAccountSummaryRow = z.infer<typeof bankAccountSummaryRow>
 /** `GET /accounting/bank-accounts/summary`: every account of the caller's
  *  organization, with totals over all of them. The totals cover lines only —
  *  a sum of balances would leave out every account without an opening
- *  balance and read low by exactly those. */
+ *  balance and read low by exactly those. `mayRecordOpeningBalance` is false
+ *  for a reader confined to a branch, whatever their grant. */
 export const bankAccountSummary = z.object({
   accounts: z.array(bankAccountSummaryRow),
+  mayRecordOpeningBalance: z.boolean(),
   totals: z.object({
     accountCount: statementCount,
     lineCount: statementCount,

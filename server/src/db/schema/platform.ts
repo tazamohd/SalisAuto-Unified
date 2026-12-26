@@ -66,6 +66,17 @@ export const integrations = pgTable(
     syncEnabled: boolean('sync_enabled').notNull().default(false),
     lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
     lastSyncOutcome: varchar('last_sync_outcome', { length: 16 }),
+    /* ── card payment per workshop (`drizzle/0212`), `card_gateway` only ── */
+    /** The owner has turned card payment on. */
+    cardPaymentsEnabled: boolean('card_payments_enabled').notNull().default(false),
+    /** Changes when the keys move to another account, not when they rotate. */
+    cardAccountRef: varchar('card_account_ref', { length: ULID_LENGTH }),
+    /** `credentials_digest` of the keys the gateway last accepted. */
+    cardCheckedDigest: varchar('card_checked_digest', { length: 64 }),
+    /** The gateway's webhook verification code, for the owner to enter there. */
+    webhookCode: varchar('webhook_code', { length: 12 }),
+    webhookCodeAt: timestamp('webhook_code_at', { withTimezone: true }),
+    webhookReceivedAt: timestamp('webhook_received_at', { withTimezone: true }),
   },
   (t) => ({
     /** One row per provider per tenant: a second would give one integration

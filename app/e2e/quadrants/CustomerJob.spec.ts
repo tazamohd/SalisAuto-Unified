@@ -8,9 +8,12 @@ import { expectNoEndpointText } from '../not-available'
  *  registered as `CustomerApp.ServiceTracking` at
  *  `/customer-app/service-tracking`, tied together by `REGISTRY_ALIAS`.
  *
- *  The pinned "review the added item" action is live-only (it needs an
- *  estimate the server says is waiting), so it is absent in the demo build;
- *  `customer-app-workshop-flow.test.tsx` pins it.
+ *  SCOPE. The demo build has no API, so it holds no record of the job beyond
+ *  its stage: the stage times, released photos, advisor and pinned "review the
+ *  added item" action are the live server's and absent here. They are pinned
+ *  by `customer-app-service-tracking.test.tsx` and, against a real server, by
+ *  `e2e/live/customer-tracks-job.spec.ts`. This proves the frame, the
+ *  timeline's look in both themes, and that the demo invents none of them.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */
@@ -52,6 +55,30 @@ test.describe('CustomerJob — phone', () => {
       expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
       await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('one step is under way, drawn as a blue ring, and no time or person is made up', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, PHONE)
+    try {
+      const steps = page.locator('section[aria-labelledby="tracking-progress"] li')
+      await expect(steps).toHaveCount(6)
+      const current = page.locator('section[aria-labelledby="tracking-progress"] li[aria-current="step"]')
+      await expect(current).toHaveCount(1)
+      const [ring, fill, card] = await Promise.all([
+        current.locator('[aria-hidden="true"] > span').first().evaluate((el) => getComputedStyle(el).borderTopColor),
+        current.locator('[aria-hidden="true"] > span').first().evaluate((el) => getComputedStyle(el).backgroundColor),
+        page.locator('section[aria-labelledby="tracking-progress"]').evaluate((el) => getComputedStyle(el).backgroundColor),
+      ])
+      expect(ring).toBe('rgb(10, 94, 215)')
+      expect(fill).toBe(card)
+
+      await expect(steps.filter({ hasText: /\d{1,2}:\d{2}/ })).toHaveCount(0)
+      await expect(page.locator('main a[href^="tel:"]')).toHaveCount(0)
+      await expect(page.locator('main a[href^="/portal-communications"]')).toHaveCount(0)
+      await expect(page.locator('main img')).toHaveCount(0)
     } finally {
       await context.close()
     }

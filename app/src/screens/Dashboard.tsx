@@ -10,7 +10,8 @@ import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
-import { INVOICE_PAYABLE_STATUSES } from '@contract'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { mergeOwed, owedQuery, useIsLate } from './dashboard/outstanding-invoices'
 import { MainDashboard } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
@@ -529,7 +530,11 @@ function PartsDashboard() {
  *  carries (`accounting: "vcedax"`, `invoices: "vcedax"`). */
 function AccountantDashboard() {
   const { t } = usePreferences()
-  const invoices = useCollection('invoices', { pageSize: LIST_PAGE })
+  const unpaid = useCollection('invoices', owedQuery('unpaid', LIST_PAGE))
+  const partial = useCollection('invoices', owedQuery('partial', LIST_PAGE))
+  const overdue = useCollection('invoices', owedQuery('overdue', LIST_PAGE))
+  const outstanding = mergeOwed([unpaid, partial, overdue], LIST_PAGE)
+  const isLate = useIsLate()
   const revenue = useRevenueMetric()
 
   /* What is still owed and how much of it is late, as the server counts them.
@@ -540,15 +545,10 @@ function AccountantDashboard() {
   const outstandingCount = summary.data?.payableCount
   const overdueCount = summary.data?.overdueCount
 
-  if (invoices.isLoading) return <Loading label="Loading dashboard..." />
-  if (invoices.isError) {
-    return <ErrorState description={invoices.error?.message} onRetry={() => void invoices.refetch()} />
+  if (outstanding.isLoading) return <Loading label="Loading dashboard..." />
+  if (outstanding.isError) {
+    return <ErrorState description={outstanding.error?.message} onRetry={outstanding.refetch} />
   }
-
-  const invoiceRows = invoices.data ?? []
-  const outstanding = invoiceRows.filter((inv) =>
-    (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(inv.status),
-  )
 
   return (
     <>
@@ -582,7 +582,7 @@ function AccountantDashboard() {
       <MiniList
         title={t('Outstanding Invoices')}
         viewAllHref="/invoices"
-        rows={outstanding}
+        rows={outstanding.rows}
         emptyLabel={t('Nothing outstanding')}
         renderRow={(inv) => (
           <div className="flex items-center justify-between gap-3">
@@ -592,7 +592,12 @@ function AccountantDashboard() {
                 {inv.id} · {inv.amount}
               </p>
             </div>
-            <StatusBadge value={inv.status} label={t(inv.status)} />
+            <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-1.5">
+              <StatusBadge value={inv.status} label={t(inv.status)} />
+              {inv.status !== 'overdue' && isLate(inv) ? (
+                <StatusChip tone="attention">{t('Overdue')}</StatusChip>
+              ) : null}
+            </div>
           </div>
         )}
       />

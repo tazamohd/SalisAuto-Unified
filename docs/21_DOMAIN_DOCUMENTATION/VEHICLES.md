@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
@@ -67,8 +67,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/document-expiries` | vehicles:v | explicit | — | 3 |
-| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | explicit | — | 1 |
+| GET | `/api/v1/document-expiries` | vehicles:v | explicit | — | 4 |
+| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | explicit | — | 2 |
 | GET | `/api/v1/document-expiry/settings` | vehicles:v | explicit | — | 1 |
 | PUT | `/api/v1/document-expiry/settings` | vehicles:e | explicit | — | 1 |
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e | explicit | — | 2 |
@@ -77,7 +77,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/drivers/:id` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/drivers/:id` | vehicles:? | generated | — | 3 |
 | PATCH | `/api/v1/drivers/:id` | vehicles:? | generated | — | 2 |
-| GET | `/api/v1/drivers/:id/history` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/drivers/:id/history` | vehicles:v | explicit | — | 2 |
 | POST | `/api/v1/drivers/bulk-delete` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/drivers/bulk-update` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/drivers/export` | vehicles:? | generated | — | 3 |
@@ -179,8 +179,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 2 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 25 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 36 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 27 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 38 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |

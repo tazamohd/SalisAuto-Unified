@@ -3,35 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Arabic is the default experience; a visit with no explicit "en" choice
-    // is sent to the Arabic twin of this page before anything else loads.
-    // hreflang/canonical above are untouched, so this never affects how
-    // crawlers see the page — only real browsers redirect.
-    (function () {
-      try {
-        if (localStorage.getItem('salisco-lang') !== 'en') {
-          location.replace('/ar' + location.pathname + location.search + location.hash);
-        }
-      } catch (e) {}
-    })();
-  </script>
   <title>Platform — Features, integrations &amp; mobile · Salisco</title>
-  <meta name="description" content="What SalisAuto covers end to end, honest integration status by category, and how the mobile experience is built." />
+  <meta name="description" content="What SALIS AUTO covers end to end, integration status by category, and how the mobile experience is built." />
   <link rel="canonical" href="https://www.saleisco.com/platform/" />
   <link rel="alternate" hreflang="en" href="https://www.saleisco.com/platform/" />
   <link rel="alternate" hreflang="ar" href="https://www.saleisco.com/ar/platform/" />
   <link rel="alternate" hreflang="x-default" href="https://www.saleisco.com/platform/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Salisco" />
-  <meta property="og:title" content="Platform — SalisAuto" />
-  <meta property="og:description" content="Features, integration status, security and mobile — covered honestly, module by module." />
+  <meta property="og:title" content="Platform — SALIS AUTO" />
+  <meta property="og:description" content="Features, integration status, security and mobile — module by module." />
   <meta property="og:url" content="https://www.saleisco.com/platform/" />
   <meta property="og:image" content="https://www.saleisco.com/assets/logo.png" />
   <meta name="theme-color" content="#0b1220" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -81,25 +66,25 @@
         <div class="info-card"><h3>Parts &amp; procurement</h3><p>Stock, purchase orders, the supplier portal's incoming order queue, reconciliation on receipt.</p></div>
         <div class="info-card"><h3>Financial</h3><p>ZATCA-aligned VAT invoicing, payments, chart of accounts, journal entries, financial statements — segregation of duties on documents that move money.</p></div>
         <div class="info-card"><h3>CRM, HR &amp; payroll</h3><p>Customer records and feedback, staff records, payroll processing, tied to the same organization and branch model as everything else.</p></div>
-        <div class="info-card"><h3>Portals</h3><p>Customer, technician, supplier and procurement portals, plus a kiosk mode and a call-centre console for phone-based bookings.</p></div>
+        <div class="info-card"><h3>Portals</h3><p>Customer, technician, supplier and procurement portals.</p></div>
         <div class="info-card"><h3>Reporting</h3><p>BI dashboards and financial statements generated from live operational data, not a separate export pipeline.</p></div>
       </div>
     </section>
 
     <section class="section">
-      <div class="section-head"><p class="kicker">Integrations</p><h2>Status, by category — reported honestly</h2><p class="next-lede">"Available" here means built into the product itself, not a claimed partnership with a named vendor. We only name a vendor once a partnership is verified in writing.</p></div>
+      <div class="section-head"><p class="kicker">Integrations</p><h2>What is built in, and what is coming</h2><p class="next-lede">"Built-in" means it is part of the product itself.</p></div>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Integrations status table">
         <table class="data-table">
           <thead><tr><th>Category</th><th>What it covers</th><th>Status</th></tr></thead>
           <tbody>
             <tr><td>Electronic invoicing</td><td>VAT-aligned invoicing built to ZATCA e-invoicing rules</td><td><span class="status-pill status-pill--live">Built-in</span></td></tr>
             <tr><td>Accounting</td><td>Chart of accounts, journal entries, expenses, financial statements</td><td><span class="status-pill status-pill--live">Built-in</span></td></tr>
-            <tr><td>Identity &amp; authentication</td><td>Password auth with mandatory secrets in production, one-time-code verification</td><td><span class="status-pill status-pill--dev">In development</span></td></tr>
-            <tr><td>Messaging (SMS/OTP delivery)</td><td>One-time codes for verification and account actions</td><td><span class="status-pill status-pill--dev">In development — no SMS vendor is wired in by default</span></td></tr>
+            <tr><td>Identity &amp; authentication</td><td>Password sign-in and one-time-code verification</td><td><span class="status-pill status-pill--dev">In development</span></td></tr>
+            <tr><td>Messaging (SMS/OTP delivery)</td><td>One-time codes for verification and account actions</td><td><span class="status-pill status-pill--dev">In development</span></td></tr>
             <tr><td>Payments</td><td>Card and local payment method processing</td><td><span class="status-pill status-pill--planned">Planned</span></td></tr>
             <tr><td>Parts &amp; inventory</td><td>Supplier catalog, incoming orders, stock reconciliation</td><td><span class="status-pill status-pill--live">Built-in</span></td></tr>
             <tr><td>Insurance</td><td>Insurance &amp; loan workflows tied to a job card</td><td><span class="status-pill status-pill--dev">In development</span></td></tr>
-            <tr><td>APIs &amp; webhooks</td><td>A documented internal API surface across the product's modules</td><td><span class="status-pill status-pill--custom">Available via custom integration — no public API program yet</span></td></tr>
+            <tr><td>APIs &amp; webhooks</td><td>A documented internal API surface across the product's modules</td><td><span class="status-pill status-pill--custom">On request</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -108,8 +93,8 @@
     <section class="section">
       <div class="section-head"><p class="kicker">Mobile experience</p><h2>Native iOS and Android, from one codebase</h2></div>
       <div class="card-grid card-grid--2">
-        <div class="info-card"><h3>Packaged with Capacitor</h3><p>Technician, customer and operational apps are packaged for native iOS and Android using Capacitor, sharing the same core logic as the web app.</p></div>
-        <div class="info-card"><h3>Store availability</h3><p>We won't publish a "Download the App" link until there's a real store listing behind it. <a href="/contact/">Contact us</a> for the current status for your use case.</p></div>
+        <div class="info-card"><h3>iPhone and Android</h3><p>The customer and technician apps share the same core as the web app, so everyone sees the same job.</p></div>
+        <div class="info-card"><h3>Coming to the stores</h3><p>We are preparing both apps for the App Store and Google Play. Links will appear here once they are published.</p></div>
       </div>
     </section>
 
@@ -129,7 +114,7 @@
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/contact/">Contact</a></li><li><a href="/ar/platform/">العربية</a></li></ul></div>
       <div><h4>Resources &amp; legal</h4><ul><li><a href="/resources/faq/">FAQ</a></li><li><a href="/legal/privacy/">Privacy policy</a></li><li><a href="/legal/terms/">Terms of use</a></li><li><a href="/legal/cookies/">Cookie policy</a></li></ul></div>
     </nav>
-    <div class="footer-meta"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><p class="footer-copy">© 2026 Salisco LTD · Riyadh, KSA</p></div>
+    <div class="footer-meta"><div class="footer-reach"><p class="footer-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Riyadh, Kingdom of Saudi Arabia</span></p><a href="mailto:info@saleisco.com">info@saleisco.com</a><a href="tel:+966532001855"><bdi dir="ltr">+966 53 200 1855</bdi></a></div><p class="footer-copy">© 2026 Salisco Company (شركة ساليسكو) · CR 7053080961</p></div>
   </footer>
   <script src="/assets/app.js"></script>
 </body>

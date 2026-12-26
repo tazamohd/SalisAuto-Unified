@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 165,
+    "rules": 184,
     "guards": 33,
     "calculations": 4,
-    "constants": 33
+    "constants": 39
   },
   "rules": [
     {
@@ -143,6 +143,28 @@
       "evidence": "packages/contract/src/rules/bank-reconciliation.ts"
     },
     {
+      "id": "BR-CERTIFICATION-addMonthsToDay",
+      "name": "addMonthsToDay",
+      "domain": "certification",
+      "kind": "HELPER",
+      "statement": "`day` plus whole months, held to the end of a shorter month.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/certification.ts",
+      "evidence": "packages/contract/src/rules/certification.ts"
+    },
+    {
+      "id": "BR-CERTIFICATION-certificateStateOn",
+      "name": "certificateStateOn",
+      "domain": "certification",
+      "kind": "HELPER",
+      "statement": "A certificate is valid through its expiry date and expired the day after.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/certification.ts",
+      "evidence": "packages/contract/src/rules/certification.ts"
+    },
+    {
       "id": "BR-COMMISSIONS-commissionAmountHalalas",
       "name": "commissionAmountHalalas",
       "domain": "commissions",
@@ -218,6 +240,50 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/commissions.ts",
       "evidence": "packages/contract/src/rules/commissions.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-customerBookingSlots",
+      "name": "customerBookingSlots",
+      "domain": "customer-booking",
+      "kind": "HELPER",
+      "statement": "Every half-hour start whose visit ends by closing.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-customerBookingWindow",
+      "name": "customerBookingWindow",
+      "domain": "customer-booking",
+      "kind": "HELPER",
+      "statement": "Opening and closing on a `YYYY-MM-DD` day, or null when it is closed.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-customerVisitMinutes",
+      "name": "customerVisitMinutes",
+      "domain": "customer-booking",
+      "kind": "HELPER",
+      "statement": "How long to hold for these services; the default when none is picked.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
+    },
+    {
+      "id": "BR-CUSTOMER-BOOKING-DEFAULT_SERVICE_MINUTES",
+      "name": "DEFAULT_SERVICE_MINUTES",
+      "domain": "customer-booking",
+      "kind": "CONSTANT",
+      "statement": "What a service with no recorded time is counted as.",
+      "section": null,
+      "value": "60",
+      "enforcedIn": "packages/contract/src/rules/customer-booking.ts",
+      "evidence": "packages/contract/src/rules/customer-booking.ts"
     },
     {
       "id": "BR-DOCUMENT-LINES-allocateLineAmounts",
@@ -1269,6 +1335,61 @@
       "evidence": "packages/contract/src/rules/promotions.ts"
     },
     {
+      "id": "BR-ROTATION-datesBetween",
+      "name": "datesBetween",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "Every date in `[from, to]`, in order.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-inclusiveDays",
+      "name": "inclusiveDays",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "Days in `[from, to]`, both ends included; below 1 when `to` is before `from`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-ROTATION_MAX_CYCLE_DAYS",
+      "name": "ROTATION_MAX_CYCLE_DAYS",
+      "domain": "rotation",
+      "kind": "CONSTANT",
+      "statement": "The longest repeating cycle: eight weeks.",
+      "section": null,
+      "value": "56",
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-ROTATION_MAX_RANGE_DAYS",
+      "name": "ROTATION_MAX_RANGE_DAYS",
+      "domain": "rotation",
+      "kind": "CONSTANT",
+      "statement": "The longest range one generation may cover, both ends included.",
+      "section": null,
+      "value": "62",
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-rotationDayIndex",
+      "name": "rotationDayIndex",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "The 0-based day of the cycle `date` falls on. The cycle starts on `anchorDate` and repeats in both directions; `offsetDays` moves one person that many days further along it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
       "id": "BR-SERVICE-TRACKING-jobEtaMs",
       "name": "jobEtaMs",
       "domain": "service-tracking",
@@ -1322,6 +1443,39 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/service-tracking.ts",
       "evidence": "packages/contract/src/rules/service-tracking.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-BOARD-lateMinutes",
+      "name": "lateMinutes",
+      "domain": "technician-board",
+      "kind": "HELPER",
+      "statement": "Minutes a job waiting for a technician is past due, or null when it is not. It is due at the earlier of its booked start and the time promised to the customer; a car with neither has no due time and is never called late.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-board.ts",
+      "evidence": "packages/contract/src/rules/technician-board.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-BOARD-TECHNICIAN_BOARD_STATES",
+      "name": "TECHNICIAN_BOARD_STATES",
+      "domain": "technician-board",
+      "kind": "CONSTANT",
+      "statement": "What a technician is doing right now, as the technicians and bays board (BOARD-049) states it. Pure: the server reads the facts and passes them in. - `working` — a job timer is running. - `paused` — the job timer is paused: on the job, not working on it. - `on_break` — the shift is on a break. It outranks the job timer, because a person on a break is not at the car whatever the timer says. - `available` — clocked in, with no live job timer. - `on_leave` — approved leave covers today and nobody clocked in. Someone who came in anyway is described by what they are doing. - `off` — none of the above.",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/technician-board.ts",
+      "evidence": "packages/contract/src/rules/technician-board.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-BOARD-technicianBoardState",
+      "name": "technicianBoardState",
+      "domain": "technician-board",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-board.ts",
+      "evidence": "packages/contract/src/rules/technician-board.ts"
     },
     {
       "id": "BR-TECHNICIAN-KPIS-attendanceBps",
@@ -1379,6 +1533,39 @@
       "evidence": "packages/contract/src/rules/technician-kpis.ts"
     },
     {
+      "id": "BR-TECHNICIAN-KPIS-FASTER_SERVICE_MIN_BPS",
+      "name": "FASTER_SERVICE_MIN_BPS",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "1_000",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-FASTER_SERVICE_MIN_JOBS",
+      "name": "FASTER_SERVICE_MIN_JOBS",
+      "domain": "technician-kpis",
+      "kind": "CONSTANT",
+      "statement": "Completed jobs of one service before a technician's speed on it is worth a suggestion, and how far under the expected time it must be.",
+      "section": null,
+      "value": "10",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-fasterService",
+      "name": "fasterService",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "The service a technician finishes furthest under its expected time, or null when none has enough jobs and a wide enough margin.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
       "id": "BR-TECHNICIAN-KPIS-KPI_FORMULAS",
       "name": "KPI_FORMULAS",
       "domain": "technician-kpis",
@@ -1386,6 +1573,28 @@
       "statement": "The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation.",
       "section": null,
       "value": "[",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-kpiFigures",
+      "name": "kpiFigures",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-kpiSeries",
+      "name": "kpiSeries",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "Every day of `from`..`to`, folded into day or week buckets. A day with no records is still in its bucket, as zeroes. `days` outside the range are ignored.",
+      "section": null,
+      "messages": [],
       "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
       "evidence": "packages/contract/src/rules/technician-kpis.ts"
     },

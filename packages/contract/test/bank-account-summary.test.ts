@@ -34,7 +34,7 @@ const opened = {
 }
 
 const summary = {
-  accounts: [unopened],
+  mayRecordOpeningBalance: true, accounts: [unopened],
   totals: {
     accountCount: 1,
     lineCount: 2,
@@ -90,28 +90,33 @@ describe('bankAccountSummary', () => {
 })
 
 describe('a balance withheld from a reader who does not see every branch', () => {
-  const withheld = { ...opened, movementSinceOpeningHalalas: null, balanceHalalas: null, balanceWithheld: 'branch_scope' }
+  const withheld = {
+    ...opened,
+    openingBalanceHalalas: null,
+    openingAsOf: null,
+    movementSinceOpeningHalalas: null,
+    balanceHalalas: null,
+    balanceWithheld: 'branch_scope',
+  }
   const accepts = (account: object) => contract.bankAccountSummaryRow.safeParse(account).success
 
-  it('carries the opening balance and its day, and says why the rest is missing', () => {
+  it('carries no part of the balance side, and says why', () => {
     expect(contract.bankAccountSummaryRow.parse(withheld)).toEqual(withheld)
   })
 
-  it('is refused without its reason, with an unknown one, or beside any figure derived from hidden lines', () => {
-    const { balanceWithheld: _reason, ...unexplained } = withheld
-    expect(accepts(unexplained)).toBe(false)
+  it('is refused with an unknown reason, or beside the opening figure, its day or anything derived from them', () => {
     expect(accepts({ ...withheld, balanceWithheld: 'hidden_lines' })).toBe(false)
     expect(accepts({ ...withheld, balanceWithheld: null })).toBe(false)
+    expect(accepts({ ...withheld, openingBalanceHalalas: 1_000 })).toBe(false)
+    expect(accepts({ ...withheld, openingAsOf: '2026-11-01' })).toBe(false)
     expect(accepts({ ...withheld, movementSinceOpeningHalalas: 5 })).toBe(false)
     expect(accepts({ ...withheld, balanceHalalas: 1_000 })).toBe(false)
     expect(accepts({ ...opened, balanceWithheld: 'branch_scope' })).toBe(false)
     expect(accepts({ ...withheld, hiddenLineCount: 3 })).toBe(false)
   })
 
-  it('is not the same as no opening balance: there is nothing to withhold there', () => {
+  it('is told apart from no opening balance by its reason alone', () => {
     expect(accepts(unopened)).toBe(true)
-    expect(accepts({ ...unopened, balanceWithheld: 'branch_scope' })).toBe(false)
-    expect(accepts({ ...withheld, openingAsOf: null })).toBe(false)
   })
 })
 

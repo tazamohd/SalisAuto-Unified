@@ -10,6 +10,7 @@ import type {
 } from '../compliance-types'
 import type { Collection } from './types'
 import type { RepairCaseRow } from './rows-repair-cases'
+import type { TechnicianSkill } from '@contract'
 import type {
   AccountGroupRow,
   AccountJournalRow,
@@ -248,7 +249,7 @@ export interface Repository {
    *  a fixture row carries no account and no flag, and a server that predates
    *  the field sends none either - the roster itself is then the list of
    *  people working here. */
-  technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean }>
+  technicians: Collection<WithMeta<(typeof T.TECHS)[number]> & { active?: boolean; skills?: TechnicianSkill[] }>
   services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
   serviceCatalog: Collection<ServiceCatalogRow>
   leads: Collection<WithMeta<(typeof T.LEADS)[number]>>

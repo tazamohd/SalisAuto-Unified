@@ -60,6 +60,7 @@ const ENTITY_LABEL: Record<ImportEntityKey, string> = {
   employees: 'Employees',
   leads: 'Sales leads',
   towProviders: 'Tow providers',
+  'canned-jobs': 'Services and labour fees',
 }
 
 /** The module each entity's rows live under — `GET /{collection}/export` is
@@ -75,6 +76,7 @@ const ENTITY_MODULE: Record<ImportEntityKey, string> = {
   employees: 'hr',
   leads: 'crm',
   towProviders: 'jobcards',
+  'canned-jobs': 'estimates',
 }
 
 /** What each column takes, in the session's language, from the contract's
@@ -224,7 +226,9 @@ export function DataImportExport() {
     void file.text().then(setCsv)
   }
 
-  const exportable = ENTITIES.filter((key) => can(ENTITY_MODULE[key], 'x'))
+  /* Service packages are imported here but not exported: the generic export
+   * writes one row per package, without the lines the import file is made of. */
+  const exportable = ENTITIES.filter((key) => key !== 'canned-jobs' && can(ENTITY_MODULE[key], 'x'))
 
   const importCard = !mayImport ? null : (
     <Card className="flex flex-col gap-3 p-4">
@@ -264,6 +268,11 @@ export function DataImportExport() {
         </Button>
       </div>
       <ColumnGuide entity={entity} />
+      {entity === 'canned-jobs' ? (
+        <p className="m-0 text-[12px] text-muted">
+          {t('One row per labour fee or part. Rows with the same name form one service; its price is the sum of its rows (qty × unitPriceHalalas). For a labour fee, qty is hours and unitPriceHalalas is the hourly rate.')}
+        </p>
+      ) : null}
       <p className="m-0 text-[12px] text-muted">
         {t('Accepted columns:')}{' '}
         <span dir="ltr" translate="no" className="font-mono text-body">

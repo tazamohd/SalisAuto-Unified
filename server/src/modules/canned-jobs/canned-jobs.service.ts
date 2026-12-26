@@ -19,8 +19,10 @@ import type { CannedJobLineRow, CannedJobRow } from './canned-jobs.repository'
 
 export type { CannedJobLineRow, CannedJobRow } from './canned-jobs.repository'
 
-/** Request facts for the audit trail; empty when no request is behind the call. */
-export type AuditMeta = Partial<RequestMeta>
+/** Request facts for the audit trail; empty when no request is behind the call.
+ *  `source` marks a write made by a bulk import rather than one record at a
+ *  time, the same way the generic importer's audit rows are marked. */
+export type AuditMeta = Partial<RequestMeta> & { source?: 'import' | 'api' }
 
 type LineInput = CannedJobCreate['lines'][number]
 

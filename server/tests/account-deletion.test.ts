@@ -10,11 +10,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { ulid } from 'ulid'
 import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { auditLog, customers, userSessions, users } from '../src/db/schema'
+import { auditLog, customerPinDevices, customerPins, customers, userSessions, users } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { createMockPushTransport } from '../src/notifications/push'
@@ -202,6 +203,74 @@ describe('POST /auth/delete-account', () => {
       expect(record).toBeDefined()
     }
   })
+
+  it('erases a customer’s mobile number, PIN and trusted devices, and nobody else’s', async () => {
+    const id = ids.get('customer') as string
+    const other = ids.get('frontdesk') as string
+    const phone = '+966500009911'
+    const customerId = (
+      await withAuthPlane(handle.db, (tx) => tx.select({ id: customers.id }).from(customers).where(eq(customers.orgId, SEED.orgId)).limit(1))
+    )[0]?.id as string
+    /* The previous test deleted this account; bring it back as a customer who
+     * signs in with a PIN on two devices. A second account holds the same
+     * kinds of row, to show the deletion stops at the caller's own. */
+    await withAuthPlane(handle.db, async (tx) => {
+      await tx
+        .update(users)
+        .set({ status: 'active', deletedAt: null, email: emails.get('customer') as string, customerId, phone })
+        .where(eq(users.id, id))
+      await tx.update(users).set({ phone: '+966500009922' }).where(eq(users.id, other))
+      const base = { orgId: SEED.orgId }
+      await tx.insert(customerPins).values([
+        { ...base, id: ulid(), userId: id, customerId, pinHash: `$argon2id$${'a'.repeat(40)}` },
+        { ...base, id: ulid(), userId: other, customerId, pinHash: `$argon2id$${'b'.repeat(40)}` },
+      ])
+      const expiresAt = new Date(Date.now() + 86_400_000)
+      await tx.insert(customerPinDevices).values([
+        { ...base, id: ulid(), userId: id, tokenHash: 'a'.repeat(64), expiresAt },
+        { ...base, id: ulid(), userId: id, tokenHash: 'b'.repeat(64), expiresAt, revokedAt: new Date() },
+        { ...base, id: ulid(), userId: other, tokenHash: 'c'.repeat(64), expiresAt },
+      ])
+    })
+    await app.auth.service.setPassword(systemPrincipal(SEED.orgId, SEED.systemUserId), { userId: id }, PASSWORD, {})
+
+    const { accessToken } = await signIn('customer')
+    const refused = await call('POST', '/auth/delete-account', { password: 'not-the-password' }, accessToken)
+    expect(refused.statusCode).toBe(400)
+    expect((await userRow(id))?.phone).toBe(phone)
+
+    const res = await call('POST', '/auth/delete-account', { password: PASSWORD }, accessToken)
+    expect(res.statusCode).toBe(200)
+    expect((await userRow(id))?.phone).toBeNull()
+    expect((await userRow(other))?.phone).toBe('+966500009922')
+
+    const admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
+    try {
+      const count = async (table: 'customer_pins' | 'customer_pin_devices', userId: string) =>
+        (
+          (await admin.db.execute(
+            sql`select count(*)::int as n from ${sql.identifier(table)} where user_id = ${userId}`,
+          )) as unknown as Array<{ n: number }>
+        )[0]?.n
+      expect(await count('customer_pins', id)).toBe(0)
+      expect(await count('customer_pin_devices', id)).toBe(0)
+      expect(await count('customer_pins', other)).toBe(1)
+      expect(await count('customer_pin_devices', other)).toBe(1)
+    } finally {
+      await admin.close()
+    }
+
+    const entries = await withAuthPlane(handle.db, (tx) =>
+      tx.select().from(auditLog).where(and(eq(auditLog.entityId, id), eq(auditLog.action, 'delete'))),
+    )
+    expect(entries.length).toBeGreaterThan(0)
+    expect(JSON.stringify(entries)).not.toContain(phone)
+
+    /* The workshop's own record is the workshop's, number included. */
+    const [record] = await withAuthPlane(handle.db, (tx) => tx.select().from(customers).where(eq(customers.id, customerId)))
+    expect(record?.phone).toBeTruthy()
+  })
+
   it('serialises two owners deleting at once: one goes, the other is refused as the last owner', async () => {
     /* Exactly two active owners. */
     const a = ids.get('qc') as string

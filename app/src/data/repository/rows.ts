@@ -56,13 +56,16 @@ export interface FuelLogRow extends EntityMeta {
  *
  *  The dates are the raw `YYYY-MM-DD` the server stored, not a display
  *  string, so a screen can compare a licence's expiry with today without
- *  parsing a formatted date. */
+ *  parsing a formatted date.
+ *
+ *  The licence and iqama fields are null for a role that cannot change
+ *  vehicles. */
 export interface DriverRow extends EntityMeta {
   name: string
-  licenceNumber: string
-  licenceExpiresOn: string
+  licenceNumber: string | null
+  licenceExpiresOn: string | null
   /** Where the licence stands against today, computed by the server on read. */
-  licenceState: 'valid' | 'expiring' | 'expired'
+  licenceState: 'valid' | 'expiring' | 'expired' | null
   licenceDaysRemaining: number | null
   iqamaNumber: string | null
   iqamaExpiresOn: string | null
@@ -113,8 +116,8 @@ export interface DeclinedJobRow extends EntityMeta {
   reasonCategory: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
   reasonNotes: string | null
   safetySeverity: 'monitor' | 'attention' | 'urgent' | 'unsafe'
-  value: string
-  valueHalalas: number
+  value: string | null // both null for a role `Estimate prices` hides
+  valueHalalas: number | null
   status:
     | 'declined'
     | 'follow_up_scheduled'

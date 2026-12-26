@@ -1,6 +1,6 @@
 /** The Integration Center (V5-03, checklist P0-14).
  *
- *  Eight reads and writes, and nothing else:
+ *  The reads and writes, and nothing else:
  *
  *    - GET    /integration-center                      the catalog + this tenant's state
  *    - GET    /integration-center/:key                 one integration
@@ -10,6 +10,11 @@
  *    - POST   /integration-center/:key/health-check    run the check
  *    - PUT    /integration-center/:key/sync            turn sync on or off
  *    - POST   /integration-center/:key/sync            run a sync now
+ *    - GET|PUT /integration-center/card_gateway/card-payments
+ *                                                     card payment for this workshop
+ *
+ *  The card gateway's keys, check and switch are the workshop owner's alone
+ *  (`modules/payments/card-account.service.ts`).
  *
  *  **Gated on `settings`** — read `v`, every write `e`. That is the module
  *  the `integrations` collection already uses (`registry.ts`), so the Center
@@ -46,6 +51,7 @@
  */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
+  cardPaymentsSwitchInput,
   integrationCredentialsInput,
   integrationSyncInput,
   type IntegrationCatalogEntry,
@@ -59,7 +65,8 @@ import { requirePermission } from '../security/permissions'
 import type { AuthConfig } from '../auth/config'
 import type { IntegrationConfig } from '../integrations/config'
 import type { MessagingTransport } from '../integrations/messaging'
-import type { PaymentGateway } from '../integrations/payments'
+import type { FetchLike } from '../integrations/http'
+import * as cardAccount from '../modules/payments/card-account.service'
 import { shippedAdapters } from '../integrations/center/adapters'
 import { IntegrationNotConfigured } from '../integrations/center/port'
 import {
@@ -86,9 +93,13 @@ const EVENT_LIMIT = 100
 export interface IntegrationCenterDeps extends RouteDeps {
   config: IntegrationConfig
   authConfig: AuthConfig
-  gateway: PaymentGateway
   messaging: MessagingTransport
+  paymentFetch?: FetchLike
+  /** `APP_ENV`: which card keys are accepted here. */
+  appEnv: string
 }
+
+const CARD = 'card_gateway'
 
 /** Refuses the portal scopes by name. No portal role holds `settings`, so
  *  this is belt and braces — and the belt is the one that would still hold if
@@ -117,10 +128,30 @@ function refusal(cause: unknown): Error {
 export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: IntegrationCenterDeps): void {
   const sealer = credentialSealer(deps.authConfig.AUTH_ENCRYPTION_KEY, deps.authConfig.encryptionConfigured)
 
-  /** The adapters, built per request because the ZATCA one reads the
-   *  organization's own onboarding row inside the caller's RLS context. */
-  const adapterFor = (tx: Tx, key: string) =>
-    shippedAdapters({ config: deps.config, gateway: deps.gateway, messaging: deps.messaging, tx }).get(key)
+  const cards: cardAccount.CardAccountDeps = {
+    db: deps.db,
+    config: deps.config,
+    appEnv: deps.appEnv,
+    sealer,
+    fetchImpl: deps.paymentFetch,
+  }
+
+  /** The adapters, built per request because the ZATCA and card ones read the
+   *  organization's own rows inside the caller's RLS context. */
+  const adapterFor = (tx: Tx, key: string, checkCard: () => Promise<cardAccount.CardCheck['result']>) =>
+    shippedAdapters({ config: deps.config, checkCard, messaging: deps.messaging, tx }).get(key)
+  const noCardCheck = async (): Promise<never> => {
+    throw new Error('only a card connection check asks the card account')
+  }
+
+  /** The card gateway's credentials and check belong to the workshop's owner. */
+  const ownerFor = (request: FastifyRequest) => {
+    if ((request.params as { key: string }).key !== CARD) return
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requireWrite(principal)
+    cardAccount.assertWorkshopOwner(principal)
+  }
 
   /** The shape every write shares: resolve the entry, do the act in one
    *  transaction, audit it, answer with the row and the event it recorded. */
@@ -187,32 +218,96 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
   })
 
   /* ------------------------------------------------------ credentials */
-  app.put('/integration-center/:key/credentials', async (request) =>
-    write(request, 'update', async (tx, principal, entry, occurredAt) => {
-      const parsed = integrationCredentialsInput.safeParse(request.body)
-      if (!parsed.success) {
-        const issue = parsed.error.issues[0]
-        throw badRequest(issue?.message ?? 'Invalid credentials.', issue?.path.join('.'))
-      }
-      if (Object.keys(parsed.data.values).length === 0) {
-        throw badRequest('Give at least one credential field, or remove the credentials instead.', 'values')
-      }
-      return saveCredentials(tx, principal, { entry, values: parsed.data.values, occurredAt, sealer })
-    }),
-  )
+  const valuesOf = (body: unknown): Record<string, string> => {
+    const parsed = integrationCredentialsInput.safeParse(body)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid credentials.', issue?.path.join('.'))
+    }
+    if (Object.keys(parsed.data.values).length === 0) {
+      throw badRequest('Give at least one credential field, or remove the credentials instead.', 'values')
+    }
+    return parsed.data.values
+  }
 
-  app.delete('/integration-center/:key/credentials', async (request) =>
-    write(request, 'delete', async (tx, principal, entry, occurredAt) =>
-      clearCredentials(tx, principal, { entry, occurredAt }),
-    ),
-  )
+  app.put('/integration-center/:key/credentials', async (request) => {
+    ownerFor(request)
+    const key = (request.params as { key: string }).key
+    if (key !== CARD) {
+      return write(request, 'update', async (tx, principal, entry, occurredAt) =>
+        saveCredentials(tx, principal, { entry, values: valuesOf(request.body), occurredAt, sealer }),
+      )
+    }
+    /* Which account the new keys reach is asked of Moyasar first, with no lock
+     * held; the rule is applied under the row lock. */
+    const values = cardAccount.assertKeysAcceptable(cards, valuesOf(request.body))
+    const verdict = await cardAccount.probeAccount(cards, principalOf(request), values)
+    return write(request, 'update', async (tx, principal, entry, occurredAt) => {
+      const change = await cardAccount.lockForKeyChange(tx, principal, verdict)
+      const saved = await saveCredentials(tx, principal, { entry, values, occurredAt, sealer })
+      await cardAccount.recordKeyChange(tx, principal.orgId, change)
+      return saved
+    })
+  })
+
+  app.delete('/integration-center/:key/credentials', async (request) => {
+    ownerFor(request)
+    return write(request, 'delete', async (tx, principal, entry, occurredAt) => {
+      if (entry.key !== CARD) return clearCredentials(tx, principal, { entry, occurredAt })
+      await cardAccount.lockForKeyRemoval(tx, principal)
+      const cleared = await clearCredentials(tx, principal, { entry, occurredAt })
+      await cardAccount.recordKeyRemoval(tx, principal.orgId)
+      return cleared
+    })
+  })
+
+  /* ------------------------------------------------ card payment, on or off */
+  app.get('/integration-center/card_gateway/card-payments', async (request) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requirePermission(principal, MODULE, 'v')
+    return withTenant(deps.db, principal, (tx) => cardAccount.cardPaymentsSetup(cards, tx, principal))
+  })
+
+  app.put('/integration-center/card_gateway/card-payments', async (request) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requireWrite(principal)
+    cardAccount.assertWorkshopOwner(principal)
+    const parsed = cardPaymentsSwitchInput.safeParse(request.body)
+    if (!parsed.success) throw badRequest('Say whether card payment is on: enabled true or false.', 'enabled')
+    return withTenant(deps.db, principal, async (tx) => {
+      const setup = await cardAccount.setCardPayments(cards, tx, principal, parsed.data.enabled)
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: ENTITY,
+        entityId: CARD,
+        after: { cardPaymentsEnabled: setup.enabled },
+        ...metaOf(request),
+      })
+      return setup
+    })
+  })
 
   /* ---------------------------------------------------- connection check */
-  app.post('/integration-center/:key/health-check', async (request) =>
-    write(request, 'command', async (tx, principal, entry, occurredAt) =>
-      runHealthCheck(tx, principal, { entry, adapter: adapterFor(tx, entry.key), occurredAt }),
-    ),
-  )
+  app.post('/integration-center/:key/health-check', async (request) => {
+    ownerFor(request)
+    if ((request.params as { key: string }).key !== CARD) {
+      return write(request, 'command', async (tx, principal, entry, occurredAt) =>
+        runHealthCheck(tx, principal, { entry, adapter: adapterFor(tx, entry.key, noCardCheck), occurredAt }),
+      )
+    }
+    /* Moyasar is asked before the transaction, so its answer holds no lock. */
+    const check = await cardAccount.checkCardAccount(cards, principalOf(request).orgId)
+    return write(request, 'command', async (tx, principal, entry, occurredAt) => {
+      await cardAccount.lockForCheck(tx, principal.orgId, check)
+      const adapter = adapterFor(tx, entry.key, async () => check.result)
+      const outcome = await runHealthCheck(tx, principal, { entry, adapter, occurredAt })
+      await cardAccount.recordCardCheck(tx, principal.orgId, check.checkedDigest)
+      return outcome
+    })
+  })
 
   /* ---------------------------------------------------------- sync controls */
   app.put('/integration-center/:key/sync', async (request) =>
@@ -224,7 +319,7 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
       }
       return setSync(tx, principal, {
         entry,
-        adapter: adapterFor(tx, entry.key),
+        adapter: adapterFor(tx, entry.key, noCardCheck),
         enabled: parsed.data.enabled,
         occurredAt,
       })
@@ -233,7 +328,7 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
 
   app.post('/integration-center/:key/sync', async (request) =>
     write(request, 'command', async (tx, principal, entry, occurredAt) =>
-      runSync(tx, principal, { entry, adapter: adapterFor(tx, entry.key), occurredAt }),
+      runSync(tx, principal, { entry, adapter: adapterFor(tx, entry.key, noCardCheck), occurredAt }),
     ),
   )
 }

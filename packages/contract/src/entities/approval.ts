@@ -163,9 +163,10 @@ export const publicEstimate = z.object({
     notes: z.string().nullable(),
     validUntil: isoDateTime.nullable(),
   }),
+  /** The name only. Whoever holds the link can read this response, so the
+   *  phone stays out of it; `publicOtpRequested` carries it masked. */
   customer: z.object({
     name: z.string(),
-    phone: z.string().nullable(),
   }),
   vehicle: z.object({
     label: z.string(),

@@ -22,38 +22,32 @@ import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
-import { hmacSha256Hex } from '../src/integrations/http'
-import { loadIntegrationConfig } from '../src/integrations/config'
-import { paymentGatewayFor } from '../src/integrations/payments'
+import { cardConfig, connectWorkshop, RETURN_URL, useSealingKey } from './card-account-fixture'
+import { workshopGateways } from '../src/modules/payments/card-account.service'
+import { credentialSealer } from '../src/integrations/center/service'
 import { createDb } from '../src/db/client'
-import { SEED, startHarness, type Harness } from './harness'
+import { runCardReconcileTick } from '../src/jobs/card-payments'
+import { ledgerFor } from '../src/routes/payments'
+import { ceilingHalalas, SEED, startHarness, type Harness } from './harness'
 import { lastRequest, startMoyasarMock, type MoyasarMock } from './provider-mocks'
 
 const SECRET_KEY = 'sk_test_contract_suite'
 const WEBHOOK_SECRET = 'whsec_contract_suite'
 
-const LIVE_ENV: Record<string, string> = {
-  PAYMENT_GATEWAY: 'moyasar',
-  MOYASAR_SECRET_KEY: SECRET_KEY,
-  MOYASAR_PUBLISHABLE_KEY: 'pk_test_contract_suite',
-  MOYASAR_WEBHOOK_SECRET: WEBHOOK_SECRET,
-  PAYMENT_CALLBACK_URL: 'https://app.example.sa/pay/return',
-}
+const KEYS = { secretKey: SECRET_KEY, publishableKey: 'pk_test_contract_suite', webhookSecret: WEBHOOK_SECRET }
+const WEBHOOK_URL = `/api/v1/webhooks/payments/moyasar/${SEED.orgId}`
 
 let harness: Harness
 let moyasar: MoyasarMock
 let live: FastifyInstance
 
 beforeAll(async () => {
+  useSealingKey()
   harness = await startHarness()
   moyasar = await startMoyasarMock(SECRET_KEY)
-  Object.assign(process.env, LIVE_ENV, { MOYASAR_API_BASE: `${moyasar.url}/v1` })
-  try {
-    live = await buildApp({ db: harness.handle.db, env: harness.env })
-    await live.ready()
-  } finally {
-    for (const key of [...Object.keys(LIVE_ENV), 'MOYASAR_API_BASE']) delete process.env[key]
-  }
+  live = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: cardConfig(`${moyasar.url}/v1`) })
+  await live.ready()
+  await connectWorkshop(live, harness, KEYS)
 }, 120_000)
 
 afterAll(async () => {
@@ -111,8 +105,8 @@ function refundedSides(before: { receipts: number; payments: number }, amount: n
   return { receipts: before.receipts, payments: before.payments + amount }
 }
 
-/** An issued invoice for 1,000.00 SAR net + 15% VAT = 1,150.00 SAR. */
-async function issuedInvoice(app: FastifyInstance, bearer: string) {
+/** An issued invoice, by default for 1,000.00 SAR net + 15% VAT = 1,150.00 SAR. */
+async function issuedInvoice(app: FastifyInstance, bearer: string, unitPriceHalalas = 100_000) {
   const created = await call(
     app,
     'POST',
@@ -121,7 +115,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string) {
     {
       customerName: 'Card Payer',
       dueDate: '2026-12-31',
-      lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
+      lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas }],
     },
     `inv-${Math.random().toString(36).slice(2)}`,
   )
@@ -132,13 +126,13 @@ async function issuedInvoice(app: FastifyInstance, bearer: string) {
   return invoice
 }
 
-function signedWebhook(body: unknown, secret = WEBHOOK_SECRET) {
-  const raw = JSON.stringify(body)
+/** Moyasar echoes the webhook's secret in the body as `secret_token`. */
+function signedWebhook(body: Record<string, unknown>, secret = WEBHOOK_SECRET) {
   return live.inject({
     method: 'POST',
-    url: '/api/v1/webhooks/payments/moyasar',
-    headers: { 'content-type': 'application/json', 'x-moyasar-signature': `sha256=${hmacSha256Hex(secret, raw)}` },
-    payload: raw,
+    url: WEBHOOK_URL,
+    headers: { 'content-type': 'application/json' },
+    payload: JSON.stringify({ ...body, secret_token: secret }),
   })
 }
 
@@ -166,14 +160,14 @@ async function paymentsFor(invoiceId: string) {
 }
 
 describe('unconfigured (the default)', () => {
-  it('refuses checkout with 503 naming the missing keys, and writes nothing', async () => {
+  it('refuses checkout with 503 and writes nothing', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(harness.app, accountant)
 
     const config = await call(harness.app, 'GET', '/payments/gateway', accountant)
     expect(config.statusCode).toBe(503)
     expect(config.json().error.code).toBe('external_dependency_unavailable')
-    expect(config.json().error.message).toContain('MOYASAR_SECRET_KEY')
+    expect(config.json().error.message).not.toContain('MOYASAR')
 
     const checkout = await call(harness.app, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })
     expect(checkout.statusCode).toBe(503)
@@ -182,23 +176,14 @@ describe('unconfigured (the default)', () => {
     expect(written).toHaveLength(0)
   })
 
-  it('refuses a webhook with 503 rather than accepting it', async () => {
+  it('refuses a webhook rather than accepting it', async () => {
     const response = await harness.app.inject({
       method: 'POST',
-      url: '/api/v1/webhooks/payments/moyasar',
+      url: WEBHOOK_URL,
       headers: { 'content-type': 'application/json' },
-      payload: JSON.stringify({ id: 'evt', type: 'payment_paid', data: {} }),
+      payload: JSON.stringify({ id: 'evt', type: 'payment_paid', data: {}, secret_token: WEBHOOK_SECRET }),
     })
-    expect(response.statusCode).toBe(503)
-  })
-
-  it('stays unconfigured when moyasar is selected with a credential missing, naming only what is missing', () => {
-    const config = loadIntegrationConfig({ PAYMENT_GATEWAY: 'moyasar', MOYASAR_SECRET_KEY: 'sk', MOYASAR_PUBLISHABLE_KEY: 'pk' })
-    expect(config.paymentsConfigured).toBe(false)
-    const gateway = paymentGatewayFor(config)
-    expect(gateway.name).toBe('unconfigured')
-    expect(() => gateway.publicConfig()).toThrow(/MOYASAR_WEBHOOK_SECRET, PAYMENT_CALLBACK_URL/)
-    expect(() => gateway.publicConfig()).not.toThrow(/MOYASAR_SECRET_KEY/)
+    expect(response.statusCode).toBe(401)
   })
 
   it('refuses a card refund with 503 and writes nothing, while counter refunds stay available', async () => {
@@ -284,7 +269,10 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     const payload = JSON.parse(sent?.body ?? '{}')
     expect(payload.amount).toBe(invoice.totalHalalas)
     expect(payload.currency).toBe('SAR')
-    expect(payload.callback_url).toBe(LIVE_ENV.PAYMENT_CALLBACK_URL)
+    /* For an invoice `callback_url` would be a server notification. */
+    expect(payload.success_url).toBe(RETURN_URL)
+    expect(payload.back_url).toBe(RETURN_URL)
+    expect(payload).not.toHaveProperty('callback_url')
     expect(payload.metadata).toEqual({ gateway_payment_id: body.gatewayPayment._id, org_id: expect.any(String) })
   })
 
@@ -353,33 +341,20 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     expect(await paymentsFor(invoice._id)).toHaveLength(0)
   })
 
-  it('rejects a webhook with a missing or wrong signature, before touching anything', async () => {
-    const body = JSON.stringify(paidEvent('evt_unsigned', { id: 'pay_x', status: 'paid', amount: 1, currency: 'SAR' }))
+  it('rejects a webhook with a missing or wrong secret, before touching anything', async () => {
+    const event = paidEvent('evt_unsigned', { id: 'pay_x', status: 'paid', amount: 1, currency: 'SAR' })
     const unsigned = await live.inject({
       method: 'POST',
-      url: '/api/v1/webhooks/payments/moyasar',
+      url: WEBHOOK_URL,
       headers: { 'content-type': 'application/json' },
-      payload: body,
+      payload: JSON.stringify(event),
     })
     expect(unsigned.statusCode).toBe(401)
 
-    const wrong = await signedWebhook(paidEvent('evt_wrong_key', { id: 'pay_x' }), 'not-the-secret')
+    const wrong = await signedWebhook(paidEvent('evt_wrong_key', { id: 'pay_x' }), 'not-the-secret-at-all')
     expect(wrong.statusCode).toBe(401)
 
-    /* A signature over different bytes: re-serialising the JSON with a
-     * changed amount must not verify under the original digest. */
-    const tampered = await live.inject({
-      method: 'POST',
-      url: '/api/v1/webhooks/payments/moyasar',
-      headers: {
-        'content-type': 'application/json',
-        'x-moyasar-signature': hmacSha256Hex(WEBHOOK_SECRET, body),
-      },
-      payload: body.replace('"amount":1', '"amount":2'),
-    })
-    expect(tampered.statusCode).toBe(401)
-
-    const recorded = await rows(sql`select id from webhook_events where event_id in ('evt_unsigned','evt_wrong_key')`)
+    const recorded = await rows(sql`select id from webhook_events where event_id like '%evt_unsigned' or event_id like '%evt_wrong_key'`)
     expect(recorded).toHaveLength(0)
   })
 
@@ -410,20 +385,19 @@ describe('Moyasar tokenised card', () => {
     const checkout = await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, {
       mode: 'token',
       token: 'token_from_moyasar_js_123',
-      amountHalalas: 50_000,
     }, freshKey())
     expect(checkout.statusCode, checkout.body).toBe(201)
     expect(checkout.json().redirectUrl).toMatch(/^https:\/\/3ds\.moyasar\.test\//)
     const sent = JSON.parse(lastRequest(moyasar, (r) => r.path === '/v1/payments' && r.method === 'POST')?.body ?? '{}')
     expect(sent.source).toEqual({ type: 'token', token: 'token_from_moyasar_js_123' })
-    expect(sent.amount).toBe(50_000)
+    expect(sent.amount).toBe(invoice.totalHalalas)
 
     const ref = [...moyasar.payments.values()].at(-1)?.id as string
     moyasar.pay(ref)
     const confirm = await call(live, 'POST', `/gateway-payments/${checkout.json().gatewayPayment._id}/confirm`, accountant)
     expect(confirm.json().outcome).toBe('captured')
-    expect(confirm.json().invoice.status).toBe('partial')
-    expect(confirm.json().invoice.balanceHalalas).toBe(invoice.totalHalalas - 50_000)
+    expect(confirm.json().invoice.status).toBe('paid')
+    expect(confirm.json().invoice.balanceHalalas).toBe(0)
   })
 
   it('records a declined card as failed and an amount mismatch as unapplied, posting neither', async () => {
@@ -452,8 +426,8 @@ describe('Moyasar tokenised card', () => {
 })
 
 describe('credit-note refunds to the card, through the gateway', () => {
-  async function capturedPayment(bearer: string) {
-    const invoice = await issuedInvoice(live, bearer)
+  async function capturedPayment(bearer: string, unitPriceHalalas?: number) {
+    const invoice = await issuedInvoice(live, bearer, unitPriceHalalas)
     const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, bearer, { mode: 'hosted' }, freshKey())).json()
     moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
     const confirm = await call(live, 'POST', `/gateway-payments/${checkout.gatewayPayment._id}/confirm`, bearer)
@@ -517,7 +491,9 @@ describe('credit-note refunds to the card, through the gateway', () => {
     const key = `card-refund-${Math.random()}`
     const body = { gatewayPaymentId }
 
-    moyasar.failNextRefund(502)
+    /* A definite refusal. A 5xx is an unknown outcome and stays `processing`
+     * (`customer-card-payments.test.ts`). */
+    moyasar.failNextRefund(400)
     const refused = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
     expect(refused.statusCode, refused.body).toBe(503)
     expect(refused.json().error.message).toMatch(/Moyasar/)
@@ -594,6 +570,201 @@ describe('credit-note refunds to the card, through the gateway', () => {
     }
   })
 
+  it('settles a refund whose reply was a 502 from the gateway record, booking it once', async () => {
+    const accountant = await harness.token('accountant')
+    const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
+    const cn = await issuedCreditNote(live, accountant, invoice._id)
+    const cashBefore = await cardMoney()
+    const key = `card-refund-${Math.random()}`
+    const body = { gatewayPaymentId }
+
+    moyasar.failNextRefund(502)
+    await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+    const [row] = await rows<{ id: string; status: string }>(sql`select id, status from gateway_refunds where idempotency_key = ${key}`)
+    expect(row?.status).toBe('processing')
+
+    /* The gateway's own record says the money did go back. */
+    const [gp] = await rows<{ provider_payment_id: string }>(
+      sql`select provider_payment_id from gateway_payments where id = ${gatewayPaymentId}`,
+    )
+    moyasar.payments.get(gp!.provider_payment_id)!.refunded = invoice.totalHalalas
+
+    const resolved = await call(live, 'POST', `/gateway-refunds/${row!.id}/resolve`, accountant, {})
+    expect(resolved.statusCode, resolved.body).toBe(200)
+    expect(resolved.json().outcome).toBe('refunded')
+    expect(await cardMoney()).toEqual(refundedSides(cashBefore, invoice.totalHalalas))
+
+    const callsBefore = refundCalls()
+    const retry = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+    expect(retry.statusCode, retry.body).toBe(201)
+    expect(refundCalls()).toBe(callsBefore)
+    expect(await rows(sql`select id from credit_note_refunds where credit_note_id = ${cn._id}`)).toHaveLength(1)
+  })
+
+  describe('a refund that left the card and is not in the books yet', () => {
+    /* A second instance of the live adapter, for the job. */
+    const jobTick = () =>
+      runCardReconcileTick(
+        {
+          db: harness.handle.db,
+          gateways: workshopGateways({
+            db: harness.handle.db,
+            config: cardConfig(`${moyasar.url}/v1`),
+            appEnv: harness.env.APP_ENV as string,
+            sealer: credentialSealer(process.env.AUTH_ENCRYPTION_KEY as string, true),
+          }),
+          ledger: ledgerFor(null),
+        },
+        new Date(Date.now() + 11 * 60_000),
+      )
+    const booked = (creditNoteId: string) =>
+      rows<{ amount_halalas: string }>(sql`select amount_halalas from credit_note_refunds where credit_note_id = ${creditNoteId}`)
+
+    /** A credit note with 46,000 left (the rest went back over the counter),
+     *  whose card refund of that 46,000 lost its reply. */
+    async function lostRefund() {
+      const accountant = await harness.token('accountant')
+      const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
+      const cn = await issuedCreditNote(live, accountant, invoice._id)
+      const amount = 46_000
+      const counter = await counterRefund(accountant, cn._id, cn.refundableHalalas - amount)
+      expect(counter.statusCode, counter.body).toBe(201)
+      const key = `card-refund-${Math.random()}`
+      const body = { gatewayPaymentId, amountHalalas: amount }
+      moyasar.failNextRefund(502)
+      await cardRefund(accountant, cn._id, body, key)
+      const [gp] = await rows<{ provider_payment_id: string }>(
+        sql`select provider_payment_id from gateway_payments where id = ${gatewayPaymentId}`,
+      )
+      moyasar.payments.get(gp!.provider_payment_id)!.refunded = amount
+      const [row] = await rows<{ id: string }>(sql`select id from gateway_refunds where idempotency_key = ${key}`)
+      return { accountant, invoice, cn, key, body, amount, refundId: row!.id }
+    }
+    const counterRefund = (bearer: string, cn: string, amountHalalas: number) =>
+      call(live, 'POST', `/credit-notes/${cn}/refund`, bearer, { amountHalalas, method: 'Cash' }, `counter-${Math.random()}`)
+    const cardRefund = (bearer: string, cn: string, body: unknown, key = `card-refund-${Math.random()}`) =>
+      call(live, 'POST', `/credit-notes/${cn}/card-refund`, bearer, body, key)
+
+    async function expectNotPayableAgain(refund: Awaited<ReturnType<typeof lostRefund>>) {
+      const sent = refundCalls()
+      const card = await cardRefund(refund.accountant, refund.cn._id, refund.body)
+      expect(card.statusCode, card.body).toBe(422)
+      const cash = await counterRefund(refund.accountant, refund.cn._id, refund.amount)
+      expect(cash.statusCode, cash.body).toBe(422)
+      expect(refundCalls()).toBe(sent)
+      expect(await booked(refund.cn._id)).toHaveLength(1)
+    }
+
+    it('cannot be paid again once the job has settled it, and is booked exactly once', async () => {
+      const refund = await lostRefund()
+      await jobTick()
+      const listed = await call(live, 'GET', '/gateway-payments/attention', refund.accountant)
+      expect(listed.json().refunds).toEqual(
+        expect.arrayContaining([expect.objectContaining({ _id: refund.refundId, status: 'refunded' })]),
+      )
+      await expectNotPayableAgain(refund)
+
+      const calls = await Promise.all(
+        Array.from({ length: 8 }, (_, i) =>
+          i % 2
+            ? cardRefund(refund.accountant, refund.cn._id, refund.body, refund.key)
+            : call(live, 'POST', `/gateway-refunds/${refund.refundId}/resolve`, refund.accountant, {}),
+        ),
+      )
+      expect(calls.filter((r) => r.statusCode >= 500).map((r) => r.body)).toEqual([])
+      expect((await booked(refund.cn._id)).map((r) => Number(r.amount_halalas)).sort()).toEqual([46_000, 69_000])
+    })
+
+    it('cannot be paid again when recording it failed after the gateway paid, and a retry books it', async () => {
+      const refund = await lostRefund()
+      await jobTick()
+      const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+      try {
+        await admin.db.execute(
+          sql.raw(`CREATE OR REPLACE FUNCTION test_refuse_booking() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'injected: booking failed'; END $$`),
+        )
+        await admin.db.execute(
+          sql.raw(`CREATE TRIGGER test_refuse_booking BEFORE INSERT ON credit_note_refunds FOR EACH ROW
+            WHEN (NEW.amount_halalas = 46000) EXECUTE FUNCTION test_refuse_booking()`),
+        )
+        const failed = await cardRefund(refund.accountant, refund.cn._id, refund.body, refund.key)
+        expect(failed.statusCode, failed.body).toBe(500)
+        await expectNotPayableAgain(refund)
+      } finally {
+        await admin.db.execute(sql.raw('DROP TRIGGER IF EXISTS test_refuse_booking ON credit_note_refunds'))
+        await admin.db.execute(sql.raw('DROP FUNCTION IF EXISTS test_refuse_booking()'))
+        await admin.close()
+      }
+      const retry = await cardRefund(refund.accountant, refund.cn._id, refund.body, refund.key)
+      expect(retry.statusCode, retry.body).toBe(201)
+      expect(await booked(refund.cn._id)).toHaveLength(2)
+    })
+
+    it('is held to the approval limit of the person sending it to the card', async () => {
+      const owner = await harness.token('owner')
+      const accountant = await harness.token('accountant')
+      const limit = ceilingHalalas('accountant')!
+      const { gatewayPaymentId, invoice } = await capturedPayment(owner, 3_000_000)
+      const cn = await issuedCreditNote(live, owner, invoice._id)
+      const sent = refundCalls()
+
+      const over = await cardRefund(accountant, cn._id, { gatewayPaymentId, amountHalalas: limit + 1 })
+      expect(over.statusCode, over.body).toBe(403)
+      expect(refundCalls()).toBe(sent)
+      const within = await cardRefund(accountant, cn._id, { gatewayPaymentId, amountHalalas: limit })
+      expect(within.statusCode, within.body).toBe(201)
+    })
+
+    it('counts towards the approval limit of the next counter refund', async () => {
+      const owner = await harness.token('owner')
+      const accountant = await harness.token('accountant')
+      const limit = ceilingHalalas('accountant')!
+      const { invoice, gatewayPaymentId } = await capturedPayment(owner, 3_000_000)
+      const cn = await issuedCreditNote(live, owner, invoice._id)
+      expect(invoice.totalHalalas).toBeGreaterThan(limit)
+
+      const held = 2_000_000
+      moyasar.failNextRefund(502)
+      await cardRefund(owner, cn._id, { gatewayPaymentId, amountHalalas: held })
+
+      const over = await counterRefund(accountant, cn._id, limit - held + 1)
+      expect(over.statusCode, over.body).toBe(403)
+      const within = await counterRefund(accountant, cn._id, limit - held)
+      expect(within.statusCode, within.body).toBe(201)
+    })
+
+    it.each(['invoices', 'gateway_payments'] as const)(
+      'waits for the %s row before locking anything behind it',
+      async (table) => {
+        const refund = await lostRefund()
+        await jobTick()
+        /* gp -> invoice -> credit note -> refund is the one order. While `table`
+         * is held, a waiting request must hold nothing later in it. */
+        const target = table === 'invoices' ? refund.invoice._id : refund.body.gatewayPaymentId
+        const behind = table === 'invoices' ? ['gateway_refunds', refund.refundId] : ['invoices', refund.invoice._id]
+        const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+        let waiting: ReturnType<typeof cardRefund> | undefined
+        try {
+          await admin.db.transaction(async (tx) => {
+            await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+            await tx.execute(sql`select id from ${sql.identifier(table)} where id = ${target} for update`)
+            waiting = Promise.resolve(
+              table === 'invoices'
+                ? call(live, 'POST', `/gateway-refunds/${refund.refundId}/resolve`, refund.accountant, {})
+                : cardRefund(refund.accountant, refund.cn._id, refund.body),
+            )
+            await new Promise((resolve) => setTimeout(resolve, 700))
+            await tx.execute(sql`select id from ${sql.identifier(behind[0]!)} where id = ${behind[1]} for update nowait`)
+          })
+        } finally {
+          await waiting
+          await admin.close()
+        }
+      },
+    )
+  })
+
   it('requires an Idempotency-Key, and refuses a payment from another invoice', async () => {
     const accountant = await harness.token('accountant')
     const { invoice } = await capturedPayment(accountant)
@@ -639,6 +810,7 @@ describe('diagnostics', () => {
     const off = (await call(harness.app, 'GET', '/diagnostics/integrations', manager)).json()
     expect(off.integrations.find((i: { id: string }) => i.id === 'payments')).toMatchObject({ configured: false })
     const on = (await call(live, 'GET', '/diagnostics/integrations', manager)).json()
-    expect(on.integrations.find((i: { id: string }) => i.id === 'payments')).toMatchObject({ configured: true })
+    /* Deployment-wide nothing is live: each workshop connects its own account. */
+    expect(on.integrations.find((i: { id: string }) => i.id === 'payments')).toMatchObject({ configured: false, state: expect.stringMatching(/own/) })
   })
 })

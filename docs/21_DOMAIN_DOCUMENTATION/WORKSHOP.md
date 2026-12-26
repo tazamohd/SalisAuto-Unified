@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-24
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-25
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 310 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 318 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
@@ -91,18 +91,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointment-series/:id/occurrences/cancel` | appointments:e | explicit | — | 1 |
 | POST | `/api/v1/appointment-series/:id/occurrences/skip` | appointments:e | explicit | — | 1 |
 | GET | `/api/v1/appointment-series/export` | appointments:? | generated | — | 1 |
-| GET | `/api/v1/appointments` | appointments:? | generated | — | 19 |
-| POST | `/api/v1/appointments` | appointments:? | generated | — | 25 |
+| GET | `/api/v1/appointments` | appointments:? | generated | — | 20 |
+| POST | `/api/v1/appointments` | appointments:? | generated | — | 26 |
 | DELETE | `/api/v1/appointments/:id` | appointments:? | generated | — | 3 |
-| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 9 |
-| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 6 |
+| GET | `/api/v1/appointments/:id` | appointments:? | generated | — | 12 |
+| PATCH | `/api/v1/appointments/:id` | appointments:? | generated | — | 8 |
 | POST | `/api/v1/appointments/:id/arrive` | appointments:c | explicit | — | 1 |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | 2 |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 13 |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | explicit | — | 1 |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:? | generated | — | 3 |
 | POST | `/api/v1/appointments/bulk-update` | appointments:? | generated | — | 3 |
-| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 8 |
+| GET | `/api/v1/appointments/export` | appointments:? | generated | — | 11 |
 | GET | `/api/v1/arrival-signoffs` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/arrival-signoffs/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/arrival-signoffs/:id/history` | jobcards:v | explicit | — | **0** |
@@ -115,7 +115,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/canned-jobs/:id/lines` | estimates:v | explicit | — | 4 |
 | GET | `/api/v1/canned-jobs/export` | estimates:? | generated | — | 2 |
 | GET | `/api/v1/checklist-templates` | jobcards:? | generated | — | 1 |
-| POST | `/api/v1/checklist-templates` | jobcards:? | generated | — | 3 |
+| POST | `/api/v1/checklist-templates` | jobcards:? | generated | — | 4 |
 | DELETE | `/api/v1/checklist-templates/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/checklist-templates/:id` | jobcards:? | generated | — | 1 |
 | PATCH | `/api/v1/checklist-templates/:id` | jobcards:? | generated | — | 1 |
@@ -128,7 +128,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 2 |
 | GET | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 3 |
 | PATCH | `/api/v1/declined-jobs/:id` | estimates:? | generated | — | 4 |
-| GET | `/api/v1/declined-jobs/:id/history` | estimates:v | explicit | — | 1 |
+| GET | `/api/v1/declined-jobs/:id/history` | estimates:v | explicit | — | 2 |
 | POST | `/api/v1/declined-jobs/bulk-delete` | estimates:? | generated | — | 2 |
 | POST | `/api/v1/declined-jobs/bulk-update` | estimates:? | generated | — | 2 |
 | GET | `/api/v1/declined-jobs/export` | estimates:? | generated | — | 3 |
@@ -192,7 +192,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 22 |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | explicit | — | 3 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
-| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 9 |
+| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 10 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 11 |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 8 |
 | POST | `/api/v1/estimates/:id/passkey-sign` | — | explicit | — | 2 |
@@ -217,7 +217,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 6 |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | explicit | — | 5 |
 | GET | `/api/v1/inspection-findings/:id/history` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | explicit | — | 7 |
+| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | explicit | — | 8 |
 | POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | explicit | — | 5 |
 | POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | explicit | — | 5 |
 | POST | `/api/v1/inspection-findings/bulk-delete` | jobcards:? | generated | — | 2 |
@@ -229,7 +229,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/inspection-media/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-media/:id` | jobcards:? | generated | — | 2 |
 | PATCH | `/api/v1/inspection-media/:id` | jobcards:? | generated | — | 3 |
-| GET | `/api/v1/inspection-media/:id/file` | jobcards:v | explicit | — | 5 |
+| GET | `/api/v1/inspection-media/:id/file` | jobcards:v | explicit | — | 6 |
 | GET | `/api/v1/inspection-media/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/inspection-media/:id/url` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/inspection-media/bulk-delete` | jobcards:? | generated | — | 2 |
@@ -247,16 +247,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/job-totals` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/job-totals/:id` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:? | generated | — | 20 |
+| GET | `/api/v1/jobs` | jobcards:? | generated | — | 22 |
 | POST | `/api/v1/jobs` | jobcards:? | generated | — | 36 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 10 |
-| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 29 |
+| GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 30 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 13 |
-| POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 9 |
+| POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 10 |
 | GET | `/api/v1/jobs/:id/assignment` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/assignment/answer` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/assignment/respond` | jobcards:e | explicit | — | 1 |
-| PUT | `/api/v1/jobs/:id/bay` | jobcards:e | explicit | — | 1 |
+| PUT | `/api/v1/jobs/:id/bay` | jobcards:e | explicit | — | 2 |
 | PUT | `/api/v1/jobs/:id/comeback` | jobcards:e | explicit | — | 1 |
 | GET | `/api/v1/jobs/:id/expected-duration` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | explicit | — | 5 |
@@ -266,21 +266,24 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/notes` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/notes` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
+| GET | `/api/v1/jobs/:id/repair-guides` | jobcards:v | explicit | — | 2 |
+| GET | `/api/v1/jobs/:id/repair-guides/:guideId` | jobcards:v | explicit | — | 1 |
+| PUT | `/api/v1/jobs/:id/repair-guides/:guideId/steps/:key` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 24 |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 5 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 2 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 10 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 9 |
-| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 29 |
+| GET | `/api/v1/jobs/export` | jobcards:? | generated | — | 30 |
 | GET | `/api/v1/kb/dtc` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/kb/dtc/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/kb/dtc/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/kb/dtc/export` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/kb/procedures` | jobcards:? | generated | — | 4 |
-| GET | `/api/v1/kb/procedures/:id` | jobcards:? | generated | — | 2 |
+| GET | `/api/v1/kb/procedures/:id` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/kb/procedures/export` | jobcards:? | generated | — | 2 |
+| GET | `/api/v1/kb/procedures/export` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/part-requests` | jobcards:v | explicit | — | 1 |
 | POST | `/api/v1/part-requests/:id/approve` | jobcards:v | explicit | — | 2 |
 | POST | `/api/v1/part-requests/:id/decline` | jobcards:v | explicit | — | 2 |
@@ -299,6 +302,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/reception/queue` | appointments:v | explicit | — | 2 |
 | POST | `/api/v1/reception/queue` | appointments:c | explicit | — | 2 |
 | POST | `/api/v1/reception/queue/:id/transition` | appointments:e | explicit | — | 1 |
+| POST | `/api/v1/repair-guides` | jobcards:c | explicit | — | 1 |
+| GET | `/api/v1/repair-guides/:id` | jobcards:v | explicit | — | 1 |
+| PUT | `/api/v1/repair-guides/:id` | jobcards:c | explicit | — | 1 |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/service-bays` | jobcards:? | generated | — | 2 |
@@ -311,7 +317,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/service-bays/bulk-update` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/service-bays/export` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/service-catalog` | appointments:? | generated | — | 1 |
-| POST | `/api/v1/service-catalog` | appointments:? | generated | — | 2 |
+| POST | `/api/v1/service-catalog` | appointments:? | generated | — | 3 |
 | DELETE | `/api/v1/service-catalog/:id` | appointments:? | generated | — | 1 |
 | GET | `/api/v1/service-catalog/:id` | appointments:? | generated | — | 1 |
 | PATCH | `/api/v1/service-catalog/:id` | appointments:? | generated | — | 1 |
@@ -352,12 +358,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/towing/trucks/bulk-delete` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/towing/trucks/bulk-update` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/towing/trucks/export` | jobcards:? | generated | — | 1 |
-| GET | `/api/v1/vehicle-checklists` | jobcards:? | generated | — | 1 |
-| POST | `/api/v1/vehicle-checklists` | — | explicit | — | 2 |
-| GET | `/api/v1/vehicle-checklists/:id` | jobcards:? | generated | — | 1 |
-| POST | `/api/v1/vehicle-checklists/:id/answers` | — | explicit | — | 1 |
+| GET | `/api/v1/vehicle-checklists` | jobcards:? | generated | — | 2 |
+| POST | `/api/v1/vehicle-checklists` | — | explicit | — | 3 |
+| GET | `/api/v1/vehicle-checklists/:id` | jobcards:? | generated | — | 2 |
+| POST | `/api/v1/vehicle-checklists/:id/answers` | — | explicit | — | 3 |
 | GET | `/api/v1/vehicle-checklists/:id/history` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/vehicle-checklists/export` | jobcards:? | generated | — | 1 |
+| POST | `/api/v1/vehicle-checklists/:id/photos` | — | explicit | — | 1 |
+| GET | `/api/v1/vehicle-checklists/export` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/vehicle-walkarounds` | jobcards:? | generated | — | 1 |
 | POST | `/api/v1/vehicle-walkarounds` | — | explicit | — | 5 |
 | GET | `/api/v1/vehicle-walkarounds/:id` | jobcards:? | generated | — | 1 |
@@ -368,20 +375,21 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/waiting-room/displays` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/waiting-room/displays` | appointments:e | explicit | — | 2 |
 | POST | `/api/v1/waiting-room/displays/:id/revoke` | appointments:e | explicit | — | 1 |
-| GET | `/api/v1/workshop-photos` | jobcards:? | generated | — | 3 |
+| GET | `/api/v1/workshop-photos` | jobcards:? | generated | — | 4 |
 | GET | `/api/v1/workshop-photos/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/workshop-photos/:id/file` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop-photos/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop-photos/export` | jobcards:? | generated | — | 1 |
-| GET | `/api/v1/workshop/bays/board` | jobcards:v | explicit | — | 1 |
+| GET | `/api/v1/workshop/bays/board` | jobcards:v | explicit | — | 3 |
 | GET | `/api/v1/workshop/blocked-work` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/check-in-policy` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/workshop/checklists/summary` | jobcards:v | explicit | — | 1 |
+| GET | `/api/v1/workshop/checklists/summary` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/qc-checklist` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/qc/results` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/workshop/qc/summary` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/service-templates/summary` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/stuck-jobs` | jobcards:v | explicit | — | 1 |
+| GET | `/api/v1/workshop/unassigned-jobs` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/workshop/walkarounds/summary` | jobcards:v | explicit | — | 1 |
 
 ## Business rules
@@ -653,7 +661,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 310 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 318 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 16 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

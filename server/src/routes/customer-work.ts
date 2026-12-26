@@ -1,8 +1,8 @@
 /** The customer's own view of work on their car (Phase 7, customer side).
  *
  *    GET  /customer-app/work                          the signed-in customer's open job cards
+ *    GET  /customer-app/work/:id                      one of their jobs, followed stage by stage
  *    POST /customer-app/work/:id/approval-link        open the approval page for their own estimate
- *    POST /customer-app/invoices/:id/pay-online       refused — no payment provider exists
  *
  *  **Who may call.** `portalcustomer:v` *and* the `self` scope, the same gate
  *  the rest of `/customer-app` uses: a member of staff is refused with 403
@@ -19,9 +19,15 @@
  *  stored link cannot be turned back into a URL. The card therefore shows that
  *  an open link exists, and the button asks this route for a fresh one, which
  *  supersedes the SMS link (`issueLink`). That is only allowed while an open
- *  link already exists on the customer's own estimate at the `estimate` stage:
+ *  link already exists on the customer's own estimate while the car is still
+ *  being worked on (work found during the repair is a second estimate):
  *  the customer cannot reopen an estimate the workshop has not sent, or one
  *  that is already decided.
+ *
+ *  **Following one job** answers with what the workshop released and nothing
+ *  else: photos only of findings an advisor released, stage times without the
+ *  reason a stage was moved, and the branch's phone rather than a person's. The
+ *  technician's name is not sent.
  *
  *  **The gate-pass code** is served only while the pass is `issued` and not
  *  expired. When there is none the card says why: waiting on payment when the
@@ -30,9 +36,7 @@
  *  `services/customer-gate-pass.ts`, shared with the portal's
  *  `GET /portal/customer/job-cards/:id/gate-pass`, so the two cannot disagree.
  *
- *  **Paying online** is not a capability. There is no provider, so the route
- *  answers through the `OnlinePaymentProvider` port with an explicit refusal
- *  (docs/gov-access/online-payment.md, register row G-16).
+ *  **Paying online** is `routes/customer-payments.ts`.
  *
  *  The rules live in `modules/customer-work/customer-work.service.ts` and the
  *  queries in `customer-work.repository.ts`; this file is the HTTP layer.
@@ -42,6 +46,7 @@ import {
   customerWorkParams,
   type CustomerApprovalLinkResponse,
   type CustomerWorkResponse,
+  type CustomerWorkTracking,
 } from '@salis/contract'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
@@ -73,6 +78,14 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
     return withTenant(deps.db, principal, (tx) => customerWork.workCards(tx, principal, customerId))
   })
 
+  app.get('/customer-app/work/:id', async (request): Promise<CustomerWorkTracking> => {
+    const principal = principalOf(request)
+    const customerId = requireCustomer(principal)
+    const params = customerWorkParams.safeParse(request.params)
+    if (!params.success) throw badRequest('Invalid job card id.', 'id')
+    return withTenant(deps.db, principal, (tx) => customerWork.trackJob(tx, principal, customerId, params.data.id))
+  })
+
   app.post('/customer-app/work/:id/approval-link', async (request, reply): Promise<CustomerApprovalLinkResponse> => {
     const principal = principalOf(request)
     const customerId = requireCustomer(principal)
@@ -88,18 +101,5 @@ export function registerCustomerWorkRoutes(app: FastifyInstance, deps: CustomerW
       path: `${APPROVAL_PAGE_PATH}?token=${encodeURIComponent(issued.token)}`,
       expiresAt: issued.expiresAt.toISOString(),
     }
-  })
-
-  app.post('/customer-app/invoices/:id/pay-online', async (request) => {
-    const principal = principalOf(request)
-    const customerId = requireCustomer(principal)
-    const params = customerWorkParams.safeParse(request.params)
-    if (!params.success) throw badRequest('Invalid invoice id.', 'id')
-
-    /* Read in its own transaction; the provider is asked outside it. */
-    const invoice = await withTenant(deps.db, principal, (tx) =>
-      customerWork.payableInvoice(tx, customerId, params.data.id),
-    )
-    return customerWork.startOnlinePayment(invoice, customerId)
   })
 }

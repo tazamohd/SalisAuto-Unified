@@ -22,7 +22,13 @@
  *  person can see the format; the CSV a workshop fills is the header-only
  *  file. The example file exists to be read, not imported.
  */
-import { GENERIC_IMPORT_ENTITIES, IMPORT_SPECS, type GenericImportEntity } from './data-import'
+import { CANNED_JOB_IMPORT_ENTITY, GENERIC_IMPORT_ENTITIES, IMPORT_SPECS } from './data-import'
+import { jobService } from './jobCard'
+
+/** Every entity the pack has a template for: the generic imports, and service
+ *  packages, whose rows are the lines of a package rather than records. */
+export const TEMPLATE_IMPORT_ENTITIES = [...GENERIC_IMPORT_ENTITIES, CANNED_JOB_IMPORT_ENTITY] as const
+export type TemplateImportEntity = (typeof TEMPLATE_IMPORT_ENTITIES)[number]
 
 export interface ImportTemplateColumn {
   /** The header, exactly as the importer reads it. */
@@ -36,13 +42,13 @@ export interface ImportTemplateColumn {
 }
 
 export interface ImportTemplate {
-  entity: GenericImportEntity
+  entity: TemplateImportEntity
   /** The import sequence on a migration, from 1. */
   order: number
   titleEn: string
   titleAr: string
   /** Earlier templates a column of this one refers to. */
-  dependsOn: readonly GenericImportEntity[]
+  dependsOn: readonly TemplateImportEntity[]
   /** Where this data usually comes from in the system being left behind. */
   sourceEn: string
   sourceAr: string
@@ -58,7 +64,7 @@ const DATE_AR = 'التاريخ بصيغة YYYY-MM-DD مثل 2026-01-31. اجع�
 const PHONE_EN = 'Phone with country code, for example +966 55 123 4567. Format the Excel column as Text so the leading + or 0 is kept.'
 const PHONE_AR = 'رقم الجوال مع رمز الدولة مثل ‎+966 55 123 4567. اجعل تنسيق العمود نصًا حتى لا يُحذف + أو الصفر.'
 
-export const IMPORT_TEMPLATES: Readonly<Record<GenericImportEntity, ImportTemplate>> = {
+export const IMPORT_TEMPLATES: Readonly<Record<TemplateImportEntity, ImportTemplate>> = {
   warehouseZones: {
     entity: 'warehouseZones',
     order: 1,
@@ -277,11 +283,39 @@ export const IMPORT_TEMPLATES: Readonly<Record<GenericImportEntity, ImportTempla
     ],
     examples: [{ name: 'Example Towing Services', phone: '+966 50 000 0004', status: 'active' }],
   },
+  [CANNED_JOB_IMPORT_ENTITY]: {
+    entity: CANNED_JOB_IMPORT_ENTITY,
+    order: 11,
+    titleEn: 'Services and labour fees',
+    titleAr: 'الخدمات وأجور العمل',
+    dependsOn: [],
+    sourceEn: 'Your service menu or labour price list, with the parts each service includes.',
+    sourceAr: 'قائمة الخدمات أو أسعار أجور العمل، مع القطع التي تشملها كل خدمة.',
+    columns: [
+      { name: 'name', required: true, en: 'Service name. One row per labour fee or part: rows with the same name form one service.', ar: 'اسم الخدمة. صف واحد لكل أجر عمل أو قطعة: الصفوف التي تحمل الاسم نفسه تشكّل خدمة واحدة.' },
+      { name: 'nameAr', required: false, en: 'Service name in Arabic. Fill it on the first row of the service.', ar: 'اسم الخدمة بالعربية. اكتبه في الصف الأول من الخدمة.' },
+      { name: 'category', required: false, en: 'Category, for example Maintenance. Fill it on the first row of the service.', ar: 'الفئة مثل الصيانة. اكتبها في الصف الأول من الخدمة.' },
+      { name: 'description', required: false, en: 'What the service covers. Fill it on the first row of the service.', ar: 'ما تشمله الخدمة. اكتبه في الصف الأول من الخدمة.' },
+      { name: 'service', required: false, en: 'The job card service this is the standard package for. Fill it on the first row of the service.', ar: 'نوع الخدمة في أمر العمل الذي تُعد هذه باقته القياسية. اكتبه في الصف الأول من الخدمة.', allowed: jobService.options },
+      { name: 'standardMinutes', required: false, en: 'Standard job time in minutes, whole number. Needs service, and only one package may state it for each service.', ar: 'الوقت القياسي للعمل بالدقائق، عدد صحيح. يتطلب تعبئة service، ولا يحدده إلا باقة واحدة لكل نوع خدمة.' },
+      { name: 'lineDescription', required: true, en: 'What this row charges for: the labour or the part.', ar: 'ما يُحتسب في هذا الصف: أجر العمل أو القطعة.' },
+      { name: 'lineDescriptionAr', required: false, en: 'The same description in Arabic.', ar: 'الوصف نفسه بالعربية.' },
+      { name: 'lineKind', required: false, en: 'Defaults to labour.', ar: 'الافتراضي labour (أجر عمل).', allowed: ['labour', 'part'] },
+      { name: 'qty', required: true, en: 'Hours for a labour fee, or quantity for a part. A decimal point is allowed: 0.5.', ar: 'عدد الساعات لأجر العمل، أو الكمية للقطعة. يُسمح بالكسر العشري: 0.5.' },
+      { name: 'unitPriceHalalas', required: true, en: `Hourly rate for a labour fee, or unit price for a part. ${MONEY_EN}`, ar: `أجر الساعة لأجر العمل، أو سعر الوحدة للقطعة. ${MONEY_AR}` },
+      { name: 'partSku', required: false, en: 'Item code of the part, on a part row.', ar: 'رمز الصنف، في صف القطعة.' },
+    ],
+    examples: [
+      { name: 'Major service (example)', nameAr: 'صيانة شاملة (مثال)', category: 'Maintenance', description: 'Oil, filter and inspection', lineDescription: 'Labour - major service', lineDescriptionAr: 'أجر عمل - صيانة شاملة', lineKind: 'labour', qty: '1.5', unitPriceHalalas: '12000' },
+      { name: 'Major service (example)', lineDescription: 'Oil filter', lineKind: 'part', qty: '1', unitPriceHalalas: '4500', partSku: 'EX-OF-1001' },
+      { name: 'Diagnostic scan (example)', category: 'Diagnostics', lineDescription: 'Labour - scan', qty: '0.5', unitPriceHalalas: '20000' },
+    ],
+  },
 }
 
 /** The templates in migration order. */
 export function importTemplatesInOrder(): ImportTemplate[] {
-  return GENERIC_IMPORT_ENTITIES.map((entity) => IMPORT_TEMPLATES[entity]).sort((a, b) => a.order - b.order)
+  return TEMPLATE_IMPORT_ENTITIES.map((entity) => IMPORT_TEMPLATES[entity]).sort((a, b) => a.order - b.order)
 }
 
 function csvCell(value: string): string {
@@ -291,7 +325,7 @@ function csvCell(value: string): string {
 /** The template as a CSV the importer accepts: a UTF-8 byte-order mark (so
  *  Excel opens Arabic text correctly), the header, and — when `examples` is
  *  set — the example rows. CRLF line ends, as Excel writes them. */
-export function importTemplateCsv(entity: GenericImportEntity, options: { examples?: boolean } = {}): string {
+export function importTemplateCsv(entity: TemplateImportEntity, options: { examples?: boolean } = {}): string {
   const template = IMPORT_TEMPLATES[entity]
   const headers = IMPORT_SPECS[entity].columns.map((c) => c.name)
   const lines = [headers.map(csvCell).join(',')]

@@ -1,13 +1,9 @@
 // Design: project/workshop-flow/TechBoard.dc.html
 import { useMemo, useState } from 'react'
-import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
-import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Link } from 'react-router'
 import { BoardPage } from '@/components/shell/BoardPage'
 import { NotAvailable } from '@/components/shell/NotAvailable'
-import { MonoId } from '@/components/ui/MonoId'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -16,16 +12,17 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { useCollection, useCreate, useUpdate, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useCreate, useUpdate, type RowOf } from '@/data/useCollection'
+import { formatTime } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { railLabelFor } from '@/screens/workshop/stages'
 import { AbsentNote, JobSelect, Labeled, ServerTotalsNote, useOpsAction } from './OpsKit'
-import { liveOnly, opsApi, type BayBoardEntry, type BayOccupancy } from './ops-api'
-import { useBayBoard } from './useWorkshopOps'
-import { TechniciansPanel, UnassignedQueue } from './tech-board-parts'
+import { liveOnly, opsApi, type BayBoardEntry, type TechnicianBoardRow } from './ops-api'
+import { useBayBoard, useTechnicianBoard, useUnassignedJobs } from './useWorkshopOps'
+import { BayCard, BoardFigures, TechniciansPanel, UnassignedQueue } from './tech-board-parts'
 
-/** Service Bay Dashboard (BLK-013 wave 2 · pack AC). Was a zero-stat kit.
+/** Technicians and bays: the board the foreman runs the floor from (BOARD-049,
+ *  first built as the Service Bay Dashboard).
  *
  *  Bays are real now (`service_bays`), and which car is in which bay is read
  *  from the job cards themselves — `job_cards.bay_id` on a job still on the
@@ -33,10 +30,16 @@ import { TechniciansPanel, UnassignedQueue } from './tech-board-parts'
  *  the bay, so the board cannot call a bay free while a car is in it, and the
  *  database refuses a second live job into the same bay.
  *
+ *  Who is at work and the utilisation and billing figures come from the time
+ *  clock, the job timers, leave and invoices through
+ *  `GET /workshop/technicians/board`, which leaves out what the reader's role
+ *  may not see. The jobs nobody is on are `GET /workshop/unassigned-jobs`.
+ *
  *  What is honestly absent: how long a car has been in a bay (nothing records
- *  the moment it entered), and — for a technician, who sees only their own job
- *  cards — whether a bay with no visible job is really free. Such a bay is
- *  shown as "Not visible to you", never as free. */
+ *  the moment it entered; the time on a bay card is work timed on the job),
+ *  any suggestion of whom to assign, and — for a technician, who sees only
+ *  their own job cards — whether a bay with no visible job is really free. Such
+ *  a bay is shown as "Not visible to you", never as free. */
 type Bay = RowOf<'serviceBays'>
 
 const KINDS = ['general', 'lift', 'alignment', 'diagnostic', 'wash'] as const
@@ -47,22 +50,6 @@ const KIND_LABEL: Record<string, string> = {
   diagnostic: 'Diagnostic',
   wash: 'Wash',
 }
-const OCCUPANCY_LABEL: Record<BayOccupancy, string> = {
-  free: 'Free',
-  occupied: 'Occupied',
-  blocked: 'Out of service',
-  unknown: 'Not visible to you',
-}
-
-/** Occupancy as the TechBoard draws it: a busy bay is the solid blue chip on
- *  a blue-tint card, a free one neutral, an out-of-service one attention. */
-const OCCUPANCY_TONE: Record<BayOccupancy, StatusTone> = {
-  occupied: 'done',
-  free: 'neutral',
-  blocked: 'attention',
-  unknown: 'neutral',
-}
-
 type BoardTab = 'bays' | 'techs' | 'queue'
 const TABS: readonly { id: BoardTab; label: string }[] = [
   { id: 'bays', label: 'Bays' },
@@ -70,68 +57,18 @@ const TABS: readonly { id: BoardTab; label: string }[] = [
   { id: 'queue', label: 'Unassigned' },
 ]
 
-function BayCard({
-  bay,
-  mayEdit,
-  onBlock,
-  onFree,
-}: {
-  bay: BayBoardEntry
-  mayEdit: boolean
-  onBlock: (bay: BayBoardEntry) => void
-  onFree: (bay: BayBoardEntry) => void
-}) {
-  const { t, rtl } = usePreferences()
-  return (
-    <Card
-      tint={bay.occupancy === 'occupied' ? 'blue' : undefined}
-      dense
-      className={cn('flex flex-col gap-3', bay.occupancy === 'blocked' && 'border-2 border-dashed bg-inset')}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="m-0 truncate text-sm font-semibold text-heading">{rtl && bay.nameAr ? bay.nameAr : bay.name}</p>
-          <p className="m-0 font-mono text-xs text-muted" dir="ltr">{bay.code}</p>
-        </div>
-        <StatusChip tone={OCCUPANCY_TONE[bay.occupancy]}>{t(OCCUPANCY_LABEL[bay.occupancy])}</StatusChip>
-      </div>
-      {bay.job ? (
-        <div className="flex flex-col gap-1 text-xs">
-          <p className="m-0 text-sm font-semibold text-heading">{bay.job.vehicle}</p>
-          <p className="m-0 text-muted">
-            <MonoId id={bay.job.code ?? '—'} /> · {t(railLabelFor(bay.job.stage ?? undefined))}
-          </p>
-          <p className="m-0 text-muted">
-            {t('Technician')}: {bay.technician?.name ?? t('Unassigned')}
-          </p>
-        </div>
-      ) : bay.occupancy === 'blocked' ? (
-        <p className="m-0 text-xs text-muted">{bay.blockedReason ?? t('No reason recorded')}</p>
-      ) : null}
-      {mayEdit ? (
-        <div className="flex flex-wrap gap-2">
-          {bay.job ? (
-            <Button variant="secondary" onClick={() => onFree(bay)}>
-              <Icon name="LogOut" size={13} />
-              {t('Take Car Out')}
-            </Button>
-          ) : null}
-          <Button variant="ghost" onClick={() => onBlock(bay)}>
-            <Icon name={bay.status === 'blocked' ? 'CheckCircle' : 'Construction'} size={13} />
-            {bay.status === 'blocked' ? t('Return to Service') : t('Take Out of Service')}
-          </Button>
-        </div>
-      ) : null}
-    </Card>
-  )
-}
-
 export function ServiceBayDashboard() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const [tab, setTab] = useState<BoardTab>('bays')
   const { can } = useSession()
   const board = useBayBoard()
+  const mayReadTechnicians = can('technicians', 'v')
+  const techBoard = useTechnicianBoard(mayReadTechnicians)
+  const waiting = useUnassignedJobs()
+  /* A build with no API has no board to read, so it lists its own roster and
+   * says nothing about what anyone is doing. */
+  const roster = useCollection('technicians', { sort: 'name:asc', pageSize: MAX_PAGE_SIZE })
   const bays = useCollection('serviceBays')
   const create = useCreate('serviceBays')
   const update = useUpdate('serviceBays')
@@ -160,9 +97,12 @@ export function ServiceBayDashboard() {
       blockedSince: bay.blockedSince,
       job: null,
       technician: null,
+      nextBooking: null,
     }))
   }, [board.data, bays.data])
 
+  /* The server sends no bookings to a reader of their own jobs only. */
+  const bookingsKnown = opsApi !== null && can('appointments', 'v') && board.data?.occupancyComplete === true
   const freeBays = entries.filter((bay) => bay.occupancy === 'free')
 
   const addBay = async () => {
@@ -199,15 +139,24 @@ export function ServiceBayDashboard() {
     setPick({ jobId: '', bayId: '' })
   }
 
+  const technicians: readonly TechnicianBoardRow[] | undefined = useMemo(() => {
+    if (opsApi) return techBoard.data?.technicians
+    return roster.data?.map((tech) => ({
+      id: (tech as { _id?: string })._id ?? tech.name,
+      name: tech.name,
+      specialty: tech.specialty ?? null,
+      activeJobs: tech.jobs ?? 0,
+      state: null,
+      currentJob: null,
+      bay: null,
+      efficiencyBps: null,
+      needsCorrection: false,
+    }))
+  }, [techBoard.data, roster.data])
+  const rosterRead = opsApi ? techBoard : roster
+
   const totals = board.data?.totals
-  const kpis = totals
-    ? [
-        { label: t('Bays'), value: String(totals.bays), icon: 'LayoutGrid' },
-        { label: t('Free'), value: String(totals.free), icon: 'CheckCircle' },
-        { label: t('Occupied'), value: String(totals.occupied), icon: 'Car' },
-        { label: t('Out of Service'), value: String(totals.blocked), icon: 'Construction', attention: totals.blocked > 0 },
-      ]
-    : []
+  const waitingCount = waiting.data?.complete ? waiting.data.total : null
 
   const loading = board.isLoading || bays.isLoading
   const failed = board.isError ? board.error : bays.isError ? bays.error : null
@@ -233,36 +182,55 @@ export function ServiceBayDashboard() {
   const showTechs = !isMobile || tab === 'techs'
   const showQueue = !isMobile || tab === 'queue'
 
-  const links = (
-    <>
-      <Link
-        to="/staff-scheduling"
-        className="inline-flex min-h-[44px] items-center rounded-lg border border-solid border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:no-underline"
-      >
-        {t('Shift rota')}
-      </Link>
-      <Link
-        to="/technician-portal-my-jobs"
-        className="inline-flex min-h-[44px] items-center rounded-lg border border-solid border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:no-underline"
-      >
-        {t('Technician view')}
-      </Link>
-    </>
-  )
+  const linkClass =
+    'inline-flex min-h-[44px] items-center justify-center rounded-md border border-solid border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:no-underline'
+  const rota = <Link to="/staff-scheduling" className={linkClass}>{t('Shift rota')}</Link>
+  const techView = <Link to="/technician-portal-my-jobs" className={linkClass}>{t('Technician view')}</Link>
+
+  const bayActions = (bay: BayBoardEntry) =>
+    mayEdit ? (
+      <>
+        {bay.job ? (
+          <Button size="sm" className="min-h-[44px]" variant="secondary" onClick={() => free(bay)}>
+            <Icon name="LogOut" size={13} />
+            {t('Take Car Out')}
+          </Button>
+        ) : null}
+        <Button size="sm" className="min-h-[44px]" variant="ghost" onClick={() => toggleBlock(bay)}>
+          <Icon name={bay.status === 'blocked' ? 'CheckCircle' : 'Construction'} size={13} />
+          {bay.status === 'blocked' ? t('Return to Service') : t('Take Out of Service')}
+        </Button>
+      </>
+    ) : null
 
   return (
     <BoardPage
       crumbs={[{ label: 'Dashboard', to: '/dashboard' }]}
       title="Technicians & bays"
-      subtitle="Which car is in which bay, read from the live job cards"
+      subtitle={
+        board.dataUpdatedAt > 0 ? (
+          <>
+            {t('Today')} <bdi>{formatTime(new Date(board.dataUpdatedAt), language)}</bdi>
+          </>
+        ) : (
+          'Which car is in which bay, read from the live job cards'
+        )
+      }
       backTo="/dashboard"
       actions={
         <>
-          {links}
+          {rota}
+          {techView}
           {actions}
         </>
       }
-      actionBar={mayCreate ? actions : undefined}
+      phoneActions={
+        <>
+          {rota}
+          {actions}
+        </>
+      }
+      actionBar={<Link to="/technician-portal-my-jobs" className="inline-flex min-h-[48px] w-full items-center justify-center rounded-md border border-solid border-salis-blue bg-card px-4 text-[15px] font-semibold text-link no-underline hover:no-underline">{t('Technician view')}</Link>}
     >
       {isMobile ? (
         <div role="tablist" aria-label={t('View')} className="flex gap-1 rounded-xl bg-chip p-1">
@@ -278,28 +246,22 @@ export function ServiceBayDashboard() {
               }`}
             >
               {t(item.label)}
+              {item.id === 'queue' && waitingCount !== null ? <span className="ms-1">({waitingCount})</span> : null}
             </button>
           ))}
         </div>
       ) : null}
       {opsApi === null ? <ServerTotalsNote endpoint="workshop/bays/board" /> : null}
-      {kpis.length > 0 ? (
-        <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
-          {kpis.map((kpi) => (
-            <KpiCard key={kpi.label} label={kpi.label} value={kpi.value} icon={kpi.icon} tone={kpi.attention ? 'attention' : 'default'} />
-          ))}
-        </KpiGrid>
+      {/* The phone design has no figures: its tabs go straight to the lists. */}
+      {!isMobile ? (
+        <BoardFigures totals={techBoard.data?.totals ?? null} bays={totals} waiting={waiting.data} />
       ) : null}
-      <NotAvailable
-        title="On shift, utilisation and billing efficiency"
-        reason="Nothing records who is on shift today or the hours clocked and billed per day, so these figures are not shown."
-      />
-      {board.data && !board.data.occupancyComplete ? (
+      {showBays && board.data && !board.data.occupancyComplete ? (
         <AbsentNote>
           {t('You see only the job cards assigned to you, so a bay with no job of yours is shown as not visible rather than free.')}
         </AbsentNote>
       ) : null}
-      <AbsentNote>{t('Time in bay is not measured: nothing records the moment a car entered a bay.')}</AbsentNote>
+      {showBays ? <AbsentNote>{t('Time in bay is not measured: nothing records the moment a car entered a bay.')}</AbsentNote> : null}
 
       {showBays ? (
       failed ? (
@@ -318,10 +280,15 @@ export function ServiceBayDashboard() {
         <section aria-labelledby="bays-h" className="flex flex-col gap-3">
           <h2 id="bays-h" className="m-0 font-display text-base font-bold text-heading">
             <Bilingual en="Bays" inline />
+            {totals ? (
+              <span className="ms-2 text-[13px] font-normal text-muted">
+                <span dir="ltr">{totals.occupied}</span> {t('occupied out of')} <span dir="ltr">{totals.bays}</span>
+              </span>
+            ) : null}
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {entries.map((bay) => (
-              <BayCard key={bay.id} bay={bay} mayEdit={mayEdit} onBlock={toggleBlock} onFree={free} />
+              <BayCard key={bay.id} bay={bay} bookingsKnown={bookingsKnown} actions={bayActions(bay)} />
             ))}
           </div>
         </section>
@@ -329,14 +296,35 @@ export function ServiceBayDashboard() {
       ) : null}
 
       {showTechs || showQueue ? (
-        <div className={isMobile ? 'flex flex-col gap-4' : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-2'}>
-          {showTechs && can('technicians', 'v') ? <TechniciansPanel entries={entries} /> : null}
-          {showQueue ? <UnassignedQueue /> : null}
+        <div className={isMobile ? 'flex flex-col gap-4' : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]'}>
+          {showTechs && mayReadTechnicians ? (
+            <TechniciansPanel
+              rows={technicians}
+              read={{ isLoading: rosterRead.isLoading, error: rosterRead.error, retry: () => void rosterRead.refetch() }}
+            />
+          ) : null}
+          {showQueue ? (
+            <div className="flex flex-col gap-4">
+              {/* The board's "Suggestion only" card: nothing produces suggestions. */}
+              <NotAvailable title="Suggestions" reason="There is no source for suggestions yet." />
+              {opsApi ? (
+                <UnassignedQueue
+                  waiting={waiting.data}
+                  read={{ isLoading: waiting.isLoading, error: waiting.error, retry: () => void waiting.refetch() }}
+                  technicians={technicians ?? []}
+                />
+              ) : (
+                <Card className="flex flex-col gap-2 p-4">
+                  <h2 className="m-0 font-display text-base font-bold text-heading">
+                    <Bilingual en="Unassigned" inline />
+                  </h2>
+                  <AbsentNote>{t('This list needs the live server, which this build is not connected to.')}</AbsentNote>
+                </Card>
+              )}
+            </div>
+          ) : null}
         </div>
       ) : null}
-
-      {/* The board's "Suggestion only" card: nothing produces suggestions. */}
-      <NotAvailable title="Suggestions" reason="There is no source for suggestions yet." />
 
       <Modal
         open={adding}

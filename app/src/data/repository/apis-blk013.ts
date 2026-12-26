@@ -54,6 +54,9 @@ export interface OrgSettingsValues {
   /** Whole km a reading may fall below a vehicle's highest before it counts as
    *  an odometer rollback (CC-04). Null reads as zero. Org-level only. */
   odometerRollbackToleranceKm: number | null
+  /** The efficiency a technician is expected to reach, in whole percent. Null
+   *  is "no target set". Org-level only. */
+  technicianEfficiencyTargetPct: number | null
 }
 
 export interface OrgSettingsRow extends OrgSettingsValues {

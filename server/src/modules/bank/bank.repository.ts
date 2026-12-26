@@ -32,7 +32,7 @@ export interface AccountSummaryRow {
   lastStatementDate: string | null
   /** The balance side (FI6): all four present once an opening balance is
    *  recorded for the account, all four null until then. A reader who does
-   *  not see every branch gets the first two and `balanceWithheld`. */
+   *  not see every branch gets none of them, and `balanceWithheld`. */
   openingBalanceHalalas: number | null
   openingAsOf: string | null
   movementSinceOpeningHalalas: number | null
@@ -62,6 +62,8 @@ interface AccountSummaryRecord {
   openingAsOf: string | null
   movementSinceOpeningHalalas: MoneyText | null
   balanceHalalas: MoneyText | null
+  /** Whether an opening balance is recorded, whoever is reading. */
+  opened: boolean
 }
 
 const whole = (value: MoneyText | null): number | null => (value === null ? null : Number(value))
@@ -83,8 +85,9 @@ const whole = (value: MoneyText | null): number | null => (value === null ? null
  *  `everyLine` says whether the caller's row-level security shows them every
  *  line of the organization. The opening balance belongs to the organization
  *  and the lines may belong to a branch, so for a reader confined to one the
- *  two do not add up to anything: neither the movement since the opening nor
- *  the balance is computed, and the row says it was withheld. It says so for
+ *  two do not add up to anything, and the organization's figure is not theirs:
+ *  neither the opening balance and its day, the movement since, nor the
+ *  balance is returned, and the row says it was withheld. It says so for
  *  every opened account alike, whether or not a line is hidden, so the answer
  *  tells nobody that one is.
  *
@@ -165,8 +168,9 @@ export async function summariseAccounts(
       coalesce(m."unmatchedNetMovementHalalas", '0') as "unmatchedNetMovementHalalas",
       m."firstStatementDate",
       m."lastStatementDate",
-      o."openingBalanceHalalas",
-      o."openingAsOf",
+      case when ${everyLine}::boolean then o."openingBalanceHalalas" end as "openingBalanceHalalas",
+      case when ${everyLine}::boolean then o."openingAsOf" end as "openingAsOf",
+      (o.account is not null) as "opened",
       case when o.account is null or not ${everyLine}::boolean then null
            else coalesce(m."movementSinceOpeningHalalas", '0') end as "movementSinceOpeningHalalas",
       case when o.account is null or not ${everyLine}::boolean then null
@@ -193,7 +197,7 @@ export async function summariseAccounts(
     openingAsOf: row.openingAsOf,
     movementSinceOpeningHalalas: whole(row.movementSinceOpeningHalalas),
     balanceHalalas: whole(row.balanceHalalas),
-    ...(row.openingAsOf !== null && !everyLine ? { balanceWithheld: 'branch_scope' as const } : {}),
+    ...(row.opened && !everyLine ? { balanceWithheld: 'branch_scope' as const } : {}),
   }))
 }
 

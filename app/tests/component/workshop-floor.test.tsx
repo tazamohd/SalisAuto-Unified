@@ -323,8 +323,16 @@ describe('ReceptionQueue', () => {
         plate: 'KSA 4321',
         serviceLabel: 'Oil change',
         status: 'confirmed',
+        customerId: null,
+        phone: null,
+        state: 'expected',
+        lateMinutes: null,
+        jobCardId: null,
       },
     ],
+    settled: [],
+    requests: [],
+    figures: { booked: 1, arrived: 0, expected: 1, late: 0, noShow: 0, requests: 0 },
   }
   const DISPLAY = {
     id: '01JDISP000000000000000001',
