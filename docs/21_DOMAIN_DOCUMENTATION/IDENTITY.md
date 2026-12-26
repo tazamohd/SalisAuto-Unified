@@ -58,7 +58,7 @@ _No entity is owned exclusively by this domain._
 | DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/customer/pin/sign-in` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/delete-account` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/delete-account` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 8 |
@@ -68,7 +68,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/auth/me` | — | explicit | — | 21 |
 | PATCH | `/api/v1/auth/me` | — | explicit | — | 12 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 6 |
-| POST | `/api/v1/auth/refresh` | — | explicit | — | 18 |
+| POST | `/api/v1/auth/refresh` | — | explicit | — | 19 |
 | POST | `/api/v1/auth/register` | — | explicit | — | 6 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 8 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |

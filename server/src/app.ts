@@ -199,6 +199,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  msegatClient,
   smsgateClient,
   twilioClient,
   unifonicClient,
@@ -532,15 +533,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
-   * Twilio (SMS only) or the SMSGate test gateway (SMS only). All are live-only and refuse with 503 when their
-   * credentials are missing, never a simulated send. */
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
+   * Twilio or Msegat (SMS only), or the SMSGate test gateway (SMS only). All are
+   * live-only and refuse with 503 when their credentials are missing, never a
+   * simulated send. */
   const unifonic = integrationConfig.messagingConfigured
     ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
       ? twilioClient(integrationConfig)
-      : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
-        ? smsgateClient(integrationConfig)
-        : unifonicClient(integrationConfig)
+      : integrationConfig.MESSAGING_TRANSPORT === 'msegat'
+        ? msegatClient(integrationConfig)
+        : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
+          ? smsgateClient(integrationConfig)
+          : unifonicClient(integrationConfig)
     : null
   const messagingTransport =
     deps.messagingTransport ??
