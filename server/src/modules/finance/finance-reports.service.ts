@@ -9,7 +9,7 @@
  *  Money stays integer halalas throughout: nothing here divides by 100, and
  *  nothing is smoothed — an imbalance is reported, not forced to tie.
  */
-import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
+import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES, type DataScope } from '@salis/contract'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
 import { dayInZone, orgTimeZoneForCaller } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
@@ -21,6 +21,9 @@ import type { DateRange } from './finance-reports.repository'
 export type { DateRange } from './finance-reports.repository'
 
 /* -------------------------------------------------------- invoice summary */
+
+/** The scopes `r_branch` does not narrow to one branch. */
+const WHOLE_ORG_SCOPES: ReadonlySet<DataScope> = new Set(['platform', 'all', 'org'])
 
 /** What happened in a dated period, each figure by its own date: notes by the
  *  day the note was issued, cash by the day it was paid.
@@ -37,7 +40,8 @@ export type { DateRange } from './finance-reports.repository'
  *
  *  The three cash figures need `payments:v`, the grant the payments list is
  *  behind, and are null without it: a role that may read invoices (the call
- *  centre) is not thereby shown the workshop's takings. */
+ *  centre) is not thereby shown the workshop's takings. A caller confined to one
+ *  branch gets the cash of that branch's invoices, whichever branch took it. */
 export async function periodActivity(
   tx: Tx,
   principal: Principal,
@@ -47,7 +51,8 @@ export async function periodActivity(
 ) {
   const credit = await repo.creditNoteOutputVat(tx, range, timeZone)
   const debit = await repo.debitNoteOutputVat(tx, range, timeZone)
-  const cash = hasPermission(principal, 'payments', 'v') ? await repo.customerCash(tx, range) : null
+  const readCash = WHOLE_ORG_SCOPES.has(principal.scope) ? repo.customerCash : repo.customerCashForBranch
+  const cash = hasPermission(principal, 'payments', 'v') ? await readCash(tx, range) : null
   return {
     creditNoteCount: num(credit?.count),
     creditNoteHalalas: num(credit?.gross),

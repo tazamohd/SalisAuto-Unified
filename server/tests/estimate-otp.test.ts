@@ -24,6 +24,7 @@
  *  harness cannot inject the memory OTP transport the codes are read back from.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ulid } from 'ulid'
 import { sql } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 import type { FastifyInstance } from 'fastify'
@@ -738,7 +739,7 @@ describe('a signature covers only the estimate the customer was shown', () => {
   })
 })
 
-describe('an estimate at another branch than the one in the login (0216)', () => {
+describe('an estimate at another branch than the one in the login (0217)', () => {
   it('is signed by its customer, settles its finding, and moves the car on to repair there', async () => {
     const branch = '01JEOTPSECONDBRANCH000001X'
     const job = '01JEOTPAWAYJOB000000000001'
@@ -783,5 +784,44 @@ describe('an estimate at another branch than the one in the login (0216)', () =>
       ),
     )
     expect(after).toEqual({ signed: true, review: 'customer_approved', stage: 'repair', evidence: branch })
+  })
+
+  it('is approved from the approval page the app opens, with the code sent to the customer registered elsewhere', async () => {
+    const branch = '01JEOTPSECONDBRANCH000001X'
+    const job = ulid()
+    const estimate = ulid()
+    const line = ulid()
+    const vehicle = ulid()
+    await freshPhone(ahmed.customerId, '+966500000151')
+    await asOrg(SEED.orgId, async (tx) => {
+      await tx.execute(sql`insert into vehicles (id, org_id, branch_id, customer_id, plate, make_model)
+        values (${vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, ${ahmed.customerId}, 'OTP 7788', 'Toyota Camry')`)
+      await tx.execute(sql`insert into job_cards (id, org_id, branch_id, code, customer_id, customer_name, vehicle_id, vehicle_label, service, status, stage)
+        values (${job}, ${SEED.orgId}, ${branch}, 'OTP-AWAY-2', ${ahmed.customerId}, 'Ahmed Al-Rashid', ${vehicle}, 'Toyota Camry 2022', 'maintenance', 'in_progress', 'estimate')`)
+      await tx.execute(sql`insert into estimates (id, org_id, branch_id, code, job_card_id, customer_id, customer_name, vehicle_id, vehicle_label, subtotal_halalas, tax_halalas, total_halalas, status, submitted_by)
+        values (${estimate}, ${SEED.orgId}, ${branch}, 'EST-AWAY-2', ${job}, ${ahmed.customerId}, 'Ahmed Al-Rashid', ${vehicle}, 'Toyota Camry 2022', 10000, 1500, 11500, 'sent', ${ADVISOR})`)
+      await tx.execute(sql`insert into estimate_lines (id, org_id, branch_id, estimate_id, description, kind, qty, unit_price_halalas, sort)
+        values (${line}, ${SEED.orgId}, ${branch}, ${estimate}, 'Front brake pads', 'part', 1, 10000, 0)`)
+      await tx.execute(sql`insert into approval_links (id, org_id, branch_id, customer_id, estimate_id, estimate_version, token_hash, expires_at)
+        values (${ulid()}, ${SEED.orgId}, ${branch}, ${ahmed.customerId}, ${estimate}, 1, 'sent-by-text', now() + interval '1 hour')`)
+    })
+    const opened = await send('POST', `/customer-app/work/${job}/approval-link`, await ahmedToken())
+    expect(opened.statusCode, opened.body).toBe(201)
+    const token = new URL((opened.json() as { path: string }).path, 'http://x').searchParams.get('token')!
+    const open = (step: string, body: unknown) =>
+      app.inject({ method: 'POST', url: `/api/v1/public/estimates/${encodeURIComponent(token)}/${step}`, payload: body as object })
+
+    const page = await app.inject({ method: 'GET', url: `/api/v1/public/estimates/${encodeURIComponent(token)}` })
+    expect(page.statusCode, page.body).toBe(200)
+    expect(page.json()).toMatchObject({ customer: { name: 'Ahmed Al-Rashid' }, vehicle: { plate: 'OTP 7788' } })
+
+    const requested = await open('request-otp', {})
+    expect(requested.statusCode, requested.body).toBe(202)
+    const challengeId = challengeOf(requested)
+    const verified = await open('verify-otp', { challengeId, code: codes.codeFor('+966500000151') })
+    expect(verified.statusCode, verified.body).toBe(200)
+    const signed = await open('sign', { action: 'approve', challengeId, signatureShape: 'typed', fullName: 'Ahmed Al-Rashid', consent: true })
+    expect(signed.statusCode, signed.body).toBe(200)
+    expect((await estimateState(estimate)).customer_signed_at).not.toBeNull()
   })
 })

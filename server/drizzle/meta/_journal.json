@@ -1511,6 +1511,20 @@
       "when": 1795710284160,
       "tag": "0215_technician_skills_and_efficiency_target",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1795710285160,
+      "tag": "0216_customer_cash_by_invoice_branch",
+      "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1795710286160,
+      "tag": "0217_customer_records_at_every_branch",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-26 (branch narrowing: customers and their own records, migration 0216); full review 2026-12-03 against `origin/main` 4bb887113
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-26 (the branch cash function of migration 0216, and customers' own records at every branch in 0217, only); in full 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -22,7 +22,7 @@ What protects this system today, which layer each control lives in, and what is 
 | Authorization | Segregation of duties | `server/src/security/sod.ts` | Closed |
 | Authorization | Field redaction | `FIELD_RULES` in the contract | Closed |
 | Data | Tenant isolation | Postgres RLS policy `p_tenant` on `org_id` | **Closed** — no context set means no rows |
-| Data | Branch and ownership narrowing | RESTRICTIVE policies `r_branch` and `r_own`. A customer (`self`) passes the branch rule on their own records only, at every branch (`0216`) | Closed |
+| Data | Branch and ownership narrowing | RESTRICTIVE policies `r_branch` and `r_own`. A customer (`self`) passes the branch rule on their own records only, at every branch (`0217`) | Closed |
 | Data | Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | Closed |
 | Data | Concurrency | `version`, bumped by a database trigger | Closed — stale write refused |
 | Data | Idempotency | Stored response keyed on `(org_id, key, endpoint)` | Closed — a different body under the same key is refused |
@@ -45,6 +45,8 @@ Instead: `SET LOCAL app.org_id` per transaction, and an RLS policy on every tena
 1. **`app_org()` returns `NULL` when unset**, and every policy compares against it — so a connection with no context set reads *nothing*. A bug that forgets to set the context produces an empty result, not another tenant's data.
 2. **`FORCE ROW LEVEL SECURITY`** subjects the table owner to the policies. Without it, the migration role bypasses isolation entirely and the protection is theatre.
 3. **Narrowing policies are RESTRICTIVE.** Multiple PERMISSIVE policies are OR-ed together, so a permissive branch-scope policy beside a permissive tenant-scope one would *widen* access — a branch-scoped user would read the whole organization. This is a genuinely easy mistake to make and the source records that an illustrative snippet elsewhere in the project made it.
+
+One report reads past `r_branch`, on purpose. A payment is filed under the branch of whoever took it, so a branch could not be shown money taken elsewhere on its own invoices. `customer_cash_for_branch()` (migration 0216, approved by the owner on 2026-12-26) returns two totals for a period, received and refunded, by the branch of the invoice settled; money on account settles no invoice and stays with the branch that took it. It is `SECURITY DEFINER`, takes no organization or branch as an argument, filters on `app_org()` and `app_branch()` itself, and returns no row or id. The payments themselves stay hidden, and the figure still needs `payments:v`. The till and the daily close stay on the cashier's branch.
 
 ### 2.3 The grant alphabet has six letters and `x` is export
 

@@ -9,7 +9,7 @@ import { buildApp } from '../src/app'
 import { fixedGateways } from '../src/integrations/payments'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, gatewayPayments, invoices } from '../src/db/schema'
+import { branches, customers, gatewayPayments, invoices } from '../src/db/schema'
 import { withTenant, type Principal } from '../src/db/tenant'
 import { mockGateway, unconfiguredGateway, type GatewayPaymentView, type PaymentGateway } from '../src/integrations/payments'
 import { ProviderFailure } from '../src/integrations/http'
@@ -728,6 +728,38 @@ describe('what staff are told, and what the job leaves alone', () => {
     const first = await start(id)
     const write = plane((tx) => tx.execute(sql`update gateway_payments set status = 'maybe' where id = ${first.payment.id}`))
     await expect(write).rejects.toMatchObject({ cause: { constraint_name: 'gateway_payments_status_known' } })
+  })
+})
+
+describe('an invoice of another branch than the one in the login (0217)', () => {
+  const elsewhere = ulid()
+  beforeAll(() => plane((tx) => tx.insert(branches).values({ id: elsewhere, orgId: SEED.orgId, name: 'Olaya Branch' })))
+  const awayInvoice = async () => {
+    const id = await invoice()
+    await plane((tx) => tx.update(invoices).set({ branchId: elsewhere }).where(eq(invoices.id, id)))
+    return id
+  }
+
+  it('is paid, listed and confirmed by its customer, and closed to another', async () => {
+    const id = await awayInvoice()
+    const first = await start(id)
+    expect(first.status).toBe(201)
+    const listed = async (bearer: string) =>
+      ((await call('GET', '/customer-app/card-payments', bearer)).json() as CustomerCardPaymentsResponse).rows.some((row) => row.id === first.payment.id)
+    expect(await listed(await asAhmed())).toBe(true)
+    expect(await listed(await asFatima())).toBe(false)
+    for (const action of ['confirm', 'cancel']) {
+      expect((await call('POST', `/customer-app/card-payments/${first.payment.id}/${action}`, await asFatima())).statusCode).toBe(404)
+    }
+    fake.set(first.redirectUrl!, paid())
+    expect(await confirm(first.payment.id)).toMatchObject({ status: 'paid' })
+    expect(await booked(id)).toMatchObject({ paid: 20_000, status: 'paid', payments: 1 })
+  })
+
+  it('has its checkout cancelled by its customer', async () => {
+    const first = await start(await awayInvoice())
+    const res = await call('POST', `/customer-app/card-payments/${first.payment.id}/cancel`, await asAhmed())
+    expect(res.statusCode, res.body).toBe(200)
   })
 })
 

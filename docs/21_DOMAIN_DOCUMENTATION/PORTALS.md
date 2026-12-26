@@ -53,12 +53,12 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/messages` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | explicit | — | 2 |
 | GET | `/api/v1/portal/customer/profile` | portalcustomer:v | explicit | — | 2 |
-| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 3 |
+| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 4 |
 | GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reviews` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | explicit | — | 2 |
 | GET | `/api/v1/portal/customer/summary` | portalcustomer:v | explicit | — | 3 |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/supplier/overview` | portalsupplier:v | explicit | — | 2 |

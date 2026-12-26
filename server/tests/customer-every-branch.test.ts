@@ -1,4 +1,4 @@
-/** A customer reaches their own cars at every branch (drizzle/0216).
+/** A customer reaches their own cars at every branch (drizzle/0217).
  *
  *  Layla is registered at the second branch and her login names the main one,
  *  so each of her rows there is one the old rule hid. Nora is another customer
@@ -16,6 +16,8 @@ import {
   approvalEvidence,
   approvalLinks,
   appointments,
+  appointmentServices,
+  arrivalSignoffs,
   branches,
   chatMessages,
   chatThreads,
@@ -26,6 +28,7 @@ import {
   estimates,
   fleets,
   gatePasses,
+  gatewayPayments,
   inspectionFindings,
   inspectionMedia,
   insuranceCaseEvents,
@@ -38,6 +41,7 @@ import {
   loanContracts,
   loyaltyEntries,
   portalMessages,
+  services,
   users,
   vehicles,
 } from '../src/db/schema'
@@ -49,7 +53,7 @@ const OPENED = [
   'portal_messages', 'chat_threads', 'loyalty_entries', 'loan_contracts', 'insurance_policies',
   'insurance_incidents', 'estimate_lines', 'approval_links', 'approval_evidence', 'invoice_lines',
   'inspection_findings', 'inspection_media', 'gate_passes', 'delivery_signoffs', 'chat_messages',
-  'insurance_claims', 'insurance_case_events',
+  'insurance_claims', 'insurance_case_events', 'appointment_services', 'gateway_payments', 'arrival_signoffs',
 ] as const
 type Opened = (typeof OPENED)[number]
 type Rows = Record<Opened, string>
@@ -153,6 +157,19 @@ async function world(who: Person, code: string, orgId: string, branchId: string)
     await tx.insert(insuranceCaseEvents).values({
       id: id.insurance_case_events, ...at, incidentId: id.insurance_incidents, eventType: 'incident_recorded', summary: 'Recorded',
     } as never)
+    const serviceId = ulid()
+    await tx.insert(services).values({ id: serviceId, orgId, branchId: null, icon: 'wrench', label: `Oil change ${code}` } as never)
+    await tx.insert(appointmentServices).values({
+      id: id.appointment_services, ...at, appointmentId: id.appointments, serviceId, position: 0, label: 'Oil change', priceHalalas: 5_000,
+    } as never)
+    await tx.insert(gatewayPayments).values({
+      id: id.gateway_payments, ...at, invoiceId: id.invoices, provider: 'moyasar', mode: 'hosted', idempotencyKey: ulid(),
+      amountHalalas: 20_000, currency: 'SAR', status: 'failed',
+    } as never)
+    await tx.insert(arrivalSignoffs).values({
+      id: id.arrival_signoffs, ...at, jobCardId: id.job_cards, signedByName: who.name, agreedAt: new Date(),
+      signatureSvgPath: 'M 1 1 L 9 9', condition: {},
+    } as never)
   })
   return id
 }
@@ -252,9 +269,25 @@ describe('at the database, table by table', () => {
     }
   })
 
+  it('gives a manager registered at another branch than their login the fleet\'s cars at the login\'s branch, and no further', async () => {
+    const fleetId = ulid()
+    const manager: Person = { name: 'Huda', customerId: ulid(), userId: ulid() }
+    const driver: Person = { name: 'Second driver', customerId: ulid(), userId: ulid() }
+    await plane((tx) => tx.insert(fleets).values({ id: fleetId, orgId: SEED.orgId, branchId: null, name: 'Jeddah Couriers', monthlyBudgetHalalas: 1, autoApprovalLimitHalalas: 0 } as never))
+    await register(manager, SEED.orgId, second, SEED.mainBranchId)
+    await register(driver, SEED.orgId, SEED.mainBranchId, SEED.mainBranchId)
+    await plane((tx) => tx.update(customers).set({ type: 'fleet', fleetId, fleetPortalManager: true } as never).where(eq(customers.id, manager.customerId)))
+    await plane((tx) => tx.update(customers).set({ type: 'fleet', fleetId } as never).where(eq(customers.id, driver.customerId)))
+    const here = await world(driver, 'GA', SEED.orgId, SEED.mainBranchId)
+    const there = await world(driver, 'GB', SEED.orgId, second)
+    expect(await sees(as(manager), 'vehicles', here.vehicles)).toBe(true)
+    expect(await sees(as(manager), 'vehicles', there.vehicles)).toBe(false)
+    expect(await sees(as(manager), 'vehicles', noraHere.vehicles)).toBe(false)
+  })
+
   it('opens no write a customer action does not need', async () => {
     const me = as(layla)
-    for (const table of ['vehicles', 'appointments', 'job_cards', 'invoices', 'estimate_lines', 'gate_passes', 'insurance_policies'] as const) {
+    for (const table of ['vehicles', 'appointments', 'job_cards', 'invoices', 'estimate_lines', 'gate_passes', 'insurance_policies', 'appointment_services', 'gateway_payments'] as const) {
       const row = laylaThere[table]
       expect(await attempt(me, sql`update ${sql.identifier(table)} set updated_by = 'x' where id = ${row} returning id`), table).toBe(0)
       expect(await attempt(me, sql`delete from ${sql.identifier(table)} where id = ${row} returning id`), table).toBe(0)
@@ -293,6 +326,12 @@ describe('through the API, for a car at another branch', () => {
       expect(res.body, url).toMatch(/LB[- ]/)
       expect(res.body, url).not.toMatch(/N[AB][- ]|ST[- ]/)
     }
+  })
+
+  it('shows the services of a visit there', async () => {
+    const res = await call('GET', `/appointments/${laylaThere.appointments}`, await asLayla())
+    expect(res.statusCode, res.body).toBe(200)
+    expect((res.json() as { services: { label: string }[] }).services.map((service) => service.label)).toEqual(['Oil change'])
   })
 
   it('follows the repair there, and names the branch the car is at', async () => {
@@ -346,8 +385,9 @@ describe('through the API, for a car at another branch', () => {
   })
 
   it('saves her own contact details when her record is kept at the other branch', async () => {
-    const res = await call('PATCH', '/portal/customer/profile', await asLayla(), { name: 'Layla H. Hassan' })
+    const res = await call('PATCH', '/portal/customer/profile', await asLayla(), { name: 'Layla H. Hassan', notifySms: true })
     expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ prefs: { recorded: true, notifySms: true } })
     const [row] = await plane((tx) => tx.select({ name: customers.name }).from(customers).where(eq(customers.id, layla.customerId)))
     expect(row!.name).toBe('Layla H. Hassan')
   })

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1379,
-    "cases": 13139,
+    "suites": 1383,
+    "cases": 13177,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 988,
-      "FINANCIAL_INTEGRITY": 904,
+      "E2E": 989,
+      "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 364,
-      "UNIT_OR_API": 9564,
+      "UNIT_OR_API": 9588,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -2613,6 +2613,25 @@
         "technician",
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-TECHNICIAN-ROSTER-SPEC-TS",
+      "file": "app/e2e/live/technician-roster.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "an owner adds a technician, edits them and removes them"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-management",
+          "norm": "technician-management"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
@@ -17744,13 +17763,15 @@
       "cases": [
         "lists a real technician with its real specialty and job count",
         "opens the real edit form on row click and sends the change to the collection",
+        "sends an emptied specialization, and asks for nothing the list does not hold",
+        "says in Arabic why a name or a removal is refused",
         "excludes an unrated technician from Avg Rating rather than scoring it zero",
         "creates a new technician for real through the Add Technician button",
         "opens a technician profile from the list, read from the record itself",
         "profile: the board\\'s suggestion card is a not-available region, and «His jobs» leads to the assigned job cards",
         "says a technician is not found instead of showing another one"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -40037,12 +40058,13 @@
         "takes nothing the workshop decides",
         "is not another customer’s to read",
         "is three to come: the next is refused in both languages, and one that ends makes room",
+        "counts the visits held at every branch",
         "does not count a visit whose time has passed",
         "holds when the last two are asked for at once, on different days",
         "is a customer with a record: not staff, and not an unlinked account",
         "finds no car of this workshop for a customer of another"
       ],
-      "caseCount": 17,
+      "caseCount": 18,
       "touches": [
         {
           "method": "POST",
@@ -40112,6 +40134,7 @@
         "limits",
         "the mock gateway in a deployment with real customers",
         "what staff are told, and what the job leaves alone",
+        "an invoice of another branch than the one in the login (0217)",
         "with no gateway configured"
       ],
       "cases": [
@@ -40151,9 +40174,11 @@
         "leaves another provider’s rows to staff",
         "asks about unanswered refunds in bounded batches, and backs off",
         "cannot hold a status nothing knows",
+        "is paid, listed and confirmed by its customer, and closed to another",
+        "has its checkout cancelled by its customer",
         "says online payment is not available, in both languages, and writes nothing"
       ],
-      "caseCount": 37,
+      "caseCount": 39,
       "touches": [
         {
           "method": "POST",
@@ -40219,12 +40244,157 @@
           "method": "POST",
           "path": "/gateway-payments/${paymentId}/cancel",
           "norm": "gateway-payments/*/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/card-payments/${first.payment.id}/${action}",
+          "norm": "customer-app/card-payments/*/*"
         }
       ],
       "touchesRoles": [
         "customer",
         "accountant",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-EVERY-BRANCH-TEST-TS",
+      "file": "server/tests/customer-every-branch.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "at the database, table by table",
+        "through the API, for a car at another branch"
+      ],
+      "cases": [
+        "leaves a fleet manager the branch in their login, for the cars that are the fleet\\'s",
+        "gives a manager registered at another branch than their login the fleet\\'s cars at the login\\'s branch, and no further",
+        "opens no write a customer action does not need",
+        "never lets her write on another customer\\'s row at the other branch",
+        "lists the car with the ones at her branch, and nobody else\\'s",
+        "shows the services of a visit there",
+        "follows the repair there, and names the branch the car is at",
+        "is a 404 for another customer\\'s records at both branches, on the addresses that open her own",
+        "opens the approval page for an estimate there, on a link that carries its branch",
+        "takes her review and her message about the job, filed at the branch that did it",
+        "saves her own contact details when her record is kept at the other branch"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/customer-app/work",
+          "norm": "customer-app/work"
+        },
+        {
+          "method": null,
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/${laylaThere.appointments}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/work/${laylaThere.job_cards}",
+          "norm": "customer-app/work/*"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${laylaThere.job_cards}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${laylaThere.estimates}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${laylaThere.invoices}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": null,
+          "path": "/vehicles/${laylaThere.vehicles}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${hers.job_cards}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${hers.estimates}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${hers.invoices}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles/${hers.vehicles}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/inspection-media/${hers.inspection_media}/file",
+          "norm": "inspection-media/*/file"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/work/${hers.job_cards}/approval-link",
+          "norm": "customer-app/work/*/approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/customer/messages",
+          "norm": "portal/customer/messages"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/customer/reviews",
+          "norm": "portal/customer/reviews"
+        },
+        {
+          "method": "PATCH",
+          "path": "/portal/customer/profile",
+          "norm": "portal/customer/profile"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "customer"
       ]
     },
     {
@@ -40782,7 +40952,7 @@
       "describes": [
         "a customer reads their own records",
         "one customer cannot reach another",
-        "booking an appointment",
+        "booking through the desk’s route",
         "the deny-by-default rule itself"
       ],
       "cases": [
@@ -40794,14 +40964,12 @@
         "is answered 404, not 403, when it asks by id",
         "is answered 404 on the neighbour’s estimate and its lines — what /customer-approval reads (API-004)",
         "sees nothing at all when the account carries no customer link",
-        "lands against the booking customer, and they can read it back",
-        "cannot be filed against somebody else by asking",
-        "cannot take a bay slot another customer already holds, and learns nothing about it",
-        "starts as a request: status forced to awaiting and no technician taken from the body",
+        "is refused to a customer in both languages, naming where they book, and writes nothing",
+        "still books for the desk, and the customer still cannot change what it booked",
         "covers every table row-level security is enabled on",
         "leaves the technician’s own-scope policy alone"
       ],
-      "caseCount": 14,
+      "caseCount": 12,
       "touches": [
         {
           "method": "POST",
@@ -40889,14 +41057,44 @@
           "norm": "estimates/*/lines"
         },
         {
+          "method": null,
+          "path": "/customer-app/bookings",
+          "norm": "customer-app/bookings"
+        },
+        {
           "method": "POST",
           "path": "/api/v1/appointments",
           "norm": "appointments"
         },
         {
-          "method": "GET",
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        },
+        {
+          "method": "PATCH",
           "path": "/appointments/${id}",
           "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/bulk-update",
+          "norm": "appointments/bulk-update"
+        },
+        {
+          "method": "DELETE",
+          "path": "/appointments/${id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/bulk-delete",
+          "norm": "appointments/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/appointment-series",
+          "norm": "appointment-series"
         },
         {
           "method": "GET",
@@ -40908,6 +41106,7 @@
         "advisor",
         "customer",
         "manager",
+        "frontdesk",
         "technician"
       ]
     },
@@ -42962,7 +43161,8 @@
         "a customer's signature is not the shop's approval",
         "staff are unchanged",
         "DEF-004: a code is bound to its estimate and its purpose",
-        "a signature covers only the estimate the customer was shown"
+        "a signature covers only the estimate the customer was shown",
+        "an estimate at another branch than the one in the login (0217)"
       ],
       "cases": [
         "requests by code, is told a wrong code, verifies, then signs — and only the signature moves",
@@ -42983,9 +43183,11 @@
         "stores the binding where the application role cannot move it",
         "refuses one repriced after the customer read it, keeps nothing, and takes the new figures",
         "refuses one revised to the same total",
-        "refuses a signature that does not say what was shown"
+        "refuses a signature that does not say what was shown",
+        "is signed by its customer, settles its finding, and moves the car on to repair there",
+        "is approved from the approval page the app opens, with the code sent to the customer registered elsewhere"
       ],
-      "caseCount": 19,
+      "caseCount": 21,
       "touches": [
         {
           "method": null,
@@ -43026,6 +43228,21 @@
           "method": "POST",
           "path": "/auth/request-otp",
           "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/work/${job}/approval-link",
+          "norm": "customer-app/work/*/approval-link"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}/${step}",
+          "norm": "public/estimates/*/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}",
+          "norm": "public/estimates/*"
         }
       ],
       "touchesRoles": [
@@ -43807,6 +44024,133 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
+      "file": "server/tests/finance-branch-cash.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "collected cash by the branch of the invoice",
+        "the two readings of the same money",
+        "what the function gives away"
+      ],
+      "cases": [
+        "counts a payment taken in A on a B invoice for B, and its refund too",
+        "counts a card payment confirmed in A on a B invoice for B, and its card refund too",
+        "counts a payment taken by someone with no home branch once, for the invoice",
+        "splits one payment over the branches of the invoices it settles, and its reversal the same way",
+        "counts a registered payment of a B invoice for B alone",
+        "follows a debit note, and the refund of its reversal, to the invoice",
+        "keeps money on account with the branch that took it, before and after it is cancelled",
+        "adds up to the organization over the whole year",
+        "is two totals, and the payments themselves stay hidden",
+        "is nothing for another organization, a customer or an external party",
+        "does not let the application call the inner half and claim a scope"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${made._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/summary",
+          "norm": "invoices/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/bi/reports/overview",
+          "norm": "bi/reports/overview"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice}/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": null,
+          "path": "/credit-notes/${note._id}/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": null,
+          "path": "/credit-notes/${note._id}/refund",
+          "norm": "credit-notes/*/refund"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": null,
+          "path": "/gateway-payments/${gatewayPayment._id}/confirm",
+          "norm": "gateway-payments/*/confirm"
+        },
+        {
+          "method": null,
+          "path": "/credit-notes/${note._id}/card-refund",
+          "norm": "credit-notes/*/card-refund"
+        },
+        {
+          "method": null,
+          "path": "/accounting/payments",
+          "norm": "accounting/payments"
+        },
+        {
+          "method": null,
+          "path": "/accounting/payments/${payment._id}/cancel",
+          "norm": "accounting/payments/*/cancel"
+        },
+        {
+          "method": null,
+          "path": "/invoices/${invoice}/debit-notes",
+          "norm": "invoices/*/debit-notes"
+        },
+        {
+          "method": null,
+          "path": "/debit-notes/${note._id}/issue",
+          "norm": "debit-notes/*/issue"
+        },
+        {
+          "method": null,
+          "path": "/debit-notes/${note._id}/payments",
+          "norm": "debit-notes/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/debit-notes/${note._id}/credit-notes",
+          "norm": "debit-notes/*/credit-notes"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
       ]
     },
     {
@@ -62464,6 +62808,79 @@
         "technician",
         "hr",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIANS-WRITE-TEST-TS",
+      "file": "server/tests/technicians-write.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "adding and editing a technician",
+        "who may",
+        "removing a technician",
+        "a technician who gets a login later"
+      ],
+      "cases": [
+        "saves the name and the specialty, in the caller’s branch, with no account",
+        "changes one field, clears the specialty, and leaves the skills alone",
+        "refuses an empty name and everything the server decides",
+        "keeps one row for one name, in both languages, and one name at another branch apart",
+        "is the roles the matrix gives it to; the rest are refused",
+        "finds no technician of another branch or another workshop",
+        "takes them off the list and keeps the row",
+        "is refused in both languages while they have work in hand, at any branch",
+        "keeps the row they had, now with their account",
+        "gets a row of their own when two on the list could be them, or they are at another branch"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "POST",
+          "path": "/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/technicians/${made._id}",
+          "norm": "technicians/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/technicians/${made._id}",
+          "norm": "technicians/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/technicians/${made._id}",
+          "norm": "technicians/*"
+        },
+        {
+          "method": "POST",
+          "path": "/technicians/bulk-delete",
+          "norm": "technicians/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/admin/staff",
+          "norm": "admin/staff"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "advisor",
+        "qc",
+        "frontdesk",
+        "parts",
+        "customer",
+        "hr"
       ]
     },
     {

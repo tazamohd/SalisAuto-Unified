@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 166 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 171 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -178,11 +178,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 2 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:? | generated | — | 12 |
-| GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
+| GET | `/api/v1/technicians` | technicians:? | generated | — | 13 |
+| POST | `/api/v1/technicians` | technicians:? | generated | — | 6 |
+| DELETE | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
+| GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 4 |
+| PATCH | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
 | PUT | `/api/v1/technicians/:id/skills` | technicians:e | explicit | — | 1 |
-| GET | `/api/v1/technicians/export` | technicians:? | generated | — | 3 |
+| POST | `/api/v1/technicians/bulk-delete` | technicians:? | generated | — | 3 |
+| POST | `/api/v1/technicians/bulk-update` | technicians:? | generated | — | 2 |
+| GET | `/api/v1/technicians/export` | technicians:? | generated | — | 4 |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 5 |

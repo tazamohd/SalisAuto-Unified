@@ -148,7 +148,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 13,
       "dataBacked": 13,
-      "endpoints": 63
+      "endpoints": 68
     },
     {
       "capability": "CAP-HR",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1670,
-      "attributed": 1670,
+      "total": 1675,
+      "attributed": 1675,
       "ok": true
     },
     "surfaces": [
