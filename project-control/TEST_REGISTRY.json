@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1352,
-    "cases": 12846,
+    "cases": 12851,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 978,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9352,
+      "UNIT_OR_API": 9357,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -40565,12 +40565,19 @@
         "never resets",
         "refuses when the admin and application URLs are the same role",
         "does not migrate when the backup fails",
+        "says a failed first install resumes, and says so only when nothing was installed",
         "backs up (0600, in a 0700 directory), migrates, verifies, and is idempotent",
         "refuses a backup role that cannot bypass RLS, before writing anything",
         "verification rejects an application role that is a superuser"
       ],
-      "caseCount": 7,
-      "touches": [],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/postgres",
+          "norm": "postgres"
+        }
+      ],
       "touchesRoles": [
         "test"
       ]
@@ -49605,15 +49612,20 @@
       "surface": "server",
       "describes": [
         "the journal",
-        "a database upgraded from 0137, then one recorded under the old timestamps"
+        "a database upgraded from 0137, then one recorded under the old timestamps",
+        "applyMigrations"
       ],
       "cases": [
         "gives every entry a `when` above every entry before it",
         "reads pending through recorded hashes, not their stale timestamps",
         "applies 0138 onwards to a database that holds 0137",
-        "runs nothing twice on a database that recorded 0138 onwards under their old, low timestamps"
+        "runs nothing twice on a database that recorded 0138 onwards under their old, low timestamps",
+        "commits each migration on its own when the database is empty, so no install holds every lock at once",
+        "keeps what finished when an install stops, undoes the one that failed, and carries on next time",
+        "applies all of an upgrade or none of it",
+        "makes a second run wait for the first, so nothing is applied or recorded twice"
       ],
-      "caseCount": 4,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1352 spec files containing 12846 test cases.
+1352 spec files containing 12851 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 990 | 9352 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 990 | 9357 | Handler behaviour, repository seam, presentation |
 | E2E | 149 | 978 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 63 | 750 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 458 | 5765 |
+| server | 458 | 5770 |
 | app | 679 | 5580 |
 | browser | 168 | 1110 |
 
@@ -1071,7 +1071,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/delivery-signature-erasure.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/delivery-signoff.test.ts` | UNIT_OR_API | 11 | advisor, frontdesk, technician, customer |
 | `server/tests/departments-write.test.ts` | UNIT_OR_API | 4 | hr, owner, manager, accountant |
-| `server/tests/deploy-migrate.test.ts` | UNIT_OR_API | 7 | test |
+| `server/tests/deploy-migrate.test.ts` | UNIT_OR_API | 8 | test |
 | `server/tests/diagnostic-report-scope.test.ts` | UNIT_OR_API | 5 | owner, procurement |
 | `server/tests/diagnostics-write.test.ts` | UNIT_OR_API | 8 | technician, parts, owner, advisor, frontdesk, procurement |
 | `server/tests/document-chain.test.ts` | UNIT_OR_API | 13 | advisor, owner, accountant, parts, frontdesk, manager, callcenter |
@@ -1207,7 +1207,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/metrics.test.ts` | UNIT_OR_API | 6 | owner |
 | `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 11 | owner, technician, manager |
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |
-| `server/tests/migration-journal.test.ts` | UNIT_OR_API | 4 | — |
+| `server/tests/migration-journal.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |
 | `server/tests/monitoring-alerting.test.ts` | UNIT_OR_API | 20 | — |
 | `server/tests/move-state-trigger.test.ts` | UNIT_OR_API | 5 | — |

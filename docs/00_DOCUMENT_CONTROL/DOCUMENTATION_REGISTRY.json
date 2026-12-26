@@ -2268,7 +2268,7 @@
     {
       "path": "29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 18906,
+      "bytes": 19254,
       "lines": 217,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4886,8 +4886,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 493119,
-      "lines": 1136,
+      "bytes": 493280,
+      "lines": 1138,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
