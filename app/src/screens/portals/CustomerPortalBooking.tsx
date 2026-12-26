@@ -225,7 +225,7 @@ export function CustomerPortalBooking() {
 
       {held && held.held >= held.max ? (
         <Alert variant="warning">
-          {t('You have {n} bookings to come, the most one customer can hold. After a visit you can book again, or ask the workshop to change one.').replace('{n}', String(held.held))}
+          {t('One customer can hold at most {n} bookings to come. Once you have fewer, you can book again, or ask the workshop to change one.').replace('{n}', String(held.max))}
         </Alert>
       ) : null}
 

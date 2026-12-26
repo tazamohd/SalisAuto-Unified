@@ -15,7 +15,7 @@
     "audited": 282,
     "withMoneyColumns": 88,
     "rlsEnabled": 302,
-    "columns": 5590
+    "columns": 5592
   },
   "entities": [
     {
@@ -3560,7 +3560,7 @@
       "id": "ENT-ORG-SETTINGS",
       "property": "orgSettings",
       "table": "org_settings",
-      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
+      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes), the odometer rollback tolerance and the technician efficiency target are org-only, held to that by `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0214). No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
       "columns": [
         {
           "property": "id",
@@ -3884,6 +3884,21 @@
         {
           "property": "odometerRollbackToleranceKm",
           "column": "odometer_rollback_tolerance_km",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "technicianEfficiencyTargetPct",
+          "column": "technician_efficiency_target_pct",
           "type": "integer",
           "via": null,
           "length": null,
@@ -64579,6 +64594,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "skills",
+          "column": "skills",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -64667,6 +64697,7 @@
         "TS-APP-TESTS-COMPONENT-REGISTRY-TECHNICIANS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-SKILLS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
         "TS-APP-TESTS-REGISTRY-APPOINTMENTS-TECHNICIAN-TEST-TSX",
@@ -64677,7 +64708,8 @@
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS",
-        "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS"
+        "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-SKILLS-TEST-TS"
       ]
     },
     {

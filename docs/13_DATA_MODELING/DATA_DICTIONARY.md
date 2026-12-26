@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-Every column of every table, 5590 in total.
+Every column of every table, 5592 in total.
 
 ## `organizations`
 
@@ -262,7 +262,7 @@ Dashboard Widgets (BLK-004). `DashboardWidgets.tsx` showed nine hand-picked widg
 
 ## `org_settings`
 
-Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
+Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes), the odometer rollback tolerance and the technician efficiency target are org-only, held to that by `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0214). No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -288,6 +288,7 @@ Organization and branch settings (drizzle/0035_org_settings.sql). One org-level 
 | `calendar` | varchar(20) | nullable | — | — | — |
 | `display_prefixes` | jsonb | nullable | — | — | — |
 | `odometer_rollback_tolerance_km` | integer | nullable | — | — | — |
+| `technician_efficiency_target_pct` | integer | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -5171,6 +5172,7 @@ What an order bought, line by line (`drizzle/0155`). Raised from the accepted qu
 | `active_jobs` | integer | NOT NULL | — | 0 | — |
 | `rating` | double precision | nullable | — | — | — |
 | `user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `skills` | jsonb | NOT NULL | — | [] | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

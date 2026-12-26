@@ -23,6 +23,7 @@ import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerJobWorkLineRoutes } from './routes/job-work-lines'
 import { registerJobNoteRoutes } from './routes/job-notes'
 import { registerRepairGuideRoutes } from './routes/repair-guides'
+import { registerTechnicianSkillsRoutes } from './routes/technician-skills'
 import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
@@ -1086,6 +1087,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
       registerTechnicianKpiRoutes(api, { db: deps.db })
+      registerTechnicianSkillsRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, {
         db: deps.db,

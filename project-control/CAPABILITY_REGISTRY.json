@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 474,
     "screensTotal": 474,
-    "endpointsMapped": 1665,
-    "endpointsTotal": 1665
+    "endpointsMapped": 1666,
+    "endpointsTotal": 1666
   },
   "capabilities": [
     {
@@ -1498,7 +1498,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 164,
+      "endpointCount": 165,
       "endpoints": [
         "API-POST-CERTIFICATIONS-DOCUMENTS",
         "API-GET-CERTIFICATIONS-RECORDS",
@@ -1616,6 +1616,7 @@
         "API-TECHNICIANS-GET-LIST",
         "API-TECHNICIANS-GETID",
         "API-GET-TECHNICIANS-ID-HISTORY",
+        "API-PUT-TECHNICIANS-ID-SKILLS",
         "API-TECHNICIANS-GETEXPORT",
         "API-POST-TIME-CLOCK-BREAK-END",
         "API-POST-TIME-CLOCK-BREAK-START",

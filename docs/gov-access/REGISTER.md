@@ -1149,3 +1149,5 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 **Customer service tracking (BOARD-067), checked, 2026-12-26** — none found, none added; no row in the table above changed. "Message the workshop" uses the workshop's own conversation (`/portal/customer/messages`), so the 2026-11-12 note that no customer-to-workshop channel exists is out of date; **G-18** still covers WhatsApp and SMS replies. A call opens the device's dialer (G-17 is untouched).
 
 **Customer booking (BOARD-063), checked, 2026-12-26** — none found, none added; no row in the table above changed. A customer's booking is now `POST /customer-app/bookings` (`server/src/routes/customer-booking.ts`), which writes our own `appointments` only. No message is sent to the customer.
+
+**Technician skills and efficiency target (BOARD-050), checked, 2026-12-26** — none found, none added; no row in the table above changed. Skill levels are the workshop's own record; no accreditation body is asked to confirm one.

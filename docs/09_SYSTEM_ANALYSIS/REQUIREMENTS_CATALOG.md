@@ -43,7 +43,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-PROCUREMENT-001 | The system provides procurement through 17 screens and 40 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 40 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 13 screens and 66 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 66 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-ACCOUNTING-001 | The system provides accounting and finance through 43 screens and 253 API endpoints, gated by the `accounting`, `insurance`, `expenses` permission modules. | CAP-ACCOUNTING | 253 | 43 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-HR-001 | The system provides hr and payroll through 22 screens and 164 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 164 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-HR-001 | The system provides hr and payroll through 22 screens and 165 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 165 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 30 screens and 114 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 114 | 30 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 18 screens and 5 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 5 | 18 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 8 screens and 72 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 72 | 8 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -126,7 +126,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-DEPARTMENTS | `departments` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ORG-DECISIONS | `org_decisions` holds 11 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DASHBOARD-WIDGET-PREFS | `dashboard_widget_prefs` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-ORG-SETTINGS | `org_settings` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ORG-SETTINGS | `org_settings` holds 23 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USER-SESSIONS | `user_sessions` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-IMPERSONATION-SESSIONS | `impersonation_sessions` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USER-LOGIN-DEVICES | `user_login_devices` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
@@ -284,7 +284,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-PARTS-NETWORK-REQUEST-LINES | `parts_network_request_lines` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PARTS-NETWORK-QUOTATION-LINES | `parts_network_quotation_lines` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PARTS-NETWORK-ORDER-LINES | `parts_network_order_lines` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-TECHNICIANS | `technicians` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-TECHNICIANS | `technicians` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-EMPLOYEES | `employees` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PAYROLL-RUNS | `payroll_runs` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PAYROLL-LINES | `payroll_lines` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

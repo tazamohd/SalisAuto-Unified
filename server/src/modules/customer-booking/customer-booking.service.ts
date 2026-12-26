@@ -59,8 +59,8 @@ const DAY_NOT_OFFERED = {
 }
 
 const TOO_MANY = {
-  en: `You already have ${CUSTOMER_OPEN_BOOKINGS_MAX} bookings to come, which is the most one customer can hold.`,
-  ar: `لديك ${CUSTOMER_OPEN_BOOKINGS_MAX} حجوزات قادمة، وهو الحد الأقصى لكل عميل.`,
+  en: `One customer can hold at most ${CUSTOMER_OPEN_BOOKINGS_MAX} bookings to come.`,
+  ar: `الحد الأقصى لكل عميل هو ${CUSTOMER_OPEN_BOOKINGS_MAX} حجوزات قادمة.`,
 }
 
 function addDays(day: string, count: number): string {

@@ -13236,7 +13236,8 @@
       "server/drizzle/0210_staff_certificates.sql",
       "server/drizzle/0211_training_sessions.sql",
       "server/drizzle/0212_checklist_photos_and_attention.sql",
-      "server/drizzle/0213_repair_guide_steps.sql"
+      "server/drizzle/0213_repair_guide_steps.sql",
+      "server/drizzle/0214_technician_skills_and_efficiency_target.sql"
     ]
   },
   "authenticationSurface": [

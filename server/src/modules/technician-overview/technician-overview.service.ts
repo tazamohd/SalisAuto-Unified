@@ -20,6 +20,7 @@ import { hasPermission } from '../../security/permissions'
 import { loadTimeClockPolicy } from '../../writers/writers'
 import { findTechnician } from '../technician-kpis/technician-kpis.repository'
 import { technicianSeries } from '../technician-kpis/technician-kpis.service'
+import { liveRow as orgSettingsRow } from '../org-settings/org-settings.repository'
 import * as repo from './technician-overview.repository'
 
 type Shift = Awaited<ReturnType<typeof repo.shiftsSince>>[number]
@@ -171,6 +172,7 @@ export async function technicianOverview(tx: Tx, principal: Principal, technicia
   const rotaBay = rota.find((shift) => shift.bay)?.bay
   const jobBay = liveTimer?.bayName ? { name: liveTimer.bayName, nameAr: liveTimer.bayNameAr } : null
 
+  const settings = await orgSettingsRow(tx, orgId, null)
   const comebacks = await repo.comebackCounts(tx, orgId, technicianId)
 
   return {
@@ -185,6 +187,7 @@ export async function technicianOverview(tx: Tx, principal: Principal, technicia
     person: employee ? { nameAr: employee.nameAr, title: employee.title } : null,
     bay: jobBay ?? (rotaBay ? { name: rotaBay, nameAr: null } : null),
     shifts: rota.map(({ startMinute, endMinute }) => ({ startMinute, endMinute })),
+    efficiencyTargetPct: settings?.technicianEfficiencyTargetPct ?? null,
     week,
     lastWeek,
     comebacks: { ...comebacks, reworkBps: reworkBps(comebacks.comebackJobs, comebacks.completedJobs) },

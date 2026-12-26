@@ -88,6 +88,7 @@ erDiagram
     integer active_jobs
     double_precision rating
     varchar user_id FK
+    jsonb skills
   }
   kb_procedures {
     varchar id PK

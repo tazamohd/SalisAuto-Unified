@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1369 spec files containing 13012 test cases.
+1371 spec files containing 13028 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 999 | 9498 | Handler behaviour, repository seam, presentation |
-| E2E | 154 | 986 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1001 | 9513 | Handler behaviour, repository seam, presentation |
+| E2E | 154 | 987 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 66 | 762 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 462 | 5852 |
-| app | 684 | 5639 |
-| browser | 173 | 1118 |
+| server | 463 | 5859 |
+| app | 685 | 5647 |
+| browser | 173 | 1119 |
 
 ## Suites
 
@@ -99,7 +99,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/sal-write-integrity.spec.ts` | E2E | 10 | — |
 | `app/e2e/live/session-reload.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/technician-my-jobs.spec.ts` | E2E | 1 | owner, advisor, technician, qc |
-| `app/e2e/live/technician-profile.spec.ts` | E2E | 1 | technician, owner |
+| `app/e2e/live/technician-profile.spec.ts` | E2E | 2 | technician, owner |
 | `app/e2e/live/two-factor.spec.ts` | E2E | 5 | — |
 | `app/e2e/live/w7-inspection-photos.spec.ts` | E2E | 2 | owner |
 | `app/e2e/live/wf10-declined-work-follow-up.spec.ts` | E2E | 2 | — |
@@ -533,7 +533,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/service-templates.test.tsx` | UNIT_OR_API | 4 | advisor |
 | `app/tests/component/settings-notification-settings.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/settings-role-management.phone.test.tsx` | UNIT_OR_API | 2 | — |
-| `app/tests/component/settings.test.tsx` | UNIT_OR_API | 12 | owner, manager, advisor |
+| `app/tests/component/settings.test.tsx` | UNIT_OR_API | 13 | owner, manager, advisor |
 | `app/tests/component/shared-vehicle-history.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/Sidebar.test.tsx` | UNIT_OR_API | 8 | owner, technician |
 | `app/tests/component/signature-pad.test.tsx` | UNIT_OR_API | 4 | — |
@@ -576,6 +576,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/technician-profile-board.test.tsx` | UNIT_OR_API | 11 | manager, hr |
 | `app/tests/component/technician-profile.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/technician-shell.test.tsx` | UNIT_OR_API | 5 | technician, manager |
+| `app/tests/component/technician-skills.test.tsx` | UNIT_OR_API | 7 | manager, advisor |
 | `app/tests/component/technician-time-clock.test.tsx` | UNIT_OR_API | 12 | technician |
 | `app/tests/component/templates.test.tsx` | UNIT_OR_API | 9 | owner, manager |
 | `app/tests/component/testids.test.tsx` | UNIT_OR_API | 4 | — |
@@ -1363,6 +1364,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/technician-overview.test.ts` | UNIT_OR_API | 11 | manager, hr, technician, advisor |
 | `server/tests/technician-profile.test.ts` | UNIT_OR_API | 7 | technician, customer |
 | `server/tests/technician-scope.test.ts` | UNIT_OR_API | 5 | technician, manager |
+| `server/tests/technician-skills.test.ts` | UNIT_OR_API | 7 | manager, technician, hr, owner |
 | `server/tests/time-clock-attendance.test.ts` | UNIT_OR_API | 7 | technician, manager |
 | `server/tests/time-clock-rules.test.ts` | CONTRACT | 12 | — |
 | `server/tests/time-clock.test.ts` | UNIT_OR_API | 34 | technician, manager, owner, advisor, accountant, customer, supplier, hr, superadmin |

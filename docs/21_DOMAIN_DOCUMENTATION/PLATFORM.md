@@ -209,11 +209,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
 | PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 15 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 4 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 5 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 2 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 10 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 12 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |

@@ -850,7 +850,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 **Port and verify TechnicianProfile**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Built and checked; the owner accepted the differences (2026-12-26). Skills and the efficiency target follow
+- Status: Built and checked; the owner accepted the differences (2026-12-26).
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-050
@@ -874,7 +874,7 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 - **Fixed after review.** A job or pause that began before today and reaches into it stays in the log with its real start. A shift open longer than the time clock allows reads "Clock-out needs correction", with no hours. The open-shift note shows only in the week the shift began. "No suggestion yet" waits for the certificates to be read. A paused job's own line says so. Efficiency leaves the days of an open shift out of both sides.
 - **Evidence.** `server/tests/technician-overview.test.ts`, `packages/contract/test/faster-service.test.ts`, `app/tests/component/technician-profile-board.test.tsx`, `app/e2e/quadrants/TechnicianProfile.spec.ts` and `app/e2e/live/technician-profile.spec.ts` (real punches on a real server).
 - **Differences from the board** are listed in `project-control/design-port/WAVE-0.md`, *Screens — TechnicianProfile*. The owner accepted them on 2026-12-26.
-- **Owner decisions (2026-12-26), still to build.** Store a list of skills with levels for each technician, and one efficiency target per workshop, blank until it is set. Until then the page shows the one specialty on record and no target.
+- **Owner decisions (2026-12-26), built.** A technician holds up to 20 skills, each with an Arabic name and a level from 1 to 3, both optional (`PUT /technicians/:id/skills`, for roles that may edit technicians). The workshop sets one efficiency target in Settings, a whole percent; it is blank until set, and then no target is shown (migration 0214).
 
 ### BOARD-063
 

@@ -28,6 +28,7 @@ export function technicianOverviewFixture(over: Partial<TechnicianOverview> = {}
     technicianId: 't1',
     timeZone: 'Asia/Riyadh',
     today: '2026-03-02',
+    efficiencyTargetPct: null,
     presence: 'working',
     openShift: { day: '2026-03-02', minutes: 270 },
     person: { nameAr: 'سعيد الزهراني', title: 'Senior technician' },

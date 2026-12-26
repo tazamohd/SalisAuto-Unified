@@ -99,9 +99,9 @@ describe('what is offered', () => {
   })
 
   it('says so before the form is filled in when the customer holds all they may', async () => {
-    api.options.mockResolvedValue({ ...OPTIONS, openBookings: { held: 3, max: 3 } })
+    api.options.mockResolvedValue({ ...OPTIONS, openBookings: { held: 5, max: 3 } })
     show()
-    expect(await screen.findByText(/You have 3 bookings to come/)).toBeInTheDocument()
+    expect(await screen.findByText(/at most 3 bookings to come/)).toBeInTheDocument()
   })
 
   it('says a time is full or passed, and lets neither be picked', async () => {

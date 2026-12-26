@@ -1,27 +1,12 @@
 /** A customer books their own visit (`/customer-portal/booking`) against the
  *  real API: the days, times and prices come from the workshop's records, the
  *  workshop then holds the request, and the time is full for the next reader. */
-import AxeBuilder from '@axe-core/playwright'
 import { OWNER, apiToken, expect, test } from './fixtures'
+import { axe } from './axe'
 import { signInTo } from './e2e-org'
 import { expectTabsClearOfActionBar } from '../portal-action-bar'
 
 const CUSTOMER = 'ahmed@example.sa'
-
-const axe = async (page: import('@playwright/test').Page) => {
-  /* A choice fades to its picked colour. Read the colours it settles on, not
-   * a frame half way there. */
-  await page.evaluate(() =>
-    Promise.allSettled(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
-        .map((a) => a.finished),
-    ),
-  )
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
-  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
-}
 
 test('a customer books two services and the time is then taken', async ({ page, request }) => {
   test.setTimeout(120_000)

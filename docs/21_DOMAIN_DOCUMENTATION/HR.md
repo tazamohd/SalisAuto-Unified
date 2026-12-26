@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 164 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 165 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -40,7 +40,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `technicians` | 14 | yes | yes | yes | yes | — |
+| `technicians` | 15 | yes | yes | yes | yes | — |
 | `employees` | 18 | yes | yes | yes | yes | `salary_halalas` |
 | `timesheets` | 16 | yes | yes | yes | yes | — |
 
@@ -153,7 +153,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:? | generated | — | 1 |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:? | generated | — | 1 |
 | GET | `/api/v1/performance/criteria/export` | hr:? | generated | — | 1 |
-| GET | `/api/v1/reports/technician-kpis/:technicianId/board` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/reports/technician-kpis/:technicianId/board` | hr:v | explicit | — | 2 |
 | GET | `/api/v1/reports/technician-kpis/:technicianId/series` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-kpis/day-lengths` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
@@ -179,9 +179,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians` | technicians:? | generated | — | 11 |
-| GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 2 |
+| GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 3 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
-| GET | `/api/v1/technicians/export` | technicians:? | generated | — | 2 |
+| PUT | `/api/v1/technicians/:id/skills` | technicians:e | explicit | — | 1 |
+| GET | `/api/v1/technicians/export` | technicians:? | generated | — | 3 |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
 | POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 4 |

@@ -112,6 +112,8 @@ export interface TechnicianOverview {
   bay: { name: string; nameAr: string | null } | null
   /** Today's published shifts, in minutes past midnight. */
   shifts: { startMinute: number; endMinute: number }[]
+  /** The workshop's efficiency target in whole percent; null when none is set. */
+  efficiencyTargetPct: number | null
   week: TechnicianOverviewWeek
   lastWeek: TechnicianOverviewWeek
   /** Over every completed job, as on the leaderboard. */

@@ -7,6 +7,7 @@
  *  job cards, is shown the work without the card.
  */
 import type { APIRequestContext } from '@playwright/test'
+import { axe } from './axe'
 import { expect, freshEnglishPage, test } from './fixtures'
 import { E2E_LOGIN, E2E_SEED, e2eToken, signInTo } from './e2e-org'
 
@@ -26,6 +27,49 @@ async function settle(request: APIRequestContext, token: string) {
     if (((await res.json()) as { entry: unknown }).entry) await punch(request, token, end)
   }
 }
+
+test('an owner records skills with levels and sets the efficiency target', async ({ page }) => {
+  test.setTimeout(120_000)
+  await signInTo(page, E2E_LOGIN.owner, /\/dashboard/)
+  await page.goto('/technician-management')
+  await page.getByRole('row', { name: /E2E Technician/ }).getByRole('link', { name: 'View profile' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'E2E Technician' })).toBeVisible()
+  const profile = page.url()
+
+  await page.getByRole('button', { name: 'Edit skills' }).click()
+  const dialog = page.getByRole('dialog')
+  /* A repeat of this spec finds the list the last one saved. */
+  const removes = dialog.getByRole('button', { name: /^Remove:/ })
+  while ((await removes.count()) > 0) await removes.first().click()
+  const skill = `Brakes ${Date.now() % 10_000}`
+  await dialog.getByRole('button', { name: 'Add skill' }).click()
+  await dialog.getByLabel('Name', { exact: true }).fill(skill)
+  await dialog.getByLabel('Level', { exact: true }).selectOption('2')
+  expect(await axe(page)).toEqual([])
+  await dialog.getByRole('button', { name: 'Save skills' }).click()
+  await expect(dialog).toBeHidden()
+  const skills = page.getByRole('list', { name: 'Skills' })
+  await expect(skills).toContainText(skill)
+  await page.reload()
+  await expect(skills.getByRole('listitem').filter({ hasText: skill })).toContainText('L2')
+
+  const setTarget = async (value: string) => {
+    await page.goto('/settings')
+    const target = page.getByLabel('Billed hours as a share of clocked hours (%)')
+    await expect(target).toBeEditable()
+    if ((await target.inputValue()) === value) return
+    await target.fill(value)
+    const saved = page.waitForResponse((res) => res.url().includes('/org-settings/org') && res.request().method() === 'PATCH')
+    await page.getByRole('button', { name: 'Save Changes' }).first().click()
+    expect((await saved).ok()).toBe(true)
+  }
+  await setTarget('85')
+  await page.goto(profile)
+  await expect(page.getByRole('group', { name: 'Efficiency' })).toContainText('Target 85%')
+  await setTarget('')
+  await page.goto(profile)
+  await expect(page.getByRole('group', { name: 'Efficiency' })).not.toContainText('Target')
+})
 
 test('a manager reads what a technician is doing now and what they did today', async ({ page, request, browser, baseURL }) => {
   test.setTimeout(120_000)

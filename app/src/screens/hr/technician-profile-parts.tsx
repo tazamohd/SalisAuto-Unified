@@ -1,7 +1,7 @@
 /** The regions of the TechnicianProfile board (BOARD-050) that read
  *  `GET /reports/technician-kpis/:id/board`: the identity line, the week's
  *  tiles, the daily hours, today's time log and the suggestion. */
-import type { TechnicianLogEntry, TechnicianOverview, TechnicianOverviewWeek, TechnicianPresence } from '@contract'
+import type { TechnicianLogEntry, TechnicianOverview, TechnicianOverviewWeek, TechnicianPresence, TechnicianSkill } from '@contract'
 import { Card } from '@/components/ui/Card'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
@@ -94,6 +94,7 @@ export function WeekTiles({ board, weekId }: { board: TechnicianOverview; weekId
   const isMobile = useIsMobile()
   const { totals, efficiencyBps, leftOutOpenShift } = board[weekId]
   const { completedJobs, comebackJobs, reworkBps } = board.comebacks
+  const measured = t(leftOutOpenShift ? 'Billed ÷ clocked, without the days a shift is still open' : 'Billed ÷ clocked')
 
   return (
     <KpiGrid
@@ -119,7 +120,11 @@ export function WeekTiles({ board, weekId }: { board: TechnicianOverview; weekId
         label={t('Efficiency')}
         labelEn="Efficiency"
         value={percent(efficiencyBps)}
-        context={t(leftOutOpenShift ? 'Billed ÷ clocked, without the days a shift is still open' : 'Billed ÷ clocked')}
+        context={
+          board.efficiencyTargetPct === null
+            ? measured
+            : `${t('Target {percent}').replace('{percent}', percent(board.efficiencyTargetPct * 100))} · ${measured}`
+        }
       />
       <KpiCard
         dense={isMobile}
@@ -351,6 +356,35 @@ export function BoardSuggestion({ board }: { board: TechnicianOverview }) {
         </p>
       ) : null}
     </Card>
+  )
+}
+
+/** «كهرباء L2»: what the workshop recorded they can do, each with its level
+ *  when it was assessed. The specialty is there too unless it is on the list. */
+export function SkillChips({ skills, specialty }: { skills: readonly TechnicianSkill[]; specialty?: string }) {
+  const { t, rtl } = usePreferences()
+  const listed = skills.some((skill) => skill.name.toLowerCase() === specialty?.trim().toLowerCase())
+  if (skills.length === 0 && !specialty) return <p className="m-0 text-sm text-muted">{t('No skills recorded')}</p>
+  return (
+    <ul aria-label={t('Skills')} className="m-0 flex list-none flex-wrap gap-2 p-0">
+      {specialty && !listed ? (
+        <li><StatusChip tone="progress">{t(specialty)}</StatusChip></li>
+      ) : null}
+      {skills.map((skill) => (
+        <li key={skill.name}>
+          <StatusChip tone="progress">
+            <bdi>{(rtl && skill.nameAr) || t(skill.name)}</bdi>
+            {skill.level ? (
+              <>
+                {' '}
+                <span aria-hidden="true" dir="ltr" className="font-mono">{`L${skill.level}`}</span>
+                <span className="sr-only">{t('Level {n}').replace('{n}', String(skill.level))}</span>
+              </>
+            ) : null}
+          </StatusChip>
+        </li>
+      ))}
+    </ul>
   )
 }
 

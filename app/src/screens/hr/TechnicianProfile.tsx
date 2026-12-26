@@ -20,20 +20,23 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useRecord, type RowOf } from '@/data/useCollection'
 import { jobStatusFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
+import { technicianSkillsApi } from '@/data/repository/apis-technician-skills'
 import { TechnicianCertificates } from './TechnicianCertificates'
+import { TechnicianSkillsModal } from './TechnicianSkillsModal'
 import {
   BoardSuggestion,
   DailyHours,
   IdentityLine,
   PresenceChip,
   SectionTitle,
+  SkillChips,
   TimeLog,
   useProfileCaption,
   WeekTiles,
   type WeekId,
 } from './technician-profile-parts'
 
-type Tech = RowOf<'technicians'> & { _id?: string }
+type Tech = RowOf<'technicians'> & { _id?: string; _version?: number }
 
 const PROFILE_CRUMBS = [{ label: 'Technicians & bays', to: '/service-bay-dashboard' }] as const
 
@@ -48,10 +51,10 @@ const FINISHED = new Set(['completed', 'delivered'])
  *  Everything about their time — what they are doing now, the week by day,
  *  comebacks, today's log and the suggestion — is one read
  *  (`technician-kpis/:id/board`), for roles with `hr:v` on a live server.
- *  Certificates are HR's records (`TechnicianCertificates`). The design's list
- *  of skills with levels, and its efficiency target, are not recorded: the
- *  specialty is the one skill shown, and no target is drawn. The jobs are the
- *  job cards whose `assignedTechId` is this technician, read with a
+ *  Certificates are HR's records (`TechnicianCertificates`). Skills are
+ *  read with the technician and changed by a role that may edit technicians;
+ *  the efficiency target is the workshop's, from Settings, and is drawn only
+ *  when one is set. The jobs are the job cards whose `assignedTechId` is this technician, read with a
  *  server-side filter by roles that may see job cards. */
 export function TechnicianProfile({
   techRef,
@@ -84,6 +87,7 @@ export function TechnicianProfile({
   const board = boardRead.data
   const caption = useProfileCaption(board, tech?.specialty)
   const [weekId, setWeekId] = useState<WeekId>('week')
+  const [editingSkills, setEditingSkills] = useState(false)
 
   const frame = (children: ReactNode, actions?: ReactNode, actionBar?: ReactNode) => (
     <BoardPage
@@ -132,6 +136,7 @@ export function TechnicianProfile({
     )
   }
 
+  const editsSkills = technicianSkillsApi !== null && can('technicians', 'e') && Boolean(techId) && tech._version !== undefined
   const rows = (jobs.data ?? []) as readonly JobRow[]
   const finished = rows.filter((job) => FINISHED.has(job.st)).length
   const open = rows.length - finished
@@ -231,14 +236,16 @@ export function TechnicianProfile({
         ) : null}
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4" aria-label={t('Skills and certificates')}>
           <Card padded className="flex flex-col gap-3">
-            <SectionTitle label="Skills and certificates" />
-            {tech.specialty ? (
-              <div className="flex flex-wrap gap-2">
-                <StatusChip tone="progress">{t(tech.specialty)}</StatusChip>
-              </div>
-            ) : (
-              <p className="m-0 text-sm text-muted">{t('No specialty recorded')}</p>
-            )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <SectionTitle label="Skills and certificates" />
+              {editsSkills ? (
+                <Button variant="outline" onClick={() => setEditingSkills(true)}>
+                  <Icon name="Pencil" size={16} />
+                  {t('Edit skills')}
+                </Button>
+              ) : null}
+            </div>
+            <SkillChips skills={tech.skills ?? []} specialty={tech.specialty} />
             <TechnicianCertificates technicianId={techId ?? ''} />
           </Card>
           {board ? (
@@ -300,6 +307,12 @@ export function TechnicianProfile({
           weeksOnly
           queryKey={['technician-kpis', techId]}
           load={(bucket) => kpiApi.series(techId, bucket)}
+        />
+      ) : null}
+      {editingSkills && techId ? (
+        <TechnicianSkillsModal
+          technician={{ id: techId, name: tech.name, version: tech._version!, skills: tech.skills ?? [] }}
+          onClose={() => setEditingSkills(false)}
         />
       ) : null}
     </>,

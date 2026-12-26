@@ -1497,6 +1497,13 @@
       "when": 1795710283160,
       "tag": "0213_repair_guide_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1795710284160,
+      "tag": "0214_technician_skills_and_efficiency_target",
+      "breakpoints": true
     }
   ]
 }

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1369,
-    "cases": 13012,
+    "suites": 1371,
+    "cases": 13028,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 986,
+      "E2E": 987,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9498,
+      "UNIT_OR_API": 9513,
       "CONTRACT": 762,
       "DATA_FIDELITY": 23
     }
@@ -2526,19 +2526,30 @@
       "surface": "browser",
       "describes": [],
       "cases": [
+        "an owner records skills with levels and sets the efficiency target",
         "a manager reads what a technician is doing now and what they did today"
       ],
-      "caseCount": 1,
+      "caseCount": 2,
       "touches": [
-        {
-          "method": "GET",
-          "path": "/api/v1/jobs",
-          "norm": "jobs"
-        },
         {
           "method": null,
           "path": "/technician-management",
           "norm": "technician-management"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        },
+        {
+          "method": null,
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
         }
       ],
       "touchesRoles": [
@@ -16709,13 +16720,14 @@
         "hub: links each category to the screen that owns it, and draws no price or upgrade",
         "live, empty: says nothing is recorded and the first save sends no version",
         "live, populated: renders the recorded values and saves only the change with its version",
+        "live: the efficiency target is a whole percent up to 200, and blank clears it",
         "live, 409: says it reloaded and reads again",
         "live, field error: lands inline on the control",
         "manager: edits their own branch's override, showing what is inherited",
         "a role without settings:e sees a read-only form",
         "renders in Arabic"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -17929,6 +17941,31 @@
       "touchesRoles": [
         "technician",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-SKILLS-TEST-TSX",
+      "file": "app/tests/component/technician-skills.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "technician skills",
+        "efficiency target"
+      ],
+      "cases": [
+        "lists each skill once, with its level when it was assessed",
+        "reads the Arabic names in Arabic",
+        "saves the whole list on the version that was opened",
+        "sends nothing while a skill is named twice, and marks the second",
+        "keeps the draft and says why when the save is refused",
+        "offers no editing to a role that may only read technicians, or without a server",
+        "is drawn under the figure when the workshop set one, and not otherwise"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "manager",
+        "advisor"
       ]
     },
     {
@@ -61789,6 +61826,64 @@
       "touchesRoles": [
         "technician",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-SKILLS-TEST-TS",
+      "file": "server/tests/technician-skills.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "technician skills",
+        "efficiency target"
+      ],
+      "cases": [
+        "starts empty, keeps the order written, and is read with the technician",
+        "refuses a list made on an older version, in both languages",
+        "refuses a level outside 1 to 3, a blank or repeated name, and too many",
+        "is written only by the roles that may edit technicians",
+        "is a 404 for another branch's technician and another workshop's",
+        "is null until the owner sets one, reaches a branch manager, and clears",
+        "is a whole percent from 1 to 200, and the organization’s alone"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/technicians/${id}/skills",
+          "norm": "technicians/*/skills"
+        },
+        {
+          "method": "GET",
+          "path": "/technicians/${tech}",
+          "norm": "technicians/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians/export",
+          "norm": "technicians/export"
+        },
+        {
+          "method": "GET",
+          "path": "/reports/technician-kpis/${tech}/board",
+          "norm": "reports/technician-kpis/*/board"
+        },
+        {
+          "method": "GET",
+          "path": "/org-settings",
+          "norm": "org-settings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/org-settings/${path}",
+          "norm": "org-settings/*"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician",
+        "hr",
+        "owner"
       ]
     },
     {
