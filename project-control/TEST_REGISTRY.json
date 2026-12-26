@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1343,
-    "cases": 12797,
+    "suites": 1344,
+    "cases": 12813,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9306,
+      "UNIT_OR_API": 9322,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -49007,6 +49007,39 @@
         "parts",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MESSAGING-MSEGAT-TEST-TS",
+      "file": "server/tests/messaging-msegat.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "Msegat configuration",
+        "msegatClient",
+        "one-time codes through Msegat (OTP_TRANSPORT=live)",
+        "campaigns, reminders and status on Msegat"
+      ],
+      "cases": [
+        "is configured by its three keys alone, and never claims WhatsApp",
+        "names the missing MSEGAT_* keys, not the Unifonic ones",
+        "reads a blank MSEGAT_API_BASE as Msegat's own address",
+        "refuses to start with an address that would carry the key unencrypted",
+        "sends exactly the request Msegat's guide documents and keeps the bulk id",
+        "sends once more, a second later, when Msegat was too busy to process it",
+        "gives up after the second busy answer",
+        "never repeats an HTTP 500, whose outcome is not known",
+        "refuses a WhatsApp template send rather than pretending to deliver one",
+        "texts the code to the normalised number and attributes the ledger row to msegat",
+        "reports SMS and only SMS to the channel picker",
+        "refuses a WhatsApp pick with a reason that names Msegat, and sends nothing",
+        "marks the ledger row failed, with the reason and without the key, when Msegat refuses",
+        "tells a half-configured deployment exactly what to set",
+        "counts a refused number instead of stopping the campaign",
+        "refuses dispatch and reminders on a half-configured deployment, naming the msegat keys"
+      ],
+      "caseCount": 16,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-MESSAGING-SMSGATE-TEST-TS",
