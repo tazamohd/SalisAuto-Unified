@@ -59,6 +59,7 @@ import { CostSummary, PartsPanel } from './job-card-money'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
 import { AssignTechnicianControl } from './AssignTechnician'
+import { JobCardGuides } from './JobCardGuides'
 import { JobCardNotes } from './JobCardNotes'
 /* ── end CC-03 ── */
 
@@ -429,6 +430,7 @@ export function JobCardDetail() {
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           <NextStep job={job} invoice={invoice} chosen={chosen} secondary={shared.stepSecondary} />
           <WorkItemsPanel rows={workRows} read={workRead} />
+          {chosen ? <JobCardGuides jobRef={job._id ?? job.id} /> : null}
           {shared.suggestions}
           <JobCardNotes job={job} rows={workRows} read={workRead} readOnly={!chosen} />
           <PartsPanel parts={issuedRows} read={partsRead} />
@@ -665,6 +667,7 @@ function MobileLayout({
 
         {/* The board's second section, ahead of the controls. */}
         <WorkItemsPanel rows={workRows} read={workRead} />
+        {chosen ? <JobCardGuides jobRef={job._id ?? job.id} /> : null}
         {suggestions}
         <JobCardNotes job={job} rows={workRows} read={workRead} readOnly={!chosen} />
 

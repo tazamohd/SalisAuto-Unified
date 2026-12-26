@@ -140,6 +140,7 @@ export function AppListRow({
   subtitle,
   trailing,
   onClick,
+  className,
 }: {
   icon: string
   tone?: 'blue' | 'orange'
@@ -147,6 +148,7 @@ export function AppListRow({
   subtitle?: ReactNode
   trailing?: ReactNode
   onClick?: () => void
+  className?: string
 }) {
   const interactive = !!onClick
   const Tag = interactive ? 'button' : 'div'
@@ -156,7 +158,8 @@ export function AppListRow({
       className={cn(
         'flex min-h-[56px] w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-start',
         interactive &&
-          'cursor-pointer transition-colors hover:bg-row-hover motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright'
+          'cursor-pointer transition-colors hover:bg-row-hover motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
+        className
       )}
     >
       <span

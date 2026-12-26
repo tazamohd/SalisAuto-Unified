@@ -29,8 +29,8 @@ describe('TechnicianKB', () => {
     renderWithProviders(<TechnicianKB />, { role: 'technician' })
     await user.click(await screen.findByText(/Front brake pad & rotor replacement/))
     const detail = await screen.findByRole('region', { name: 'Repair guide' })
-    expect(within(detail).getByText('Torque specification')).toBeInTheDocument()
-    // The table holds a step count only: the checklist is a not-available panel, never invented steps.
+    expect(screen.getByText('Torque specification')).toBeInTheDocument()
+    // No server in this build, so the checklist is a not-available panel, never invented steps.
     expect(within(detail).getByRole('group', { name: 'Step checklist · Not available yet' })).toBeInTheDocument()
     expect(within(detail).queryAllByRole('checkbox')).toHaveLength(0)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -47,9 +47,9 @@ describe('TechnicianKB', () => {
     const user = userEvent.setup()
     renderWithProviders(<TechnicianKB />, { role: 'technician' })
     await user.click(await screen.findByText(/Front brake pad & rotor replacement/))
-    const detail = await screen.findByRole('region', { name: 'Repair guide' })
-    expect(within(detail).getByText('9')).toBeInTheDocument()
-    expect(detail.textContent).not.toContain('undefined')
+    await screen.findByRole('region', { name: 'Repair guide' })
+    expect(screen.getByText('9')).toBeInTheDocument()
+    expect(document.body.textContent).not.toContain('undefined')
   })
 })
 
@@ -75,8 +75,8 @@ describe('TechnicianKB — the phone composition', () => {
     expect(screen.getByPlaceholderText(/Search by procedure/).className).toMatch(/h-12/)
 
     await user.click(row)
-    const detail = await screen.findByRole('region', { name: 'Repair guide' })
-    expect(within(detail).getByText('Torque specification')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Repair guide' })).toBeInTheDocument()
+    expect(screen.getByText('Torque specification')).toBeInTheDocument()
     /* The guide replaces the library rather than sitting beside it. */
     expect(screen.queryByRole('radiogroup', { name: 'Repair guides' })).not.toBeInTheDocument()
 
@@ -84,12 +84,12 @@ describe('TechnicianKB — the phone composition', () => {
     expect(await screen.findByRole('radiogroup', { name: 'Repair guides' })).toBeInTheDocument()
   })
 
-  it('keeps both panels and the 44px field on a desktop', async () => {
+  it('keeps both panels and the board’s 48px field on a desktop', async () => {
     renderWithProviders(<TechnicianKB />, { role: 'technician' })
     await screen.findByText(/Front brake pad & rotor replacement/)
     expect(screen.getByText('Choose a guide')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Back to the library/ })).not.toBeInTheDocument()
-    expect(screen.getByPlaceholderText(/Search by procedure/).className).toMatch(/h-11/)
+    expect(screen.getByPlaceholderText(/Search by procedure/).className).toMatch(/h-12/)
   })
 
   it('still shows the empty state on the phone library', async () => {

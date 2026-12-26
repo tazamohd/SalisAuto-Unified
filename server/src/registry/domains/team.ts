@@ -20,6 +20,7 @@ export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
     sortable: ['name', 'activeJobs', 'rating', 'createdAt'],
     filterable: [],
     defaultSort: { column: 'createdAt', dir: 'asc' },
+    exportOmit: ['skills'],
     /* Whether the person behind this row is still working here.
      *
      *  `technicians` has no status column of its own: a technician who has
@@ -72,6 +73,7 @@ export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
       ...meta(row),
       name: row.name,
       specialty: row.specialty ?? '',
+      skills: row.skills,
       jobs: count(row.activeJobs),
       rating: row.rating == null ? '' : row.rating.toFixed(1),
       /* The account behind the row, read by `augment` above. */

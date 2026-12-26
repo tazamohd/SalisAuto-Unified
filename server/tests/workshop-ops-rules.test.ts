@@ -74,7 +74,7 @@ describe('checklist tallies', () => {
         { key: 'b', result: 'fail' },
         { key: 'c', result: 'na' },
       ]),
-    ).toEqual({ pass: 1, fail: 1, na: 1, unanswered: 1 })
+    ).toEqual({ pass: 1, attention: 0, fail: 1, na: 1, unanswered: 1 })
   })
 
   it('never counts an answer to a point the template does not have', () => {

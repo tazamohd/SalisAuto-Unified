@@ -31,9 +31,9 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 240,
-    "crudUpdate": 77,
-    "crudDelete": 47,
+    "crudRead": 241,
+    "crudUpdate": 78,
+    "crudDelete": 48,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 369

@@ -28997,6 +28997,212 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.job_guide_steps": {
+      "name": "job_guide_steps",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(26)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "branch_id": {
+          "name": "branch_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "job_card_id": {
+          "name": "job_card_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "procedure_id": {
+          "name": "procedure_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "step_key": {
+          "name": "step_key",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "step_text": {
+          "name": "step_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "step_text_ar": {
+          "name": "step_text_ar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "job_guide_steps_live_idx": {
+          "name": "job_guide_steps_live_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "job_card_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "procedure_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "step_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"job_guide_steps\".\"deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "job_guide_steps_procedure_idx": {
+          "name": "job_guide_steps_procedure_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "procedure_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "job_guide_steps_org_id_organizations_id_fk": {
+          "name": "job_guide_steps_org_id_organizations_id_fk",
+          "tableFrom": "job_guide_steps",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "job_guide_steps_job_card_fk": {
+          "name": "job_guide_steps_job_card_fk",
+          "tableFrom": "job_guide_steps",
+          "tableTo": "job_cards",
+          "columnsFrom": [
+            "org_id",
+            "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "job_guide_steps_procedure_fk": {
+          "name": "job_guide_steps_procedure_fk",
+          "tableFrom": "job_guide_steps",
+          "tableTo": "kb_procedures",
+          "columnsFrom": [
+            "org_id",
+            "procedure_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.job_holds": {
       "name": "job_holds",
       "schema": "",
@@ -32032,9 +32238,75 @@
           "type": "varchar(64)",
           "primaryKey": false,
           "notNull": false
+        },
+        "step_items": {
+          "name": "step_items",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "warning": {
+          "name": "warning",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warning_ar": {
+          "name": "warning_ar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value_rows": {
+          "name": "value_rows",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "tools": {
+          "name": "tools",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tools_ar": {
+          "name": "tools_ar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "part_number": {
+          "name": "part_number",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "kb_procedures_org_id_id_idx": {
+          "name": "kb_procedures_org_id_id_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "kb_procedures_org_id_organizations_id_fk": {
           "name": "kb_procedures_org_id_organizations_id_fk",
@@ -32053,7 +32325,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "kb_procedures_lists_are_arrays": {
+          "name": "kb_procedures_lists_are_arrays",
+          "value": "jsonb_typeof(\"kb_procedures\".\"step_items\") = 'array' and jsonb_typeof(\"kb_procedures\".\"value_rows\") = 'array'"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.leads": {
@@ -36475,6 +36752,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "technician_efficiency_target_pct": {
+          "name": "technician_efficiency_target_pct",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -36535,7 +36818,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "org_settings_efficiency_target_chk": {
+          "name": "org_settings_efficiency_target_chk",
+          "value": "\"org_settings\".\"technician_efficiency_target_pct\" is null or \"org_settings\".\"technician_efficiency_target_pct\" between 1 and 200"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.organization_activities": {
@@ -51734,6 +52022,13 @@
           "type": "varchar(26)",
           "primaryKey": false,
           "notNull": false
+        },
+        "skills": {
+          "name": "skills",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
         }
       },
       "indexes": {
@@ -51792,7 +52087,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "technicians_skills_is_array": {
+          "name": "technicians_skills_is_array",
+          "value": "jsonb_typeof(\"technicians\".\"skills\") = 'array'"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.tenant_feature_flags": {
@@ -55729,6 +56029,13 @@
           "notNull": true,
           "default": 0
         },
+        "attention_count": {
+          "name": "attention_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
         "fail_count": {
           "name": "fail_count",
           "type": "integer",
@@ -55757,6 +56064,27 @@
         }
       },
       "indexes": {
+        "vehicle_checklists_org_id_key": {
+          "name": "vehicle_checklists_org_id_key",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "vehicle_checklists_org_idx": {
           "name": "vehicle_checklists_org_idx",
           "columns": [
@@ -59367,6 +59695,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "vehicle_checklist_id": {
+          "name": "vehicle_checklist_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checklist_item_key": {
+          "name": "checklist_item_key",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "caption": {
           "name": "caption",
           "type": "varchar(200)",
@@ -59461,6 +59801,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "workshop_photos_checklist_idx": {
+          "name": "workshop_photos_checklist_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_checklist_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -59514,6 +59875,21 @@
           "columnsFrom": [
             "org_id",
             "job_card_id"
+          ],
+          "columnsTo": [
+            "org_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "workshop_photos_vehicle_checklist_fk": {
+          "name": "workshop_photos_vehicle_checklist_fk",
+          "tableFrom": "workshop_photos",
+          "tableTo": "vehicle_checklists",
+          "columnsFrom": [
+            "org_id",
+            "vehicle_checklist_id"
           ],
           "columnsTo": [
             "org_id",
@@ -60867,6 +61243,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "9e2ecc03-00d8-41f3-b0de-d11ab38b233b",
+  "id": "f21b022e-0243-4024-b735-ad39ccd4be43",
   "prevId": "b95a2c09-671c-45c8-a302-11b040a81666"
 }

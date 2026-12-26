@@ -692,7 +692,7 @@ only `JobCards` and `JobCardDetail` have names that match. It reported the other
 | `Estimate` | `WorkshopEstimate` |
 | `QualityCheck` | `WorkshopQC` |
 | `Delivery` | `WorkshopDelivery` |
-| `RepairGuide` | `AR-Repair-Guide` (to confirm when it is ported) |
+| `RepairGuide` | `TechnicianKB` at `/technician-kb` (confirmed under BOARD-044) |
 
 `STEM_ALIAS` could not express this. It folds two *canvas stems* into one screen and doubles as a
 registry lookup only because the Dashboard's second stem (`Dashboard`) happens to also be its
@@ -1208,6 +1208,8 @@ on 2026-12-25 (BOARD-045). This section describes the screen as it stands now.
   not set `workshop.qcChecklist`. Results already recorded keep the points they were recorded with.
 
 #### Differences from the boards
+
+The owner accepted these, and what is kept below, on 2026-12-25.
 
 - **The reviewer's job title** («مشرف الورشة») is the signed-in user's role, which is who
   `POST /jobs/:id/qc-result` records as `inspectedBy`. Once a pass is on file the line names whoever
@@ -1973,9 +1975,8 @@ its own header (`/appointment-calendar`, `/book-appointment`, `/reception-queue`
   generated screen tables; the routed-screens builder patch now applied in this tree gives it
   an entry. The bespoke-API parser in `build-registry.mjs` was also extended to arrow-property
   methods, so it (and `Blocked-Work`, `Floor-Board`, `WaitingRoomBoard`) now report the data
-  source they really read. **Gaps:** the «Online requests» tab with Accept / Suggest time (no
-  booking-request store; G-18); «late» and «no-show» states on the list (no lateness rule is
-  defined); Remind / Reschedule from a row (they live on the schedule).
+  source they really read. The gaps first listed here
+  were built on 2026-12-25; see *Screens — Arrivals*.
 - **CallScreen → `CallCenter`** (`/call-center`, alias pair in both maps). Reskinned: navy
   caller card (the number typed and the customer linked, with today's booking, vehicles and
   last job), quick actions (Book appointment pre-filled, Open profile or New customer, New Job
@@ -3214,6 +3215,42 @@ reminders, service tiles and the board's confirmation. What still differs:
 - **Owner decision (2026-12-25).** Accepted, as the list stood before migration 0204. The same day the
   owner chose where prices are kept (the services list), migration 0204, and numbers for new bookings only.
 
+## Screens — Arrivals, 2026-12-25 (BOARD-066)
+
+`Arrivals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `Reception-Queue` at `/reception-queue`. The November
+port had the list but not the online requests, the late and no-show states, or the board's figures.
+
+**What each figure counts.** Today is the workshop's own day, for the reader's branch and bookings with
+no branch. Cancelled bookings are left out.
+
+- **Booked** is the sum of the next three figures. Walk-ins are not in it.
+- **Arrived:** the booking has a queue ticket, or is completed.
+- **Expected:** its time has not come.
+- **Late / no-show:** its time has passed with no arrival / the desk marked it a no-show. Late starts at
+  the booked minute; there is no grace period.
+- **Online requests:** bookings a customer made in their own account, from today on, that nobody has
+  confirmed. One due today is also counted in *Booked*, and shows as unconfirmed in the list.
+
+**What differs from the board.**
+
+- **"Change time" replaces "Suggest time".** It opens the booking and moves it. The customer has no way
+  to answer a suggestion.
+- **Accepting sends the customer nothing.** The request leaves the list and staff see a confirmation;
+  the board leaves a "Confirmed" chip on the card.
+- **No "slot open / bays full" line.** A customer's booking goes in the reception bay and is refused at
+  booking time if that is taken, so a request on the list always fits.
+- **Every request says "Customer app".** Nothing records WhatsApp or fleet bookings as requests.
+- **"Mark arrived" replaces "Check in".** It gives the visitor a queue ticket, and check-in starts from it.
+- **Late rows** offer Mark arrived, Reschedule and No-show, not Remind: the server refuses a reminder once
+  the time has passed. **Remind** is on unconfirmed bookings still to come, and opens the reminder list.
+- **"Book again" replaces "Reschedule" on a no-show,** because a no-show is final.
+- **Phone figures** are two by two in the page, not four across in the navy bar.
+- **One language** on tabs, buttons, chips and the breadcrumb.
+- **The "Action" heading** is visible; the board gives it to screen readers only.
+- **Added:** the no-show action, which asks first; the customer's note on a request; ticket numbers and
+  queue moves; the waiting line; the walk-in form; the displays panel; plates.
+- **Owner decision (2026-12-25).** Accepted, as listed here.
+
 ## Correction — main's parallel port won, 2026-11-22
 
 The three entries above (InspectionTemplates, SettingsRoles and Inbox, all dated 2026-11-21) were
@@ -3247,3 +3284,193 @@ why they are kept rather than deleted. What holds now, read from this tree:
 The ledger line closing those three entries (24 → 23, 49 of 72) was true of the branch before the
 merge and is not true here: `COVERAGE.json` is at 72 of 72 with nothing owed, and the port is
 finished.
+
+## Screens — Approvals, 2026-12-25 (BOARD-028)
+
+`Approvals{,.Dark,.Mobile,.Mobile.Dark}.dc.html` is `ApprovalInbox` at `/approval-inbox`. An earlier port
+had the queue for estimates, requisitions, purchase orders and insurance claims.
+
+**What the queue holds.** Those four, plus submitted leave requests and fleet contract revisions nobody has
+decided. The last two appear only for someone who may decide them, because a leave reason is personal.
+
+**What differs from the board.**
+
+- **No discount, stock-adjustment or refund rows.** Those take effect at once today; there is no approval
+  step to wait on. The per-workshop limits in the rules card (5 %, 10,000) are not stored either, and the
+  card says so. It shows the reader's own limit instead.
+- **The reason for approval is the general rule** ("Every purchase order needs approval"), because no
+  threshold exists to name. A requisition on an approval chain names its step.
+- **A contract change shows the new contract value,** with "from … to …" beside it. The board shows only
+  the increase.
+- **A leave row does not say how cover is affected.** Nothing works that out.
+- **A decided row says "Approved" or "Rejected" with the reason,** not that the requester was told. Nothing
+  is sent to them. The row stays until the screen is left.
+- **A purchase order has no Reject.** The server has no way to reject one.
+- **No suggestion card.** It has no source, and the page says so.
+- **A row is titled by who it concerns,** with the kind beside it. The board titles it by what is asked
+  ("Tyre purchase order"); no source stores such a title.
+- **The Arabic words for "approve" and "approvals" are the app's own** (اعتماد, الاعتمادات), not the board's
+  (موافقة, الموافقات). They are shared with other screens.
+- **The count is what the reader can decide.** A row they raised, or one above their limit, is listed with
+  its reason and not counted, which matches the badge in the header.
+- **Kept beyond the board:** "Above my limit" and "You raised this" marks, a filter for the first while
+  something is above the limit, and the sentence on segregation of duties.
+- **Removed:** the three figures and the warning banner above the queue. The count is in the heading, and
+  the limit and the rule are in the rules card.
+
+**Seen, not changed.** Whoever holds leave approval can approve a request of their own; the endpoint checks
+only the permission. Expenses also have an approval step and are not in this queue; the board does not draw
+them.
+
+## Screens — CustomerEstimate, 2026-12-26 (BOARD-038)
+
+`CustomerEstimate{,.Dark}.dc.html` is `EstimateApproval` at `/estimate-approval`. The board draws a phone
+only; a wide screen centres the same column.
+
+**What a line shows.** A line released from an inspection shows its urgency, its photos one at a time, any
+reading taken, and the advisor's words. A line nobody inspected shows none of these.
+
+**What differs from the board.**
+
+- **No gauge under the reading.** The new and minimum thickness it needs are not stored. The reading itself
+  is shown.
+- **The quoted remark names nobody.** The board credits a technician; the words the customer is shown are
+  written by the advisor.
+- **No extra time or new ready-by.** No estimate line records how long it takes. The promised time is left
+  out too, because it does not include the extra work.
+- **The navy total is the selected work,** not the expected invoice for the whole job. It is what is being
+  signed for.
+- **The chip reads Critical, Due now or Advisory,** from the worst finding behind the line. The board's one
+  example reads "Recommended".
+- **Several lines, not one.** An estimate can hold more than one, so each has a tick box, and "Critical only"
+  appears when it would keep some work and defer some.
+- **The title and labels are in the reader's language only.** The board pairs Arabic with English.
+- **Arrows an inspector drew on a photo are not shown.** They can carry staff wording.
+- **Kept beyond the board:** the vehicle, advisor, version and link expiry; "Request changes"; and the
+  signature and one-time code, which approval requires.
+
+## Screens — InspectionTemplates, 2026-12-26 (BOARD-043)
+
+Boards: `InspectionTemplates{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `Vehicle-Checklist` at `/vehicle-checklist`.
+
+Now as drawn: a card per section, the answer type under each item, the "Photo required" switch, Add item with a section and an answer type, Save template with "applies to new checklists only", the templates list with use counts, and the "Suggestion only" card.
+
+Differences from the board, accepted by the owner on 2026-12-26:
+
+| Board | Screen | Why |
+|---|---|---|
+| The templates are the job card's inspection | They drive the vehicle checklists on the same page | The job-card inspection has a fixed 22-point list that findings, estimates and approvals are built on |
+| The suggestion counts points left blank | It counts points marked "not applicable", and only once a template has 10 completed in the last 12 months and the point was set aside in at least 20% | A completed checklist has no blank points, so that figure would always be zero |
+| Pass, attention, fail | The same, plus "not applicable" | Not every point exists on every car |
+| A reading in mm stands alone | The technician gives a verdict beside it | The template holds no limits to judge a reading by, and the screen does not invent one |
+| No way to correct an item | An edit button per item: name, Arabic name, section, answer type | Sections and types are new, so templates written before them need a way in |
+| No way to remove an item | A saved item cannot be removed, only one not saved yet | A saved point is never dropped silently |
+| Only the editor | The checklists walked from the templates are listed below | The screen already held them and nothing else does |
+
+## Screens — RepairGuide, 2026-12-26 (BOARD-044)
+
+Boards: `RepairGuide{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `TechnicianKB` at `/technician-kb`.
+
+Now as drawn: the guide's name and car, who is using it on which job card, the safety warning, the steps with a tick on each, "Values and tools" above the library, and the library's search. A tick is saved on the job card, and the job card lists the guides followed on it with how far each got.
+
+Differences from the board, accepted by the owner on 2026-12-26:
+
+| Board | Screen | Why |
+|---|---|---|
+| Steps and figures are already there | A guide has them once a manager or service advisor writes them; the seeded guides hold a step count only | Torque and thickness figures belong to the manufacturer and the exact car. None is invented |
+| No way to write a guide | "New guide" and "Edit guide" for managers and service advisors | The steps have to come from somewhere. A guide cannot be deleted yet |
+| The guide is always on one job card | Opened from the library, it asks for the job card first | A tick has to belong to a car |
+| A done step stays done | A step reworded since it was ticked asks to be done again, and a tick on a removed step is still listed | A tick stands for the words the technician read |
+| Ticks can always change | They close once the car is ready for delivery | The card is then the record of a finished repair |
+| The guide's name is the page's main title | "Repair guide" is, and the guide's name is the title under it | Every screen names itself in the same place |
+| The phone shows the guide and the library | It shows one or the other, with "Back to the library" | With a real library the guide would sit under a long list |
+| Headings and labels in Arabic and English side by side | In the reader's own language; the guide's own words show in both | As on every other screen |
+| Standard time in hours | In minutes, as the library stores it | A rounded hour hides the difference between 70 and 75 minutes |
+| Not drawn | Category filters, the guide's category and code, the service bulletin mark, torque in words, a step count, the search icon | The library already held them |
+| Not drawn | Who ticked each step and when | It is what makes the tick a record |
+
+## Screens — TechnicianProfile, 2026-12-26 (BOARD-050)
+
+Boards: `TechnicianProfile{,.Dark,.Mobile,.Mobile.Dark}.dc.html`. Screen: `Technician-Management` at `/technician-management?tech=<id>`.
+
+Now as drawn: the status chip, job title, bay and shift under the name; the four figures; the daily hours with "This week" and "Last week"; today's time log with pauses and whether they count; the skills and certificates card, with the days left on a certificate about to expire; the "Suggestion only" card; and "Their jobs" at the bottom edge of the phone.
+
+Differences from the board, accepted by the owner on 2026-12-26:
+
+| Board | Screen | Why |
+|---|---|---|
+| Five skills, some with a level | The recorded list, each with its level when assessed; the specialty joins it | Built after the owner's decision of 2026-12-26 (migration 0215) |
+| "Target 85%" under efficiency | The workshop's own target when it has set one, then "Billed ÷ clocked", over days with no open shift | The owner decided on one target per workshop, blank until set. An open shift has no hours until its clock-out while invoices already count, so its days are left out of both sides. The words also tell this figure from the leaderboard's efficiency, which divides expected time by time worked |
+| Comebacks "of 19 jobs" under "This week" | Comebacks over every completed job | Work rarely comes back in the week it was done, and this matches the leaderboard |
+| Today's hours grow during the day | Today's bar is added at clock-out; a line gives the open shift so far | The hours tables count a shift once it is closed |
+| Hours as 8.5 | Hours as 8:30 | The rest of the page and the time clock use hours and minutes |
+| Six days and "Friday off" | Seven days | The weekly day off is not stored for a technician |
+| "Saturday to Thursday, 8:00 to 6:00" | Today's published shift | The rota is stored day by day |
+| "Fingerprint reader, entrance" on the clock-in | The time only | No reader or door is recorded |
+| The suggestion compares brake jobs with a standard | It compares one kind of service with its expected time, and only after 10 jobs in 12 months that nobody else timed, at least 10% faster | Job cards record a service, not brakes, and a smaller sample would mislead |
+| The phone has no suggestion | The phone shows it too | The same facts for the same reader |
+| Name, status and job line in one card with the photo initials | The name is the page header, and the card under it holds the initials, status and job line | Every record page names its record in the page header |
+| "Rota" and "His jobs" in the header | Also "Technician Schedule" and "Edit Technician" | The screen already had both actions |
+| Small tiles: 22px figures, 14px padding | The shared tile, 34px figures on a desktop | One tile size across the screens |
+| The week choice as a joined two-part switch | The shared pill tabs | One tab style across the screens |
+| The log names the next technician | It does not | A timer records its own technician only |
+| A finished break is a line in the log | Only a break still going on is a line | A shift stores the minutes of its finished breaks, not when each began |
+| "His jobs" opens "My jobs" | It goes to the job cards assigned to this technician, further down | "My jobs" is the signed-in technician's own list |
+| Professional accreditation, valid to a Hijri year | Listed with the other certificates when HR records it, with a Gregorian date | Certificates are stored with one calendar |
+| Only the week | Active jobs, rating, open and completed cards, the assigned job cards and hours by week are below | The screen already held them |
+
+## Screens — CustomerJob, 2026-12-26 (BOARD-067)
+
+Boards: `CustomerJob{,.Dark}.dc.html`. Screen: `CustomerApp.ServiceTracking` at `/customer-app/service-tracking`. There is no Mobile board because the board draws a phone; a wide screen centres the same column.
+
+Now as drawn: the car card with plate, branch, bay and expected time; the timeline with the time of each finished stage, a blue ring on the stage under way and an orange mark on the item waiting; the photo strip; the advisor with call and message; the pinned orange action.
+
+Differences from the board, accepted by the owner on 2026-12-26:
+
+| Board | Screen | Why |
+|---|---|---|
+| Names who received the car | Not named | The owner's decision, 2026-12-26: the technician is named on the repair, and the advisor looks after the job |
+| "No critical remarks" under the inspection | Counts of the photos and findings released, and how many are urgent | A finding still with the workshop is not shown, so the screen cannot say there is nothing critical |
+| 12 photos of the car | Photos of released findings only | The other photos were never released to the customer |
+| Call goes to the advisor | It goes to the branch's phone, and is hidden when the branch has none | No work phone is recorded for an advisor, and a private one must not be shown |
+| "We will send you a WhatsApp" | "We send you a notification here" | The in-app notification is always filed; WhatsApp depends on the customer's choice and on a provider being connected |
+| Approved amount "+ VAT" | One amount, VAT included | It is the total the customer agreed to |
+| "3 mm" beside the added item | The item's name and its amount | The reading is on the estimate page the action opens |
+| Fuel as ½ | 4/8 | It is stored in eighths |
+| Always a time of day | The date too, when it is not today | A job can take more than a day |
+| Each label in Arabic and English | The reader's language only, apart from the timeline's heading | As on the other customer screens |
+| Its own title bar and no tabs | The customer app's header and four tabs stay | They are on every customer screen |
+| No heading on the timeline | "Progress" and how many stages are complete | Kept from the screen as it was |
+| One job | The customer's other cars in the workshop are listed below | Otherwise a second car could not be followed |
+| Quality check: "road test and final check" | "A final check before the car is handed back" | Not every job has a road test, so the note does not promise one |
+| No empty state is drawn | "No active service", with no button | Kept as it was; accepted with the rest |
+| Two initials in the advisor's picture | One | The shared avatar draws one everywhere |
+| English "Inspection", "Estimate approved", "Needs your approval" (added item), "ETA" | "Multi-point check", "Estimate approval", "Added item needs your approval", "Ready around" | The Arabic is the board's; the shared English keys carry other Arabic elsewhere in the app |
+| Title at 17px | 18px | The title size of every customer screen |
+
+## Screens — CustomerBooking, 2026-12-26 (BOARD-063)
+
+`CustomerBooking{,.Dark}.dc.html` is `CustomerPortal.Booking` at `/customer-portal/booking`. The board draws a
+phone only, so there is no Mobile variant to compare; a wide screen shows the same cards at up to 720px.
+
+Now as drawn: cars two up, services as tick rows with a time and a price, the branch name beside "Date & Time",
+the day strip, times three across with the taken ones struck out, the note, and a foot bar with the chosen
+time and the estimate.
+
+Differences from the board, accepted by the owner on 2026-12-26:
+
+| Board | Screen | Why |
+|---|---|---|
+| Prices with no mention of VAT | Prices include VAT, and the heading says so | The workshop records prices before VAT; a customer pays the price with it |
+| Every service has a price and a time | A service without a price reads "No price set"; one without a time counts as an hour | Both are optional in the workshop's list |
+| Nine times at uneven intervals | Every half hour in the workshop's opening hours, and only times that let the visit end by closing | The times come from recorded hours. With none recorded it offers 08:00 to 18:00 and says the workshop will confirm |
+| No limit is drawn | One customer holds 3 visits to come at most, and is told so | The owner's decision, 2026-12-26: one person must not fill the workshop's week |
+| Closed days are left out | They show as "Closed" and cannot be picked | A missing Friday reads as a mistake |
+| Confirming promises a confirmation message within the hour | "The workshop will confirm your booking." | No message is sent, and no reply time is recorded |
+| Confirm is greyed until everything is chosen | It stays active and goes to the first step missing | A greyed button cannot say what is missing |
+| Arabic and English side by side | The reader's language; a service also shows its name in the other | Matches the other ported screens |
+| Its own header | The customer portal's header and tabs | The screen sits in the portal |
+| A 17px title in a navy header | The portal's phone title, 24px with an icon | Every phone portal screen uses the same title; changing it changes them all |
+| Page ground #F3F6FA | The portal's page ground, a step darker | It belongs to the portal shell, not this screen |
+| The end panel sits in the middle of the screen | It sits at the top | It holds more than the board's, and stays readable on a short phone |
+| The end panel shows the number and the time | It adds the services, the car and "Book another" | The customer can check what was sent |

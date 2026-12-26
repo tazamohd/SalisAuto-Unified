@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-26 (the branch cash function of migration 0213 only); in full 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-26 (the branch cash function of migration 0216 only); in full 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -46,7 +46,7 @@ Instead: `SET LOCAL app.org_id` per transaction, and an RLS policy on every tena
 2. **`FORCE ROW LEVEL SECURITY`** subjects the table owner to the policies. Without it, the migration role bypasses isolation entirely and the protection is theatre.
 3. **Narrowing policies are RESTRICTIVE.** Multiple PERMISSIVE policies are OR-ed together, so a permissive branch-scope policy beside a permissive tenant-scope one would *widen* access — a branch-scoped user would read the whole organization. This is a genuinely easy mistake to make and the source records that an illustrative snippet elsewhere in the project made it.
 
-One report reads past `r_branch`, on purpose. A payment is filed under the branch of whoever took it, so a branch could not be shown money taken elsewhere on its own invoices. `customer_cash_for_branch()` (migration 0213, approved by the owner on 2026-12-26) returns two totals for a period, received and refunded, by the branch of the invoice settled; money on account settles no invoice and stays with the branch that took it. It is `SECURITY DEFINER`, takes no organization or branch as an argument, filters on `app_org()` and `app_branch()` itself, and returns no row or id. The payments themselves stay hidden, and the figure still needs `payments:v`. The till and the daily close stay on the cashier's branch.
+One report reads past `r_branch`, on purpose. A payment is filed under the branch of whoever took it, so a branch could not be shown money taken elsewhere on its own invoices. `customer_cash_for_branch()` (migration 0216, approved by the owner on 2026-12-26) returns two totals for a period, received and refunded, by the branch of the invoice settled; money on account settles no invoice and stays with the branch that took it. It is `SECURITY DEFINER`, takes no organization or branch as an argument, filters on `app_org()` and `app_branch()` itself, and returns no row or id. The payments themselves stay hidden, and the figure still needs `payments:v`. The till and the daily close stay on the cashier's branch.
 
 ### 2.3 The grant alphabet has six letters and `x` is export
 

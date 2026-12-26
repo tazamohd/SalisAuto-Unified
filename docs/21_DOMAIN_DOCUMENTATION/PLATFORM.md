@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 242 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 243 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -211,11 +211,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 3 |
 | PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | explicit | — | 15 |
-| GET | `/api/v1/org-settings` | settings:v | explicit | — | 4 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 5 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
-| GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 9 |
+| GET | `/api/v1/org-settings/effective` | — | explicit | — | 2 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 12 |
 | GET | `/api/v1/organization` | — | explicit | — | 6 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 2 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 2 |
@@ -275,7 +275,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 7 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 9 |
+| GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 2 |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 4 |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 3 |

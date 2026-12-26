@@ -1,7 +1,8 @@
 // Design: project/workshop-flow/BookAppointment.dc.html
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDualDate } from '@/lib/format'
+import { useRadioKeys } from '@/lib/useRadioKeys'
 import { useWorkshopHours, useWorkshopTimeZone, workshopMinute, workshopToday } from '@/lib/workshopTimeZone'
 import { useFormContext } from '@/components/ui/Form'
 import { fieldId } from '@/components/ui/form/useZodForm'
@@ -57,36 +58,6 @@ const SLOT_WORD: Record<SlotState, string> = {
   taken: 'Taken',
   past: 'Time passed',
   late: 'Ends after closing',
-}
-
-/** Arrow keys, Home and End move the choice inside a radio group and skip what
- *  cannot be picked, so the group is one Tab stop. */
-function useRadioKeys() {
-  const { rtl } = usePreferences()
-  return (event: KeyboardEvent<HTMLButtonElement>) => {
-    const radios = Array.from(
-      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-        '[role="radio"]:not([aria-disabled="true"])',
-      ) ?? [],
-    )
-    const at = radios.indexOf(event.currentTarget)
-    if (at === -1) return
-    const forward = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
-    const back = event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')
-    const next = forward
-      ? (at + 1) % radios.length
-      : back
-        ? (at - 1 + radios.length) % radios.length
-        : event.key === 'Home'
-          ? 0
-          : event.key === 'End'
-            ? radios.length - 1
-            : null
-    if (next === null) return
-    event.preventDefault()
-    radios[next]?.focus()
-    radios[next]?.click()
-  }
 }
 
 export function BookingSlots({

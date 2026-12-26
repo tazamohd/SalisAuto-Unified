@@ -22,7 +22,7 @@
  *  routes in `routes/workshop-ops/*`, because each of their writes reads other
  *  rows under a lock (a bay, a loaner, a slot) or appends to a ledger.
  */
-import type { ChecklistTemplateItem } from '@salis/contract'
+import type { ChecklistAnswer, ChecklistTemplateItem } from '@salis/contract'
 import * as s from '../../db/schema'
 import { count, meta } from '../../present'
 import { define, type CollectionDef } from '../types'
@@ -77,7 +77,7 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
     entity: 'workshop_photo',
     search: ['caption'],
     sortable: ['createdAt'],
-    filterable: ['purpose', 'jobCardId', 'walkaroundId', 'partWarrantyId'],
+    filterable: ['purpose', 'jobCardId', 'walkaroundId', 'partWarrantyId', 'vehicleChecklistId'],
     defaultSort: { column: 'createdAt', dir: 'desc' },
     present: (row) => ({
       ...meta(row),
@@ -85,6 +85,8 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
       jobCardId: row.jobCardId ?? null,
       walkaroundId: row.walkaroundId ?? null,
       partWarrantyId: row.partWarrantyId ?? null,
+      vehicleChecklistId: row.vehicleChecklistId ?? null,
+      checklistItemKey: row.checklistItemKey ?? null,
       caption: row.caption ?? null,
       mimeType: row.mimeType,
       sizeBytes: count(row.sizeBytes),
@@ -137,9 +139,10 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
       vehicleId: row.vehicleId ?? null,
       vehicleLabel: row.vehicleLabel,
       items: list<ChecklistTemplateItem>(row.items),
-      answers: list<{ key: string; result: string; note?: string }>(row.answers),
+      answers: list<ChecklistAnswer>(row.answers),
       status: row.status,
       passCount: count(row.passCount),
+      attentionCount: count(row.attentionCount),
       failCount: count(row.failCount),
       naCount: count(row.naCount),
       completedAt: iso(row.completedAt),

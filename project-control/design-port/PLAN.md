@@ -76,7 +76,7 @@ Inspection           → WorkshopInspection ✓  SettingsHome         → Settin
 SettingsTemplates    → Templates             Staff                → Staff-Directory (T5)
 SettingsZatca        → ZATCA-Settings        Suppliers            → Suppliers
 TechMyJobs           → Technician-Portal-My-Jobs
-TechnicianProfile    → Technician-Portal-Profile
+TechnicianProfile    → Technician-Management (`?tech=`)
 VehicleProfile       → VehicleDetail         Vehicles             → Vehicles
 ```
 

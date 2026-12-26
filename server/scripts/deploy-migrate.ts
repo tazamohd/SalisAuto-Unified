@@ -26,7 +26,9 @@
  *       role (BACKUP_DATABASE_URL, default DATABASE_ADMIN_URL) must be a
  *       superuser or BYPASSRLS; under FORCE RLS nothing else can read every row.
  *    3. `runMigrations()` from migrate.ts, never with reset. On failure the
- *       backup path and the restore command are printed before the error.
+ *       backup path and the restore command are printed before the error. An
+ *       upgrade is one transaction, so a failed one changes nothing; a first
+ *       install is one per migration, and running this again resumes it.
  *    4. Verification: the journal table holds every committed migration, every
  *       tenant table is still ENABLE + FORCE row level security, and the
  *       application role is neither superuser nor BYPASSRLS and reads zero rows
@@ -43,7 +45,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from '../src/env'
 import { runMigrations } from './migrate'
-import { journalMigrations, pendingMigrations, recordedMigrations } from './migration-journal'
+import { installUnfinished, journalMigrations, pendingMigrations, recordedMigrations } from './migration-journal'
 import {
   REPO_JOURNAL,
   assertCanBypassRls,
@@ -214,6 +216,7 @@ export async function deployMigrate(
     /* Read through the journal's hashes, as runMigrations() will reconcile
      * them before drizzle compares timestamps (scripts/migration-journal.ts). */
     const pendingBefore = pendingMigrations(journalMigrations(), await recordedMigrations(lock)).map((e) => e.tag)
+    const installing = await installUnfinished(lock)
     log(`database    ${redactUrl(adminUrl)}`)
     log(`pending     ${pendingBefore.length === 0 ? 'none' : pendingBefore.join(', ')}`)
 
@@ -232,6 +235,15 @@ export async function deployMigrate(
         'restore (application stopped): pg_restore --clean --if-exists --single-transaction --exit-on-error ' +
           `-d <database> ${backup.file}  (docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md §8)`,
       )
+      /* An install into an empty database commits one migration at a time
+       * (scripts/migration-journal.ts), and its backup holds nothing to put
+       * back, so the restore above would undo nothing. */
+      if (installing) {
+        log(
+          'this database was never fully installed: there is nothing to restore. The migrations that ' +
+            'finished are recorded; fix the cause and run this again to carry on from there',
+        )
+      }
       throw error
     }
 

@@ -1,4 +1,4 @@
--- 0213 — a branch's collected cash follows the invoice it settles.
+-- 0216 — a branch's collected cash follows the invoice it settles.
 --
 -- `payments` and `account_payments` are filed under the branch of whoever took
 -- the money, which is right for the till and the daily close and wrong for

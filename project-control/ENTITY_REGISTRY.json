@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 303,
-    "tenantScoped": 292,
-    "branchScoped": 285,
-    "softDelete": 283,
-    "versioned": 285,
-    "audited": 281,
+    "entities": 304,
+    "tenantScoped": 293,
+    "branchScoped": 286,
+    "softDelete": 284,
+    "versioned": 286,
+    "audited": 282,
     "withMoneyColumns": 88,
-    "rlsEnabled": 301,
-    "columns": 5573
+    "rlsEnabled": 302,
+    "columns": 5599
   },
   "entities": [
     {
@@ -559,6 +559,7 @@
         "REL-DTC-CODES-ORG-ID",
         "REL-OEM-TOOLS-ORG-ID",
         "REL-KB-PROCEDURES-ORG-ID",
+        "REL-JOB-GUIDE-STEPS-ORG-ID",
         "REL-DIAG-STAGES-ORG-ID",
         "REL-DIAG-FINDINGS-ORG-ID",
         "REL-DIAG-PARTS-ORG-ID",
@@ -2008,6 +2009,7 @@
         "REL-DTC-CODES-BRANCH-ID",
         "REL-OEM-TOOLS-BRANCH-ID",
         "REL-KB-PROCEDURES-BRANCH-ID",
+        "REL-JOB-GUIDE-STEPS-BRANCH-ID",
         "REL-DIAG-STAGES-BRANCH-ID",
         "REL-DIAG-FINDINGS-BRANCH-ID",
         "REL-DIAG-PARTS-BRANCH-ID",
@@ -3559,7 +3561,7 @@
       "id": "ENT-ORG-SETTINGS",
       "property": "orgSettings",
       "table": "org_settings",
-      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
+      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes), the odometer rollback tolerance and the technician efficiency target are org-only, held to that by `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0215). No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
       "columns": [
         {
           "property": "id",
@@ -3883,6 +3885,21 @@
         {
           "property": "odometerRollbackToleranceKm",
           "column": "odometer_rollback_tolerance_km",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "technicianEfficiencyTargetPct",
+          "column": "technician_efficiency_target_pct",
           "type": "integer",
           "via": null,
           "length": null,
@@ -12601,6 +12618,7 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-CARD-PAYMENT-PER-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -13181,7 +13199,6 @@
         "TS-APP-TESTS-COMPONENT-DOCUMENT-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FLEET-PORTAL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
-        "TS-APP-TESTS-COMPONENT-PORTAL-CUSTOMER-BOOKING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-COST-REPORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
@@ -17274,14 +17291,18 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-E2E-LIVE-CUSTOMER-BOOKING-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-BOOK-APPOINTMENT-PAGE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PORTAL-CUSTOMER-BOOKING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-KIOSK-PHONE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-CONTROL-ROOM-HEALTH-GROUP-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-PACKAGES-CONTRACT-TEST-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-APPOINTMENT-SERVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-BOOKING-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
@@ -18162,7 +18183,8 @@
         "REL-INSURANCE-CLAIMS-JOB-CARD-ID",
         "REL-DAMAGE-ASSESSMENTS-JOB-CARD-ID",
         "REL-INSURANCE-REPAIR-AUTHORIZATIONS-JOB-CARD-ID",
-        "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID"
+        "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID",
+        "REL-JOB-GUIDE-STEPS-JOB-CARD-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -18180,6 +18202,7 @@
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-DASHBOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-PROFILE-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-DIAGNOSTIC-WRITE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
@@ -26237,6 +26260,36 @@
           "presentational": false
         },
         {
+          "property": "vehicleChecklistId",
+          "column": "vehicle_checklist_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checklistItemKey",
+          "column": "checklist_item_key",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "caption",
           "column": "caption",
           "type": "varchar",
@@ -26336,6 +26389,14 @@
             "orgId",
             "partWarrantyId"
           ]
+        },
+        {
+          "name": "workshop_photos_checklist_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "vehicleChecklistId"
+          ]
         }
       ],
       "primaryKey": [
@@ -26422,6 +26483,30 @@
           ],
           "referencesTable": "job_cards",
           "referencesColumn": "id"
+        },
+        {
+          "name": "workshop_photos_vehicle_checklist_fk",
+          "columns": [
+            "orgId",
+            "vehicleChecklistId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicleChecklists",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicleChecklists",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_checklist_id"
+          ],
+          "referencesTable": "vehicle_checklists",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -26439,7 +26524,8 @@
         "REL-WORKSHOP-PHOTOS-BRANCH-ID",
         "REL-WORKSHOP-PHOTOS-JOB-CARD-ID",
         "REL-WORKSHOP-PHOTOS-WALKAROUND-ID",
-        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID"
+        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID",
+        "REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -26999,6 +27085,21 @@
           "presentational": false
         },
         {
+          "property": "attentionCount",
+          "column": "attention_count",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "failCount",
           "column": "fail_count",
           "type": "integer",
@@ -27060,6 +27161,14 @@
         }
       ],
       "indexes": [
+        {
+          "name": "vehicle_checklists_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
         {
           "name": "vehicle_checklists_org_idx",
           "unique": false,
@@ -27183,7 +27292,9 @@
         "REL-VEHICLE-CHECKLISTS-JOB-CARD-ID",
         "REL-VEHICLE-CHECKLISTS-VEHICLE-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -64508,6 +64619,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "skills",
+          "column": "skills",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -64596,6 +64722,7 @@
         "TS-APP-TESTS-COMPONENT-REGISTRY-TECHNICIANS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECH-ASSIGN-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-SKILLS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-REPORTS-DOD-TEST-TSX",
         "TS-APP-TESTS-REGISTRY-APPOINTMENTS-TECHNICIAN-TEST-TSX",
@@ -64606,7 +64733,8 @@
         "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS",
-        "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS"
+        "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-SKILLS-TEST-TS"
       ]
     },
     {
@@ -73899,9 +74027,11 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-E2E-QUADRANTS-TECHNICIANPROFILE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-APP-SHELL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-BILABEL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-SERVICE-TRACKING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-JOB-DETAIL-DOD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
@@ -93538,9 +93668,123 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "stepItems",
+          "column": "step_items",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "warning",
+          "column": "warning",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "warningAr",
+          "column": "warning_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "valueRows",
+          "column": "value_rows",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "[]",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "tools",
+          "column": "tools",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "toolsAr",
+          "column": "tools_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "partNumber",
+          "column": "part_number",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "kb_procedures_org_id_id_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -93567,6 +93811,332 @@
       "relationshipsOut": [
         "REL-KB-PROCEDURES-ORG-ID",
         "REL-KB-PROCEDURES-BRANCH-ID"
+      ],
+      "relationshipsIn": [
+        "REL-JOB-GUIDE-STEPS-PROCEDURE-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-JOB-GUIDE-STEPS",
+      "property": "jobGuideSteps",
+      "table": "job_guide_steps",
+      "description": "A step of a repair guide ticked on a job card (0214), in the words it had. `created_by` ticked it; taking it back sets `deleted_at`.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "jobCardId",
+          "column": "job_card_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "procedureId",
+          "column": "procedure_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stepKey",
+          "column": "step_key",
+          "type": "varchar",
+          "via": null,
+          "length": "26",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stepText",
+          "column": "step_text",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "stepTextAr",
+          "column": "step_text_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "job_guide_steps_live_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "jobCardId",
+            "procedureId",
+            "stepKey"
+          ]
+        },
+        {
+          "name": "job_guide_steps_procedure_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "procedureId",
+            "createdAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "job_guide_steps_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "job_card_id"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "job_guide_steps_procedure_fk",
+          "columns": [
+            "orgId",
+            "procedureId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "kbProcedures",
+              "column": "orgId"
+            },
+            {
+              "table": "kbProcedures",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "procedure_id"
+          ],
+          "referencesTable": "kb_procedures",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-JOB-GUIDE-STEPS-ORG-ID",
+        "REL-JOB-GUIDE-STEPS-BRANCH-ID",
+        "REL-JOB-GUIDE-STEPS-JOB-CARD-ID",
+        "REL-JOB-GUIDE-STEPS-PROCEDURE-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,

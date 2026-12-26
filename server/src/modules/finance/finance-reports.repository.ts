@@ -375,7 +375,7 @@ export async function customerCash(
 /** The same money for a caller confined to one branch, by the branch of the
  *  invoice it settles rather than the branch of whoever took it.
  *
- *  `customer_cash_for_branch()` (`drizzle/0213`) reads it, because `r_branch`
+ *  `customer_cash_for_branch()` (`drizzle/0216`) reads it, because `r_branch`
  *  hides a payment taken elsewhere on this branch's invoice. It returns these
  *  two totals for the caller's own branch and nothing else. Money on account
  *  settles no invoice, so it stays with the branch that took it. */

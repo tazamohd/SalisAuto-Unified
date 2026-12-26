@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-PostgreSQL, accessed through Drizzle ORM. 303 tables, 5573 columns, 214 migrations.
+PostgreSQL, accessed through Drizzle ORM. 304 tables, 5599 columns, 217 migrations.
 
 ## Migrations
 
@@ -229,25 +229,28 @@ PostgreSQL, accessed through Drizzle ORM. 303 tables, 5573 columns, 214 migratio
 | `server/drizzle/0210_staff_certificates.sql` | — |
 | `server/drizzle/0211_training_sessions.sql` | — |
 | `server/drizzle/0212_workshop_card_accounts.sql` | — |
-| `server/drizzle/0213_customer_cash_by_invoice_branch.sql` | — |
+| `server/drizzle/0213_checklist_photos_and_attention.sql` | — |
+| `server/drizzle/0214_repair_guide_steps.sql` | — |
+| `server/drizzle/0215_technician_skills_and_efficiency_target.sql` | — |
+| `server/drizzle/0216_customer_cash_by_invoice_branch.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 333 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 333 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 52 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 333 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 334 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 334 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 53 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 334 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 283 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 284 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **512 of 932** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 420 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **516 of 937** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 421 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -408,8 +411,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `workshop_photos` | `workshop_photos_job_idx` | no | orgId, jobCardId |
 | `workshop_photos` | `workshop_photos_walkaround_idx` | no | orgId, walkaroundId |
 | `workshop_photos` | `workshop_photos_part_warranty_idx` | no | orgId, partWarrantyId |
+| `workshop_photos` | `workshop_photos_checklist_idx` | no | orgId, vehicleChecklistId |
 | `checklist_templates` | `checklist_templates_org_id_key` | yes | orgId, id |
 | `checklist_templates` | `checklist_templates_org_idx` | no | orgId, branchId, active |
+| `vehicle_checklists` | `vehicle_checklists_org_id_key` | yes | orgId, id |
 | `vehicle_checklists` | `vehicle_checklists_org_idx` | no | orgId, branchId, status |
 | `vehicle_checklists` | `vehicle_checklists_job_idx` | no | orgId, jobCardId |
 | `vehicle_walkarounds` | `vehicle_walkarounds_org_id_key` | yes | orgId, id |
@@ -792,6 +797,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `calibration_equipment` | `calibration_equipment_org_idx` | no | orgId, branchId, status |
 | `calibration_records` | `calibration_records_equipment_idx` | no | orgId, equipmentId, calibratedOn |
 | `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
+| `kb_procedures` | `kb_procedures_org_id_id_idx` | yes | orgId, id |
+| `job_guide_steps` | `job_guide_steps_live_idx` | yes | orgId, jobCardId, procedureId, stepKey |
+| `job_guide_steps` | `job_guide_steps_procedure_idx` | no | orgId, procedureId, createdAt |
 | `diag_stages` | `diag_stages_job_card_idx` | no | orgId, jobCardId |
 | `diag_findings` | `diag_findings_job_card_idx` | no | orgId, jobCardId |
 | `diag_parts` | `diag_parts_job_card_idx` | no | orgId, jobCardId |

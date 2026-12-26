@@ -7,7 +7,9 @@ import { expectShellAppBar, say } from '../shell-app-bar'
 /** RepairGuide, in all four theme x direction quadrants.
  *
  *  The boards are `RepairGuide{,.Mobile}.dc.html`; the screen is registered as
- *  `TechnicianKB` at `/technician-kb`. The library, search, torque, time and code are real `kbProcedures` data; the step checklist is a not-available panel, never drawn steps.
+ *  `TechnicianKB` at `/technician-kb`. The library, search, torque, time and code are `kbProcedures` data. Steps
+ *  and ticks live on the server, which this build has none of, so the checklist
+ *  is a not-available panel here; `e2e/live/repair-guide.spec.ts` ticks real ones.
  *
  *  Nothing is located by a translated label, and nothing is invented: on the
  *  demo build, where no API is configured, the screen shows its real
@@ -108,9 +110,12 @@ test.describe('RepairGuide — board regions', () => {
       await first.click()
       await expect(first).toHaveAttribute('aria-checked', 'true')
       const guide = page.getByRole('region', { name: say(lang, 'Repair guide') })
-      // The guide's own title heads the region (its first h2).
-      await expect(guide.getByRole('heading', { level: 2 }).first()).not.toHaveText(say(lang, 'Step checklist'))
-      await expect(guide.getByRole('heading', { level: 3, name: say(lang, 'Values and tools') })).toBeVisible()
+      // The guide's own title heads the page, above both columns.
+      await expect(page.locator('main').getByRole('heading', { level: 2 }).first()).toHaveText(
+        (await first.locator('span > span').first().textContent())!,
+      )
+      // The board's second column: the values card above the library.
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Values and tools') })).toBeVisible()
       await expectNotAvailable(page, lang, 'Step checklist', { within: guide })
       await expectNoEndpointText(page)
     } finally {
