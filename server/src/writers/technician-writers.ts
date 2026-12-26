@@ -10,6 +10,7 @@ import { technicianCreate, technicianUpdate } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { appointments, jobAssignmentOffers, jobCards, jobTimeEntries, technicians, timeClockEntries } from '../db/schema'
 import { orgDay } from '../db/org-timezone'
+import { lockTechnicianForRemoval } from '../db/technician-lock'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../db/tenant'
 import { conflict, ruleViolated } from '../http/errors'
 import { NOT_OPEN_STATUSES } from '../modules/technician-jobs/technician-jobs.repository'
@@ -100,6 +101,7 @@ export const TECHNICIAN_WRITERS: Record<string, Writer> = {
       return value
     },
     async beforeDelete({ tx, principal }, existing) {
+      await lockTechnicianForRemoval(tx, String(existing.id))
       const work = await liveWork(tx, principal, String(existing.id))
       if (work.length === 0) return
       const list = (lang: 'en' | 'ar') => work.map((kind) => `${kind[lang]}: ${kind.n}`).join(lang === 'ar' ? '، ' : ', ')

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1383,
-    "cases": 13181,
+    "suites": 1384,
+    "cases": 13188,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 989,
       "FINANCIAL_INTEGRITY": 917,
       "SECURITY": 365,
-      "UNIT_OR_API": 9591,
+      "UNIT_OR_API": 9598,
       "DATA_FIDELITY": 27,
       "CONTRACT": 766
     }
@@ -62752,6 +62752,78 @@
       "touchesRoles": [
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-REMOVAL-RACE-TEST-TS",
+      "file": "server/tests/technician-removal-race.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the removal comes first",
+        "the work comes first",
+        "an old booking of someone who has left"
+      ],
+      "cases": [
+        "refuses the clock-in, and leaves no shift open",
+        "refuses the job timer",
+        "refuses the assignment and its offer",
+        "refuses an edit of the job card that names them",
+        "refuses a booking, a changed booking and a series, in both languages",
+        "refuses the removal",
+        "opens a job card that waits for a technician, and can still be edited"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/time-clock/clock-in",
+          "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "POST",
+          "path": "/job-timer/start",
+          "norm": "job-timer/start"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${id}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/appointments/${await booking(null)}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": "DELETE",
+          "path": "/technicians/${tech.id}",
+          "norm": "technicians/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${id}/job-card",
+          "norm": "appointments/*/job-card"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {

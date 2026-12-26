@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1383 spec files containing 13181 test cases.
+1384 spec files containing 13188 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1005 | 9591 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1006 | 9598 | Handler behaviour, repository seam, presentation |
 | E2E | 156 | 989 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 85 | 917 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 67 | 766 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 469 | 5961 |
+| server | 470 | 5968 |
 | app | 688 | 5692 |
 | browser | 175 | 1121 |
 
@@ -1374,6 +1374,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 9 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |
 | `server/tests/technician-overview.test.ts` | UNIT_OR_API | 11 | manager, hr, technician, advisor |
 | `server/tests/technician-profile.test.ts` | UNIT_OR_API | 7 | technician, customer |
+| `server/tests/technician-removal-race.test.ts` | UNIT_OR_API | 7 | technician, manager |
 | `server/tests/technician-scope.test.ts` | UNIT_OR_API | 5 | technician, manager |
 | `server/tests/technician-skills.test.ts` | UNIT_OR_API | 7 | manager, technician, hr, owner |
 | `server/tests/technicians-write.test.ts` | UNIT_OR_API | 10 | owner, manager, technician, advisor, qc, frontdesk, parts, customer, hr |
