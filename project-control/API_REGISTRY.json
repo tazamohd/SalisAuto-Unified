@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1668,
+    "endpoints": 1670,
     "generated": 768,
-    "explicit": 900,
+    "explicit": 902,
     "unauthenticated": 37,
-    "withPermissionGuard": 1553,
+    "withPermissionGuard": 1555,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1664
+    "withTests": 1666
   },
   "collections": [
     {
@@ -39199,6 +39199,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
@@ -39235,6 +39236,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-APP-E2E-LIVE-RT6-TECHNICIAN-CLOCK-JOB-TIMER-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS"
@@ -39590,6 +39592,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
@@ -39720,6 +39723,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-EXPECTED-DURATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-ASSIGNMENT-RESPONSE-TEST-TS",
@@ -39865,6 +39869,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -40686,6 +40691,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-APP-E2E-LIVE-WF2-CHECK-IN-BECOMES-JOB-CARD-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
@@ -61296,6 +61302,7 @@
       ],
       "capability": "CAP-HR",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
         "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
         "TS-SERVER-TESTS-JOB-TIMER-TEST-TS",
         "TS-SERVER-TESTS-TIME-CLOCK-ATTENDANCE-TEST-TS",
@@ -70425,9 +70432,13 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "jobCard.expectedMinutes"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
+        "TS-SERVER-TESTS-TECHNICIAN-BOARD-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -70794,6 +70805,88 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKSHOP-TECHNICIANS-BOARD",
+      "method": "GET",
+      "path": "/api/v1/workshop/technicians/board",
+      "source": "server/src/routes/workshop-ops/technician-board.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "technicians",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "scope-refusal"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "technician-board.TechnicianBoard",
+        "technician-board.technicianBoard"
+      ],
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-BOARD-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKSHOP-UNASSIGNED-JOBS",
+      "method": "GET",
+      "path": "/api/v1/workshop/unassigned-jobs",
+      "source": "server/src/routes/workshop-ops/technician-board.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        },
+        {
+          "kind": "scope-refusal"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "jobCard.expectedMinutes",
+        "technician-board.UNASSIGNED_JOBS_LIMIT",
+        "technician-board.UnassignedJobs",
+        "technician-board.unassignedJobs"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-BOARD-TEST-TS"
       ]
     },
     {

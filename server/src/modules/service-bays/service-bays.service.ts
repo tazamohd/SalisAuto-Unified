@@ -13,6 +13,8 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { hasPermission } from '../../security/permissions'
+import { loadTimeClockPolicy } from '../../writers/writers'
 import * as repo from './service-bays.repository'
 
 export type { BayJobRow } from './service-bays.repository'
@@ -27,6 +29,21 @@ export async function bayBoard(tx: Tx, principal: Principal) {
    * evidence of a free one. */
   const partialView = principal.scope === 'own' || principal.scope === 'assigned'
   const board = await repo.bayBoardRows(tx)
+  const policy = await loadTimeClockPolicy(tx, principal.orgId)
+  /* A customer or supplier reads job cards through a portal, not the floor's
+   * timers, holds and bookings. */
+  const staff = principal.scope !== 'self' && principal.scope !== 'external'
+  const jobIds = staff ? board.flatMap((row) => (row.job_id ? [row.job_id] : [])) : []
+  const times = jobIds.length
+    ? await repo.jobTimes(tx, principal.orgId, jobIds, policy.maxShiftMinutes)
+    : []
+  const holds = jobIds.length ? await repo.openHolds(tx, principal.orgId, jobIds) : []
+  const bookings =
+    staff && !partialView && hasPermission(principal, 'appointments', 'v')
+      ? await repo.nextBookings(tx, principal.orgId, policy.timeZone)
+      : []
+  const timeOf = new Map(times.map((row) => [row.job_id, row]))
+  const bookingOf = new Map(bookings.map((row) => [row.bay_id, row]))
 
   const bays = board.map((row) => {
     const occupancy: Occupancy =
@@ -37,6 +54,8 @@ export async function bayBoard(tx: Tx, principal: Principal) {
           : partialView
             ? 'unknown'
             : 'free'
+    const time = row.job_id ? timeOf.get(row.job_id) : undefined
+    const next = bookingOf.get(row.id)
     return {
       id: row.id,
       code: row.code,
@@ -55,11 +74,22 @@ export async function bayBoard(tx: Tx, principal: Principal) {
             customer: row.customer_name,
             stage: row.stage,
             since: row.job_updated_at ? new Date(row.job_updated_at).toISOString() : null,
+            service: row.service,
+            expectedMinutes: row.expected_minutes === null ? null : Number(row.expected_minutes),
+            /* Work timed on the job, not time in the bay. Null when no timer
+             * was started. */
+            workedMinutes: time ? Number(time.minutes) : null,
+            timerRunning: time?.running ?? false,
+            holds: holds.filter((hold) => hold.job_id === row.job_id).map((hold) => hold.reason),
           }
         : null,
       /* The technician is the job's assignee. Null when the job is
        * unassigned — shown as such, not as a name. */
       technician: row.technician_id ? { id: row.technician_id, name: row.technician_name } : null,
+      /* The next booking that names this bay and is still to start today. */
+      nextBooking: next
+        ? { startMinute: Number(next.start_minute), vehicle: next.vehicle, customer: next.customer }
+        : null,
     }
   })
 

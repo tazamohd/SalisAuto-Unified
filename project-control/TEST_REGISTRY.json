@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1375,
-    "cases": 13101,
+    "suites": 1378,
+    "cases": 13127,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 987,
+      "E2E": 988,
       "FINANCIAL_INTEGRITY": 904,
       "SECURITY": 364,
-      "UNIT_OR_API": 9535,
-      "CONTRACT": 762,
+      "UNIT_OR_API": 9556,
+      "CONTRACT": 766,
       "DATA_FIDELITY": 23
     }
   },
@@ -2424,6 +2424,63 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-TECHNICIAN-BOARD-SPEC-TS",
+      "file": "app/e2e/live/technician-board.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "the board shows who is working on what, and hands an unassigned job over"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-in",
+          "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/job-timer/start",
+          "norm": "job-timer/start"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/${job._id}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop/bays/board",
+          "norm": "workshop/bays/board"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/jobs/${job._id}/bay",
+          "norm": "jobs/*/bay"
+        },
+        {
+          "method": null,
+          "path": "/service-bay-dashboard",
+          "norm": "service-bay-dashboard"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${waiting._id}",
+          "norm": "jobs/*"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-TECHNICIAN-MY-JOBS-SPEC-TS",
@@ -16680,13 +16737,24 @@
         "fixture build: lists a real bay without guessing that it is free",
         "live build: shows the server totals and who is in which bay",
         "names time-in-bay as unmeasured and a partial view as such",
-        "shows the loading state while the board is read, and the error state when it fails"
+        "shows the loading state while the board is read, and the error state when it fails",
+        "draws the server’s shift, utilisation and billing figures, and the count of every waiting job",
+        "prints a dash, never 0%, for a ratio with nothing to divide by",
+        "gives a reader without attendance the bays instead, and says no one’s state",
+        "shows each technician’s state, the time on the job and their efficiency",
+        "draws worked against expected time, a job over it, and one waiting for parts",
+        "says a free bay has no more bookings only to a reader who sees the bookings",
+        "tells a technician that unassigned jobs are not theirs to see, instead of “every job has one”",
+        "opens the assignment for one job at a time, and only for a role that may edit job cards"
       ],
-      "caseCount": 5,
+      "caseCount": 13,
       "touches": [],
       "touchesRoles": [
         "manager",
-        "technician"
+        "technician",
+        "advisor",
+        "parts",
+        "frontdesk"
       ]
     },
     {
@@ -29855,6 +29923,25 @@
         "never goes negative when a small total is spread over many weights"
       ],
       "caseCount": 15,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-TECHNICIAN-BOARD-TEST-TS",
+      "file": "packages/contract/test/technician-board.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "technicianBoardState",
+        "lateMinutes"
+      ],
+      "cases": [
+        "puts a break above the job timer, and the timer above being clocked in",
+        "calls leave only when nobody clocked in",
+        "counts from the earlier of the booked start and the promise",
+        "is null with no due time, or none passed by a whole minute"
+      ],
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": []
     },
@@ -61996,6 +62083,72 @@
       "touchesRoles": [
         "technician",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-BOARD-TEST-TS",
+      "file": "server/tests/technician-board.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "technicians board · what each person is doing",
+        "technicians board · the garage’s figures",
+        "technicians board · who sees what",
+        "jobs waiting for a technician",
+        "the bay board · what it says about the job"
+      ],
+      "cases": [
+        "states working, on break, available, on leave and off from the records",
+        "reads a forgotten clock-out as off and in need of correction, and ignores its timer",
+        "counts net minutes on the current job by the job timer’s pause rule",
+        "gives efficiency over the week’s finished jobs, and none where nothing was finished",
+        "works out shift counts, utilisation and billed against clocked",
+        "hides attendance and efficiency from a reader of the roster only",
+        "gives a technician no figure about the garage or a colleague",
+        "refuses a role without the roster, and shows another organization nothing",
+        "lists the most overdue first and counts the late ones",
+        "tells an own-scope reader that its list proves nothing",
+        "refuses a customer and keeps organizations apart",
+        "gives timed work against the expected duration, and the hold without its note",
+        "names the next booking still to start today, for a reader of appointments"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop/technicians/board",
+          "norm": "workshop/technicians/board"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/technicians/board",
+          "norm": "workshop/technicians/board"
+        },
+        {
+          "method": null,
+          "path": "/workshop/unassigned-jobs",
+          "norm": "workshop/unassigned-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/unassigned-jobs",
+          "norm": "workshop/unassigned-jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/bays/board",
+          "norm": "workshop/bays/board"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "parts",
+        "manager",
+        "advisor",
+        "accountant",
+        "customer",
+        "owner",
+        "qc"
       ]
     },
     {
