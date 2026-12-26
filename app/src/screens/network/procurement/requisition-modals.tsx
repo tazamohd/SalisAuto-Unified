@@ -23,6 +23,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { type RequisitionRow, type RequisitionLineRow } from '@/data/repository'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
+import { bilingualReason } from '@/lib/refusal-text'
 import {
   type RequisitionLineDraft,
   type NewRequisitionInput,
@@ -358,7 +359,7 @@ export function RequisitionDetailModal({
   onClose: () => void
   onChanged: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role, can } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -396,7 +397,8 @@ export function RequisitionDetailModal({
     } catch (error) {
       toast.show({
         title: t('Error'),
-        description: error instanceof Error ? error.message : t('The request failed.'),
+        description:
+          bilingualReason(error, rtl) ?? (error instanceof Error ? error.message : t('The request failed.')),
         error: true,
       })
     } finally {
@@ -436,7 +438,8 @@ export function RequisitionDetailModal({
     } catch (error) {
       toast.show({
         title: t('Error'),
-        description: error instanceof Error ? error.message : t('The request failed.'),
+        description:
+          bilingualReason(error, rtl) ?? (error instanceof Error ? error.message : t('The request failed.')),
         error: true,
       })
     } finally {

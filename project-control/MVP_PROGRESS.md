@@ -1,6 +1,6 @@
 # MVP progress — multi-agent programme (started 20 Dec 2026)
 
-**Last reviewed:** 2026-12-22
+**Last reviewed:** 2026-12-26
 
 Lead's tracking file for the "finish the SALIS AUTO MVP" programme: 60 of 164 audit scenarios
 passing at the start, target all 164 passing on staging, each with a test. The owner alone
@@ -11,41 +11,110 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status as checked on 2026-12-22 04:25 UTC. No lane 1 pull request has merged yet. "Green" means every
-repository check on that head passed (optional sweeps skipped). Main is at `7d53c89e7` (#532) and
-holds migration 0183 (from #538). Merged to main on 22 Dec so far: #538, #542, #537, #534, #545, #532.
+Status as checked on 2026-12-25 18:42 UTC. Main is at `8f288a344` (#560) and holds migrations up to
+0206. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
-**Every lane pull request below conflicts with main again**, in generated test and documentation
-registries only. Lane 1 was caught up three times on 22 Dec (to `4612b7351`, `fcac675ca`,
-`356091e5b`) and was green each time; #532 merged two minutes after the third. Each merge to main
-that adds a test re-conflicts every open branch that also adds one. A fourth catch-up waits for the
-owner's answer to question 15.
+**Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
+lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
+Merged on 24 and 25 Dec:
 
-| Lane | Work | PR | Head | Status | Migration now → at merge |
+| PR | What it did |
+|---|---|
+| #572, #510 | date-dependent job card tests; parts and purchasing |
+| #570, #573, #578 | composite tenant keys, ADR-009 (other session), and the schema notes that go with them |
+| #565, #574, #571, #577 | this file; a stale module count; the runtime test in the daily documentation job; the GitHub Pages deploy removed |
+| #509, #516 | VAT and statements; terms and overdue. #516 also makes a part's cost required when parts are imported |
+| #581 | a new invoice's due date starts from the organization's default payment term (other session) |
+| #580 | role limits can be set for `receiving` and `signonbehalf`; impersonation cannot be overridden (other session) |
+| #585 | invoices and ledger postings are dated by the workshop's own day, and Receivables lists only what can be paid (other session) |
+| #517 | supplier bills, expenses and bank opening balances, with six review findings fixed before the merge |
+| #582 | the due date starts from the customer's own payment term when there is one |
+| #588 | the payment, refund and journal forms open on the workshop's day; the receivables screen covers the whole register; a typed due date wins in the books; an invoice from an estimate takes its due date from the customer the estimate bills; an expense retry cannot record twice |
+| #587, #590 | this file |
+| #589 | signing in by phone asks for the authenticator code when the account has one (other session) |
+| #586 | role limits reach staff in every branch, and removing every permission from a role stays removed (other session) |
+| #591 | the pricing tools split out of #559: a part cannot be saved without a cost, Inventory finds and prices the parts that have none, and a script fills in costs from received purchase orders |
+| #592 | this file |
+| #555 | every staff login gets an employee record; an invited person is pending until they accept (merged 25 Dec) |
+| #556 | a payroll run can be filled from the staff list and its lines corrected on screen. Only an account that sees every branch can draft or post a run (merged 25 Dec) |
+| #557 | the accountant's dashboard gets what is owed and what is late from the server, on the workshop's own day (merged 25 Dec) |
+| #540 | bookings are linked to a real bay; new organizations start with bays and message templates; the release plan (merged 25 Dec) |
+| #558 | one command walks an organization through ZATCA sandbox onboarding (merged 25 Dec) |
+| #594 | this file (merged 25 Dec) |
+| #595 | how late money is gets counted on the workshop's own day (other session, merged 25 Dec) |
+| #596 | the database driver is upgraded so that a lost connection cannot crash the API (other session, merged 25 Dec) |
+| #527 | the workshop fixes: draft approval, the calendar and check-in boards, booking services and the quality check screen (other session, merged 25 Dec) |
+| #560 | the parts on a job come from its issued part requests, and the technician's Assigned count comes from the server (merged 25 Dec) |
+
+Several sessions work on this repository at the same time. On 24 Dec two of them built the same thing twice
+(#581 and the first version of #582, and the date fix in #585). Before starting an item, check the open pull
+requests and say in the pull request which audit ID it covers.
+
+| Lane | Work | PR | Head | Status | Migration |
 |---|---|---|---|---|---|
-| 1 | SMS retry | #491 | `c8c438dad` | green on this head; conflicts with main `7d53c89e7` | none |
-| 1 | One live invoice per job card | #496 | `4670e4647` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7` | 0184 → 0184 |
-| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | `8a9ac4062` | green on this head; conflicts with main `7d53c89e7` | 0184 → 0185 |
-| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | `58857ed57` | green on this head; conflicts with main `7d53c89e7`; the three review threads on `server/src/jobs/stuck-jobs.ts` were checked against the code on 22 Dec and are fixed with tests (threads left open on GitHub); a fourth thread (duplicate alert after a failed push) is not yet checked | 0184 → 0186 |
-| 1 | Release gates RB-09 and RB-11 | #493 | `abb88df0a` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7`; its RB-11 migration was identical to #538's and was removed | none |
-| 1 | ZATCA seller identity | #495 | `6c0d91ab4` | 14 checks passed, 1 running on this head; conflicts with main `7d53c89e7` | none |
-| 2 | Menus and permissions | #500 | `9a53e4940` | green on this head, draft, held at main `fcac675ca` until lane 1 lands; RM1 not done (ID undefined) | none |
-| 3 | Parts and purchasing | #510 | `379b9b91b` | green on this head, draft, held at main `fcac675ca` until lane 1 lands | none |
-| 4 | VAT and statements | #509 | | waiting for #496 to merge | none |
-| 4 | Terms and overdue | #516 | | waiting for #496 to merge | none |
-| 4 | Bills, expenses, bank | #517 | | waiting for #496 to merge | two migrations → 0187, 0188 |
-| 5a | Job card screens | new | | waiting for lanes 1 to 3 to merge | none expected |
-| 5b | Payroll and HR | new | | waiting for lanes 1 to 3 (and #511) to merge | to be assigned |
-| 6 | Small screens | #511 | `c2cb08ad6` | green on this head, draft, held at main `fcac675ca` until lane 1 lands | none |
-| 6 | Appointments, bays, seeding, sign-in follow-up | new | | scoped (FD2 and G7 already in #511; RD6, S2, G4 remain); starts after #511 | 0190 (renumber at merge) |
-| 7 | Outside services checklists, FI8 spec | new | | waiting for #495 and #491 to merge | none |
-| 8 | Live specs on staging | — | | waiting for the first staging deploy | none |
+| 1 | SMS retry | #491 | | merged 22 Dec | none |
+| 1 | One live invoice per job card | #496 | | merged 22 Dec | 0184 on main |
+| 1 | Unique plates, SKUs, +966 phones, vehicle links | #494 | | merged 22 Dec | 0185 on main |
+| 1 | Stage clock, no delete on delivered, stuck-jobs alert | #512 | | merged 22 Dec | 0186 on main |
+| 1 | Release gates RB-09 and RB-11 | #493 | | merged 22 Dec | none (RB-11 migration came from #538 as 0183) |
+| 1 | ZATCA seller identity | #495 | | merged 22 Dec | none |
+| 2 | Menus and permissions | #500 | | merged 22 Dec; RM1 not done (ID undefined) | none |
+| 3 | Parts and purchasing (3.1.1 to 3.7.2) | #510 | | merged 24 Dec | none |
+| 3 | Pricing tools: required part cost and cost backfill (3.3.1, 3.3.3) | #591 | | merged 24 Dec | none |
+| 3 | Part cost required by the database, vehicles in the workshop (3.3.4, 3.8.1) | #559 | `439b429f4` | open and marked ready; caught up with main on 25 Dec after #560 merged. **Not to be merged without a new request from the owner, and only once every existing part has a cost** | 0207, directly after main's last one |
+| 4 | VAT and statements | #509 | | merged 24 Dec | none |
+| 4 | Terms and overdue | #516 | | merged 24 Dec | none |
+| 4 | Bills, expenses, bank | #517 | | merged 24 Dec | 0192, 0193 and 0194 on main |
+| 4 | Default due date and the customer's own term (1.5.2) | #581, #582 | | merged 24 Dec | none |
+| 4 | Money dates on the workshop's day (1.5.2) | #585 | | merged 24 Dec | none |
+| 4 | Workshop-day forms, the whole receivables register, due dates from the billed customer (1.5.2) | #588 | | merged 24 Dec | none |
+| 4 | What is owed and what is late, on the accountant's dashboard (1.1.2, 1.2.1) | #557 | | merged 25 Dec. RAC4, 1.5.2, 1.6.1, 1.6.2 and 1.9.1 were already on main | none |
+| 5a | Job card screens (4.2.2, 4.3.1) [RT2] | #566, #560 | | #566 merged 22 Dec, #560 merged 25 Dec | 0206 on main |
+| 5b | Employee records for staff logins (5.1.1, 5.1.2) [RH7, T2] | #555 | | merged 25 Dec | none |
+| 5b | Payroll filled from the staff list (5.2.1 to 5.2.3) [RH10, WF6] | #556 | | merged 25 Dec | none |
+| 6 | Small screens | #511 | | merged 23 Dec | none |
+| 6 | Bookings linked to bays, organization defaults, release plan (6.1.3, 6.1.4, 6.2.1, 6.2.2, 7.3.1) [RD6, FD3, S2] | #540 | | merged 25 Dec. G4 (remember me) merged by another session in #562 | 0196 on main |
+| 7 | ZATCA sandbox onboarding command (7.1.2, 7.1.3) | #558 | | merged 25 Dec. The code is done; it has not been run against ZATCA, and the real run is the owner's | none |
+| 8 | Live specs on staging | — | | waiting for the staging deploy of lane 1 (audit rows G2, G3) | none |
 | 9 | Final audit of all 164 scenarios | — | | last | none |
-| — | Re-label six hand-kept data files as authored | #539 | `208c9767d` | green on this head, draft, held at main `fcac675ca` until lane 1 lands; permission files change in comments only; it also stops the generator emitting the six files and replaces `port-design-guards.test.ts` with `port-design-authored.test.ts` (owner to look at that replacement) | none |
-| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | designed (four PRs: K, R, C, T); waiting for the owner's charter and scope answers | 0190 to 0192 if built |
+| — | Re-label six hand-kept data files as authored | #539 | | merged 23 Dec | none |
+| — | Composite tenant keys, ADR-009 (other session) | #568, #570, #573, #578 | | merged 23 and 24 Dec | 0188 to 0191 on main |
+| — | Date-dependent job card tests | #572 | | merged 24 Dec | none |
+| — | Permission limits that did not apply (other session) | #586 | | merged 24 Dec; replaces #569, which was closed without merging | 0195 on main |
+| — | Phone sign-in asks for the authenticator code (other session) | #589 | | merged 24 Dec. #584 was the same fix and is closed as a duplicate | none |
+| — | Workshop fixes, boards and the quality check screen (other session) | #527 | | merged 25 Dec | 0197 to 0205 on main |
+| — | Workforce: KPI series, rotation, certifications, training sessions | not started | | being built since 26 Dec, all of it before launch (owner decision) | to be assigned |
 
-Not run locally after the 22 Dec catch-up: the full suites on any branch (CI ran them). Locally: type checks,
-the migration check and the documentation check on every branch, and two server test files on #512.
+**Two older permission faults are fixed on main by #586:** a role limit saved by someone who works in one branch now
+reaches staff in other branches, and removing every permission from a role in the bulk editor no longer puts the
+default back. Neither is on staging or production until main is deployed there.
+
+**To check before the next production step**
+
+- The tenant keys added by migrations 0188 to 0191 are `NOT VALID`. They apply to new and changed rows; rows already in
+  staging and production have not been checked for references that cross organisations. The owner has a read-only
+  query for staging that covers 0188 to 0190; no result has been recorded. It does not cover 0191.
+- Staging could not be read from here: two GitHub secrets holding its database addresses are cut short (DEF-092),
+  and staging deploys stop when the server's host key is checked. Both need the owner.
+- Existing ledger entries keep the dates they were posted with; #585 changes new ones only.
+- Since #588 a due date saved on an invoice is the one used in the books. Draft invoices that were already open for
+  customers on a payment term will post with the due date they were saved with, so review them before the release.
+- Parts without a cost have not been counted on staging or production. The steps are under "Migration numbers".
+- Two backfills are waiting for a deploy of main and have not been run on staging or production. Run them in `server/`.
+  Each lists what it would do and writes nothing until it is run again with `-- --apply`:
+  - `npm run db:backfill-staff-employees` gives existing staff logins an employee record (#555). A record it creates has
+    a salary of 0 until HR sets it, so a payroll run filled before then gives that person a zero line.
+  - `npm run db:backfill-org-defaults` gives organizations that have none the default bays and message templates (#540).
+- Migration 0196 (#540) links existing bookings to bays by name and prints how many matched. The rest keep their text.
+- The ZATCA sandbox run (#558) needs the owner's Fatoora portal access and a one-time code. It leaves the organization with
+  an active signing unit in that database, so use a test organization. The checklist is
+  `docs/gov-access/zatca-sandbox-onboarding.md`.
+
+The daily documentation job failed on 23 and 24 Dec on one toolchain test, a stale module count. #574 fixed that count,
+and the job passed on 25 Dec.
+
+The weekly staging backup drill has no successful run on record. The 25 Dec run failed because the database address in its
+GitHub secret is malformed, so no staging backup has been proved restorable. The owner has to enter that secret again.
 
 ## Decisions recorded
 
@@ -54,52 +123,98 @@ the migration check and the documentation check on every branch, and two server 
 - 2026-12-20: Declined work stays as it is.
 - 2026-12-20: the six hand-kept files under `app/src/data/generated/` are labelled authored
   rather than regenerated (#539).
+- 2026-12-24: the GitHub Pages deploy is removed (#577).
+- 2026-12-24: a part's cost is required when parts are imported (#516).
+- 2026-12-24: #582 is cut down to the customer's own payment term, because #581 had already merged the rest.
+- 2026-12-24: when someone types a due date, that date is used in the books too, ahead of the customer's payment
+  term (#588).
+- 2026-12-24: an invoice raised from an estimate takes its due date from the customer the estimate bills (#588).
+- 2026-12-25: accountants can still change the default payment term, as #516 left it (#557).
+- 2026-12-25: finished jobs are left out of the technician's Assigned count (#560).
+- 2026-12-25: the parts issued to a job stay visible to whoever the job is assigned to now, also when another
+  technician requested them (#560). This came from a review finding, not from an owner answer.
+
+Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
+
+- SMS goes through **Msegat**. A patch for it was written on 23 Dec outside this repository; the owner is to supply it.
+  The sender name still needs an attested letter.
+- ZATCA: a pilot workshop connects first, not Salisco. The workshop is not chosen yet.
+- Staffing: technician KPIs, rotation, certificates and training are all built before launch. HR records
+  certificates, with no check by an outside body.
+- Part requests (D-096): in a new workshop the owner, the manager and the storekeeper can approve them. Nobody approves
+  their own, and each workshop can change the list.
+- Card payment in the customer app is in the MVP and ready at launch. The provider is not chosen, and no new provider
+  connection is built until it is. This replaces the proposal in `decisions/DEC-MVP-PAYMENT.md`.
+- The iPhone and Android apps are both in the stores at launch.
+- Pay figures are hidden from managers on staff and payroll screens (root `DECISIONS.md`, D-1).
+- The value of declined work is hidden from technicians. The page itself stays.
+- A bank account's opening balance is hidden from staff limited to one branch.
+- Kept as they are: a retired payment term still sets due dates; ZATCA dates follow the Saudi day; the platform admin has
+  no Export on the four accounting screens; choosing Unassigned clears a typed technician name; the stuck-job alert
+  times stay at their defaults (D-223 to D-229).
+- The "parts have no cost" warning is removed only once a part's cost is required, so not before #559, which still waits
+  for its own request from the owner.
+- Database backups are kept for 30 days (D-160).
 
 ## Migration numbers
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
-be green in CI when its migration sits directly after main's last one. Every open branch
-therefore carries its migration as **0184** today (main holds 0183 since #538). #493 no longer
-adds one. The right-hand number above is the one it
-takes when merged in the suggested order; each branch renumbers after the one before it lands.
-#383 (OTP, passkey, PIN override) takes the next free number wherever the owner places it in
-the order. New work starts at 0190 and is marked "renumber at merge".
+be green in CI when its migration sits directly after main's last one. Main holds 0206 (#560). One migration is
+waiting: #559 carries **0207**, so the next free number for other work is **0208**. If another migration reaches main
+before #559 does, #559 has to be renumbered again.
+
+The migration in #559 makes a part's cost required. It must not be applied to a real database until every
+existing part has a cost. On each database, after a deploy of main that includes #591:
+
+1. Run `npm run db:backfill-part-costs` in `server/`. It writes nothing and lists the parts without a cost.
+2. Run `npm run db:backfill-part-costs -- --write` to fill in the costs that received purchase orders can prove. The
+   separate `--` is needed: without it npm keeps `--write` to itself and nothing is written.
+3. Set the remaining costs by hand on Inventory ("Show unpriced parts", then "Set cost"). Parts that belong to a
+   deleted organization cannot be reached there and need a direct database fix.
+4. Run step 1 again until its total line reads 0 priced, 0 without a price and 0 failed. A number above 0 under
+   "priced" in this run means costs were found but not written yet. Only at three zeros is #559 safe to merge.
+
+None of these steps has been run on staging or production yet.
 
 ## Suggested merge order for the owner
 
-1. #491, #496, #494, #512, #493, #495 (lane 1), then deploy main to staging and production
+1. Done on 22 Dec: #491, #496, #494, #512, #493, #495 (lane 1) and #500. Next: deploy main to staging and production
    (audit rows G2, G3).
-2. #500 (lane 2), #510 (lane 3), #511 (lane 6), #539 (re-label; it and #500 both touch
-   `app/src/data/generated/rbac.ts`, on different lines).
-3. #509, #516, #517 (lane 4). #510 and #516 both add path aliases to `app/tsconfig.json`,
-   `app/vite.config.ts` and `app/vitest.config.ts`; the second to merge resolves it by hand.
-4. Lanes 5a, 5b, the lane 6 follow-up, lane 7.
-5. Lane 9 final audit.
+2. Done on 24 Dec: #572, #510, #509, #516, #581, #580, #585, #517, #582, #589, #588, #586, #591.
+3. Done on 25 Dec: #555, #556, #557, #540, #558, #595, #596, #527, #560.
+4. Deploy main to staging, run the two backfills, then price the parts there (steps above).
+5. #559, only after the part costs are filled in on every real database.
+6. Lane 9 final audit.
 
 After each merge every other open lane merges main in and re-runs its checks.
 
 ## Questions waiting for the owner
 
-1. G4: wire "Remember me" to session length, or remove it? Today the box is never sent to the server.
+1. G4: wire "Remember me" to session length, or remove it? Answered by events: #562 made it keep a
+   longer session (merged 22 Dec).
 2. Confirm the merge order above, including where #383 lands relative to the lane 1 pull requests.
 3. #527 (workshop fixes FIX-004 to FIX-012) and #532 (appointments tests) are open and touch
-   lane 5a and lane 6 files. Do they merge before those lanes start?
+   lane 5a and lane 6 files. Do they merge before those lanes start? Answered by events:
+   #532 merged 22 Dec and #527 merged 25 Dec, before #560.
 4. Where are the audit source documents (12 Dec audit, 13 Dec gap list, 14 Dec build plan, the
    list of 164 scenarios)? They are not in the repository. RM1 and C8 have no definition anywhere.
 5. Another session pushed "Merge main" commits to #493, #494, #496 and #512 on 20 Dec without a
    session trailer. Is it yours? Two sessions on one branch reject each other's pushes.
 6. #510: the new refusal sentence says "choose today or a later date, then send the order", but
    only a draft can be edited and only an approved order can be sent. Make an approved order's
-   expected date editable, or change the sentence?
+   expected date editable, or change the sentence? Answered 22 Dec: editable. Done in #510
+   (`982c7504d`): an approved order may change its expected date and nothing else.
 7. #500: superadmin loses Export on four accounting screens (tax management, bank
    reconciliation, vehicle cost report, partners current account) because the export gate now
-   follows the permission matrix. Change the matrix, or accept?
+   follows the permission matrix. Change the matrix, or accept? Answered 26 Dec: accept.
 8. Technicians can open Declined work and see declined values and lost revenue, though estimate
-   prices are hidden from them elsewhere (not confirmed at runtime). Check and hide?
+   prices are hidden from them elsewhere (not confirmed at runtime). Check and hide? Answered 26 Dec: hide the values, keep the page.
 9. Workforce work: which charter does it count against (A007 and A015 are the closest), and is
    rotation, certifications and training sessions built now on main, on a new phase-2 branch, or
-   only the KPI series now? Are certificates recorded by HR only, or verified by an outside body?
-10. S2 says to seed "message templates" at organisation creation; no such table exists. What is meant?
+   only the KPI series now? Are certificates recorded by HR only, or verified by an outside body? Answered 26 Dec: all of it now, before launch;
+   recorded by HR only. The lead counts it against A007 and A015.
+10. S2 says to seed "message templates" at organisation creation; no such table exists. What is meant? Answered by
+    events: #540 seeds six message templates in Arabic and English.
 11. #510 has no charter of its own; A015 (frontend) or A007 (backend)?
 12. #539: the generator drops the `TriangleAlert` icon from the icon registry (already true on
     main). Fix the scan in a separate change, or accept the regenerated file?
@@ -107,7 +222,35 @@ After each merge every other open lane merges main in and re-runs its checks.
 14. Some commits on #495, #500 and #510 carry a trailer naming a model. Removing it needs a
     history rewrite, which the rules forbid. Leave as is?
 15. Merge lane 1 (#491, #496, #494, #512, #493, #495) before any more test-adding pull requests,
-    or keep re-catching-up every lane after each merge to main (one full CI run per branch each time)?
+    or keep re-catching-up every lane after each merge to main (one full CI run per branch each time)? Answered by events: lane 1 merged on 22 Dec.
+16. Lanes 3 to 7 now have pull requests from more than one session (#510 and #559 for parts and
+    purchasing; #509, #516, #517 and #557 for money). Which session owns each lane, and which pull
+    request is the one to merge? Partly settled: #510 and #559 cover different audit items; #510 merged 24 Dec
+    and #559 follows it. In lane 4, #509, #516 and #517 merged 24 Dec and #557 on 25 Dec.
+    Lanes 5b, 6 and 7 merged 25 Dec. #560 merged 25 Dec, so #559 is the only lane pull request left.
+17. #510: the agent that fixed the expected date reports two things it did not change: audit rows
+    for purchase order updates store timestamps as empty objects, and one purchase order lookup
+    relies on row-level security without an explicit tenant filter. Neither is confirmed. Look
+    into them in a separate change?
+18. #511: the user profile screen finds a branch's name from the first page of branches only, the
+    same fault fixed on the inventory screen. Fix it in #511 or separately?
+19. #511: choosing Unassigned on a booking that has only a typed technician name now clears that
+    name. Acceptable? Answered 26 Dec: yes.
+
+20. #585 dates the books by the organization's own time zone, while ZATCA's issue date is always the Saudi day. For an
+    organization outside Saudi time the two can differ. Keep it so? Answered 26 Dec: yes.
+21. A payment term that has been retired still sets the due date while it is the default or a customer's own term. Keep? Answered 26 Dec: yes.
+22. An invoice raised from an estimate bills the estimate's customer, while the suggested due date follows the job
+    card's customer. Follow the customer being billed? Answered 24 Dec: yes, done in #588.
+23. Staff limited to one branch can see a bank account's opening balance but not its current balance. Should they
+    see the opening balance? Answered 26 Dec: no, hide it.
+24. #559: the screen's "N parts have no cost" warning can never appear once its migration is applied. Keep or remove it?
+    The warning is on main since #591 and is needed until every part has a cost, so this can wait for #559. Answered 26 Dec: remove it, only once the cost is
+    required.
+25. Should an accountant still be able to change the default payment term? Answered 25 Dec: yes, keep it.
+26. Which provider takes card payments in the customer app? A Moyasar connection exists in the code and has never been run
+    against a real account; any other provider needs a new one. The owner opens the merchant account.
+27. Which workshop connects to ZATCA first?
 
 ## Staging results
 

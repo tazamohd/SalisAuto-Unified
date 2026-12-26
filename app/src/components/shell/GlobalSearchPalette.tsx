@@ -12,6 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { repository } from '@/data/repository'
 import { pushBackHandler } from '@/lib/back-stack'
+import { cycleFocus } from '@/lib/focusTrap'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 
@@ -263,6 +264,7 @@ export function GlobalSearchPalette({
   const [results, setResults] = useState<SearchResult[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
   const [recentSearches, setRecentSearches] = useState<string[]>(readRecent)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -348,6 +350,13 @@ export function GlobalSearchPalette({
     }
   }, [open])
 
+  /** Give focus back to whatever opened the palette, as `Modal` does. */
+  useEffect(() => {
+    if (!open) return
+    const opener = document.activeElement as HTMLElement | null
+    return () => opener?.focus()
+  }, [open])
+
   /** Android back closes the palette instead of navigating behind it. */
   useEffect(() => (open ? pushBackHandler(onClose) : undefined), [open, onClose])
 
@@ -375,6 +384,8 @@ export function GlobalSearchPalette({
   const selectRecent = useCallback(
     (term: string) => {
       setQuery(term)
+      // The button that was pressed leaves with the list it was in.
+      inputRef.current?.focus()
     },
     [],
   )
@@ -382,6 +393,10 @@ export function GlobalSearchPalette({
   /** Keyboard navigation. */
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        if (dialogRef.current) cycleFocus(dialogRef.current, e.nativeEvent)
+        return
+      }
       if (e.key === 'Escape') {
         e.preventDefault()
         onClose()
@@ -397,7 +412,9 @@ export function GlobalSearchPalette({
         setActiveIndex((i) => Math.max(i - 1, 0))
         return
       }
-      if (e.key === 'Enter') {
+      // Enter in the field opens the highlighted result. On a button it belongs
+      // to that button: a recent search, a result, or Close.
+      if (e.key === 'Enter' && e.target === inputRef.current) {
         e.preventDefault()
         if (results[activeIndex]) {
           selectResult(results[activeIndex])
@@ -437,6 +454,7 @@ export function GlobalSearchPalette({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t('Global Search')}
@@ -469,7 +487,7 @@ export function GlobalSearchPalette({
               type="button"
               onClick={onClose}
               aria-label={t('Close')}
-              className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors hover:text-heading"
+              className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors hover:text-heading focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
             >
               <Icon name="X" size={16} />
             </button>
@@ -493,7 +511,7 @@ export function GlobalSearchPalette({
                     key={term}
                     type="button"
                     onClick={() => selectRecent(term)}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg border-none bg-transparent px-2 py-2 text-start transition-colors hover:bg-salis-blue/[.04] focus-visible:bg-salis-blue/[.06] focus-visible:outline-none"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg border-none bg-transparent px-2 py-2 text-start transition-colors hover:bg-salis-blue/[.04] focus-visible:bg-salis-blue/[.06] focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
                   >
                     <Icon name="Clock" size={14} className="flex-shrink-0 text-muted" />
                     <span className="text-[13px] text-body">{term}</span>
@@ -527,8 +545,9 @@ export function GlobalSearchPalette({
                     data-active={globalIndex === activeIndex}
                     onClick={() => selectResult(result)}
                     onMouseEnter={() => setActiveIndex(globalIndex)}
+                    onFocus={() => setActiveIndex(globalIndex)}
                     className={cn(
-                      'flex w-full cursor-pointer items-center gap-3 border-none px-4 py-2.5 text-start transition-colors focus-visible:outline-none',
+                      'flex w-full cursor-pointer items-center gap-3 border-none px-4 py-2.5 text-start transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
                       globalIndex === activeIndex
                         ? 'bg-salis-blue/[.08]'
                         : 'bg-transparent hover:bg-salis-blue/[.04]',

@@ -32,9 +32,10 @@ import { percentOfBps } from '../compliance/taxIdentity'
  *  Every line on a card is read from an existing collection or endpoint;
  *  where the caller's role cannot read the source, the card still links but
  *  states no figure. The board's "Users & roles" card (its target,
- *  `SettingsRoles`, is still unsettled by T5) and "Price list & labour rates"
- *  card (no source located) are omitted, as are the board's per-card status
- *  chips, its integration toggles and message counts, the subscription price,
+ *  `SettingsRoles`, is still unsettled by T5) is omitted; its "Price list &
+ *  labour rates" card is "Services & prices", the priced list a booking picks
+ *  from (0204), since labour rates still have no source. Also omitted are the
+ *  board's per-card status chips, its integration toggles and message counts, the subscription price,
  *  billing-cycle tabs and "Upgrade". Recorded in
  *  `project-control/design-port/WAVE-0.md`, section 9. */
 
@@ -80,6 +81,7 @@ export function SettingsHubCards() {
 
   const branches = usePagedCollection('branches', { pageSize: 1 })
   const bays = usePagedCollection('serviceBays', { pageSize: 1 })
+  const services = usePagedCollection('serviceCatalog', { pageSize: 1 })
   const templates = usePagedCollection('documentTemplates', { pageSize: 1 }, { enabled: mayAdmin })
   const zatca = useQuery<ZatcaStatusView>({
     queryKey: ['zatca', 'status'],
@@ -92,18 +94,34 @@ export function SettingsHubCards() {
     enabled: organizationApi !== null,
   })
 
+  /* One card per thing the hub links to. The board drew a single "Branches
+   *  & bays" card, but it could only open one of the two, and the bays
+   *  screen was unreachable from here altogether: the card went to the branch
+   *  directory, so the bay board - the screen that shows which bay is free -
+   *  had no way in. The branch count and the bay count are separate facts
+   *  about separate screens, and each card now says which one it opens. */
   const branchLine: ReactNode = branches.data ? (
     <>
       <Num>{branches.data.page.total}</Num> {t('branches')}
-      {bays.data ? (
-        <>
-          {' · '}
-          <Num>{bays.data.page.total}</Num> {t('bays')}
-        </>
-      ) : null}
     </>
   ) : (
     t('Branches and service bays')
+  )
+
+  const bayLine: ReactNode = bays.data ? (
+    <>
+      <Num>{bays.data.page.total}</Num> {t('bays')}
+    </>
+  ) : (
+    t('Service Bays')
+  )
+
+  const serviceLine: ReactNode = services.data ? (
+    <>
+      <Num>{services.data.page.total}</Num> {t('services on the booking list')}
+    </>
+  ) : (
+    t('What a booking can pick, with its time and price')
   )
 
   const zatcaLine: ReactNode = zatca.data ? (
@@ -126,7 +144,11 @@ export function SettingsHubCards() {
 
   return (
     <section aria-label={t('Settings categories')} className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
-      <HubCard to="/branches" icon="Building2" title={t('Branches & bays')} line={branchLine} />
+      <HubCard to="/branches" icon="Building2" title={t('Branches')} line={branchLine} />
+      {/* The bay board: `Service-Bay-Dashboard`, registered at
+       *  `/service-bay-dashboard`. */}
+      <HubCard to="/service-bay-dashboard" icon="Warehouse" title={t('Bays')} line={bayLine} />
+      <HubCard to="/booking-services" icon="Wrench" title={t('Services & prices')} line={serviceLine} />
       <HubCard to="/zatca-settings" icon="FileCheck" title={t('E-invoicing')} line={zatcaLine} />
       <HubCard to="/templates" icon="FileCode" title={t('Message templates')} line={templateLine} />
       <HubCard

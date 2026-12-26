@@ -6,10 +6,9 @@ import { renderWithProviders } from './helpers/render'
 
 /** Workshop flow phase 5: quality control that is recorded.
  *
- *  The board draws a three-way result per item - OK, Monitor, Needs repair -
- *  and only «OK» records the item as passed. Monitor, Needs repair and an
- *  unanswered row are all «not passed» to the server (D-219), so that is what
- *  these tests drive and what the record carries.
+ *  The board draws one tick box per point. A tick is recorded as passed and
+ *  an empty box as not passed (D-219), so what the screen shows is what the
+ *  record carries. The road test and the notes go with either decision.
  *
  *  The attempt — what was checked, and the decision — is recorded on the
  *  server before the card moves, because the move out of QC reads it (D-219).
@@ -31,7 +30,7 @@ vi.mock('@/screens/workshop/api', async (importOriginal) => {
 })
 vi.mock('@/screens/workshop/useJobStage', () => ({
   useJobStage: () => ({
-    job: { id: 'JC-7', _id: '01JOB00000000000000000000Q', cust: 'Hind', veh: 'Lexus ES', svc: 'repair', st: 'in_progress', pr: 'medium', stage: 'qc' },
+    job: { id: 'JC-7', _id: '01JOB00000000000000000000Q', cust: 'Hind', veh: 'Lexus ES', svc: 'repair', st: 'in_progress', pr: 'medium', stage: 'qc', odometerKm: 48210 },
     loading: false,
     loadError: null,
     reload: () => undefined,
@@ -55,13 +54,8 @@ vi.mock('@/screens/workshop/useJobStage', () => ({
 
 const { WorkshopQC } = await import('@/screens/workshop/WorkshopQC')
 
-/** Answer one row the way the board does: the row's own three-way control. */
-const answer = async (label: string, result: 'OK' | 'Monitor' | 'Needs repair') =>
-  userEvent.click(
-    within(await screen.findByRole('radiogroup', { name: new RegExp(label) })).getByRole('radio', {
-      name: new RegExp(`^${result}`),
-    }),
-  )
+const tick = async (label: string) => userEvent.click(await screen.findByRole('checkbox', { name: label }))
+const notes = () => screen.getByRole('textbox', { name: /^Notes/ })
 
 const ITEMS = [
   { key: 'test_drive', label: 'Test Drive' },
@@ -79,8 +73,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await answer('Test Drive', 'OK')
-    await answer('Cleaned', 'OK')
+    await tick('Test Drive')
+    await tick('Cleaned')
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
@@ -90,7 +84,7 @@ describe('WorkshopQC recorded', () => {
         { key: 'cleaned', passed: true },
       ],
     })
-    expect(advance).toHaveBeenCalledWith('delivery', expect.objectContaining({ then: '/workshop-signature' }))
+    expect(advance).toHaveBeenCalledWith('delivery', expect.objectContaining({ then: '/workshop-delivery' }))
     expect(recordQcResult.mock.invocationCallOrder[0]!).toBeLessThan(advance.mock.invocationCallOrder[0]!)
   })
 
@@ -98,12 +92,12 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await answer('Cleaned', 'OK')
-    // Test Drive is left unanswered, which reaches the server as not passed.
+    await tick('Cleaned')
+    // Test Drive is left unticked, which reaches the server as not passed.
     const back = screen.getByRole('button', { name: /Return to Repair/ })
     expect(back).toBeDisabled()
 
-    await userEvent.type(screen.getByRole('textbox', { name: /Why does it go back to repair/ }), 'Brake judder on test drive')
+    await userEvent.type(notes(), 'Brake judder on test drive')
     await userEvent.click(back)
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
@@ -122,7 +116,7 @@ describe('WorkshopQC recorded', () => {
      * is the return the inspector just recorded, so the server's answer
      * changes at that moment - and only a screen that re-reads sees it. A
      * screen that kept the attempt it opened with would still show the pass,
-     * and "Ready for Delivery" would stay lit on a card that had just been
+     * and "Ready for delivery" would stay lit on a card that had just been
      * sent back to repair. */
     const PASS: QualityControlRow = {
       id: 'QC-PASS-01',
@@ -165,35 +159,43 @@ describe('WorkshopQC recorded', () => {
        * the chip above the checklist: a card with a pass on file is ready
        * for delivery, and stops being the moment the attempt says return. */
       expect(within(panel).queryByText('Return to Repair')).toBeNull()
-      expect(screen.getByText('Ready for Delivery')).toBeInTheDocument()
+      expect(screen.getByText('Ready for delivery')).toBeInTheDocument()
 
       await userEvent.type(
-        screen.getByRole('textbox', { name: /Why does it go back to repair/ }),
+        notes(),
         'Brake judder on test drive',
       )
       await userEvent.click(screen.getByRole('button', { name: /Return to Repair/ }))
 
       await waitFor(() => expect(within(panel).getByText('Return to Repair')).toBeInTheDocument())
-      expect(screen.queryByText('Ready for Delivery')).toBeNull()
+      expect(screen.queryByText('Ready for delivery')).toBeNull()
     } finally {
       list.mockRestore()
     }
   })
 
-  it('flips each row’s bilingual status chip with that row’s own answer', async () => {
+  it('counts the ticks, and moves the bar and each row’s chip with them', async () => {
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    // The garage's own two-item list replaces the standard six once it loads.
-    await waitFor(() => expect(screen.getAllByText('Pending · معلّق')).toHaveLength(2))
+    // The garage's own two points, not the standard seven.
+    expect(await screen.findAllByRole('checkbox')).toHaveLength(2)
+    const bar = screen.getByRole('progressbar', { name: 'QC progress' })
+    expect(bar).toHaveAttribute('aria-valuenow', '0')
+    expect(bar).toHaveAttribute('aria-valuemax', '2')
+    expect(screen.getByText('0 / 2')).toBeInTheDocument()
+    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(2)
+    expect(screen.getByText('Items remaining')).toBeInTheDocument()
 
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
-    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
-    expect(screen.getAllByText('Pending · معلّق')).toHaveLength(1)
+    await tick('Test Drive')
+    expect(bar).toHaveAttribute('aria-valuenow', '1')
+    expect(screen.getAllByText('Done · تم')).toHaveLength(1)
+    await tick('Cleaned')
+    expect(screen.getByText('2 / 2')).toBeInTheDocument()
+    expect(screen.getByText('Ready for delivery')).toBeInTheDocument()
 
-    // A row sent back is not pending, and does not read as passed either.
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^Needs repair/ }))
-    expect(screen.queryByText('Pending · معلّق')).toBeNull()
-    expect(screen.getAllByText('QC Pass · اجتياز الفحص')).toHaveLength(1)
+    // A tick can be taken back, and the verdict goes with it.
+    await tick('Cleaned')
+    expect(screen.getByText('Items remaining')).toBeInTheDocument()
   })
 
   it('moves nothing when the server refuses the record', async () => {
@@ -201,32 +203,17 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockRejectedValue(new RepositoryError('rule_violated', 'A pass needs every item passed.'))
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await answer('Test Drive', 'OK')
-    await answer('Cleaned', 'OK')
+    await tick('Test Drive')
+    await tick('Cleaned')
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(await screen.findByText('A pass needs every item passed.')).toBeInTheDocument()
     expect(advance).not.toHaveBeenCalled()
   })
-  it('keeps one choice per item, and moves it when another is picked', async () => {
-    renderWithProviders(<WorkshopQC />, { role: 'qc' })
-    const drive = await screen.findByRole('radiogroup', { name: /Test Drive/ })
-    const ok = within(drive).getByRole('radio', { name: /^OK/ })
-    const monitor = within(drive).getByRole('radio', { name: /^Monitor/ })
-    const repair = within(drive).getByRole('radio', { name: /^Needs repair/ })
 
-    await userEvent.click(ok)
-    expect(ok).toHaveAttribute('aria-checked', 'true')
-    await userEvent.click(repair)
-    expect(repair).toHaveAttribute('aria-checked', 'true')
-    expect(ok).toHaveAttribute('aria-checked', 'false')
-    expect(monitor).toHaveAttribute('aria-checked', 'false')
-  })
-
-  it('will not pass a card with an item on Monitor, and records nothing', async () => {
+  it('will not pass a card with a point unticked, and records nothing', async () => {
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^Monitor/ }))
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await tick('Cleaned')
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(await screen.findByText('Incomplete checklist')).toBeInTheDocument()
@@ -234,25 +221,69 @@ describe('WorkshopQC recorded', () => {
     expect(advance).not.toHaveBeenCalled()
   })
 
-  it('sends Monitor and Needs repair back as not passed, with the reason', async () => {
+  it('saves the road test and the notes with a pass', async () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^Needs repair/ }))
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^Monitor/ }))
-    // A Needs repair item changes the prompt under the reason box.
-    expect(screen.getByText('Items marked Needs repair go back with the reason you write here.')).toBeInTheDocument()
+    await tick('Test Drive')
+    await tick('Cleaned')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Distance' }), '6.4')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Odometer after' }), '48216')
+    await userEvent.type(notes(), 'No squeal under braking')
+    await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
-    await userEvent.type(screen.getByRole('textbox', { name: /Why does it go back to repair/ }), 'Pulls left')
-    await userEvent.click(screen.getByRole('button', { name: /Return to Repair/ }))
+    expect(recordQcResult).toHaveBeenCalledWith(
+      '01JOB00000000000000000000Q',
+      expect.objectContaining({ result: 'pass', notes: 'No squeal under braking', roadTestM: 6400, odometerAfterKm: 48216 }),
+    )
+  })
 
-    expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
-      result: 'return',
-      items: [
-        { key: 'test_drive', passed: false },
-        { key: 'cleaned', passed: false },
-      ],
-      notes: 'Pulls left',
+  it('holds both decisions while a road-test figure cannot be right', async () => {
+    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    await tick('Test Drive')
+    await tick('Cleaned')
+    await userEvent.type(notes(), 'Pulls left')
+    const odometer = screen.getByRole('textbox', { name: 'Odometer after' })
+    const approve = screen.getByRole('button', { name: /Approve QC/ })
+    const back = screen.getByRole('button', { name: /Return to Repair/ })
+
+    // 48,210 km at check-in: the car cannot come back from a drive with less.
+    await userEvent.type(odometer, '48209')
+    expect(screen.getByText('Below the reading at check-in.')).toBeInTheDocument()
+    expect(odometer).toBeInvalid()
+    expect(approve).toBeDisabled()
+    expect(back).toBeDisabled()
+
+    await userEvent.clear(odometer)
+    await userEvent.type(screen.getByRole('textbox', { name: 'Distance' }), '6.45')
+    expect(screen.getByText('Enter kilometres, for example 6.4.')).toBeInTheDocument()
+    expect(approve).toBeDisabled()
+
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Distance' }))
+    expect(approve).toBeEnabled()
+    expect(back).toBeEnabled()
+  })
+
+  it('shows an error with a retry when the checklist cannot be read, never the standard points', async () => {
+    fetchQcChecklist.mockRejectedValue(new Error('offline'))
+    renderWithProviders(<WorkshopQC />, { role: 'qc' })
+    expect(await screen.findByText('Could not load the checklist')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    await userEvent.type(notes(), 'Pulls left')
+    expect(screen.getByRole('button', { name: /Return to Repair/ })).toBeDisabled()
+
+    fetchQcChecklist.mockResolvedValue({ configured: true, items: ITEMS })
+    await userEvent.click(screen.getByRole('button', { name: /retry|again/i }))
+    expect(await screen.findAllByRole('checkbox')).toHaveLength(2)
+  })
+
+  it('shows the garage’s Arabic wording first in Arabic, and one line when it gave none', async () => {
+    fetchQcChecklist.mockResolvedValue({
+      configured: true,
+      items: [{ key: 'torque', label: 'Wheel torque set', labelAr: 'عزم العجلات' }, { key: 'zz', label: 'Zz only' }],
     })
-    expect(advance).toHaveBeenCalledWith('repair', { reason: 'returned to repair by qc: Pulls left' })
+    renderWithProviders(<WorkshopQC />, { role: 'qc', language: 'ar' })
+    expect(await screen.findByRole('checkbox', { name: 'عزم العجلات' })).toBeInTheDocument()
+    expect(screen.getByText('Wheel torque set')).toBeInTheDocument()
+    expect(screen.getAllByText('Zz only')).toHaveLength(1)
   })
 })

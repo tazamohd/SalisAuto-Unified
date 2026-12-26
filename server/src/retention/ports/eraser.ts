@@ -38,7 +38,7 @@
  *  record" and "nothing was due" are different answers, and a caller that
  *  cannot tell them apart would report the wrong one to an administrator.
  */
-import { sql } from 'drizzle-orm'
+import { sql, type SQL } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   RETENTION_EXEMPT_MESSAGE,
@@ -123,6 +123,15 @@ export interface DataClassEraser {
    *
    *  Retention never reads it: an age-based sweep needs no subject. */
   readonly subjectColumn: string | null
+  /** The rows belonging to these customers, where `subjectColumn` does not hold
+   *  the customer's id itself (it is a job card's). Without it a row already
+   *  erased for the person would be reported as never held. */
+  readonly subjectPredicate?: (subjectIds: readonly string[]) => SQL
+  /** A file a retention policy archived for these customers. The ledger already
+   *  lists the row, so `plan` leaves it out; a person's own request must still
+   *  reach it. Returns how many there are, and with `apply` queues them for
+   *  deletion. */
+  readonly archivedFiles?: (tx: Tx, subjectIds: readonly string[], apply: boolean) => Promise<number>
   /** Which rows are due, excluding any this eraser has already handled.
    *  Writes nothing. */
   plan(tx: Tx, selector: ErasureSelector): Promise<ErasurePlan>

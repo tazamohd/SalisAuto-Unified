@@ -27,7 +27,6 @@ import type { Database } from '../db/client'
 import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
-import { riyadhToday } from '../modules/payables/payables.service'
 import { requirePermission } from '../security/permissions'
 import * as receivables from '../modules/receivables/receivables.service'
 
@@ -53,9 +52,10 @@ export function registerReceivablesRoutes(app: FastifyInstance, deps: Receivable
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     const query = parseQuery(agingQuery, request.query)
-    const asOf = query.asOf ?? riyadhToday()
 
-    return withTenant(deps.db, principal, (tx) => receivables.agingOnSide(tx, query.side, asOf))
+    return withTenant(deps.db, principal, (tx) =>
+      receivables.agingOnSide(tx, principal.orgId, query.side, query.asOf),
+    )
   })
 
   /** One partner's movement on the reconcilable accounts, with a running
@@ -71,11 +71,3 @@ export function registerReceivablesRoutes(app: FastifyInstance, deps: Receivable
     return withTenant(deps.db, principal, (tx) => receivables.partnerLedgerFor(tx, query))
   })
 }
-
-/* Exported for the test that holds the route's as-of default to the Riyadh
- * calendar date rather than the runner's. "How late is this document?" is
- * asked in the workshop's own calendar, which observes no daylight saving;
- * UTC would move every document a day late for three hours each evening.
- * The function is the payables module's own — one Riyadh "today" for both
- * sides of the ledger. */
-export { riyadhToday }

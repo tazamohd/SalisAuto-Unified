@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-26",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -11,22 +11,23 @@
     }
   },
   "totals": {
-    "screens": 471,
-    "endpoints": 1572,
+    "screens": 474,
+    "endpoints": 1652,
     "byDeliveryClass": {
-      "DONE": 410,
+      "DONE": 412,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 9,
-      "FUTURE": 24
+      "FUTURE": 24,
+      "MVP GAP": 1
     },
     "byScopeClass": {
-      "MVP": 304,
+      "MVP": 307,
       "FULL": 139,
       "REFERENCE": 28
     },
     "byCapability": {
       "CAP-IDENTITY": 30,
-      "CAP-PLATFORM": 57,
+      "CAP-PLATFORM": 59,
       "CAP-AI": 22,
       "CAP-WORKSHOP": 51,
       "CAP-GOVERNANCE": 8,
@@ -39,14 +40,14 @@
       "CAP-PORTALS": 42,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
-      "CAP-HR": 21,
+      "CAP-HR": 22,
       "CAP-BILLING": 13,
       "CAP-WEBSITE": 43,
       "CAP-PROCUREMENT": 17
     },
     "bySurface": {
       "auth": 30,
-      "app": 345,
+      "app": 348,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -58,13 +59,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 471,
-      "attributed": 471,
+      "total": 474,
+      "attributed": 474,
       "ok": true
     },
     "endpoints": {
-      "total": 1572,
-      "attributed": 1572,
+      "total": 1652,
+      "attributed": 1652,
       "ok": true
     },
     "surfaces": [
@@ -1145,7 +1146,7 @@
       "screenId": "D-Expenses",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expenses",
       "domain": "accounting",
       "accountAbilityOwner": "12",
@@ -4110,6 +4111,22 @@
       "journeys": []
     },
     {
+      "screenId": "D-Booking-Services",
+      "capability": "CAP-PLATFORM",
+      "surface": "app",
+      "module": "settings",
+      "route": "/booking-services",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "CORE",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
       "screenId": "D-Floor-Board",
       "capability": "CAP-WORKSHOP",
       "surface": "app",
@@ -4408,6 +4425,38 @@
       "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "CORE",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Certifications",
+      "capability": "CAP-HR",
+      "surface": "app",
+      "module": "hr",
+      "route": "/certifications",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "MINIMUM_MECHANICS",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-My-Training",
+      "capability": "CAP-PLATFORM",
+      "surface": "app",
+      "module": "dashboard",
+      "route": "/my-training",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "IMPLEMENTED",
+      "dataBacked": false,
+      "deliveryClassification": "MVP GAP",
       "scopeClass": "MVP",
       "slice": "CORE",
       "sliceScope": "MVP_REQUIRED",
@@ -6755,7 +6804,7 @@
       "screenId": "F-164",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expense-tracking",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",
@@ -6771,7 +6820,7 @@
       "screenId": "F-165",
       "capability": "CAP-ACCOUNTING",
       "surface": "app",
-      "module": "accounting",
+      "module": "expenses",
       "route": "/expenses-management",
       "domain": "featuremap",
       "accountAbilityOwner": "08–17",

@@ -1,7 +1,7 @@
-/** Reads an import file for one entity: the contract's RFC 4180 reader, then
- *  the header check. Shared by the generic judge (`routes/data-import.ts`) and
- *  the service-package judge (`./canned-jobs.ts`), so both refuse a malformed
- *  file and an unknown column in the same words.
+/** What the generic judge (`data-import.service.ts`) and the service-package
+ *  judge (`canned-jobs.ts`) share: reading the file — the contract's RFC 4180
+ *  reader, then the header check — and the refusal of a real run whose file
+ *  has problems. One copy, so both answer in the same words.
  */
 import {
   CsvParseError,
@@ -12,7 +12,7 @@ import {
   type CsvDocument,
   type ImportSpec,
 } from '@salis/contract'
-import { badRequest } from '../../http/errors'
+import { ApiError, badRequest } from '../../http/errors'
 
 export function readImportFile(spec: ImportSpec, csv: string): CsvDocument {
   let doc: CsvDocument
@@ -30,4 +30,12 @@ export function readImportFile(spec: ImportSpec, csv: string): CsvDocument {
     )
   }
   return doc
+}
+
+/** The 422 a real run answers with when any row has a problem. */
+export function validationFailed(errorCount: number, rows: number): ApiError {
+  return new ApiError(
+    'validation_failed',
+    `${errorCount} problem(s) in ${rows} row(s); nothing was imported. Run a dry run to see each one.`,
+  )
 }

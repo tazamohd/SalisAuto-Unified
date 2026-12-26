@@ -10,13 +10,13 @@
 
 # API — vehicles
 
-**Status:** GENERATED · **Sources as of:** 2026-12-17 · 135 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 135 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/document-expiries` | vehicles:v | token | — | — | 3 | `server/src/routes/document-expiry.ts` |
-| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
+| GET | `/api/v1/document-expiries` | vehicles:v | token | — | — | 4 | `server/src/routes/document-expiry.ts` |
+| POST | `/api/v1/document-expiries/:id/acknowledge` | vehicles:e | token | — | — | 2 | `server/src/routes/document-expiry.ts` |
 | GET | `/api/v1/document-expiry/settings` | vehicles:v | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | PUT | `/api/v1/document-expiry/settings` | vehicles:e | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e | token | — | — | 2 | `server/src/routes/document-expiry.ts` |
@@ -113,7 +113,7 @@
 | POST | `/api/v1/vehicle-driver-documents` | vehicles:c | token | — | — | 2 | `server/src/routes/document-verification.ts` |
 | POST | `/api/v1/vehicle-driver-documents/:id/verify` | vehicles:e | token | — | — | 1 | `server/src/routes/document-verification.ts` |
 | POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | vehicles:e | token | — | — | 1 | `server/src/routes/document-verification.ts` |
-| GET | `/api/v1/vehicle-health` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-health.ts` |
+| GET | `/api/v1/vehicle-health` | vehicles:v | token | — | — | 2 | `server/src/routes/vehicle-health.ts` |
 | GET | `/api/v1/vehicle-parties` | vehicles:? | token | `vehicleParties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/vehicle-parties` | vehicles:? | token | `vehicleParties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicle-parties/:id` | vehicles:? | token | `vehicleParties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

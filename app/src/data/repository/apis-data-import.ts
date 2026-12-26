@@ -7,11 +7,9 @@
  *  create schema into the first paint. `customer-app-contract-parity.test.ts`
  *  fails on any drift, so the screen still cannot offer a column the server
  *  refuses. */
-import type { GenericImportEntity, OdooImportEntity, OdooImportResult } from '@contract'
+import type { OdooImportEntity, OdooImportResult, TemplateImportEntity } from '@contract'
 
-/* Service packages (canned-jobs): one row is one line of a package, not a
- * record, so it is not a generic import entity but the route accepts it. */
-export type ImportEntityKey = GenericImportEntity | 'canned-jobs'
+export type ImportEntityKey = TemplateImportEntity
 export type OdooImportEntityKey = OdooImportEntity
 export type { OdooImportResult }
 

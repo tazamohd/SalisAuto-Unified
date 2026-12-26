@@ -5,6 +5,7 @@
 import { checkTemplatePlaceholders, type TemplateKind, parseWorkflowSteps } from '@salis/contract'
 import * as s from '../../db/schema'
 import { count, meta, sarString } from '../../present'
+import { inspectorNameOfRow, withInspectorNames } from '../derive'
 import { define, type CollectionDef } from '../types'
 
 export const OPERATIONS_COLLECTIONS: readonly CollectionDef[] = [
@@ -295,6 +296,7 @@ export const OPERATIONS_COLLECTIONS: readonly CollectionDef[] = [
     sortable: ['createdAt', 'status'],
     filterable: ['status', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'desc' },
+    augment: withInspectorNames,
     present: (row) => ({
       ...meta(row),
       id: row.id,
@@ -302,11 +304,15 @@ export const OPERATIONS_COLLECTIONS: readonly CollectionDef[] = [
       status: row.status,
       passed: row.passed,
       inspectedBy: row.inspectedBy ?? null,
+      inspectedByName: inspectorNameOfRow(row),
       inspectedAt: row.inspectedAt ? new Date(row.inspectedAt as string | Date).toISOString() : null,
       notes: row.notes ?? '',
       /* Workshop flow phase 5 (0144): what was checked, and the decision. */
       checklist: row.checklist ?? [],
       result: row.result ?? null,
+      /* The road test (0205): null when none was recorded, never a zero. */
+      roadTestM: row.roadTestM ?? null,
+      odometerAfterKm: row.odometerAfterKm ?? null,
     }),
   }),
 

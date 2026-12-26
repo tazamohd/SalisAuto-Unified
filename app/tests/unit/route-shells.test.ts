@@ -24,6 +24,7 @@ import { entryOf, type DomainScreens } from '@/screens/registry'
 import * as portals from '@/screens/domains/portals'
 import * as website from '@/screens/domains/website'
 import * as workshop from '@/screens/domains/workshop'
+import * as workshopOps from '@/screens/domains/workshop-ops'
 import * as accounting from '@/screens/domains/accounting'
 import * as crm from '@/screens/domains/crm'
 import * as hr from '@/screens/domains/hr'
@@ -36,6 +37,7 @@ const BARRELS: Record<string, { SCREENS: DomainScreens }> = {
   portals,
   website,
   workshop,
+  workshopOps,
   accounting,
   crm,
   hr,

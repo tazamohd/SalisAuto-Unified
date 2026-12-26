@@ -7,14 +7,13 @@ import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { MobileCard, MobileCardHeader, MobileList } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
-import { Money } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
+import { useRecord, queryKeys } from '@/data/useCollection'
 import { isLive, jobTimerApi } from '@/data/repository'
 import { formatDate } from '@/lib/format'
 import { formatHm, useServerClock } from './technician/time-clock-parts'
@@ -25,8 +24,10 @@ import {
   transitionJob,
 } from '@/screens/workshop/api'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { IssuedPartRows, issuedPartsFailure, useIssuedParts } from '@/screens/workshop/issued-parts'
 /* ── CC-03: accept, reject or ask for a change on the offer ── */
 import { TechnicianAssignmentActions } from '@/screens/workshop/AssignmentOffer'
+import { bilingualReason } from '@/lib/refusal-text'
 import { TechnicianRepairPanel } from './TechnicianRepairPanel'
 /* ── end CC-03 ── */
 
@@ -70,11 +71,6 @@ export function TechnicianPortalJobDetail() {
   const jobs = useRecord('jobs', requested)
   const job = jobs.data as JobRow | undefined
 
-  /* Billing is read inside `<BilledParts>`, mounted only for roles that hold
-   * `invoices: v` — the technician role does not, and mounting the query anyway
-   * would fire a guaranteed 403 on every visit. */
-  const mayseeBilling = can('invoices', 'v')
-
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState<{ message: string; refused: boolean } | null>(null)
 
@@ -93,7 +89,7 @@ export function TechnicianPortalJobDetail() {
     try {
       await transitionJob(job._id ?? job.id, to, reason)
     } catch (cause) {
-      const message = transitionFailureMessage(cause, t('The stage could not be changed.'))
+      const message = bilingualReason(cause, rtl) ?? transitionFailureMessage(cause, t('The stage could not be changed.'))
       setFailure({ message, refused: isRefusal(cause) })
       toast.show({ title: t('Job Detail'), description: message, error: true })
       setSaving(false)
@@ -200,13 +196,11 @@ export function TechnicianPortalJobDetail() {
     </>
   )
 
-  const partsBody = mayseeBilling ? (
-    <BilledParts jobRef={job._id ?? ''} />
-  ) : (
-    <p className="text-xs text-muted">
-      {t('Billed parts are visible to the office — your role cannot read invoices.')}
-    </p>
-  )
+  /* The parts the workshop was issued for this job — the requests the
+   * storekeeper handed over. Not the invoice's lines: an invoice line is what
+   * was *billed*, and the technician role may not read the invoice at all. A
+   * part request carries no price, so there is nothing here to withhold. */
+  const partsBody = <IssuedParts jobRef={job._id ?? job.id ?? ''} />
 
   return (
     <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-4">
@@ -412,43 +406,29 @@ export function TechnicianPortalJobDetail() {
   )
 }
 
-/** Parts billed to this job, through its invoice — the same two links the API
- *  models that `workshop/JobDetail` reads. A separate component so the queries
- *  exist only for roles allowed to make them. */
-function BilledParts({ jobRef }: { jobRef: string }) {
+/** The parts the workshop was issued for this job — the part requests the
+ *  storekeeper issued to the workshop, read from the job card itself.
+ *
+ *  Not the invoice's lines. An invoice line is what was *billed* — it may
+ *  carry a markup and it may sit on another job — while an issued request is
+ *  what was handed over. A part request carries no price, so the technician
+ *  may read this without reading the invoice. */
+function IssuedParts({ jobRef }: { jobRef: string }) {
   const { t } = usePreferences()
-  const invoices = useCollection('invoices', { filter: { jobCardId: jobRef } })
-  const invoice = invoices.data?.[0] as { _id?: string } | undefined
-  const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
-  const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
+  const issued = useIssuedParts(jobRef)
 
-  if (invoices.isLoading || lines.isLoading) return <Loading inline label="Loading parts..." />
-  if (parts.length === 0) {
+  if (issued.isLoading) return <Loading inline label="Loading parts..." />
+  const failure = issuedPartsFailure(issued)
+  if (failure) return failure
+  if ((issued.data?.rows.length ?? 0) === 0) {
     return (
       <p className="text-xs text-muted">
-        {t('Parts appear here once they are billed to this job card.')}
+        {t('Parts appear here once they are issued to this job card.')}
       </p>
     )
   }
-  return (
-    <ul className="m-0 flex list-none flex-col p-0">
-      {parts.map((part, index) => (
-        <li
-          key={part._id ?? `${part.part}-${index}`}
-          className="flex items-center gap-2 border-b border-border py-1.5 text-xs last:border-b-0"
-        >
-          <span className="min-w-0 flex-1 truncate text-body">{part.desc}</span>
-          <span className="font-mono text-xs text-muted" dir="ltr">
-            {part.part}
-          </span>
-          <Money sar={part.unit} className="font-semibold text-heading" />
-        </li>
-      ))}
-    </ul>
-  )
+  return <IssuedPartRows rows={issued.data?.rows ?? []} />
 }
-
-type LineRow = RowOf<'invoiceLines'> & { _id?: string }
 
 const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 

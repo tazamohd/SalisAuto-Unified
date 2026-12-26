@@ -12,6 +12,12 @@
  *  would either bypass the rule that makes the record trustworthy or re-run it
  *  row by row with none of the context the rule was written for.
  *
+ *  **Service packages are the one exception** (`canned-jobs`). A package has
+ *  line items and a price, but no lifecycle and no VAT of its own, so its file
+ *  carries one row per labour fee or part and the rows sharing a `name` are one
+ *  package. The file never states the price: the server sums the lines, with
+ *  the service `POST /canned-jobs` uses.
+ *
  *  **The columns are the create schema's field names**, not the export's. The
  *  export (`GET /{collection}/export`) serves the *presented* row — formatted
  *  labels such as `"1,840 SAR"` and derived counts such as `vehicles` — which is
@@ -129,6 +135,7 @@ export const cannedJobImportRow = z
   })
   .strict()
 export type CannedJobImportRow = z.infer<typeof cannedJobImportRow>
+
 export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
   customers: {
     entity: 'customers',
@@ -278,10 +285,6 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
     ],
     schema: towProviderCreate.strict(),
   },
-  /* Finance F1-08. The columns are Odoo's own export headers, matched case-
-   * and whitespace-insensitively (`checkOdooHeaders`); the schema is the typed
-   * row the Odoo reader produces, and `module` is the grant a dry run needs
-   * (a real run needs `admin:c` on top, as every import does). */
   /* Service packages: one row is one line of a package; the rows sharing a
    * name are one package (`groupCannedJobImportRows`). */
   [CANNED_JOB_IMPORT_ENTITY]: {
@@ -302,7 +305,12 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
       { name: 'partSku', kind: 'text' },
     ],
     schema: cannedJobImportRow,
-  },  'odoo-accounts': {
+  },
+  /* Finance F1-08. The columns are Odoo's own export headers, matched case-
+   * and whitespace-insensitively (`checkOdooHeaders`); the schema is the typed
+   * row the Odoo reader produces, and `module` is the grant a dry run needs
+   * (a real run needs `admin:c` on top, as every import does). */
+  'odoo-accounts': {
     entity: 'odoo-accounts',
     module: 'accounting',
     columns: ODOO_ACCOUNT_COLUMNS.map((c) => ({ name: c.name, kind: 'text' as const })),
@@ -437,7 +445,6 @@ export function validateImportRow(
   return { input: parsed.data as Record<string, unknown>, lookups, errors: [] }
 }
 
-
 /* ───────────────────────────────────────────── service packages (canned jobs) */
 
 /** One validated row of a service-package file and the line it started on. */
@@ -494,22 +501,20 @@ export function groupCannedJobImportRows(lines: readonly CannedJobImportLine[]):
 } {
   /* Keyed without regard to letter case: "Oil change" and "oil change" are one
    * service, named as its first row spells it. */
-  const byKey = new Map<string, CannedJobImportLine[]>()
+  const byName = new Map<string, CannedJobImportLine[]>()
   for (const entry of lines) {
     const key = entry.row.name.toLowerCase()
-    byKey.set(key, [...(byKey.get(key) ?? []), entry])
-  }
-  const byName = new Map<string, CannedJobImportLine[]>()
-  for (const rows of byKey.values()) {
-    const first = rows[0]
-    if (first) byName.set(first.row.name, rows)
+    const rows = byName.get(key)
+    if (rows) rows.push(entry)
+    else byName.set(key, [entry])
   }
 
   const groups: CannedJobImportGroup[] = []
   const errors: ImportRowError[] = []
-  for (const [name, rows] of byName) {
+  for (const rows of byName.values()) {
     const head = rows[0]
     if (!head) continue
+    const name = head.row.name
     const problems = packageFieldConflicts(name, rows)
     const parsed = cannedJobCreate.safeParse({
       name,

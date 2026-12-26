@@ -14,6 +14,8 @@ import { apiCall } from '@/data/api-call'
 import type { InspectionAnnotation, InspectionFindingRow, InspectionMediaRow } from '@/data/repository'
 
 export type InspectionSeverity = 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe'
+/** What a check can be answered with: a severity, or that it does not apply. */
+export type InspectionVerdict = InspectionSeverity | 'na'
 export type InspectionMediaStage = 'before' | 'after'
 
 export interface InspectionFindingInput {
@@ -21,7 +23,7 @@ export interface InspectionFindingInput {
   categoryAr?: string
   item: string
   itemAr?: string
-  severity?: InspectionSeverity
+  severity?: InspectionVerdict
   internalNote?: string
   customerNote?: string
   estimateLineId?: string
@@ -67,7 +69,8 @@ function getJson<TResult>(path: string): Promise<TResult> {
  *  server-side — the technician's own grant, since recording a finding while
  *  walking an inspection is an edit to the job's own record, not the creation
  *  of a new one (which is why `jobcards:c`, which technician does not hold,
- *  is the wrong gate). */
+ *  is the wrong gate). `jobcards:c` alone, the front desk's, is taken for one
+ *  finding only: the arrival walkaround, while the card is at check-in. */
 export function createInspectionFinding(
   jobCardId: string,
   input: InspectionFindingInput

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 154,
-    "guards": 29,
+    "rules": 174,
+    "guards": 33,
     "calculations": 4,
-    "constants": 31
+    "constants": 35
   },
   "rules": [
     {
@@ -141,6 +141,28 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/bank-reconciliation.ts",
       "evidence": "packages/contract/src/rules/bank-reconciliation.ts"
+    },
+    {
+      "id": "BR-CERTIFICATION-addMonthsToDay",
+      "name": "addMonthsToDay",
+      "domain": "certification",
+      "kind": "HELPER",
+      "statement": "`day` plus whole months, held to the end of a shorter month.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/certification.ts",
+      "evidence": "packages/contract/src/rules/certification.ts"
+    },
+    {
+      "id": "BR-CERTIFICATION-certificateStateOn",
+      "name": "certificateStateOn",
+      "domain": "certification",
+      "kind": "HELPER",
+      "statement": "A certificate is valid through its expiry date and expired the day after.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/certification.ts",
+      "evidence": "packages/contract/src/rules/certification.ts"
     },
     {
       "id": "BR-COMMISSIONS-commissionAmountHalalas",
@@ -934,6 +956,61 @@
       "evidence": "packages/contract/src/rules/money.ts"
     },
     {
+      "id": "BR-OVERDUE-isInvoiceOverdue",
+      "name": "isInvoiceOverdue",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Whether an invoice is late. Late means two things together: the due date has passed, and the invoice can still be paid. A draft is not money yet, a cancelled or credited invoice is finished, and a paid one is not owed — so none of them is late. An invoice the ageing job has already marked `overdue` is late whatever the dates say: the job looked, and the board does not argue with it. A row with no due date is not late — there is nothing for it to be late against, and a figure invented from a missing date is a lie.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-isPastDue",
+      "name": "isPastDue",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Whether a date has passed. Both dates are plain `YYYY-MM-DD` calendar days, so the comparison is the comparison: no clock, no instant, and no day that is out of step with the reader's own zone. A day that has not passed is not late, and a day that passes today is not late either — it is due today.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-riyadhToday",
+      "name": "riyadhToday",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "Today in Riyadh, as `YYYY-MM-DD`: the day of a workshop that has set no time zone of its own. The server's ageing report and the receivables screen use the organization's zone where it has set one.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-WORKSHOP_TIME_ZONE",
+      "name": "WORKSHOP_TIME_ZONE",
+      "domain": "overdue",
+      "kind": "CONSTANT",
+      "statement": "The workshop's own time zone. Riyadh observes no daylight saving, so a day there is the same length every day of the year and never moves by an hour.",
+      "section": null,
+      "value": "'Asia/Riyadh'",
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
+      "id": "BR-OVERDUE-workshopDay",
+      "name": "workshopDay",
+      "domain": "overdue",
+      "kind": "HELPER",
+      "statement": "The calendar day an instant falls on, in the workshop's own calendar. A date column is stored at UTC midnight, and a workshop east of Greenwich reads that as the same day it was written for — which is Riyadh's day, whatever the reader's own clock says.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/overdue.ts",
+      "evidence": "packages/contract/src/rules/overdue.ts"
+    },
+    {
       "id": "BR-PAYABLES-apAgingBucket",
       "name": "apAgingBucket",
       "domain": "payables",
@@ -1006,6 +1083,20 @@
       "evidence": "packages/contract/src/rules/predictive.ts"
     },
     {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderAmendment",
+      "name": "checkPurchaseOrderAmendment",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "What an edit may change, by the order's status. A draft changes freely. An approved order not yet sent may move its expected delivery date and nothing else: the send step refuses a date that has passed, so without this the order could never be sent, while the supplier, the lines and the money stay what was approved. Every later status changes nothing. `fields` names what the edit carries.",
+      "section": null,
+      "messages": [
+        "Only a draft purchase order can be edited.",
+        "Only the expected date of an approved purchase order can be changed."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
       "id": "BR-PROCUREMENT-checkPurchaseOrderApprovable",
       "name": "checkPurchaseOrderApprovable",
       "domain": "procurement",
@@ -1020,6 +1111,19 @@
       "evidence": "packages/contract/src/rules/procurement.ts"
     },
     {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderExpectedDate",
+      "name": "checkPurchaseOrderExpectedDate",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "The expected delivery date cannot fall before the order date. An order cannot be expected to arrive before it was placed. The order date is the server's own — it stamps `orderedAt` — so the check is the server's; the form reuses this rule for its inline message rather than deciding a second time. Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates order as strings — so this compares days, not instants. An order with no date yet is not checked: there is no order date to be before.",
+      "section": null,
+      "messages": [
+        "The expected delivery date is before the order date."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
       "id": "BR-PROCUREMENT-checkPurchaseOrderSendable",
       "name": "checkPurchaseOrderSendable",
       "domain": "procurement",
@@ -1029,6 +1133,19 @@
       "messages": [
         "This purchase order has already been sent to the supplier.",
         "A ${status} purchase order cannot be sent to the supplier — approve it first."
+      ],
+      "enforcedIn": "packages/contract/src/rules/procurement.ts",
+      "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
+      "id": "BR-PROCUREMENT-checkPurchaseOrderSendDate",
+      "name": "checkPurchaseOrderSendDate",
+      "domain": "procurement",
+      "kind": "GUARD",
+      "statement": "The same rule at the send step, said for the person sending. An order raised as a draft is placed with the supplier when it is sent, so its order date becomes the day it is sent. An expected date that has passed by then is refused, and the person pressing Send did not type either date: \"before the order date\" would not tell them what went wrong. This sentence says it in their terms. Like the rule above it carries no dates, so the screen can translate it.",
+      "section": null,
+      "messages": [
+        "The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order."
       ],
       "enforcedIn": "packages/contract/src/rules/procurement.ts",
       "evidence": "packages/contract/src/rules/procurement.ts"
@@ -1119,6 +1236,17 @@
       "evidence": "packages/contract/src/rules/promotions.ts"
     },
     {
+      "id": "BR-PROMOTIONS-greaterDiscountHalalas",
+      "name": "greaterDiscountHalalas",
+      "domain": "promotions",
+      "kind": "HELPER",
+      "statement": "The discount a typed document takes when it is given an amount, a percentage of the subtotal, or both: the greater of the two, never more than the subtotal. `percent` is 0 to 100 with at most two decimals, so it is a whole number of basis points; the result is rounded half-up once.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/promotions.ts",
+      "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
       "id": "BR-PROMOTIONS-isDiscountCapRefusal",
       "name": "isDiscountCapRefusal",
       "domain": "promotions",
@@ -1161,6 +1289,61 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/promotions.ts",
       "evidence": "packages/contract/src/rules/promotions.ts"
+    },
+    {
+      "id": "BR-ROTATION-datesBetween",
+      "name": "datesBetween",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "Every date in `[from, to]`, in order.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-inclusiveDays",
+      "name": "inclusiveDays",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "Days in `[from, to]`, both ends included; below 1 when `to` is before `from`.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-ROTATION_MAX_CYCLE_DAYS",
+      "name": "ROTATION_MAX_CYCLE_DAYS",
+      "domain": "rotation",
+      "kind": "CONSTANT",
+      "statement": "The longest repeating cycle: eight weeks.",
+      "section": null,
+      "value": "56",
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-ROTATION_MAX_RANGE_DAYS",
+      "name": "ROTATION_MAX_RANGE_DAYS",
+      "domain": "rotation",
+      "kind": "CONSTANT",
+      "statement": "The longest range one generation may cover, both ends included.",
+      "section": null,
+      "value": "62",
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
+    },
+    {
+      "id": "BR-ROTATION-rotationDayIndex",
+      "name": "rotationDayIndex",
+      "domain": "rotation",
+      "kind": "HELPER",
+      "statement": "The 0-based day of the cycle `date` falls on. The cycle starts on `anchorDate` and repeats in both directions; `offsetDays` moves one person that many days further along it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/rotation.ts",
+      "evidence": "packages/contract/src/rules/rotation.ts"
     },
     {
       "id": "BR-SERVICE-TRACKING-jobEtaMs",
@@ -1280,6 +1463,28 @@
       "statement": "The formulas as the API states them and the help text prints them — one source, so the screen cannot describe a different division from the one above. `expression` is deliberately not translated: it is arithmetic over named quantities, and the sentence beside it on the screen is what gets an Arabic translation.",
       "section": null,
       "value": "[",
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-kpiFigures",
+      "name": "kpiFigures",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
+      "evidence": "packages/contract/src/rules/technician-kpis.ts"
+    },
+    {
+      "id": "BR-TECHNICIAN-KPIS-kpiSeries",
+      "name": "kpiSeries",
+      "domain": "technician-kpis",
+      "kind": "HELPER",
+      "statement": "Every day of `from`..`to`, folded into day or week buckets. A day with no records is still in its bucket, as zeroes. `days` outside the range are ignored.",
+      "section": null,
+      "messages": [],
       "enforcedIn": "packages/contract/src/rules/technician-kpis.ts",
       "evidence": "packages/contract/src/rules/technician-kpis.ts"
     },
@@ -1711,6 +1916,20 @@
       "evidence": "packages/contract/src/rules/workshop.ts"
     },
     {
+      "id": "BR-WORKSHOP-checkPromisedTime",
+      "name": "checkPromisedTime",
+      "domain": "workshop",
+      "kind": "GUARD",
+      "statement": "Whether a time may be promised to a customer now. Judged only when the promise is made or changed: one that has since passed is a late job, and stays on the card as it was given.",
+      "section": "§Workshop",
+      "messages": [
+        "The promised time must be later than now.",
+        "The promised time is more than a year away. Check the date."
+      ],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkStageGates",
       "name": "checkStageGates",
       "domain": "workshop",
@@ -1778,6 +1997,17 @@
       "statement": "An appointment cannot double-book a bay. Half-open intervals, so a job ending at 10:30 and one starting at 10:30 do not collide.",
       "section": "§Workshop",
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/workshop.ts",
+      "evidence": "packages/contract/src/rules/workshop.ts"
+    },
+    {
+      "id": "BR-WORKSHOP-PROMISED_TIME_MAX_DAYS",
+      "name": "PROMISED_TIME_MAX_DAYS",
+      "domain": "workshop",
+      "kind": "CONSTANT",
+      "statement": "How far ahead a promise may be. Not a policy: a promise further out than this is a mistyped year.",
+      "section": "§Workshop",
+      "value": "365",
       "enforcedIn": "packages/contract/src/rules/workshop.ts",
       "evidence": "packages/contract/src/rules/workshop.ts"
     },

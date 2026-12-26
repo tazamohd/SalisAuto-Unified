@@ -256,7 +256,10 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
       return gathered
     })
 
-    const presented = rows.map((row) => presentRow(def, principal, row))
+    const omitted = new Set(def.exportOmit ?? [])
+    const presented = rows.map((row) =>
+      Object.fromEntries(Object.entries(presentRow(def, principal, row) as Record<string, unknown>).filter(([key]) => !omitted.has(key))),
+    )
     const csv = toCsv(presented)
 
     /* Date from the request clock, never hardcoded, so the filename reflects
@@ -453,6 +456,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     if (!body.success) throw badRequest('Expected { ids: [...] }.')
 
     return withTenant(deps.db, principal, async (tx) => {
+      await writer.beforeBulkDelete?.({ tx, principal }, body.data.ids)
       for (const id of body.data.ids) {
         const before = await collections.deleteRow(tx, def, writer, principal, id)
         await writeAudit(tx, {

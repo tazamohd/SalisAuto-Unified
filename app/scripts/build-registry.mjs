@@ -1989,6 +1989,8 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-6.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-certs.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -2505,7 +2507,7 @@ for (const e of entries) {
    * rather than caught by a rule. Both have since grown the real persisted
    * behaviour their designs show — `CustomerApp.Profile` reads and edits the
    * signed-in customer's own record (`GET/PATCH /portal/customer/profile`) and
-   * files its "Delete account" through `POST /customer-app/erasure-requests`;
+   * files its data-erasure request through `POST /customer-app/erasure-requests`;
    * `UserSettings` reads the signed-in user's own account record and persists
    * language/theme per user (`GET/PATCH /user-preferences`, `user_prefs`,
    * 0168) while still applying the choice through `PreferencesProvider`

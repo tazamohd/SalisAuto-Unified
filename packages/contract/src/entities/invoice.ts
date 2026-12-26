@@ -231,23 +231,48 @@ export const invoiceCreate = z.object({
   customerId: ulid.optional(),
   customerName: nonEmpty.max(160),
   jobCardId: ulid.optional(),
+  /** The approved estimate these lines were copied from. The server checks that
+   *  it belongs to the same job card and is not billed already, and refuses a
+   *  total above the one approved; a lower one is accepted. */
+  estimateId: ulid.optional(),
   vehicleId: ulid.optional(),
   dueDate: isoDate,
   lines: z.array(invoiceLineCreate).min(1).max(500),
   discountHalalas: halalas.default(0),
+  /** A percentage of the subtotal, with at most two decimals. The server turns
+   *  it into halalas and applies the greater of the two discounts; only the
+   *  amount is stored. */
+  discountPercent: z.number().min(0).max(100).multipleOf(0.01).optional(),
   buyerVatNumber: vatNumber.optional(),
   buyerAddress: buyerAddress.optional(),
   notes: z.string().max(2000).optional(),
 })
 
 /** An issued invoice is immutable — the server refuses a patch to one with 409
- *  rather than accepting the fields it happens to allow. */
-export const invoiceUpdate = invoiceCreate.partial().extend({
+ *  rather than accepting the fields it happens to allow. The estimate an
+ *  invoice bills is fixed when it is raised, and a percentage is settled into
+ *  `discountHalalas` then, so neither is here. */
+export const invoiceUpdate = invoiceCreate.omit({ estimateId: true, discountPercent: true }).partial().extend({
   status: z.enum(['draft', 'cancelled']).optional(),
 })
 
 export type InvoiceCreate = z.infer<typeof invoiceCreate>
 export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
+
+/** What `GET /invoices/default-due-date` may be asked: whose invoice it is, so
+ *  a customer with a payment term of their own gets that term's date. */
+export const invoiceDueDefaultQuery = z.object({ customerId: ulid.optional() })
+export type InvoiceDueDefaultQuery = z.infer<typeof invoiceDueDefaultQuery>
+
+/** What `GET /invoices/default-due-date` answers: today on the organization's
+ *  calendar, and the due date an invoice raised today gets from the customer's
+ *  own payment term, else the organization's default (D-002). Null when neither
+ *  is set. */
+export const invoiceDueDefault = z.object({
+  invoiceDate: isoDate,
+  dueDate: isoDate.nullable(),
+})
+export type InvoiceDueDefault = z.infer<typeof invoiceDueDefault>
 
 export const invoiceRow = appRow({
   id: z.string(),

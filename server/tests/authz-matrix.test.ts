@@ -261,11 +261,12 @@ describe('field redaction', () => {
     scope: 'branch',
   })
 
-  it('names the two rules that guard nothing today rather than counting them as working', () => {
-    // F-005. Every role in these two rules' hidden lists is already turned away
-    // by the module gate, so neither rule can fire on any surface that exists.
-    // They are kept, and they are kept *labelled*.
-    expect([...DEFENCE_IN_DEPTH_FIELDS].sort()).toEqual(['Branch P&L', 'Employee salary'])
+  it('names the rule that guards nothing today rather than counting it as working', () => {
+    // F-005. Every role in "Branch P&L"'s hidden list is already turned away by
+    // the module gate, so it cannot fire on any surface that exists. "Employee
+    // salary" left this list when D-1 hid pay from the manager, who holds hr:v.
+    expect(DEFENCE_IN_DEPTH_FIELDS).toEqual(['Branch P&L'])
+    expect(redact(principal('manager'), { salaryHalalas: 1 }).salaryHalalas).toBeNull()
   })
 
   it('applies them globally, so they start working the day a payload carries the value', () => {

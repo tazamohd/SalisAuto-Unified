@@ -25,6 +25,11 @@ f8568f364a700e57737b3e2d9a4b9a95b5c05122:server/tests/storage-s3.test.ts:aws-acc
 3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:36
 3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:37
 3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:38
+# server/tests/customer-card-payments.test.ts passed a made-up card token to the
+# in-process test gateway - never a real credential, and never sent to a
+# provider. It now uses a value that does not trip the rule, but the commit
+# that introduced it stays in every PR scan range until it merges.
+eacc0f3006bcc9745126c25e3c3bd20e4f775512:server/tests/customer-card-payments.test.ts:generic-api-key:363
 # motaz/conductor-state/snapshot.json records the SHA-256 of each file it
 # tracks, keyed by path. The key that trips `generic-api-key` is the path
 # project-control/SECRET_ROTATION_LOG.json, and the value is that file's

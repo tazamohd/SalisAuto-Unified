@@ -61,12 +61,10 @@ describe('DataImportExport', () => {
     expect(screen.getByText('priceHalalas', { selector: 'td' })).toBeInTheDocument()
   })
 
-  it('offers staff and service packages for import, but exports only what has an export route', async () => {
+  it('takes a service-package file, explains its rows, and offers no export for it', async () => {
     const importCsv = vi.fn().mockResolvedValue({ entity: 'canned-jobs', dryRun: true, rows: 3, valid: 1, created: 0, errors: [] })
     live.api = { importCsv, exportCsv: vi.fn() }
     await mount()
-    await userEvent.selectOptions(screen.getByLabelText('What to import'), 'employees')
-    expect(screen.getByText('employeeNumber, name, nameAr, title, hireDate, status, salaryHalalas')).toBeInTheDocument()
     await userEvent.selectOptions(screen.getByLabelText('What to import'), 'canned-jobs')
     expect(screen.getByText(/lineDescription, lineDescriptionAr, lineKind, qty, unitPriceHalalas/)).toBeInTheDocument()
     expect(screen.getByText(/Rows with the same name form one service/)).toBeInTheDocument()
@@ -75,8 +73,9 @@ describe('DataImportExport', () => {
     await waitFor(() => expect(importCsv).toHaveBeenCalledWith('canned-jobs', expect.stringContaining('Oil change'), true))
     /* Three rows read, one service: the button counts records, not rows. */
     expect(await screen.findByRole('button', { name: 'Import 1' })).toBeEnabled()
-    expect(screen.queryByRole('button', { name: 'Staff' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Services and labour fees' })).not.toBeInTheDocument()
+    /* The other entities are exported, so the missing button is a decision. */
+    expect(screen.getByRole('button', { name: /Employees/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Services and labour fees/ })).not.toBeInTheDocument()
   })
 
   it('dry run with problems: lists each row error and keeps Import disabled', async () => {

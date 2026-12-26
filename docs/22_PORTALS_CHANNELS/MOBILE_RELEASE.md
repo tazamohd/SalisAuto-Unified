@@ -1,6 +1,6 @@
 # Mobile release — push notifications and store listing
 
-**Status:** DRAFT · **Owner:** Mobile track (b3-mobile2) · **Scope:** H.10 batch 10 — MB2 (push) and MB4 (store release kit)
+**Status:** DRAFT · **Last reviewed:** 2026-12-26 · **Owner:** Mobile track (b3-mobile2) · **Scope:** H.10 batch 10 — MB2 (push) and MB4 (store release kit)
 
 What this batch built, what it leaves to a person, and what blocks a
 submission. Items marked **[H]** need a human with store or legal authority;
@@ -23,6 +23,11 @@ nothing in this repository submits a build for review.
 | App Store privacy label and Google Play data-safety answers | Derived — `app/fastlane/privacy/data-inventory.json` |
 | Firebase project, APNs key, store accounts, submission | **[H]** — §6 |
 | In-app account deletion, plus a public web link | Done — §6.1 |
+| Live and demo builds (`.github/workflows/mobile.yml`) | Done, not yet run — §7 |
+| Brand app icons and splash screens | Done — §8 |
+| iOS privacy manifest and export declaration | Done, owner to confirm — §9 |
+| Return from a hosted payment page | App side done — §10 |
+| Owner-only steps, in order | §11 |
 
 ---
 
@@ -305,7 +310,9 @@ now in place.
 - **In the app:** Profile → **Delete account**, in both the staff profile and
   the customer app, in Arabic and English (`app/src/components/account/DeleteAccount.tsx`).
   The first press only explains what happens; nothing is deleted until the
-  password is entered and confirmed.
+  password is entered and confirmed. The customer app also has, separately,
+  **Request data erasure**, which asks the workshop to erase what *it* holds
+  and deletes nothing by itself.
 - **Server:** `POST /auth/delete-account` re-checks the password, then:
   - revokes every session;
   - removes the push devices and preferences;
@@ -325,6 +332,14 @@ now in place.
 - **Web link for Play:** `https://app.salisauto.app/privacy-policy#delete-account`.
   It explains the in-app steps and the web sign-in route, and offers the
   Contact page for someone who cannot sign in.
+- **A customer's mobile number, PIN and trusted devices** are erased with the
+  account (owner decision, 26 December 2026): `users.phone` is cleared and the
+  `customer_pins` and `customer_pin_devices` rows are deleted. The number on
+  the workshop's own `customers` record stays, as above.
+- **Not erased:** passkey and authenticator rows, and a staff member's mobile
+  number on the account row.
+- **A customer who forgot the password** (and signs in by code or PIN) has to
+  reset it before they can delete: the server asks for the password.
 - **Residual window:** a deleted account's already-issued access token lives
   out its lifetime (15 minutes by default), but cannot be refreshed, and
   `/auth/me` returns no user. The same holds after a password change today.
@@ -350,7 +365,7 @@ now in place.
       production for the review — never a real customer's.
 - [ ] Play feature graphic (1024×500) and store icon — not produced here.
 - [ ] Content rating questionnaire (Play) and age rating (App Store).
-- [ ] Export compliance: the app uses only standard HTTPS.
+- [ ] Export compliance: confirm §9.2.
 - [ ] Legal sign-off on §4.3 and on Privacy Policy v1.2 and v1.3 — `LEGAL_REVIEW_REQUIRED.md`.
       v1.2 added push notifications and account deletion; v1.3 adds Find a
       Garage's on-request location (`#location`), the OpenStreetMap map
@@ -363,3 +378,118 @@ now in place.
       refuses without FINE). `check-native` fails if either side goes missing
       while the app still calls `navigator.geolocation`.
 - [ ] Submit. **[H]**
+
+---
+
+## 7. Live and demo builds
+
+Actions → **Mobile** → *Run workflow*, input `build_kind`:
+
+| | `live` (default for a manual run) | `demo` (every push to main) |
+| --- | --- | --- |
+| Data | The API in the repository variable `MOBILE_API_URL` | Fixtures, with the Demo badge; no API |
+| Signing | Signed when the secrets exist | Never signed: debug APK and simulator app |
+| Can go to a store | Yes, when signed | No. Neither store accepts those artifacts |
+
+The artifact name and the job summary carry `live` or `demo`.
+
+`MOBILE_API_URL` is `https://<api-host>/api/v1`. The host the repository
+suggests for production is `api.salisauto.app`
+(`deploy/env/production/.env.example`); whether it is serving has not been
+checked here, and the workflow has no default. A live build without the
+variable, or with a relative, `http:` or loopback address, fails in
+`scripts/check-api-config.mjs`. The guard covers this workflow: a build made by
+hand on a developer machine is not stopped from being a demo.
+
+**The API must allow the apps.** Add `capacitor://localhost` (iOS) and
+`https://localhost` (Android) to that environment's `CORS_ORIGINS`. The web
+Content-Security-Policy is unchanged: HTTP security headers never reach a
+packaged app, so `API_CSP_ORIGINS` stays as the web deployment needs it.
+
+Known limits of the packaged app, not changed by this work:
+
+- `AUTH_REFRESH_TRANSPORT` must stay `body` (the default). The `SameSite`
+  cookies of `cookie` mode are not sent from the app's origin, so sessions
+  would not survive a restart. The trusted-device cookie is not sent either.
+- The packaged app has no Content-Security-Policy of its own. Adding one to the
+  native bundle is a possible hardening step and needs a device test.
+- Links built from `window.location.origin` (the waiting-room link, the SSO
+  return address) point at the app's internal origin, not the website.
+
+## 8. Icons and splash screens
+
+`node scripts/build-native-icons.mjs` (from `app/`) draws every iOS and Android
+launcher icon and splash screen from `public/assets/logo-reversed-white.svg` on
+the brand navy, plus `app/store/play-icon-512.png` for the Play Console. They
+have been viewed as images, not on a device.
+
+## 9. Privacy manifest and export compliance
+
+### 9.1 `ios/App/App/PrivacyInfo.xcprivacy`
+
+Declares the categories of §4.1, none used for tracking. `check-store` fails if
+it disagrees with `app_privacy_details.json`. It lists no required-reason API:
+the app target's own Swift calls none. Capacitor ships its own manifest; the
+camera and barcode libraries Swift Package Manager downloads could not be
+inspected here, so **[H]** read Xcode's *Generate Privacy Report* on the first
+archive, and any `ITMS-91053` mail from App Store Connect.
+
+### 9.2 `ITSAppUsesNonExemptEncryption = false` — owner to confirm
+
+The app encrypts only through the operating system: HTTPS/TLS to the API and
+the map tile server. No encryption library or algorithm of its own is in
+`app/src`. That is the exempt case under Apple's export-compliance questions.
+The owner is the exporter of record and should confirm this before the first
+upload; if a distribution country asks for more (France has its own
+declaration), that is also theirs.
+
+## 10. Returning from a hosted payment page
+
+The app accepts:
+
+```
+com.salisauto.app://customer-app/orders?card-return=1&<provider query>
+```
+
+and opens `/customer-app/orders` with the query unchanged. Any app or
+web page can open that URL, so the screen must read the payment's state from
+the API. Card gateways generally expect an `https` return address: if the
+provider refuses the custom scheme, `PAYMENT_CALLBACK_URL` should be a web
+page that forwards to the URL above. That page is not built.
+
+**Universal links / App Links** are not set up and are not needed for the
+scheme above. They need values only the owner has: an
+`apple-app-site-association` file naming `<Apple Team ID>.com.salisauto.app`
+and an Associated Domains entitlement; an `assetlinks.json` naming
+`com.salisauto.app` and the SHA-256 fingerprint of the Play App Signing
+certificate, with a matching `autoVerify` intent filter. Both files are served
+from `/.well-known/` on the web domain.
+
+## 11. Only the owner can do these, in order
+
+Nothing below is created, stored or submitted by the repository or its agents.
+
+1. Enrol in the Apple Developer Program and the Google Play Console
+   (organisation accounts; allow time for verification).
+2. Apple: register the App ID `com.salisauto.app` with Push Notifications;
+   create a distribution certificate and an App Store provisioning profile.
+3. GitHub secrets for iOS: `IOS_CERTIFICATE_P12_BASE64`,
+   `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64`, `IOS_TEAM_ID`.
+4. Create the Android upload keystore, keep a copy offline, and set:
+   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+   `ANDROID_KEY_PASSWORD`.
+5. Firebase project for `com.salisauto.app`; GitHub secret
+   `ANDROID_GOOGLE_SERVICES_JSON_BASE64` (a signed Android build fails without
+   it); server `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY`.
+6. APNs key; server `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY`, then
+   `PUSH_TRANSPORT=live` (after the notice in §4.3).
+7. GitHub repository variable `MOBILE_API_URL`; server `CORS_ORIGINS` with the
+   two app origins (§7).
+8. Run the Mobile workflow with `build_kind=live`; install on a real iPhone and
+   Android phone; test sign-in, camera, push, account deletion.
+9. Create the store listings. Run the lanes with
+   `APP_STORE_CONNECT_API_KEY_PATH`, `FASTLANE_USER`, `SUPPLY_JSON_KEY`; upload
+   the Play icon and a feature graphic (not produced) by hand.
+10. Confirm §9.2, the privacy answers (§4), ratings, screenshots (§3.1) and a
+    reviewer account.
+11. Upload the signed IPA and AAB and submit.

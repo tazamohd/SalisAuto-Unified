@@ -52,6 +52,8 @@ export class MockFatoora {
   readonly submissions: MockSubmission[] = []
   /** When true, the clearance endpoint answers 303 (clearance switched off). */
   clearanceOff = false
+  /** Warnings every accepted document is answered with; it stays accepted. */
+  warnings: string[] = []
   #server: Server | null = null
 
   /** The next `times` calls to `path` answer `fault` instead (`'drop'`
@@ -196,9 +198,9 @@ export class MockFatoora {
 
     const ok = errors.length === 0
     const validationResults = {
-      status: ok ? 'PASS' : 'ERROR',
+      status: !ok ? 'ERROR' : this.warnings.length > 0 ? 'WARNING' : 'PASS',
       infoMessages: [],
-      warningMessages: [],
+      warningMessages: this.warnings.map((message) => ({ type: 'WARNING', code: 'MOCK', category: 'MOCK', message, status: 'WARNING' })),
       errorMessages: errors.map((message) => ({ type: 'ERROR', code: 'MOCK', category: 'MOCK', message, status: 'ERROR' })),
     }
     const status = ok ? 200 : 400

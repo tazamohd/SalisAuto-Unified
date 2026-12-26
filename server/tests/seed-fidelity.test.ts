@@ -28,6 +28,9 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  own bespoke route against a job card and spent once at the gate, so the
    *  collection serves an empty set until a car is released. */
   gatePasses: [],
+  /** No design fixture — a signature on arrival is new (0199) and is written
+   *  only with the check-in it belongs to. */
+  arrivalSignoffs: [],
   /** No design fixture — the fuel log is new (MM-04) and a fill is a receipt:
    *  rows are born from the bespoke import/create writer the schema reserves
    *  for `routes/fuel-logs.ts`, never seeded, so the collection serves an
@@ -68,6 +71,9 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   trainingEnrolments: [],
   technicians: T.TECHS,
   services: T.SERVICES,
+  /** The same eight whole (0204). The design gives them no time or price, and
+   *  the seed makes none up. */
+  serviceCatalog: T.SERVICES.map(([icon, label]) => ({ icon, label, labelAr: null, durationMins: null, priceHalalas: null })),
   leads: T.LEADS,
   opportunities: T.OPPORTUNITIES,
   campaigns: T.CAMPAIGNS,
@@ -504,6 +510,9 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * `_id`/`_version` are exercised on real written rows in
        * tests/drivers.test.ts and tests/gate-pass.test.ts. */
       if (def.key === 'drivers' || def.key === 'gatePasses') continue
+      /* arrivalSignoffs: exercised on written rows in
+       * tests/workshop-check-in-signature.test.ts. */
+      if (def.key === 'arrivalSignoffs') continue
       /* appointmentSeries starts empty for the same reason: a series is born
        * from `POST /appointment-series` (MM-10), and the bookings it makes are
        * ordinary appointment rows. Exercised end to end in

@@ -10,15 +10,17 @@
 
 # API — portaltech
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 5 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-25 · 7 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/portal/technician/documentation` | portaltech:v | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/technician/parts` | portaltech:v | token | — | — | 2 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/technician/job-summary` | portaltech:v | token | — | — | 2 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/technician/parts` | portaltech:v | token | — | — | 3 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/software` | portaltech:v | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/technician-profile/me` | portaltech:v | token | — | — | 2 | `server/src/routes/technician-profile.ts` |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | token | — | — | 2 | `server/src/routes/technician-profile.ts` |
+| GET | `/api/v1/technician-profile/me/kpis` | portaltech:v | token | — | — | 1 | `server/src/routes/technician-kpis.ts` |
 
 ## Query contract for generated collection routes
 

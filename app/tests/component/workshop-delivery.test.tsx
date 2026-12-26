@@ -12,9 +12,9 @@ import { renderWithProviders } from '../helpers/render'
  *  creates (`server/tests/delivery-signoff.test.ts` covers the write path
  *  end to end). This runs against the fixture repository (`isLive` is
  *  false, same as every other stage screen's component test), where
- *  `deliverySignoffs` genuinely has no rows — the honest state is "no
- *  signature captured yet" with a real link back to go capture one, not an
- *  invented signature. */
+ *  `deliverySignoffs` genuinely has no rows — so the pad is empty and waiting,
+ *  never an invented signature. What the desk does with a server behind it is
+ *  in `workshop-delivery-board.test.tsx`. */
 describe('WorkshopDelivery (fixture build)', () => {
   it('renders the real seeded job and every checklist item', async () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
@@ -22,9 +22,17 @@ describe('WorkshopDelivery (fixture build)', () => {
     // carries both languages — match on the English half.
     expect(await screen.findByRole('heading', { name: /Vehicle Delivery/ })).toBeInTheDocument()
     expect((await screen.findAllByText(/A3F8B2C1/)).length).toBeGreaterThan(0)
-    for (const label of ['Customer Notified', 'Keys Returned', 'Documents Ready', 'Invoice Attached', 'Cleaned', 'Quality Check']) {
+    for (const label of [
+      'Customer notified',
+      'Work explained to customer',
+      'Old parts handed over',
+      'Belongings returned',
+      'Final walk-around',
+      'Keys handed over',
+    ]) {
       expect(screen.getByRole('checkbox', { name: new RegExp(label) })).toBeInTheDocument()
     }
+    expect(screen.getAllByRole('checkbox')).toHaveLength(6)
   })
 
   it('carries both languages on the heading and on every checklist row', async () => {
@@ -32,17 +40,18 @@ describe('WorkshopDelivery (fixture build)', () => {
     const heading = await screen.findByRole('heading', { level: 1, name: /Vehicle Delivery/ })
     expect(heading).toHaveTextContent('Vehicle Delivery')
     expect(heading).toHaveTextContent('تسليم المركبة')
-    // The canvas draws a checklist row with both languages on one line.
-    expect(screen.getByRole('checkbox', { name: /Customer Notified/ })).toHaveAccessibleName(
-      /تم إبلاغ العميل/,
-    )
+    // The board draws each row's other language under it; the box is named once.
+    expect(screen.getByRole('checkbox', { name: 'Customer notified' })).toBeInTheDocument()
+    expect(screen.getByText('إبلاغ العميل بالجاهزية')).toBeInTheDocument()
   })
 
-  it('states honestly that no signature has been captured yet, with a real link to go capture one', async () => {
+  it('has the customer sign on the desk itself, under the sentence they confirm', async () => {
     renderWithProviders(<WorkshopDelivery />, { role: 'advisor' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
-    expect(await screen.findByText('No signature captured yet')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Capture Signature' })).toBeInTheDocument()
+    expect(await screen.findByRole('application', { name: /Sign here/ })).toBeInTheDocument()
+    expect(screen.getByText('I confirm I received the vehicle in good condition')).toBeInTheDocument()
+    expect(screen.getByText(/أقر باستلام المركبة بحالة سليمة/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirm Signature' })).toBeDisabled()
   })
 
   it('draws the board’s odometer strip: the reading it arrived at beside the one it leaves at', async () => {

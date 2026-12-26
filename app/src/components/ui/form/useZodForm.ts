@@ -32,6 +32,9 @@ export interface ZodForm<TValues extends Record<string, unknown>> {
   pending: boolean
   /** True after the first submit attempt; errors then show without a blur. */
   submitted: boolean
+  /** True once valid values were handed to `onSubmit`. A submit the schema
+   *  refused sent nothing, so it does not count. */
+  sent: boolean
   /** A rejection that belongs to the form rather than to one field. */
   formError: string | null
   setValue: <TName extends keyof TValues & string>(name: TName, value: TValues[TName]) => void
@@ -92,6 +95,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [pending, setPending] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [sent, setSent] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
   // The baseline dirty is measured against. State rather than a ref: a
@@ -157,6 +161,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
       setErrors({})
       setTouched({})
       setSubmitted(false)
+      setSent(false)
       setFormError(null)
     },
     [baseline]
@@ -189,6 +194,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
       }
 
       setErrors({})
+      setSent(true)
       const outcome = submitHandler.current(parsed.data)
       if (!(outcome instanceof Promise)) {
         setBaseline(values)
@@ -231,6 +237,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
     dirty,
     pending,
     submitted,
+    sent,
     formError,
     setValue,
     markTouched,

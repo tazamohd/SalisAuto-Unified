@@ -17,7 +17,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import {
   LinkExpired,
   LinkNotFound,
@@ -30,6 +30,8 @@ import {
   publicPrincipal,
   type LoadedLink,
 } from '../../services/approval-link-service'
+import { unlinkFindings } from '../estimates/estimates.service'
+import { ESTIMATE_CHANGED } from '../estimates/refusals'
 import * as repo from './public-approval.repository'
 import type { EstimateLineRow, EstimatePatch, EstimateRow } from './public-approval.repository'
 
@@ -334,6 +336,11 @@ export async function sign(
    * one transaction either way; this just keeps the order honest.) */
   const est = await repo.lockEstimate(tx, link.estimateId)
   if (!est) throw notFound('Estimate')
+  /* Checked again under the lock: a line declined or repriced while this
+   * request waited would put the customer's name on a total they never saw. */
+  if (est.version !== link.estimateVersion) {
+    throw conflict(ESTIMATE_CHANGED.en, ESTIMATE_CHANGED)
+  }
 
   const lines = await repo.listLiveLines(tx, est.id)
 
@@ -399,6 +406,13 @@ export async function sign(
       customerSignedAt: signedAt,
       customerSignatureChannel: 'sms',
       customerSignatureChallengeId: input.challengeId,
+      /* The customer's own signature: nothing a staff member recorded on
+       * their behalf survives it (0187's CHECK pairs these with
+       * `staff_on_behalf` only). */
+      customerSignedByUserId: null,
+      customerSignatureNote: null,
+      customerSignatureMethod: null,
+      customerSignedByName: null,
       updatedBy: link.createdBy,
     }
 
@@ -490,6 +504,9 @@ export async function sign(
       scope: 'branch',
     })
     await settleFindings(tx, { acceptedLineIds: acceptedIds, declinedLineIds: declinedIds })
+    /* What was on those lines without having been put to the customer as a
+     * finding is open again, for the next estimate. */
+    await unlinkFindings(tx, principal, declinedIds, meta)
     await applyTenantContext(tx, principal)
   }
 

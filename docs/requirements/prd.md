@@ -148,7 +148,7 @@ SALIS AUTO is organized into 13 functional domains in this product view. The imp
 
 ### 4.2 Explicit Exclusions (Phase 1)
 
-- **Offline-first mobile:** Phase 1 is web-responsive only. Native iOS/Android apps and offline mode are planned for Phase 2 (v2.0.0).
+- **Offline-first mobile:** Offline mode is planned for Phase 2 (v2.0.0). *Amended 26 December 2026 by owner decision: the native iOS and Android apps are in Phase 1.*
 - **Multi-currency:** Phase 1 supports SAR only. Multi-currency support is planned for Phase 2.
 - **Custom hardware:** The platform does not provision or manage physical devices (OBD dongles, receipt printers, barcode scanners). Hardware integration APIs are provided for third-party devices.
 - **OEM dealer management integrations:** Direct connections to manufacturer DMS systems are out of scope.
@@ -532,7 +532,7 @@ Non-compliance with ZATCA Phase 2 carries penalties starting at SAR 5,000 per no
 - Sub-2-second page load on 4G connections.
 - Lighthouse performance score >= 80.
 - P95 API response time < 500ms.
-- Static SPA deployment (Vercel is the production host; the same build is mirrored to GitHub Pages).
+- Static SPA deployment (Vercel is the production host).
 
 ---
 
@@ -720,7 +720,7 @@ An additional medium-risk pair exists for HR: Create employee / Approve payroll 
 | 1.1.0   | Go-live + 4w    | Post-launch fixes, performance tuning, UX polish     |
 | 1.2.0   | Go-live + 8w    | Customer feedback-driven improvements                 |
 | 1.3.0   | Go-live + 12w   | Additional report types, dashboard enhancements       |
-| 2.0.0   | Phase 2         | Native mobile app, offline mode, multi-currency       |
+| 2.0.0   | Phase 2         | Offline mode, multi-currency (native apps moved to Phase 1) |
 
 ### 12.3 Post-Launch Cadence
 
@@ -744,7 +744,7 @@ See [Release Plan](../project-management/planning/release-plan.md) for full vers
 | SAR stored as integer halalas                    | All monetary arithmetic avoids floating point; 1 SAR = 100 halalas |
 | VAT fixed at 15%                                 | Tax engine hardcoded to current Saudi VAT rate       |
 | JWT: 15-minute access, 14-day refresh            | Token refresh rotation required for session continuity |
-| Static SPA hosting (Vercel; GitHub Pages mirror)       | Frontend must be fully static; no server-side rendering |
+| Static SPA hosting (Vercel)                            | Frontend must be fully static; no server-side rendering |
 | PostgreSQL for production; PGlite for local dev  | ORM queries must be compatible with both             |
 
 ### 13.2 Regulatory Constraints

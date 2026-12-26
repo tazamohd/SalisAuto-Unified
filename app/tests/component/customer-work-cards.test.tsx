@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { RepositoryError } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Customer app · work on my vehicles (Phase 7). The three cards a customer
  *  needs at the workshop: approval needed, ready for pickup (the gate-pass code
- *  or why there is none yet), and invoices with the server's balance. Pay
- *  online must show the server's refusal, in the reader's language. */
+ *  or why there is none yet), and invoices with the server's balance. Card
+ *  payment is offered only when the server says it is. */
 
 const live = vi.hoisted(() => ({
   api: null as {
     list: ReturnType<typeof vi.fn>
     openApproval: ReturnType<typeof vi.fn>
-    payOnline: ReturnType<typeof vi.fn>
+    cardPayments: ReturnType<typeof vi.fn>
+    startCardPayment: ReturnType<typeof vi.fn>
   } | null,
   navigate: vi.fn(),
 }))
@@ -50,7 +50,13 @@ function card(overrides: Record<string, unknown>) {
 
 beforeEach(() => {
   live.navigate.mockReset()
-  live.api = { list: vi.fn(), openApproval: vi.fn(), payOnline: vi.fn() }
+  live.api = {
+    list: vi.fn(),
+    openApproval: vi.fn(),
+    cardPayments: vi.fn().mockResolvedValue({ online: { available: true, mock: false }, rows: [] }),
+    startCardPayment: vi.fn(),
+  }
+  window.localStorage.clear()
 })
 
 async function mount() {
@@ -110,7 +116,7 @@ describe('CustomerWorkCards', () => {
     expect(screen.getByText(/150/)).toBeInTheDocument()
   })
 
-  it('pay online: shows the server refusal and does not pretend to take a payment', async () => {
+  const owing = () =>
     live.api!.list.mockResolvedValue({
       cards: [
         card({
@@ -119,60 +125,31 @@ describe('CustomerWorkCards', () => {
         }),
       ],
     })
-    live.api!.payOnline.mockRejectedValue(
-      new RepositoryError('external_dependency_unavailable', 'Online payment is not available yet.', {
-        status: 503,
-        messages: { en: 'Online payment is not available yet. Please pay at the workshop.', ar: 'الدفع عبر الإنترنت غير متاح بعد.' },
-      }),
-    )
+
+  it('pay by card: sends no amount, names no method, and goes to the server-checked return screen', async () => {
+    owing()
+    live.api!.startCardPayment.mockResolvedValue({ payment: { id: 'p1' }, redirectUrl: 'mock://checkout/x' })
     await mount()
-    /* The Pay board asks for a method first; every online one is refused by
-     * the server, so mada stands for all three. */
-    expect(screen.queryByRole('button', { name: 'Pay online' })).not.toBeInTheDocument()
-    await userEvent.click(await screen.findByRole('radio', { name: /Mada/ }))
-    await userEvent.click(screen.getByRole('button', { name: 'Pay online' }))
-    expect(live.api!.payOnline).toHaveBeenCalledWith('i1')
-    const alerts = await screen.findAllByRole('alert')
-    expect(alerts[0]).toHaveTextContent('Online payment is not available yet. Please pay at the workshop.')
-    expect(live.navigate).not.toHaveBeenCalled()
+    await userEvent.click(await screen.findByRole('button', { name: 'Pay by card' }))
+    expect(live.api!.startCardPayment).toHaveBeenCalledWith('i1')
+    await waitFor(() => expect(live.navigate).toHaveBeenCalledWith('/customer-app/orders?card-return=1&payment=p1'))
+    expect(screen.queryByText(/Mada|Apple Pay|STC Pay/)).not.toBeInTheDocument()
   })
 
-  it('pay at the counter: says where to pay and asks the server for nothing', async () => {
-    live.api!.list.mockResolvedValue({
-      cards: [
-        card({
-          stage: 'delivery',
-          invoices: [{ id: 'i1', code: 'INV-9', status: 'unpaid', totalHalalas: 20_000, paidHalalas: 0, balanceHalalas: 20_000 }],
-        }),
-      ],
-    })
+  it.each([
+    ['no gateway is offered', { online: { available: false, mock: false }, rows: [] }, /not available yet/],
+    [
+      'money for the invoice is waiting on the workshop',
+      { online: { available: true, mock: false }, rows: [{ id: 'p1', invoiceId: 'i1', status: 'unapplied' }] },
+      /waiting for the workshop/,
+    ],
+  ])('has no pay button, and says why, when %s', async (_name, payments, text) => {
+    owing()
+    live.api!.cardPayments.mockResolvedValue(payments)
     await mount()
-    const counter = await screen.findByRole('radio', { name: /Pay at the counter/ })
-    expect(counter).toHaveAttribute('aria-checked', 'false')
-    await userEvent.click(counter)
-    expect(counter).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('status')).toHaveTextContent('Pay the balance at the workshop counter.')
-    expect(screen.queryByRole('button', { name: 'Pay online' })).not.toBeInTheDocument()
-    expect(live.api!.payOnline).not.toHaveBeenCalled()
-  })
-
-  it('offers all four methods of the Pay board, and only the counter without the online refusal', async () => {
-    live.api!.list.mockResolvedValue({
-      cards: [
-        card({
-          stage: 'delivery',
-          invoices: [{ id: 'i1', code: 'INV-9', status: 'unpaid', totalHalalas: 20_000, paidHalalas: 0, balanceHalalas: 20_000 }],
-        }),
-      ],
-    })
-    await mount()
-    const group = await screen.findByRole('radiogroup', { name: 'Payment method' })
-    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual([
-      expect.stringContaining('Mada'),
-      expect.stringContaining('Apple Pay'),
-      expect.stringContaining('STC Pay'),
-      expect.stringContaining('Pay at the counter'),
-    ])
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pay by card' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Pay the balance at the workshop counter/)).toBeInTheDocument()
   })
 
   it('a settled invoice has no pay button', async () => {
@@ -186,8 +163,7 @@ describe('CustomerWorkCards', () => {
     })
     await mount()
     expect(await screen.findByText('INV-9')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Pay online' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('radiogroup', { name: 'Payment method' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pay by card' })).not.toBeInTheDocument()
   })
 
   it('fixture build (no API): renders nothing rather than a substitute', async () => {

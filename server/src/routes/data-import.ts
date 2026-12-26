@@ -40,6 +40,10 @@
  *  run updates and never duplicates. A dry run needs `accounting:c` or
  *  `admin:c`; a real run needs `admin:c` (no role holds both letters).
  *
+ *  **Service packages.** `canned-jobs` takes one row per labour fee or part;
+ *  the rows sharing a `name` become one canned job, priced and written by the
+ *  service `POST /canned-jobs` uses (`modules/data-import/canned-jobs.ts`).
+ *
  *  **Migration columns.** Beyond the create schema's own fields, a vehicle row
  *  may name its owner by `customerPhone`, resolved to `customerId` under the
  *  caller's RLS, and a part's `zoneCode` is checked against live zones on the
@@ -130,7 +134,7 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
       )
     }
 
-    /* Service packages (PR #342): one row is one line of a package; rows
+    /* Service packages: one row is one line of a package; rows
      * sharing a name become one canned job, priced by the same service
      * `POST /canned-jobs` uses. Same grants, same all-or-nothing run. */
     if (entity === CANNED_JOB_IMPORT_ENTITY) {

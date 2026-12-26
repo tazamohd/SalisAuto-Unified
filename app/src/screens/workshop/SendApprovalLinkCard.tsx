@@ -4,24 +4,10 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import {
-  approvalLinks,
-  type ApprovalLinkDeliveryOutcome,
-  type ApprovalLinkIssued,
-} from '@/data/repository'
+import { approvalLinks, type ApprovalLinkIssued } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { transitionFailureMessage } from './api'
-
-/** What staff are told after sending an approval link. Never "delivered": the
- *  provider's acceptance is the most this deployment can know. */
-const APPROVAL_LINK_OUTCOME_TEXT: Record<ApprovalLinkDeliveryOutcome, string> = {
-  accepted: 'Sent. The provider accepted the message.',
-  sent_mock: 'Sent through the test messaging transport; no real message left the system.',
-  unavailable: 'Messaging is not set up for this garage. Copy the link and send it yourself.',
-  opted_out: 'The customer turned off estimate messages on this channel. Copy the link instead.',
-  no_phone: 'The customer record has no phone number. Copy the link instead.',
-  failed: 'The message could not be sent. Copy the link instead.',
-}
+import { APPROVAL_LINK_OUTCOME_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
 /** Staff-only remote link dispatch (`estimates:e`), shown alongside the
  *  in-person OTP flow. The customer still opens the link, requests and enters
@@ -45,13 +31,15 @@ export function SendApprovalLinkCard({
   const [copyStatus, setCopyStatus] = useState<'copied' | 'fallback' | null>(null)
   const linkInputRef = useRef<HTMLInputElement>(null)
 
-  async function sendLink() {
+  /** `via`: the picker's channel for a first send, the failed attempt's own
+   *  channel for Try again (FIX-011). */
+  async function sendLink(via: 'whatsapp' | 'sms' = channel) {
     if (!approvalLinks || !targetId) return
     setSending(true)
     setError(null)
     setCopyStatus(null)
     try {
-      const result = await approvalLinks.issue(targetId, { channel })
+      const result = await approvalLinks.issue(targetId, { channel: via })
       setIssued(result)
       onIssued?.()
     } catch (cause) {
@@ -73,8 +61,10 @@ export function SendApprovalLinkCard({
     }
   }
 
-  const deliveryAccepted =
-    issued?.delivery?.outcome === 'accepted' || issued?.delivery?.outcome === 'sent_mock'
+  const deliveryKind = issued?.delivery ? approvalLinkDeliveryKind(issued.delivery.outcome) : null
+  const deliveryAccepted = deliveryKind === 'sent'
+  /** The channel a failed send went out on, when a second attempt may work. */
+  const retryChannel = issued?.delivery && deliveryKind === 'retry' ? issued.delivery.channel : null
 
   return (
     <Card className="p-4">
@@ -136,12 +126,30 @@ export function SendApprovalLinkCard({
                   }
                 >
                   <Icon
-                    name={deliveryAccepted ? 'CheckCircle' : 'Info'}
+                    name={deliveryAccepted ? 'CheckCircle' : 'AlertTriangle'}
                     size={15}
                     className="mt-0.5 flex-shrink-0"
                   />
                   <span>{t(APPROVAL_LINK_OUTCOME_TEXT[issued.delivery.outcome])}</span>
                 </p>
+              ) : null}
+
+              {retryChannel ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void sendLink(retryChannel)}
+                    loading={sending}
+                    disabled={!targetId || loadingEstimate}
+                  >
+                    <Icon name="RefreshCw" size={14} />
+                    {t('Try again')}
+                  </Button>
+                  <span className="text-xs text-muted">
+                    {t('Sending again issues a new link, and the current one stops working.')}
+                  </span>
+                </div>
               ) : null}
 
               <div className="flex flex-wrap items-center gap-2">

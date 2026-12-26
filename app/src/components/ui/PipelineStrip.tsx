@@ -110,7 +110,7 @@ export function PipelineStrip({
           </>
         )
         const shape = cn(
-          'relative flex min-h-[72px] w-full min-w-[150px] snap-start items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-start no-underline shadow-sm',
+          'relative flex min-h-[72px] w-full min-w-[150px] sm:min-w-0 snap-start items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-start no-underline shadow-sm',
           'transition-all duration-200 hover:-translate-y-0.5 hover:border-salis-blue/[.3] hover:shadow-lg hover:no-underline motion-reduce:hover:translate-y-0',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
           isActive ? 'border-salis-blue bg-tint-blue' : 'border-border'

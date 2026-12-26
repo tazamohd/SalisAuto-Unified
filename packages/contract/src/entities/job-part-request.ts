@@ -8,10 +8,10 @@
  *        └──────decline──▶ declined
  *
  *  - **The approver** is whoever holds a role the organization lists under
- *    `inventory.partRequestApproverRoles` (D-096). Unset, nobody can approve —
- *    the catalog carries no default, so the route says the decision is open
- *    rather than picking an approver on the organization's behalf. The person
- *    who raised a request can never decide it, whatever their role.
+ *    `inventory.partRequestApproverRoles` (D-096). A new organization starts
+ *    with owner, manager and storekeeper (`parts`) and may change the list.
+ *    Unset, nobody can approve and the route says the decision is open. The
+ *    person who raised a request can never decide it, whatever their role.
  *  - **The storekeeper** issues an approved request through the inventory
  *    ledger (`inventory:e`): the issue is an `out` movement against the part,
  *    under the same row lock, stock rule and segregation-of-duties check as
@@ -79,6 +79,7 @@ export const jobPartRequestIssue = z
  *  out: a customer or supplier deciding a workshop's stock issue is not a
  *  configuration, it is a breach. */
 export const partRequestApproverRole = roleId.exclude(['customer', 'supplier'])
+export type PartRequestApproverRole = z.infer<typeof partRequestApproverRole>
 
 /** The org-decision key that names the approver roles (D-096). */
 export const PART_REQUEST_APPROVER_ROLES_KEY = 'inventory.partRequestApproverRoles' as const

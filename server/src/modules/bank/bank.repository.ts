@@ -6,11 +6,14 @@
  *  decides anything; the rules (and why each query asks what it asks) live in
  *  `bank.service.ts`. */
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
-import { accountPayments, bankStatements, journalEntries, receipts } from '../../db/schema'
+import { accountPayments, bankAccounts, bankStatements, journalEntries, receipts } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type StatementRow = typeof bankStatements.$inferSelect
 export type StatementInsert = typeof bankStatements.$inferInsert
+
+export type BankAccountRow = typeof bankAccounts.$inferSelect
+export type BankAccountInsert = typeof bankAccounts.$inferInsert
 
 /* ---------------------------------------------------------------- summary */
 
@@ -24,39 +27,228 @@ export interface AccountSummaryRow {
   netMovementHalalas: number
   matchedNetMovementHalalas: number
   unmatchedNetMovementHalalas: number
-  lastStatementDate: string
+  /** Null when the account has no statement line. */
+  firstStatementDate: string | null
+  lastStatementDate: string | null
+  /** The balance side (FI6): all four present once an opening balance is
+   *  recorded for the account, all four null until then. A reader who does
+   *  not see every branch gets none of them, and `balanceWithheld`. */
+  openingBalanceHalalas: number | null
+  openingAsOf: string | null
+  movementSinceOpeningHalalas: number | null
+  balanceHalalas: number | null
+  /** Present only where a balance exists and this reader may not have it. */
+  balanceWithheld?: 'branch_scope'
 }
 
-/** Per bank account: line counts and signed movement, summed in SQL. */
-export async function summariseAccounts(tx: Tx, orgId: string): Promise<AccountSummaryRow[]> {
-  const grouped = await tx.execute<AccountSummaryRow & Record<string, unknown>>(sql`
+/** The row as PostgreSQL returns it: every money figure is the text of a
+ *  `bigint`, because the sums are `bigint` and the driver hands a `bigint`
+ *  back as a string. */
+type MoneyText = string | number
+
+interface AccountSummaryRecord {
+  account: string | null
+  lineCount: number
+  matchedCount: number
+  unmatchedCount: number
+  creditHalalas: MoneyText
+  debitHalalas: MoneyText
+  netMovementHalalas: MoneyText
+  matchedNetMovementHalalas: MoneyText
+  unmatchedNetMovementHalalas: MoneyText
+  firstStatementDate: string | null
+  lastStatementDate: string | null
+  openingBalanceHalalas: MoneyText | null
+  openingAsOf: string | null
+  movementSinceOpeningHalalas: MoneyText | null
+  balanceHalalas: MoneyText | null
+  /** Whether an opening balance is recorded, whoever is reading. */
+  opened: boolean
+}
+
+const whole = (value: MoneyText | null): number | null => (value === null ? null : Number(value))
+
+/** Per bank account: line counts, signed movement and — where one is
+ *  recorded — the opening balance and the balance, summed in SQL over every
+ *  line the organization holds.
+ *
+ *  Every account is listed whether it has lines, an opening balance, or (for
+ *  a new account) only the balance. The money sums are summed as `bigint` and
+ *  returned as text: cast to `int4` they failed the whole summary for an
+ *  account with more than SAR 21,474,836.47 of movement in one direction,
+ *  which a busy account reaches in a few years. Nothing is rounded and
+ *  nothing is divided.
+ *
+ *  The balance is the opening balance plus the movement of the lines dated
+ *  after the opening day, added in the database as two `bigint`s.
+ *
+ *  `everyLine` says whether the caller's row-level security shows them every
+ *  line of the organization. The opening balance belongs to the organization
+ *  and the lines may belong to a branch, so for a reader confined to one the
+ *  two do not add up to anything, and the organization's figure is not theirs:
+ *  neither the opening balance and its day, the movement since, nor the
+ *  balance is returned, and the row says it was withheld. It says so for
+ *  every opened account alike, whether or not a line is hidden, so the answer
+ *  tells nobody that one is.
+ *
+ *  Lines imported without an account label group under null. The joins are
+ *  null-safe (`is not distinct from`), so that group keeps its figures — it
+ *  is the one account that can never take an opening balance. */
+export async function summariseAccounts(
+  tx: Tx,
+  orgId: string,
+  { everyLine }: { everyLine: boolean },
+): Promise<AccountSummaryRow[]> {
+  const records = await tx.execute<AccountSummaryRecord & Record<string, unknown>>(sql`
+    with movement as (
+      select
+        s.bank_account as account,
+        count(*)::int as "lineCount",
+        count(*) filter (where s.matched)::int as "matchedCount",
+        count(*) filter (where not s.matched)::int as "unmatchedCount",
+        coalesce(sum(s.amount_halalas) filter (where s.direction = 'credit'), 0)::text as "creditHalalas",
+        coalesce(sum(s.amount_halalas) filter (where s.direction = 'debit'), 0)::text as "debitHalalas",
+        coalesce(sum(
+          case when s.direction = 'credit' then s.amount_halalas else -s.amount_halalas end
+        ), 0)::text as "netMovementHalalas",
+        coalesce(sum(
+          case when s.direction = 'credit' and s.matched then s.amount_halalas
+               when s.direction = 'debit' and s.matched then -s.amount_halalas
+               else 0 end
+        ), 0)::text as "matchedNetMovementHalalas",
+        coalesce(sum(
+          case when s.direction = 'credit' and not s.matched then s.amount_halalas
+               when s.direction = 'debit' and not s.matched then -s.amount_halalas
+               else 0 end
+        ), 0)::text as "unmatchedNetMovementHalalas",
+        min(s.statement_date)::text as "firstStatementDate",
+        max(s.statement_date)::text as "lastStatementDate",
+        /* The movement since the opening balance: the lines dated **after**
+         * the as-of day.
+         *
+         * opening_as_of is the day the balance holds **at the close of**, so
+         * that day's own lines are already inside the balance. Counting them
+         * again -- with >= -- counted the opening day twice: once in the
+         * balance the accountant entered and once in the movement added to it.
+         * The line has to be strictly after the as-of day.
+         *
+         * defaultOpeningAsOf still gives the day **before** the first
+         * statement line, so every line is after it and the balance is the
+         * opening balance plus everything ever imported. */
+        coalesce(sum(
+          case when s.direction = 'credit' then s.amount_halalas else -s.amount_halalas end
+        ) filter (where o.account is not null and s.statement_date > o.opening_as_of), 0)::text as "movementSinceOpeningHalalas"
+      from bank_statements s
+      left join bank_accounts o
+        on o.org_id = s.org_id and o.account = s.bank_account and o.deleted_at is null
+      where s.org_id = ${orgId} and s.deleted_at is null
+      group by s.bank_account
+    ),
+    opening as (
+      select o.account,
+             o.opening_balance_halalas::text as "openingBalanceHalalas",
+             o.opening_as_of::text as "openingAsOf"
+      from bank_accounts o
+      where o.org_id = ${orgId} and o.deleted_at is null
+    ),
+    names as (
+      select account from movement
+      union
+      select account from opening
+    )
     select
-      bank_account as account,
-      count(*)::int as "lineCount",
-      count(*) filter (where matched)::int as "matchedCount",
-      count(*) filter (where not matched)::int as "unmatchedCount",
-      coalesce(sum(amount_halalas) filter (where direction = 'credit'), 0)::int as "creditHalalas",
-      coalesce(sum(amount_halalas) filter (where direction = 'debit'), 0)::int as "debitHalalas",
-      coalesce(sum(
-        case when direction = 'credit' then amount_halalas else -amount_halalas end
-      ), 0)::int as "netMovementHalalas",
-      coalesce(sum(
-        case when direction = 'credit' and matched then amount_halalas
-             when direction = 'debit' and matched then -amount_halalas
-             else 0 end
-      ), 0)::int as "matchedNetMovementHalalas",
-      coalesce(sum(
-        case when direction = 'credit' and not matched then amount_halalas
-             when direction = 'debit' and not matched then -amount_halalas
-             else 0 end
-      ), 0)::int as "unmatchedNetMovementHalalas",
-      max(statement_date)::text as "lastStatementDate"
-    from bank_statements
-    where org_id = ${orgId} and deleted_at is null
-    group by bank_account
-    order by bank_account nulls first
+      n.account,
+      coalesce(m."lineCount", 0)::int as "lineCount",
+      coalesce(m."matchedCount", 0)::int as "matchedCount",
+      coalesce(m."unmatchedCount", 0)::int as "unmatchedCount",
+      coalesce(m."creditHalalas", '0') as "creditHalalas",
+      coalesce(m."debitHalalas", '0') as "debitHalalas",
+      coalesce(m."netMovementHalalas", '0') as "netMovementHalalas",
+      coalesce(m."matchedNetMovementHalalas", '0') as "matchedNetMovementHalalas",
+      coalesce(m."unmatchedNetMovementHalalas", '0') as "unmatchedNetMovementHalalas",
+      m."firstStatementDate",
+      m."lastStatementDate",
+      case when ${everyLine}::boolean then o."openingBalanceHalalas" end as "openingBalanceHalalas",
+      case when ${everyLine}::boolean then o."openingAsOf" end as "openingAsOf",
+      (o.account is not null) as "opened",
+      case when o.account is null or not ${everyLine}::boolean then null
+           else coalesce(m."movementSinceOpeningHalalas", '0') end as "movementSinceOpeningHalalas",
+      case when o.account is null or not ${everyLine}::boolean then null
+           else (o."openingBalanceHalalas"::bigint
+                 + coalesce(m."movementSinceOpeningHalalas", '0')::bigint)::text end as "balanceHalalas"
+    from names n
+    left join movement m on m.account is not distinct from n.account
+    left join opening o on o.account is not distinct from n.account
+    order by n.account nulls first
   `)
-  return [...grouped]
+  return records.map((row) => ({
+    account: row.account,
+    lineCount: row.lineCount,
+    matchedCount: row.matchedCount,
+    unmatchedCount: row.unmatchedCount,
+    creditHalalas: Number(row.creditHalalas),
+    debitHalalas: Number(row.debitHalalas),
+    netMovementHalalas: Number(row.netMovementHalalas),
+    matchedNetMovementHalalas: Number(row.matchedNetMovementHalalas),
+    unmatchedNetMovementHalalas: Number(row.unmatchedNetMovementHalalas),
+    firstStatementDate: row.firstStatementDate,
+    lastStatementDate: row.lastStatementDate,
+    openingBalanceHalalas: whole(row.openingBalanceHalalas),
+    openingAsOf: row.openingAsOf,
+    movementSinceOpeningHalalas: whole(row.movementSinceOpeningHalalas),
+    balanceHalalas: whole(row.balanceHalalas),
+    ...(row.opened && !everyLine ? { balanceWithheld: 'branch_scope' as const } : {}),
+  }))
+}
+
+/* ------------------------------------------------------- the opening balance */
+
+/** The organization's row for one account label, live rows only. */
+export async function findBankAccount(tx: Tx, orgId: string, account: string): Promise<BankAccountRow | undefined> {
+  const [row] = await tx
+    .select()
+    .from(bankAccounts)
+    .where(and(eq(bankAccounts.orgId, orgId), eq(bankAccounts.account, account), isNull(bankAccounts.deletedAt)))
+    .limit(1)
+  return row
+}
+
+/** Transaction-scoped advisory lock on one account label's opening balance,
+ *  per organization. An advisory lock and not a row lock, because the first
+ *  recording has no row to lock. */
+export async function lockOpeningBalance(tx: Tx, orgId: string, account: string): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${`bank-opening-balance:${orgId}:${account}`}, 0))`,
+  )
+}
+
+/** Records an account's opening balance, or replaces the one it holds.
+ *
+ *  The caller holds `lockOpeningBalance`, so nobody else is writing this
+ *  account's row; `created` says which happened, read
+ *  off `xmax = 0` the way `auth/devices.ts` reads it — a row this statement
+ *  inserted has no updating transaction stamped on it, an updated one has.
+ *  The database bumps the version and stamps the update on the update path
+ *  (`bank_accounts_bump_version`). */
+export async function upsertOpeningBalance(
+  tx: Tx,
+  values: Required<
+    Pick<BankAccountInsert, 'id' | 'orgId' | 'account' | 'openingBalanceHalalas' | 'openingAsOf' | 'createdBy' | 'updatedBy'>
+  >,
+): Promise<{ id: string; created: boolean } | undefined> {
+  const rows = (await tx.execute(sql`
+    insert into bank_accounts
+      (id, org_id, branch_id, created_by, updated_by, account, opening_balance_halalas, opening_as_of)
+    values
+      (${values.id}, ${values.orgId}, null, ${values.createdBy}, ${values.updatedBy},
+       ${values.account}, ${values.openingBalanceHalalas}, ${values.openingAsOf})
+    on conflict (org_id, account) do update set
+      opening_balance_halalas = excluded.opening_balance_halalas,
+      opening_as_of = excluded.opening_as_of,
+      updated_by = excluded.updated_by
+    returning id, (xmax = 0) as created
+  `)) as unknown as { id: string; created: boolean }[]
+  return rows[0]
 }
 
 /* ----------------------------------------------------------------- import */

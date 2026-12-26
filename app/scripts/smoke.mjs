@@ -61,7 +61,7 @@ const EXPECTED_TEXT = {
   '/job-cards': 'Job Cards',
   '/job-detail': 'Timeline',
   '/workshop-check-in': 'Vehicle Check-In',
-  '/workshop-inspection': 'Vehicle Inspection',
+  '/workshop-inspection': 'Multi-point inspection',
   '/workshop-estimate': 'Cost Estimate',
   '/workshop-qc': 'Quality Check',
   '/workshop-signature': 'Customer Signature',
@@ -1526,6 +1526,7 @@ const EXPECTED_TEXT = {
   '/blocked-work': "Blocked-Work",
   '/reception-queue': "Reception-Queue",
   '/book-appointment': "BookAppointment",
+  '/booking-services': "Booking-Services",
   '/floor-board': "Floor-Board",
   '/claims/settlements': "Claim-Settlement",
   '/claims/detail': "ClaimDetail",
@@ -1547,6 +1548,8 @@ const EXPECTED_TEXT = {
   '/purchase-order-detail': "Purchase order not found",
   '/part-detail': "Part not found",
   '/goods-receipt': "Purchase order not found",
+  '/certifications': "Certifications",
+  '/my-training': "My-Training",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1564,7 +1567,7 @@ Object.assign(EXPECTED_TEXT, {
   // The estimate and inspection boards (#260) title the page itself; the
   // older screens' section headings these entries named are gone with them.
   '/workshop-estimate': 'Cost Estimate',
-  '/workshop-inspection': 'Vehicle Inspection',
+  '/workshop-inspection': 'Multi-point inspection',
   // SAL-12: the bare approval link carries no estimate, so it says so rather
   // than drawing work lines. The estimate itself (`?estimate=`) is asserted
   // in e2e/customer-estimate-approval.spec.ts and the customer-portal golden
@@ -1578,7 +1581,8 @@ Object.assign(EXPECTED_TEXT, {
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
   '/reception-queue': "Today's arrivals",
-  '/book-appointment': 'Book an appointment',
+  '/book-appointment': 'Book appointment',
+  '/booking-services': 'Services & prices',
   '/floor-board': 'Floor Board',
   '/claims/settlements': 'Insurer settlements',
   '/claims/detail': 'Insurance claim',
@@ -1600,6 +1604,8 @@ Object.assign(EXPECTED_TEXT, {
   '/odoo-import': 'from Odoo',
   '/notification-settings': 'Notification settings',
   '/system-status': 'System status',
+  '/certifications': 'Certificates',
+  '/my-training': 'My certificates and training',
   // The three ungated public links, visited here with no token and (in the
   // smoke build) no VITE_API_URL. Each must render its own refusal rather
   // than a blank page or the sign-in screen. Estimate approval checks the API

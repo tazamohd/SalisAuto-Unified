@@ -75,11 +75,11 @@ describe('dry run', () => {
 
   it('returns every row\'s errors with the line and column', async () => {
     const csv = [
-      'name,sku,priceHalalas,backorderable',
-      `Good filter,DRY-${ulid()},1840,false`,
-      `Decimal price,DRY-${ulid()},18.40,false`,
-      `,DRY-${ulid()},100,maybe`,
-      `Negative,DRY-${ulid()},-3,true`,
+      'name,sku,priceHalalas,costHalalas,backorderable',
+      `Good filter,DRY-${ulid()},1840,1200,false`,
+      `Decimal price,DRY-${ulid()},18.40,1200,false`,
+      `,DRY-${ulid()},100,1200,maybe`,
+      `Negative,DRY-${ulid()},-3,1200,true`,
     ].join('\n')
     const body = (await importCsv('parts', csv)).json() as Result
     expect(body.rows).toBe(4)
@@ -168,7 +168,7 @@ describe('real run', () => {
     const tag = ulid().slice(-8)
     const v = await importCsv('vehicles', `plate,makeModel,mileageKm\nIMP ${tag},Toyota Hilux 2021,42000\n`, { dryRun: false })
     expect(v.statusCode, v.body).toBe(200)
-    const p = await importCsv('parts', `name,sku,priceHalalas,openingStock\nImported pad,IMP-${tag},9500,4\n`, { dryRun: false })
+    const p = await importCsv('parts', `name,sku,priceHalalas,costHalalas,openingStock\nImported pad,IMP-${tag},9500,6000,4\n`, { dryRun: false })
     expect(p.statusCode, p.body).toBe(200)
     const stock = (await withAuthPlane(admin.db, (tx) =>
       tx.execute(sql`select on_hand, reserved, price_halalas from parts where sku = ${`IMP-${tag}`}`),
@@ -256,26 +256,30 @@ describe('staff (employees)', () => {
 
   it('never assigns a blank row a number a later row of the file states', async () => {
     const tag = ulid().slice(-8)
-    const headcount = await count('employees', 'true')
-    /* The numbers the writer would reach for next, claimed by later rows. */
-    const claimed = [1, 2].map((step) => `EMP-${String(headcount + step).padStart(4, '0')}`)
+    /* The number the server would reach for next, stated by a later row. */
+    const [top] = (await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`
+        select coalesce(max(substring(employee_number from '^EMP-([0-9]+)$')::int), 0)::int as n
+          from employees where org_id = ${SEED.orgId}
+      `),
+    )) as unknown as { n: number }[]
+    const number = (step: number) => `EMP-${String((top?.n ?? 0) + step).padStart(4, '0')}`
     const csv = [
       'employeeNumber,name,salaryHalalas',
       `,Auto ${tag},300000`,
-      `${claimed[0]},Stated A ${tag},300000`,
-      `${claimed[1]},Stated B ${tag},300000`,
+      `${number(1)},Stated A ${tag},300000`,
+      `${number(2)},Stated B ${tag},300000`,
     ].join('\n')
-    const dry = (await importCsv('employees', csv)).json() as Result
-    /* A tenant whose numbers already run ahead of its head count reports the
-     * stated ones as taken; either way the real run must agree with the check. */
+    expect((await importCsv('employees', csv)).json()).toMatchObject({ valid: 3, errors: [] })
     const res = await importCsv('employees', csv, { dryRun: false })
-    expect(res.statusCode, res.body).toBe(dry.errors.length === 0 ? 200 : 422)
-    if (dry.errors.length === 0) {
-      const rows = (await withAuthPlane(admin.db, (tx) =>
-        tx.execute(sql`select employee_number from employees where name like ${`%${tag}%`} and org_id = ${SEED.orgId}`),
-      )) as unknown as { employee_number: string }[]
-      expect(new Set(rows.map((r) => r.employee_number)).size).toBe(3)
-    }
+    expect(res.statusCode, res.body).toBe(200)
+    const rows = (await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`
+        select name, employee_number from employees
+         where name like ${`%${tag}`} and org_id = ${SEED.orgId} order by name
+      `),
+    )) as unknown as { name: string; employee_number: string }[]
+    expect(rows.map((r) => r.employee_number)).toEqual([number(3), number(1), number(2)])
   })
 
   it('needs hr:c to check a file and admin:c to commit it', async () => {

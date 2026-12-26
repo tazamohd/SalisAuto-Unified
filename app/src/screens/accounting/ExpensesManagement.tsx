@@ -14,6 +14,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, RepositoryError, type RowOf } from '@/data/useCollection'
 import { financeTotalsApi } from '@/data/repository'
+import { ExpenseFormModal } from './ExpenseFormModal'
 import {
   MobileCardHeader,
   MobileCardRow,
@@ -21,6 +22,7 @@ import {
   MobileTotals,
 } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { bilingualReason } from '@/lib/refusal-text'
 
 /** Expenses Management (`/expenses-management`) — the expense ledger, read from
  *  `expenses` (`GET /accounting/expenses`) through the repository seam.
@@ -28,9 +30,10 @@ import { useIsMobile } from '@/lib/useMediaQuery'
  *  The board's numbers come from `GET /accounting/expenses/summary` — status
  *  and category counts summed in SQL over the caller's whole scope, never a
  *  page of rows. The lifecycle is a named server operation, not a client
- *  status edit: an accountant approves a pending claim (`approve`, which
- *  recognises the expense in the ledger) and pays an approved one (`pay`,
- *  which settles the payable), each through
+ *  status edit: a role that holds `accounting:c` records an expense
+ *  (`POST /accounting/expenses`, which posts nothing), an accountant approves a
+ *  pending claim (`approve`, which recognises the expense in the ledger) and
+ *  pays an approved one (`pay`, which settles the payable), each through
  *  `POST /accounting/expenses/:id/approve|pay` with the role's own ceiling
  *  and segregation-of-duties enforced server-side. The screen renders a
  *  button only when the caller's role holds the grant, and never shows an
@@ -84,13 +87,14 @@ function countByCategory(rows: readonly { category: string; count: number }[]): 
 }
 
 export function ExpensesManagement() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
   const toast = useToast()
   const queryClient = useQueryClient()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('expenses')
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
 
   const summary = useQuery({
     queryKey: ['expenses-summary'],
@@ -99,9 +103,20 @@ export function ExpensesManagement() {
   })
 
   const rows = useMemo(() => (data?.rows ?? []) as readonly Expense[], [data])
-  const mayApprove = can('accounting', 'a')
-  const mayPay = can('accounting', 'e')
+  /* The `expenses` module, its own since FI11: recording an operating
+   * expense is not ledger authority. The owner holds `c` here and no `c` on
+   * `accounting`, so the owner records an expense and nothing more. */
+  const mayRecord = can('expenses', 'c')
+  const mayApprove = can('expenses', 'a')
+  const mayPay = can('expenses', 'e')
   const live = financeTotalsApi !== null
+
+  const addExpense = mayRecord ? (
+    <Button size="md" onClick={() => setAdding(true)}>
+      <Icon name="Plus" size={16} />
+      {t('Add Expense')}
+    </Button>
+  ) : undefined
 
   /** Status and category totals: the server's whole scope when it is live,
    *  the rows in hand (labeled by the gap line) on a fixture build. */
@@ -153,7 +168,7 @@ export function ExpensesManagement() {
     } catch (cause) {
       toast.show({
         title: t('Could not update expense'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: bilingualReason(cause, rtl) ?? (cause instanceof RepositoryError ? cause.message : String(cause)),
         error: true,
       })
     } finally {
@@ -224,14 +239,18 @@ export function ExpensesManagement() {
       icon="CreditCard"
       title="Expenses Management"
       subtitle={t('All expense submissions with approval status')}
+      actions={addExpense}
     />
   ) : (
     <FeatureHeader
       icon="CreditCard"
       title={t('Expenses Management')}
       subtitle={t('All expense submissions with approval status')}
+      actions={addExpense}
     />
   )
+
+  const modal = <ExpenseFormModal open={adding} onClose={() => setAdding(false)} />
 
   if (isError) {
     return (
@@ -240,6 +259,7 @@ export function ExpensesManagement() {
         <Card className="p-6">
           <ErrorState description={error?.message} onRetry={() => void refetch()} />
         </Card>
+        {modal}
       </div>
     )
   }
@@ -284,6 +304,7 @@ export function ExpensesManagement() {
         )}
         empty={<EmptyState icon="CreditCard" title={t('No expenses recorded')} />}
       />
+      {modal}
     </div>
   )
 }

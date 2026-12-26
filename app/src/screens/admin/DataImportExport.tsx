@@ -48,10 +48,7 @@ import { IMPORT_TEMPLATES, importTemplateCsv, importTemplatesInOrder } from '@co
 
 /** In migration order (`import-templates.ts` in the contract): zones before
  *  the parts put away in them, customers before the vehicles that name them. */
-const GENERIC_ENTITIES: readonly ImportEntityKey[] = importTemplatesInOrder().map((template) => template.entity)
-/* Service packages are not in the template pack (one row is one line of a
- * package, not a record), so the screen lists them after the generic ones. */
-const ENTITIES: readonly ImportEntityKey[] = [...GENERIC_ENTITIES, 'canned-jobs']
+const ENTITIES: readonly ImportEntityKey[] = importTemplatesInOrder().map((template) => template.entity)
 const ENTITY_LABEL: Record<ImportEntityKey, string> = {
   warehouseZones: 'Warehouse zones',
   parts: 'Parts',
@@ -87,8 +84,7 @@ const ENTITY_MODULE: Record<ImportEntityKey, string> = {
  *  from, so the guide on screen and the file agree. */
 function ColumnGuide({ entity }: { entity: ImportEntityKey }) {
   const { t, rtl } = usePreferences()
-  const template = entity === 'canned-jobs' ? undefined : IMPORT_TEMPLATES[entity]
-  if (!template) return null
+  const template = IMPORT_TEMPLATES[entity]
   return (
     <details className="rounded-lg border border-border">
       <summary className="cursor-pointer px-3 py-2 text-[12.5px] font-semibold text-heading">{t('What each column takes')}</summary>
@@ -230,7 +226,8 @@ export function DataImportExport() {
     void file.text().then(setCsv)
   }
 
-  /* Service packages have no export route: they are imported, never exported. */
+  /* Service packages are imported here but not exported: the generic export
+   * writes one row per package, without the lines the import file is made of. */
   const exportable = ENTITIES.filter((key) => key !== 'canned-jobs' && can(ENTITY_MODULE[key], 'x'))
 
   const importCard = !mayImport ? null : (
@@ -253,36 +250,22 @@ export function DataImportExport() {
             </option>
           ))}
         </Select>
-        {entity === 'canned-jobs' ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => downloadCsv(`${entity}-template.csv`, `${IMPORT_COLUMNS[entity].join(',')}
-`)}
-          >
-            <Icon name="Download" size={14} />
-            {t('Download template')}
-          </Button>
-        ) : (
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => downloadCsv(`${entity}-template.csv`, importTemplateCsv(entity).replace(/^\uFEFF/, ''))}
-            >
-              <Icon name="Download" size={14} />
-              {t('Download template')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => downloadCsv(`${entity}-example.csv`, importTemplateCsv(entity, { examples: true }).replace(/^\uFEFF/, ''))}
-            >
-              <Icon name="FileText" size={14} />
-              {t('Download example')}
-            </Button>
-          </>
-        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => downloadCsv(`${entity}-template.csv`, importTemplateCsv(entity).replace(/^\uFEFF/, ''))}
+        >
+          <Icon name="Download" size={14} />
+          {t('Download template')}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => downloadCsv(`${entity}-example.csv`, importTemplateCsv(entity, { examples: true }).replace(/^\uFEFF/, ''))}
+        >
+          <Icon name="FileText" size={14} />
+          {t('Download example')}
+        </Button>
       </div>
       <ColumnGuide entity={entity} />
       {entity === 'canned-jobs' ? (

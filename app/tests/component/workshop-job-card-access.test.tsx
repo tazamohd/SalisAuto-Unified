@@ -9,19 +9,22 @@ const FIRST = JOBS[0]
 /** 4.2.1 — a panel whose read this role may not make says so.
  *
  *  The technician opens the job card to work on it and holds no `invoices`
- *  grant at all, so the server refuses the invoice and its lines. The panels
- *  behind those reads used to answer "not invoiced yet" and "no parts
- *  recorded" — claims about the card that nobody had established — or spin
- *  against a refusal that was never going to change. */
+ *  grant at all, so the server refuses the invoice and its lines. The panel
+ *  behind those reads used to answer "not invoiced yet" — a claim about the
+ *  card that nobody had established — or spin against a refusal that was
+ *  never going to change.
+ *
+ *  The parts panel is no longer one of them: it lists the parts issued to the
+ *  workshop (4.2.2), which `jobcards:v` may read. The technician's own case is
+ *  in `workshop-job-card-issued-parts.test.tsx`. */
 describe('Job card — a panel the role may not read', () => {
-  it('says so on the invoice-backed panels instead of claiming the card is empty', async () => {
+  it('says so on the invoice-backed panel instead of claiming the card is empty', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
 
-    // The parts panel and the totals panel both stand on an unread invoice.
+    // The totals panel stands on an unread invoice.
     expect(screen.getAllByText('Permission Denied').length).toBeGreaterThan(0)
     expect(screen.queryByText('Not invoiced yet')).not.toBeInTheDocument()
-    expect(screen.queryByText('No parts recorded')).not.toBeInTheDocument()
   })
 
   it('leaves a role that may read the invoice the real empty state', async () => {

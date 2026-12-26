@@ -20,14 +20,14 @@ import { renderWithProviders } from '../helpers/render'
 describe('WorkshopInspection (fixture build)', () => {
   it('renders the real seeded job, not a fabricated one', async () => {
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
-    expect(await screen.findByRole('heading', { name: /Vehicle Inspection/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Multi-point inspection/ })).toBeInTheDocument()
     expect((await screen.findAllByText(/A3F8B2C1/)).length).toBeGreaterThan(0)
     expect(screen.getByText(/Toyota Camry 2022/)).toBeInTheDocument()
   })
 
   it('lists every checklist item across all six systems', async () => {
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
-    await screen.findByRole('heading', { name: /Vehicle Inspection/ })
+    await screen.findByRole('heading', { name: /Multi-point inspection/ })
     for (const system of [
       'Engine & Transmission',
       'Brakes & Suspension',
@@ -47,13 +47,13 @@ describe('WorkshopInspection (fixture build)', () => {
 
   it('is honestly read-only without a live API, not a click that silently does nothing', async () => {
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
-    await screen.findByRole('heading', { name: /Vehicle Inspection/ })
+    await screen.findByRole('heading', { name: /Multi-point inspection/ })
     /* No card was opened from the floor board, so the stage notice says the
      * first card is shown for reference — that, rather than the role/API
      * sentence, is what explains why nothing here can be saved. */
     expect(await screen.findByText('No job card chosen')).toBeInTheDocument()
     expect(screen.getByText(/shows the first job card for reference/)).toBeInTheDocument()
-    const [firstPass] = screen.getAllByRole('radio', { name: 'Pass' })
+    const [firstPass] = screen.getAllByRole('radio', { name: 'OK' })
     expect(firstPass).toBeDisabled()
   })
 })

@@ -19,10 +19,9 @@
  *    against an existing package, is named here instead of surfacing as a
  *    constraint failure.
  *
- *  Same grants and the same all-or-nothing real run as every other import; the
- *  route decides both.
+ *  Same all-or-nothing real run as every other import. The grants are checked
+ *  by the route.
  */
-import { and, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import {
   CANNED_JOB_IMPORT_ENTITY,
   IMPORT_SPECS,
@@ -35,22 +34,16 @@ import {
   type ImportRowError,
 } from '@salis/contract'
 import { createCannedJob } from '../canned-jobs/canned-jobs.service'
-import { cannedJobs } from '../../db/schema'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { readImportFile } from './read'
+import * as repo from './data-import.repository'
+import { readImportFile, validationFailed } from './read'
 
 /** Packages claiming the standard job time for a service another package —
  *  earlier in the file, or already stored — has claimed. */
 async function standardTimeClashes(tx: Tx, groups: readonly CannedJobImportGroup[]): Promise<ImportRowError[]> {
   const claims = groups.filter((g) => g.input.service !== undefined && g.input.standardMinutes !== undefined)
-  const services = [...new Set(claims.map((g) => g.input.service as string))]
-  if (services.length === 0) return []
-  const stored = await tx
-    .select({ service: cannedJobs.service })
-    .from(cannedJobs)
-    .where(and(inArray(cannedJobs.service, services), isNotNull(cannedJobs.standardMinutes), isNull(cannedJobs.deletedAt)))
-  const taken = new Set(stored.map((row) => row.service))
+  const taken = new Set(await repo.findStandardTimeServices(tx, [...new Set(claims.flatMap((g) => g.input.service ?? []))]))
 
   const firstSeen = new Map<string, number>()
   const errors: ImportRowError[] = []
@@ -77,17 +70,8 @@ async function standardTimeClashes(tx: Tx, groups: readonly CannedJobImportGroup
 }
 
 async function existingNameClashes(tx: Tx, groups: readonly CannedJobImportGroup[]): Promise<ImportRowError[]> {
-  if (groups.length === 0) return []
-  const stored = await tx
-    .select({ name: cannedJobs.name })
-    .from(cannedJobs)
-    .where(
-      and(
-        inArray(sql`lower(${cannedJobs.name})`, groups.map((g) => g.input.name.toLowerCase())),
-        isNull(cannedJobs.deletedAt),
-      ),
-    )
-  const taken = new Set(stored.map((row) => row.name.toLowerCase()))
+  const stored = await repo.findCannedJobNames(tx, groups.map((g) => g.input.name.toLowerCase()))
+  const taken = new Set(stored.map((name) => name.toLowerCase()))
   return groups
     .filter((g) => taken.has(g.input.name.toLowerCase()))
     .map((g) => ({ line: g.line, column: 'name', message: `a service named "${g.input.name}" already exists` }))
@@ -132,9 +116,8 @@ export async function importCannedJobs(
   const errors = [...rowErrors, ...grouped.errors, ...clashes].sort((a, b) => a.line - b.line)
   const result = { entity: CANNED_JOB_IMPORT_ENTITY, rows: doc.rows.length, valid: accepted.length, errors } as const
 
-  /* A real run with any problem writes nothing; the route turns that into
-   * the 422 every import answers with. */
-  if (dryRun || errors.length > 0) return { ...result, dryRun, created: 0 }
+  if (dryRun) return { ...result, dryRun: true, created: 0 }
+  if (errors.length > 0) throw validationFailed(errors.length, doc.rows.length)
 
   for (const group of accepted) {
     await createCannedJob(tx, principal, group.input, { source: 'import', ...meta })

@@ -120,7 +120,7 @@ For each change request, the Tech Lead completes:
 
 ### 5.2 Ripple Effect Checklist
 
-- [ ] Does the change affect the design-data pipeline (`gms-data.js` -> `port-design-data.mjs` -> `data/generated/`)?
+- [ ] Does the change affect the design-data pipeline (`gms-data.js` -> `port-design-data.mjs` -> the generated files: `ar.ts`, `badges.ts`, `platform-figures.ts`, icon registry)?
 - [ ] Does it alter the RBAC matrix for any of the 15 roles across 32 modules?
 - [ ] Does it impact ZATCA compliance (e-invoice XML, hash chain, QR code, VAT calculation)?
 - [ ] Does it affect tenant isolation (`org_id` filtering, RLS policies)?

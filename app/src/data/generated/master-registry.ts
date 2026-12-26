@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-12-22'
+export const REGISTRY_GENERATED_AT = '2026-12-26'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -1161,7 +1161,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/expenses",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": "expenses",
     "category": "PRODUCT",
     "domain": "accounting",
     "owner": "12",
@@ -4690,6 +4690,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Booking-Services",
+    "name": "Booking-Services",
+    "title": "Booking-Services",
+    "route": "/booking-services",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "settings",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-Floor-Board",
     "name": "Floor-Board",
     "title": "Floor-Board",
@@ -5045,6 +5064,46 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "PRODUCTION_READY",
     "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Certifications",
+    "name": "Certifications",
+    "title": "Certifications",
+    "route": "/certifications",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "hr",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-My-Training",
+    "name": "My-Training",
+    "title": "My-Training",
+    "route": "/my-training",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "dashboard",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "NO_BACKEND"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7831,7 +7890,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/expense-tracking",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": "expenses",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7850,7 +7909,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/expenses-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": "expenses",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",

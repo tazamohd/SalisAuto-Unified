@@ -45,6 +45,17 @@ test.describe('WF10 — work the customer declined shows up for follow-up', () =
     })
     expect(declined.status(), `decline the line: ${await declined.text()}`).toBe(201)
 
+    /* ── The estimate: the line is off it, the total is what is left, and the
+     *    page still says what was declined. */
+    const left = await request.get(`/api/v1/estimates/${estimate._id}/lines`, {
+      headers: { authorization: `Bearer ${token}` },
+    })
+    expect(((await left.json()) as { rows: { id: string }[] }).rows.map((row) => row.id)).not.toContain(line!.id)
+    await signIn(page, E2E_LOGIN.owner)
+    await page.goto(`/estimate-detail?id=${estimate._id}`)
+    const takenOff = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Declined and taken off', exact: true }) }).last()
+    await expect(takenOff.getByText(line!.description)).toBeVisible()
+
     /* ── The declined work board, as the advisor who follows up. */
     await signIn(page, E2E_LOGIN.advisor)
     await page.goto('/declined-jobs')

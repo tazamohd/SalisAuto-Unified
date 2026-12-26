@@ -89,11 +89,15 @@ describe('ApprovalInbox — reject needs a reason', () => {
   it('keeps Reject disabled until a reason is typed, then enables it', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ApprovalInbox />, { role: 'owner' })
-    await screen.findByText('EST-0230')
-    const reject = screen.getByRole('button', { name: /^Reject$/ })
-    expect(reject).toBeDisabled()
-    await user.type(screen.getByRole('textbox', { name: 'Reason for rejecting' }), 'Price is wrong')
-    expect(screen.getByRole('button', { name: /^Reject$/ })).toBeEnabled()
+    /* The queue holds a draft and a sent estimate (SAL-D2), each with its own
+     * Reject; the rule is checked on the sent one's. */
+    let card: HTMLElement | null = await screen.findByText('EST-0230')
+    while (card && within(card).queryAllByRole('button', { name: /^Reject$/ }).length === 0) card = card.parentElement
+    if (!card) throw new Error('no card holds EST-0230 and a Reject button')
+    const row = within(card)
+    expect(row.getByRole('button', { name: /^Reject$/ })).toBeDisabled()
+    await user.type(row.getByRole('textbox', { name: 'Reason for rejecting' }), 'Price is wrong')
+    expect(row.getByRole('button', { name: /^Reject$/ })).toBeEnabled()
   })
 
   it('says what it does not have instead of drawing invented rules or suggestions', async () => {

@@ -285,7 +285,7 @@
       "title": "agency-platform-engineer",
       "desc": "Provision staging as a paved road — one command, reproducible, and close enough to production that a drill there means something.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D1"
       ]
@@ -345,7 +345,7 @@
       "title": "agency-backend-architect",
       "desc": "Design the collections behind the 115 empty capabilities — contract first, then route, then screen.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -385,7 +385,7 @@
       "title": "agency-api-platform-engineer",
       "desc": "Hold one contract of record, versioned and deprecable, so four portals and a mobile app cannot drift apart.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -405,7 +405,7 @@
       "title": "agency-payments-billing-engineer",
       "desc": "Build payment up to the boundary and no further — never a real endpoint, never a guessed signing scheme, an explicit GovAccessNotConfigured beyond it.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -495,7 +495,7 @@
       "title": "agency-accessibility-auditor",
       "desc": "Keep WCAG 2.2 AA and the keyboard-only golden journeys passing as screens change.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -515,7 +515,7 @@
       "title": "agency-mobile-app-builder",
       "desc": "Make the customer mobile app and technician portal work on a phone in a workshop, not on a desk.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -525,7 +525,7 @@
       "title": "agency-mobile-release-engineer",
       "desc": "Own Capacitor signing, store submission and phased rollout for iOS and Android.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -565,7 +565,7 @@
       "title": "agency-test-automation-engineer",
       "desc": "Extend the E2E suite to each newly-backed capability without adding a flake.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]
@@ -585,7 +585,7 @@
       "title": "agency-test-results-analyzer",
       "desc": "Read a failing suite and say what broke, so a red run is a diagnosis and not a retry.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]
@@ -795,7 +795,7 @@
       "title": "agency-technical-writer",
       "desc": "Keep the hand-written docs true while the generated ones regenerate themselves.",
       "owner": "",
-      "status": "todo",
+      "status": "done",
       "up": [
         "D7"
       ]

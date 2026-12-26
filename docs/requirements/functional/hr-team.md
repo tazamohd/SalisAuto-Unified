@@ -107,9 +107,9 @@ The `employees` table:
 
 The `salary_halalas` field is protected by the "Employee salary" field rule. It is hidden from:
 
-- Advisor, Technician, QC, Storekeeper, Receptionist, Call Center, Procurement, Supplier, Customer
+- Manager, Advisor, Technician, QC, Storekeeper, Receptionist, Call Center, Procurement, Supplier, Customer
 
-Only Owner, Manager, Accountant, HR Manager, and Super Admin can see salary data. The server-side `GLOBAL_REDACTIONS` ensure this field is nulled in API responses regardless of which collection emits it. The following related keys are also redacted: `salary`, `basicSalaryHalalas`, `grossPayHalalas`, `netPayHalalas`, `allowancesHalalas`, `deductionsHalalas`.
+Only Owner, Accountant, HR Manager, and Super Admin can see salary data. A manager keeps the staff directory without pay figures (owner decision D-1, 26 December 2026). The server-side `GLOBAL_REDACTIONS` ensure this field is nulled in API responses regardless of which collection emits it. The following related keys are also redacted: `salary`, `basicSalaryHalalas`, `grossPayHalalas`, `netPayHalalas`, `allowancesHalalas`, `deductionsHalalas`.
 
 ### 4.3 Segregation of Duties
 
@@ -224,10 +224,19 @@ All other roles have no `hr` module access.
 | PerformanceReviews | hr     | Employee performance evaluation          |
 | Training           | hr     | Training and LMS management              |
 | Scheduling         | hr     | Shift and schedule management            |
+| Certifications     | hr     | Certificate types and staff certificates, with expiry reminders |
+| My-Training        | none   | A staff member's own certificates and training |
 | Benefits           | hr     | Employee benefits administration         |
 | Onboarding         | hr     | New employee onboarding                  |
 | Offboarding        | hr     | Employee exit process                    |
 | OrgChart           | hr     | Organizational structure visualization   |
+
+### 9.1 Staffing Features (owner decision 3, 26 December 2026)
+
+- **Technician hours and utilisation.** Utilisation is billed hours divided by available hours. Available hours are the published shift, or the standard day on a day worked without one. Billed hours count on the invoice's issue day, for the technician assigned to the job. HR sees everyone's; a technician sees their own.
+- **Shift templates and rotation.** The Rotation view of Scheduling assigns staff to a repeating pattern of shifts. Generating a roster makes draft shifts, which a manager reviews and publishes. It needs both create and edit on `technicians`.
+- **Certificates.** HR records each certificate, its dates and an optional scan. There is no check with the issuer. Reminders in the shared inbox name no person, certificate or date.
+- **Training sessions.** A session has a date and a number of seats. HR books staff and records attendance. Completing a course can issue its certificate.
 
 ## 10. Cross-References
 

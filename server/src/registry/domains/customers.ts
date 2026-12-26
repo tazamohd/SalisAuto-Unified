@@ -75,7 +75,9 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
     entity: 'customer',
     search: ['name', 'phone', 'email'],
     sortable: ['name', 'phone', 'totalSpentHalalas', 'vehicleCount', 'createdAt'],
-    filterable: ['type', 'fleetId'],
+    /* `id`: how a list labels the customers on its visible page (their phone on
+     * the job-card list) without reading the whole register. */
+    filterable: ['id', 'type', 'fleetId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     writable: true,
     /* Finance F1-05: the customer's partner id, one query per page. */

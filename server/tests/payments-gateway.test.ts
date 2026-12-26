@@ -26,7 +26,9 @@ import { hmacSha256Hex } from '../src/integrations/http'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { paymentGatewayFor } from '../src/integrations/payments'
 import { createDb } from '../src/db/client'
-import { SEED, startHarness, type Harness } from './harness'
+import { runCardReconcileTick } from '../src/jobs/card-payments'
+import { ledgerFor } from '../src/routes/payments'
+import { ceilingHalalas, SEED, startHarness, type Harness } from './harness'
 import { lastRequest, startMoyasarMock, type MoyasarMock } from './provider-mocks'
 
 const SECRET_KEY = 'sk_test_contract_suite'
@@ -111,8 +113,8 @@ function refundedSides(before: { receipts: number; payments: number }, amount: n
   return { receipts: before.receipts, payments: before.payments + amount }
 }
 
-/** An issued invoice for 1,000.00 SAR net + 15% VAT = 1,150.00 SAR. */
-async function issuedInvoice(app: FastifyInstance, bearer: string) {
+/** An issued invoice, by default for 1,000.00 SAR net + 15% VAT = 1,150.00 SAR. */
+async function issuedInvoice(app: FastifyInstance, bearer: string, unitPriceHalalas = 100_000) {
   const created = await call(
     app,
     'POST',
@@ -121,7 +123,7 @@ async function issuedInvoice(app: FastifyInstance, bearer: string) {
     {
       customerName: 'Card Payer',
       dueDate: '2026-12-31',
-      lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
+      lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas }],
     },
     `inv-${Math.random().toString(36).slice(2)}`,
   )
@@ -452,8 +454,8 @@ describe('Moyasar tokenised card', () => {
 })
 
 describe('credit-note refunds to the card, through the gateway', () => {
-  async function capturedPayment(bearer: string) {
-    const invoice = await issuedInvoice(live, bearer)
+  async function capturedPayment(bearer: string, unitPriceHalalas?: number) {
+    const invoice = await issuedInvoice(live, bearer, unitPriceHalalas)
     const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, bearer, { mode: 'hosted' }, freshKey())).json()
     moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
     const confirm = await call(live, 'POST', `/gateway-payments/${checkout.gatewayPayment._id}/confirm`, bearer)
@@ -517,7 +519,9 @@ describe('credit-note refunds to the card, through the gateway', () => {
     const key = `card-refund-${Math.random()}`
     const body = { gatewayPaymentId }
 
-    moyasar.failNextRefund(502)
+    /* A definite refusal. A 5xx is an unknown outcome and stays `processing`
+     * (`customer-card-payments.test.ts`). */
+    moyasar.failNextRefund(400)
     const refused = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
     expect(refused.statusCode, refused.body).toBe(503)
     expect(refused.json().error.message).toMatch(/Moyasar/)
@@ -592,6 +596,181 @@ describe('credit-note refunds to the card, through the gateway', () => {
       await admin.db.execute(sql.raw('DROP FUNCTION IF EXISTS test_refuse_refunded()'))
       await admin.close()
     }
+  })
+
+  it('settles a refund whose reply was a 502 from the gateway record, booking it once', async () => {
+    const accountant = await harness.token('accountant')
+    const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
+    const cn = await issuedCreditNote(live, accountant, invoice._id)
+    const cashBefore = await cardMoney()
+    const key = `card-refund-${Math.random()}`
+    const body = { gatewayPaymentId }
+
+    moyasar.failNextRefund(502)
+    await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+    const [row] = await rows<{ id: string; status: string }>(sql`select id, status from gateway_refunds where idempotency_key = ${key}`)
+    expect(row?.status).toBe('processing')
+
+    /* The gateway's own record says the money did go back. */
+    const [gp] = await rows<{ provider_payment_id: string }>(
+      sql`select provider_payment_id from gateway_payments where id = ${gatewayPaymentId}`,
+    )
+    moyasar.payments.get(gp!.provider_payment_id)!.refunded = invoice.totalHalalas
+
+    const resolved = await call(live, 'POST', `/gateway-refunds/${row!.id}/resolve`, accountant, {})
+    expect(resolved.statusCode, resolved.body).toBe(200)
+    expect(resolved.json().outcome).toBe('refunded')
+    expect(await cardMoney()).toEqual(refundedSides(cashBefore, invoice.totalHalalas))
+
+    const callsBefore = refundCalls()
+    const retry = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+    expect(retry.statusCode, retry.body).toBe(201)
+    expect(refundCalls()).toBe(callsBefore)
+    expect(await rows(sql`select id from credit_note_refunds where credit_note_id = ${cn._id}`)).toHaveLength(1)
+  })
+
+  describe('a refund that left the card and is not in the books yet', () => {
+    /* A second instance of the live adapter, for the job. */
+    const jobTick = () =>
+      runCardReconcileTick(
+        {
+          db: harness.handle.db,
+          gateway: paymentGatewayFor(loadIntegrationConfig({ ...LIVE_ENV, MOYASAR_API_BASE: `${moyasar.url}/v1` })),
+          ledger: ledgerFor(null),
+        },
+        new Date(Date.now() + 11 * 60_000),
+      )
+    const booked = (creditNoteId: string) =>
+      rows<{ amount_halalas: string }>(sql`select amount_halalas from credit_note_refunds where credit_note_id = ${creditNoteId}`)
+
+    /** A credit note with 46,000 left (the rest went back over the counter),
+     *  whose card refund of that 46,000 lost its reply. */
+    async function lostRefund() {
+      const accountant = await harness.token('accountant')
+      const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
+      const cn = await issuedCreditNote(live, accountant, invoice._id)
+      const amount = 46_000
+      const counter = await counterRefund(accountant, cn._id, cn.refundableHalalas - amount)
+      expect(counter.statusCode, counter.body).toBe(201)
+      const key = `card-refund-${Math.random()}`
+      const body = { gatewayPaymentId, amountHalalas: amount }
+      moyasar.failNextRefund(502)
+      await cardRefund(accountant, cn._id, body, key)
+      const [gp] = await rows<{ provider_payment_id: string }>(
+        sql`select provider_payment_id from gateway_payments where id = ${gatewayPaymentId}`,
+      )
+      moyasar.payments.get(gp!.provider_payment_id)!.refunded = amount
+      const [row] = await rows<{ id: string }>(sql`select id from gateway_refunds where idempotency_key = ${key}`)
+      return { accountant, invoice, cn, key, body, amount, refundId: row!.id }
+    }
+    const counterRefund = (bearer: string, cn: string, amountHalalas: number) =>
+      call(live, 'POST', `/credit-notes/${cn}/refund`, bearer, { amountHalalas, method: 'Cash' }, `counter-${Math.random()}`)
+    const cardRefund = (bearer: string, cn: string, body: unknown, key = `card-refund-${Math.random()}`) =>
+      call(live, 'POST', `/credit-notes/${cn}/card-refund`, bearer, body, key)
+
+    async function expectNotPayableAgain(refund: Awaited<ReturnType<typeof lostRefund>>) {
+      const sent = refundCalls()
+      const card = await cardRefund(refund.accountant, refund.cn._id, refund.body)
+      expect(card.statusCode, card.body).toBe(422)
+      const cash = await counterRefund(refund.accountant, refund.cn._id, refund.amount)
+      expect(cash.statusCode, cash.body).toBe(422)
+      expect(refundCalls()).toBe(sent)
+      expect(await booked(refund.cn._id)).toHaveLength(1)
+    }
+
+    it('cannot be paid again once the job has settled it, and is booked exactly once', async () => {
+      const refund = await lostRefund()
+      await jobTick()
+      const listed = await call(live, 'GET', '/gateway-payments/attention', refund.accountant)
+      expect(listed.json().refunds).toEqual(
+        expect.arrayContaining([expect.objectContaining({ _id: refund.refundId, status: 'refunded' })]),
+      )
+      await expectNotPayableAgain(refund)
+
+      const calls = await Promise.all(
+        Array.from({ length: 8 }, (_, i) =>
+          i % 2
+            ? cardRefund(refund.accountant, refund.cn._id, refund.body, refund.key)
+            : call(live, 'POST', `/gateway-refunds/${refund.refundId}/resolve`, refund.accountant, {}),
+        ),
+      )
+      expect(calls.filter((r) => r.statusCode >= 500).map((r) => r.body)).toEqual([])
+      expect((await booked(refund.cn._id)).map((r) => Number(r.amount_halalas)).sort()).toEqual([46_000, 69_000])
+    })
+
+    it('cannot be paid again when recording it failed after the gateway paid, and a retry books it', async () => {
+      const refund = await lostRefund()
+      await jobTick()
+      const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+      try {
+        await admin.db.execute(
+          sql.raw(`CREATE OR REPLACE FUNCTION test_refuse_booking() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'injected: booking failed'; END $$`),
+        )
+        await admin.db.execute(
+          sql.raw(`CREATE TRIGGER test_refuse_booking BEFORE INSERT ON credit_note_refunds FOR EACH ROW
+            WHEN (NEW.amount_halalas = 46000) EXECUTE FUNCTION test_refuse_booking()`),
+        )
+        const failed = await cardRefund(refund.accountant, refund.cn._id, refund.body, refund.key)
+        expect(failed.statusCode, failed.body).toBe(500)
+        await expectNotPayableAgain(refund)
+      } finally {
+        await admin.db.execute(sql.raw('DROP TRIGGER IF EXISTS test_refuse_booking ON credit_note_refunds'))
+        await admin.db.execute(sql.raw('DROP FUNCTION IF EXISTS test_refuse_booking()'))
+        await admin.close()
+      }
+      const retry = await cardRefund(refund.accountant, refund.cn._id, refund.body, refund.key)
+      expect(retry.statusCode, retry.body).toBe(201)
+      expect(await booked(refund.cn._id)).toHaveLength(2)
+    })
+
+    it('counts towards the approval limit of the next counter refund', async () => {
+      const owner = await harness.token('owner')
+      const accountant = await harness.token('accountant')
+      const limit = ceilingHalalas('accountant')!
+      const { invoice, gatewayPaymentId } = await capturedPayment(owner, 3_000_000)
+      const cn = await issuedCreditNote(live, owner, invoice._id)
+      expect(invoice.totalHalalas).toBeGreaterThan(limit)
+
+      const held = 2_000_000
+      moyasar.failNextRefund(502)
+      await cardRefund(owner, cn._id, { gatewayPaymentId, amountHalalas: held })
+
+      const over = await counterRefund(accountant, cn._id, limit - held + 1)
+      expect(over.statusCode, over.body).toBe(403)
+      const within = await counterRefund(accountant, cn._id, limit - held)
+      expect(within.statusCode, within.body).toBe(201)
+    })
+
+    it.each(['invoices', 'gateway_payments'] as const)(
+      'waits for the %s row before locking anything behind it',
+      async (table) => {
+        const refund = await lostRefund()
+        await jobTick()
+        /* gp -> invoice -> credit note -> refund is the one order. While `table`
+         * is held, a waiting request must hold nothing later in it. */
+        const target = table === 'invoices' ? refund.invoice._id : refund.body.gatewayPaymentId
+        const behind = table === 'invoices' ? ['gateway_refunds', refund.refundId] : ['invoices', refund.invoice._id]
+        const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+        let waiting: ReturnType<typeof cardRefund> | undefined
+        try {
+          await admin.db.transaction(async (tx) => {
+            await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+            await tx.execute(sql`select id from ${sql.identifier(table)} where id = ${target} for update`)
+            waiting = Promise.resolve(
+              table === 'invoices'
+                ? call(live, 'POST', `/gateway-refunds/${refund.refundId}/resolve`, refund.accountant, {})
+                : cardRefund(refund.accountant, refund.cn._id, refund.body),
+            )
+            await new Promise((resolve) => setTimeout(resolve, 700))
+            await tx.execute(sql`select id from ${sql.identifier(behind[0]!)} where id = ${behind[1]} for update nowait`)
+          })
+        } finally {
+          await waiting
+          await admin.close()
+        }
+      },
+    )
   })
 
   it('requires an Idempotency-Key, and refuses a payment from another invoice', async () => {

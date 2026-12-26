@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-22
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-26
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**320 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 279 tenant-scoped tables, **0 lack a policy**.
+**333 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 292 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1083,6 +1083,85 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own` | `employee_cost_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
 | `r_self` | `employee_cost_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `employee_cost_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `customer_pins` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_self` | `customer_pins` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
+| `r_own` | `customer_pins` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
+| `r_external` | `customer_pins` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
+| `p_tenant` | `customer_pin_devices` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_self` | `customer_pin_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
+| `r_own` | `customer_pin_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
+| `r_external` | `customer_pin_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())` |
+| `p_tenant` | `bank_accounts` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `bank_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `bank_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `bank_accounts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `arrival_signoffs` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `arrival_signoffs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `arrival_signoffs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR job_card_id IN (SELECT id FROM job_cards)` |
+| `r_self` | `arrival_signoffs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR job_card_id IN (SELECT id FROM job_cards)` |
+| `r_external` | `arrival_signoffs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `job_card_notes` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `job_card_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `job_card_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR job_card_id IN (SELECT id FROM job_cards)` |
+| `r_self` | `job_card_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `job_card_notes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `appointment_services` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `appointment_services` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `appointment_services` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR appointment_id IN (SELECT id FROM appointments)` |
+| `r_self` | `appointment_services` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR appointment_id IN (SELECT id FROM appointments)` |
+| `r_external` | `appointment_services` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own_select` | `job_part_requests` | RESTRICTIVE | SELECT | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user()) OR ( status = 'issued' AND job_card_id IN (SELECT id FROM job_cards WHERE deleted_at IS NULL) )` |
+| `r_own_insert` | `job_part_requests` | RESTRICTIVE | INSERT | — |
+| `r_own_update` | `job_part_requests` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
+| `r_own_delete` | `job_part_requests` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
+| `r_self` | `gateway_payments` | RESTRICTIVE | SELECT | `(SELECT app_scope()) <> 'self' OR invoice_id IN (SELECT id FROM invoices)` |
+| `r_self_insert` | `gateway_payments` | RESTRICTIVE | INSERT | — |
+| `r_self_update` | `gateway_payments` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) <> 'self'` |
+| `r_self_delete` | `gateway_payments` | RESTRICTIVE | DELETE | `(SELECT app_scope()) <> 'self'` |
+| `p_tenant` | `shift_templates` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `shift_templates` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `rotation_patterns` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `rotation_patterns` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `rotation_pattern_days` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `rotation_pattern_days` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `rotation_assignments` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_self` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `rotation_assignments` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `certificate_types` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `certificate_types` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `certificate_types` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `certificate_types` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own` | `certificate_types` | RESTRICTIVE | ALL | `true` |
+| `r_own_delete` | `certificate_types` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `p_tenant` | `employee_certificates` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `employee_certificates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR employee_id IN (SELECT id FROM employees)` |
+| `r_self` | `employee_certificates` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `employee_certificates` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own` | `employee_certificates` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL)` |
+| `r_own_delete` | `employee_certificates` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_own` | `expiry_alerts` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR subject_kind <> 'certificate'` |
+| `p_tenant` | `training_sessions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_self` | `training_sessions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `training_sessions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own` | `training_sessions` | RESTRICTIVE | ALL | `true` |
+| `r_own_delete` | `training_sessions` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned')` |
+| `r_branch` | `training_sessions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR id IN (SELECT e.session_id FROM training_enrolments e WHERE e.employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL))` |
+| `r_branch_update` | `training_sessions` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch_delete` | `training_sessions` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `training_enrolments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL)` |
+| `r_own` | `training_enrolments` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR employee_id IN (SELECT id FROM employees WHERE user_id = (SELECT app_user()) AND deleted_at IS NULL)` |
+| `r_own_delete` | `training_enrolments` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned')` |
 
 ## Triggers
 
@@ -1429,6 +1508,20 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `invoices_customer_spend_update` | `invoices` | `customer_spend_apply` | `server/drizzle/0184_invoice_one_live_per_job_card.sql` |
 | `invoices_customer_spend_delete` | `invoices` | `customer_spend_apply` | `server/drizzle/0184_invoice_one_live_per_job_card.sql` |
 | `customers_phone_e164` | `customers` | `public` | `server/drizzle/0185_identity_keys_vehicle_links.sql` |
+| `customer_pins_bump_version` | `customer_pins` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
+| `customer_pin_devices_bump_version` | `customer_pin_devices` | `bump_version` | `server/drizzle/0187_customer_signing_alternatives.sql` |
+| `bank_accounts_bump_version` | `bank_accounts` | `bump_version` | `server/drizzle/0193_bank_account_opening_balance.sql` |
+| `arrival_signoffs_bump_version` | `arrival_signoffs` | `bump_version` | `server/drizzle/0199_arrival_signoffs.sql` |
+| `job_card_notes_bump_version` | `job_card_notes` | `bump_version` | `server/drizzle/0201_job_card_notes.sql` |
+| `appointment_services_bump_version` | `appointment_services` | `bump_version` | `server/drizzle/0204_booking_services.sql` |
+| `shift_templates_bump_version` | `shift_templates` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `rotation_patterns_bump_version` | `rotation_patterns` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `rotation_pattern_days_bump_version` | `rotation_pattern_days` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `rotation_assignments_bump_version` | `rotation_assignments` | `bump_version` | `server/drizzle/0209_shift_rotation.sql` |
+| `certificate_types_bump_version` | `certificate_types` | `bump_version` | `server/drizzle/0210_staff_certificates.sql` |
+| `employee_certificates_bump_version` | `employee_certificates` | `bump_version` | `server/drizzle/0210_staff_certificates.sql` |
+| `training_enrolments_keep_certified` | `training_enrolments` | `training_enrolments_keep_certified` | `server/drizzle/0210_staff_certificates.sql` |
+| `training_sessions_bump_version` | `training_sessions` | `bump_version` | `server/drizzle/0211_training_sessions.sql` |
 
 ## Sequence: a request that reads tenant data
 

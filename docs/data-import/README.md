@@ -1,6 +1,6 @@
 # Bulk data entry and migration into SALIS AUTO
 
-**Last reviewed:** 2026-12-13
+**Last reviewed:** 2026-12-26
 
 This is the single guide for putting data into SALIS **as a group instead of one record at a time**: what can be loaded in bulk, the template for each, the method, and how to move data out of another system (Excel, an older workshop system, Odoo, an accounting package) and into SALIS.
 
@@ -11,7 +11,7 @@ Every template here is **generated from the code** and **tested against the real
 ## 1. The method: five steps, the same for every template
 
 1. **Download the template.** Use the `.xlsx` in [`templates/`](templates/), or the **Download template** button on *Admin → Data Import / Export* (`/data-import-export`).
-2. **Fill the `Data` sheet.** One row per record. The `Columns` sheet explains each column in English and Arabic. The `Example` sheet shows filled rows. Every column in the `Data` sheet is already formatted as Text, so Excel keeps a phone's leading `+` and a code's leading zero.
+2. **Fill the `Data` sheet.** One row per record (for services, one row per labour fee or part). The `Columns` sheet explains each column in English and Arabic. The `Example` sheet shows filled rows. Every column in the `Data` sheet is already formatted as Text, so Excel keeps a phone's leading `+` and a code's leading zero.
 3. **Save as CSV.** In Excel: *File → Save As → **CSV UTF-8 (Comma delimited) (\*.csv)***. Keep the header row exactly as it is. You can delete columns you don't use, but don't rename one.
 4. **Check the file (dry run).** On *Data Import / Export*, pick the entity, choose the CSV, and press **Check file (dry run)**. Nothing is written. The screen lists every problem by line and column.
 5. **Import.** Fix the file until the check is clean, then press **Import**. The import is **all-or-nothing**: if any row fails, nothing is written. Every imported record goes into the audit log as an import.
@@ -25,7 +25,7 @@ Every template here is **generated from the code** and **tested against the real
 | **A decimal point is a dot**: `41.5`, not `41,5`. | A comma is a thousands separator in one locale and a decimal in another. |
 | **At most 1,000 rows per file.** | Split larger lists into several files and import them one after another. |
 | **Unknown columns are refused**, not ignored. | A misspelt `phnoe` column would otherwise import every customer without a phone. |
-| **Duplicates are refused per row**, both within the file and against existing records: customer phone, vehicle plate and VIN, part SKU, supplier code, zone code, employee number. | You see each one on the dry run, instead of a half-finished import. |
+| **Duplicates are refused per row**, both within the file and against existing records: customer phone, vehicle plate and VIN, part SKU, supplier code, zone code, employee number, service name. | You see each one on the dry run, instead of a half-finished import. |
 
 **Who may import.** Anyone holding the entity's *create* permission may run the **check**. Only a role that also holds **admin-create** (the owner) may run the real **import**, because writing up to a thousand records at once is an administrative act.
 
@@ -47,13 +47,20 @@ Import them **in this order**. Later templates refer to earlier ones.
 | 8 | Employees | [xlsx](templates/08-employees.xlsx) · [csv](templates/08-employees.csv) · [example](templates/08-employees.example.csv) | `name`, `salaryHalalas` | — |
 | 9 | Sales leads | [xlsx](templates/09-leads.xlsx) · [csv](templates/09-leads.csv) · [example](templates/09-leads.example.csv) | `name` | — |
 | 10 | Tow providers | [xlsx](templates/10-towProviders.xlsx) · [csv](templates/10-towProviders.csv) · [example](templates/10-towProviders.example.csv) | `name` | — |
+| 11 | Services and labour fees | [xlsx](templates/11-canned-jobs.xlsx) · [csv](templates/11-canned-jobs.csv) · [example](templates/11-canned-jobs.example.csv) | `name`, `lineDescription`, `qty`, `unitPriceHalalas` | — |
 
-All ten go through one screen and one endpoint: *Data Import / Export*, `POST /api/v1/data-import/{entity}`. The screen also shows each column's meaning in the session's language under **What each column takes**.
+All eleven go through one screen and one endpoint: *Data Import / Export*, `POST /api/v1/data-import/{entity}`. The screen also shows each column's meaning in the session's language under **What each column takes**.
 
 Three columns exist for migrations:
 - **`customerPhone`** on vehicles. Type the owner's phone, and SALIS links the vehicle to the customer you imported in step 4. A phone that no customer has is reported on that row. Don't fill `customerId` as well.
 - **`zoneCode`** on parts puts the part in a zone from step 1. An unknown code is reported on the dry run.
 - **`code` / `employeeNumber` / `sku`** carry your old system's codes, so the same item keeps the same code in SALIS. Left empty, SALIS numbers suppliers, zones and employees itself.
+
+**Services and labour fees** work differently from the rest: one row is one labour fee or one part, and the rows with the same `name` form one service (a canned job).
+- The price is never in the file. SALIS adds up the rows: `qty` × `unitPriceHalalas`. For a labour fee, `qty` is hours and `unitPriceHalalas` is the hourly rate.
+- Fill `nameAr`, `category`, `description`, `service` and `standardMinutes` on the first row of a service. A later row may leave them empty or repeat them. A row that says something different is refused.
+- Letter case doesn't matter in a name: "Oil change" and "oil change" are the same service. A service already in the catalogue is refused.
+- Only one service can state the standard job time (`standardMinutes`) for each `service` value.
 
 ### Other bulk imports already in SALIS (each has its own screen)
 
@@ -82,6 +89,7 @@ Three columns exist for migrations:
 | Staff list (HR or payroll) | 8 Employees |
 | CRM pipeline | 9 Sales leads |
 | Towing partners | 10 Tow providers |
+| Service menu, or labour price list | 11 Services and labour fees |
 | Odoo chart of accounts and contacts | the Odoo import (section 2) |
 | Bank statements | the bank statement import |
 
@@ -90,6 +98,7 @@ Three columns exist for migrations:
 | In the old file | Put in SALIS as | How (Excel) |
 |---|---|---|
 | Price `18.40` (SAR) | `priceHalalas` = `1840` | `=ROUND(A2*100,0)`, then *Paste Special → Values* |
+| No cost recorded for a part | `costHalalas` = what the part last cost you | A part with no cost is refused. Enter `0` only if it truly cost nothing. |
 | Date `31/01/2026` | `2026-01-31` | `=TEXT(A2,"yyyy-mm-dd")`, then paste as values |
 | Phone `0551234567` | `+966 55 123 4567` | `="+966 "&MID(A2,2,2)&" "&MID(A2,4,3)&" "&MID(A2,7,4)` (column formatted as Text) |
 | Active `Y`/`N` | `active` / `inactive` (or `true`/`false` where the column says so) | Find & Replace |
@@ -107,7 +116,7 @@ Three columns exist for migrations:
 The scan covers every collection in the server registry (`server/src/registry*.ts`, about 140 collections) and every dedicated import route. Each is placed in one of four groups.
 
 ### A. Bulk import available now (verified)
-Warehouse zones, parts (with opening stock), suppliers, customers, vehicles, fleet contracts, departments, employees, sales leads and tow providers (section 2). Odoo chart of accounts and partners, bank statements and fuel logs each have their own importer (section 2).
+Warehouse zones, parts (with opening stock), suppliers, customers, vehicles, fleet contracts, departments, employees, sales leads, tow providers, and services with their labour fees (section 2). Odoo chart of accounts and partners, bank statements and fuel logs each have their own importer (section 2).
 
 ### B. Worth bulk-loading, but needs a dedicated importer first (proposed next)
 Each of these has a reason the generic importer can't take it safely as it stands:
@@ -117,12 +126,11 @@ Each of these has a reason the generic importer can't take it safely as it stand
 | B1 | **Opening balances** (trial balance on the go-live date) | The API exists (`POST /accounting/opening-balances`) but takes one balanced entry with all lines in JSON. A CSV front end has to check the total balances before posting. | `accountCode, debitHalalas, creditHalalas, partnerRef, memo` |
 | B2 | **Chart of accounts and partners from systems other than Odoo** (QuickBooks, Zoho, Excel) | Only Odoo's headers are understood today. | Same targets as the Odoo import, with SALIS headers. |
 | B3 | **Drivers** | Licence and iqama numbers are encrypted at rest, and the vehicle must be found by plate. | `name, licenceNumber, licenceExpiresOn, iqamaNumber, iqamaExpiresOn, plate, phone` |
-| B4 | **Canned jobs / service packages** | Each has line items (parts + labour) and a total. | Two sheets: jobs, plus lines keyed by job code. |
-| B5 | **Reorder rules** | The part and supplier must be found by SKU and code, and there is one rule per part. | `sku, supplierCode, minQty, reorderQty` |
-| B6 | **Insurance providers** | `capabilities` is a list, not a single cell. | One row per provider, with capabilities separated by `;`. |
-| B7 | **Workshop asset registers**: calibration equipment, workshop tools, loaner vehicles, service bays, storage slots | Flat records, but each has a lifecycle and per-entity rules to review before admitting it. | One template each, following the pattern in section 2. |
-| B8 | **Future appointments** carried over from the old diary | They have a lifecycle, and the bay and time slot need conflict checks. | `date, startTime, plate, customerPhone, service, bay` |
-| B9 | **Training courses, compliance obligations, contracts, document templates, knowledge-base procedures** | Reference data typed once. A dedicated importer is worth it only if a workshop brings a large list. | — |
+| B4 | **Reorder rules** | The part and supplier must be found by SKU and code, and there is one rule per part. | `sku, supplierCode, minQty, reorderQty` |
+| B5 | **Insurance providers** | `capabilities` is a list, not a single cell. | One row per provider, with capabilities separated by `;`. |
+| B6 | **Workshop asset registers**: calibration equipment, workshop tools, loaner vehicles, service bays, storage slots | Flat records, but each has a lifecycle and per-entity rules to review before admitting it. | One template each, following the pattern in section 2. |
+| B7 | **Future appointments** carried over from the old diary | They have a lifecycle, and the bay and time slot need conflict checks. | `date, startTime, plate, customerPhone, service, bay` |
+| B8 | **Training courses, compliance obligations, contracts, document templates, knowledge-base procedures** | Reference data typed once. A dedicated importer is worth it only if a workshop brings a large list. | — |
 
 ### C. Typed once, by hand (too few rows to need a template)
 Branches, payment terms, taxes and tax grids, account journals, payment method lines, performance criteria, checklist templates, RBAC matrix, integrations, dashboard widgets, saved reports, workflow definitions, AI agents.
@@ -165,6 +173,6 @@ server/node_modules/.bin/tsx packages/contract/scripts/generate-import-templates
 
 **قواعد مهمة:** المبالغ بالهللات (18.40 ريال = 1840)، والتاريخ بصيغة YYYY-MM-DD، والحد الأقصى 1000 صف في الملف الواحد، ويُرفض أي عمود غير معروف أو أي سجل مكرر.
 
-**ترتيب الترحيل من نظام آخر:** مناطق المستودع ← قطع الغيار والمخزون الافتتاحي ← الموردون ← العملاء ← المركبات (تُربط بالعميل عبر رقم الجوال) ← عقود الأساطيل ← الأقسام ← الموظفون ← العملاء المحتملون ← مزودو السطحات. ولدليل الحسابات وجهات الاتصال من Odoo، ولكشوف البنك، ولسجلات الوقود شاشات استيراد خاصة بها.
+**ترتيب الترحيل من نظام آخر:** مناطق المستودع ← قطع الغيار والمخزون الافتتاحي ← الموردون ← العملاء ← المركبات (تُربط بالعميل عبر رقم الجوال) ← عقود الأساطيل ← الأقسام ← الموظفون ← العملاء المحتملون ← مزودو السطحات ← الخدمات وأجور العمل (صف لكل أجر عمل أو قطعة، والصفوف التي تحمل الاسم نفسه خدمة واحدة). ولدليل الحسابات وجهات الاتصال من Odoo، ولكشوف البنك، ولسجلات الوقود شاشات استيراد خاصة بها.
 
 **لا تُرحَّل الفواتير والمعاملات السابقة كسجلات جديدة.** انقل الأرصدة الافتتاحية والمخزون الحالي فقط، واحتفظ بسجل النظام القديم أرشيفًا.

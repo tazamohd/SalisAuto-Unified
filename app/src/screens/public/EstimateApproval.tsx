@@ -260,7 +260,9 @@ export function EstimateApproval() {
         ? t('Approve')
         : allSelected
           ? `${t('Approve')} · ${formatSar(totals.totalHalalas)}`
-          : `${t('Approve')} ${formatSar(totals.totalHalalas)} of ${formatSar(estimate.estimate.totalHalalas)}`
+          : t('Approve {accepted} of {total}')
+              .replace('{accepted}', formatSar(totals.totalHalalas))
+              .replace('{total}', formatSar(estimate.estimate.totalHalalas))
       : decision === 'reject'
         ? t('Send my decline')
         : decision === 'request_changes'
@@ -469,9 +471,9 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
         : t('Change requested')
   const description =
     action === 'approve'
-      ? t('Thank you. Your advisor will confirm the work and schedule the repair. A signed PDF will be emailed to you.')
+      ? t('Thank you. Your advisor will confirm the work and schedule the repair.')
       : action === 'reject'
-        ? t('Your vehicle is scheduled for collection. Nothing has been charged.')
+        ? t('Your decision has been sent to the workshop. Nothing has been charged.')
         : t('The advisor will be in touch with a revised estimate.')
   const icon = action === 'approve' ? 'Check' : action === 'reject' ? 'X' : 'MessageSquare'
   const tone =
@@ -660,9 +662,7 @@ function SignatureCard({
     <Card className="rounded-xl p-4">
       <p className="m-0 mb-1 text-[15px] font-bold text-heading">{t('Your signature')}</p>
       <p className="m-0 mb-3 text-xs leading-relaxed text-muted">
-        {t(
-          'Signing confirms you authorise the ticked work at the price shown. A signed PDF is emailed to you and attached to the job card.',
-        )}
+        {t('Signing confirms you authorise the ticked work at the price shown.')}
       </p>
       <Tabs value={mode} onChange={(value) => onModeChange(value as 'drawn' | 'typed')} variant="pill" className="mb-1">
         <TabList>

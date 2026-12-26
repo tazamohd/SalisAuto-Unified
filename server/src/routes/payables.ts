@@ -338,16 +338,16 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     const query = (request.query ?? {}) as Record<string, unknown>
-    let asOf = riyadhToday()
+    let asOfDay: string | undefined
     if (query.asOf !== undefined && query.asOf !== '') {
       if (typeof query.asOf !== 'string' || !realDate(query.asOf)) {
         throw badRequest('"asOf" must be a real YYYY-MM-DD date.', 'asOf')
       }
-      asOf = query.asOf
+      asOfDay = query.asOf
     }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const { totals, byBucket } = await payablesSummary(tx, asOf)
+      const { asOf, totals, byBucket } = await payablesSummary(tx, principal.orgId, asOfDay)
       const buckets = new Map(byBucket.map((row) => [row.bucket, row]))
       const role = principal.role
       return {
@@ -374,6 +374,5 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
   })
 }
 
-/* Exported for the unit test that holds the SQL CASE and `apAgingBucket` to
- * the same fixtures. */
+/* Exported for the test that holds a payment's date to its bounds. */
 export { riyadhToday }

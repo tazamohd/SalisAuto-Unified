@@ -24,6 +24,7 @@ import {
   describeOrgDecisionInput,
   isOrgDecisionKey,
   orgDecisionPut,
+  type OrgDecisionDef,
   type OrgDecisionKey,
   type OrgDecisionRow,
 } from '@salis/contract'
@@ -49,26 +50,66 @@ function present(
   row: StoredDecisionRow | undefined,
   principal?: Parameters<typeof hasPermission>[0],
 ): OrgDecisionRow & { editable: boolean; input: ReturnType<typeof describeOrgDecisionInput> } {
-  const def = ORG_DECISIONS[key]
+  const def = defOf(key)
   return {
     key,
     module: def.module,
+    modules: governingModules(def),
     decision: def.decision,
     description: def.description,
     configured: row !== undefined,
     value: row?.value ?? null,
     updatedAt: row ? new Date(row.updatedAt).toISOString() : null,
     version: row?.version ?? null,
-    editable: principal ? hasPermission(principal, def.module, 'e') : false,
+    editable: principal ? governs(principal, def, 'e') : false,
     input: describeOrgDecisionInput(key, def.schema),
   }
+}
+
+/** One catalog key, read through the contract's shared definition type.
+ *
+ *  The catalog is `as const`, so a key's optional fields belong only to the
+ *  members that declare them: reading `alsoModules` off the union of the
+ *  catalog would ask every key to have it. The shared type is where those
+ *  fields are optional, so one key is read through it. */
+function defOf(key: OrgDecisionKey): OrgDecisionDef {
+  return ORG_DECISIONS[key]
+}
+
+/** The modules whose grants open a key: the one that governs it, and any
+ *  other whose grant opens it as well. */
+function governingModules(def: OrgDecisionDef): string[] {
+  return [def.module, ...(def.alsoModules ?? [])]
+}
+
+/** Whether this caller holds the grant that opens a key, on any of the
+ *  modules that govern it. */
+function governs(
+  principal: Parameters<typeof hasPermission>[0],
+  def: OrgDecisionDef,
+  action: 'v' | 'e',
+): boolean {
+  return governingModules(def).some((module) => hasPermission(principal, module, action))
+}
+
+/** The refusal for a caller who holds no grant on any of the modules that
+ *  govern the key. */
+function requireGovernance(
+  principal: Parameters<typeof hasPermission>[0],
+  def: OrgDecisionDef,
+  action: 'v' | 'e',
+): void {
+  if (governs(principal, def, action)) return
+  /* The refusal comes from the same guard every other permission failure
+   * uses, so it reads the same as the rest of the API. */
+  requirePermission(principal, def.module, action)
 }
 
 export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisionsDeps): void {
   app.get('/org-decisions', async (request) => {
     const principal = principalOf(request)
     const visible = (Object.keys(ORG_DECISIONS) as OrgDecisionKey[]).filter((key) =>
-      hasPermission(principal, ORG_DECISIONS[key].module, 'v'),
+      governs(principal, defOf(key), 'v'),
     )
     if (visible.length === 0) requirePermission(principal, 'settings', 'v')
 
@@ -80,8 +121,8 @@ export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisi
     const principal = principalOf(request)
     const { key } = request.params
     if (!isOrgDecisionKey(key)) throw notFound('Setting')
-    const def = ORG_DECISIONS[key]
-    requirePermission(principal, def.module, 'e')
+    const def = defOf(key)
+    requireGovernance(principal, def, 'e')
 
     const body = orgDecisionPut.safeParse(request.body)
     const parsed = body.success ? def.schema.safeParse(body.data.value) : body
@@ -91,9 +132,16 @@ export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisi
     }
     const value = parsed.data as unknown
 
-    const row = await withTenant(deps.db, principal, (tx) =>
-      orgDecisions.setDecision(tx, principal, key, value, metaOf(request)),
-    )
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      /* D-002 names one of the organization's existing payment terms: the id
+       * must be an active term this organization keeps, not an arbitrary
+       * ULID and not a term another organization owns. */
+      if (key === 'finance.defaultPaymentTermId') {
+        const exists = await orgDecisions.paymentTermExists(tx, principal.orgId, value as string)
+        if (!exists) throw badRequest('Choose one of the payment terms this organization keeps.', 'value')
+      }
+      return orgDecisions.setDecision(tx, principal, key, value, metaOf(request))
+    })
     return present(key, row, principal)
   })
 
@@ -103,7 +151,7 @@ export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisi
     const principal = principalOf(request)
     const { key } = request.params
     if (!isOrgDecisionKey(key)) throw notFound('Setting')
-    requirePermission(principal, ORG_DECISIONS[key].module, 'e')
+    requireGovernance(principal, defOf(key), 'e')
 
     await withTenant(deps.db, principal, (tx) => orgDecisions.clearDecision(tx, principal, key, metaOf(request)))
     return present(key, undefined, principal)

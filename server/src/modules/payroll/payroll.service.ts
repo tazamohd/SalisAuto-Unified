@@ -1,16 +1,20 @@
-/** Payroll: posting a draft run — freezing its totals from its lines, moving
- *  it to `posted`, and posting it to the general ledger in the same
- *  transaction.
+/** Payroll: drafting a run — one line per active employee, each starting from
+ *  that employee's salary — and posting a draft run: freezing its totals from
+ *  its lines, moving it to `posted`, and posting it to the general ledger in
+ *  the same transaction.
  *
  *  A posted run cannot be reopened or edited (§5b invariant). Queries live in
  *  `payroll.repository.ts`; the grant (`hr:e`) is checked by the route, and
  *  the posted run is presented there.
  */
+import { ulid } from 'ulid'
+import { fieldHidden } from '@salis/contract'
+import { payrollLineNetHalalas } from '@salis/contract/rules'
 import { payrollEntryDate, postOnce } from '../../accounting/posting'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { assertTransition } from '../../writers/writers'
 import * as repo from './payroll.repository'
 import type { PayrollRunRecord } from './payroll.repository'
@@ -20,12 +24,99 @@ export type { PayrollRunRecord } from './payroll.repository'
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
 
+/** A run is one per organization and month, so it pays every branch. An
+ *  account limited to one branch reads only that branch's roster and lines:
+ *  its draft would leave the other branches out, and its posting would freeze
+ *  totals that miss them. The shipped roles with `hr:e` are organization-wide;
+ *  this holds when an owner grants the edit to a branch role. */
+function assertWholeOrganization(principal: Principal): void {
+  /* Drafting and posting write pay: not for a role that cannot read it, even
+   * when an organization grants it the edit. */
+  if (fieldHidden('Employee salary', principal.role)) {
+    throw forbidden('Your role cannot see salaries, so it cannot draft or post a payroll run.', { en: 'Your role cannot see salaries, so it cannot draft or post a payroll run.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه إعداد مسير الرواتب أو ترحيله.' })
+  }
+  if (principal.scope === 'all' || principal.scope === 'platform') return
+  throw forbidden('A payroll run covers every branch. Only an account with access to all branches can draft or post it.')
+}
+
 async function loadRun(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}): Promise<PayrollRunRecord> {
   const row = await repo.findRun(tx, ref, options)
   if (!row) throw notFound('Payroll run')
   return row
 }
 
+/** Drafts the run `ref` (ULID or period): one line per **active** employee,
+ *  and that line's gross pay that employee's salary.
+ *
+ *  Nothing else is invented. There is no allowance, no bonus and no overtime:
+ *  a drafted line is the employee's salary and nothing else, so its
+ *  allowances and deductions are zero and its net is its gross (the shared
+ *  line rule, with both adjustments at zero). Whatever allowance or
+ *  deduction the month really carries is set afterwards on the same lines,
+ *  while the run is still a draft.
+ *
+ *  The roster is the organization's active employees, read in the caller's
+ *  transaction — so row-level security keeps it inside the tenant. An
+ *  employee who is on leave or terminated is not on it: a draft pays the
+ *  people who are at work.
+ *
+ *  A run that already carries lines is refused. A run's lines are one per
+ *  employee, and a second draft would give an employee a second line; a
+ *  posted run is refused for the reason it is frozen for everywhere else
+ *  (§5b).
+ *
+ *  The run's own totals stay at zero: they are frozen from the lines when
+ *  the run is posted, not written by the draft.
+ */
+export async function draftPayrollRun(
+  tx: Tx,
+  principal: Principal,
+  ref: string,
+  meta: AuditMeta = {},
+): Promise<PayrollRunRecord> {
+  assertWholeOrganization(principal)
+  const run = await loadRun(tx, ref, { forUpdate: true })
+  /* A posted run's lines are frozen with its totals, so its lines cannot be
+   * touched — the same refusal the payroll writer makes for a line write. */
+  if (run.status === 'posted') {
+    throw conflict('A posted payroll run cannot have its lines changed.')
+  }
+  /* One line per employee: a second draft would give an employee a second
+   * line in the same run. The run's row is locked above, so two drafts at
+   * once cannot both pass this check. */
+  const existing = await repo.countLiveLines(tx, run.id)
+  if (existing > 0) {
+    throw conflict('This payroll run already has lines; a draft adds one line per active employee.')
+  }
+
+  const roster = await repo.listActiveEmployees(tx, run.orgId)
+  const lines = roster.map((employee): repo.DraftLine => {
+    const grossHalalas = employee.salaryHalalas
+    return {
+      id: ulid(),
+      employeeId: employee.id,
+      employeeName: employee.name,
+      branchId: employee.branchId,
+      grossHalalas,
+      allowancesHalalas: 0,
+      deductionsHalalas: 0,
+      netHalalas: payrollLineNetHalalas(grossHalalas, 0, 0),
+    }
+  })
+  await repo.insertDraftLines(tx, run, lines, { userId: principal.userId })
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'draft',
+    entity: 'payroll_run',
+    entityId: run.id,
+    before: { lines: 0 },
+    after: { lines: lines.length },
+    reason: `payroll ${run.period} drafted`,
+    ...meta,
+  })
+  return run
+}
 /** Posts the run `ref` (ULID or period) and returns the posted row. */
 export async function postPayrollRun(
   tx: Tx,
@@ -33,6 +124,7 @@ export async function postPayrollRun(
   ref: string,
   meta: AuditMeta = {},
 ): Promise<PayrollRunRecord> {
+  assertWholeOrganization(principal)
   const before = await loadRun(tx, ref, { forUpdate: true })
   /* The invariant: a run posts exactly once. A second post — or any attempt
    * to reopen — is refused rather than silently recomputing frozen totals. */
