@@ -15,8 +15,10 @@ export type Coverage = 'MISSING' | 'PARTIAL' | 'DONE' | 'VERIFIED' | 'N/A'
  *  - `EXTERNAL_DEPENDENCY` ships UI, adapter and failure states, but cannot show
  *    real data until a credential, device or service exists. Its blocker names
  *    the dependency.
+ *  - `REDIRECT` is an old address the router sends to another entry's screen
+ *    (`route-redirects.json`).
  *  - `NOT_IN_SCOPE` is deliberately excluded, with the reason recorded. */
-export type Category = 'PRODUCT' | 'REFERENCE_ONLY' | 'EXTERNAL_DEPENDENCY' | 'NOT_IN_SCOPE'
+export type Category = 'PRODUCT' | 'REFERENCE_ONLY' | 'EXTERNAL_DEPENDENCY' | 'REDIRECT' | 'NOT_IN_SCOPE'
 
 export type Surface =
   | 'app' | 'auth' | 'portal' | 'customer-app' | 'public' | 'kiosk' | 'native'
