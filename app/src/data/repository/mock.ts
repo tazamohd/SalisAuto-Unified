@@ -22,6 +22,7 @@ import type {
 import { type Collection, type EntityMeta, type Query, RepositoryError } from './types'
 import { deferredCollectionKey } from './deferred-fixtures'
 import type {
+  ArrivalSignoffRow,
   BankStatementRow,
   BranchRow,
   CannedJobRow,
@@ -54,6 +55,7 @@ import type {
   ReorderRuleRow,
   RequisitionRow,
   SavedReportRow,
+  ServiceCatalogRow,
   SupplierRow,
   SupportTicketRow,
   TimeClockEntryRow,
@@ -516,6 +518,8 @@ export const mockRepository: Repository = {
    * refuses it outright in that mode rather than routing through this
    * collection. */
   deliverySignoffs: fixture<DeliverySignoffRow>([]),
+  /* No design fixture: written only by a real check-in. */
+  arrivalSignoffs: fixture<ArrivalSignoffRow>([]),
   /* No design fixture — the QR gate pass is new (MM-09). An empty
    * read-only mock is the honest fixture, same reasoning as
    * deliverySignoffs: every row is born from
@@ -544,6 +548,17 @@ export const mockRepository: Repository = {
   warehouseZones: fixture<WarehouseZoneRow>(WAREHOUSE_ZONE_FIXTURE),
   technicians: fixture(T.TECHS),
   services: fixture(T.SERVICES),
+  /* The same eight, whole. The design gives them no time or price, so neither
+   * is made up here. */
+  serviceCatalog: fixture<ServiceCatalogRow>(
+    T.SERVICES.map(([icon, label]) => ({
+      icon,
+      label,
+      labelAr: null,
+      durationMins: null,
+      priceHalalas: null,
+    })),
+  ),
   leads: fixture(T.LEADS),
   opportunities: fixture(T.OPPORTUNITIES),
   campaigns: fixture(T.CAMPAIGNS),

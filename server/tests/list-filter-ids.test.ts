@@ -66,6 +66,6 @@ describe('filter[id] on jobs', () => {
   })
 
   it('stays a 400 on a collection that did not opt in', async () => {
-    expect((await get(`customers?filter[id]=${ids[0]}`)).statusCode).toBe(400)
+    expect((await get(`vehicles?filter[id]=${ids[0]}`)).statusCode).toBe(400)
   })
 })

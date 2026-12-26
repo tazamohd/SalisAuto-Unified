@@ -19,6 +19,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import { ensureExpirySettings, type ExpiryTenantSettings } from '../../expiry/engine'
 import type { RequestMeta } from '../../http/context'
 import { notFound } from '../../http/errors'
+import { hasPermission } from '../../security/permissions'
 import * as repo from './document-expiry.repository'
 import type { AlertListRow, VehicleDocumentDbRow, VehicleDocumentListRow } from './document-expiry.repository'
 
@@ -133,7 +134,17 @@ export interface OpenAlerts {
   truncated: boolean
 }
 
-/** At most `limit` outstanding alerts, and whether there were more. */
+/** Which people this caller may be told about: colleagues' certificates, and
+ *  drivers' licences and iqamas. */
+const visibilityOf = (principal: Principal): repo.AlertVisibility => ({
+  staffRecords: hasPermission(principal, 'hr', 'v'),
+  driverPapers: hasPermission(principal, 'vehicles', 'e'),
+})
+
+/** At most `limit` outstanding alerts, and whether there were more. A driver's
+ *  licence and iqama alerts go only to a caller who may change vehicle
+ *  documents (`vehicles:e`), who are the people the reminders are for; a
+ *  caller who may only read vehicles gets the vehicles' own. */
 export async function openAlerts(tx: Tx, principal: Principal, limit: number): Promise<OpenAlerts> {
   /* Reading the list registers this tenant with the daily job, so its
    * alerts start being raised even if nobody runs a sweep by hand. */
@@ -141,7 +152,7 @@ export async function openAlerts(tx: Tx, principal: Principal, limit: number): P
 
   /* One more than asked for, so the list can say it was cut short rather
    * than quietly truncating. */
-  const rows = await repo.listOpenAlerts(tx, limit + 1)
+  const rows = await repo.listOpenAlerts(tx, limit + 1, visibilityOf(principal))
 
   const truncated = rows.length > limit
   const visible = truncated ? rows.slice(0, limit) : rows
@@ -182,7 +193,7 @@ export async function acknowledgeAlert(
   id: string,
   meta: AuditMeta = {},
 ): Promise<{ id: string }> {
-  const updated = await repo.acknowledgeAlert(tx, id)
+  const updated = await repo.acknowledgeAlert(tx, id, visibilityOf(principal))
   if (!updated) throw notFound('That alert does not exist.')
   await writeAudit(tx, {
     actor: principal,

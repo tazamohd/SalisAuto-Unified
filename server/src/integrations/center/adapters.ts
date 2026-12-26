@@ -7,9 +7,8 @@
  *
  *  **Nothing here changes how any of them behaves.** Each adapter reads state
  *  those modules already compute: `IntegrationConfig`'s `zatcaConfigured` /
- *  `paymentsConfigured` / `obdConfigured` and `missing` lists
- *  (`integrations/config.ts`), the gateway's and transport's own `configured`
- *  and `name` (`integrations/payments.ts`, `integrations/messaging.ts`), and
+ *  `obdConfigured` and `missing` lists (`integrations/config.ts`), the
+ *  transport's own `configured` and `name` (`integrations/messaging.ts`), and
  *  for ZATCA the organization's own EGS-unit row (`zatca/service.ts`
  *  `activeUnit`). No request is routed through this file, no credential is
  *  re-read from a new place, and the existing ZATCA and payment tests are
@@ -27,7 +26,6 @@ import { zatcaEgsUnits } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import type { IntegrationConfig } from '../config'
 import type { MessagingTransport } from '../messaging'
-import type { PaymentGateway } from '../payments'
 import type { IntegrationAdapter, IntegrationHealthContext, IntegrationHealthResult } from './port'
 import { missingCatalogCredentials } from '../tecdoc'
 
@@ -36,26 +34,10 @@ import { missingCatalogCredentials } from '../tecdoc'
  *  do not use it. */
 export interface AdapterDeps {
   config: IntegrationConfig
-  gateway: PaymentGateway
+  /** The workshop's own card account, checked. */
+  checkCard: () => Promise<IntegrationHealthResult>
   messaging: MessagingTransport
   tx: Tx
-}
-
-/** Whether a Moyasar secret key announces itself as a test key.
- *
- *  Moyasar issues `sk_test_…` / `pk_test_…` for its test environment and
- *  `sk_live_…` / `pk_live_…` for production, and a test key cannot move money.
- *  A deployment holding one is in a **sandbox**, however complete the rest of
- *  its configuration is, and saying otherwise is exactly the false `live` this
- *  work exists to delete — the operator would be told the gateway accepts real
- *  payments when it cannot take one.
- *
- *  Only the `test` prefix is treated as decisive. An unrecognised prefix is
- *  the operator's own assertion that they configured a live gateway, and is
- *  taken at face value rather than quietly downgraded; this reads the key's
- *  announced environment, it does not validate the key. */
-function isTestKey(secretKey: string, publishableKey: string): boolean {
-  return /^(sk|pk)_test_/.test(secretKey.trim()) || /^(sk|pk)_test_/.test(publishableKey.trim())
 }
 
 /** The ZATCA mode → the mode a status may claim. `off` is not a mode: there
@@ -152,69 +134,15 @@ export function zatcaAdapter(deps: AdapterDeps): IntegrationAdapter {
   }
 }
 
-/** The card payment gateway (catalog key `card_gateway`).
- *
- *  `paymentsStatus` already answers "is the gateway live" for the diagnostics
- *  surface; this says the same thing in the Center's vocabulary. The mock
- *  gateway is `sandbox` and labelled: it pays a checkout on confirm and
- *  charges no card, which is a sandbox exactly. */
+/** The card payment gateway (catalog key `card_gateway`): each workshop's own
+ *  account. The check itself is `modules/payments/card-account.service.ts`,
+ *  handed in by the route; it asks Moyasar whether the stored secret key is
+ *  accepted, the one request a check here sends to a provider. */
 export function cardGatewayAdapter(deps: AdapterDeps): IntegrationAdapter {
   return {
     key: 'card_gateway',
     supportsSync: false,
-    async health(): Promise<IntegrationHealthResult> {
-      const { config, gateway } = deps
-      if (gateway.name === 'moyasar' && gateway.configured) {
-        /* A test key is a sandbox, not a live gateway — see `isTestKey`. */
-        if (isTestKey(config.MOYASAR_SECRET_KEY, config.MOYASAR_PUBLISHABLE_KEY)) {
-          return {
-            ok: true,
-            mode: 'sandbox',
-            missingCredentialKeys: [],
-            detail: {
-              en: 'Sandbox gateway: the Moyasar adapter is wired, but with test keys, so a checkout reaches Moyasar’s test environment and no card is charged.',
-              ar: 'بوابة اختبارية: مهايئ «ميسر» موصول لكن بمفاتيح اختبارية، لذلك يصل الدفع إلى بيئة الاختبار ولا تُخصم أي بطاقة.',
-            },
-          }
-        }
-        return {
-          ok: true,
-          mode: 'live',
-          missingCredentialKeys: [],
-          detail: {
-            en: 'Live card gateway: hosted checkout and tokenised cards, webhooks verified, and every capture re-read from the provider before money is recorded.',
-            ar: 'بوابة دفع فعلية: صفحة دفع مُستضافة وبطاقات مُرمّزة، مع التحقق من الإشعارات وإعادة قراءة كل عملية تحصيل من المزوّد قبل تسجيل المبلغ.',
-          },
-        }
-      }
-      if (gateway.name === 'mock') {
-        return {
-          ok: true,
-          mode: 'sandbox',
-          missingCredentialKeys: [],
-          detail: {
-            en: 'Sandbox gateway: a checkout is marked paid on confirm and flagged as a mock. No card is charged and no money moves.',
-            ar: 'بوابة اختبارية: تُعتبر عملية الدفع مكتملة عند التأكيد وتُوسم كعملية وهمية. لا تُخصم أي بطاقة ولا تنتقل أي أموال.',
-          },
-        }
-      }
-      const missing = config.missing.payments
-      return {
-        ok: false,
-        mode: null,
-        missingCredentialKeys: missing.length > 0 ? missing : ['PAYMENT_GATEWAY'],
-        detail:
-          missing.length > 0
-            ? {
-                en: `A live gateway is selected but this deployment is missing ${missing.join(', ')}, so checkout refuses rather than taking a payment it cannot capture.`,
-                ar: `تم اختيار بوابة فعلية لكن هذا النظام تفتقده الإعدادات التالية: ${missing.join(', ')}، لذلك يُرفض الدفع بدلًا من قبول مبلغ لا يمكن تحصيله.`,
-              }
-            : {
-                en: 'No card gateway is configured in this deployment. Checkout and refunds refuse until one is.',
-                ar: 'لا توجد بوابة دفع مُهيّأة في هذا النظام. يُرفض الدفع والاسترجاع حتى تُهيّأ واحدة.',
-              },
-      }
-    },
+    health: () => deps.checkCard(),
   }
 }
 
@@ -254,6 +182,17 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
           detail: {
             en: 'Live messaging through Twilio: plain SMS only. WhatsApp is not available on this provider, and there are no delivery reports yet, so a send stops at "sent".',
             ar: 'مراسلة فعلية عبر Twilio: رسائل نصية فقط. واتساب غير متاح عبر هذا المزوّد، ولا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
+          },
+        }
+      }
+      if (messaging.name === 'msegat' && messaging.configured) {
+        return {
+          ok: true,
+          mode: 'live',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Live messaging through Msegat: plain SMS from the sender name active on the account. WhatsApp is not available on this provider, and there are no delivery reports yet, so a send stops at "sent".',
+            ar: 'مراسلة فعلية عبر مسجات: رسائل نصية فقط من اسم المُرسل المفعّل في الحساب. واتساب غير متاح عبر هذا المزوّد، ولا توجد تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
           },
         }
       }

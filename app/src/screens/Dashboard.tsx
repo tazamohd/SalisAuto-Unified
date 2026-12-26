@@ -9,6 +9,9 @@ import { useCollection, usePagedCollection } from '@/data/useCollection'
 import type { RoleId } from '@/data/types'
 import type { ReactNode } from 'react'
 import { useRevenueMetric } from './dashboard/kpis'
+import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
+import { StatusChip } from '@/components/ui/StatusChip'
+import { mergeOwed, owedQuery, useIsLate } from './dashboard/outstanding-invoices'
 import { MainDashboard } from './dashboard/MainDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
 import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
@@ -17,8 +20,10 @@ import {
   jobStatusCount,
   useJobStatusCounts,
   useLowStockCount,
+  useOpenPurchaseOrderCount,
   useServerCount,
 } from './dashboard/role-counts'
+import { assignedFigure, useTechnicianJobSummary } from './portals/technician/technician-job-summary'
 
 /** How many rows a role board's own glance list reads.
  *
@@ -138,6 +143,18 @@ function MetricGrid({ className, children }: { className: string; children: Reac
   return <div className={`grid grid-cols-1 gap-6 ${className}`}>{children}</div>
 }
 
+/** The estimates staff can still decide on — the approvals inbox's own set
+ *  (SAL-D2): a draft as well as one sent to the customer. The list filter is
+ *  exact-match on one status, so the figure is the sum of two counts, and it
+ *  stays unknown until both have answered. */
+const AWAITING_APPROVAL: readonly string[] = ['draft', 'sent']
+
+function useAwaitingApprovalCount(): number | undefined {
+  const drafts = useServerCount('estimates', { filter: { status: 'draft' } })
+  const sent = useServerCount('estimates', { filter: { status: 'sent' } })
+  return drafts !== undefined && sent !== undefined ? drafts + sent : undefined
+}
+
 /** Branch Manager — floor operations rather than the financial view: what's
  *  running, who's assigned, what's waiting on a decision. */
 function ManagerDashboard() {
@@ -150,7 +167,7 @@ function ManagerDashboard() {
   const jobCounts = useJobStatusCounts()
   const appointmentCount = useServerCount('appointments')
   const technicianCount = useServerCount('technicians')
-  const pendingEstimates = useServerCount('estimates', { filter: { status: 'sent' } })
+  const pendingEstimates = useAwaitingApprovalCount()
 
   if (jobs.isLoading) return <Loading label="Loading dashboard..." />
   if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
@@ -224,14 +241,14 @@ function AdvisorDashboard() {
   /* The figures are the server's counts; the pending-estimate list below is
    * this page of them, which is a glance and not a worklist. */
   const jobCounts = useJobStatusCounts()
-  const pendingEstimateCount = useServerCount('estimates', { filter: { status: 'sent' } })
+  const pendingEstimateCount = useAwaitingApprovalCount()
   const appointmentCount = useServerCount('appointments')
   const followUps = useServerCount('declinedJobs', { filter: { status: 'declined' } })
 
   if (jobs.isLoading) return <Loading label="Loading dashboard..." />
   if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
 
-  const pendingEstimates = (estimates.data ?? []).filter((e) => e.status === 'sent')
+  const pendingEstimates = (estimates.data ?? []).filter((e) => AWAITING_APPROVAL.includes(e.status))
   const activeJobs = activeJobCount(jobCounts)
 
   return (
@@ -307,9 +324,14 @@ function TechnicianDashboard() {
 
   /* The server counts the technician's own job cards — the row-level security
    * leaves them only their own — so the figure is their own count, not the
-   * page the browser happens to hold. */
+   * page the browser happens to hold.
+   *
+   *  "My Jobs" is the *assigned* count (4.3.1): the job cards assigned to this
+   *  technician that are still open, counted in SQL over every row the
+   *  technician may see. It is the same figure the technician's portal board
+   *  shows, from the same server answer, so the two cannot disagree. */
   const jobCounts = useJobStatusCounts()
-  const ownJobs = useServerCount('jobs')
+  const summary = useTechnicianJobSummary()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
@@ -327,7 +349,7 @@ function TechnicianDashboard() {
           iconTint="var(--tint-blue)"
           iconColor="var(--salis-blue)"
           label={t('My Jobs')}
-          value={figure(ownJobs)}
+          value={assignedFigure(summary)}
         />
         <MetricCard
           icon="Wrench"
@@ -441,14 +463,14 @@ function PartsDashboard() {
   const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts', { pageSize: LIST_PAGE })
 
   /* The low-stock figure is the server's own low-stock report, and the open
-   * orders are the server's counts of the two statuses that are in transit. */
+   * orders are the server's counts of the open purchase orders — the ones
+   * whose goods have not all arrived, on the one list in the contract. The
+   * board used to count the sent and receiving orders only and call them
+   * "in transit", so an approved order that had not been issued yet was
+   * missing from the figure. */
   const lowStockCount = useLowStockCount()
   const totalParts = useServerCount('parts')
-  const sentOrders = useServerCount('purchaseOrders', { filter: { status: 'sent' } })
-  const receivingOrders = useServerCount('purchaseOrders', { filter: { status: 'receiving' } })
-  const openOrders = sentOrders !== undefined && receivingOrders !== undefined
-    ? sentOrders + receivingOrders
-    : undefined
+  const openOrders = useOpenPurchaseOrderCount()
 
   if (isLoading) return <Loading label="Loading dashboard..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
@@ -478,7 +500,7 @@ function PartsDashboard() {
           icon="Truck"
           iconTint="var(--tint-navy)"
           iconColor="var(--salis-navy)"
-          label={t('Purchase Orders In Transit')}
+          label={t('Open purchase orders')}
           value={figure(openOrders)}
         />
       </MetricGrid>
@@ -508,22 +530,25 @@ function PartsDashboard() {
  *  carries (`accounting: "vcedax"`, `invoices: "vcedax"`). */
 function AccountantDashboard() {
   const { t } = usePreferences()
-  const invoices = useCollection('invoices', { pageSize: LIST_PAGE })
+  const unpaid = useCollection('invoices', owedQuery('unpaid', LIST_PAGE))
+  const partial = useCollection('invoices', owedQuery('partial', LIST_PAGE))
+  const overdue = useCollection('invoices', owedQuery('overdue', LIST_PAGE))
+  const outstanding = mergeOwed([unpaid, partial, overdue], LIST_PAGE)
+  const isLate = useIsLate()
   const revenue = useRevenueMetric()
 
-  /* The server's own counts of the open and the overdue invoices. */
-  const unpaid = useServerCount('invoices', { filter: { status: 'unpaid' } })
-  const overdueCount = useServerCount('invoices', { filter: { status: 'overdue' } })
-  const outstandingCount =
-    unpaid !== undefined && overdueCount !== undefined ? unpaid + overdueCount : undefined
+  /* What is still owed and how much of it is late, as the server counts them.
+   * Late means the due date has passed: nothing writes the stored `overdue`
+   * status when a day goes by, so counting that status misses the invoices
+   * that fell due last night. */
+  const summary = useInvoicesSummary({})
+  const outstandingCount = summary.data?.payableCount
+  const overdueCount = summary.data?.overdueCount
 
-  if (invoices.isLoading) return <Loading label="Loading dashboard..." />
-  if (invoices.isError) {
-    return <ErrorState description={invoices.error?.message} onRetry={() => void invoices.refetch()} />
+  if (outstanding.isLoading) return <Loading label="Loading dashboard..." />
+  if (outstanding.isError) {
+    return <ErrorState description={outstanding.error?.message} onRetry={outstanding.refetch} />
   }
-
-  const invoiceRows = invoices.data ?? []
-  const outstanding = invoiceRows.filter((inv) => inv.status === 'unpaid' || inv.status === 'overdue')
 
   return (
     <>
@@ -557,7 +582,7 @@ function AccountantDashboard() {
       <MiniList
         title={t('Outstanding Invoices')}
         viewAllHref="/invoices"
-        rows={outstanding}
+        rows={outstanding.rows}
         emptyLabel={t('Nothing outstanding')}
         renderRow={(inv) => (
           <div className="flex items-center justify-between gap-3">
@@ -567,7 +592,12 @@ function AccountantDashboard() {
                 {inv.id} · {inv.amount}
               </p>
             </div>
-            <StatusBadge value={inv.status} label={t(inv.status)} />
+            <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-1.5">
+              <StatusBadge value={inv.status} label={t(inv.status)} />
+              {inv.status !== 'overdue' && isLate(inv) ? (
+                <StatusChip tone="attention">{t('Overdue')}</StatusChip>
+              ) : null}
+            </div>
           </div>
         )}
       />
@@ -787,14 +817,12 @@ function ProcurementDashboard() {
   const { t } = usePreferences()
   const requisitions = useCollection('requisitions', { pageSize: LIST_PAGE })
 
-  /* The server's counts: the open requisitions, the two order statuses that
-   * are in transit, every supplier. */
+  /* The server's counts: the open requisitions, the open purchase orders on
+   * the contract's one list (the same figure the parts dashboard and the
+   * procurement portal show; this board used to count sent and receiving
+   * only and call them "in transit"), every supplier. */
   const openRequisitionCount = useServerCount('requisitions', { filter: { status: 'submitted' } })
-  const sentOrders = useServerCount('purchaseOrders', { filter: { status: 'sent' } })
-  const receivingOrders = useServerCount('purchaseOrders', { filter: { status: 'receiving' } })
-  const pendingOrders = sentOrders !== undefined && receivingOrders !== undefined
-    ? sentOrders + receivingOrders
-    : undefined
+  const openOrders = useOpenPurchaseOrderCount()
   const supplierCount = useServerCount('suppliers')
 
   if (requisitions.isLoading) return <Loading label="Loading dashboard..." />
@@ -820,8 +848,8 @@ function ProcurementDashboard() {
           icon="Truck"
           iconTint="var(--tint-orange)"
           iconColor="var(--salis-orange)"
-          label={t('Purchase Orders In Transit')}
-          value={figure(pendingOrders)}
+          label={t('Open purchase orders')}
+          value={figure(openOrders)}
         />
         <MetricCard
           icon="ShoppingCart"

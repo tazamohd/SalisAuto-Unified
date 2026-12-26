@@ -2,6 +2,8 @@
  *  one write that records one.
  *
  *   - GET  /accounting/bank-accounts/summary  per-account figures  accounting:v
+ *   - PUT  /accounting/bank-accounts/opening-balance
+ *                                        an account's opening balance accounting:e
  *   - POST /bank-statements/import      a statement, as a CSV   accounting:c
  *   - POST /bank-statements/sync        a live feed → 503        accounting:c
  *   - GET  /bank-statements/match-queue unmatched + suggestions  accounting:v
@@ -17,8 +19,8 @@
  *  candidates are ranked — live in `modules/bank/bank.service.ts`, and every
  *  query in `modules/bank/bank.repository.ts`.
  *
- *  Reads need `accounting:v`. Recording a match needs `accounting:e`, as it
- *  has since the action existed. Importing needs `accounting:c`.
+ *  Reads need `accounting:v`. Recording a match or an opening balance needs
+ *  `accounting:e`, as the match always has. Importing needs `accounting:c`.
  *
  *  All of these are grants the **accountant** holds (`accounting: vcedax` in
  *  the generated matrix) and the **owner** does not (`vax`). That is deliberate
@@ -28,9 +30,9 @@
  *  moved for this phase — the RBAC matrix is generated and parity-tested.
  */
 import type { FastifyInstance } from 'fastify'
-import { IMPORT_MAX_CHARS, bankAccountSummary, bankStatementImportRequest, bankStatementMatch } from '@salis/contract'
+import { IMPORT_MAX_CHARS, bankAccountOpeningBalance, bankAccountSummary, bankAccountSummaryRow, bankStatementImportRequest, bankStatementMatch } from '@salis/contract'
 import { withTenant } from '../db/tenant'
-import { badRequest } from '../http/errors'
+import { badRequest, issueField } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import * as bank from '../modules/bank/bank.service'
 import { collectionByKey } from '../registry'
@@ -55,14 +57,59 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
    *  browser sum over a page of rows. Movement is signed in integer halalas
    *  (credits add, debits subtract); the reconciled and unreconciled halves
    *  are reported separately so a page can show both without deriving one
-   *  from the other. No **available balance** is claimed: an imported
-   *  statement has no verified opening balance, so the aggregate stops at
-   *  net movement and names that boundary in the screen copy. */
+   *  from the other.
+   *
+   *  The **balance** is reported for an account that has an opening balance
+   *  (FI6, the route below) and is null for one that has none: an imported
+   *  statement says how an account moved and never what it held, and the
+   *  screen names that — "no opening balance" — rather than showing a figure
+   *  nobody verified. A caller confined to a branch sees only its lines, and
+   *  the opening balance is the organization's, so for them the opening figure,
+   *  its day and the balance are all null, with
+   *  `balanceWithheld: 'branch_scope'` beside them. */
   app.get('/accounting/bank-accounts/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
-    const summary = await withTenant(deps.db, principal, (tx) => bank.accountSummary(tx, principal.orgId))
+    const summary = await withTenant(deps.db, principal, (tx) => bank.accountSummary(tx, principal))
     return bankAccountSummary.parse(summary)
+  })
+
+  /* ---------------------------------------------------- the opening balance */
+
+  /** `PUT /accounting/bank-accounts/opening-balance` — records or replaces the
+   *  opening balance of one bank account (FI6).
+   *
+   *  The body is the contract's `bankAccountOpeningBalance`: the account label
+   *  exactly as the statement lines carry it, the balance in whole signed
+   *  halalas (an account can open overdrawn), and the day it holds at the
+   *  close of. The account need not have lines yet: a new account is given its
+   *  balance before its first import. Anything else in the body is a 400
+   *  naming the field.
+   *
+   *  `PUT` because it is idempotent by the account: recording the same
+   *  balance twice leaves one row with that balance. A different balance
+   *  replaces the earlier one, and the audit trail keeps the figure it
+   *  replaced. Nothing is posted to the ledger — this is the bank's own
+   *  figure, the bank side of the reconciliation.
+   *
+   *  Needs `accounting:e`, like recording a match: it is a bookkeeping write
+   *  that changes what every later reconciliation is compared against — and a
+   *  caller who sees every branch (403 otherwise). The reply is the account's
+   *  row of the summary, so a screen can show it without a second read. */
+  app.put('/accounting/bank-accounts/opening-balance', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'e')
+
+    const parsed = bankAccountOpeningBalance.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid opening balance.', issueField(issue))
+    }
+
+    const row = await withTenant(deps.db, principal, (tx) =>
+      bank.setOpeningBalance(tx, principal, parsed.data, metaOf(request)),
+    )
+    return bankAccountSummaryRow.parse(row)
   })
 
   /* ------------------------------------------------------------- import */

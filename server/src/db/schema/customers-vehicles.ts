@@ -17,6 +17,7 @@ import {
 import { money, quantity, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { fleets } from './fleet'
+import { jobCards } from './jobs'
 
 export const customers = pgTable(
   'customers',
@@ -38,10 +39,20 @@ export const customers = pgTable(
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
+    /** What the phone is unique on (`drizzle/0185`): its E.164 form, computed
+     *  by the database — never written. `phone` itself is stored in E.164 by a
+     *  trigger whenever it parses. */
+    phoneKey: varchar('phone_key', { length: 64 }).generatedAlwaysAs(sql`public.salis_phone_key("phone")`),
+    /** Set only by 0185 on a record that shared its phone key with an older
+     *  one: the older record's id. No route writes it; clearing it after a
+     *  merge puts the row back under `customers_org_phone_idx`. */
+    duplicateOfId: varchar('duplicate_of_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byOrg: index('customers_org_idx').on(t.orgId, t.branchId),
-    phonePerOrg: uniqueIndex('customers_org_phone_idx').on(t.orgId, t.phone),
+    phonePerOrg: uniqueIndex('customers_org_phone_idx')
+      .on(t.orgId, t.phoneKey)
+      .where(sql`${t.deletedAt} is null and ${t.duplicateOfId} is null`),
     /* ADR-009 (`drizzle/0138`): legal composite FK target for `users`,
      *  `vehicles`, `job_cards` and `insurance_policies`; adds no uniqueness. */
     orgScopedId: uniqueIndex('customers_org_id_key').on(t.orgId, t.id),
@@ -49,6 +60,11 @@ export const customers = pgTable(
       name: 'customers_fleet_fk',
       columns: [t.orgId, t.fleetId],
       foreignColumns: [fleets.orgId, fleets.id],
+    }).onDelete('restrict'),
+    duplicateOf: foreignKey({
+      name: 'customers_duplicate_of_fk',
+      columns: [t.orgId, t.duplicateOfId],
+      foreignColumns: [t.orgId, t.id],
     }).onDelete('restrict'),
   }),
 )
@@ -88,10 +104,18 @@ export const vehicles = pgTable(
      *  "not classified": the vehicle then gets only the templates written for
      *  every vehicle. */
     vehicleType: varchar('vehicle_type', { length: 16 }),
+    /** What the plate is unique on (`drizzle/0185`): upper case, ASCII
+     *  digits, no spacing — `RUH 4821` and `ruh-4821` are one car. Computed by
+     *  the database, never written. */
+    plateKey: varchar('plate_key', { length: 32 }).generatedAlwaysAs(sql`public.salis_plate_key("plate")`),
+    /** See `customers.duplicateOfId`. */
+    duplicateOfId: varchar('duplicate_of_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     byOrg: index('vehicles_org_idx').on(t.orgId, t.branchId),
-    platePerOrg: uniqueIndex('vehicles_org_plate_idx').on(t.orgId, t.plate),
+    platePerOrg: uniqueIndex('vehicles_org_plate_idx')
+      .on(t.orgId, t.plateKey)
+      .where(sql`${t.deletedAt} is null and ${t.duplicateOfId} is null`),
     /** `DATA_MODEL.md`: VIN unique per tenant. */
     vinPerOrg: uniqueIndex('vehicles_org_vin_idx').on(t.orgId, t.vin),
     /* ADR-009 (`drizzle/0138`): legal composite FK target for `job_cards`
@@ -101,6 +125,11 @@ export const vehicles = pgTable(
       name: 'vehicles_customer_fk',
       columns: [t.orgId, t.customerId],
       foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    duplicateOf: foreignKey({
+      name: 'vehicles_duplicate_of_fk',
+      columns: [t.orgId, t.duplicateOfId],
+      foreignColumns: [t.orgId, t.id],
     }).onDelete('restrict'),
   }),
 )
@@ -127,9 +156,10 @@ export const vehicleParties = pgTable(
   'vehicle_parties',
   {
     ...tenant,
-    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, vehicle_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
     /** One of `VEHICLE_PARTY_ROLES` (contract). 0109's CHECK is the authority:
      *  `legal_owner` · `registered_operator` · `authorized_driver` · `company`
      *  · `responsible_payer` · `beneficiary` · `approval_authority` ·
@@ -151,6 +181,13 @@ export const vehicleParties = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): the vehicle an interest is held in.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'vehicle_parties_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     byOrg: index('vehicle_parties_org_idx').on(t.orgId, t.branchId),
     byVehicle: index('vehicle_parties_vehicle_idx').on(t.orgId, t.vehicleId, t.role),
     /** At most one live row per (vehicle, role, party): the same role may go to
@@ -177,9 +214,10 @@ export const vehicleHistoryShares = pgTable(
   'vehicle_history_shares',
   {
     ...tenant,
-    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /* The reference is the composite `(org_id, vehicle_id)` key in the table
+     *  config below: a single-column `.references()` cannot carry the tenant
+     *  column, and declaring both would re-assert the shape `0189` removed. */
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
     /** SHA-256 hex of the opaque token. The hash is what the public route
      *  looks up; it cannot be reversed into a working link. */
     tokenHash: varchar('token_hash', { length: 64 }).notNull(),
@@ -198,6 +236,13 @@ export const vehicleHistoryShares = pgTable(
     lastAccessedAt: timestamp('last_accessed_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): what the share discloses.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'vehicle_history_shares_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     /** One hash per organization among live rows — the mint's idempotence
      *  under a retry race. */
     tokenPerOrg: uniqueIndex('vehicle_history_shares_token_idx')
@@ -381,6 +426,13 @@ export const serviceReminders = pgTable(
     sentAt: timestamp('sent_at', { withTimezone: true }),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle is due.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'service_reminders_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'),
     byVehicle: index('service_reminders_vehicle_idx').on(t.orgId, t.vehicleId, t.status),
     byStatus: index('service_reminders_status_idx').on(t.orgId, t.status, t.dueDate),
   }),
@@ -398,7 +450,18 @@ export const tyreSets = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('fitted'),
     notes: text('notes'),
   },
-  (t) => ({ byVehicle: index('tyre_sets_vehicle_idx').on(t.orgId, t.vehicleId) }),
+  (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('tyre_sets_org_id_key').on(t.orgId, t.id),
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle the set is fitted to.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'tyre_sets_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'), byVehicle: index('tyre_sets_vehicle_idx').on(t.orgId, t.vehicleId) }),
 )
 
 /** One tyre of a set. `latestTreadTenthsMm` / `lastMeasuredAt` are the latest
@@ -417,7 +480,25 @@ export const tyres = pgTable(
     latestTreadTenthsMm: integer('latest_tread_tenths_mm'),
     lastMeasuredAt: timestamp('last_measured_at', { withTimezone: true }),
   },
-  (t) => ({ bySet: index('tyres_set_idx').on(t.orgId, t.tyreSetId) }),
+  (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `tyre_set_id`. */
+    tyreSet: foreignKey({
+      name: 'tyres_tyre_set_fk',
+      columns: [t.orgId, t.tyreSetId],
+      foreignColumns: [tyreSets.orgId, tyreSets.id],
+    }).onDelete('restrict'),
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('tyres_org_id_key').on(t.orgId, t.id),
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose vehicle the tyre is on.
+     *  A single-column key until `0189`. */
+    vehicle: foreignKey({
+      name: 'tyres_vehicle_fk',
+      columns: [t.orgId, t.vehicleId],
+      foreignColumns: [vehicles.orgId, vehicles.id],
+    }).onDelete('restrict'), bySet: index('tyres_set_idx').on(t.orgId, t.tyreSetId) }),
 )
 
 /** Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the
@@ -435,5 +516,26 @@ export const tyreMeasurements = pgTable(
     measuredAt: timestamp('measured_at', { withTimezone: true }).notNull().defaultNow(),
     measuredBy: varchar('measured_by', { length: ULID_LENGTH }),
   },
-  (t) => ({ byTyre: index('tyre_measurements_tyre_idx').on(t.orgId, t.tyreId, t.measuredAt) }),
+  (t) => ({
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `tyre_id`. */
+    tyre: foreignKey({
+      name: 'tyre_measurements_tyre_fk',
+      columns: [t.orgId, t.tyreId],
+      foreignColumns: [tyres.orgId, tyres.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 3 (`drizzle/0190`): a single-column key until `0190`,
+     *  so it accepted another organization's `tyre_set_id`. */
+    tyreSet: foreignKey({
+      name: 'tyre_measurements_tyre_set_fk',
+      columns: [t.orgId, t.tyreSetId],
+      foreignColumns: [tyreSets.orgId, tyreSets.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): whose car was measured.
+     *  A single-column key until `0189`. */
+    jobCard: foreignKey({
+      name: 'tyre_measurements_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'), byTyre: index('tyre_measurements_tyre_idx').on(t.orgId, t.tyreId, t.measuredAt) }),
 )

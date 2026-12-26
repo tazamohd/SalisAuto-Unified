@@ -41,7 +41,7 @@ const CAPABILITIES = [
   { id: 'CAP-INVENTORY', name: 'Parts and inventory', modules: ['inventory'], domains: ['parts'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-PROCUREMENT', name: 'Procurement', modules: ['procurement'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-BILLING', name: 'Invoicing and payments', modules: ['invoices', 'payments'], objective: 'OBJ-CASH' },
-  { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance'], objective: 'OBJ-CASH' },
+  { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance', 'expenses'], objective: 'OBJ-CASH' },
   { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians', 'performance'], objective: 'OBJ-CAPACITY' },
   { id: 'CAP-CRM', name: 'CRM and sales', modules: ['crm', 'callcenter'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-REPORTING', name: 'Reporting and analytics', modules: ['reports', 'execreports'], objective: 'OBJ-VISIBILITY' },
@@ -69,6 +69,13 @@ const CAPABILITIES = [
 // map merge as appends, not as conflicting edits to one line.
 CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
 /* ── end pack T ── */
+
+/* ── Customer signature recorded on the customer's behalf (2026-12-05) ── */
+// `signonbehalf` gates `POST /estimates/:id/sign-on-behalf`, staff recording
+// the customer's acceptance of an estimate — workshop operations, beside
+// 'estimates'. Pushed, like pack T, so it merges as an append.
+CAPABILITIES.find((capability) => capability.id === 'CAP-WORKSHOP').modules.push('signonbehalf')
+/* ── end signonbehalf ── */
 
 /* ── Screen and endpoint attribution (GAP-005) ─────────────────────────────
  *
@@ -163,7 +170,7 @@ const OBJECTIVES = [
  *  The buckets are disjoint by construction in build-registry.mjs's flag pass:
  *  MOCK_ONLY, NO_BACKEND and CONTENT_ONLY each need PRODUCT && rendered and are
  *  mutually exclusive on contentSurface/noBackend; PLACEHOLDER needs PRODUCT &&
- *  !rendered; REFERENCE_ONLY and EXTERNAL_DEPENDENCY are not PRODUCT. So they
+ *  !rendered; REFERENCE_ONLY, EXTERNAL_DEPENDENCY and REDIRECT are not PRODUCT. So they
  *  add up to notWired exactly, and `unclassified` is non-zero only when the
  *  registry grows a flag this function has not been taught — which the report
  *  then says, rather than silently losing screens. */
@@ -183,12 +190,13 @@ function screenWiring(screens) {
     placeholder: n((e) => has(e, 'PLACEHOLDER')),
     referenceOnly: n((e) => e.category === 'REFERENCE_ONLY'),
     externalDependency: n((e) => e.category === 'EXTERNAL_DEPENDENCY'),
+    redirect: n((e) => e.category === 'REDIRECT'),
   }
   // toConnect is the real outstanding product work; byDesign reads no
   // collection and never will. Keep them apart: "connect the remaining 241"
   // would be as wrong as "connect the remaining 0".
   w.toConnect = w.mockOnly + w.noBackend
-  w.byDesign = w.contentOnly + w.referenceOnly + w.externalDependency
+  w.byDesign = w.contentOnly + w.referenceOnly + w.externalDependency + w.redirect
   w.unclassified = w.notWired - w.toConnect - w.byDesign - w.placeholder
   return w
 }
@@ -214,6 +222,7 @@ export function screenWiringLabel(screen) {
   if (screen.dataBacked) return 'data-backed'
   const flags = screen.flags ?? []
   if (screen.category === 'REFERENCE_ONLY') return 'reference only'
+  if (screen.category === 'REDIRECT') return 'redirect'
   if (screen.category === 'EXTERNAL_DEPENDENCY') return 'external dependency'
   if (flags.includes('CONTENT_ONLY')) return 'content only'
   if (flags.includes('MOCK_ONLY')) return 'mock'
@@ -235,6 +244,7 @@ export function screensAwaitingData(screens) {
       !screen.dataBacked &&
       screen.category !== 'REFERENCE_ONLY' &&
       screen.category !== 'EXTERNAL_DEPENDENCY' &&
+      screen.category !== 'REDIRECT' &&
       !flagsOf(screen).includes('CONTENT_ONLY') &&
       !flagsOf(screen).includes('PLACEHOLDER'),
   )

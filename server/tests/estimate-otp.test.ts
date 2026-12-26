@@ -100,9 +100,12 @@ const verifyOtp = (ref: string, bearer: string, challengeId: string, code: strin
 /** Step 3 (DF-007): the signature plus the proof of the verified code, in one
  *  request. The typed shape is the simplest legal signature the contract
  *  takes; a case that signs drawn overrides the body. */
-const signEstimate = (ref: string, bearer: string, challengeId: string, body: Record<string, unknown> = {}) =>
+const signEstimate = async (ref: string, bearer: string, challengeId: string, body: Record<string, unknown> = {}) =>
   send('POST', `/estimates/${ref}/customer-sign`, bearer, {
     challengeId,
+    /* What the customer was shown: the estimate as it is now, unless the case
+     * is about it having moved. */
+    ...(await shownNow(ref)),
     signatureShape: 'typed',
     fullName: 'Ahmed Al-Rashid',
     consent: true,
@@ -122,6 +125,18 @@ async function asOrg<T>(orgId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
     )
     return fn(tx as unknown as Tx)
   })
+}
+
+/** The version and total a screen reading this estimate now would show. An
+ *  estimate this org does not have answers zeros: those cases are refused
+ *  before the figures are looked at. */
+async function shownNow(ref: string): Promise<{ version: number; totalHalalas: number }> {
+  const rows = (await asOrg(SEED.orgId, (tx) =>
+    tx.execute(
+      sql`select version, total_halalas::int as "totalHalalas" from estimates where id = ${ref} or code = ${ref}`,
+    ),
+  )) as unknown as { version: number; totalHalalas: number }[]
+  return rows[0] ?? { version: 0, totalHalalas: 0 }
 }
 
 async function one<T>(tx: Tx, query: ReturnType<typeof sql>): Promise<T> {
@@ -625,5 +640,100 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
       }
     }
     expect(sqlState).toBe('42501')
+  })
+})
+
+describe('a signature covers only the estimate the customer was shown', () => {
+  let seq = 0
+
+  /** A sent, unsigned copy of Ahmed's estimate with a confirmed code, so each
+   *  case starts at the signature step on its own estimate and phone. */
+  async function readyToSign() {
+    seq += 1
+    const id = `01JE0TPSH0WN0000000000${String(seq).padStart(3, '0')}X`
+    const phone = await freshPhone(ahmed.customerId, `+9665000004${String(seq).padStart(2, '0')}`)
+    await asOrg(SEED.orgId, async (tx) => {
+      const source = await one<{ row: Record<string, unknown> }>(
+        tx,
+        sql`select to_jsonb(e) as row from estimates e where id = ${ahmed.estimateId}`,
+      )
+      const copy = {
+        ...source.row,
+        id,
+        code: `EST-SHOWN-${seq}`,
+        status: 'sent',
+        valid_until: null,
+        customer_signed_at: null,
+        customer_signature_channel: null,
+        customer_signature_challenge_id: null,
+      }
+      await tx.execute(
+        sql`insert into estimates select * from jsonb_populate_record(null::estimates, ${JSON.stringify(copy)}::jsonb)`,
+      )
+    })
+    const bearer = await ahmedToken()
+    const requested = await requestOtp(id, bearer)
+    expect(requested.statusCode, requested.body).toBe(202)
+    const challengeId = challengeOf(requested)
+    const verified = await verifyOtp(id, bearer, challengeId, codes.codeFor(phone) as string)
+    expect(verified.statusCode, verified.body).toBe(200)
+    return { id, bearer, challengeId, shown: await shownNow(id) }
+  }
+
+  async function evidenceCount(id: string): Promise<number> {
+    const row = await asOrg(SEED.orgId, (tx) =>
+      one<{ n: number }>(tx, sql`select count(*)::int as n from approval_evidence where estimate_id = ${id}`),
+    )
+    return row.n
+  }
+
+  it('refuses one repriced after the customer read it, keeps nothing, and takes the new figures', async () => {
+    const { id, bearer, challengeId, shown } = await readyToSign()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`update estimates set total_halalas = total_halalas + 11500 where id = ${id}`),
+    )
+
+    const refused = await signEstimate(id, bearer, challengeId, shown)
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect((refused.json() as { error: { code: string } }).error.code).toBe('version_conflict')
+    expect((await estimateState(id)).customer_signed_at).toBeNull()
+    expect(await evidenceCount(id)).toBe(0)
+
+    const signed = await signEstimate(id, bearer, challengeId)
+    expect(signed.statusCode, signed.body).toBe(200)
+  })
+
+  it('refuses one revised to the same total', async () => {
+    const { id, bearer, challengeId, shown } = await readyToSign()
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`update estimates set notes = 'other parts' where id = ${id}`))
+    const refused = await signEstimate(id, bearer, challengeId, shown)
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect((await estimateState(id)).customer_signed_at).toBeNull()
+  })
+
+  it('refuses a signature that does not say what was shown', async () => {
+    const { id, bearer, challengeId } = await readyToSign()
+    const refused = await signEstimate(id, bearer, challengeId, { version: undefined, totalHalalas: undefined })
+    expect(refused.statusCode, refused.body).toBe(400)
+  })
+
+  it.each(['rejected', 'expired', 'lapsed'])('refuses to send a code for, or sign, a %s estimate', async (state) => {
+    const { id, bearer, challengeId } = await readyToSign()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(
+        state === 'lapsed'
+          ? sql`update estimates set valid_until = now() - interval '1 day' where id = ${id}`
+          : sql`update estimates set status = ${state} where id = ${id}`,
+      ),
+    )
+    const signed = await signEstimate(id, bearer, challengeId)
+    expect(signed.statusCode, signed.body).toBe(422)
+    expect((await estimateState(id)).customer_signed_at).toBeNull()
+    expect(await evidenceCount(id)).toBe(0)
+
+    const phone = await freshPhone(ahmed.customerId, `+9665000005${String(seq).padStart(2, '0')}`)
+    const again = await requestOtp(id, bearer)
+    expect(again.statusCode, again.body).toBe(422)
+    expect(await challengeCount(phone)).toBe(0)
   })
 })

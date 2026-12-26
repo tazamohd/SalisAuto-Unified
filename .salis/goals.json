@@ -285,7 +285,7 @@
       "title": "agency-platform-engineer",
       "desc": "Provision staging as a paved road — one command, reproducible, and close enough to production that a drill there means something.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D1"
       ]
@@ -345,7 +345,7 @@
       "title": "agency-backend-architect",
       "desc": "Design the collections behind the 115 empty capabilities — contract first, then route, then screen.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -365,7 +365,7 @@
       "title": "agency-database-reliability-engineer",
       "desc": "Settle SC3: foreign keys with the right cascade behaviour for soft deletes, or the ADR saying why not — and make every migration safe to run online.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -385,7 +385,7 @@
       "title": "agency-api-platform-engineer",
       "desc": "Hold one contract of record, versioned and deprecable, so four portals and a mobile app cannot drift apart.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -405,7 +405,7 @@
       "title": "agency-payments-billing-engineer",
       "desc": "Build payment up to the boundary and no further — never a real endpoint, never a guessed signing scheme, an explicit GovAccessNotConfigured beyond it.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -415,7 +415,7 @@
       "title": "agency-search-relevance-engineer",
       "desc": "Make a job card findable by plate, phone or customer name in one field, because the paper system's worst failure was a card nobody could find.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D2"
       ]
@@ -425,7 +425,7 @@
       "title": "agency-frontend-developer",
       "desc": "Wire each newly-backed capability to its collection and retire its empty state, one screen at a time.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -495,7 +495,7 @@
       "title": "agency-accessibility-auditor",
       "desc": "Keep WCAG 2.2 AA and the keyboard-only golden journeys passing as screens change.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -515,7 +515,7 @@
       "title": "agency-mobile-app-builder",
       "desc": "Make the customer mobile app and technician portal work on a phone in a workshop, not on a desk.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -525,7 +525,7 @@
       "title": "agency-mobile-release-engineer",
       "desc": "Own Capacitor signing, store submission and phased rollout for iOS and Android.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D3"
       ]
@@ -565,7 +565,7 @@
       "title": "agency-test-automation-engineer",
       "desc": "Extend the E2E suite to each newly-backed capability without adding a flake.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]
@@ -585,7 +585,7 @@
       "title": "agency-test-results-analyzer",
       "desc": "Read a failing suite and say what broke, so a red run is a diagnosis and not a retry.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D5"
       ]
@@ -725,7 +725,7 @@
       "title": "agency-privacy-engineer",
       "desc": "Vehicle, customer and payroll data minimised, consented, deletable, with retention enforced in code.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D6"
       ]
@@ -795,7 +795,7 @@
       "title": "agency-technical-writer",
       "desc": "Keep the hand-written docs true while the generated ones regenerate themselves.",
       "owner": "",
-      "status": "todo",
+      "status": "done",
       "up": [
         "D7"
       ]
@@ -823,9 +823,9 @@
     "A055": {
       "lvl": "A",
       "title": "agency-ai-engineer",
-      "desc": "Build the AI/Automation capabilities as real features with real backing, not demos. — 2026-12-09 repair lane: automation outbox built (durable event row before the acknowledgement, lease recovery, per-rule idempotency) and verified on a clean HEAD base; BLOCKED on a decision: the outbox row is committed in its own transaction, not atomically with the triggering write, so a database failure in between leaves the write committed and the client told 500 (fail-closed today; atomic needs the write handlers).",
+      "desc": "Build the AI/Automation capabilities as real features with real backing, not demos. — 2026-12-18: the automation outbox is complete and atomic. The event row is written inside the triggering handler's own transaction (AutomationEngine.recordIn), so the write and its event commit or roll back together; lease recovery and per-rule idempotency are unchanged. Threaded through all six triggers, the generated job and appointment creates included. A portal requester (scope self or external) keeps the separate-transaction path, which the table's restrictive policies require — durable, not atomic — and the fallback logs any staff write that reaches it. The 2026-12-09 block, the row committed in its own transaction, is closed by tazamohd/SalisAuto-Unified#528; proven by the durability suite's promise 6, where a failed outbox insert now rolls the write back as well.",
       "owner": "",
-      "status": "risk",
+      "status": "active",
       "up": [
         "D8"
       ]
@@ -993,9 +993,9 @@
     "A072": {
       "lvl": "A",
       "title": "agency-bookkeeper-controller",
-      "desc": "Validate that the accounting module closes a real month with real controls.",
+      "desc": "Validate that the accounting module closes a real month with real controls. 2026-12-13: one live invoice per job card (drizzle/0182, duplicates cancelled or flagged, never deleted) and report/customer totals that skip cancelled and unbilled invoices.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D10"
       ]

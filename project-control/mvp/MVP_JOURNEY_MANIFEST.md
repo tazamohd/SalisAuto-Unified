@@ -1,6 +1,6 @@
 # MVP journey manifest
 
-Generated: 2026-12-10 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
+Generated: 2026-12-26 from `project-control/mvp/lib/journeys.mjs`, validated against the screen, API, permission and entity registries. Machine-readable twin: `MVP_JOURNEY_MANIFEST.json`.
 
 **This is a scope manifest, not a certification.** It records which screens, calls, roles, tables, failure states and provider boundaries a journey needs, and which checked-in tests assert parts of it. It does not claim that any journey has been run end to end, that a provider is configured, or that a test passes.
 
@@ -12,12 +12,12 @@ Generated: 2026-12-10 from `project-control/mvp/lib/journeys.mjs`, validated aga
 | Steps | 33 |
 | Screens named by a step | 51 |
 | Endpoint calls named by a step | 105 |
-| Screens in the scope ledger | 471 |
-| Endpoints in the API registry | 1568 |
-| MVP screens not named by a step | 252 |
-| FULL screens (in the product, not this MVP) | 140 |
+| Screens in the scope ledger | 474 |
+| Endpoints in the API registry | 1670 |
+| MVP screens not named by a step | 256 |
+| FULL screens (in the product, not this MVP) | 139 |
 | REFERENCE screens | 28 |
-| Screens in an explicit exclusion | 78 |
+| Screens in an explicit exclusion | 77 |
 
 ## GP-MVP-01 — Individual to garage
 
@@ -221,11 +221,11 @@ A parts requirement becomes an RFQ, suppliers quote, the garage compares and ord
 
 ## MVP screens not named by a journey step
 
-The freeze keeps a capability whole, so the 252 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
+The freeze keeps a capability whole, so the 256 screens below are MVP because their capability is frozen, not because a step above names them. They are listed here by capability so the difference between "on a journey" and "in the MVP" is visible rather than implied.
 
 | Capability | Supporting MVP screens | Count |
 |---|---|---:|
-| CAP-PLATFORM | D-AdvancedSettings, D-Backup, D-Branches, D-Dashboard, D-ForcePasswordChange, D-GlobalSearch, D-Integrations, D-NotificationCenter, D-OEMIntegrations, D-Organizations, D-PartsNetwork.Incoming, D-PartsNetwork.Members, D-PartsNetwork.Orders, D-PartsSupplyNetwork, D-Profile, D-RolesPermissions, D-Settings, D-Subscription, D-SuperAdmin, D-SystemIntegrations, D-Templates, D-UsersTeams, D-Notification-Settings, D-System-Status, F-001, F-002, F-003, F-040, F-065, F-071, F-073, F-074, F-087, F-138, F-181, F-190, F-191, F-219, F-221, F-222, F-224, F-225, F-226, F-228, F-229, F-233 | 46 |
+| CAP-PLATFORM | D-AdvancedSettings, D-Backup, D-Branches, D-Dashboard, D-Departments, D-ForcePasswordChange, D-GlobalSearch, D-Integrations, D-NotificationCenter, D-OEMIntegrations, D-Organizations, D-PartsNetwork.Incoming, D-PartsNetwork.Members, D-PartsNetwork.Orders, D-PartsSupplyNetwork, D-Profile, D-RolesPermissions, D-Settings, D-Subscription, D-SuperAdmin, D-SystemIntegrations, D-Templates, D-UsersTeams, D-Booking-Services, D-Notification-Settings, D-System-Status, D-My-Training, F-001, F-002, F-003, F-040, F-065, F-071, F-073, F-074, F-087, F-138, F-181, F-190, F-191, F-219, F-221, F-222, F-224, F-225, F-226, F-228, F-229, F-233 | 49 |
 | CAP-ACCOUNTING | D-Close-The-Month, D-BankReconciliation, D-ChartOfAccounts, D-Expenses, D-FinancialReports, D-FinancialStatements, D-JournalEntries, D-TaxManagement, D-Supplier-Bill-Detail, D-Odoo-Import, D-Accounting-Config, D-Claim-Settlement, D-ClaimDetail, D-ClaimSubmit, D-Accounting-Dashboard, F-146, F-148, F-149, F-150, F-151, F-154, F-155, F-156, F-157, F-158, F-159, F-160, F-161, F-162, F-163, F-164, F-165, F-167, F-168, F-169, F-170, F-171, F-183, F-184, F-185, F-238 | 41 |
 | CAP-WORKSHOP | D-DeclinedJobs, D-CannedJobs, D-HealthCheckReport, D-Smart-Damage-Assessment, D-Blocked-Work, D-Reception-Queue, D-BookAppointment, D-Floor-Board, D-GatePass, D-Quotes, D-Quote-New, F-013, F-014, F-015, F-016, F-017, F-018, F-021, F-022, F-032, F-033, F-035, F-037, F-038, F-042, F-043, F-044, F-045, F-049, F-057, F-058, F-090, F-091 | 33 |
 | CAP-PORTALS | D-CustomerPortal, D-ProcurementPortal, D-FleetPortal, F-070, F-093, F-094, F-095, F-097, F-098, F-103, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-118, F-119, F-120, F-122, F-123, F-124, F-125, F-126, F-236, F-240, F-241 | 32 |
@@ -233,7 +233,7 @@ The freeze keeps a capability whole, so the 252 screens below are MVP because th
 | CAP-PROCUREMENT | D-Purchase-Order-Detail, D-Goods-Receipt, F-056, F-060, F-068, F-069, F-079, F-080, F-081, F-082, F-083, F-084, F-085, F-086, F-088, F-089 | 16 |
 | CAP-INVENTORY | D-Parts-Catalogue, D-Part-Detail, F-054, F-055, F-059, F-061, F-062, F-063, F-064, F-066, F-067, F-232 | 12 |
 | CAP-VEHICLES | D-FleetContract, D-FleetManagement, D-FleetPlan, F-020, F-023, F-024, F-026, F-027, F-030, F-031, F-039, F-237 | 12 |
-| CAP-HR | D-TechnicianKB, F-092, F-096, F-099, F-100, F-101, F-105, F-134, F-137, F-139 | 10 |
+| CAP-HR | D-TechnicianKB, D-Certifications, F-092, F-096, F-099, F-100, F-101, F-105, F-134, F-137, F-139 | 11 |
 | CAP-GOVERNANCE | D-AuditLog, F-182, F-186, F-187, F-188, F-189, F-239 | 7 |
 | CAP-BILLING | D-InvoicePreview, D-FleetInvoice, D-Daily-Close, D-RecordPayment, F-053, F-152, F-166 | 7 |
 | CAP-CUSTOMERS | D-CustomerDetail, D-CustomerFeedback, D-NewCustomer, F-004 | 4 |
@@ -262,7 +262,7 @@ Nothing here is deleted or hidden: each entry stays visible in the full backlog 
 | EX-REPORTING | Reporting and analytics beyond the workshop reports a journey step reads | NOT_FROZEN | 0 | named by none of the three journeys; kept in the full backlog rather than removed |
 | EX-CUSTOMERAPP-ADJACENT | Customer-app insurance, loans, marketplace and wallet screens | NOT_FROZEN | 4 | not on the individual-to-garage journey; insurance is outside the approved MVP (GAP-008) and the other three await an owner decision |
 | EX-HR-PAYROLL | Payroll screens and the /api/v1/payroll routes | POST_MVP | 3 | POST_MVP per GAP-007 and BL-EXCL-PAYROLL-DISBURSE |
-| EX-HR-ADMIN | HR administration: departments, leave, training, commissions, performance reviews | NOT_FROZEN | 5 | neither minimum mechanics nor payroll; held out pending an owner decision |
+| EX-HR-ADMIN | HR administration: leave, training, commissions, performance reviews | NOT_FROZEN | 4 | neither minimum mechanics nor payroll; held out pending an owner decision |
 | EX-WEBSITE-MARKETING | Marketing content pages of the public site | NOT_FROZEN | 36 | content-only pages; only the acquisition entry (find a garage, request a demo, book a demo, contact) is on a journey |
 | EX-PLATFORM-REFERENCE | Reference-only design-system and specification surfaces | REFERENCE_ONLY | 28 | not a business surface; kept as the design system’s own reference set |
 | EX-NATIVE | Native iOS and Android build surfaces | NOT_FROZEN | 2 | excluded from the proposed Phase 1 scope (PRD §4.2); owner decision PENDING |

@@ -43,7 +43,7 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { erasureRequestItems, erasureRequests, retentionErasures } from '../db/schema'
+import { erasureRequestItems, erasureRequests, jobCards, retentionErasures } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import {
   ExemptDataClass,
@@ -89,19 +89,22 @@ async function alreadyErasedCount(
   subjectIds: readonly string[],
 ): Promise<number> {
   if (!eraser.subjectColumn || subjectIds.length === 0) return 0
+  const table = sql.raw(eraser.sourceTable)
+  const belongs =
+    eraser.subjectPredicate?.(subjectIds) ?? sql`${table}.${sql.raw(eraser.subjectColumn)} in ${subjectIds}`
   /* Joins the ledger back to the source table on the eraser's own subject
-   * column, so "already erased for this person" is counted rather than
+   * link, so "already erased for this person" is counted rather than
    * assumed from the absence of a plan. */
   const rows = (await tx.execute(sql`
     select count(*)::int as n
       from ${retentionErasures} re
-      join ${sql.raw(eraser.sourceTable)} src
-        on src.id = re.source_id
-       and src.org_id = re.org_id
+      join ${table}
+        on ${table}.id = re.source_id
+       and ${table}.org_id = re.org_id
      where re.org_id = (select app_org())
        and re.data_class = ${eraser.dataClass}
        and re.source_table = ${eraser.sourceTable}
-       and ${sql.raw(`src.${eraser.subjectColumn}`)} in ${subjectIds}
+       and ${belongs}
   `)) as unknown as { n: number }[]
   return rows[0]?.n ?? 0
 }
@@ -139,6 +142,13 @@ async function resolveClasses(
   const subjectIds = [input.subjectId]
   const results: ClassResult[] = []
 
+  /* Held to the end, so a signature being captured on one of this person's
+   * cards either commits first and is erased below, or waits and is captured
+   * under the erased name (`captureSignoff` takes the same lock). */
+  if (input.apply) {
+    await tx.execute(sql`select id from ${jobCards} where customer_id = ${input.subjectId} order by id for no key update`)
+  }
+
   for (const entry of DATA_CLASSES) {
     /* An exempt class never reaches an eraser — the registry refuses to hand
      * one out — so it is answered from the taxonomy. This is the branch that
@@ -169,6 +179,12 @@ async function resolveClasses(
       }
 
       const plan = await eraser.plan(tx, { subjectIds })
+      const archived = (await eraser.archivedFiles?.(tx, subjectIds, input.apply !== null)) ?? 0
+
+      if (plan.sourceIds.length === 0 && archived > 0) {
+        results.push({ dataClass: entry.id, outcome: 'erased', rowsAffected: archived, reason: null })
+        continue
+      }
 
       if (plan.sourceIds.length === 0) {
         /* Nothing to do — but which of the two "nothing"s? The ledger knows. */
@@ -186,7 +202,7 @@ async function resolveClasses(
         results.push({
           dataClass: entry.id,
           outcome: 'erased',
-          rowsAffected: plan.sourceIds.length,
+          rowsAffected: plan.sourceIds.length + archived,
           reason: null,
         })
         continue
@@ -199,7 +215,7 @@ async function resolveClasses(
       results.push({
         dataClass: entry.id,
         outcome: 'erased',
-        rowsAffected: applied.rowsAffected,
+        rowsAffected: applied.rowsAffected + archived,
         reason: null,
       })
     } catch (error) {

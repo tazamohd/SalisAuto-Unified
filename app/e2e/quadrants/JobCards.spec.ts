@@ -50,11 +50,16 @@ test.describe('JobCards — mobile', () => {
       // `useMobileAppBar`, and its menu opener; one h1 on the page.
       await expectShellAppBar(page, say(lang, 'Job Cards'))
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      // The filter rail, as a tablist — picking one narrows the list below
-      // rather than navigating, which is what the role tells a screen reader.
-      const rail = page.getByRole('tablist')
+      // The one stage filter (FIX-006): six toggles, none pressed on arrival.
+      const rail = page.getByTestId('pipeline-strip')
       await expect(rail).toBeVisible()
-      await expect(rail.getByRole('tab').first()).toBeVisible()
+      await expect(rail.getByRole('button')).toHaveCount(6)
+      await expect(rail.locator('[aria-pressed="true"]')).toHaveCount(0)
+      // The secondary filters are folded under one button on a phone.
+      const main = page.locator('main')
+      await expect(main.getByRole('combobox')).toHaveCount(0)
+      await main.getByRole('searchbox').locator('xpath=ancestor::*[.//button][1]').getByRole('button').first().click()
+      await expect(main.getByRole('combobox')).toHaveCount(3)
       // The bottom bar, and the button in it that opens the drawer — the nav
       // entry point the app-shell contract requires at a mobile width, which
       // the design reaches through "More" instead of a hamburger.
@@ -173,21 +178,22 @@ test.describe('JobCards — desktop', () => {
     }
   })
 
-  test('ships the six columns the data can fill, and invents nothing', async ({ browser }, info) => {
+  test('ships the columns the demo data can fill, and invents nothing', async ({ browser }, info) => {
     const { context, page } = await open(browser, info, DESKTOP)
     try {
       const table = page.getByRole('table')
-      // Six, counted rather than named — the headers are translated. This is
-      // the descope, pinned: the board draws a technician and a total column,
-      // neither has data behind it, and a seventh header appearing here would
-      // mean one of them had been filled in with something.
-      await expect(table.getByRole('columnheader')).toHaveCount(6)
+      // Seven, counted rather than named — the headers are translated: card,
+      // customer, vehicle, service, priority, status, technician. The board's
+      // eighth, Total, is the server's figure (FIX-009) and is not drawn in
+      // this lane, which has no API; an eighth header here would be a total no
+      // document carries.
+      await expect(table.getByRole('columnheader')).toHaveCount(7)
 
       // No selection column either, so no checkbox in the table at all.
       await expect(table.locator('input[type="checkbox"]')).toHaveCount(0)
 
-      // The board's fixture rows carry money and Saudi plates. Neither exists
-      // on `RowOf<'jobs'>`, so neither may appear — and a plausible-looking
+      // The board's fixture rows carry money and Saudi plates. The demo rows
+      // link no vehicle, so neither may appear here — and a plausible-looking
       // plate is exactly what no static gate can catch. Both patterns are
       // script-independent: the ids are unspaced hex and the vehicle labels
       // are words, so nothing legitimate matches either.
@@ -200,7 +206,7 @@ test.describe('JobCards — desktop', () => {
     }
   })
 
-  test('the status rail narrows the table, and the pager agrees with it', async ({ browser }, info) => {
+  test('the stage strip narrows the table, and the pager agrees with it', async ({ browser }, info) => {
     const { context, page } = await open(browser, info, DESKTOP)
     try {
       const table = page.getByRole('table')
@@ -216,16 +222,30 @@ test.describe('JobCards — desktop', () => {
       const pager = page.locator('nav').filter({ has: page.getByRole('button', { disabled: true }) })
       await expect(pager.getByRole('button')).toHaveCount(3)
 
-      // Picking a status narrows the list rather than navigating — which is
-      // what `role="tab"` tells a screen reader, so it had better be true.
+      // Picking a stage narrows the list rather than navigating.
       // By position, never by label: this file runs in Arabic too.
-      const rail = page.getByRole('tablist')
-      await expect(rail.getByRole('tab').first()).toBeVisible()
-      await rail.getByRole('tab').nth(1).click()
-      const narrowed = await rows.count()
-      expect(narrowed).toBeGreaterThan(0)
-      expect(narrowed).toBeLessThan(all)
+      // The first stage whose tile promises cards: choosing it shows exactly
+      // that many rows, and choosing it again brings the list back.
+      const tiles = page.getByTestId('pipeline-strip').getByRole('button')
+      const counts = (await tiles.allInnerTexts()).map((text) => Number(/\d+/.exec(text)?.[0]))
+      const index = counts.findIndex((count) => count > 0 && count < all)
+      expect(index).toBeGreaterThanOrEqual(0)
+      await tiles.nth(index).click()
+      await expect(tiles.nth(index)).toHaveAttribute('aria-pressed', 'true')
+      await expect(rows).toHaveCount(counts[index])
+      await tiles.nth(index).click()
+      await expect(rows).toHaveCount(all)
       await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('a row opens the board\'s Job Card screen', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, DESKTOP)
+    try {
+      await page.getByRole('table').getByRole('link').first().click()
+      await expect(page).toHaveURL(/\/job-card-detail\?id=/)
     } finally {
       await context.close()
     }

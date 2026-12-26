@@ -78,6 +78,34 @@ const CONTRACT_MESSAGES: Record<string, Copy> = {
     ar: 'رفض الخادم هذا الإرسال.',
   },
   'The request failed.': { en: 'The request failed.', ar: 'فشل الطلب.' },
+  'Choose one of the payment terms this organization keeps.': {
+    en: 'Choose one of the payment terms this organization keeps.',
+    ar: 'اختر أحد شروط الدفع المسجّلة في هذه المنشأة.',
+  },
+  'The expected delivery date is before the order date.': {
+    en: 'The expected delivery date is before the order date.',
+    ar: 'تاريخ التسليم المتوقع يسبق تاريخ الطلب.',
+  },
+  'The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order.': {
+    en: 'The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order.',
+    ar: 'انقضى تاريخ التسليم المتوقع، لذا لا يمكن إرسال هذا الطلب إلى المورد. اختر تاريخ اليوم أو تاريخًا لاحقًا، ثم أرسل الطلب.',
+  },
+  'Only a draft purchase order can be edited.': {
+    en: 'Only a draft purchase order can be edited.',
+    ar: 'يمكن تعديل أمر الشراء وهو مسودة فقط.',
+  },
+  'That SKU is not a part this organization carries.': {
+    en: 'That SKU is not a part this organization carries.',
+    ar: 'رمز الصنف هذا ليس قطعة تحملها هذه المنشأة.',
+  },
+  "The part this request names is no longer in this organization's catalogue.": {
+    en: "The part this request names is no longer in this organization's catalogue.",
+    ar: 'القطعة التي يشير إليها هذا الطلب لم تعد ضمن كتالوج هذه المنشأة.',
+  },
+  'That part is not the one this request names.': {
+    en: 'That part is not the one this request names.',
+    ar: 'هذه القطعة ليست القطعة التي يشير إليها الطلب.',
+  },
 }
 
 /** A unique-constraint conflict, with the field named.

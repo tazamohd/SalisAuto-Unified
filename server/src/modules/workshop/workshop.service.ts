@@ -17,6 +17,8 @@ import { ulid } from 'ulid'
 import {
   checkInPolicy,
   FUEL_LEVEL_EIGHTHS,
+  type ArrivalCondition,
+  type ArrivalSignature,
   type CheckInPolicy,
   type ExpectedSource,
   type JobAssignBody,
@@ -25,6 +27,7 @@ import {
 } from '@salis/contract'
 import {
   checkCheckInPolicy,
+  checkPromisedTime,
   checkQcIndependence,
   checkStageTransition,
   type RuleFailure,
@@ -38,10 +41,14 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../h
 import { hasPermission, requirePermission } from '../../security/permissions'
 import { requireSodClear } from '../../security/sod'
 import { recordOdometerReading } from '../../odometer'
+import { resolveJobVehicle } from '../../vehicle-registry'
 import { readOrgDecision } from '../../services/org-decisions'
 import { assertTransition, jobCode } from '../../writers/writers'
 import * as repo from './workshop.repository'
 import type { ExpectedStamp, JobRow, TechnicianRow } from './workshop.repository'
+
+/** The Arabic half of `checkQcIndependence`'s message. */
+const OWN_REPAIR_AR = 'لا يمكن للفني الذي نفّذ الإصلاح أن يعتمد فحص جودته. يجب أن يعتمده شخص آخر.'
 
 export type { JobRow, TechnicianRow } from './workshop.repository'
 
@@ -56,6 +63,7 @@ export interface CheckInIntake {
   belongings?: string[]
   addOnsAccepted?: string[]
   reportedIssues?: string | null
+  promisedAt?: Date
 }
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
@@ -227,7 +235,7 @@ export async function transitionJob(
       actorUserId: principal.userId,
       performedByUserId: await assignedTechUserId(tx, before.assignedTechId),
     })
-    if (conflictFound) throw forbidden(conflictFound.message)
+    if (conflictFound) throw forbidden(conflictFound.message, { en: conflictFound.message, ar: OWN_REPAIR_AR })
     await requireSodClear(db, tx, principal, {
       activity: 'Pass quality check',
       entity: 'job_card',
@@ -286,10 +294,59 @@ export async function transitionJob(
     })
   }
 
-  return flow.moveStage(tx, principal, before, input.to, {
+  const moved = await flow.moveStage(tx, principal, before, input.to, {
     reason: input.reason ?? null,
     meta,
     intake,
+  })
+  if (input.intake?.signature) {
+    await recordArrivalSignoff(tx, principal, moved.after, input.intake.signature, meta)
+  }
+  return moved
+}
+
+/** Stores the customer's signature with a copy of the condition it covers, read
+ *  from the card and its walkaround as they stand inside this transaction — not
+ *  from what the caller says they are. The audit row names the card and the
+ *  time only: the log cannot be changed, so it holds nothing an erasure must
+ *  be able to reach. */
+async function recordArrivalSignoff(
+  tx: Tx,
+  principal: Principal,
+  job: JobRow,
+  signature: ArrivalSignature,
+  meta: AuditMeta,
+): Promise<void> {
+  const damage = await repo.checkInDamage(tx, job.id)
+  const walkaround = await repo.countWalkaround(tx, job.id)
+  const condition: ArrivalCondition = {
+    odometerKm: job.odometerKm,
+    fuelEighths: job.fuelEighths,
+    belongings: job.belongings ?? [],
+    reportedIssues: job.reportedIssues,
+    damage,
+    photoCount: Number(walkaround?.photos ?? 0),
+    photoMarks: Number(walkaround?.marks ?? 0),
+  }
+  const row = await repo.insertArrivalSignoff(tx, {
+    id: ulid(),
+    orgId: job.orgId,
+    branchId: job.branchId,
+    jobCardId: job.id,
+    signedByName: signature.signedByName,
+    signatureSvgPath: signature.svgPath,
+    agreedAt: new Date(),
+    condition,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'create',
+    entity: 'arrival_signoff',
+    entityId: row.id,
+    after: { jobCardId: job.id, agreedAt: row.agreedAt },
+    ...meta,
   })
 }
 
@@ -313,12 +370,18 @@ function checkInIntakeColumns(
       'intake',
     )
   }
+  const promisedAt = intake.promisedAt === undefined ? undefined : new Date(intake.promisedAt)
+  if (promisedAt) {
+    const failure = checkPromisedTime(promisedAt, new Date())
+    if (failure) throw ruleViolated(failure.message, 'intake.promisedAt')
+  }
   return {
     ...(typeof intake.odometerKm === 'number' ? { odometerKm: intake.odometerKm } : {}),
     ...(intake.fuelLevel !== undefined ? { fuelEighths: FUEL_LEVEL_EIGHTHS[intake.fuelLevel] } : {}),
     ...(intake.belongings !== undefined ? { belongings: [...intake.belongings] } : {}),
     ...(intake.addOnsAccepted !== undefined ? { addOnsAccepted: [...intake.addOnsAccepted] } : {}),
     ...(intake.reportedIssues !== undefined ? { reportedIssues: intake.reportedIssues } : {}),
+    ...(promisedAt ? { promisedAt } : {}),
   }
 }
 
@@ -453,6 +516,26 @@ export async function openJobCardFromAppointment(
     throw conflict(`This appointment already opened job card ${existing.code}.`)
   }
 
+  /* A booking taken without picking a registered car still carries its
+   * plate: the card links to the register by it, or registers it
+   * (`vehicle-registry.ts`), instead of opening against the label alone.
+   * It never makes the booking's customer the owner of a car already in the
+   * register: the plate is the booker's word, and a customer books in the
+   * portal for themselves. */
+  const vehicleId =
+    appointment.vehicleId ??
+    (await resolveJobVehicle(tx, principal, {
+      vehiclePlate: appointment.plate,
+      customerId: appointment.customerId,
+      customerName: appointment.customerName,
+      vehicleLabel: appointment.vehicleLabel,
+      vehicleBrand: appointment.vehicleBrand,
+      vehicleSeries: appointment.vehicleSeries,
+      vehicleModel: appointment.vehicleModel,
+      vehicleYear: appointment.vehicleYear,
+      branchId: appointment.branchId ?? principal.branchId,
+    }, { adoptOwner: false }))
+
   const jobId = ulid()
   const code = jobCode()
   const timeZone = await orgTimeZone(tx, principal.orgId)
@@ -466,7 +549,7 @@ export async function openJobCardFromAppointment(
       appointmentId: appointment.id,
       customerId: appointment.customerId,
       customerName: appointment.customerName,
-      vehicleId: appointment.vehicleId,
+      vehicleId,
       vehicleLabel: appointment.vehicleLabel,
       /* The label's parts (0052) ride along; the odometer does not — it is
        * read off the dash at check-in, not promised at booking. */

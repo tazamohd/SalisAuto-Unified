@@ -7,16 +7,24 @@
  *  `sum(...)` in SQL over the whole tenant scope, never over a page, and every
  *  sum is a `bigint` cast of integer halalas. Turning those into figures is
  *  the service's job (`finance-reports.service.ts`).
+ *
+ *  One exception to the row level security: `customerCashForBranch` reads two
+ *  totals through a database function that sees past the caller's branch.
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
+import { INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import {
+  accountPayments,
   chartOfAccounts,
+  creditNoteRefunds,
   creditNotes,
+  debitNotePayments,
   debitNotes,
   invoiceSummaryRollup,
   invoices,
   journalEntries,
   journalLines,
+  payments,
 } from '../../db/schema'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBills } from '../../db/schema'
@@ -33,7 +41,7 @@ export interface DateRange {
 
 /* ------------------------------------------------------------- predicates */
 
-/** The range predicate for a date column, as a list of SQL fragments to `and`
+/** The range predicate for a `date` column, as a list of SQL fragments to `and`
  *  into a WHERE. Empty when the caller named no bounds. */
 function rangeOn(column: SQLWrapper, range: DateRange): SQL[] {
   const parts: SQL[] = []
@@ -48,20 +56,29 @@ function rangeOn(column: SQLWrapper, range: DateRange): SQL[] {
  *  1 April 00:00 Riyadh time, not UTC. */
 export const TAX_TIME_ZONE = 'Asia/Riyadh'
 
-/** The range predicate on a tax-point `timestamptz`, with the dates read as
- *  Riyadh local days. Half-open — `>= from 00:00` and `< (to + 1) 00:00` — so
- *  the whole `to` day is inside the period. (`rangeOn` compares a timestamp
- *  with `<= 'YYYY-MM-DD'`, which is midnight at the *start* of that day and
- *  drops almost all of it; it is left as it is for /invoices/summary, which
- *  this change does not own.) Both bounds are constants, so the predicate
- *  stays sargable on the column. */
-export function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
+/** The range predicate on an issue instant (`issued_at`), the one rule every
+ *  report of invoiced money dates by: the VAT return, `/invoices/summary` and
+ *  the BI reports.
+ *
+ *  The dates are read as whole local days. Half-open — `>= from 00:00` and
+ *  `< (to + 1) 00:00` — so the whole `to` day is inside the period. (`rangeOn`
+ *  compares a timestamp with `<= 'YYYY-MM-DD'`, which is midnight at the
+ *  *start* of that day and drops almost all of it, so it is only for a `date`
+ *  column.) Both bounds are constants, so the predicate stays sargable on the
+ *  column.
+ *
+ *  A document with no issue date (a draft) is outside every dated period and
+ *  inside a request that names no dates.
+ *
+ *  `timeZone` is the filing zone unless the caller passes the organization's
+ *  own, which a management report does (`orgTimeZone`). */
+export function taxPointRange(column: SQLWrapper, range: DateRange, timeZone: string = TAX_TIME_ZONE): SQL[] {
   const parts: SQL[] = []
   if (range.from) {
-    parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${TAX_TIME_ZONE})`)
+    parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${timeZone})`)
   }
   if (range.to) {
-    parts.push(sql`${column} < (((${range.to}::date) + 1)::timestamp at time zone ${TAX_TIME_ZONE})`)
+    parts.push(sql`${column} < (((${range.to}::date) + 1)::timestamp at time zone ${timeZone})`)
   }
   return parts
 }
@@ -124,6 +141,9 @@ export async function summaryFromRollup(tx: Tx, status: string | null): Promise<
 /** The summary aggregated from `invoices` directly — the date-ranged and the
  *  `self`-scoped reads.
  *
+ *  A range is over the day each invoice was issued, in `timeZone`
+ *  (`taxPointRange`), so a draft is in no dated period.
+ *
  *  One pass, grouped by status; the headline totals are the sums of the
  *  status rows. It used to be two full scans of the window — one for the
  *  headline, one for the split — which on a 150k-invoice tenant was the
@@ -143,8 +163,9 @@ export async function summaryFromInvoices(
   tx: Tx,
   range: DateRange,
   status: string | null,
+  timeZone: string,
 ): Promise<SummaryStatusRow[]> {
-  const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...rangeOn(invoices.createdAt, range)]
+  const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...taxPointRange(invoices.issuedAt, range, timeZone)]
   if (status) parts.push(sql`${invoices.status} = ${status}`)
   return rows<SummaryStatusRow>(tx, sql`
     select
@@ -162,6 +183,38 @@ export async function summaryFromInvoices(
     group by ${invoices.status}
     order by ${invoices.status}
   `)
+}
+
+/* --------------------------------------------------------------- overdue */
+
+/** The invoices that are late on `today`, and what they still owe.
+ *
+ *  The contract's one rule (`isInvoiceOverdue`) asked in SQL: marked `overdue`
+ *  already, or still payable (`INVOICE_PAYABLE_STATUSES`) with a due date
+ *  before today. It reads `invoices` and not the rollup, which holds no dates;
+ *  the payable statuses keep that to the open invoices. */
+export async function overdueInvoices(
+  tx: Tx,
+  range: DateRange,
+  status: string | null,
+  today: string,
+  timeZone: string,
+): Promise<{ count: number; outstanding: number } | undefined> {
+  const parts: SQL[] = [
+    sql`${invoices.deletedAt} is null`,
+    sql`${invoices.status} in (${sql.join(INVOICE_PAYABLE_STATUSES.map((value) => sql`${value}`), sql`, `)})`,
+    sql`(${invoices.status} = 'overdue' or ${invoices.dueDate} < ${today}::date)`,
+    ...taxPointRange(invoices.issuedAt, range, timeZone),
+  ]
+  if (status) parts.push(sql`${invoices.status} = ${status}`)
+  const [row] = await rows<{ count: number; outstanding: number }>(tx, sql`
+    select
+      count(*)::int as count,
+      coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
+    from ${invoices}
+    where ${whereFrom(parts)}
+  `)
+  return row
 }
 
 /* ------------------------------------------------------------- VAT return */
@@ -204,8 +257,16 @@ export async function invoiceOutputVat(tx: Tx, range: DateRange): Promise<Output
 /** The same period's issued credit notes, by the NOTE's tax point. The
  *  note stores its own subtotal/discount/tax/total, computed under the
  *  invoice lock at issue with the contract's exact money rules, so the
- *  subtraction is of what was actually reversed — never re-derived. */
-export async function creditNoteOutputVat(tx: Tx, range: DateRange): Promise<OutputVatRow | undefined> {
+ *  subtraction is of what was actually reversed — never re-derived.
+ *
+ *  The VAT return reads it on the filing zone's days; the management reports
+ *  pass the organization's own zone, so a note is in the period it was issued
+ *  in there too. */
+export async function creditNoteOutputVat(
+  tx: Tx,
+  range: DateRange,
+  timeZone: string = TAX_TIME_ZONE,
+): Promise<OutputVatRow | undefined> {
   const [credit] = await rows<OutputVatRow>(tx, sql`
     select
       count(*)::int                                                                  as count,
@@ -217,14 +278,18 @@ export async function creditNoteOutputVat(tx: Tx, range: DateRange): Promise<Out
       sql`${creditNotes.deletedAt} is null`,
       sql`${creditNotes.status} = 'issued'`,
       notAwaitingClearance(creditNotes.zatcaStatus),
-      ...taxPointRange(creditNotes.issuedAt, range),
+      ...taxPointRange(creditNotes.issuedAt, range, timeZone),
     ])}
   `)
   return credit
 }
 
 /** And the period's issued debit notes, by the debit note's tax point. */
-export async function debitNoteOutputVat(tx: Tx, range: DateRange): Promise<OutputVatRow | undefined> {
+export async function debitNoteOutputVat(
+  tx: Tx,
+  range: DateRange,
+  timeZone: string = TAX_TIME_ZONE,
+): Promise<OutputVatRow | undefined> {
   const [debit] = await rows<OutputVatRow>(tx, sql`
     select
       count(*)::int                                                                as count,
@@ -236,10 +301,93 @@ export async function debitNoteOutputVat(tx: Tx, range: DateRange): Promise<Outp
       sql`${debitNotes.deletedAt} is null`,
       sql`${debitNotes.status} = 'issued'`,
       notAwaitingClearance(debitNotes.zatcaStatus),
-      ...taxPointRange(debitNotes.issuedAt, range),
+      ...taxPointRange(debitNotes.issuedAt, range, timeZone),
     ])}
   `)
   return debit
+}
+
+/* ---------------------------------------------------------- cash collected */
+
+/** Customer money that moved in the period, by the date it moved.
+ *
+ *  Received: payments taken on invoices and on debit notes, and the payments
+ *  the Register Payment wizard recorded, on-account money included. The first
+ *  two also write an `account_payments` row, which is why only the wizard's
+ *  rows are read from that table: each payment is counted once.
+ *
+ *  Refunded: money paid back against a credit note or by an outbound wizard
+ *  payment, and an inbound wizard payment that was cancelled. A cancelled
+ *  payment stays received on its own date and comes back out on the date of
+ *  the entry that reversed it, as it does in the ledger, so a closed month
+ *  does not change afterwards. A cancelled refund is the mirror of that.
+ *
+ *  Every date here is a `date` the organization recorded, never an instant.
+ *
+ *  For a caller who sees the whole organization. A branch's own figure is
+ *  `customerCashForBranch`: the same rows and dates, by invoice branch. */
+export async function customerCash(
+  tx: Tx,
+  range: DateRange,
+): Promise<{ received: number; refunded: number } | undefined> {
+  const wizard = sql`${accountPayments.deletedAt} is null
+    and ${accountPayments.source} = 'register_payment'
+    and ${accountPayments.partnerType} = 'customer'
+    and ${accountPayments.state} not in ('draft', 'rejected')`
+  const [row] = await rows<{ received: number; refunded: number }>(tx, sql`
+    with moved (received, refunded) as (
+      select ${payments.amountHalalas}, 0
+        from ${payments}
+       where ${whereFrom([sql`${payments.deletedAt} is null`, ...rangeOn(payments.paidOn, range)])}
+      union all
+      select ${debitNotePayments.amountHalalas}, 0
+        from ${debitNotePayments}
+       where ${whereFrom([sql`${debitNotePayments.deletedAt} is null`, ...rangeOn(debitNotePayments.paidOn, range)])}
+      union all
+      select 0, ${creditNoteRefunds.amountHalalas}
+        from ${creditNoteRefunds}
+       where ${whereFrom([sql`${creditNoteRefunds.deletedAt} is null`, ...rangeOn(creditNoteRefunds.paidOn, range)])}
+      union all
+      select case when ${accountPayments.paymentType} = 'inbound' then ${accountPayments.amountHalalas} else 0 end,
+             case when ${accountPayments.paymentType} = 'outbound' then ${accountPayments.amountHalalas} else 0 end
+        from ${accountPayments}
+       where ${whereFrom([wizard, ...rangeOn(accountPayments.paymentDate, range)])}
+      union all
+      select case when ${accountPayments.paymentType} = 'outbound' then ${accountPayments.amountHalalas} else 0 end,
+             case when ${accountPayments.paymentType} = 'inbound' then ${accountPayments.amountHalalas} else 0 end
+        from ${accountPayments}
+        join ${journalEntries}
+          on ${journalEntries.id} = ${accountPayments.reversalMoveId}
+         and ${journalEntries.orgId} = ${accountPayments.orgId}
+       where ${whereFrom([
+         wizard,
+         sql`${accountPayments.state} = 'canceled'`,
+         ...rangeOn(journalEntries.entryDate, range),
+       ])}
+    )
+    select coalesce(sum(received), 0)::bigint as received,
+           coalesce(sum(refunded), 0)::bigint as refunded
+      from moved
+  `)
+  return row
+}
+
+/** The same money for a caller confined to one branch, by the branch of the
+ *  invoice it settles rather than the branch of whoever took it.
+ *
+ *  `customer_cash_for_branch()` (`drizzle/0216`) reads it, because `r_branch`
+ *  hides a payment taken elsewhere on this branch's invoice. It returns these
+ *  two totals for the caller's own branch and nothing else. Money on account
+ *  settles no invoice, so it stays with the branch that took it. */
+export async function customerCashForBranch(
+  tx: Tx,
+  range: DateRange,
+): Promise<{ received: number; refunded: number } | undefined> {
+  const [row] = await rows<{ received: number; refunded: number }>(
+    tx,
+    sql`select received, refunded from customer_cash_for_branch(${range.from}::date, ${range.to}::date)`,
+  )
+  return row
 }
 
 /* ── BLK-013 pack S: accounts payable & refunds ──

@@ -28,7 +28,9 @@ import { requireDifferentApprover } from '../../security/permissions'
 import { readOrgDecision } from '../../services/org-decisions'
 import { assertTransition } from '../../writers/writers'
 import { bookMovement } from '../inventory/inventory.service'
+import { findPart } from '../inventory/inventory.repository'
 import { iso } from '../portal/portal.service'
+import { loadJob } from '../workshop/workshop.service'
 import * as repo from './part-requests.repository'
 import type { RequestRow } from './part-requests.repository'
 
@@ -71,10 +73,9 @@ export function presentPartRequest(row: RequestRow): JobPartRequestRow {
   }
 }
 
-/** The caller's own requests, newest first. No predicate names the caller:
- *  under the technician's `own` scope `r_own` leaves only their rows. */
-export async function listOwnPartRequests(tx: Tx): Promise<JobPartRequestRow[]> {
-  const rows = await repo.listOwnRequests(tx)
+/** The caller's own requests, newest first. */
+export async function listOwnPartRequests(tx: Tx, principal: Principal): Promise<JobPartRequestRow[]> {
+  const rows = await repo.listOwnRequests(tx, principal.userId)
   return rows.map(presentPartRequest)
 }
 
@@ -155,6 +156,21 @@ export async function createRequest(
   const tech = await repo.findTechnicianByUser(tx, principal.userId)
   if (!tech) throw forbidden('This account is not linked to a technician record.')
 
+  /* The SKU names a part in this organization's own catalogue, and the server
+   * resolves it rather than taking the technician's word for it: a request
+   * for a part nobody stocks would sit in the approver's queue as a name
+   * nobody can act on. The part is read under the caller's row-level
+   * security, so a SKU from another organization is not found here either. */
+  let partSku: string | null = null
+  if (body.partSku) {
+    const part = await findPart(tx, body.partSku)
+    if (!part) {
+      throw badRequest('That SKU is not a part this organization carries.', 'partSku')
+    }
+    /* The catalogue's own spelling of the SKU, not the one typed. */
+    partSku = part.sku
+  }
+
   const row = await repo.insertRequest(tx, {
     id: ulid(),
     orgId: principal.orgId,
@@ -166,7 +182,7 @@ export async function createRequest(
     technicianName: tech.name,
     requestedBy: principal.userId,
     description: body.description,
-    partSku: body.partSku ?? null,
+    partSku,
     qty: body.qty,
     reason: body.reason,
     status: 'requested',
@@ -185,6 +201,29 @@ export async function createRequest(
     ...meta,
   })
   return row
+}
+
+/* ────────────────────────────────────────────────────── issued parts */
+
+/** The parts the workshop was actually given for one job card.
+ *
+ *  **The parts a job consumed are the issued requests for that card** — not
+ *  the lines of its invoice. An invoice line is what was *billed*: it may
+ *  carry a markup, and it may belong to a different job entirely. A part
+ *  request that reached `issued` is what the storekeeper handed over for
+ *  this card, and that is what the card shows.
+ *
+ *  The card is resolved through `loadJob`, so a card the caller cannot see
+ *  (another technician's, another branch's, another tenant's) is the same
+ *  404 a missing card is. No price is returned: a part request carries none,
+ *  and what a part cost is not the technician's business. */
+export async function issuedPartsOnJob(
+  tx: Tx,
+  ref: string,
+): Promise<{ jobCardId: string; jobCode: string; rows: JobPartRequestRow[] }> {
+  const job = await loadJob(tx, ref)
+  const rows = await repo.listIssuedRequestsOnJob(tx, job.id)
+  return { jobCardId: job.id, jobCode: job.code, rows: rows.map(presentPartRequest) }
 }
 
 /* ─────────────────────────────────────────────────────────────── queue */
@@ -272,6 +311,28 @@ export async function issueRequest(
   const partRef = body.partId ?? row.partSku
   if (!partRef) {
     throw badRequest('This request names no SKU; choose the part to issue.', 'partId')
+  }
+
+  /* The part issued must be the part the request names. A storekeeper who
+   * issues a different part from the one the technician asked for — the
+   * wrong shelf, or a near-identical line — books stock the job never
+   * asked for, and the request row then says the technician asked for it.
+   *
+   *  A request that names no part (the technician did not know the SKU) has
+   *  nothing to match against: the storekeeper's choice is the point of it.
+   *
+   *  A request whose named part is no longer in the catalogue (removed since
+   *  the technician asked) is refused rather than matched against nothing:
+   *  skipping the check would let any part be booked against it. */
+  if (body.partId && row.partSku) {
+    const requested = await findPart(tx, row.partSku)
+    if (!requested) {
+      throw ruleViolated("The part this request names is no longer in this organization's catalogue.", 'partId')
+    }
+    const chosen = await findPart(tx, body.partId)
+    if (chosen && requested.id !== chosen.id) {
+      throw ruleViolated('That part is not the one this request names.', 'partId')
+    }
   }
   const booked = await bookMovement(db, tx, principal, meta, partRef, {
     type: 'out',

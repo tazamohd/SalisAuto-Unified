@@ -7,14 +7,15 @@
  *  is the ordinary `PATCH /appointments/:id` the calendar's Reschedule button
  *  opens (a wording difference recorded in the PR).
  *
- *  The booking is dated two Riyadh days out so its slot is provably free; the
- *  plate and the time slot are unique per attempt so a retry cannot collide
- *  with its own first run on the bay-overlap rule. The persistence proof is
- *  the API read-back after each leg, the way the lane's other specs do it.
+ *  The booking is dated two Riyadh days out; the plate is unique per attempt,
+ *  and the two slots are chosen from what the appointments collection says is
+ *  free in Bay 1 that day (freeSlots) — the lane's database outlives a run, and
+ *  a clock-derived slot collides with a previous attempt on the bay-overlap
+ *  rule. The persistence proof is the API read-back after each leg.
  */
 import type { APIRequestContext } from '@playwright/test'
 import { apiToken, expect, test, uniq } from './fixtures'
-import { E2E_LOGIN, E2E_SEED, riyadhDateOffset, uniqueSlot } from './e2e-org'
+import { E2E_LOGIN, E2E_SEED, freeSlots, listAppointments, riyadhDateOffset, stepCalendarTo } from './e2e-org'
 
 /** The booking this spec created, read straight from the collection the same
  *  way the screen does. The presenter names the slot `time`. */
@@ -23,14 +24,7 @@ async function readBack(
   token: string,
   plate: string,
 ): Promise<{ status: string; scheduledDate: string; time: string; bay: string } | null> {
-  const res = await request.get('/api/v1/appointments?pageSize=100', {
-    headers: { authorization: `Bearer ${token}` },
-  })
-  expect(res.status(), 'read appointments').toBe(200)
-  const body = (await res.json()) as {
-    rows: { plate: string | null; status: string; scheduledDate: string; time: string; bay: string }[]
-  }
-  return body.rows.find((row) => row.plate === plate) ?? null
+  return (await listAppointments(request, token)).find((row) => row.plate === plate) ?? null
 }
 
 test.describe('FD3 — front desk creates an appointment, then reschedules it', () => {
@@ -40,9 +34,13 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     const stamp = uniq(testInfo)
     const plate = `RNG ${stamp.slice(-4)}`
     const date = riyadhDateOffset(2)
-    const slot = uniqueSlot(stamp)
-    const movedSlot = uniqueSlot(stamp, 5)
     const token = await apiToken(request, E2E_LOGIN.frontdesk)
+    // Two non-overlapping slots free in Bay 1 that day, used by no other
+    // booking on the day: the bay rule will accept both and the calendar
+    // block lookup is unambiguous.
+    const slots = await freeSlots(request, token, { date, bay: 'Bay 1', count: 2 })
+    const slot = slots[0]!
+    const movedSlot = slots[1]!
 
     await signIn(page, E2E_LOGIN.frontdesk)
     await page.goto('/appointments')
@@ -62,11 +60,11 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     // the no-JS path, and the stable one for a spec.
     await dialog.locator('select[name="vehicleBrand"]').selectOption('toyota')
     await dialog.locator('select[name="vehicleYear"]').selectOption('2023')
-    await dialog.getByLabel('Service').selectOption({ label: 'E2E Maintenance' })
+    await dialog.getByRole('checkbox', { name: /^E2E Maintenance/ }).click()
     await dialog.getByRole('textbox', { name: 'Date', exact: true }).fill(date)
     await dialog.getByLabel('Time').selectOption(slot)
-    await dialog.getByLabel('Bay').fill('Bay')
-    await dialog.getByRole('option', { name: 'Bay 1' }).click()
+    // The seeded active bay now uses a native selector with its bilingual label.
+    await dialog.getByLabel('Bay').selectOption({ label: 'E2E-B1 · Bay 1 · مسار 1' })
 
     // The form renders a screen-reader-only submit with the same name as the
     // footer's; the footer one is last in the modal's DOM (children, then
@@ -85,21 +83,20 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     /* ── Reschedule: the calendar's edit modal, opened from the booking. */
     await page.goto('/appointment-calendar')
     await expect(page.getByRole('heading', { name: 'Appointment Schedule' })).toBeVisible()
-    // The day-hop below must not start before the board's data has loaded:
-    // the calendar fetches the whole collection once and filters days
-    // client-side, so hopping while still loading can stride straight past
-    // the booking and its block never renders. "Bookings · N" is the board's
-    // own data-loaded signal.
+    // The board has answered for today before the day-hop starts:
+    // "Bookings · N" is its own data-loaded signal. Each hop reads that day
+    // alone (`filter[scheduledDate]`), so the block assertion after the hops
+    // waits for the booking's day to load.
     await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
 
     // The calendar opens on the browser's today; the booking is two Riyadh
     // days out, which on a runner whose local date lags Riyadh by a day is
     // three hops. Step forward until the booking's block is on the board.
     const esc = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const block = page.getByRole('button', { name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(slot)}`) })
-    for (let hops = 0; hops < 5 && (await block.count()) === 0; hops++) {
-      await page.getByRole('button', { name: 'Next day' }).click()
-    }
+    const block = page.getByRole('button', {
+      name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(slot)}($| · )`),
+    })
+    await stepCalendarTo(page, date)
     await expect(block.first()).toBeVisible()
     await block.first().click()
 
@@ -126,10 +123,10 @@ test.describe('FD3 — front desk creates an appointment, then reschedules it', 
     /* ── The moved booking is where the calendar draws it. */
     await page.goto('/appointment-calendar')
     await expect(page.getByText(/^Bookings · \d+$/)).toBeVisible()
-    const movedBlock = page.getByRole('button', { name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(movedSlot)}`) })
-    for (let hops = 0; hops < 5 && (await movedBlock.count()) === 0; hops++) {
-      await page.getByRole('button', { name: 'Next day' }).click()
-    }
+    const movedBlock = page.getByRole('button', {
+      name: new RegExp(`^${esc(E2E_SEED.customerSalim)} · ${esc(movedSlot)}($| · )`),
+    })
+    await stepCalendarTo(page, date)
     await expect(movedBlock.first()).toBeVisible()
   })
 })

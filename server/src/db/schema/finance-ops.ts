@@ -15,6 +15,8 @@ import {
 } from 'drizzle-orm/pg-core'
 import { money, ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
+import { suppliers } from './procurement'
+import { customers } from './customers-vehicles'
 import { receipts } from './payments'
 import { accountPayments, journalEntries } from './accounting'
 
@@ -276,6 +278,20 @@ export const contracts = pgTable(
     notes: text('notes'),
   },
   (t) => ({
+    /** ADR-009 Tier 2 (`drizzle/0189`): the party the contract binds.
+     *  A single-column key until `0189`. */
+    customer: foreignKey({
+      name: 'contracts_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    /** ADR-009 Tier 2 (`drizzle/0189`): the counterparty the contract binds.
+     *  A single-column key until `0189`. */
+    supplier: foreignKey({
+      name: 'contracts_supplier_fk',
+      columns: [t.orgId, t.supplierId],
+      foreignColumns: [suppliers.orgId, suppliers.id],
+    }).onDelete('restrict'),
     codePerOrg: uniqueIndex('contracts_org_code_idx').on(t.orgId, t.code),
     byOrg: index('contracts_org_idx').on(t.orgId, t.branchId, t.status, t.endDate),
   }),

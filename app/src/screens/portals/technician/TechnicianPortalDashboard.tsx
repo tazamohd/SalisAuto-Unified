@@ -12,6 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
 import type { JobRow } from '@/screens/workshop/stages'
+import { assignedFigure, useTechnicianJobSummary } from './technician-job-summary'
 
 type Job = JobRow
 
@@ -22,9 +23,13 @@ const FINISHED_STAGES = new Set(['delivery', 'invoiced', 'closed'])
  *
  *  The design's KPI strip invented two figures no collection backs — hours
  *  logged today, parts pending — so they are absent here rather than shown as
- *  round numbers nobody computed. "Assigned" and "Completed" are both real
- *  counts over the same rows the table below renders, which is what keeps
- *  the two from ever disagreeing with each other. */
+ *  round numbers nobody computed.
+ *
+ *  **"Assigned" is the server's figure** (4.3.1): the job cards assigned to
+ *  this technician that are still open, counted in SQL over every row the
+ *  technician may see — not over the page of rows the browser is holding, and
+ *  not by a rule the browser keeps to itself. "Completed" stays what it is:
+ *  the cards this board's own rows show as finished. */
 export function TechnicianPortalDashboard() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
@@ -34,10 +39,11 @@ export function TechnicianPortalDashboard() {
 
   const open = (job: Job) => navigate(`/technician-portal/job-detail?id=${encodeURIComponent(job.id)}`)
 
-  const { assignedCount, completedCount } = useMemo(() => {
-    const completed = jobs.filter((j) => FINISHED_STAGES.has(j.stage ?? '')).length
-    return { assignedCount: jobs.length, completedCount: completed }
-  }, [jobs])
+  const summary = useTechnicianJobSummary()
+  const completedCount = useMemo(
+    () => jobs.filter((j) => FINISHED_STAGES.has(j.stage ?? '')).length,
+    [jobs],
+  )
 
   const status = (j: Job) => <StatusChip tone={toneOf(j.st)}>{t((j.st ?? '').replace(/_/g, ' '))}</StatusChip>
 
@@ -57,7 +63,7 @@ export function TechnicianPortalDashboard() {
       <PageHeader title="Technician Dashboard" titleEn="My day" subtitle="Today's work overview" compact={isMobile} />
 
       <KpiGrid label="Key figures" className="grid-cols-2 sm:grid-cols-2 xl:grid-cols-2">
-        <KpiCard label={t('Assigned Jobs')} labelEn="Assigned Jobs" value={String(assignedCount)} icon="Clipboard" />
+        <KpiCard label={t('Assigned Jobs')} labelEn="Assigned Jobs" value={assignedFigure(summary)} icon="Clipboard" />
         <KpiCard label={t('Completed')} labelEn="Completed" value={String(completedCount)} icon="CheckCircle" />
       </KpiGrid>
 

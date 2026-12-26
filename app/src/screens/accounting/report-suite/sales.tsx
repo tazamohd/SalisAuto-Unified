@@ -21,8 +21,9 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '../ReportControls'
-import { inDateRange, rowDateIso } from '../reporting'
-import { downloadCsv, toCsv } from '@/lib/csv'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
+import { issuedInRange } from '../reporting'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { useInvoicesSummary } from '../useFinanceReports'
 import { RevenueBoardView } from './revenue-board'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
@@ -46,6 +47,7 @@ export function SalesReports() {
   const [status, setStatus] = useState<(typeof SALES_STATUSES)[number]>('all')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const timeZone = useWorkshopTimeZone()
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -54,8 +56,8 @@ export function SalesReports() {
       .filter((invoice) =>
         needle ? [invoice.id, invoice.cust].some((v) => String(v).toLowerCase().includes(needle)) : true,
       )
-      .filter((invoice) => inDateRange(rowDateIso(invoice as unknown as Record<string, unknown>, 'issuedAt'), from, to))
-  }, [invoices, query, status, from, to])
+      .filter((invoice) => issuedInRange(invoice as unknown as Record<string, unknown>, from, to, timeZone))
+  }, [invoices, query, status, from, to, timeZone])
 
   /* Each bar is one invoice's server-computed total — never a sum. */
   const largest = useMemo(
@@ -77,9 +79,9 @@ export function SalesReports() {
           invoice.cust,
           invoice.due,
           invoice.status,
-          fromHalalas(money.totalHalalas).toFixed(2),
-          money.fromServer ? fromHalalas(money.paidHalalas).toFixed(2) : '',
-          money.fromServer ? fromHalalas(money.balanceHalalas).toFixed(2) : '',
+          num(fromHalalas(money.totalHalalas).toFixed(2)),
+          money.fromServer ? num(fromHalalas(money.paidHalalas).toFixed(2)) : '',
+          money.fromServer ? num(fromHalalas(money.balanceHalalas).toFixed(2)) : '',
         ]
       }),
     )
@@ -186,7 +188,7 @@ export function SalesReports() {
         icon="TrendingUp"
         title={t('Revenue analysis')}
         subtitle={t('Revenue, VAT and receivable by invoice')}
-        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
+        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} module="execreports" />}
       />
 
       {isLive ? (

@@ -20,8 +20,8 @@ import { expectNoEndpointText } from '../not-available'
  *  Deliberately absent, and asserted so: Apple Pay (not a `paymentMethod`),
  *  any online "pay now" (G-16 has no provider), the board's 58,210 km /
  *  Feb 2027 next-service fixture (the card reads `GET /service-reminders`,
- *  which the fixture build does not have), and the board's four checklist rows
- *  that the sign-off row has no column for. See WAVE-0.
+ *  which the fixture build does not have). The handover checklist is the board's own
+ *  six since BOARD-009. See WAVE-0.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated, so a
  *  name matcher passes in `light-en` and matches nothing in either `-ar`
@@ -74,8 +74,7 @@ test.describe('Delivery — desktop', () => {
     try {
       const main = page.locator('main')
       const boxes = main.locator('input[type="checkbox"]')
-      // Six, the sign-off row's own keys — never the board's six, four of
-      // which nothing stores.
+      // The board's six, each a key of the sign-off row.
       await expect(boxes).toHaveCount(6)
       await expect(main).toContainText('0 / 6')
       await boxes.first().check()

@@ -18,6 +18,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { partRequestsApi, type PartRequest } from '@/data/repository'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { bilingualReason } from '@/lib/refusal-text'
 import { partsFlowHrefs } from '../network/parts-flow'
 import { NotConfiguredNotice, writeErrorMessage } from '../portals/portal-live'
 import { PART_REQUEST_LABEL } from '../portals/technician/part-request-status'
@@ -41,7 +42,7 @@ type Dialog =
   | { kind: 'issue'; row: PartRequest }
 
 export function PartRequestsPanel() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can, user } = useSession()
   const queryClient = useQueryClient()
   const live = partRequestsApi !== null
@@ -108,7 +109,8 @@ export function PartRequestsPanel() {
       {approval.configured ? null : <NotConfiguredNotice title={t('Who approves part requests')} decision={approval.decision} />}
       {approve.isError ? (
         <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
-          {writeErrorMessage(approve.error, t('The request could not be approved.'))}
+          {bilingualReason(approve.error, rtl) ??
+            writeErrorMessage(approve.error, t('The request could not be approved.'))}
         </p>
       ) : null}
 

@@ -19,7 +19,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { waitingRoomBoard } from '@salis/contract'
+import { receptionQueueRead, waitingRoomBoard } from '@salis/contract'
 import type { DbHandle } from '../src/db/client'
 import { applyTenantContext, type Tx as TenantTx } from '../src/db/tenant'
 import { boardPrincipal } from '../src/modules/public-waiting-room/public-waiting-room.service'
@@ -79,14 +79,24 @@ async function insertJob(input: { stage: string; branchId?: string; customerName
   return { id, code }
 }
 
-async function insertTodayAppointment(input: { plate: string; customerName: string; status?: string }) {
+async function insertTodayAppointment(input: {
+  plate: string
+  customerName: string
+  status?: string
+  startMinute?: number
+  daysAhead?: number
+  createdBy?: string
+  customerId?: string
+}) {
   const id = ulid()
   await asOrg(SEED.orgId, (tx) =>
     tx.execute(sql`
       insert into appointments (id, org_id, branch_id, scheduled_date, time_label, start_minute, duration_mins,
-                                customer_name, vehicle_label, plate, service_label, bay, status)
-      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, (now() at time zone 'Asia/Riyadh')::date, '10:30', 630, 60,
-              ${input.customerName}, 'Hyundai Tucson 2023', ${input.plate}, 'Oil change', 'Bay 2', ${input.status ?? 'confirmed'})
+                                customer_name, vehicle_label, plate, service_label, bay, status, created_by, customer_id)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId},
+              (now() at time zone 'Asia/Riyadh')::date + ${input.daysAhead ?? 0}::int, '10:30', ${input.startMinute ?? 630}, 60,
+              ${input.customerName}, 'Hyundai Tucson 2023', ${input.plate}, 'Oil change', 'Bay 2', ${input.status ?? 'confirmed'},
+              ${input.createdBy ?? null}, ${input.customerId ?? null})
     `),
   )
   return id
@@ -180,6 +190,24 @@ describe('blocked work', () => {
     const response = await call('POST', `/jobs/${job.id}/holds`, tokens.foreignOwner, { reason: 'parts' })
     expect(response.statusCode).toBe(404)
   })
+
+  it('keeps another tenant out of a placed hold: not listed, and a release is 404 that changes nothing (API-003)', async () => {
+    const job = await insertJob({ stage: 'repair' })
+    const held = await call('POST', `/jobs/${job.id}/holds`, tokens.manager, { reason: 'parts', note: 'not theirs' })
+    expect(held.statusCode, held.body).toBe(201)
+    const holdId = held.json().id as string
+
+    const theirs = await call('GET', '/workshop/blocked-work', tokens.foreignOwner)
+    expect(theirs.statusCode, theirs.body).toBe(200)
+    expect((theirs.json().rows as Array<{ holdId: string | null }>).some((r) => r.holdId === holdId)).toBe(false)
+
+    const released = await call('POST', `/job-holds/${holdId}/release`, tokens.foreignOwner, { note: 'probe' })
+    expect(released.statusCode).toBe(404)
+
+    // The probe changed nothing: the owning tenant still sees the hold open.
+    const ours = await call('GET', '/workshop/blocked-work', tokens.manager)
+    expect((ours.json().rows as Array<{ holdId: string | null }>).some((r) => r.holdId === holdId)).toBe(true)
+  })
 })
 
 /* ────────────────────────────────────────────────────────── reception queue */
@@ -261,6 +289,126 @@ describe('reception queue', () => {
     const response = await call('GET', '/reception/queue', tokens.technician)
     expect(response.statusCode).toBe(200)
     expect(response.json().entries).toEqual([])
+  })
+
+  it('keeps another tenant out: their queue omits the ticket and a move on it is 404, never 403 (API-002)', async () => {
+    const entry = (await call('POST', '/reception/queue', tokens.frontdesk, { customerName: 'Not Theirs' })).json()
+
+    const theirs = await call('GET', '/reception/queue', tokens.foreignOwner)
+    expect(theirs.statusCode, theirs.body).toBe(200)
+    expect((theirs.json().entries as Array<{ id: string }>).map((e) => e.id)).not.toContain(entry.id)
+
+    const moved = await call('POST', `/reception/queue/${entry.id}/transition`, tokens.foreignOwner, { to: 'called' })
+    expect(moved.statusCode).toBe(404)
+
+    // And the probe changed nothing: the owning tenant still sees it waiting.
+    const ours = (await call('GET', '/reception/queue', tokens.frontdesk)).json().entries as Array<{ id: string; status: string }>
+    expect(ours.find((e) => e.id === entry.id)?.status).toBe('waiting')
+  })
+})
+
+/* ──────────────────────────────────────────────── the day's bookings */
+
+describe('the arrivals board (BOARD-066)', () => {
+  interface Line { appointmentId: string; state: string; lateMinutes: number | null; phone: string | null; jobCardId: string | null }
+  interface Read {
+    entries: { appointmentId: string | null; phone: string | null }[]
+    expected: Line[]
+    settled: Line[]
+    requests: { appointmentId: string; scheduledDate: string; phone: string | null }[]
+    figures: { booked: number; arrived: number; expected: number; late: number; noShow: number; requests: number }
+  }
+  const board = async (token = tokens.frontdesk): Promise<Read> => {
+    const response = await call('GET', '/reception/queue', token)
+    expect(response.statusCode, response.body).toBe(200)
+    /* The response is the contract's, field for field. */
+    return receptionQueueRead.parse(response.json()) as Read
+  }
+  const firstCustomer = async () => {
+    const [row] = await asOrg(SEED.orgId, (tx) =>
+      rows<{ id: string; phone: string }>(tx, sql`select id, phone from customers where org_id = ${SEED.orgId} and phone is not null order by id limit 1`),
+    )
+    return row!
+  }
+
+  /* Minute 0 has always passed and 23:59 has not, whatever hour this runs. */
+  it('reads each booking as arrived, expected, late or a no-show, and the figures add up', async () => {
+    const before = (await board()).figures
+    const customer = await firstCustomer()
+    const late = await insertTodayAppointment({ plate: 'BRD 0001', customerName: 'Late One', startMinute: 0, customerId: customer.id })
+    const due = await insertTodayAppointment({ plate: 'BRD 0002', customerName: 'Due One', startMinute: 1439 })
+    const missed = await insertTodayAppointment({ plate: 'BRD 0003', customerName: 'Missed One', status: 'no-show' })
+    const came = await insertTodayAppointment({ plate: 'BRD 0004', customerName: 'Came One', startMinute: 0, customerId: customer.id })
+    const kept = await insertTodayAppointment({ plate: 'BRD 0005', customerName: 'Kept One', status: 'completed' })
+    await insertTodayAppointment({ plate: 'BRD 0006', customerName: 'Cancelled One', status: 'cancelled' })
+    await insertTodayAppointment({ plate: 'BRD 0007', customerName: 'Tomorrow One', daysAhead: 1 })
+    const job = await insertJob({ stage: 'inspection' })
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`update job_cards set appointment_id = ${kept} where id = ${job.id}`))
+    expect((await call('POST', `/appointments/${came}/arrive`, tokens.frontdesk)).statusCode).toBe(201)
+
+    const read = await board()
+    const line = (id: string) => [...read.expected, ...read.settled].find((row) => row.appointmentId === id)
+    expect(line(late)).toMatchObject({ state: 'late', phone: customer.phone })
+    expect(line(late)!.lateMinutes).toBeGreaterThanOrEqual(0)
+    expect(line(due)).toMatchObject({ state: 'expected', lateMinutes: null, phone: null })
+    expect(line(missed)).toMatchObject({ state: 'no_show' })
+    expect(line(kept)).toMatchObject({ state: 'arrived', jobCardId: job.id })
+    /* The arrival is its ticket's line, once, with the customer's own phone. */
+    expect(line(came)).toBeUndefined()
+    expect(read.entries.filter((entry) => entry.appointmentId === came)).toEqual([expect.objectContaining({ phone: customer.phone })])
+
+    expect(read.figures).toMatchObject({
+      booked: before.booked + 5,
+      arrived: before.arrived + 2,
+      expected: before.expected + 1,
+      late: before.late + 1,
+      noShow: before.noShow + 1,
+    })
+  })
+
+  it('lists what a customer booked and nobody confirmed, and drops it once it is confirmed', async () => {
+    const customerUser = await userIdOf('customer')
+    const before = (await board()).figures.requests
+    const asked = await insertTodayAppointment({ plate: 'REQ 0001', customerName: 'Asked Online', status: 'awaiting', daysAhead: 3, startMinute: 900, createdBy: customerUser })
+    const byDesk = await insertTodayAppointment({ plate: 'REQ 0002', customerName: 'Taken By Phone', status: 'awaiting', daysAhead: 3, createdBy: await userIdOf('frontdesk') })
+    const past = await insertTodayAppointment({ plate: 'REQ 0003', customerName: 'Asked Before', status: 'awaiting', daysAhead: -1, createdBy: customerUser })
+
+    const read = await board()
+    const ids = read.requests.map((row) => row.appointmentId)
+    expect(ids).toContain(asked)
+    expect(ids).not.toContain(byDesk)
+    expect(ids).not.toContain(past)
+    expect(read.figures.requests).toBe(before + 1)
+
+    const confirmed = await harness.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/appointments/${asked}`,
+      headers: { authorization: `Bearer ${tokens.frontdesk}`, 'content-type': 'application/json' },
+      payload: { status: 'confirmed' },
+    })
+    expect(confirmed.statusCode, confirmed.body).toBe(200)
+    expect((await board()).requests.map((row) => row.appointmentId)).not.toContain(asked)
+  })
+
+  it('keeps another tenant’s bookings and requests off the board', async () => {
+    const asked = await insertTodayAppointment({ plate: 'REQ 0009', customerName: 'Ours', status: 'awaiting', daysAhead: 2, createdBy: await userIdOf('customer') })
+    const due = await insertTodayAppointment({ plate: 'BRD 0009', customerName: 'Ours Today', startMinute: 1439 })
+    const theirs = await board(tokens.foreignOwner)
+    expect(theirs.requests.map((row) => row.appointmentId)).not.toContain(asked)
+    expect(theirs.expected.map((row) => row.appointmentId)).not.toContain(due)
+  })
+
+  it('gives a role that may not see customer contact details no phone', async () => {
+    const customer = await firstCustomer()
+    const mine = await insertTodayAppointment({ plate: 'BRD 0010', customerName: 'For The Tech', startMinute: 1439, customerId: customer.id })
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`update appointments set technician_id = ${SEED.techUserId} where id = ${mine}`))
+    const row = (await board(tokens.technician)).expected.find((line) => line.appointmentId === mine)
+    expect(row, 'a technician reads their own booking').toBeTruthy()
+    expect(row!.phone).toBeNull()
+  })
+
+  it('is refused to a customer', async () => {
+    expect((await call('GET', '/reception/queue', tokens.customer)).statusCode).toBe(403)
   })
 })
 

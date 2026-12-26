@@ -37,6 +37,7 @@ import type {
   DiagnosticPartCreateBody,
   DiagnosticStageCreateBody,
   JobCheckInIntake,
+  JobPartRequestRow,
 } from '@contract'
 import type { JobStage } from './stages'
 
@@ -241,41 +242,46 @@ export function fetchDeclinedJobsReport(): Promise<DeclinedJobsReport> {
   return get('reports/declined-jobs')
 }
 
+/** Every money figure is null for a role the `Estimate prices` rule hides. */
 export interface DeclinedJobsReport {
-  lostRevenueHalalas: number
-  recoveredRevenueHalalas: number
+  lostRevenueHalalas: number | null
+  recoveredRevenueHalalas: number | null
   openCount: number
   resolvedCount: number
-  byReason: { reason: string; count: number; valueHalalas: number }[]
+  byReason: { reason: string; count: number; valueHalalas: number | null }[]
   byAdvisor: {
     advisorId: string | null
     declinedCount: number
     recoveredCount: number
-    recoveredHalalas: number
+    recoveredHalalas: number | null
   }[]
 }
 
 /** Approves one row of the unified approval queue.
  *
- *  The queue is mixed — estimates, requisitions, purchase orders and insurance
- *  claims — and each source has its own approve route. The server names the
+ *  The queue is mixed — estimates, requisitions, purchase orders, insurance
+ *  claims, leave requests and contract revisions — and each source has its own approve route. The server names the
  *  right one per row (`approvePath`), so the client posts to the endpoint that
  *  actually decides that document instead of re-deriving it from `kind`; the
  *  first version of this screen posted every decision to
- *  `/estimates/:id/approve`, which is a 404 for three of the four sources.
+ *  `/estimates/:id/approve`, which is a 404 for every other source.
  *
  *  The path is validated before use. It comes from our own API, but it is
  *  interpolated into a URL, so anything that could escape the API root — a
  *  scheme, a leading slash, a `..` segment — is refused rather than fetched. */
-export function approveQueueItem(path: string, reason?: string): Promise<Record<string, unknown>> {
-  return post(requireApiPath(path), reason ? { reason } : {})
+export function approveQueueItem(path: string, body?: Record<string, unknown> | null): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), body ?? {})
 }
 
 /** Rejects one row of the queue. Every source that has a reject route requires
  *  a reason; a row whose `rejectPath` is null has no reject route at all and
  *  must not reach here. */
-export function rejectQueueItem(path: string, reason: string): Promise<Record<string, unknown>> {
-  return post(requireApiPath(path), { reason })
+export function rejectQueueItem(
+  path: string,
+  reason: string,
+  body?: Record<string, unknown> | null
+): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), { ...body, reason })
 }
 
 /** A relative, single-rooted API path: no scheme, no host, no leading slash and
@@ -310,12 +316,35 @@ export interface EstimateLineRow {
 }
 
 export interface EstimateLineInput {
+  /** The stored line this one still is; left out for a new line. */
+  id?: string
+  /** The inspection finding a new line is raised for. */
+  findingId?: string
   description: string
   descriptionAr?: string
   kind: 'part' | 'labour'
   qty: number
   unitPriceHalalas: number
   partSku?: string
+}
+
+/** A stored line, the estimate's or a canned job's, as the write takes it. */
+export function lineToInput(row: {
+  description: string
+  descriptionAr?: string | null
+  kind: string
+  qty: number
+  unitPriceHalalas: number
+  partSku?: string | null
+}): EstimateLineInput {
+  return {
+    description: row.description,
+    descriptionAr: row.descriptionAr ?? undefined,
+    kind: row.kind === 'labour' ? 'labour' : 'part',
+    qty: row.qty,
+    unitPriceHalalas: row.unitPriceHalalas,
+    partSku: row.partSku ?? undefined,
+  }
 }
 
 function patch<TResult>(path: string, body: unknown): Promise<TResult> {
@@ -338,6 +367,16 @@ function patch<TResult>(path: string, body: unknown): Promise<TResult> {
  *  need a new endpoint, replacing needs none. */
 export function replaceEstimateLines(ref: string, lines: EstimateLineInput[]): Promise<Record<string, unknown>> {
   return patch(`estimates/${encodeURIComponent(ref)}`, { lines })
+}
+
+/** Sets the last instant the quoted price holds. `reopen` takes an estimate
+ *  marked expired back to draft in the same write. */
+export function setEstimateValidity(
+  ref: string,
+  validUntil: string,
+  reopen: boolean,
+): Promise<Record<string, unknown>> {
+  return patch(`estimates/${encodeURIComponent(ref)}`, { validUntil, ...(reopen ? { status: 'draft' } : {}) })
 }
 
 /** What to put in front of the user when a stage change is refused.
@@ -395,6 +434,8 @@ export interface JobWorkLine {
   done: boolean
   doneAt: string | null
   doneBy: string | null
+  /** The name behind `doneBy`, which is an account id. */
+  doneByName: string | null
   note: string | null
 }
 
@@ -402,11 +443,34 @@ export interface JobWorkLines {
   jobCardId: string
   stage: string
   rows: JobWorkLine[]
+  /** Work the customer said no to on this card, and has not approved since. */
+  declined: { id: string; description: string; descriptionAr: string | null }[]
+  /** Net minutes of the timers already stopped on the card that this reader
+   *  may see. A timer still live is not in it. */
+  loggedMinutes: number
 }
 
 /** `GET /jobs/:id/work-lines` — the live lines of the card's approved estimates. */
 export function fetchWorkLines(jobRef: string): Promise<JobWorkLines> {
   return get(`jobs/${encodeURIComponent(jobRef)}/work-lines`)
+}
+
+/** The issued part requests of one job card, as the server presents them. */
+export interface IssuedParts {
+  jobCardId: string
+  jobCode: string
+  rows: JobPartRequestRow[]
+}
+
+/** `GET /jobs/:id/issued-parts` — the parts the storekeeper issued to the
+ *  workshop for this job card.
+ *
+ *  These, and not the card's invoice lines, are the parts the job consumed: an
+ *  invoice line is what was *billed* — possibly with a markup, possibly on
+ *  another job — while a part request that reached `issued` is what the
+ *  workshop was handed for this card. */
+export function fetchIssuedParts(jobRef: string): Promise<IssuedParts> {
+  return get(`jobs/${encodeURIComponent(jobRef)}/issued-parts`)
 }
 
 /** Marks one approved line done, or takes it back. Only while the card is at
@@ -490,7 +554,7 @@ export interface QcChecklistItem {
   labelAr?: string
 }
 
-/** `GET /workshop/qc-checklist` — the garage's list, or the standard six. */
+/** `GET /workshop/qc-checklist` — the garage's list, or the standard seven. */
 export function fetchQcChecklist(): Promise<{ configured: boolean; items: QcChecklistItem[] }> {
   return get('workshop/qc-checklist')
 }
@@ -499,7 +563,7 @@ export function fetchQcChecklist(): Promise<{ configured: boolean; items: QcChec
  *  card. A pass needs every item passed; a return needs its reason. */
 export function recordQcResult(
   jobRef: string,
-  body: { result: 'pass' | 'return'; items: { key: string; passed: boolean }[]; notes?: string },
+  body: { result: 'pass' | 'return'; items: { key: string; passed: boolean }[]; notes?: string; roadTestM?: number; odometerAfterKm?: number },
 ): Promise<Record<string, unknown>> {
   return post(`jobs/${encodeURIComponent(jobRef)}/qc-result`, body)
 }

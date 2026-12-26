@@ -169,6 +169,9 @@ export const RULES = [
   { match: 'step-templates-design.md', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'CC-11 step-level service templates: a design proposal awaiting approval, no code yet.' },
   { match: 'architecture/archive-integration-map.md', action: 'KEEP', target: '14_SOLUTION_ARCHITECTURE', why: 'Map of the archived applications to the capabilities integrated from them.' },
 
+  // ── release/ — the authored release plan (backup, rollback, first-24h monitoring, alerts)
+  { match: 'release/RELEASE_PLAN.md', action: 'KEEP', target: '30_RELEASE_CERTIFICATION', why: 'Authored release plan for backup, rollback, first-24h monitoring and alerts; links to docs/29_OPERATIONS_DEVOPS and deploy/stack, indexed from release certification.' },
+
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },
   { match: 'unification/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Consolidation records dated 2026-06 to 2026-09-20; historical by nature.' },

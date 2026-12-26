@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-13 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 12 tables
 
 ### WORKSHOP
 
@@ -18,6 +18,9 @@ erDiagram
     varchar id PK
     varchar icon
     varchar label
+    varchar label_ar
+    integer duration_mins
+    bigint price_halalas
   }
   job_cards {
     varchar id PK
@@ -85,6 +88,7 @@ erDiagram
     integer active_jobs
     double_precision rating
     varchar user_id FK
+    jsonb skills
   }
   kb_procedures {
     varchar id PK
@@ -100,6 +104,7 @@ erDiagram
     integer views
     boolean tsb
     varchar media
+    jsonb step_items
   }
   diag_stages {
     varchar id PK
@@ -154,13 +159,7 @@ erDiagram
   appointments |o--o{ job_cards : "appointment_id"
   technicians |o--o{ appointments : "technician_id"
   job_cards |o--o{ estimates : "job_card_id"
-  estimates ||--o{ estimate_lines : "org_id"
   estimates ||--o{ estimate_lines : "estimate_id"
-  job_cards ||--o{ diag_stages : "org_id"
-  job_cards ||--o{ diag_findings : "org_id"
-  job_cards ||--o{ diag_parts : "org_id"
-  job_cards ||--o{ diag_labour : "org_id"
-  job_cards ||--o{ diag_copies : "org_id"
 ```
 
 

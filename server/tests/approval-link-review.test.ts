@@ -24,7 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { withAuthPlane } from '../src/auth/context'
-import { approvalLinks, customers, declinedJobs, estimateLines, estimates } from '../src/db/schema'
+import { approvalEvidence, approvalLinks, customers, declinedJobs, estimateLines, estimates } from '../src/db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
 import { issueLink, revokeLink } from '../src/services/approval-link-service'
 import { runApprovalReminderTick } from '../src/jobs/approval-link-reminders'
@@ -157,6 +157,16 @@ async function estimateRow(id: string) {
   return row
 }
 
+/** The evidence rows a link's signature wrote (FIX-012). */
+async function evidenceFor(linkId: string) {
+  return inSeedOrg((tx) =>
+    tx
+      .select({ action: approvalEvidence.action, acceptedLineIds: approvalEvidence.acceptedLineIds })
+      .from(approvalEvidence)
+      .where(eq(approvalEvidence.approvalLinkId, linkId)),
+  )
+}
+
 async function linkRow(id: string) {
   const [row] = await inSeedOrg((tx) => tx.select().from(approvalLinks).where(eq(approvalLinks.id, id)))
   if (!row) throw new Error(`link ${id} missing`)
@@ -205,6 +215,25 @@ describe('finding 1: the accepted line set governs what proceeds', () => {
     expect(declined.map((d) => d.lineId).sort()).toEqual([dropA, dropB].sort())
     expect(declined.every((d) => d.status === 'declined')).toBe(true)
     expect(declined.find((d) => d.lineId === dropA)?.value).toBe(8_000)
+
+    /* FIX-012: the selection persists on the signature's evidence row,
+     * exactly as the customer sent it. */
+    const evidence = await evidenceFor(link.id)
+    expect(evidence.filter((row) => row.action === 'approve').map((row) => row.acceptedLineIds)).toEqual([[keep]])
+
+    /* And the shop's approval then runs on the accepted scope: it approves
+     * the re-totalled estimate, not the original three lines. */
+    const owner = await harness.token('owner')
+    const approve = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/estimates/${est.id}/approve`,
+      headers: { authorization: `Bearer ${owner}` },
+      payload: {},
+    })
+    expect(approve.statusCode, approve.body).toBe(200)
+    const approved = await estimateRow(est.id)
+    expect(approved.status).toBe('approved')
+    expect(approved.totalHalalas).toBe(expected.totalHalalas)
   })
 
   it('refuses a line id that is not on this estimate, without consuming the link', async () => {
@@ -318,6 +347,9 @@ describe("finding 3: the customer's acceptance is not the shop's approval", () =
     expect(signed.approvedAt).toBeNull()
     expect(signed.customerSignedAt).not.toBeNull()
     expect(signed.customerSignatureChallengeId).toBe(challengeId)
+    /* No selection sent means every line: the evidence records null, the
+     * contract's "approve all" (FIX-012). */
+    expect((await evidenceFor(link.id)).map((row) => row.acceptedLineIds)).toEqual([null])
 
     const owner = await harness.token('owner')
     /* Invoicing waits for the shop's approval. */
@@ -338,6 +370,29 @@ describe("finding 3: the customer's acceptance is not the shop's approval", () =
     })
     expect(approve.statusCode, approve.body).toBe(200)
     expect((await estimateRow(est.id)).status).toBe('approved')
+  })
+})
+
+describe('FIX-012: staff approval takes no line selection', () => {
+  it('refuses acceptedLineIds rather than dropping it and approving every line', async () => {
+    const est = await freshEstimate([
+      { description: 'Brake pads', qty: 1, unitPriceHalalas: 50_000 },
+      { description: 'Wiper blades', qty: 1, unitPriceHalalas: 4_000 },
+    ])
+    const owner = await harness.token('owner')
+    const res = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/estimates/${est.id}/approve`,
+      headers: { authorization: `Bearer ${owner}` },
+      payload: { acceptedLineIds: [est.lineIds[0]] },
+    })
+    expect(res.statusCode, res.body).toBe(400)
+    expect((res.json() as { error: { field?: string } }).error.field).toBe('acceptedLineIds')
+
+    const after = await estimateRow(est.id)
+    expect(after.status).toBe('sent')
+    expect(after.approvedBy).toBeNull()
+    expect(after.totalHalalas).toBe(est.totals.totalHalalas)
   })
 })
 

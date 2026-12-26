@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-26",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -7,13 +7,13 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 471,
-    "endpointsInRegistry": 1568,
-    "excludedScreens": 78,
-    "supportingMvpScreens": 252,
+    "screensInScopeLedger": 474,
+    "endpointsInRegistry": 1670,
+    "excludedScreens": 77,
+    "supportingMvpScreens": 256,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 252,
-      "full": 140,
+      "mvpScreensNotOnAJourney": 256,
+      "full": 139,
       "reference": 28
     }
   },
@@ -25,6 +25,7 @@
         "D-Backup",
         "D-Branches",
         "D-Dashboard",
+        "D-Departments",
         "D-ForcePasswordChange",
         "D-GlobalSearch",
         "D-Integrations",
@@ -43,8 +44,10 @@
         "D-SystemIntegrations",
         "D-Templates",
         "D-UsersTeams",
+        "D-Booking-Services",
         "D-Notification-Settings",
         "D-System-Status",
+        "D-My-Training",
         "F-001",
         "F-002",
         "F-003",
@@ -282,6 +285,7 @@
       "capability": "CAP-HR",
       "screens": [
         "D-TechnicianKB",
+        "D-Certifications",
         "F-092",
         "F-096",
         "F-099",
@@ -1793,18 +1797,17 @@
     },
     {
       "id": "EX-HR-ADMIN",
-      "what": "HR administration: departments, leave, training, commissions, performance reviews",
+      "what": "HR administration: leave, training, commissions, performance reviews",
       "reason": "neither minimum mechanics nor payroll; held out pending an owner decision",
       "disposition": "NOT_FROZEN",
       "capability": null,
       "screens": [
-        "D-Departments",
         "F-135",
         "F-136",
         "F-142",
         "F-143"
       ],
-      "screenCount": 5
+      "screenCount": 4
     },
     {
       "id": "EX-WEBSITE-MARKETING",

@@ -10,22 +10,24 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-12-14 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 36 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | token | — | — | 1 | `server/src/routes/loyalty.ts` |
 | GET | `/api/v1/diagnostics/observability` | settings:v | token | — | — | 1 | `server/src/routes/observability.ts` |
-| POST | `/api/v1/discount-codes` | settings:e | token | — | — | 2 | `server/src/routes/promotions.ts` |
+| POST | `/api/v1/discount-codes` | settings:e | token | — | — | 4 | `server/src/routes/promotions.ts` |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/integration-center` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
-| GET | `/api/v1/integration-center/:key` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
-| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 2 | `server/src/routes/integration-center.ts` |
+| GET | `/api/v1/integration-center/:key` | settings:v | token | — | — | 3 | `server/src/routes/integration-center.ts` |
+| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 2 | `server/src/routes/integration-center.ts` |
+| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 3 | `server/src/routes/integration-center.ts` |
 | GET | `/api/v1/integration-center/:key/events` | settings:v | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| POST | `/api/v1/integration-center/:key/health-check` | settings:e | token | — | — | 2 | `server/src/routes/integration-center.ts` |
+| POST | `/api/v1/integration-center/:key/health-check` | settings:e | token | — | — | 3 | `server/src/routes/integration-center.ts` |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
+| GET | `/api/v1/integration-center/card_gateway/card-payments` | settings:v | token | — | — | 1 | `server/src/routes/integration-center.ts` |
+| PUT | `/api/v1/integration-center/card_gateway/card-payments` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | GET | `/api/v1/integrations` | settings:? | token | `integrations` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id` | settings:? | token | `integrations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id/history` | settings:v | token | — | — | 2 | `server/src/routes/history.ts` |
@@ -39,10 +41,10 @@
 | GET | `/api/v1/integrations/oem-tools/export` | settings:? | token | `oemTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PUT | `/api/v1/job-timer/settings` | settings:e | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | GET | `/api/v1/org-decisions` | settings:v | token | — | — | 2 | `server/src/routes/org-decisions.ts` |
-| GET | `/api/v1/org-settings` | settings:v | token | — | — | 3 | `server/src/routes/org-settings.ts` |
+| GET | `/api/v1/org-settings` | settings:v | token | — | — | 5 | `server/src/routes/org-settings.ts` |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | token | — | — | 2 | `server/src/routes/org-settings.ts` |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | token | — | — | 2 | `server/src/routes/org-settings.ts` |
-| PATCH | `/api/v1/org-settings/org` | settings:e | token | — | — | 4 | `server/src/routes/org-settings.ts` |
+| PATCH | `/api/v1/org-settings/org` | settings:e | token | — | — | 12 | `server/src/routes/org-settings.ts` |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | token | — | — | 2 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/subscription` | settings:v | token | — | — | 3 | `server/src/routes/subscription.ts` |
 | POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 2 | `server/src/routes/subscription.ts` |

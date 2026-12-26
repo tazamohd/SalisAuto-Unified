@@ -7,14 +7,16 @@
  *  `estimates:e` grant is checked by the route.
  */
 import type { ApprovalLinkDeliveryOutcome } from '@salis/contract'
+import { checkEstimateFresh } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, conflict, notFound } from '../../http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { MessagingUnavailable, type MessagingTransport } from '../../integrations/messaging'
 import { mayContact } from '../../notifications/customer-preferences'
 import { issueLink, revokeLink, type IssuedLink } from '../../services/approval-link-service'
+import { ESTIMATE_ALREADY_SIGNED, ESTIMATE_LAPSED } from '../estimates/refusals'
 import * as repo from './approval-links.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
@@ -45,6 +47,12 @@ export async function issueForEstimate(
       'status',
     )
   }
+
+  /* A link to a lapsed quote opens on a page that refuses the signature. */
+  if (estimate.status === 'expired' || checkEstimateFresh({ validUntil: estimate.validUntil?.toISOString() ?? null })) {
+    throw ruleViolated(ESTIMATE_LAPSED.en, 'validUntil', ESTIMATE_LAPSED)
+  }
+  if (estimate.customerSignedAt) throw conflict(ESTIMATE_ALREADY_SIGNED.en, ESTIMATE_ALREADY_SIGNED)
 
   /* Issuing the link is what puts the quote to the customer, so a draft
    * becomes `sent` here (SAL-11: only a sent estimate may be approved).

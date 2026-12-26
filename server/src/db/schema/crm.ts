@@ -160,6 +160,10 @@ export const customerFeedback = pgTable(
     source: varchar('source', { length: 16 }).notNull().default('staff'),
   },
   (t) => ({
+    /* ADR-009 (`drizzle/0190`): legal composite FK target; the pair is
+     *  unique already because `id` is the primary key, so this adds no
+     *  uniqueness — only a target a tenant-scoped key can point at. */
+    orgScopedId: uniqueIndex('customer_feedback_org_id_key').on(t.orgId, t.id),
     byOrg: index('customer_feedback_org_idx').on(t.orgId, t.branchId),
     /** One live portal review per job, enforced where concurrent submissions
      *  cannot both pass a check-then-insert. Scoped to `portal` because staff

@@ -18,8 +18,10 @@ import {
   jobLineProgress,
   jobTimeEntries,
   qualityControl,
+  users,
   vehicles,
 } from '../../db/schema'
+import type { PgUpdateSetSource } from 'drizzle-orm/pg-core'
 import type { Tx } from '../../db/tenant'
 
 export type JobRow = typeof jobCards.$inferSelect
@@ -130,6 +132,7 @@ export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
       qty: estimateLines.qty,
       doneAt: jobLineProgress.doneAt,
       doneBy: jobLineProgress.doneBy,
+      doneByName: users.name,
       note: jobLineProgress.note,
     })
     .from(estimateLines)
@@ -138,6 +141,7 @@ export function listApprovedWorkLines(tx: Tx, jobCardId: string) {
       jobLineProgress,
       and(eq(jobLineProgress.estimateLineId, estimateLines.id), isNull(jobLineProgress.deletedAt)),
     )
+    .leftJoin(users, and(eq(users.orgId, jobLineProgress.orgId), eq(users.id, jobLineProgress.doneBy)))
     .where(
       and(
         eq(estimates.jobCardId, jobCardId),
@@ -167,14 +171,21 @@ export async function findJobForUpdate(tx: Tx, jobCardId: string): Promise<JobRo
 export type CheckInIntakeColumns = Partial<
   Pick<
     typeof jobCards.$inferInsert,
-    'fuelEighths' | 'belongings' | 'addOnsAccepted' | 'reportedIssues' | 'odometerKm'
+    'fuelEighths' | 'belongings' | 'addOnsAccepted' | 'reportedIssues' | 'odometerKm' | 'promisedAt'
   >
 >
+
+/** The stage clock (0186): a new stay at a stage starts now, by the database's
+ *  clock, and has not been escalated yet. */
+export function freshStageClock() {
+  return { stageEnteredAt: sql`now()`, stageEscalatedAt: null }
+}
 
 export async function updateJobAtVersion(
   tx: Tx,
   before: Pick<JobRow, 'id' | 'version'>,
-  values: Partial<typeof jobCards.$inferInsert>,
+  /* `PgUpdateSetSource` so a column can take SQL (the stage clock's `now()`). */
+  values: PgUpdateSetSource<typeof jobCards>,
 ): Promise<JobRow | undefined> {
   const [after] = await tx
     .update(jobCards)

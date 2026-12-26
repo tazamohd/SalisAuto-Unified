@@ -22,8 +22,9 @@ import {
   importTemplateCsv,
   importTemplatesInOrder,
   parseCsv,
-  type GenericImportEntity,
+  type ImportTemplate,
   type RoleId,
+  type TemplateImportEntity,
 } from '@salis/contract'
 import { templateFileStem, templateWorkbook } from '../../packages/contract/scripts/generate-import-templates'
 import { withAuthPlane } from '../src/auth/context'
@@ -79,7 +80,7 @@ function cell(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
 }
 
-function tagged(entity: GenericImportEntity): string {
+function tagged(entity: TemplateImportEntity): string {
   const doc = parseCsv(importTemplateCsv(entity, { examples: true }))
   const rows = doc.rows.map((cells) =>
     cells.map((value, i) => {
@@ -88,6 +89,12 @@ function tagged(entity: GenericImportEntity): string {
     }),
   )
   return [doc.headers, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')
+}
+
+/** How many records a template's example rows make: one each, except that the
+ *  rows of a service package sharing a name are one package. */
+function exampleRecords(template: ImportTemplate): number {
+  return template.entity === 'canned-jobs' ? new Set(template.examples.map((row) => row.name)).size : template.examples.length
 }
 
 beforeAll(async () => {
@@ -113,20 +120,20 @@ describe('committed template files', () => {
 
 describe('every example file imports, in migration order', () => {
   for (const template of importTemplatesInOrder()) {
-    it(`${template.order}. ${template.entity}: dry run is clean, then the real run creates every row`, async () => {
+    it(`${template.order}. ${template.entity}: dry run is clean, then the real run creates every record`, async () => {
       const csv = tagged(template.entity)
       const check = await upload(template.entity, csv)
       expect(check.statusCode, check.body).toBe(200)
       expect(check.json() as Result).toMatchObject({
         dryRun: true,
         rows: template.examples.length,
-        valid: template.examples.length,
+        valid: exampleRecords(template),
         created: 0,
         errors: [],
       })
       const real = await upload(template.entity, csv, { dryRun: false })
       expect(real.statusCode, real.body).toBe(200)
-      expect(real.json() as Result).toMatchObject({ dryRun: false, created: template.examples.length, errors: [] })
+      expect(real.json() as Result).toMatchObject({ dryRun: false, created: exampleRecords(template), errors: [] })
     })
   }
 
@@ -143,6 +150,14 @@ describe('every example file imports, in migration order', () => {
     )
     // The example names its owner only by phone; the vehicle lists read owner_name.
     expect(row).toEqual({ customer: 'Example Customer One', make_model: 'Toyota Camry 2022', owner_name: 'Example Customer One' })
+  })
+
+  it('priced the example service from its two rows', async () => {
+    const rows = await query<{ price: string; line_count: number }>(
+      `select price_halalas::text as price, line_count from canned_jobs where name = 'Major service (example)'`,
+    )
+    /* 1.5 h x 12000 + 1 x 4500. */
+    expect(rows).toEqual([{ price: '22500', line_count: 2 }])
   })
 
   it('wrote each imported record to the audit log as an import', async () => {
@@ -172,8 +187,15 @@ describe('migration columns are judged row by row', () => {
     ])
   })
 
+  it('refuses a part with no cost on the dry run, and accepts a cost of 0', async () => {
+    const res = await upload('parts', `name,sku,priceHalalas,costHalalas\nBolt,NC-${TAG},100,\nNut,ZC-${TAG},100,0`)
+    expect(res.statusCode, res.body).toBe(200)
+    const errors = (res.json() as Result).errors
+    expect(errors.map((e) => [e.line, e.column])).toEqual([[2, 'costHalalas']])
+  })
+
   it('reports a zoneCode no zone has on the dry run, before the real run', async () => {
-    const res = await upload('parts', `name,sku,priceHalalas,zoneCode\nBolt,NZ-${TAG},100,NOPE-${TAG}`)
+    const res = await upload('parts', `name,sku,priceHalalas,costHalalas,zoneCode\nBolt,NZ-${TAG},100,50,NOPE-${TAG}`)
     expect(res.statusCode, res.body).toBe(200)
     expect((res.json() as Result).errors).toEqual([
       { line: 2, column: 'zoneCode', message: `no warehouse zone code "NOPE-${TAG}"` },

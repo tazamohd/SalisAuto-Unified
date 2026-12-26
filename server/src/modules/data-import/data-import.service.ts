@@ -11,12 +11,7 @@
  */
 import { ulid } from 'ulid'
 import {
-  CsvParseError,
-  IMPORT_MAX_CHARS,
-  IMPORT_MAX_ROWS,
   IMPORT_SPECS,
-  checkImportHeaders,
-  parseCsv,
   validateImportRow,
   type GenericImportEntity,
   type ImportResult,
@@ -26,12 +21,13 @@ import {
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { ApiError, badRequest, notFound } from '../../http/errors'
+import { notFound } from '../../http/errors'
 import { importOdooAccounts } from '../../odoo-import/accounts'
 import { importOdooPartners } from '../../odoo-import/partners'
 import { collectionByKey, type CollectionDef } from '../../registry'
 import { WRITERS, type Writer } from '../../writers/writers'
 import * as repo from './data-import.repository'
+import { readImportFile, validationFailed } from './read'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
@@ -55,13 +51,6 @@ export function importTarget(entity: GenericImportEntity): ImportTarget {
   const writer = WRITERS[entity]
   if (!def || !writer) throw new Error(`import entity "${entity}" has no collection or writer`)
   return { def, writer }
-}
-
-function validationFailed(errorCount: number, rows: number): ApiError {
-  return new ApiError(
-    'validation_failed',
-    `${errorCount} problem(s) in ${rows} row(s); nothing was imported. Run a dry run to see each one.`,
-  )
 }
 
 /** Resolves the `lookup` columns (`IMPORT_SPECS`) to the ids the schema takes,
@@ -100,20 +89,7 @@ async function judge(
   csv: string,
 ): Promise<{ result: Omit<ImportResult, 'dryRun' | 'created'>; valid: ValidRow[] }> {
   const spec = IMPORT_SPECS[entity]
-  let doc
-  try {
-    doc = parseCsv(csv, { maxRows: IMPORT_MAX_ROWS, maxChars: IMPORT_MAX_CHARS })
-  } catch (error) {
-    if (error instanceof CsvParseError) throw badRequest(error.message, 'csv')
-    throw error
-  }
-  const headerProblems = checkImportHeaders(spec, doc.headers)
-  if (headerProblems.length > 0) {
-    throw badRequest(
-      `${headerProblems.join('; ')}. Accepted columns: ${spec.columns.map((c) => c.name).join(', ')}.`,
-      'csv',
-    )
-  }
+  const doc = readImportFile(spec, csv)
 
   const errors: ImportRowError[] = []
   const valid: ValidRow[] = []
@@ -128,15 +104,18 @@ async function judge(
   const rejected = new Set<number>()
   for (const key of repo.UNIQUE_KEYS[entity]) {
     const firstSeen = new Map<string, number>()
+    const keyOf = (value: unknown): string | null =>
+      typeof value === 'string' && value !== '' ? key.key(value) : null
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value !== 'string' || value === '') continue
-      const prior = firstSeen.get(value)
+      const k = keyOf(value)
+      if (k === null) continue
+      const prior = firstSeen.get(k)
       if (prior !== undefined) {
-        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${value}")` })
+        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${String(value)}")` })
         rejected.add(row.line)
       } else {
-        firstSeen.set(value, row.line)
+        firstSeen.set(k, row.line)
       }
     }
     const values = [...firstSeen.keys()]
@@ -145,7 +124,8 @@ async function judge(
     const taken = new Set(existing.map((row) => row.value))
     for (const row of valid) {
       const value = row.input[key.field]
-      if (typeof value === 'string' && taken.has(value) && !rejected.has(row.line)) {
+      const k = keyOf(value)
+      if (typeof value === 'string' && k !== null && taken.has(k) && !rejected.has(row.line)) {
         errors.push({ line: row.line, column: key.field, message: `a record with ${key.field} "${value}" already exists` })
         rejected.add(row.line)
       }
@@ -176,6 +156,15 @@ async function judge(
   }
 }
 
+/** The order a file's rows are written in: file order, except that employees
+ *  who state their own number go first. The writer assigns a blank number at
+ *  insert time, so it must already see every number the file claims — or a
+ *  blank row could take one that a later row states. */
+function writeOrder(entity: GenericImportEntity, rows: ValidRow[]): ValidRow[] {
+  if (entity !== 'employees') return rows
+  return [...rows.filter((row) => row.input.employeeNumber), ...rows.filter((row) => !row.input.employeeNumber)]
+}
+
 /** A generic import: judged, and — unless it is a dry run — written in full or
  *  not at all. Each insert goes through the entity's own writer, so a part's
  *  opening stock and a vehicle's owner default behave exactly as they do one at
@@ -194,7 +183,7 @@ export async function importRows(
   if (dryRun) return { ...result, dryRun: true, created: 0 } satisfies ImportResult
   if (result.errors.length > 0) throw validationFailed(result.errors.length, result.rows)
 
-  for (const row of valid) {
+  for (const row of writeOrder(entity, valid)) {
     const columns = await writer.toColumns(row.input, { tx, principal }, null)
     const inserted = await repo.insertImportedRow(tx, def.table, {
       id: ulid(),

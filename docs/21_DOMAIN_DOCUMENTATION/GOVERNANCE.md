@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-14
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-22
 
 ## Purpose and scope
 
@@ -117,7 +117,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/safety/incidents/bulk-update` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/incidents/export` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/summary` | safety:v | explicit | — | 1 |
-| GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 1 |
+| GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 2 |
 
 ## Business rules
 
@@ -193,31 +193,6 @@ stateDiagram-v2
   active --> retired
   out_of_service --> active
   out_of_service --> retired
-```
-
-### `ZATCA_UNIT_STATUS_TRANSITIONS` (zatca-admin)
-
-**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  csr_generated --> compliance_issued
-  csr_generated --> revoked
-  compliance_issued --> compliance_checked
-  compliance_issued --> revoked
-  compliance_checked --> active
-  compliance_checked --> revoked
-  active --> revoked
-```
-
-### `ZATCA_SUBMISSION_STATUS_TRANSITIONS` (zatca-admin)
-
-**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  pending --> done
-  pending --> rejected
 ```
 
 

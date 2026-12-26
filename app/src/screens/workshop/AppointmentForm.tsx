@@ -1,13 +1,14 @@
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
+import { BOOKING_SERVICE_LABEL_MAX, MAX_BOOKING_SERVICES } from '@contract'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Bilingual } from '@/components/ui/Bilingual'
-import { Card } from '@/components/ui/Card'
-import { MobileActionBar } from '@/components/shell/MobileShell'
+import { Loading } from '@/components/ui/States'
+import { MonoId } from '@/components/ui/MonoId'
 import {
   Field,
   Form,
@@ -22,7 +23,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
 import { MAX_PAGE_SIZE, useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
-import { appointmentsApi, isLive, RepositoryError, type AppointmentRow, type ServiceBayRow } from '@/data/repository'
+import { appointmentsApi, isLive, remindersApi, RepositoryError, type AppointmentRow, type ServiceBayRow, type ServiceCatalogRow } from '@/data/repository'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
 import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
@@ -37,7 +38,12 @@ import {
 } from './VehicleFields'
 import { VinAutofill } from './VinAutofill'
 import { AppointmentSeriesPanel } from './AppointmentSeriesPanel'
+import { BookingCustomer, customerSearchTerm, type PickedVehicle } from './BookingCustomer'
+import { BOOKING_REMINDERS, BookingReminders, reminderAhead, type ReminderChoice } from './BookingReminders'
+import { BookingPageLayout } from './BookingPageLayout'
 import { BookingSlots } from './BookingSlots'
+import { ServiceTiles } from './ServiceTiles'
+import { bookableServices, serviceTotals } from './booking-services'
 
 type Appointment = AppointmentRow
 
@@ -50,8 +56,8 @@ type Appointment = AppointmentRow
  *  the overlap the form sends and the overlap the server checks are the same
  *  arithmetic.
  *
- *  Nothing here is typed that the garage already knows. The service is one of
- *  the garage's own list (`services`), the technician one of its roster
+ *  Nothing here is typed that the garage already knows. The services are one
+ *  or more of the garage's own list (`serviceCatalog`), the technician one of its roster
  *  (`technicians`, by id so the booking survives a rename), the bay one of its
  *  bays (`serviceBays`, with typing allowed for a garage that has not set them
  *  up), and the customer is looked up as the name is typed. The vehicle is
@@ -80,7 +86,11 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
           message: "The VIN's check digit does not match. One character is misread or mistyped.",
         }),
       ...vehicle,
-      serviceLabel: z.string().trim().min(1, 'Select the service.').max(80),
+      /* One line for whatever was picked; typed only where the garage has no
+       * list yet, and then `serviceIds` is empty. */
+      serviceLabel: z.string().trim().min(1, 'Select the service.').max(BOOKING_SERVICE_LABEL_MAX),
+      serviceIds: z.array(z.string()).max(MAX_BOOKING_SERVICES),
+      notes: z.string().trim().max(1000, 'Keep the note under 1000 characters.'),
       scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
       timeLabel: z.string().trim().refine(isValidTimeLabel, 'Pick a time.'),
       durationMins: z
@@ -89,7 +99,8 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
         .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
         .transform(Number)
         .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
-      bay: z.string().trim().min(1, 'Pick a bay.').max(32),
+      bay: z.string().trim().min(1, 'Pick a bay.').max(120),
+      bayId: z.string().optional(),
       technicianId: z.string().optional(),
       /* The series the booking repeats (MM-10). `none` books one date, the
        * way a garage always has; the other two make it repeat until the last
@@ -212,7 +223,25 @@ export interface BookedSummary {
   customerName: string
   scheduledDate: string
   timeLabel: string
+  /** The bay's name as this reader sees it. */
   bay: string
+  /** `APT-26-00001`. Absent for a repeating booking, whose every date has its
+   *  own number. */
+  number?: string | null
+  /** A repeating booking: how many dates were booked, and the ones that
+   *  clashed and were not. */
+  series?: { booked: number; clashed: readonly string[] }
+  /** How many of the ticked reminders the server took, and how many it did
+   *  not. The booking stands either way. */
+  reminders: { added: number; failed: number }
+}
+
+/** What a repeating booking came to, in one line. */
+export function seriesOutcome(series: NonNullable<BookedSummary['series']>, t: (source: string) => string): string {
+  const booked = t('Dates booked: {n}.').replace('{n}', String(series.booked))
+  return series.clashed.length === 0
+    ? booked
+    : `${booked} ${t('Dates not booked because the bay is taken: {n}.').replace('{n}', String(series.clashed.length))}`
 }
 
 export function AppointmentForm({
@@ -225,6 +254,7 @@ export function AppointmentForm({
   compact = false,
   onBooked,
   notice,
+  bayPicker,
 }: {
   open: boolean
   onClose: () => void
@@ -244,8 +274,11 @@ export function AppointmentForm({
   onBooked?: (booking: BookedSummary) => void
   /** `page` only: shown above the first section — the page's own notice. */
   notice?: ReactNode
+  /** A bay picker to use in place of the built-in Bay field (audit task
+   *  6.1.4): the listing screen passes its own component for this form. */
+  bayPicker?: ReactNode
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
@@ -256,19 +289,14 @@ export function AppointmentForm({
   const editing = Boolean(existingRecord)
 
   // ── The garage's own lists ────────────────────────────────────────────────
-  const services = useCollection('services')
+  const services = useCollection('serviceCatalog', { pageSize: MAX_PAGE_SIZE })
   const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
   const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE })
 
-  const serviceOptions = useMemo<FieldOption[]>(() => {
-    // `GET /services` presents each row as the design's `[icon, label]` pair.
-    const rows = (services.data ?? []) as unknown as readonly (readonly [string, string])[]
-    const options = rows.map(([, label]) => ({ value: label, label }))
-    // An existing booking's label stays choosable even if the list changed.
-    const current = existingRecord?.svc
-    if (current && !options.some((option) => option.value === current)) options.unshift({ value: current, label: current })
-    return options
-  }, [services.data, existingRecord?.svc])
+  const pickable = useMemo(
+    () => bookableServices((services.data ?? []) as readonly ServiceCatalogRow[], existingRecord?.services),
+    [services.data, existingRecord?.services],
+  )
 
   const technicianOptions = useMemo<FieldOption[]>(() => {
     const rows = (technicians.data ?? []) as readonly (RowOf<'technicians'> & { _id?: string })[]
@@ -282,9 +310,25 @@ export function AppointmentForm({
     return rows.filter((bay) => bay.status === 'active').map((bay) => ({ value: bay.name, label: bay.name, hint: bay.code }))
   }, [bays.data])
 
+  /* What the page's time grid and bay suggestion choose from. */
+  const bookableBays = useMemo(
+    () =>
+      ((bays.data ?? []) as readonly ServiceBayRow[])
+        .filter((bay) => bay.status === 'active')
+        .map((bay) => ({ name: bay.name, label: language === 'ar' && bay.nameAr ? bay.nameAr : bay.name })),
+    [bays.data, language],
+  )
+  const roster = useMemo(
+    () =>
+      ((technicians.data ?? []) as readonly (RowOf<'technicians'> & { _id?: string; active?: boolean })[])
+        .filter((tech) => rowId(tech) && tech.active !== false)
+        .map((tech) => ({ id: rowId(tech)!, name: tech.name })),
+    [technicians.data],
+  )
+
   // ── Customer lookup as the name is typed ──────────────────────────────────
   const [customerTerm, setCustomerTerm] = useState('')
-  const { rows: customers, searching: customersSearching } = useServerSearch('customers', customerTerm)
+  const { rows: customers, searching: customersSearching } = useServerSearch('customers', customerSearchTerm(customerTerm))
   const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(() =>
     existingRecord?.customerId && existingRecord.cust
       ? { name: existingRecord.cust, id: existingRecord.customerId }
@@ -292,6 +336,11 @@ export function AppointmentForm({
         ? { name: prefill.customerName, id: prefill.customerId }
         : null
   )
+
+  const [pickedVehicle, setPickedVehicle] = useState<PickedVehicle | null>(null)
+  /* Ticked as the board draws them; the server is only asked once the booking
+   * is made, and only for the ones that can still be sent. */
+  const [reminders, setReminders] = useState<ReminderChoice>({ whatsapp: true, sms: true })
 
   const legacyVehicle = vehicleIsLegacy(existingRecord)
   const timeOptions = useMemo(() => timeOptionsFor(existingRecord?.time), [existingRecord?.time])
@@ -304,10 +353,13 @@ export function AppointmentForm({
       vin: existingRecord?.vin ?? '',
       ...vehicleInitialValues(existingRecord),
       serviceLabel: existingRecord?.svc ?? '',
+      serviceIds: (existingRecord?.services ?? []).map((service) => service.serviceId),
+      notes: existingRecord?.notes ?? '',
       scheduledDate: existingRecord?.scheduledDate ?? defaultDate ?? '',
       timeLabel: existingRecord?.time ?? '',
       durationMins: existingRecord?.mins != null ? String(existingRecord.mins) : '60',
       bay: existingRecord?.bay ?? '',
+      bayId: '',
       technicianId: existingRecord?.technicianId ?? '',
       repeat: 'none',
       repeatUntil: '',
@@ -322,14 +374,22 @@ export function AppointmentForm({
         vehicleModel,
         vehicleYear,
         vin,
+        bayId,
         technicianId,
         repeat,
         repeatUntil,
         onConflict,
+        serviceIds,
+        notes,
         ...rest
       } = values
       const technician = technicianOptions.find((option) => option.value === technicianId)
       const customerId = pickedCustomer && pickedCustomer.name === values.customerName ? pickedCustomer.id : null
+      /* The saved vehicle, only while the plate is still its own. */
+      const vehicleId =
+        pickedVehicle && pickedVehicle.customerId === customerId && pickedVehicle.plate === values.plate.toUpperCase()
+          ? pickedVehicle.id
+          : null
       const normalisedVin = vin ? normalizeVin(vin) : ''
       const vehicle = vehicleSave(
         { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
@@ -342,9 +402,17 @@ export function AppointmentForm({
         ...rest,
         plate: values.plate.toUpperCase(),
         startMinute,
+        notes: notes || null,
+        /* Only when they were picked here: an edit that leaves the services
+         * alone keeps each at the price it was booked. */
+        ...(serviceIds.length > 0 && (!editing || form.dirtyFields.serviceIds) ? { serviceIds } : {}),
         ...vehicle,
         vin: normalisedVin || null,
         customerId,
+        ...(vehicleId ? { vehicleId } : {}),
+        /* The linked service bay travels only when the picker actually chose
+         * one: an edit that leaves the bay alone keeps the link the row has. */
+        ...(form.dirtyFields.bayId ? { bayId: bayId || null } : {}),
         /* Both or neither: an id with no name would show "—" on the board, a
          * name with no id would not survive a rename. "Unassigned" chosen on
          * purpose clears both; left alone, a booking that carries only a
@@ -356,6 +424,9 @@ export function AppointmentForm({
             : {}),
       } as unknown as Partial<RowOf<'appointments'>>
 
+      let bookedId: string | undefined
+      let bookedNumber: string | null | undefined
+      let seriesResult: BookedSummary['series']
       try {
         if (existingRecord) {
           const id = rowId(existingRecord)
@@ -375,6 +446,8 @@ export function AppointmentForm({
             vehicleLabel: vehicle.vehicleLabel ?? '',
             plate: values.plate.toUpperCase(),
             serviceLabel: values.serviceLabel,
+            ...(serviceIds.length > 0 ? { serviceIds } : {}),
+            notes: notes || null,
             bay: values.bay,
             timeLabel: values.timeLabel,
             durationMins: values.durationMins,
@@ -384,7 +457,7 @@ export function AppointmentForm({
             onConflict,
             status: 'awaiting',
             customerId,
-            vehicleId: null,
+            vehicleId,
             vehicleBrand: vehicle.vehicleBrand ?? null,
             vehicleSeries: vehicle.vehicleSeries ?? null,
             vehicleModel: vehicle.vehicleModel ?? null,
@@ -393,18 +466,24 @@ export function AppointmentForm({
             technicianId: technician ? technician.value : null,
             technicianName: technician ? technician.label : null,
           })
-          toast.show({
-            title: t('Recurring booking made'),
-            description: series.conflicts.length
-              ? t(`${series.booked} dates booked. ${series.conflicts.length} dates clash with an existing booking.`)
-              : t(`${series.booked} dates booked.`),
-          })
+          /* "Skip" may leave nothing to book. That is not a booking. */
+          if (series.booked === 0) {
+            throw new Error(t('Nothing was booked: this bay is taken at this time on every date. Pick another time or bay.'))
+          }
+          seriesResult = { booked: series.booked, clashed: series.conflicts.map((conflict) => conflict.date) }
+          toast.show({ title: t('Recurring booking made'), description: seriesOutcome(seriesResult, t) })
         } else {
-          await create.mutateAsync({ input })
+          const made = await create.mutateAsync({ input })
+          bookedId = rowId(made)
+          bookedNumber = made.number
         }
       } catch (cause) {
         if (cause instanceof RepositoryError) {
-          if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
+          /* A refused service is shown where the services are picked. */
+          if (cause.field) {
+            const field = cause.field === 'serviceIds' ? 'serviceLabel' : cause.field
+            throw new ServerValidationError({ [field]: cause.message })
+          }
           throw new Error(cause.message)
         }
         throw cause
@@ -415,13 +494,28 @@ export function AppointmentForm({
           description: values.customerName,
         })
       }
+      const kept =
+        layout === 'page' && remindersApi && bookedId && customerId
+          ? await Promise.allSettled(
+              BOOKING_REMINDERS.filter(
+                ({ channel, offsetMinutes }) =>
+                  reminders[channel] && reminderAhead(values.scheduledDate, startMinute, offsetMinutes),
+              ).map(({ channel, offsetMinutes }) => remindersApi!.schedule(bookedId!, { channel, offsetMinutes })),
+            )
+          : []
       form.reset()
       if (layout === 'page') {
         onBooked?.({
           customerName: values.customerName,
           scheduledDate: values.scheduledDate,
           timeLabel: values.timeLabel,
-          bay: values.bay,
+          bay: bookableBays.find((bay) => bay.name === values.bay)?.label ?? values.bay,
+          number: bookedNumber,
+          series: seriesResult,
+          reminders: {
+            added: kept.filter((result) => result.status === 'fulfilled').length,
+            failed: kept.filter((result) => result.status === 'rejected').length,
+          },
         })
       } else {
         onClose()
@@ -501,6 +595,20 @@ export function AppointmentForm({
 
   const busy = form.pending || remove.isPending || opening
 
+  /* The customer the booking is linked to, for as long as the name is theirs. */
+  const linkedCustomer = pickedCustomer && pickedCustomer.name === form.values.customerName ? pickedCustomer : null
+  const linkedId = linkedCustomer?.id
+  const { setValue } = form
+  useEffect(() => {
+    /* Another customer must not keep the last one's car. */
+    if (!pickedVehicle || pickedVehicle.customerId === linkedId) return
+    setPickedVehicle(null)
+    for (const name of ['plate', 'vin', 'vehicleBrand', 'vehicleSeries', 'vehicleModel', 'vehicleYear'] as const) {
+      setValue(name, '')
+    }
+  }, [linkedId, pickedVehicle, setValue])
+  const onPage = layout === 'page'
+
   // ── The field groups, shared by the modal and the booking page ─────────────
   const customerFields = (
     <>
@@ -510,6 +618,7 @@ export function AppointmentForm({
         kind="combobox"
         required
         placeholder={t('Ahmed Al-Rashid')}
+        hint={onPage ? 'Search by name or mobile number.' : undefined}
         options={customers.map((customer) => ({
           value: rowId(customer) ?? customer.name,
           label: customer.name,
@@ -522,48 +631,57 @@ export function AppointmentForm({
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
-        <VinAutofill />
-      </div>
-      <VehicleFields />
+      {onPage && linkedCustomer ? (
+        <BookingCustomer customer={linkedCustomer} picked={pickedVehicle} onPick={setPickedVehicle} />
+      ) : null}
+
+      {onPage && linkedCustomer && pickedVehicle?.complete ? null : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
+            <VinAutofill />
+          </div>
+          <VehicleFields />
+        </>
+      )}
     </>
   )
 
-  /* The garage's own list when it has one. A garage that has not set one up
-   * yet — every newly registered one, since registration creates no services
-   * and the collection is read-only — would face a required select with
-   * nothing in it, so there the field takes typing, the way the bay does. */
-  const serviceField = (
-    <Field
-      name="serviceLabel"
-      label="Service"
-      kind={serviceOptions.length > 0 || services.isLoading ? 'select' : 'combobox'}
-      required
-      options={serviceOptions}
-      placeholder="Select service"
-      hint={
-        serviceOptions.length === 0 && !services.isLoading
-          ? 'This garage has no services listed yet — type the service.'
-          : undefined
-      }
-    />
-  )
-
-  const bayAndDuration = (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  /* The garage's own list when it has one. Where it has none the field takes
+   * typing, the way the bay does, rather than being a required choice of
+   * nothing. */
+  const serviceField =
+    services.isLoading ? (
+      <Loading label={t('Loading services…')} />
+    ) : pickable.length > 0 ? (
+      <ServiceTiles services={pickable} />
+    ) : (
       <Field
-        name="bay"
-        label="Bay"
+        name="serviceLabel"
+        label="Service"
         kind="combobox"
         required
-        options={bayOptions}
-        placeholder={bayOptions[0]?.label ?? 'Bay 1'}
-        hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
+        options={[]}
+        placeholder="Type the service"
+        hint={services.isError ? undefined : 'This garage has no services listed yet — type the service.'}
       />
-      <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
-    </div>
+    )
+  const notesField = (
+    <Field name="notes" label="Notes" kind="textarea" rows={3} placeholder="Example: a noise from the front" />
   )
+
+  const bayField = bayPicker ?? (
+    <Field
+      name="bay"
+      label="Bay"
+      kind="combobox"
+      required
+      options={bayOptions}
+      placeholder={bayOptions[0]?.label ?? 'Bay 1'}
+      hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
+    />
+  )
+  const durationField = <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
 
   const technicianField = (
     <Field
@@ -614,13 +732,39 @@ export function AppointmentForm({
         form={form}
         compact={compact}
         notice={notice}
+        bayLabel={bookableBays.find((bay) => bay.name === form.values.bay)?.label ?? form.values.bay}
         technicianLabel={technicianOptions.find((option) => option.value === form.values.technicianId)?.label}
         sections={[
           { title: 'Customer & vehicle', body: customerFields },
-          { title: 'Service', body: <>{serviceField}{technicianField}</> },
-          { title: 'Day & time', body: <>{bayAndDuration}<BookingSlots /></> },
+          { title: 'Services (pick one or more)', body: <>{serviceField}{durationField}</> },
+          {
+            title: 'Day & time',
+            needs: Number(form.values.durationMins),
+            body: (
+              <>
+                <BookingSlots bays={bookableBays} roster={roster} compact={compact} />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {bayField}
+                  {technicianField}
+                </div>
+              </>
+            ),
+          },
         ]}
+        reminders={
+          remindersApi && form.values.repeat === 'none' ? (
+            <BookingReminders
+              value={reminders}
+              onChange={setReminders}
+              date={form.values.scheduledDate}
+              startMinute={parseTimeLabel(form.values.timeLabel)}
+              linked={Boolean(linkedCustomer)}
+            />
+          ) : null
+        }
         extra={repeatSection}
+        estimateHalalas={serviceTotals(pickable, form.values.serviceIds).estimateHalalas}
+        notes={notesField}
       />
     )
   }
@@ -672,15 +816,27 @@ export function AppointmentForm({
       <Form form={form}>
         <FormErrorSummary />
 
+        {existingRecord?.number ? (
+          <p className="m-0 text-sm text-muted">
+            {t('Booking number')}: <MonoId id={existingRecord.number} />
+          </p>
+        ) : null}
         {customerFields}
-        {serviceField}
+        <div className="flex flex-col gap-2">
+          {pickable.length > 0 ? <Bilingual en="Services" className="text-sm" /> : null}
+          {serviceField}
+        </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field name="scheduledDate" label="Date" kind="date" required />
           <Field name="timeLabel" label="Time" kind="select" required options={timeOptions} placeholder="Select time" />
         </div>
-        {bayAndDuration}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {bayField}
+          {durationField}
+        </div>
         {technicianField}
+        {notesField}
         {repeatSection}
 
         <button type="submit" className="sr-only" tabIndex={-1}>
@@ -757,143 +913,5 @@ export function AppointmentForm({
         </section>
       ) : null}
     </Modal>
-  )
-}
-
-/** The booking page's frame (BookAppointment.dc.html): numbered sections
- *  beside a summary with the one confirm action. On a phone the sections are
- *  one scroller and the summary line and confirm sit in the action bar under
- *  it, inside the same `<form>` so Enter and the button submit alike.
- *
- *  The confirm stays enabled: pressing it with something missing runs the
- *  same validation as the modal and focuses the first gap, and the line under
- *  it says what is still missing before then, as the board's does. */
-function BookingPageLayout({
-  form,
-  compact,
-  notice,
-  technicianLabel,
-  sections,
-  extra,
-}: {
-  form: ReturnType<typeof useZodForm<AppointmentFormValues, AppointmentFormOutput>>
-  compact: boolean
-  notice?: ReactNode
-  technicianLabel?: string
-  sections: readonly { title: string; body: ReactNode }[]
-  extra: ReactNode
-}) {
-  const { t, tPair, rtl } = usePreferences()
-  const whyId = useId()
-  const values = form.values
-  const missing = !values.serviceLabel
-    ? 'Pick a service'
-    : !values.bay
-      ? 'Pick a bay'
-      : !values.scheduledDate || !values.timeLabel
-        ? 'Pick a free time'
-        : null
-  const when =
-    values.scheduledDate && values.timeLabel ? (
-      <span dir="ltr" className="font-mono">
-        {values.scheduledDate} · {values.timeLabel}
-      </span>
-    ) : (
-      t('No time yet')
-    )
-  const confirm = (
-    <Button
-      type="submit"
-      size="lg"
-      className="w-full"
-      loading={form.pending}
-      aria-describedby={missing ? whyId : undefined}
-    >
-      <Icon name="CalendarCheck" size={18} />
-      {t('Confirm booking')}
-    </Button>
-  )
-  const why = missing ? (
-    <span id={whyId} className="text-xs text-muted">
-      {t(missing)}
-    </span>
-  ) : null
-
-  const body = sections.map((section, index) => {
-    const pair = tPair(section.title)
-    return (
-      <section key={section.title} className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5">
-        <h2 className="m-0 font-display text-base font-bold text-heading">
-          <span dir="ltr">{index + 1}</span> · {pair.primary}
-          {pair.secondary ? <span lang={rtl ? 'en' : 'ar'} className="font-ui text-sm font-normal text-muted"> · {pair.secondary}</span> : null}
-        </h2>
-        {section.body}
-      </section>
-    )
-  })
-
-  if (compact) {
-    return (
-      <Form form={form} className="flex min-h-0 flex-1 flex-col gap-0">
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          <FormErrorSummary />
-          {notice}
-          {body}
-          {extra}
-        </div>
-        <MobileActionBar
-          primary={
-            <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold text-heading">{when}</span>
-              {confirm}
-              {why}
-            </div>
-          }
-        />
-      </Form>
-    )
-  }
-
-  return (
-    <Form form={form}>
-      <div className="flex flex-wrap items-start gap-5">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-          {notice}
-          {body}
-          {extra}
-        </div>
-        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4" aria-label={t('Summary')}>
-          <Card className="flex flex-col gap-3 p-5">
-            <h2 className="m-0 font-display text-base font-bold text-heading">{t('Summary')}</h2>
-            <SummaryRow label="When">{when}</SummaryRow>
-            <SummaryRow label="Duration">
-              {values.durationMins ? (
-                <>
-                  <span dir="ltr" className="font-mono">{values.durationMins}</span> {t('min')}
-                </>
-              ) : (
-                '—'
-              )}
-            </SummaryRow>
-            <SummaryRow label="Bay & technician">
-              {[values.bay || null, technicianLabel ?? null].filter(Boolean).join(' · ') || '—'}
-            </SummaryRow>
-            <FormErrorSummary />
-            {confirm}
-            {why}
-          </Card>
-        </aside>
-      </div>
-    </Form>
-  )
-}
-
-function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
-  const { t } = usePreferences()
-  return (
-    <div className="flex items-baseline justify-between gap-3 border-0 border-b border-solid border-border pb-2 text-[13px]">
-      <span className="text-muted">{t(label)}</span>
-      <span className="text-end font-semibold text-heading">{children}</span>
-    </div>
   )
 }

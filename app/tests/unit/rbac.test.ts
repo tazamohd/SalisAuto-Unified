@@ -38,8 +38,8 @@ import type { Action, RoleId } from '@/data/types'
  *
  *  Several tests below assert an exact set of *current* violations rather than
  *  an empty one. Those are defects found by writing these tests, reported
- *  rather than fixed — `src/data/generated/rbac.ts` is generated from the
- *  design bundle and belongs to another agent. Pinning the exact set means the
+ *  rather than fixed — `src/data/generated/rbac.ts` is an authored file
+ *  that belongs to another agent. Pinning the exact set means the
  *  violation cannot spread silently, and shrinking it fails the test until
  *  someone updates the expectation deliberately. */
 
@@ -58,11 +58,13 @@ const UNLIMITED: RoleId[] = ['owner', 'superadmin']
 describe('matrix shape', () => {
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
    * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`
-   * + `receiving` (goods receipts, split from `procurement:e`).
+   * + `receiving` (goods receipts, split from `procurement:e`)
+   * + `expenses` (FI11, split from `accounting`, task 1.8.2)
+   * + `signonbehalf` (staff recording the customer's signature with a reason).
    * MERGE HOTSPOT: sum with any other pack's new module. */
-  it('is the documented 15 roles × 39 modules × 6 actions', () => {
+  it('is the documented 15 roles × 41 modules × 6 actions', () => {
     expect(ROLE_IDS).toHaveLength(15)
-    expect(MODULES).toHaveLength(39)
+    expect(MODULES).toHaveLength(41)
     expect(ACTIONS).toHaveLength(6)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })
@@ -600,6 +602,7 @@ describe('field-level redaction', () => {
     // WorkshopInspection.tsx (technician-only field) and the generic
     // inspection-findings collection, both gated on jobcards.
     'Inspection internal notes': ['jobcards'],
+    'Booking notes': ['appointments'],
   }
 
   it('hides a field from exactly the roles its rule names', () => {
@@ -636,16 +639,13 @@ describe('field-level redaction', () => {
       if (reachable.length === 0) dead.push(rule.field)
     }
 
-    // DEFECT (reported, not fixed): two of the nine rules can never fire.
     // "Branch P&L" is denied to every one of its hidden roles by the
-    // `execreports` module gate, and "Employee salary" likewise by `hr` — both
-    // are redirected to /unauthorized before any field is rendered. Either the
-    // module grant widens (and the rule starts doing work) or the rule should
-    // be recorded as defence-in-depth rather than counted as redaction.
-    expect(dead).toEqual(['Employee salary', 'Branch P&L'])
+    // `execreports` module gate, so it is recorded as defence in depth rather
+    // than counted as redaction.
+    expect(dead).toEqual(['Branch P&L'])
   })
 
-  it('keeps the eight live rules live — each hides a field from a role that can open the screen', () => {
+  it('keeps the ten live rules live — each hides a field from a role that can open the screen', () => {
     const live: Record<string, string[]> = {}
     for (const rule of FIELD_RULES) {
       const reachable = rule.hidden.filter((role) =>
@@ -661,6 +661,8 @@ describe('field-level redaction', () => {
     expect(live).toEqual({
       'Part cost / margin': ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer'],
       'Labour cost rate': ['technician', 'qc', 'frontdesk', 'callcenter', 'customer'],
+      /* D-1: the manager holds `hr:v` and is given no pay. */
+      'Employee salary': ['manager'],
       'Supplier purchase price': ['advisor', 'technician'],
       'Customer contact details': ['technician', 'qc'],
       /* P0-2: the technician reads the customers of their assigned jobs and
@@ -673,6 +675,8 @@ describe('field-level redaction', () => {
        * who reads their own job card's findings — ever reaches a screen this
        * rule would need to redact on. */
       'Inspection internal notes': ['customer'],
+      /* A customer reads their own bookings; the note on one is the desk's. */
+      'Booking notes': ['customer'],
     })
   })
 })
@@ -1046,9 +1050,9 @@ describe('fieldRuleIsLive()', () => {
     }
   })
 
-  it('reports the eight live rules as live', () => {
+  it('reports the ten live rules as live', () => {
     const liveFields = FIELD_RULES.filter((r) => !DEFENCE_IN_DEPTH_FIELDS.includes(r.field))
-    expect(liveFields.length).toBe(8)
+    expect(liveFields.length).toBe(10)
     for (const rule of liveFields) {
       expect(fieldRuleIsLive(rule.field), `${rule.field} should be live`).toBe(true)
     }
@@ -1058,8 +1062,8 @@ describe('fieldRuleIsLive()', () => {
     expect(fieldRuleIsLive('Some unknown field')).toBe(true)
   })
 
-  it('DEFENCE_IN_DEPTH_FIELDS lists exactly two fields', () => {
-    expect(DEFENCE_IN_DEPTH_FIELDS).toEqual(['Employee salary', 'Branch P&L'])
+  it('DEFENCE_IN_DEPTH_FIELDS lists exactly the branch P&L rule', () => {
+    expect(DEFENCE_IN_DEPTH_FIELDS).toEqual(['Branch P&L'])
   })
 })
 

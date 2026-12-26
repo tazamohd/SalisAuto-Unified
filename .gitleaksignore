@@ -25,6 +25,11 @@ f8568f364a700e57737b3e2d9a4b9a95b5c05122:server/tests/storage-s3.test.ts:aws-acc
 3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:36
 3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:37
 3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:38
+# server/tests/customer-card-payments.test.ts passed a made-up card token to the
+# in-process test gateway - never a real credential, and never sent to a
+# provider. It now uses a value that does not trip the rule, but the commit
+# that introduced it stays in every PR scan range until it merges.
+eacc0f3006bcc9745126c25e3c3bd20e4f775512:server/tests/customer-card-payments.test.ts:generic-api-key:363
 # motaz/conductor-state/snapshot.json records the SHA-256 of each file it
 # tracks, keyed by path. The key that trips `generic-api-key` is the path
 # project-control/SECRET_ROTATION_LOG.json, and the value is that file's
@@ -39,9 +44,9 @@ f8568f364a700e57737b3e2d9a4b9a95b5c05122:server/tests/storage-s3.test.ts:aws-acc
 # history that every PR scan range still covers. That is now the ONLY thing
 # they do: fix/main-green-2026-11-20 removed the file from the tracked tree,
 # and project-control/SECRET_ROTATION_LOG.json ROT-005 is the current
-# disposition - still `pending`, because the keys that existed when the page
-# was saved (2026-09) have not been revoked yet. Read ROT-005, not this block,
-# for what is owed.
+# disposition - closed on 2026-11-21 as a false positive, because the page holds
+# no key material: the hits are Angular markup. On 2026-12-26 the owner also
+# stated that the keys that existed when the page was saved are revoked.
 0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:483
 0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:565
 0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:600
@@ -136,3 +141,37 @@ d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and 
 # credential, and now lives in a named constant like the other auth tests. The
 # commit that introduced it stays in the PR scan range until it merges.
 98b17b5451054650f4aad1c9692fa4fcc562a851:server/tests/business-registration.test.ts:generic-api-key:796
+
+
+# 07c68bd9 (2026-12-26, suppression approved by the owner on PR #342): that
+# commit is already on main and stays in the scan range of older pull requests.
+# Its copy of project/2/API keys _ Google AI Studio.mhtml is byte-identical to
+# the one listed above under 0e43e52e, with the same disposition (ROT-005).
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:483
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:565
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:600
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:608
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:633
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:668
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:676
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:701
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:737
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:745
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:754
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:770
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:805
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:822
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:942
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:950
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:959
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:975
+07c68bd9bbf286a907cf15640c645f2d548316d8:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:18082
+# python/tests/test_credentials.py in the same commit: made-up Twilio-shaped
+# test inputs (an identifier prefix followed by one repeated digit, and plain
+# words standing in for the secret). Never real credentials.
+07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:96
+07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:101
+07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:123
+07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:142
+07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:188
+07c68bd9bbf286a907cf15640c645f2d548316d8:python/tests/test_credentials.py:generic-api-key:213

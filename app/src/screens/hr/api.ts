@@ -2,9 +2,11 @@
  *
  *  Reads and the plain collection writes (create an employee, create a draft
  *  run, add a payroll line, submit a leave request) go through `useCollection` /
- *  the mutation hooks like everywhere else. Three operations do not, because they
+ *  the mutation hooks like everywhere else. Four operations do not, because they
  *  are *actions* on a document rather than field updates:
  *
+ *   - `POST /payroll/runs/:id/draft` — writes a draft run's lines from the staff
+ *     list, one per active employee. Refused (409) once the run has any line.
  *   - `POST /payroll/runs/:id/post` — freezes a draft run's totals from its lines
  *     and moves it to `posted`. A `PATCH /payroll/runs/:id` with `{ status }`
  *     would persist the word but never sum the lines, and the writers refuse a
@@ -46,6 +48,12 @@ async function send<TResult>(method: 'GET' | 'POST' | 'PATCH' | 'PUT', path: str
 
 function post<TResult>(path: string, body: unknown): Promise<TResult> {
   return send<TResult>('POST', path, body)
+}
+
+/** Fills an empty draft run: one line per active employee, at their salary.
+ *  The server reads the staff list itself, so nothing is sent. */
+export function draftPayrollRun(ref: string): Promise<Record<string, unknown>> {
+  return post(`payroll/runs/${encodeURIComponent(ref)}/draft`, {})
 }
 
 /** Posts a draft payroll run. `ref` is the ULID or the `YYYY-MM` period the
@@ -93,7 +101,8 @@ export interface CommissionRule extends EntityMeta {
 export interface CommissionStatementRow {
   employeeId: string
   employeeName: string
-  amountHalalas: number
+  /** Null for a role the `Employee salary` rule hides pay from. */
+  amountHalalas: number | null
 }
 
 export interface CommissionStatement {

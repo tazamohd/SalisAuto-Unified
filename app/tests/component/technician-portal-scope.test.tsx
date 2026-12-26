@@ -64,6 +64,17 @@ vi.mock('@/data/repository', async (importOriginal) => {
   return {
     ...actual,
     isLive: true,
+    /* The server's own count (4.3.1): every card assigned to the technician
+     * that is still open, over the whole set and not over a page. */
+    portalApi: {
+      technicianJobSummary: async () => ({
+        technicianId: 'tech-1',
+        assigned: h.jobs.filter((job) => !['completed', 'delivered', 'cancelled'].includes(String(job.st))).length,
+        total: h.jobs.length,
+        byStatus: {},
+        excludedStatuses: ['completed', 'delivered', 'cancelled'],
+      }),
+    },
     repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
   }
 })
@@ -122,8 +133,8 @@ describe('the technician portal counts the whole queue', () => {
     await within(hero).findByText('27')
     const values = within(hero).getAllByRole('definition').map((node) => node.textContent)
 
-    // Twenty-seven open jobs, one in progress, three finished, two slots
-    // booked for today. A page-one read would report twenty-five.
+    // Twenty-seven open by the server's count, one in progress, three
+    // finished, two slots booked for today. A page-one read would report twenty-five.
     expect(values).toContain('27')
     expect(values).toContain('1')
     expect(values).toContain('3')

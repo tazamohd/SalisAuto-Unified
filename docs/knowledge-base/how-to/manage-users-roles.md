@@ -158,7 +158,7 @@ When assigning a role, consider what the user will and will not be able to do:
 | View financial reports | Owner, Super Admin, Manager, Accountant |
 | Access executive reports | Owner, Super Admin, Manager, Accountant |
 | Manage inventory | Owner, Manager, Storekeeper, Procurement |
-| View HR / payroll | Owner, Manager (view only), HR Manager |
+| View HR / payroll | Owner, HR Manager, Accountant (view only), Manager (view only, without pay figures) |
 | Configure system settings | Owner, Super Admin, Manager (edit only) |
 | Access audit logs | Owner, Super Admin, Manager, Accountant |
 

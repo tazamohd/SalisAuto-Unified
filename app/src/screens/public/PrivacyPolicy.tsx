@@ -89,7 +89,7 @@ const CLAUSES: readonly LegalClause[] = [
     id: 'delete-account',
     paragraphs: [
       'You can delete your SALIS AUTO account yourself at any time. Sign in to the app, or at app.salisauto.app, open your profile, choose Delete account and confirm with your password.',
-      'Deleting your account signs you out on every device, removes your devices from notifications, and erases your name, email address and password from the account. It cannot be undone.',
+      'Deleting your account signs you out on every device, removes your devices from notifications, and erases your name, email address and password from the account. For a customer account it also erases your mobile number, PIN and trusted devices. It cannot be undone.',
       'The workshop you used keeps the records it is required to keep, such as invoices and your vehicle’s service history, under its own obligations. To have your personal data removed from those records, contact the workshop. If you cannot sign in, use our Contact page to ask us to delete your account.',
     ],
   },
@@ -122,8 +122,8 @@ export function PublicPrivacyPolicy() {
     <div className={isMobile ? 'px-1' : ''}>
       <LegalDocument
         title="Privacy Policy"
-        updated="3 October 2026"
-        version="1.3"
+        updated="26 December 2026"
+        version="1.4"
         intro="This Privacy Policy explains how SALIS AUTO handles personal information when you visit our website, contact us, or use our workshop management platform, and how it aligns with the Saudi Personal Data Protection Law (PDPL)."
         clauses={CLAUSES}
       />

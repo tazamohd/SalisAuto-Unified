@@ -35,7 +35,7 @@ import { writeAudit } from '../../audit/audit'
 import { orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, conflict, notFound } from '../../http/errors'
+import { badRequest, conflict, forbidden, notFound } from '../../http/errors'
 import { periodInZone } from '../../payroll-period'
 import * as repo from './commissions.repository'
 import type { Earner, InvoiceRow, JobRow, RuleRow } from './commissions.repository'
@@ -121,8 +121,15 @@ export async function updateRule(
   id: string,
   input: CommissionRuleUpdate,
   meta: AuditMeta = {},
+  /* A caller who is not given pay may not change one employee's rule in any
+   * way: switching it off changes what that person is paid. */
+  { payHidden = false }: { payHidden?: boolean } = {},
 ): Promise<RuleRow> {
   const before = await loadRule(tx, id, true)
+  if (payHidden && before.employeeId) {
+    const message = 'Your role cannot see salaries, so it cannot change one employee’s commission.'
+    throw forbidden(message, { en: message, ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير عمولة موظف بعينه.' })
+  }
   const merged = {
     scope: input.scope ?? before.scope,
     service: input.service !== undefined ? input.service : before.service,

@@ -10,7 +10,7 @@ import { useCollection, queryKeys } from '@/data/useCollection'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { PartRow } from '@/data/repository'
-import { RepositoryError } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 import { replaceEstimateLines, type EstimateLineRow } from './api'
 
 /** The draft estimate's live line editor (P1-1, C2).
@@ -36,6 +36,10 @@ import { replaceEstimateLines, type EstimateLineRow } from './api'
 
 interface DraftLine {
   key: number
+  /** The stored line this row is; none until it has been saved. */
+  id?: string
+  /** The inspection finding this row was raised for, until it is saved. */
+  findingId?: string
   kind: 'part' | 'labour'
   desc: string
   /** The line's Arabic description as the server holds it (a canned job's
@@ -54,12 +58,14 @@ interface DraftLine {
 export interface EditableFinding {
   id: string
   item: string
+  itemAr?: string | null
   severity: string
 }
 
 function fromServer(rows: readonly EstimateLineRow[]): DraftLine[] {
   return rows.map((row, index) => ({
     key: index + 1,
+    id: row.id,
     kind: row.kind === 'labour' ? 'labour' : 'part',
     desc: row.description ?? '',
     descAr: row.descriptionAr ?? null,
@@ -77,14 +83,15 @@ export function DraftLinesEditor({
   estimateRef,
   serverRows,
   openFindings,
-  onSaved,
+  onDirtyChange,
 }: {
   estimateRef: string
   serverRows: readonly EstimateLineRow[]
   openFindings: readonly EditableFinding[]
-  onSaved: () => void
+  /** Told when unsaved edits appear or go. */
+  onDirtyChange: (dirty: boolean) => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const parts = useCollection('parts')
@@ -111,9 +118,14 @@ export function DraftLinesEditor({
     if (!dirty) setRows(fromServer(serverRows))
   }, [serverRows, dirty])
 
+  useEffect(() => {
+    onDirtyChange(dirty)
+    return () => onDirtyChange(false)
+  }, [dirty, onDirtyChange])
+
   const findingsPending = useMemo(() => {
-    const described = new Set(rows.map((row) => row.desc.trim()).filter(Boolean))
-    return openFindings.filter((finding) => !described.has(finding.item))
+    const raised = new Set(rows.map((row) => row.findingId))
+    return openFindings.filter((finding) => !raised.has(finding.id))
   }, [openFindings, rows])
 
   function update(key: number, patch: Partial<DraftLine>) {
@@ -144,7 +156,7 @@ export function DraftLinesEditor({
     touch()
     setRows((current) => [
       ...current,
-      { ...blank(current.length + 1, 'part'), desc: finding.item },
+      { ...blank(current.length + 1, 'part'), desc: finding.item, descAr: finding.itemAr ?? null, findingId: finding.id },
     ])
   }
 
@@ -152,7 +164,12 @@ export function DraftLinesEditor({
     touch()
     setRows((current) => [
       ...current,
-      ...findingsPending.map((finding, index) => ({ ...blank(current.length + 1 + index, 'part'), desc: finding.item })),
+      ...findingsPending.map((finding, index) => ({
+        ...blank(current.length + 1 + index, 'part'),
+        desc: finding.item,
+        descAr: finding.itemAr ?? null,
+        findingId: finding.id,
+      })),
     ])
   }
 
@@ -191,6 +208,8 @@ export function DraftLinesEditor({
     const submitted = revision.current
     try {
       await replaceEstimateLines(estimateRef, rows.map((row) => ({
+        ...(row.id ? { id: row.id } : {}),
+        ...(row.findingId ? { findingId: row.findingId } : {}),
         description: row.desc.trim(),
         ...(row.descAr?.trim() ? { descriptionAr: row.descAr.trim() } : {}),
         kind: row.kind,
@@ -201,12 +220,12 @@ export function DraftLinesEditor({
       if (revision.current === submitted) setDirty(false)
       await client.invalidateQueries({ queryKey: ['estimate-lines', estimateRef] })
       await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+      await client.invalidateQueries({ queryKey: queryKeys.all('inspectionFindings') })
       toast.show({ title: t('Lines saved'), description: t('The server re-priced the estimate.') })
-      onSaved()
     } catch (cause) {
       toast.show({
         title: t('Could not save the lines'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -277,7 +296,7 @@ export function DraftLinesEditor({
                 aria-label={row.kind === 'labour' ? t('Rate (SAR)') : t('Unit Price')}
               />
             </label>
-            <Button variant="ghost" size="sm" onClick={() => remove(row.key)} aria-label={`${t('Remove')}: ${row.desc || t('Description')}`}>
+            <Button variant="ghost" onClick={() => remove(row.key)} aria-label={`${t('Remove')}: ${row.desc || t('Description')}`}>
               <Icon name="Trash2" size={14} />
               {t('Remove')}
             </Button>
@@ -294,19 +313,19 @@ export function DraftLinesEditor({
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <Button variant="outline" size="sm" onClick={() => add('part')}>
+        <Button variant="outline" onClick={() => add('part')}>
           <Icon name="PackagePlus" size={14} />
           {t('Add part line')}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => add('labour')}>
+        <Button variant="outline" onClick={() => add('labour')}>
           <Icon name="Wrench" size={14} />
           {t('Add labour line')}
         </Button>
-        <Button variant="outline" size="sm" onClick={addAllFindings} disabled={findingsPending.length === 0}>
+        <Button variant="outline" onClick={addAllFindings} disabled={findingsPending.length === 0}>
           <Icon name="SearchCheck" size={14} />
           {t('Add recommended from inspection')}
         </Button>
-        <Button size="sm" onClick={() => void save()} disabled={saving || !dirty}>
+        <Button onClick={() => void save()} disabled={saving || !dirty}>
           <Icon name="Save" size={14} />
           {saving ? t('Saving...') : t('Save lines')}
         </Button>
@@ -320,12 +339,12 @@ export function DraftLinesEditor({
             const pending = findingsPending.some((row) => row.id === finding.id)
             return (
               <li key={finding.id} className="flex min-h-9 flex-wrap items-center gap-2.5">
-                <span className="min-w-0 flex-1 truncate text-[13px] text-body">{t(finding.item)}</span>
+                <span className="min-w-[7rem] flex-1 break-words text-[13px] text-body">{(rtl && finding.itemAr) || t(finding.item)}</span>
                 <span className="inline-flex h-6 items-center whitespace-nowrap rounded bg-orange-tint px-2 font-action text-xs font-semibold text-salis-orange-ink">
                   {t(finding.severity)}
                 </span>
                 {pending ? (
-                  <Button variant="ghost" size="sm" onClick={() => addFinding(finding)}>
+                  <Button variant="ghost" onClick={() => addFinding(finding)}>
                     <Icon name="Plus" size={14} />
                     {t('Add to estimate')}
                   </Button>

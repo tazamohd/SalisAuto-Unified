@@ -233,11 +233,14 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
         sql`select set_config('app.org_id', ${SEED.orgId}, true), set_config('app.scope', 'all', true), set_config('app.user_id', ${SEED.systemUserId}, true)`,
       )
       const rows = await tx.execute(
-        sql`select status, approved_by, customer_signed_at, customer_signature_channel, customer_signature_challenge_id
+        sql`select status, version, total_halalas::int as total_halalas, approved_by, customer_signed_at,
+                   customer_signature_channel, customer_signature_challenge_id
             from estimates where code = ${code}`,
       )
       return rows[0] as {
         status: string
+        version: number
+        total_halalas: number
         approved_by: string | null
         customer_signed_at: Date | null
         customer_signature_channel: string | null
@@ -265,6 +268,8 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
 
     const signed = await post(mockApp, `/estimates/${target.code}/customer-sign`, advisor, {
       challengeId,
+      version: before.version,
+      totalHalalas: before.total_halalas,
       signatureShape: 'typed',
       fullName: 'Abdullah Al-Otaibi',
       consent: true,
@@ -308,8 +313,11 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
 
     /* The challenge was never verified, so a signature sent against it is
      * refused and leaves nothing behind. */
+    const shown = await signatureOf(target.code)
     const signed = await post(mockApp, `/estimates/${target.code}/customer-sign`, advisor, {
       challengeId,
+      version: shown.version,
+      totalHalalas: shown.total_halalas,
       signatureShape: 'drawn',
       signatureSvgPath: 'M8 36 C 14 18, 24 44, 40 14',
     })

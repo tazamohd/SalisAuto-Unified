@@ -48,6 +48,7 @@ import { syncPaymentState } from '../../accounting/document-postings'
 import { matchLineAgainstEntries } from '../../accounting/reconcile'
 import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
+import { orgDay } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, forbidden, notFound, ruleViolated, versionConflict } from '../../http/errors'
@@ -76,10 +77,8 @@ export function billWriter() {
   return found
 }
 
-/** Today in Riyadh, `YYYY-MM-DD`. The aging question — "how late is this
- *  bill?" — is asked in the workshop's own calendar, which observes no
- *  daylight saving; UTC would move every bill a day late for three hours each
- *  evening. */
+/** Today in Riyadh, `YYYY-MM-DD`: the latest day a supplier payment may be
+ *  dated. The Accounts Payable pay form bounds its date by the same day. */
 export function riyadhToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Riyadh',
@@ -87,11 +86,6 @@ export function riyadhToday(now: Date = new Date()): string {
     month: '2-digit',
     day: '2-digit',
   }).format(now)
-}
-
-/** Today in UTC, the date every other posting route stamps an action with. */
-function utcToday(): string {
-  return new Date().toISOString().slice(0, 10)
 }
 
 /** By id or by code (`BILL-2026-0001`), live rows only, in the caller's tenant
@@ -102,6 +96,11 @@ export async function loadBill(tx: Tx, ref: string, options: { forUpdate?: boole
   return row
 }
 
+const EDITED_BY_POSTER = {
+  en: 'The person who edited this bill cannot also post it.',
+  ar: 'لا يمكن لمن عدّل هذه الفاتورة أن يرحّلها أيضًا. يجب أن يرحّلها شخص آخر.',
+}
+
 /** Refuses the post when `principal` ever edited this draft. The recorder and
  *  last-editor columns are checked by the caller; this is the audit-trail half
  *  that sees an edit a later edit overwrote. 403 forbidden, the status
@@ -109,7 +108,7 @@ export async function loadBill(tx: Tx, ref: string, options: { forUpdate?: boole
  *  RLS, org-scoped: the read cannot see another tenant's rows. */
 async function requireNotAnEditor(tx: Tx, principal: Principal, billId: string): Promise<void> {
   if (await repo.hasEditedBill(tx, billId, principal.userId)) {
-    throw forbidden('The person who edited this bill cannot also post it.')
+    throw forbidden(EDITED_BY_POSTER.en, EDITED_BY_POSTER)
   }
 }
 
@@ -327,11 +326,10 @@ export async function payBill(
   /* ── a6-defects/minors ──
    * The paid-on date is bounded by the bill's own date and today, both
    * inclusive, checked under the bill lock before anything is written (422
-   * rule_violated, field `paidOn`). "Today" is the workshop's Riyadh
-   * calendar date — the same clock the aging summary asks "how late is it?"
-   * on — and the default is that date too: a UTC default would be
-   * yesterday between midnight and 03:00 in Riyadh, and would refuse a
-   * same-day bill paid in that window. Riyadh's date is never behind UTC's,
+   * rule_violated, field `paidOn`). "Today" is the Riyadh calendar date, the
+   * day the pay form bounds its date by, and the default is that date too: a
+   * UTC default would be yesterday between midnight and 03:00 in Riyadh, and
+   * would refuse a same-day bill paid in that window. Riyadh's date is never behind UTC's,
    * so nothing the old UTC default accepted is refused. */
   const today = riyadhToday()
   const paidOn = input.paidOn ?? today
@@ -498,9 +496,10 @@ export async function voidBill(
      * whose posting moved nothing has nothing to mirror, and postOnce
      * posts nothing. */
     const posted = await repo.postedBillLines(tx, before.id)
+    const voidedOn = await orgDay(tx, after.orgId)
     await postOnce(tx, principal, {
       journal: 'BILL',
-      entryDate: utcToday(),
+      entryDate: voidedOn,
       ref: after.code,
       narration: `Supplier bill ${after.code} voided: ${input.reason}`,
       source: 'supplier_bill_void',
@@ -509,8 +508,8 @@ export async function voidBill(
        * it reverses; its lines keep the original's partner. */
       moveType: 'in_refund',
       partnerId: await partnerIdFor(tx, { orgId: after.orgId, supplierId: after.supplierId }),
-      invoiceDate: utcToday(),
-      invoiceDateDue: utcToday(),
+      invoiceDate: voidedOn,
+      invoiceDateDue: voidedOn,
       reversedEntryId: await postedEntryIdOf(tx, 'supplier_bill', before.id),
       lines: posted.map((line) => ({
         accountId: line.accountId,
@@ -542,9 +541,12 @@ export async function voidBill(
  *  paid; a draft is not yet owed and a paid or void bill no longer is. The
  *  balance is gross − paid. These are BILLS outstanding, not the 2000 ledger
  *  balance, which also carries receipts not yet billed and approved
- *  expenses. */
-export async function payablesSummary(tx: Tx, asOf: string) {
+ *  expenses. With no `asOf` it is taken on the organization's own day, as the
+ *  aging report is: Accounts Payable shows the two together. */
+export async function payablesSummary(tx: Tx, orgId: string, asOfDay?: string) {
+  const asOf = asOfDay ?? (await orgDay(tx, orgId))
   return {
+    asOf,
     totals: await repo.payablesTotals(tx, asOf),
     byBucket: await repo.payablesByBucket(tx, asOf),
   }

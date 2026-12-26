@@ -213,7 +213,7 @@ function checkGroup(page: Page, item: string) {
 }
 
 /** The severity the server holds for one check on this card. The board's
- *  severity ladder is plain buttons with no checked state, so the row the
+ *  severity chips only say which is pressed, so the row the
  *  server stored is what proves the choice. */
 async function findingSeverity(request: APIRequestContext, token: string, jobUlid: string, item: string): Promise<string | undefined> {
   // The generic router's filter syntax is `filter[field]=`; a bare `?jobCardId=`
@@ -232,7 +232,7 @@ async function markRestOk(page: Page, failed: string) {
   for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
     const group = groups.nth(index)
     if ((await group.getAttribute('aria-label'))?.startsWith(`${failed} — `)) continue
-    const pass = group.getByRole('radio', { name: 'Pass', exact: true })
+    const pass = group.getByRole('radio', { name: 'OK', exact: true })
     if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
     await expect(pass).toHaveAttribute('aria-checked', 'true')
   }
@@ -315,12 +315,12 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')
 
-      /* ---- Inspection: the brake discs fail, urgently. The ported board
-       *      records Pass / Fail / N/A per check and, under a Fail, the
-       *      severity ladder. */
+      /* ---- Inspection: the brake discs need repair, urgently. The board
+       *      records OK / Monitor / Needs repair per check and, under the
+       *      last, how urgent it is. */
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
-      const failed = checkGroup(advisor, failedCheck).getByRole('radio', { name: 'Fail', exact: true })
+      const failed = checkGroup(advisor, failedCheck).getByRole('radio', { name: 'Needs repair', exact: true })
       await failed.click()
       await expect(failed).toHaveAttribute('aria-checked', 'true')
       await advisor.getByRole('button', { name: 'Urgent', exact: true }).click()
@@ -341,7 +341,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       // The estimate waits on the finding under review: the server refuses.
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       await markRestOk(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
+      await advisor.getByRole('button', { name: 'Build estimate' }).click()
       await expect(advisor.getByRole('alert').filter({ hasText: 'The server refused this' })).toBeVisible()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')
@@ -356,7 +356,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await advisor.goto(`/job-card-detail?id=${encodeURIComponent(code)}`)
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await markRestOk(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
+      await advisor.getByRole('button', { name: 'Build estimate' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectCardAt(advisor, managerToken, code, 'estimate')
 
@@ -385,7 +385,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       // The approval link, from the estimate's customer-approval panel.
       await advisor.goto(`/workshop-estimate?id=${encodeURIComponent(code)}`)
       await expect(advisor.getByRole('cell', { name: 'Front brake discs' })).toBeVisible()
-      await advisor.getByRole('combobox', { name: 'Send by' }).selectOption('sms')
+      await advisor.getByRole('radio', { name: 'SMS' }).click()
       await advisor.getByRole('button', { name: 'Send approval link' }).click()
       const linkField = advisor.getByRole('textbox', { name: 'Approval link' })
       await expect(linkField).toHaveValue(/token=/)
@@ -399,7 +399,23 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await customerPage.goto(`/estimate-approval?token=${encodeURIComponent(token)}`)
       await expect(customerPage.getByText('Front brake discs')).toBeVisible()
       await expect(customerPage.getByText('Brake pads')).toBeVisible()
-      await customerPage.getByRole('tab', { name: 'Type' }).click()
+      // What the inspection found, on the line it was released to: the job
+      // number, the urgency, the advisor's words, and the photo itself.
+      await expect(customerPage.getByText(code)).toBeVisible()
+      await expect(customerPage.getByText('Critical', { exact: true })).toHaveCount(1)
+      await expect(
+        customerPage.getByText('“The front discs are scored and should be replaced with the pads.”'),
+      ).toBeVisible()
+      const photo = customerPage.getByRole('img', { name: /^Inspection photo · Brake Discs/ })
+      await expect(photo).toBeVisible()
+      expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth), 'the photo is drawn').toBeGreaterThan(0)
+      const publicEstimate = `/api/v1/public/estimates/${encodeURIComponent(token)}`
+      const opened = (await (await customerPage.request.get(publicEstimate)).json()) as {
+        lines: { findings: { photoIds: string[] }[] }[]
+      }
+      const photoUrl = `${publicEstimate}/photos/${opened.lines.flatMap((l) => l.findings.flatMap((f) => f.photoIds))[0]}`
+      expect((await customerPage.request.get(photoUrl)).status(), 'the photo while the link is open').toBe(200)
+      await customerPage.getByRole('tab', { name: 'Type your name' }).click()
       await customerPage.getByRole('textbox', { name: 'Full name' }).fill(customerName)
       await customerPage.getByLabel('I confirm my typed name is my legally binding signature.').check()
       const logOffset = statSync(logPath).size
@@ -412,6 +428,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await customerPage.getByRole('radio', { name: /^Approve/ }).check()
       await customerPage.getByRole('button', { name: /^Approve/ }).click()
       await expect(customerPage.getByText('Estimate accepted')).toBeVisible()
+      expect((await customerPage.request.get(photoUrl)).status(), 'the photo once the link is used').toBe(410)
 
       // Signed by the customer, not yet approved by the shop: the card waits.
       await expectCardAt(advisor, managerToken, code, 'estimate')
@@ -454,14 +471,14 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       /* ---- QC, passed by the QC inspector (`jobcards:a` without `e`). */
       const qc = await as(QC)
       await qc.goto(`/workshop-qc?id=${encodeURIComponent(code)}`)
-      for (const check of ['Repair Verified', 'Fluids Topped', 'Test Drive', 'Cleaned', 'Final Inspection', 'Documents Ready']) {
-        const ok = qc.getByRole('radiogroup', { name: check, exact: true }).getByRole('radio', { name: /^OK\b/ })
-        await ok.click()
-        await expect(ok).toHaveAttribute('aria-checked', 'true')
+      for (const check of ['All repair items verified', 'Fluids topped up', 'Road test passed', 'No warning lights on dash', 'Service reminder reset', 'Vehicle cleaned inside & out', 'Old parts bagged for customer']) {
+        await qc.getByRole('checkbox', { name: check, exact: true }).check()
       }
-      await expect(qc.getByText('6/6', { exact: true })).toBeVisible()
+      await expect(qc.getByText('7 / 7', { exact: true })).toBeVisible()
+      await qc.getByLabel('Distance').fill('6.4')
+      await qc.getByLabel('Notes').fill('No squeal under braking')
       await qc.getByRole('button', { name: 'Approve QC' }).click()
-      await expect(qc).toHaveURL(/\/workshop-signature\?id=/)
+      await expect(qc).toHaveURL(/\/workshop-delivery\?id=/)
       await expectCardAt(manager, managerToken, code, 'delivery')
 
       /* ---- Accountant: the invoice raised and issued at the delivery desk;
@@ -495,18 +512,18 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
 
       /* ---- Advisor: the customer signs for the car; paid and signed off, the
        *      card closes by itself. */
-      await advisor.getByRole('button', { name: 'Capture Signature' }).click()
-      await expect(advisor).toHaveURL(/\/workshop-signature\?id=/)
-      const pad = advisor.locator('canvas[aria-label="Sign Below"]')
+      const pad = advisor.getByRole('application', { name: /Sign here/ })
+      await pad.scrollIntoViewIfNeeded()
       const box = (await pad.boundingBox())!
       await advisor.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.6)
       await advisor.mouse.down()
       await advisor.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.3, { steps: 8 })
       await advisor.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.65, { steps: 8 })
       await advisor.mouse.up()
-      await advisor.getByText('I authorize the work described above and accept the total amount.').click()
+      await expect(advisor.getByText('I confirm I received the vehicle in good condition')).toBeVisible()
       await advisor.getByRole('button', { name: 'Confirm Signature' }).click()
-      await expect(advisor).toHaveURL(/\/workshop-delivery\?id=/)
+      // Signed in place: the pad gives way to the signature it saved.
+      await expect(advisor.getByRole('img', { name: 'Customer signature' })).toBeVisible()
       await expectCardAt(advisor, managerToken, code, 'closed')
 
       /* ---- Arabic: the closed card reads closed, right to left. Its own

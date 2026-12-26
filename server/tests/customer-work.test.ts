@@ -1,6 +1,6 @@
 /** The customer's work cards (Phase 7, customer side): `GET /customer-app/work`,
- *  `POST /customer-app/work/:id/approval-link` and
- *  `POST /customer-app/invoices/:id/pay-online`.
+ *  `POST /customer-app/work/:id/approval-link`. Paying an invoice is
+ *  `customer-card-payments.test.ts`.
  *
  *  Two customers of one workshop are played off against each other, because a
  *  different tenant is already covered by `isolation.test.ts`. Each isolation
@@ -10,11 +10,25 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import type { CustomerGatePassResponse, CustomerWorkResponse } from '@salis/contract'
-import { ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE } from '@salis/contract'
+import type { CustomerGatePassResponse, CustomerWorkResponse, CustomerWorkTracking } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { customers, estimates, gatePasses, invoices, jobCards, users } from '../src/db/schema'
+import {
+  approvalLinks,
+  auditLog,
+  branches,
+  customers,
+  estimateLines,
+  estimates,
+  gatePasses,
+  inspectionFindings,
+  inspectionMedia,
+  invoices,
+  jobCards,
+  serviceBays,
+  technicians,
+  users,
+} from '../src/db/schema'
 import { startHarness, SEED, type Harness } from './harness'
 
 let harness: Harness
@@ -256,23 +270,236 @@ describe('POST /customer-app/work/:id/approval-link', () => {
   })
 })
 
-describe('POST /customer-app/invoices/:id/pay-online', () => {
-  it('refuses with the localized not-configured message and takes no payment', async () => {
-    const res = await call('POST', `/customer-app/invoices/${ahmed.owingInvoice}/pay-online`, await asAhmed())
-    expect(res.statusCode, res.body).toBe(503)
-    const body = res.json() as { error: { code: string; messages?: { en: string; ar: string } } }
-    expect(body.error.code).toBe('external_dependency_unavailable')
-    expect(body.error.messages).toEqual(ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE)
-    const [row] = await plane((tx) => tx.select({ paid: invoices.paidHalalas }).from(invoices).where(eq(invoices.id, ahmed.owingInvoice)))
-    expect(row!.paid).toBe(5_000)
+describe('GET /customer-app/work/:id', () => {
+  const at = (minute: number) => new Date(Date.UTC(2026, 9, 24, 6, minute))
+  const STAFF_WORDS = ['SECRET-NOTE', 'SECRET-SPECIALTY', 'SECRET-REASON', 'SECRET-UNRELEASED', 'SECRET-SUPERVISOR', 'SECRET-DRAFT']
+  let tracked = ''
+  let releasedPhoto = ''
+  let hiddenPhoto = ''
+  let addedEstimate = ''
+  let advisorId = ''
+
+  async function estimate(code: string, status: string, totalHalalas: number, lines: [string, string, 'labour' | 'part'][]) {
+    const id = ulid()
+    await plane(async (tx) => {
+      await tx.insert(estimates).values({
+        id,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        code,
+        jobCardId: tracked,
+        customerId: ahmed.customerId,
+        customerName: 'Ahmed Al-Rashid',
+        vehicleLabel: 'Toyota Camry 2022',
+        subtotalHalalas: totalHalalas,
+        taxHalalas: 0,
+        totalHalalas,
+        status,
+        submittedBy: SEED.systemUserId,
+      })
+      await tx.insert(estimateLines).values(
+        lines.map(([description, descriptionAr, kind], sort) => ({
+          id: ulid(),
+          orgId: SEED.orgId,
+          branchId: SEED.mainBranchId,
+          estimateId: id,
+          description,
+          descriptionAr,
+          kind,
+          qty: 1,
+          unitPriceHalalas: 1_000,
+          sort,
+        })),
+      )
+    })
+    return id
+  }
+
+  async function finding(item: string, severity: string, releasedOnto: string | null): Promise<string> {
+    const id = ulid()
+    const photoId = ulid()
+    await plane(async (tx) => {
+      await tx.insert(inspectionFindings).values({
+        id,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        jobCardId: tracked,
+        category: 'Brakes',
+        item,
+        itemAr: 'الفرامل',
+        severity,
+        internalNote: 'SECRET-NOTE',
+        customerNote: 'Worn.',
+        ...(releasedOnto
+          ? {
+              estimateLineId: releasedOnto,
+              reviewStatus: 'advisor_released',
+              checkRequestedBy: advisorId,
+              checkRequestedAt: at(20),
+              supervisorDecidedBy: advisorId,
+              supervisorDecidedAt: at(21),
+              supervisorNote: 'SECRET-SUPERVISOR',
+              advisorReleasedBy: advisorId,
+              advisorReleasedAt: at(22),
+              customerPriceHalalas: 10_000,
+            }
+          : {}),
+      })
+      await tx.insert(inspectionMedia).values({
+        id: photoId,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        jobCardId: tracked,
+        findingId: id,
+        kind: 'photo',
+        stage: 'before',
+        storageKey: `test/${photoId}`,
+        mimeType: 'image/png',
+        sizeBytes: 1,
+      })
+    })
+    return photoId
+  }
+
+  const track = async (bearer: string, id = tracked) => call('GET', `/customer-app/work/${id}`, bearer)
+  const body = async () => (await track(await asAhmed())).json() as CustomerWorkTracking
+
+  beforeAll(async () => {
+    const [advisor] = await plane((tx) => tx.select({ id: users.id }).from(users).where(eq(users.role, 'advisor')).limit(1))
+    advisorId = advisor!.id
+    await plane((tx) => tx.update(users).set({ name: 'Khalid Al-Omari', branchId: SEED.mainBranchId }).where(eq(users.id, advisorId)))
+
+    const bayId = ulid()
+    const technicianId = ulid()
+    tracked = await job(ahmed.customerId, 'Ahmed Al-Rashid', 'P7-A-TRACK', 'repair')
+    await plane(async (tx) => {
+      await tx.update(branches).set({ phone: '+966 11 234 5678' }).where(eq(branches.id, SEED.mainBranchId))
+      await tx.insert(serviceBays).values({ id: bayId, orgId: SEED.orgId, branchId: SEED.mainBranchId, code: 'P7-BAY', name: 'Bay 1', nameAr: 'منصة 1', notes: 'SECRET-NOTE' })
+      await tx.insert(technicians).values({ id: technicianId, orgId: SEED.orgId, branchId: SEED.mainBranchId, name: 'Saeed Al-Zahrani', specialty: 'SECRET-SPECIALTY' })
+      await tx.update(jobCards).set({ bayId, assignedTechId: technicianId, createdAt: at(0), odometerKm: 48_200, fuelEighths: 4, promisedAt: at(59) }).where(eq(jobCards.id, tracked))
+      const move = (from: string, to: string, minute: number, actorId = advisorId) => ({
+        id: ulid(),
+        orgId: SEED.orgId,
+        actorId,
+        action: 'transition',
+        entity: 'job_card',
+        entityId: tracked,
+        before: { stage: from },
+        after: { stage: to },
+        reason: 'SECRET-REASON',
+        ts: at(minute),
+      })
+      /* Checked, sent back once from the quality check: the repair is on its
+       * second visit, and the quality check has yet to be passed. */
+      await tx.insert(auditLog).values([
+        move('checkin', 'inspection', 10),
+        move('inspection', 'estimate', 30),
+        move('estimate', 'repair', 40),
+        move('repair', 'qc', 45),
+        move('qc', 'repair', 50),
+      ])
+    })
+    await estimate('P7-EST-OK', 'approved', 154_675, [
+      ['Periodic service', 'صيانة دورية', 'labour'],
+      ['Oil filter', 'فلتر زيت', 'part'],
+    ])
+    await estimate('P7-EST-DRAFT', 'draft', 99_900, [['SECRET-DRAFT', 'مسودة', 'labour']])
+    addedEstimate = await estimate('P7-EST-ADD', 'sent', 40_000, [['Rear brake pads', 'فحمات خلفية', 'part']])
+    const [line] = await plane((tx) => tx.select({ id: estimateLines.id }).from(estimateLines).where(eq(estimateLines.estimateId, addedEstimate)))
+    releasedPhoto = await finding('Front brakes', 'unsafe', line!.id)
+    hiddenPhoto = await finding('SECRET-UNRELEASED', 'unsafe', null)
+    const issued = await call('POST', `/estimates/${addedEstimate}/issue-approval-link`, await harness.token('advisor', { sub: advisorId }))
+    if (issued.statusCode !== 201) throw new Error(`could not issue the link: ${issued.body}`)
   })
 
-  it('is a 404 for another customer\'s invoice and a 409 for a settled one', async () => {
-    expect((await call('POST', `/customer-app/invoices/${fatima.invoice}/pay-online`, await asAhmed())).statusCode).toBe(404)
-    expect((await call('POST', `/customer-app/invoices/${ahmed.paidInvoice}/pay-online`, await asAhmed())).statusCode).toBe(409)
+  it('follows the job stage by stage, with what the workshop recorded and released', async () => {
+    const res = await track(await asAhmed())
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({
+      jobCardId: tracked,
+      code: 'P7-A-TRACK',
+      stage: 'repair',
+      promisedAt: at(59).toISOString(),
+      etaAt: null,
+      branch: { phone: '+966 11 234 5678' },
+      bay: { name: 'Bay 1', nameAr: 'منصة 1' },
+      advisor: { name: 'Khalid Al-Omari' },
+      technician: { name: 'Saeed Al-Zahrani' },
+      checkIn: { odometerKm: 48_200, fuelEighths: 4 },
+      stages: [
+        { stage: 'checkin', startedAt: at(0).toISOString(), finishedAt: at(10).toISOString() },
+        { stage: 'inspection', startedAt: at(10).toISOString(), finishedAt: at(30).toISOString() },
+        { stage: 'estimate', startedAt: at(30).toISOString(), finishedAt: at(40).toISOString() },
+        { stage: 'repair', startedAt: at(50).toISOString(), finishedAt: null },
+      ],
+      inspection: {
+        releasedFindings: 1,
+        criticalFindings: 1,
+        photos: [{ id: releasedPhoto, item: 'Front brakes', itemAr: 'الفرامل' }],
+      },
+      approved: { totalHalalas: 154_675, work: [{ description: 'Periodic service', descriptionAr: 'صيانة دورية' }] },
+      waiting: {
+        estimateCode: 'P7-EST-ADD',
+        totalHalalas: 40_000,
+        items: [{ description: 'Rear brake pads', descriptionAr: 'فحمات خلفية' }],
+      },
+    })
   })
 
-  it('refuses staff with 403', async () => {
-    expect((await call('POST', `/customer-app/invoices/${ahmed.owingInvoice}/pay-online`, await harness.token('advisor'))).statusCode).toBe(403)
+  it('sends no staff note, no unreleased finding or photo, no reason and no draft estimate', async () => {
+    const res = await track(await asAhmed())
+    for (const words of STAFF_WORDS) expect(res.body).not.toContain(words)
+    expect(res.body).not.toContain(hiddenPhoto)
+    expect((await call('GET', `/inspection-media/${hiddenPhoto}/file`, await asAhmed())).statusCode).toBe(404)
+  })
+
+  it('is a 404 for another customer of the workshop and for a customer of another one', async () => {
+    expect((await track(await asFatima())).statusCode).toBe(404)
+    const stranger = await harness.token('customer', { orgId: ulid(), branchId: ulid(), customerId: ahmed.customerId, sub: ahmed.userId })
+    expect((await track(stranger)).statusCode).toBe(404)
+    expect((await track(await asAhmed(), ulid())).statusCode).toBe(404)
+  })
+
+  it('names and gives the phone of the branch the car is at, when the customer is registered at another', async () => {
+    const elsewhere = ulid()
+    const away = await job(ahmed.customerId, 'Ahmed Al-Rashid', 'P7-A-AWAY', 'repair')
+    await plane(async (tx) => {
+      await tx.insert(branches).values({ id: elsewhere, orgId: SEED.orgId, name: 'Olaya Branch', nameAr: 'فرع العليا', phone: '+966 11 765 4321' })
+      await tx.update(jobCards).set({ branchId: elsewhere }).where(eq(jobCards.id, away))
+    })
+    const [registered] = await plane((tx) => tx.select({ branchId: customers.branchId }).from(customers).where(eq(customers.id, ahmed.customerId)))
+    expect(registered!.branchId).not.toBe(elsewhere)
+
+    /* `r_branch` holds a customer's jobs to the branch in their login, so the
+     * login is the one at the car's branch. */
+    const bearer = await harness.token('customer', { customerId: ahmed.customerId, sub: ahmed.userId, branchId: elsewhere })
+    const res = await track(bearer, away)
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ branch: { name: 'Olaya Branch', nameAr: 'فرع العليا', phone: '+966 11 765 4321' }, technician: null })
+  })
+
+  it('refuses staff, and a job id that is not one', async () => {
+    expect((await track(await harness.token('advisor'))).statusCode).toBe(403)
+    expect((await track(await harness.token('technician'))).statusCode).toBe(403)
+    expect((await track(await asAhmed(), 'P7-A-TRACK')).statusCode).toBe(400)
+  })
+
+  it('lets the customer answer work found during the repair, still in the advisor\'s name', async () => {
+    const list = (await call('GET', '/customer-app/work', await asAhmed())).json() as CustomerWorkResponse
+    expect(list.cards.find((card) => card.jobCardId === tracked)?.approval?.estimateCode).toBe('P7-EST-ADD')
+
+    const res = await call('POST', `/customer-app/work/${tracked}/approval-link`, await asAhmed())
+    expect(res.statusCode, res.body).toBe(201)
+    const token = new URL((res.json() as { path: string }).path, 'http://x').searchParams.get('token')!
+    const page = await harness.app.inject({ method: 'GET', url: `/api/v1/public/estimates/${encodeURIComponent(token)}` })
+    expect(page.json()).toMatchObject({ estimate: { code: 'P7-EST-ADD' }, advisor: { name: 'Khalid Al-Omari' } })
+    expect((await body()).advisor).toEqual({ name: 'Khalid Al-Omari' })
+  })
+
+  it('stops offering an estimate the advisor changed and has not sent again', async () => {
+    const [link] = await plane((tx) => tx.select({ version: approvalLinks.estimateVersion }).from(approvalLinks).where(eq(approvalLinks.estimateId, addedEstimate)).limit(1))
+    await plane((tx) => tx.update(estimates).set({ version: link!.version + 1 }).where(eq(estimates.id, addedEstimate)))
+    expect((await body()).waiting).toBeNull()
+    expect((await call('POST', `/customer-app/work/${tracked}/approval-link`, await asAhmed())).statusCode).toBe(409)
   })
 })

@@ -9,15 +9,12 @@
  *      tsx scripts/migrate.ts --reset    drop and recreate the public schema
  */
 import { drizzle } from 'drizzle-orm/postgres-js'
-import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import { sql } from 'drizzle-orm'
 import postgres from 'postgres'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { loadEnv } from '../src/env'
-import { MIGRATIONS_FOLDER, reconcileJournalTimestamps } from './migration-journal'
-
-const migrationsFolder = MIGRATIONS_FOLDER
+import { applyMigrations, reconcileJournalTimestamps } from './migration-journal'
 
 function appRoleFrom(url: string): { role: string; password: string | null } {
   const parsed = new URL(url)
@@ -40,6 +37,13 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
   const db = drizzle(client)
 
   try {
+    /* Drizzle reads what is recorded before it locks anything, so two runs
+     * against one database could apply, and record, the same migration twice.
+     * The second waits here and then finds nothing to do. The key is not
+     * deploy-migrate's: that one is held on another connection while this
+     * runs. Released when the connection closes, below. */
+    await client`select pg_advisory_lock(hashtext('salis:migrate'))`
+
     if (options.reset) {
       await db.execute(sql`drop schema if exists drizzle cascade`)
       await db.execute(sql`drop schema public cascade`)
@@ -50,7 +54,7 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
      * the journal first, so nothing is skipped or run twice
      * (scripts/migration-journal.ts). */
     await reconcileJournalTimestamps(client)
-    await migrate(db, { migrationsFolder })
+    await applyMigrations(client)
 
     const { role, password } = appRoleFrom(config.DATABASE_URL)
     const isSameRole = new URL(adminUrl).username === role

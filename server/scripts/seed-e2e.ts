@@ -148,10 +148,11 @@ const E2E_BAYS = [
   { id: e2eId('BA', 3), code: 'E2E-B3', name: 'Bay 3', nameAr: 'مسار 3', kind: 'wash' },
 ] as const
 
+/** Two with a time and a price, and one nobody has set either for. */
 const E2E_SERVICES = [
-  { id: e2eId('SV', 1), icon: 'wrench', label: 'E2E Maintenance' },
-  { id: e2eId('SV', 2), icon: 'search', label: 'E2E Diagnostics' },
-  { id: e2eId('SV', 3), icon: 'disc', label: 'E2E Tire Service' },
+  { id: e2eId('SV', 1), icon: 'Wrench', label: 'E2E Maintenance', labelAr: 'صيانة تجريبية', durationMins: 60, priceHalalas: 45000 },
+  { id: e2eId('SV', 2), icon: 'SearchCheck', label: 'E2E Diagnostics', labelAr: 'تشخيص تجريبي', durationMins: 30, priceHalalas: 18050 },
+  { id: e2eId('SV', 3), icon: 'CircleDot', label: 'E2E Tire Service', labelAr: null, durationMins: null, priceHalalas: null },
 ] as const
 
 /** Seeds (or re-seeds) the e2e organization inside one platform-scoped
@@ -201,10 +202,11 @@ export async function seedE2e(tx: Tx, passwordHash: string | null): Promise<void
   }
 
   for (const service of E2E_SERVICES) {
+    const { id, ...offered } = service
     await tx
       .insert(s.services)
-      .values({ id: service.id, ...base, icon: service.icon, label: service.label })
-      .onConflictDoUpdate({ target: s.services.id, set: { icon: service.icon, label: service.label } })
+      .values({ id, ...base, ...offered })
+      .onConflictDoUpdate({ target: s.services.id, set: offered })
   }
 
   for (const customer of E2E_CUSTOMERS) {

@@ -10,11 +10,14 @@ export function readStored(key: string): string | null {
   }
 }
 
-export function writeStored(key: string, value: string): void {
+/** Whether the value was kept. Storage that is full or switched off leaves the
+ *  session working; only a caller that tells the user "saved" needs to know. */
+export function writeStored(key: string, value: string): boolean {
   try {
     window.localStorage.setItem(key, value)
+    return true
   } catch {
-    /* storage unavailable — the session still works, it just won't persist */
+    return false
   }
 }
 

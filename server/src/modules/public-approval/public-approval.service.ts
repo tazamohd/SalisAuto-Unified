@@ -11,13 +11,13 @@
  *  `routes/public-approval.ts`.
  */
 import { ulid } from 'ulid'
-import type { ApprovalLinkSign } from '@salis/contract'
+import type { ApprovalLinkSign, InspectionMeasurement } from '@salis/contract'
 import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Database } from '../../db/client'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import {
   LinkExpired,
   LinkNotFound,
@@ -30,6 +30,8 @@ import {
   publicPrincipal,
   type LoadedLink,
 } from '../../services/approval-link-service'
+import { unlinkFindings } from '../estimates/estimates.service'
+import { ESTIMATE_CHANGED } from '../estimates/refusals'
 import * as repo from './public-approval.repository'
 import type { EstimateLineRow, EstimatePatch, EstimateRow } from './public-approval.repository'
 
@@ -138,9 +140,10 @@ export async function quote(tx: Tx, estimateId: string, acceptedLineIds: string[
 
 /* ---------------------------------------------------------- GET estimate */
 
-/** The estimate, lines, customer, vehicle, advisor and the link's expiry, for
- *  the approval page to render. */
-export async function approvalPage(tx: Tx, link: LoadedLink) {
+/** The estimate, its lines with the released findings behind them, the job
+ *  number, customer, vehicle, advisor and the link's expiry, for the approval
+ *  page to render. */
+export async function approvalPage(tx: Tx, principal: Principal, link: LoadedLink) {
   const est = await repo.findEstimateForPage(tx, link.estimateId)
   if (!est) throw notFound('Estimate')
 
@@ -148,17 +151,30 @@ export async function approvalPage(tx: Tx, link: LoadedLink) {
 
   /* `lineTotalHalalas` is `qty * unitPriceHalalas`, computed here so the
    * browser never sums. Integer halalas, no rounding surprise. */
-  const linesWithTotals = lines.map((line) => ({
-    ...line,
-    lineTotalHalalas: line.qty * line.unitPriceHalalas,
-    urgency: undefined,
-    note: null,
-    noteAr: null,
-  }))
+  const { jobCode, findingsByLine } = await workBehind(tx, principal, link, {
+    jobCardId: est.jobCardId,
+    lineIds: lines.map((line) => line.id),
+  })
+  const linesWithTotals = lines.map((line) => {
+    const findings = findingsByLine.get(line.id) ?? []
+    return {
+      ...line,
+      lineTotalHalalas: line.qty * line.unitPriceHalalas,
+      urgency: urgencyOf(findings.map((finding) => finding.severity)),
+      findings: findings.map(({ id, item, itemAr, customerNote, measurements, photoIds }) => ({
+        id,
+        item,
+        itemAr,
+        note: customerNote,
+        measurements: measurements as InspectionMeasurement[],
+        photoIds,
+      })),
+    }
+  })
 
   const customer = est.customerId
     ? await repo.findCustomer(tx, est.customerId)
-    : { name: est.customerName, phone: null }
+    : { name: est.customerName }
 
   const vehicle = est.vehicleId
     ? await repo.findVehicle(tx, est.vehicleId)
@@ -181,11 +197,11 @@ export async function approvalPage(tx: Tx, link: LoadedLink) {
       totalHalalas: est.totalHalalas,
       notes: est.notes,
       validUntil: est.validUntil ? est.validUntil.toISOString() : null,
+      jobCode,
     },
-    customer: {
-      name: customer?.name ?? est.customerName,
-      phone: customer?.phone ?? null,
-    },
+    /* No phone: the link is the only credential and links get forwarded. The
+     * OTP step returns the number masked, which is all the page shows. */
+    customer: { name: customer?.name ?? est.customerName },
     vehicle: {
       label: vehicle?.makeModel ?? est.vehicleLabel,
       plate: vehicle?.plate ?? null,
@@ -195,6 +211,67 @@ export async function approvalPage(tx: Tx, link: LoadedLink) {
     hoursLeft,
     expiresAt: expiresAt.toISOString(),
   }
+}
+
+export type LineUrgency = 'critical' | 'due' | 'advisory'
+
+/** How urgent a line is, from the worst finding behind it. A line with no
+ *  released finding was never judged, so it has no urgency rather than a mild
+ *  one. */
+function urgencyOf(severities: readonly string[]): LineUrgency | null {
+  if (severities.length === 0) return null
+  if (severities.some((severity) => severity === 'unsafe' || severity === 'urgent')) return 'critical'
+  return severities.includes('attention') ? 'due' : 'advisory'
+}
+
+/** Who the server reads the findings as: its own system actor, held to the
+ *  link's org and branch. */
+function findingsReader(link: LoadedLink): Principal {
+  return { ...systemPrincipal(link.orgId, 'public-approval'), branchId: link.branchId, scope: 'branch' }
+}
+
+/** One inspection photo's stored file, for the holder of this link. Anything
+ *  that is not a released finding's photo on this estimate is a plain 404,
+ *  whatever else it may be. */
+export async function photoFile(tx: Tx, link: LoadedLink, photoId: string) {
+  await applyTenantContext(tx, findingsReader(link))
+  const file = await repo.findPhotoFile(tx, link.estimateId, photoId)
+  if (!file) throw notFound('Photo')
+  return file
+}
+
+/** The job number and the released findings, with their photos, behind the
+ *  estimate's lines.
+ *
+ *  `job_cards` and `inspection_findings` both deny the link's `external`
+ *  scope, and widening either would open it to every link holder. So these two
+ *  reads run under a branch-scoped system context for the link's own org and
+ *  branch, as `sign` does for the findings it settles, and the context returns
+ *  to the link's principal straight after. What they can reach is fixed here:
+ *  this estimate's job and this estimate's own lines, nothing the request
+ *  names. */
+async function workBehind(
+  tx: Tx,
+  principal: Principal,
+  link: LoadedLink,
+  of: { jobCardId: string | null; lineIds: string[] },
+) {
+  await applyTenantContext(tx, findingsReader(link))
+  const jobCode = of.jobCardId ? await repo.findJobCode(tx, of.jobCardId) : null
+  const findings = of.lineIds.length > 0 ? await repo.listReleasedFindings(tx, of.lineIds) : []
+  const photos = findings.length > 0 ? await repo.listFindingPhotos(tx, findings.map((finding) => finding.id)) : []
+  await applyTenantContext(tx, principal)
+
+  const withPhotos = findings.map((finding) => ({
+    ...finding,
+    photoIds: photos.filter((photo) => photo.findingId === finding.id).map((photo) => photo.id),
+  }))
+  const findingsByLine = new Map<string, typeof withPhotos>()
+  for (const finding of withPhotos) {
+    const line = finding.estimateLineId as string
+    findingsByLine.set(line, [...(findingsByLine.get(line) ?? []), finding])
+  }
+  return { jobCode, findingsByLine }
 }
 
 /* ---------------------------------------------------------------- OTP */
@@ -334,6 +411,11 @@ export async function sign(
    * one transaction either way; this just keeps the order honest.) */
   const est = await repo.lockEstimate(tx, link.estimateId)
   if (!est) throw notFound('Estimate')
+  /* Checked again under the lock: a line declined or repriced while this
+   * request waited would put the customer's name on a total they never saw. */
+  if (est.version !== link.estimateVersion) {
+    throw conflict(ESTIMATE_CHANGED.en, ESTIMATE_CHANGED)
+  }
 
   const lines = await repo.listLiveLines(tx, est.id)
 
@@ -399,6 +481,13 @@ export async function sign(
       customerSignedAt: signedAt,
       customerSignatureChannel: 'sms',
       customerSignatureChallengeId: input.challengeId,
+      /* The customer's own signature: nothing a staff member recorded on
+       * their behalf survives it (0187's CHECK pairs these with
+       * `staff_on_behalf` only). */
+      customerSignedByUserId: null,
+      customerSignatureNote: null,
+      customerSignatureMethod: null,
+      customerSignedByName: null,
       updatedBy: link.createdBy,
     }
 
@@ -490,6 +579,9 @@ export async function sign(
       scope: 'branch',
     })
     await settleFindings(tx, { acceptedLineIds: acceptedIds, declinedLineIds: declinedIds })
+    /* What was on those lines without having been put to the customer as a
+     * finding is open again, for the next estimate. */
+    await unlinkFindings(tx, principal, declinedIds, meta)
     await applyTenantContext(tx, principal)
   }
 

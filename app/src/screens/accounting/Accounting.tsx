@@ -634,7 +634,7 @@ export function Expenses() {
   const { data: expenses = [], isLoading, isError, error, refetch } = useCollection('expenses')
   const { query, setQuery, filtered } = useFilter(expenses, (e) => [e.id, e.category, e.vendor])
   const [creatingExpense, setCreatingExpense] = useState(false)
-  const mayCreate = can('accounting', 'c')
+  const mayCreate = can('expenses', 'c')
 
   const columns: Column<Expense>[] = [
     { header: 'Expense #', cell: (e) => e.id, code: true },
@@ -941,7 +941,7 @@ export function Departments() {
         subtitle={t('Administration')}
         search={{ value: query, onChange: setQuery }}
         actions={
-          can('hr', 'c') ? (
+          can('departments', 'c') ? (
             <Button size="md" onClick={() => setAddingDepartment(true)}>
               <Icon name="Plus" size={16} />
               {t('Add Department')}

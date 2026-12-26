@@ -49,7 +49,11 @@ export function registerServiceBayRoutes(app: FastifyInstance, deps: RouteDeps):
 
     return withTenant(deps.db, principal, async (tx) => {
       const after = await serviceBays.assignJobBay(tx, principal, id, body.bayId, metaOf(request))
-      return { ...(presentRow(def('jobs'), principal, after as Record<string, unknown>) as object), bayId: after.bayId }
+      const jobs = def('jobs')
+      const row = after as Record<string, unknown>
+      /* The collection's own read, so the answer names the bay it is now in. */
+      const [read] = jobs.augment ? await jobs.augment(tx, [row]) : [row]
+      return { ...(presentRow(jobs, principal, read as Record<string, unknown>) as object), bayId: after.bayId }
     })
   })
 }

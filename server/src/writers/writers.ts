@@ -13,7 +13,9 @@ import { z } from 'zod'
 import { nextDocumentCode } from '../db/document-sequences'
 import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
 import { assertActivatable } from '../workflow/runner'
+import { checkJobDeletable, checkPromisedTime } from '@salis/contract/rules'
 import {
+  fieldHidden,
   canWorkflowTransition,
   workflowCreate,
   workflowUpdate,
@@ -23,6 +25,8 @@ import {
 } from '@salis/contract'
 import {
   appointmentCreate,
+  serviceCatalogCreate,
+  serviceCatalogUpdate,
   appointmentUpdate,
   campaignCreate,
   campaignUpdate,
@@ -145,7 +149,10 @@ import {
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
+import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
+import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
+import { assignEmployeeNumber } from '../modules/staff-records/staff-records.service'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -177,6 +184,7 @@ import { customers, jobCards, vehicles } from '../db/schema'
 /* Vehicle party roles (V5-05). */
 import { organizations } from '../db/schema'
 import { resolvePayerForBilling } from '../vehicle-parties'
+import { resolveJobVehicle } from '../vehicle-registry'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from '../db/schema'
@@ -198,7 +206,23 @@ import { STAFF_WRITERS } from './staff-writers'
 import { COA_WRITERS } from './coa-writers'
 import { JOURNAL_WRITERS } from './journal-writers'
 import { PARTNER_WRITERS } from './partner-writers'
+import {
+  nextAppointmentNumber,
+  resolveBookingServices,
+  saveBookingServices,
+  serviceLineFor,
+  type ServiceChoice,
+} from '../modules/appointment-services/appointment-services.service'
+import {
+  assertNameFree,
+  NEW_SERVICE_ICON,
+  requireCatalogEditor,
+} from '../modules/service-catalog/service-catalog.service'
 import { TAX_WRITERS } from './tax-writers'
+import {
+  assertCompletionRemovable,
+  issueFromCompletion,
+} from '../modules/certifications/certifications.service'
 import { PAYMENT_WRITERS } from './payment-writers'
 
 export interface WriteContext {
@@ -235,6 +259,10 @@ export interface Writer {
     input: Record<string, unknown>,
     rows: readonly Record<string, unknown>[],
   ): Promise<void>
+  /** Runs once in a bulk delete, before the first row is read or deleted, with
+   *  the ids as sent. For a writer that must take its row locks in one order,
+   *  as `beforeBulkUpdate` does. */
+  beforeBulkDelete?(ctx: WriteContext, ids: readonly string[]): Promise<void>
   /** Writes the row's child rows, in the same transaction, once the row
    *  itself is written — the one thing `toColumns` cannot do, because on a
    *  create the row a child's foreign key names does not exist yet. Runs after
@@ -255,7 +283,22 @@ export interface Writer {
   lifecycle?: LifecycleKey
 }
 
+/** The booking being edited, as the services rule reads it. */
+const bookingOf = (existing: Record<string, unknown> | null) =>
+  existing ? { id: String(existing.id), serviceLabel: String(existing.serviceLabel) } : undefined
+
 const passthrough = async (input: Record<string, unknown>) => input
+
+/** The promised time as its column takes it. Judged only when it changes: the
+ *  edit form may send back a promise that has passed since, and an edit of
+ *  something else must not be refused for it. */
+function promisedTime(sent: string, held: unknown): Date {
+  const next = new Date(sent)
+  if (held instanceof Date && held.getTime() === next.getTime()) return next
+  const failure = checkPromisedTime(next, new Date())
+  if (failure) throw ruleViolated(failure.message, failure.field)
+  return next
+}
 
 /** The one-line vehicle label and its parts (0052) must agree. The forms send
  *  both; a caller that sends only the parts gets the label composed here, so
@@ -487,7 +530,35 @@ const RAW_WRITERS: Record<string, Writer> = {
          * runs only on create, not on a later edit of an open card. */
         await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
+      if (typeof value.promisedAt === 'string') {
+        value.promisedAt = promisedTime(value.promisedAt, existing?.promisedAt)
+      }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* The register link (`vehicle-registry.ts`, drizzle/0185): a picked
+       * vehicle must be a live one of this tenant, and a typed plate is found
+       * on its plate key — or registered — so a card no longer opens against
+       * a free-text label alone. `vehiclePlate` is never a column. On an edit
+       * a plate only fills a card that has no vehicle yet; it never moves a
+       * linked card to another car. */
+      const vehiclePlate = typeof value.vehiclePlate === 'string' ? value.vehiclePlate : undefined
+      delete value.vehiclePlate
+      const pickedVehicle = typeof value.vehicleId === 'string' ? value.vehicleId : undefined
+      if (pickedVehicle || (vehiclePlate && !existing?.vehicleId)) {
+        const merged = { ...(existing ?? {}), ...value }
+        const linked = await resolveJobVehicle(ctx.tx, ctx.principal, {
+          vehicleId: pickedVehicle ?? null,
+          vehiclePlate: vehiclePlate ?? null,
+          customerId: (merged.customerId as string | null | undefined) ?? null,
+          customerName: (merged.customerName as string | null | undefined) ?? null,
+          vehicleLabel: (merged.vehicleLabel as string | null | undefined) ?? null,
+          vehicleBrand: (merged.vehicleBrand as string | null | undefined) ?? null,
+          vehicleSeries: (merged.vehicleSeries as string | null | undefined) ?? null,
+          vehicleModel: (merged.vehicleModel as string | null | undefined) ?? null,
+          vehicleYear: (merged.vehicleYear as number | null | undefined) ?? null,
+          branchId: (merged.branchId as string | null | undefined) ?? null,
+        })
+        if (linked) value.vehicleId = linked
+      }
       /* Who pays (V5-05): a new card for a known vehicle, opened without a
        * customer named, is billed to the responsible payer recorded on that
        * vehicle — the `responsible_payer` party, or the `legal_owner` when
@@ -536,6 +607,30 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
       return value
     },
+    /* A job card that has passed QC is the record of work that was done: from
+     * `delivery` on it can carry an invoice, a payment, a gate pass and the
+     * vehicle's service history. The screen hides Delete on such a card; this
+     * is the refusal a direct API call meets, on DELETE and bulk-delete both.
+     * The rule itself is the contract's, so the two cannot disagree. */
+    async beforeDelete(ctx, existing) {
+      /* `existing` was read without a lock, so a QC approval committing in
+       * between could move the card to `delivery` after that read. Lock the
+       * row and judge its current stage: a concurrent move then either
+       * finished first (and is seen here) or waits until this delete commits. */
+      const [current] = await ctx.tx
+        .select({ stage: jobCards.stage, status: jobCards.status })
+        .from(jobCards)
+        .where(eq(jobCards.id, String(existing.id)))
+        .for('update')
+      const row = current ?? existing
+      const failure = checkJobDeletable({ stage: String(row.stage), status: String(row.status) })
+      if (failure) {
+        throw conflict(failure.message, {
+          en: failure.message,
+          ar: 'لا يمكن حذف أمر عمل اجتاز فحص الجودة.',
+        })
+      }
+    },
   },
 
   appointments: {
@@ -560,6 +655,14 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* The one-line summary of the services picked from the list (0204);
+       * `afterWrite` stores the services themselves. */
+      const chosen = value as ServiceChoice
+      const booked = await resolveBookingServices(ctx.tx, ctx.principal.orgId, chosen, bookingOf(existing))
+      const line = serviceLineFor(chosen, booked)
+      if (line !== undefined) value.serviceLabel = line
+      delete value.serviceIds
+      if (value.notes === '') value.notes = null
       /* A customer's booking is a request: the workshop confirms it and picks
        * the technician. Overwritten, not defaulted, as `vehicles` does with
        * the owner's name. Create only — the customer holds no edit on
@@ -574,6 +677,11 @@ const RAW_WRITERS: Record<string, Writer> = {
       const scheduledDate = merged.scheduledDate as string | undefined
       const startMinute = merged.startMinute as number | undefined
       const durationMins = merged.durationMins as number | undefined
+
+      /* Which `service_bays` row the bay's name is (0196). */
+      const bayId = await resolveBayLink(ctx.tx, ctx.principal.orgId, value as BayChoice, existing as BayChoice | undefined)
+      if (bayId === undefined) delete value.bayId
+      else value.bayId = bayId
 
       /* A bay cannot be double-booked. Checked inside the request's
        * transaction. Staff read the rows they may see; a customer's own RLS
@@ -615,7 +723,40 @@ const RAW_WRITERS: Record<string, Writer> = {
         )
         if (failure) throw ruleViolated(failure.message, failure.field)
       }
+      /* Last, after the bay's lock: see the lock order in the service. */
+      if (!existing) value.number = await nextAppointmentNumber(ctx.tx)
       return value
+    },
+    async afterWrite(ctx, row, input, existing) {
+      const booked = await resolveBookingServices(
+        ctx.tx,
+        ctx.principal.orgId,
+        input as ServiceChoice,
+        bookingOf(existing),
+      )
+      if (booked) {
+        const { id, orgId, branchId } = row as { id: string; orgId: string; branchId: string | null }
+        await saveBookingServices(ctx.tx, ctx.principal, { id, orgId, branchId }, booked, !existing)
+      }
+    },
+  },
+
+  /* The same `services` rows the read-only `services` collection presents as
+   * pairs. Org-wide, as the ones a garage opens with are. */
+  serviceCatalog: {
+    create: serviceCatalogCreate,
+    update: serviceCatalogUpdate,
+    async toColumns(input, ctx, existing) {
+      requireCatalogEditor(ctx.principal)
+      const value = { ...input } as Record<string, unknown>
+      if (value.labelAr === '') value.labelAr = null
+      if (typeof value.label === 'string') {
+        await assertNameFree(ctx.tx, ctx.principal.orgId, value.label, existing?.id as string | undefined)
+      }
+      return existing ? value : { ...value, icon: NEW_SERVICE_ICON, branchId: null }
+    },
+    async beforeDelete(ctx) {
+      requireCatalogEditor(ctx.principal)
     },
   },
 
@@ -837,10 +978,12 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'employment',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
+      if (value.salaryHalalas !== undefined) assertMayWritePay(ctx.principal)
       /* The server assigns the employee number when one is not supplied, so a
-       * screen never invents it — `EMP-0001`, sequential within the tenant. */
+       * screen never invents it — `EMP-0001`, after the highest number the
+       * tenant holds, by the rule a staff login's record is numbered with. */
       if (!existing && !value.employeeNumber) {
-        value.employeeNumber = await nextEmployeeNumber(ctx.tx)
+        value.employeeNumber = await assignEmployeeNumber(ctx.tx, ctx.principal.orgId)
       }
       return value
     },
@@ -883,12 +1026,16 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: payrollLineCreate,
     update: payrollLineUpdate,
     async toColumns(input, ctx, existing) {
+      assertMayWritePay(ctx.principal)
       const value = { ...input } as Record<string, unknown>
 
       if (!existing) {
         const run = await loadRunForWrite(ctx.tx, String(value.payrollRunId))
         const employee = await loadEmployee(ctx.tx, String(value.employeeId))
         value.employeeName = employee.name
+        /* The employee's branch, not the caller's: `r_branch` shows a line's
+         * pay to the branch the line carries. */
+        value.branchId = employee.branchId
         const gross = Number(value.grossHalalas ?? 0)
         const allowances = Number(value.allowancesHalalas ?? 0)
         const deductions = Number(value.deductionsHalalas ?? 0)
@@ -913,6 +1060,7 @@ const RAW_WRITERS: Record<string, Writer> = {
      * The run is read whether or not it is itself soft-deleted, so an orphaned
      * draft line stays deletable. */
     async beforeDelete(ctx, existing) {
+      assertMayWritePay(ctx.principal)
       const [run] = await ctx.tx
         .select({ status: payrollRuns.status })
         .from(payrollRuns)
@@ -971,7 +1119,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'trainingCourse',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing && !value.code) value.code = await nextCourseCode(ctx.tx)
+      if (!existing && !value.code) value.code = await nextCourseCode(ctx.tx, ctx.principal.orgId)
       if ('status' in value) {
         const status = value.status
         /* `publishedAt` is when the course first went into the catalogue, so a
@@ -1036,7 +1184,10 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
 
         const employeeId = String(value.employeeId)
-        value.employeeName = (await loadEmployee(ctx.tx, employeeId)).name
+        const employee = await loadEmployee(ctx.tx, employeeId)
+        value.employeeName = employee.name
+        /* The employee's branch, not the caller's, as for a payroll line. */
+        value.branchId = employee.branchId
 
         const [duplicate] = await ctx.tx
           .select({ id: trainingEnrolments.id })
@@ -1055,9 +1206,28 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
 
       if ('status' in value) {
+        if (existing?.status === 'completed' && value.status !== 'completed') {
+          await assertCompletionRemovable(ctx.tx, ctx.principal, String(existing.id))
+        }
         value.completedAt = value.status === 'completed' ? new Date() : null
       }
       return value
+    },
+    /* Deleting a completion takes it back as surely as editing it does. */
+    async beforeDelete(ctx, existing) {
+      await assertCompletionRemovable(ctx.tx, ctx.principal, String(existing.id))
+    },
+    /* The certificate a completion earns, issued once (0210). After the write,
+     * because its foreign key names the enrolment. */
+    async afterWrite(ctx, row, _input, existing) {
+      if (row.status !== 'completed' || existing?.status === 'completed') return
+      await issueFromCompletion(ctx.tx, ctx.principal, {
+        id: String(row.id),
+        courseCode: String(row.courseCode),
+        employeeId: String(row.employeeId),
+        employeeName: String(row.employeeName),
+        completedAt: row.completedAt as Date,
+      })
     },
   },
 
@@ -1485,11 +1655,13 @@ const RAW_WRITERS: Record<string, Writer> = {
      * `inspectionFindingUpdate`, so no PATCH moves a finding past a gate. */
     async toColumns(input, _ctx, existing) {
       if (existing && CUSTOMER_VISIBLE_REVIEW_STATUSES.includes(existing.reviewStatus as InspectionFindingReviewStatus)) {
-        const frozen = ['customerNote', 'severity', 'estimateLineId'].filter((key) => key in input)
+        /* FIX-008: the readings travel with the severity they support. */
+        const frozen = ['customerNote', 'severity', 'estimateLineId', 'measurements'].filter((key) => key in input)
         if (frozen.length > 0) {
-          throw conflict('This finding has been released to the customer; its customer wording, severity and estimate line are fixed.')
+          throw conflict('This finding has been released to the customer; its customer wording, severity, readings and estimate line are fixed.')
         }
       }
+      assertNotApplicableIsBare({ ...existing, ...input } as Parameters<typeof assertNotApplicableIsBare>[0])
       return { ...input }
     },
   },
@@ -1519,6 +1691,15 @@ const RAW_WRITERS: Record<string, Writer> = {
         | null
         | undefined
       delete value.odometerOverride
+      /* A patch changes the checks it names and no others: the column is one
+       * JSON value, so without this a save would drop every check it left out,
+       * the ones only older sign-offs carry included. */
+      if (value.checklist) {
+        value.checklist = {
+          ...((existing?.checklist as Record<string, unknown> | null) ?? {}),
+          ...(value.checklist as Record<string, unknown>),
+        }
+      }
       /* Delivery is the third odometer capture point. The reading is on the
        * sign-off's `odometerOut`; the vehicle is the job card's. Re-saving the
        * same figure (the checklist is patched alongside it) is not a new
@@ -2022,6 +2203,14 @@ function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<strin
   return guarded
 }
 
+/** A role that is not given pay may not set it either, whatever grant an
+ *  organization adds: it would be writing over a figure it cannot read. */
+function assertMayWritePay(principal: Principal): void {
+  if (fieldHidden('Employee salary', principal.role)) {
+    throw forbidden('Your role cannot see salaries, so it cannot change pay.', { en: 'Your role cannot see salaries, so it cannot change pay.', ar: 'دورك لا يطّلع على الرواتب، لذا لا يمكنه تغيير الأجور.' })
+  }
+}
+
 /** The writers the generic collection router uses (`collections.ts` reads
  *  `WRITERS[def.key]`), with the lifecycle guard applied. */
 export const WRITERS: Readonly<Record<string, Writer>> = guardLifecycles(RAW_WRITERS)
@@ -2158,16 +2347,12 @@ async function nextZoneCode(tx: Tx): Promise<string> {
  *  catalogue code of its own (BLK-004). Counted rather than guessed, so two
  *  courses never collide on the unique `(org_id, code)` constraint that every
  *  `training_enrolments.course_code` references. */
-async function nextCourseCode(tx: Tx): Promise<string> {
+async function nextCourseCode(tx: Tx, orgId: string): Promise<string> {
+  /* Held to the end of the transaction, so two courses saved at once do not
+   * count the same rows. */
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'training-courses:' + orgId}))`)
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(trainingCourses)
   return `TRN-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
-}
-
-/** The next `EMP-0001` within the tenant. Counted, not a placeholder, so two
- *  employees never collide on the unique `(org_id, employee_number)` index. */
-async function nextEmployeeNumber(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(employees)
-  return `EMP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
 /** Loads a payroll run the caller may see and refuses a line write against one
@@ -2186,9 +2371,12 @@ async function loadRunForWrite(tx: Tx, runId: string): Promise<{ id: string; sta
   return run
 }
 
-async function loadEmployee(tx: Tx, employeeId: string): Promise<{ id: string; name: string }> {
+async function loadEmployee(
+  tx: Tx,
+  employeeId: string,
+): Promise<{ id: string; name: string; branchId: string | null }> {
   const [employee] = await tx
-    .select({ id: employees.id, name: employees.name })
+    .select({ id: employees.id, name: employees.name, branchId: employees.branchId })
     .from(employees)
     .where(and(eq(employees.id, employeeId), isNull(employees.deletedAt)))
     .limit(1)

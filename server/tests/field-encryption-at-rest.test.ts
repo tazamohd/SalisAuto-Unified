@@ -15,7 +15,7 @@
  *  added to `SEALED_FIELDS` whose route forgot to seal: it reads the list
  *  rather than naming columns, so it grows on its own.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { SEALED_FIELDS } from '../src/security/encrypted-fields'
@@ -32,6 +32,21 @@ interface RawDriver {
   licence_number_bidx: string | null
   iqama_number: string | null
 }
+
+let open: Harness | undefined
+
+/** A fresh app per test, closed after it. Left open, each app keeps its
+ *  background workers and its pool, and the next test's reset drops the
+ *  database underneath them. */
+async function openHarness(): Promise<Harness> {
+  open = await startHarness()
+  return open
+}
+
+afterEach(async () => {
+  await open?.close()
+  open = undefined
+})
 
 async function rawDriver(harness: Harness, id: string): Promise<RawDriver> {
   const rows = await asPlatform(harness, (tx) =>
@@ -81,7 +96,7 @@ async function createDriver(
 
 describe('sealed identifier columns (OC-02)', () => {
   it('stores ciphertext, and the plaintext appears nowhere in the row', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const token = await harness.token('owner')
 
     const created = await createDriver(harness, token)
@@ -101,7 +116,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('still shows the value to a role permitted to read it', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const api = requester(harness.app)
     const token = await harness.token('owner')
 
@@ -123,7 +138,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('finds a driver by the whole licence number, through the blind index', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const api = requester(harness.app)
     const token = await harness.token('owner')
 
@@ -140,7 +155,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('no longer matches a fragment of the licence number — the documented cost', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const api = requester(harness.app)
     const token = await harness.token('owner')
 
@@ -159,7 +174,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('still refuses the same licence twice in one tenant', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const token = await harness.token('owner')
 
     expect((await createDriver(harness, token)).statusCode).toBe(201)
@@ -185,7 +200,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('reseals on update, and moves the blind index with the value', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const api = requester(harness.app)
     const token = await harness.token('owner')
 
@@ -211,7 +226,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('leaves the sealed columns alone when the patch does not mention them', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const api = requester(harness.app)
     const token = await harness.token('owner')
 
@@ -232,7 +247,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('keeps the plaintext out of the audit trail', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const token = await harness.token('owner')
 
     await createDriver(harness, token)
@@ -253,7 +268,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('seals the document reference number on its own route', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const api = requester(harness.app)
     const token = await harness.token('owner')
 
@@ -287,7 +302,7 @@ describe('sealed identifier columns (OC-02)', () => {
   })
 
   it('leaves no plaintext in any column on the sealed list', async () => {
-    const harness = await startHarness()
+    const harness = await openHarness()
     const api = requester(harness.app)
     const token = await harness.token('owner')
 

@@ -45,6 +45,9 @@ const ALL_MODULES = [
   'impersonation',
   /* ── end OC-07 ── */
   'receiving',
+  /* ── FI11: expenses, split from `accounting` (task 1.8.2) ── */
+  'expenses',
+  'signonbehalf',
 ]
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
@@ -60,11 +63,13 @@ describe('RBAC data integrity', () => {
 
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
    * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`
-   * + `receiving` (goods receipts, split from `procurement:e`).
+   * + `receiving` (goods receipts, split from `procurement:e`)
+   * + `expenses` (FI11, split from `accounting`, task 1.8.2)
+   * + `signonbehalf` (staff recording the customer's signature with a reason).
    * MERGE HOTSPOT: a parallel pack adding its own module adds its own one
    * here too. */
-  it('defines exactly 39 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(39)
+  it('defines exactly 41 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(41)
   })
 
   it('ROLES ids match the expected list', () => {
@@ -397,12 +402,12 @@ describe('fieldHidden()', () => {
     }
   })
 
-  it('Employee salary is hidden from 9 roles, visible to owner/manager/accountant/hr/superadmin and the test account', () => {
+  it('Employee salary is hidden from 10 roles, visible to owner/accountant/hr/superadmin and the test account', () => {
     /* The redaction list names the roles a field is hidden *from*, so a role it
      * never names sees the value. `test` is not on any of the seven lists,
      * deliberately: an account that exists to check what a screen renders is
      * useless if the screens redact for it. */
-    const visible = ['owner', 'manager', 'accountant', 'hr', 'superadmin', 'test']
+    const visible = ['owner', 'accountant', 'hr', 'superadmin', 'test']
     const hidden = ALL_ROLE_IDS.filter((r) => !visible.includes(r))
     for (const r of visible) {
       expect(fieldHidden('Employee salary', r), `should be visible to ${r}`).toBe(false)

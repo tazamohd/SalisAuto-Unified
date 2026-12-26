@@ -10,8 +10,8 @@ import { expectNoEndpointText } from '../not-available'
  *  decided at port time; tied together by `REGISTRY_ALIAS`).
  *
  *  The invoice / payment-method block reads `GET /customer-app/work`, which
- *  the demo build does not have, so it is absent here; the method choice, the
- *  G-16 refusal and the counter path are pinned by
+ *  the demo build does not have, so it is absent here; the pay button, its
+ *  unavailable state and the counter note are pinned by
  *  `customer-work-cards.test.tsx`. This proves the title row, the Invoices tab
  *  being the current one, and the layout in all four quadrants.
  *

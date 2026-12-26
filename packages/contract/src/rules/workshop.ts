@@ -75,6 +75,32 @@ export function checkInvoiceable(args: { stage: JobStage; status: string }): Rul
   return null
 }
 
+/** Stages from which a job card can no longer be deleted. QC has passed by
+ *  `delivery`, so the card is the record of work that was done, and from
+ *  there it can carry an invoice, a payment, a gate pass and the vehicle's
+ *  service history. Deleting it would take those links with it. */
+export const JOB_DELETE_LOCKED_STAGES: readonly JobStage[] = ['delivery', 'invoiced', 'closed']
+
+/** Whether a job card can still be deleted. One rule for the screen, which
+ *  hides the Delete action, and for the server, which refuses the delete
+ *  itself, so neither can let through what the other blocks. Board statuses
+ *  `completed` and `delivered` are checked as well as the stage, so a row
+ *  whose two columns disagree is still protected. */
+export function checkJobDeletable(args: { stage: string; status: string }): RuleFailure | null {
+  if (
+    (JOB_DELETE_LOCKED_STAGES as readonly string[]).includes(args.stage) ||
+    args.status === 'completed' ||
+    args.status === 'delivered'
+  ) {
+    return {
+      code: 'rule_violated',
+      message: 'A job card that has passed quality check cannot be deleted.',
+      field: 'stage',
+    }
+  }
+  return null
+}
+
 /** An expired estimate cannot be approved. */
 export function checkEstimateFresh(args: {
   validUntil: string | null
@@ -341,6 +367,27 @@ export const GATE_PASS_PAYMENT_DECISION = 'workshop.gatePassRequiresPayment' as 
  *  languages rather than leaving the Arabic to a client dictionary. */
 export interface BilingualRuleFailure extends RuleFailure {
   messages: { en: string; ar: string }
+}
+
+/** How far ahead a promise may be. Not a policy: a promise further out than
+ *  this is a mistyped year. */
+export const PROMISED_TIME_MAX_DAYS = 365
+
+/** Whether a time may be promised to a customer now. Judged only when the
+ *  promise is made or changed: one that has since passed is a late job, and
+ *  stays on the card as it was given. */
+export function checkPromisedTime(promisedAt: Date, now: Date): RuleFailure | null {
+  if (promisedAt.getTime() <= now.getTime()) {
+    return { code: 'rule_violated', message: 'The promised time must be later than now.', field: 'promisedAt' }
+  }
+  if (promisedAt.getTime() - now.getTime() > PROMISED_TIME_MAX_DAYS * 86_400_000) {
+    return {
+      code: 'rule_violated',
+      message: 'The promised time is more than a year away. Check the date.',
+      field: 'promisedAt',
+    }
+  }
+  return null
 }
 
 /** Whether a gate pass may be issued for a card, given its invoices.

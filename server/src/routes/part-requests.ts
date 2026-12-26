@@ -2,6 +2,7 @@
  *  on it (GL-05, `drizzle/0135_job_part_requests.sql`).
  *
  *    POST /portal/technician/part-requests   technician  raise a request on an assigned job
+ *    GET  /jobs/:id/issued-parts             jobcards:v  the parts issued to the workshop for a card
  *    GET  /part-requests                     jobcards:v  the approval and issue queue
  *    POST /part-requests/:id/approve         D-096 role  approve
  *    POST /part-requests/:id/decline         D-096 role  decline, with a note
@@ -12,11 +13,10 @@
  *  on their jobs.
  *
  *  **Who approves is the organization's decision.** The approver must hold a
- *  role listed under `inventory.partRequestApproverRoles` (D-096). The catalog
- *  carries no default, so until the organization names one, no request can be
- *  decided and the refusal names the open decision — picking "the manager" on
- *  the organization's behalf would be the fabricated default the catalog
- *  exists to stop. Whoever raised a request never decides it, whatever role
+ *  role listed under `inventory.partRequestApproverRoles` (D-096). A new
+ *  organization is seeded with owner, manager and storekeeper (the owner's
+ *  decision); an older one that never set the list can decide nothing, and the
+ *  refusal names the open decision. Whoever raised a request never decides it, whatever role
  *  they hold; `job_part_requests_independent_chk` refuses it again at the row.
  *
  *  **Issuing goes through the inventory ledger.** `bookMovement` is the same
@@ -65,6 +65,27 @@ export function registerPartRequestRoutes(app: FastifyInstance, deps: RouteDeps)
     )
     reply.code(201)
     return presentPartRequest(created)
+  })
+
+  /* --------------------------------------------------------- issued parts */
+
+  /** `GET /jobs/:id/issued-parts` — the parts the workshop was given for
+   *  this job card.
+   *
+   *  **The parts a job consumed are its issued part requests, not its invoice
+   *  lines.** An invoice line is what was billed: it may carry a markup and it
+   *  may sit on a different job. A part request that reached `issued` is what
+   *  the storekeeper handed over for this card, so that is what the job card
+   *  shows.
+   *
+   *  `jobcards:v` and the caller's own row-level security: under a
+   *  technician's `own` scope another technician's card is the same 404 a
+   *  missing card is. No price: a part request carries none. */
+  app.get('/jobs/:id/issued-parts', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, (tx) => partRequests.issuedPartsOnJob(tx, id))
   })
 
   /* --------------------------------------------------------------- queue */

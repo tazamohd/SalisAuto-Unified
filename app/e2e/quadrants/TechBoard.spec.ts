@@ -92,7 +92,6 @@ test.describe('TechBoard — board regions', () => {
   test('draws the technicians and the unassigned column, naming what it cannot back', async ({ browser }, info) => {
     const { context, page, lang } = await openAt(browser, info, { width: 1280, height: 720 }, '/service-bay-dashboard')
     try {
-      await expectNotAvailable(page, lang, 'On shift, utilisation and billing efficiency')
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Technicians') }).first()).toBeVisible()
       await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Unassigned') }).first()).toBeVisible()
       await expectNotAvailable(page, lang, 'Suggestions')

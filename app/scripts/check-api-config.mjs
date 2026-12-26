@@ -28,11 +28,18 @@
  *     accident in the other direction). Same-origin proxy deployments keep
  *     the list empty. Run `npm run gen:headers` after editing the list.
  *
+ *  A native build (`SALIS_BUILD_TARGET=native`, the mobile workflow) is judged
+ *  differently on one point: the app is served from its own package
+ *  (`capacitor://localhost`, `https://localhost`), so there is no same-origin
+ *  proxy and no HTTP security header. A live one needs an absolute https
+ *  `VITE_API_URL` ending in `/api/v1`; `API_CSP_ORIGINS` is the web policy and
+ *  is neither required nor read. A native demo must have no API at all.
+ *
  *  The same file reads `VITE_API_URL` the way Vite does for a production
  *  build (environment first, then the `.env` files — app/api-config.mjs), so
  *  what this gate checks is what the bundle will actually embed.
  */
-import { resolveApiConfig } from '../api-config.mjs'
+import { NATIVE_APP_ORIGINS, resolveApiConfig } from '../api-config.mjs'
 
 const KINDS = ['production', 'demo', 'test']
 
@@ -68,7 +75,54 @@ if (!config.buildKind) {
 
 // ── 2. what the build points at, and whether that may ship ──────────────────
 const kind = config.buildKind
-if (config.apiUrl === undefined) {
+const target = config.buildTarget ?? 'web'
+
+/** A packaged app's API address. */
+function checkNative() {
+  if (config.apiUrl === undefined) {
+    if (kind === 'production') {
+      fail(
+        'a live native build has no VITE_API_URL, so it would package the fixture demo. ' +
+          'In the Mobile workflow set the repository variable MOBILE_API_URL ' +
+          '(https://<api-host>/api/v1), or choose build_kind=demo.'
+      )
+    } else {
+      notes.push(`native fixture build (${kind}) — a demo, never a store build`)
+    }
+    return
+  }
+  if (kind === 'demo') {
+    fail('a native demo build must not carry an API address — unset VITE_API_URL')
+    return
+  }
+  if (config.apiOrigin === null) {
+    fail(
+      `VITE_API_URL is "${config.apiUrl}": a packaged app has no origin of its own to ` +
+        'proxy through, so it needs an absolute https://<api-host>/api/v1'
+    )
+    return
+  }
+  if (kind === 'production') {
+    const url = new URL(config.apiUrl)
+    if (url.protocol !== 'https:') fail(`a live native build needs https, not ${config.apiUrl}`)
+    if (isLocalOrigin(config.apiOrigin)) {
+      fail(`a live native build cannot call a loopback address (${config.apiOrigin})`)
+    }
+    if (url.pathname.replace(/\/+$/, '') !== '/api/v1') {
+      fail(`VITE_API_URL must end in /api/v1, got ${config.apiUrl}`)
+    }
+  }
+  notes.push(
+    `native build against ${config.apiOrigin} — the API's CORS_ORIGINS must list ` +
+      NATIVE_APP_ORIGINS.join(' and ')
+  )
+}
+
+if (target !== 'web' && target !== 'native') {
+  fail(`SALIS_BUILD_TARGET is "${target}"; it must be web (the default) or native`)
+} else if (target === 'native') {
+  checkNative()
+} else if (config.apiUrl === undefined) {
   if (kind === 'production') {
     fail(
       'SALIS_BUILD_KIND=production but VITE_API_URL is unset: this build renders every ' +
@@ -158,5 +212,7 @@ for (const note of notes) console.error(`check-api-config: ${note}`)
 console.log(
   `check-api-config: OK — ${kind ?? 'UNDECLARED'} build` +
     (config.apiUrl ? ` against ${config.apiUrl} (${config.apiUrlSource})` : ' on fixtures') +
-    `, connect-src "${["'self'", ...config.cspOrigins].join(' ')}".`
+    (target === 'native'
+      ? ', packaged app.'
+      : `, connect-src "${["'self'", ...config.cspOrigins].join(' ')}".`)
 )

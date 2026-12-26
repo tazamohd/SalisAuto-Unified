@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AGGREGATE_GAP, inDateRange, rowDateIso } from '@/screens/accounting/reporting'
+import { AGGREGATE_GAP, inDateRange, issuedInRange, rowDateIso } from '@/screens/accounting/reporting'
 import { toCsv } from '@/lib/csv'
 
 /** The reporting helpers, proven where they earn their keep: the CSV escaping a
@@ -42,6 +42,34 @@ describe('inDateRange', () => {
     expect(inDateRange('2026-07-13T09:00:00.000Z', '2026-07-14', '')).toBe(false)
     expect(inDateRange('2026-07-15T09:00:00.000Z', '', '2026-07-14')).toBe(false)
     expect(inDateRange('2026-07-15T09:00:00.000Z', '', '')).toBe(true)
+  })
+})
+
+describe('issuedInRange', () => {
+  const RIYADH = 'Asia/Riyadh'
+
+  it('goes by the issue date, not the day the invoice was created', () => {
+    const row = { issuedAt: '2026-08-02T09:00:00.000Z', _createdAt: '2026-07-30T09:00:00.000Z' }
+    expect(issuedInRange(row, '2026-08-01', '2026-08-31', RIYADH)).toBe(true)
+    expect(issuedInRange(row, '2026-07-01', '2026-07-31', RIYADH)).toBe(false)
+  })
+
+  it("reads the day on the workshop's clock", () => {
+    /* 22:30 UTC on 31 July is already 1 August in Riyadh. */
+    const row = { issuedAt: '2026-07-31T22:30:00.000Z' }
+    expect(issuedInRange(row, '2026-08-01', '2026-08-01', RIYADH)).toBe(true)
+    expect(issuedInRange(row, '2026-07-31', '2026-07-31', RIYADH)).toBe(false)
+    expect(issuedInRange(row, '2026-07-31', '2026-07-31', 'UTC')).toBe(true)
+  })
+
+  it('leaves an invoice with no issue date out of a dated period only', () => {
+    const draft = { issuedAt: null, _createdAt: '2026-07-14T09:00:00.000Z' }
+    expect(issuedInRange(draft, '2026-07-01', '2026-07-31', RIYADH)).toBe(false)
+    expect(issuedInRange(draft, '', '', RIYADH)).toBe(true)
+  })
+
+  it('keeps a fixture row, which has no issue-date column to measure', () => {
+    expect(issuedInRange({ status: 'paid' }, '2026-07-01', '2026-07-31', RIYADH)).toBe(true)
   })
 })
 

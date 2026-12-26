@@ -16,8 +16,11 @@ export interface EstimateForLink {
   version: number
   status: string
   customerId: string | null
+  validUntil: Date | null
+  customerSignedAt: Date | null
 }
 
+/** Locked, so a signature landing now is seen before a link goes out. */
 export async function findEstimateForLink(tx: Tx, id: string): Promise<EstimateForLink | undefined> {
   const [row] = await tx
     .select({
@@ -26,10 +29,13 @@ export async function findEstimateForLink(tx: Tx, id: string): Promise<EstimateF
       version: estimates.version,
       status: estimates.status,
       customerId: estimates.customerId,
+      validUntil: estimates.validUntil,
+      customerSignedAt: estimates.customerSignedAt,
     })
     .from(estimates)
     .where(and(eq(estimates.id, id), isNull(estimates.deletedAt)))
     .limit(1)
+    .for('update')
   return row
 }
 

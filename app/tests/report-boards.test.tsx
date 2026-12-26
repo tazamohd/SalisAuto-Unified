@@ -28,6 +28,22 @@ const SUMMARY: InvoiceSummary = {
   ],
 }
 
+/** The same period with its own notes and cash: a payment on an older invoice,
+ *  so what was collected is not what was paid on these invoices. */
+const PERIOD: InvoiceSummary = {
+  ...SUMMARY,
+  period: {
+    creditNoteCount: 2,
+    creditNoteHalalas: 50_075,
+    debitNoteCount: 1,
+    debitNoteHalalas: 20_000,
+    netInvoicedHalalas: 1_220_000,
+    receivedHalalas: 990_000,
+    refundedHalalas: 10_000,
+    collectedHalalas: 980_000,
+  },
+}
+
 const DAY: DailyCloseView = {
   businessDate: '2026-11-16',
   branchId: 'br_1',
@@ -43,6 +59,19 @@ const DAY: DailyCloseView = {
 }
 
 const noHeader = () => null
+
+describe('Cash the reader may not see', () => {
+  it('is unavailable, never a zero, while the notes are still shown', () => {
+    const withheld: InvoiceSummary = {
+      ...PERIOD,
+      period: { ...PERIOD.period!, receivedHalalas: null, refundedHalalas: null, collectedHalalas: null },
+    }
+    renderWithProviders(<OverviewView summary={withheld} reason="" />, { role: 'owner' })
+    const region = screen.getAllByRole('group', { name: 'Collected' })[0]
+    expect(within(region).getByText('Not available yet')).toBeTruthy()
+    expect(screen.getAllByText(/12,200\.00/).length).toBeGreaterThan(0)
+  })
+})
 
 describe('DailyClose board', () => {
   it('shows the server sums and marks every region the API has no data for as unavailable', () => {
@@ -112,11 +141,33 @@ describe('ReportsHome board', () => {
     renderWithProviders(<OverviewView summary={SUMMARY} reason="" />, { role: 'owner' })
     expect(screen.getByText(/12,500\.75/)).toBeTruthy()
     expect(screen.getByText('12')).toBeTruthy()
-    expect(screen.getAllByText(/9,000\.00/).length).toBeGreaterThan(0)
     for (const label of ['Gross margin', 'Bay utilisation', 'Customer satisfaction', 'Daily revenue']) {
       const region = screen.getByRole('group', { name: label })
       expect(within(region).getByText('Not available yet')).toBeTruthy()
     }
+  })
+
+  it('shows the cash paid in the period, never what was ever paid on its invoices', () => {
+    const { unmount } = renderWithProviders(<OverviewView summary={PERIOD} reason="" />, { role: 'owner' })
+    for (const amount of [/9,800\.00/, /500\.75/, /12,200\.00/]) expect(screen.getAllByText(amount).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('group', { name: 'Collected' })).toBeNull()
+    unmount()
+
+    renderWithProviders(<OverviewView summary={SUMMARY} reason="" />, { role: 'owner' })
+    for (const label of ['Collected', 'Credit notes', 'Net invoiced']) {
+      expect(within(screen.getByRole('group', { name: label })).getByText(/did not send/)).toBeTruthy()
+    }
+  })
+
+  it('lists the notes and the cash of the period beside the invoiced totals', () => {
+    renderWithProviders(<RevenueBoardView summary={PERIOD} />, { role: 'owner', language: 'ar' })
+    const totals = screen.getByRole('complementary', { name: arabic('Period totals') })
+    const value = (label: string) => within(totals).getByText(arabic(label)).nextElementSibling?.textContent
+    expect(value('Paid on these invoices')).toContain('9,000.00')
+    expect(value('Debit notes')).toContain('200.00')
+    expect(value('Credit notes')).toContain('500.75')
+    expect(value('Net invoiced')).toContain('12,200.00')
+    expect(value('Collected in the period')).toContain('9,800.00')
   })
 
   it('marks the totals unavailable when there is no API', () => {

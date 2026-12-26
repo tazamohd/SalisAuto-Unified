@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { isArrivalWalkaround, isRepairPhotos } from '@contract'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -11,21 +12,15 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { jobTimerApi, RepositoryError } from '@/data/repository'
+import { jobTimerApi } from '@/data/repository'
 import { queryKeys, useWholeCollection } from '@/data/useCollection'
 import type { InspectionFindingReviewStatus } from '@/data/repository/rows-inspection'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import {
-  fetchWorkLines,
-  recordFinding,
-  setWorkLineDone,
-  transitionFailureMessage,
-  transitionJob,
-  type JobWorkLines,
-} from '@/screens/workshop/api'
+import { recordFinding, transitionFailureMessage, transitionJob } from '@/screens/workshop/api'
 import type { JobRow } from '@/screens/workshop/stages'
+import { useRepairWork } from './repair-work'
 
 /** The technician's repair bay, on the job itself (workshop flow, phase 4).
  *
@@ -34,8 +29,8 @@ import type { JobRow } from '@/screens/workshop/stages'
  *
  *  - **The approved work** — the live lines of the card's approved estimates,
  *    each ticked off as it is done (`job_line_progress`). No prices.
- *  - **The timer on this job** — started from here; paused and stopped on the
- *    job-timer screen, which owns the pause reasons.
+ *  - **The timer on this job** — started from here; paused on My jobs or the
+ *    job-timer screen, and stopped on the latter.
  *  - **Parts** — the parts-request screen.
  *  - **Something new found** — recorded as a finding and the card sent back
  *    to the estimate, so the customer approves the extra work first.
@@ -54,57 +49,7 @@ import type { JobRow } from '@/screens/workshop/stages'
 export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: boolean }) {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
-  const toast = useToast()
-  const client = useQueryClient()
-  const jobRef = job._id ?? job.id
-
-  const lines = useQuery<JobWorkLines, RepositoryError>({
-    queryKey: ['job-work-lines', jobRef],
-    queryFn: () => fetchWorkLines(jobRef),
-    enabled: mayEdit || can('jobcards', 'v'),
-    retry: false,
-  })
-  const timer = useQuery({
-    queryKey: ['job-timer', 'current'],
-    queryFn: () => jobTimerApi!.current(),
-    enabled: jobTimerApi !== null,
-  })
-
-  const toggle = useMutation({
-    mutationFn: (input: { lineId: string; done: boolean }) => setWorkLineDone(jobRef, input.lineId, input.done),
-    onSuccess: (next) => client.setQueryData(['job-work-lines', jobRef], next),
-    onError: (cause) =>
-      toast.show({
-        title: t('Could not save'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
-        error: true,
-      }),
-  })
-  const startTimer = useMutation({
-    mutationFn: () => jobTimerApi!.start(jobRef),
-    onSettled: () => void client.invalidateQueries({ queryKey: ['job-timer'] }),
-    onError: (cause) =>
-      toast.show({
-        title: t('Could not start the timer'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
-        error: true,
-      }),
-  })
-  const complete = useMutation({
-    mutationFn: () => transitionJob(jobRef, 'qc', 'repair complete — handed to quality control'),
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
-      toast.show({ title: t('Sent to quality check'), description: job.id })
-    },
-    onError: (cause) =>
-      toast.show({ title: t('Job Detail'), description: transitionFailureMessage(cause, t('The stage could not be changed.')), error: true }),
-  })
-
-  const rows = lines.data?.rows ?? []
-  const remaining = rows.filter((row) => !row.done).length
-  const entry = timer.data?.entry ?? null
-  const timerHere = entry !== null && (entry.jobCardId === job._id || entry.jobCode === job.id)
-  const timerElsewhere = entry !== null && !timerHere
+  const { jobRef, lines, rows, remaining, entry, timerHere, timerElsewhere, toggle, start, complete } = useRepairWork(job, mayEdit)
 
   const blockers: string[] = []
   if (remaining > 0) blockers.push(t('%n approved line(s) not marked done').replace('%n', String(remaining)))
@@ -180,7 +125,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
                 {t('Open the job timer')}
               </Link>
             ) : can('timeclock', 'c') ? (
-              <Button variant="outline" className="min-h-14" onClick={() => startTimer.mutate()} disabled={startTimer.isPending}>
+              <Button variant="outline" className="min-h-14" onClick={() => start.mutate()} disabled={start.isPending}>
                 <Icon name="Play" size={16} />
                 {t('Start timer on this job')}
               </Button>
@@ -201,7 +146,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
 
         <div className="flex flex-wrap gap-3">
           <Link
-            to="/technician-portal-parts"
+            to={`/technician-portal-parts?job=${encodeURIComponent(job.id)}`}
             className="flex min-h-16 flex-[1_1_200px] items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 font-action text-base font-semibold text-heading no-underline hover:no-underline"
           >
             <Icon name="Package" size={18} />
@@ -211,7 +156,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
             size="lg"
             className="min-h-16 flex-[2_1_280px] text-base"
             disabled={!mayEdit || blockers.length > 0 || complete.isPending}
-            onClick={() => complete.mutate()}
+            onClick={() => complete.mutate({})}
           >
             <Icon name="CheckCircle" size={18} />
             {t(complete.isPending ? 'Saving...' : 'Mark Repair Complete')}
@@ -246,7 +191,11 @@ const REVIEW_STATUS: Readonly<Record<InspectionFindingReviewStatus, { label: str
 function RepairFindings({ jobRef }: { jobRef: string }) {
   const { t, rtl } = usePreferences()
   const findings = useWholeCollection('inspectionFindings', { filter: { jobCardId: jobRef } })
-  const rows = findings.data ?? []
+  /* A check that does not apply to the car found nothing to repair, and the
+   * card's photo entries are records, not findings awaiting a review. */
+  const rows = (findings.data ?? []).filter(
+    (finding) => finding.severity !== 'na' && !isRepairPhotos(finding) && !isArrivalWalkaround(finding),
+  )
 
   if (findings.isLoading) return <Loading inline label="Loading..." />
   if (findings.isError) return <p className="m-0 text-sm text-muted">{findings.error?.message}</p>
@@ -269,7 +218,7 @@ function RepairFindings({ jobRef }: { jobRef: string }) {
               </div>
               <span className="text-xs text-muted">
                 {rtl && finding.categoryAr ? finding.categoryAr : t(finding.category)}
-                {finding.severity !== 'ok' ? ` · ${t(SEVERITY_LABEL[finding.severity])}` : ''}
+                {finding.severity !== 'ok' && finding.severity !== 'na' ? ` · ${t(SEVERITY_LABEL[finding.severity])}` : ''}
               </span>
               {pendingReview ? (
                 <span className="text-xs text-muted">{t('Not added to the estimate until a supervisor approves it.')}</span>

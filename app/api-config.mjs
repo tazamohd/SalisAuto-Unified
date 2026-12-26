@@ -41,6 +41,16 @@ const HERE = dirname(fileURLToPath(import.meta.url))
  *  same-origin deployment — which is the default and the recommendation. */
 export const API_CSP_ORIGINS = []
 
+/** The origins the packaged apps' web views send as `Origin` (Capacitor's
+ *  defaults: `capacitor://localhost` on iOS, and `https://localhost` on Android
+ *  with `androidScheme: 'https'`, capacitor.config.ts). The API's
+ *  `CORS_ORIGINS` has to list both for a live app to reach it.
+ *
+ *  They are not CSP sources: the web security headers never reach the packaged
+ *  app, so a native build (`SALIS_BUILD_TARGET=native`) adds nothing to
+ *  `API_CSP_ORIGINS` and the web policy is not widened for it. */
+export const NATIVE_APP_ORIGINS = ['capacitor://localhost', 'https://localhost']
+
 /** Lowest precedence first; later reads overwrite earlier ones, then the
  *  process environment overwrites everything. */
 const ENV_FILES = ['.env', '.env.production', '.env.local', '.env.production.local']
@@ -86,6 +96,7 @@ export function resolveApiConfig(env = process.env) {
 
   const api = read('VITE_API_URL')
   const kind = read('SALIS_BUILD_KIND')
+  const target = read('SALIS_BUILD_TARGET')
 
   let apiOrigin = null
   if (api) {
@@ -103,6 +114,7 @@ export function resolveApiConfig(env = process.env) {
     buildKind: kind?.value,
     buildKindSource: kind?.source ?? 'unset',
     apiOrigin,
+    buildTarget: target?.value,
     cspOrigins: API_CSP_ORIGINS,
   }
 }

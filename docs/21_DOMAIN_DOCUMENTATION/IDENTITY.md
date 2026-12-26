@@ -12,11 +12,11 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-17
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-18
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 39 API endpoints and 0 entities, with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 47 API endpoints and 0 entities, with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -42,27 +42,35 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/2fa/enrol` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/2fa/verify` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/biometric/credentials` | — | explicit | — | 1 |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/change-password` | — | explicit | — | 4 |
-| POST | `/api/v1/auth/delete-account` | — | explicit | — | 2 |
+| DELETE | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| GET | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| PUT | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| GET | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
+| DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/sign-in` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/delete-account` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 8 |
-| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 6 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 26 |
-| POST | `/api/v1/auth/logout` | — | explicit | — | 4 |
-| GET | `/api/v1/auth/me` | — | explicit | — | 20 |
-| PATCH | `/api/v1/auth/me` | — | explicit | — | 11 |
-| GET | `/api/v1/auth/providers` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/refresh` | — | explicit | — | 17 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 6 |
-| POST | `/api/v1/auth/request-otp` | — | explicit | — | 7 |
+| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 7 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 27 |
+| POST | `/api/v1/auth/logout` | — | explicit | — | 5 |
+| GET | `/api/v1/auth/me` | — | explicit | — | 21 |
+| PATCH | `/api/v1/auth/me` | — | explicit | — | 12 |
+| GET | `/api/v1/auth/providers` | — | explicit | — | 6 |
+| POST | `/api/v1/auth/refresh` | — | explicit | — | 19 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 7 |
+| POST | `/api/v1/auth/request-otp` | — | explicit | — | 8 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 4 |
 | DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 4 |
@@ -71,10 +79,10 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/sso/callback` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 7 |
-| POST | `/api/v1/public/customers/register` | — | explicit | — | 2 |
-| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |
-| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 8 |
+| POST | `/api/v1/public/customers/register` | — | explicit | — | 3 |
+| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 2 |
+| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 2 |
 
 ## Business rules
 
@@ -128,7 +136,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema/` |
-| Endpoints and guards | `server/src/auth/factor-routes.ts`, `server/src/auth/routes.ts`, `server/src/routes/platform-impersonation.ts` |
+| Endpoints and guards | `server/src/auth/factor-routes.ts`, `server/src/auth/routes.ts`, `server/src/auth/customer-pin-routes.ts`, `server/src/routes/platform-impersonation.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

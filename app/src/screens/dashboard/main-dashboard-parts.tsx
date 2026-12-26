@@ -12,10 +12,11 @@ import { isLive, workshopReports, type RepositoryError, type WorkshopReport } fr
 import { useCollection, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
+import { netInvoiced } from '@/screens/dashboard-metrics'
 import { fromHalalas } from '@/screens/finance/money'
-import { isoDate } from '@/screens/dashboard-metrics'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { isDone } from '@/screens/portals/portal-data'
-import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { isJobStage, jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
 import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 
@@ -29,7 +30,7 @@ import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
  *     `jobs.byStage`, the same aggregate Live Service Tracking reads;
  *   - awaiting customer approval — the `page.total` of `GET /estimates` filtered
  *     to `status = sent`, which the server counts;
- *   - today's revenue — `GET /invoices/summary` for today, `invoicedHalalas`,
+ *   - today's revenue — `GET /invoices/summary` for today, `period.netInvoicedHalalas`,
  *     which is the VAT-inclusive invoiced total;
  *   - bays — `GET /workshop/bays/board`, which derives occupancy from the job
  *     cards and says so when a reader cannot see them all.
@@ -64,7 +65,7 @@ function stageCount(report: WorkshopReport | undefined, stages: readonly string[
 export const JOB_CARD_ROUTE = (id: string) => `/job-card-detail?id=${encodeURIComponent(id)}`
 
 export function useMainDashboard() {
-  const today = isoDate(new Date())
+  const today = workshopToday(useWorkshopTimeZone())
   const report = useQuery<WorkshopReport, RepositoryError>({
     queryKey: WORKSHOP_REPORT_KEY,
     queryFn: () => workshopReports!.workshop(),
@@ -119,7 +120,7 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
     : data.revenue.isLoading
       ? '…'
       : data.revenue.data
-        ? formatSar(fromHalalas(data.revenue.data.invoicedHalalas))
+        ? formatSar(fromHalalas(netInvoiced(data.revenue.data)))
         : '—'
   const pad = compact ? 'p-4' : 'p-6'
   return (
@@ -149,6 +150,7 @@ export function KpiTiles({ data, compact = false }: { data: MainDashboardData; c
       <div className={cn(TILE, pad, 'border-border bg-card')}>
         <span className="text-label font-semibold text-heading">{t('Today’s revenue (incl. VAT)')}</span>
         <span dir="ltr" className="font-display text-title-xl text-heading">{revenueValue}</span>
+        <span className="text-caption text-muted">{t('Net of credit notes')}</span>
         {data.live && data.revenue.isError ? (
           <span className="flex items-center gap-1 text-caption text-salis-orange-ink">
             <Icon name="AlertTriangle" size={14} />
@@ -262,9 +264,17 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
 }
 
 /** The board's status chip for a job card, read from its stage — the five
- *  tones the board draws, mapped onto the rail position. */
+ *  tones the board draws, mapped onto the rail position.
+ *
+ *  A card that records no stage has only its board status, so the chip says
+ *  that, in the job queue's own words (SAL-08). Reading it as Check-In put
+ *  "Check-In" under Status for a card the queue calls In Progress. */
 function StageChip({ job }: { job: JobRow }) {
   const { t } = usePreferences()
+  if (!isJobStage(job.stage)) {
+    const status = jobStatusFor(job)
+    return <StatusBadge value={status.key} label={t(status.label)} />
+  }
   const index = railIndexFor(job.stage)
   const tone =
     index === 2

@@ -4,6 +4,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   foreignKey,
   index,
   integer,
@@ -306,6 +307,7 @@ export const TENANT_TABLES = [
   'services',
   'job_cards',
   'appointments',
+  'appointment_services',
   'estimates',
   'estimate_lines',
   'invoices',
@@ -383,6 +385,7 @@ export const TENANT_TABLES = [
   'repair_case_decisions',
   /* ── OC-04: per-tenant feature flags ── */
   'tenant_feature_flags',
+  'shift_templates', 'rotation_patterns', 'rotation_pattern_days', 'rotation_assignments',
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`
@@ -400,9 +403,9 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
  *  both enforced by the partial unique indexes modelled below. Every value
  *  column is nullable: null on the org row is "not configured", null on a
  *  branch row is "inherit". The legal-entity fields (invoice text, locale,
- *  display prefixes) and the odometer rollback tolerance are org-only, held
- *  to that by `org_settings_org_only_fields_chk` — which 0175 extended to
- *  the tolerance, the one field 0097 added after the CHECK was written. No
+ *  display prefixes), the odometer rollback tolerance and the technician
+ *  efficiency target are org-only, held to that by
+ *  `org_settings_org_only_fields_chk` (0035, extended by 0175 and 0215). No
  *  VAT rate (deployment configuration, `routes/organization.ts`) and no
  *  status column (no lifecycle). Written only by `routes/org-settings.ts`,
  *  never the generic router — see that file's header for why. */
@@ -428,6 +431,9 @@ export const orgSettings = pgTable(
     /** CC-04: how far a reading may fall below the vehicle's peak before it is
      *  a rollback. Null is "not configured" (read as zero). Org-only. */
     odometerRollbackToleranceKm: integer('odometer_rollback_tolerance_km'),
+    /** The efficiency a technician is expected to reach, in whole percent.
+     *  Null is "no target set". Org-only. */
+    technicianEfficiencyTargetPct: integer('technician_efficiency_target_pct'),
   },
   (t) => ({
     /* One live org row per organization, and one live override per branch —
@@ -444,6 +450,10 @@ export const orgSettings = pgTable(
     branchOverride: uniqueIndex('org_settings_branch_override_idx')
       .on(t.orgId, t.branchId)
       .where(sql`${t.branchId} is not null and ${t.deletedAt} is null`),
+    efficiencyTarget: check(
+      'org_settings_efficiency_target_chk',
+      sql`${t.technicianEfficiencyTargetPct} is null or ${t.technicianEfficiencyTargetPct} between 1 and 200`,
+    ),
   }),
 )
 /* ── end pack P ── */
