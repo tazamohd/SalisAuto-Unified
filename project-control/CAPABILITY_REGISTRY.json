@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 472,
-    "screensTotal": 472,
-    "endpointsMapped": 1620,
-    "endpointsTotal": 1620
+    "screensMapped": 474,
+    "screensTotal": 474,
+    "endpointsMapped": 1652,
+    "endpointsTotal": 1652
   },
   "capabilities": [
     {
@@ -1486,8 +1486,17 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 134,
+      "endpointCount": 163,
       "endpoints": [
+        "API-POST-CERTIFICATIONS-DOCUMENTS",
+        "API-GET-CERTIFICATIONS-RECORDS",
+        "API-POST-CERTIFICATIONS-RECORDS",
+        "API-PATCH-CERTIFICATIONS-RECORDS-ID",
+        "API-GET-CERTIFICATIONS-RECORDS-ID-FILE",
+        "API-POST-CERTIFICATIONS-RECORDS-ID-REVOKE",
+        "API-GET-CERTIFICATIONS-TYPES",
+        "API-POST-CERTIFICATIONS-TYPES",
+        "API-PATCH-CERTIFICATIONS-TYPES-ID",
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
         "API-PATCH-COMMISSIONS-RULES-ID",
@@ -1567,7 +1576,21 @@
         "API-PERFORMANCECRITERIA-POSTBULK-DELETE",
         "API-PERFORMANCECRITERIA-POSTBULK-UPDATE",
         "API-PERFORMANCECRITERIA-GETEXPORT",
+        "API-GET-REPORTS-TECHNICIAN-KPIS-TECHNICIANID-SERIES",
+        "API-GET-REPORTS-TECHNICIAN-KPIS-DAY-LENGTHS",
         "API-GET-REPORTS-TECHNICIAN-LEADERBOARD",
+        "API-GET-ROTATION",
+        "API-POST-ROTATION-ASSIGNMENTS",
+        "API-DELETE-ROTATION-ASSIGNMENTS-ID",
+        "API-PATCH-ROTATION-ASSIGNMENTS-ID",
+        "API-POST-ROTATION-PATTERNS",
+        "API-DELETE-ROTATION-PATTERNS-ID",
+        "API-PATCH-ROTATION-PATTERNS-ID",
+        "API-POST-ROTATION-GENERATE",
+        "API-POST-ROTATION-PREVIEW",
+        "API-POST-SHIFT-TEMPLATES",
+        "API-DELETE-SHIFT-TEMPLATES-ID",
+        "API-PATCH-SHIFT-TEMPLATES-ID",
         "API-STAFFSCHEDULES-GET-LIST",
         "API-STAFFSCHEDULES-POST-LIST",
         "API-STAFFSCHEDULES-DELETEID",
@@ -1621,14 +1644,21 @@
         "API-GET-TRAINING-ENROLMENTS-ID-HISTORY",
         "API-TRAININGENROLMENTS-POSTBULK-DELETE",
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
-        "API-TRAININGENROLMENTS-GETEXPORT"
+        "API-TRAININGENROLMENTS-GETEXPORT",
+        "API-GET-TRAINING-SESSIONS",
+        "API-POST-TRAINING-SESSIONS",
+        "API-PATCH-TRAINING-SESSIONS-ID",
+        "API-POST-TRAINING-SESSIONS-ID-ENROLMENTS",
+        "API-DELETE-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID",
+        "API-PATCH-TRAINING-SESSIONS-ID-ENROLMENTS-ENROLMENTID"
       ],
-      "screenCount": 21,
+      "screenCount": 22,
       "screens": [
         "D-HRPayroll",
         "D-TechnicianKB",
         "D-Technicians",
         "D-TechnicianSchedule",
+        "D-Certifications",
         "F-092",
         "F-096",
         "F-099",
@@ -1647,7 +1677,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 19,
+      "dataBackedScreens": 20,
       "entities": [
         "employees",
         "leaveRequests",
@@ -1672,6 +1702,8 @@
         "BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MAX",
         "BR-TECHNICIAN-KPIS-EXPECTED_MINUTES_MIN",
         "BR-TECHNICIAN-KPIS-KPI_FORMULAS",
+        "BR-TECHNICIAN-KPIS-kpiFigures",
+        "BR-TECHNICIAN-KPIS-kpiSeries",
         "BR-TECHNICIAN-KPIS-medianMinutes",
         "BR-TECHNICIAN-KPIS-productivityBps",
         "BR-TECHNICIAN-KPIS-qualityBps",
@@ -2077,7 +2109,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 18,
+      "endpointCount": 19,
       "endpoints": [
         "API-GET-PORTAL-CHAT-THREADS",
         "API-GET-PORTAL-CHAT-THREADS-ID",
@@ -2096,7 +2128,8 @@
         "API-GET-PORTAL-TECHNICIAN-PARTS",
         "API-GET-PORTAL-TECHNICIAN-SOFTWARE",
         "API-GET-TECHNICIAN-PROFILE-ME",
-        "API-PATCH-TECHNICIAN-PROFILE-ME"
+        "API-PATCH-TECHNICIAN-PROFILE-ME",
+        "API-GET-TECHNICIAN-PROFILE-ME-KPIS"
       ],
       "screenCount": 42,
       "screens": [
@@ -2295,7 +2328,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 238,
+      "endpointCount": 240,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2346,6 +2379,7 @@
         "API-GET-BRANDED-DOCUMENTS-ID-FILE",
         "API-POST-BRANDED-DOCUMENTS-ID-SEND",
         "API-POST-BRANDED-DOCUMENTS-PREVIEW",
+        "API-GET-CERTIFICATIONS-MINE",
         "API-PUT-CRM-LOYALTY-SETTINGS",
         "API-DASHBOARDWIDGETS-GET-LIST",
         "API-DASHBOARDWIDGETS-GETID",
@@ -2521,6 +2555,7 @@
         "API-POST-SUBSCRIPTION-REQUESTS",
         "API-GET-SYSTEM-STATUS",
         "API-PUT-TIME-CLOCK-POLICY",
+        "API-GET-TRAINING-MINE",
         "API-GET-USER-PREFERENCES",
         "API-PATCH-USER-PREFERENCES",
         "API-POST-WEBHOOKS-MESSAGING-UNIFONIC",
@@ -2536,7 +2571,7 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 58,
+      "screenCount": 59,
       "screens": [
         "D-AdvancedSettings",
         "D-Backup",
@@ -2568,6 +2603,7 @@
         "D-Booking-Services",
         "D-Notification-Settings",
         "D-System-Status",
+        "D-My-Training",
         "F-001",
         "F-002",
         "F-003",

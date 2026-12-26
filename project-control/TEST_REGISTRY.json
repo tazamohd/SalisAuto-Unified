@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1333,
-    "cases": 12681,
+    "suites": 1342,
+    "cases": 12781,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
       "FINANCIAL_INTEGRITY": 862,
       "SECURITY": 364,
-      "UNIT_OR_API": 9181,
+      "UNIT_OR_API": 9281,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -10603,6 +10603,45 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CERTIFICATIONS-TEST-TSX",
+      "file": "app/tests/component/certifications.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a person’s own certificates and training",
+        "a certificate still waiting for its scan",
+        "the certificates region of a technician profile",
+        "HR’s certificate screen",
+        "training sessions"
+      ],
+      "cases": [
+        "shows their certificates with the state, recorded by HR",
+        "says so when the login has no employee record",
+        "offers a retry when the read fails, and speaks Arabic",
+        "says the document is missing",
+        "lists the technician’s certificates for HR",
+        "is absent for a role that does not hold staff records",
+        "narrows to what is expiring soon",
+        "records a certificate, leaving the expiry to the type",
+        "will not revoke without a reason",
+        "gives a read-only role nothing to change",
+        "lays the records out as cards on a phone",
+        "offers no seat in a full session, and cannot mark a future one held",
+        "records attendance once a session was held",
+        "books a colleague who is not already on the session",
+        "counts the seats taken in other branches, and says how many are not shown",
+        "says when nothing is scheduled"
+      ],
+      "caseCount": 16,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "advisor",
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CHART-OF-ACCOUNTS-TREE-TEST-TSX",
       "file": "app/tests/component/chart-of-accounts-tree.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16338,6 +16377,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-STAFF-ROTATION-TEST-TSX",
+      "file": "app/tests/component/staff-rotation.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "reaching the Rotation view",
+        "the Rotation view"
+      ],
+      "cases": [
+        "is a second view of the rota for a manager",
+        "is not offered to a technician",
+        "shows loading until the plan arrives",
+        "shows a failed read with a retry that reads again",
+        "previews a range and reports the clashes only as a count",
+        "sends a new template with its times as minutes, overnight past midnight",
+        "reads in Arabic"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-STAFF-SCHEDULING-FLOW-TEST-TSX",
       "file": "app/tests/component/staff-scheduling-flow.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16941,6 +17005,34 @@
       "touches": [],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-KPIS-TEST-TSX",
+      "file": "app/tests/component/technician-kpis.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "technician portal profile",
+        "HR technician profile",
+        "technician schedule"
+      ],
+      "cases": [
+        "shows the technician their own hours and utilisation",
+        "says utilisation is not available rather than assuming a day length",
+        "has an empty state for four weeks with nothing recorded",
+        "offers a retry when the hours cannot be loaded",
+        "asks for that technician’s series",
+        "does not ask on behalf of a role without HR view",
+        "shows no utilisation figure when the server knows no day length"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "hr",
+        "advisor",
+        "owner"
       ]
     },
     {
@@ -19362,7 +19454,7 @@
         "on the demo build, says the booking was refused and shows no confirmation",
         "refuses to book without a time, a service or a vehicle, and says what is missing",
         "tells a role without the create grant that it cannot book",
-        "lists technicians with a utilization bar",
+        "draws utilisation over the technician’s own day, and none where the day length is unknown",
         "groups today's appointments under their technician, and leaves other days out"
       ],
       "caseCount": 13,
@@ -27953,6 +28045,19 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-PACKAGES-CONTRACT-TEST-CERTIFICATION-DATES-TEST-TS",
+      "file": "packages/contract/test/certification-dates.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "addMonthsToDay"
+      ],
+      "cases": [],
+      "caseCount": 0,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-PACKAGES-CONTRACT-TEST-DAILY-CLOSE-TEST-TS",
       "file": "packages/contract/test/daily-close.test.ts",
       "kind": "CONTRACT",
@@ -33460,6 +33565,164 @@
         "manager",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CERTIFICATIONS-TEST-TS",
+      "file": "server/tests/certifications.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a member of staff and their certificates",
+        "another organization",
+        "the attached scan",
+        "expiry",
+        "completing a training course linked to a type",
+        "expiry reminders",
+        "the inbox",
+        "a branch that is not the employee’s",
+        "reminders after a change",
+        "type codes and dates",
+        "a certificate a course issued where the type wants its document",
+        "a holder who has left",
+        "certificate types saved at the same moment"
+      ],
+      "cases": [
+        "reads their own and nobody else’s",
+        "cannot write one, by the route or past it",
+        "is refused to a customer account",
+        "gets 404 for our records, and sees none of them",
+        "cannot lend us its document, nor can another employee’s file be attached",
+        "is uploaded and downloaded by HR, who hold no document-management grant",
+        "is worked out from today in the organization’s own zone",
+        "takes its date from the type’s validity, and needs the document a type asks for",
+        "issues exactly one, and keeps the completion while it is active",
+        "issues one for an enrolment entered as already completed",
+        "uses the type’s lead time, fires once, and goes quiet on revoke",
+        "does not remind about a certificate a newer one has replaced",
+        "says a certificate is running out without saying whose, which or when",
+        "reads neither the scan nor a way to it",
+        "cannot take back a completion whose certificate it can no longer see",
+        "puts the old certificate’s alert back when its renewal is revoked",
+        "reminds once about one expiry date, whatever the reminder time becomes",
+        "leaves out an alert whose certificate is no longer active",
+        "counts the days from the organization’s day, not the UTC one",
+        "takes the next free code when the counted one is already in use",
+        "says the document is missing until one is filed",
+        "is not reminded about, and their open alert leaves the list",
+        "each get a code of their own",
+        "and so do training courses"
+      ],
+      "caseCount": 24,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/certifications/types",
+          "norm": "certifications/types"
+        },
+        {
+          "method": "POST",
+          "path": "/certifications/records",
+          "norm": "certifications/records"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/records",
+          "norm": "certifications/records"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/mine",
+          "norm": "certifications/mine"
+        },
+        {
+          "method": "POST",
+          "path": "/certifications/records/${own._id}/revoke",
+          "norm": "certifications/records/*/revoke"
+        },
+        {
+          "method": "PATCH",
+          "path": "/certifications/records/${own._id}",
+          "norm": "certifications/records/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/certifications/types/${generic}",
+          "norm": "certifications/types/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/certifications/documents",
+          "norm": "certifications/documents"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/records/${row._id}/file",
+          "norm": "certifications/records/*/file"
+        },
+        {
+          "method": "POST",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": "GET",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": null,
+          "path": "/training/enrolments/${enrolment._id}",
+          "norm": "training/enrolments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": "POST",
+          "path": "/document-expiries/${raised[0].id}/acknowledge",
+          "norm": "document-expiries/*/acknowledge"
+        },
+        {
+          "method": "GET",
+          "path": "/notifications",
+          "norm": "notifications"
+        },
+        {
+          "method": "GET",
+          "path": "/documents/${documentId}/file",
+          "norm": "documents/*/file"
+        },
+        {
+          "method": "GET",
+          "path": "/training/courses/TRN-0007",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/courses/${course._id}",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "GET",
+          "path": "/certifications/types",
+          "norm": "certifications/types"
+        },
+        {
+          "method": "POST",
+          "path": "/training/courses",
+          "norm": "training/courses"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "technician",
+        "owner",
+        "customer",
+        "manager",
+        "advisor"
       ]
     },
     {
@@ -58376,6 +58639,177 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ROTATION-TEST-TS",
+      "file": "server/tests/rotation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who reaches the rotation",
+        "generating",
+        "changing assignments and patterns",
+        "what a person did to a generated shift survives the next run",
+        "changing an assignment tidies the drafts it made",
+        "leave",
+        "writes beside each other",
+        "refusals",
+        "generating beside other writers",
+        "dates outside any roster",
+        "days a person has already decided",
+        "changing a pattern"
+      ],
+      "cases": [
+        "shows a technician no template, pattern or assignment, and lets them generate nothing",
+        "answers another organisation with 404 on read, write and generation",
+        "keeps a branch manager to their branch and off organisation-wide templates",
+        "refuses another branch's template in a pattern",
+        "drafts the cycle, previews without writing, and repeats to the same roster",
+        "leaves published and hand-edited shifts exactly as they were",
+        "counts a clash in a branch the caller cannot see and says nothing else about it",
+        "skips days of approved leave",
+        "refuses a second rotation over the same days in words a manager can act on",
+        "refuses a cycle shorter than where someone on it starts",
+        "takes the drafts with a removed assignment and keeps the published shift",
+        "does not roster a moved shift again, and keeps the draft of the day it moved to",
+        "removes the drafts outside a shortened period and can roster them again",
+        "removes every future draft when the start day in the cycle moves",
+        "is honoured when it was filed under a branch the caller cannot see",
+        "leaves the caller in their own scope after the lookup, in the same transaction",
+        "is not run into by an overnight shift that starts the day before",
+        "holds every assignment and pattern write while the branch is generating",
+        "holds the removal of an assignment too",
+        "does not deadlock with a shift being added by hand",
+        "names the code when a template code is taken",
+        "does not deadlock with a payroll run being drafted",
+        "does not deadlock with a bulk move",
+        "answers a deadlock that still happens as a conflict to try again, in both languages",
+        "stay decided when the assignment is removed and made again",
+        "keeps the drafts when only the name changes"
+      ],
+      "caseCount": 26,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/shift-templates",
+          "norm": "shift-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation-patterns",
+          "norm": "rotation-patterns"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation-assignments",
+          "norm": "rotation-assignments"
+        },
+        {
+          "method": "GET",
+          "path": "/rotation",
+          "norm": "rotation"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation/generate",
+          "norm": "rotation/generate"
+        },
+        {
+          "method": "PATCH",
+          "path": "/shift-templates/${shift.id}",
+          "norm": "shift-templates/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/shift-templates/${shared.id}",
+          "norm": "shift-templates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/rotation/preview",
+          "norm": "rotation/preview"
+        },
+        {
+          "method": "PATCH",
+          "path": "/staff-schedules/${first!.id}",
+          "norm": "staff-schedules/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/rotation-assignments/${assignment.id}",
+          "norm": "rotation-assignments/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/rotation-patterns/${pattern.id}",
+          "norm": "rotation-patterns/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/rotation-assignments/${assignment.id}",
+          "norm": "rotation-assignments/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/staff-schedules/${id}",
+          "norm": "staff-schedules/*"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/bulk-delete",
+          "norm": "staff-schedules/bulk-delete"
+        },
+        {
+          "method": "DELETE",
+          "path": "/rotation-patterns/${spare.id}",
+          "norm": "rotation-patterns/*"
+        },
+        {
+          "method": null,
+          "path": "/rotation-patterns",
+          "norm": "rotation-patterns"
+        },
+        {
+          "method": null,
+          "path": "/rotation/generate",
+          "norm": "rotation/generate"
+        },
+        {
+          "method": null,
+          "path": "/rotation-assignments",
+          "norm": "rotation-assignments"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/payroll/runs/${run._id}/draft",
+          "norm": "payroll/runs/*/draft"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/${action}",
+          "norm": "staff-schedules/*"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/bulk-update",
+          "norm": "staff-schedules/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules",
+          "norm": "staff-schedules"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ROUTE-OPTIMISER-TEST-TS",
       "file": "server/tests/route-optimiser.test.ts",
       "kind": "UNIT_OR_API",
@@ -60006,6 +60440,63 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-KPIS-SERIES-TEST-TS",
+      "file": "server/tests/technician-kpis-series.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "kpiSeries"
+      ],
+      "cases": [
+        "splits weeks on the policy week start and clips them to the range",
+        "reports utilisation as unavailable, never an assumed eight hours, when a worked day has no length"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-KPIS-TEST-TS",
+      "file": "server/tests/technician-kpis.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "technician KPI series"
+      ],
+      "cases": [
+        "buckets clocked, billed and published minutes on the Riyadh day for HR",
+        "gives the technician their own series and none of a colleague’s minutes",
+        "tells an account with no technician record that it is not linked",
+        "refuses a technician the HR series, a colleague’s and their own alike",
+        "answers 404 for another organization’s technician",
+        "uses the policy standard day for a worked day with no published shift",
+        "gives day lengths from the published shift, else the standard day; own entry only for a technician"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/reports/technician-kpis/${id}/series",
+          "norm": "reports/technician-kpis/*/series"
+        },
+        {
+          "method": null,
+          "path": "/technician-profile/me/kpis",
+          "norm": "technician-profile/me/kpis"
+        },
+        {
+          "method": null,
+          "path": "/reports/technician-kpis/day-lengths",
+          "norm": "reports/technician-kpis/day-lengths"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "hr",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS",
       "file": "server/tests/technician-leaderboard.test.ts",
       "kind": "UNIT_OR_API",
@@ -60548,6 +61039,108 @@
         "hr",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TRAINING-SESSIONS-TEST-TS",
+      "file": "server/tests/training-sessions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "booking and attendance",
+        "a member of staff and their training",
+        "another organization",
+        "a branch manager who may book, beside another branch’s people",
+        "a seat for a leaver",
+        "another branch’s session, read because one is booked on it",
+        "enrolments filed before the branch followed the employee"
+      ],
+      "cases": [
+        "holds no more people than there are seats, and frees a seat on removal",
+        "records attendance only once the session is held, and never before it starts",
+        "reads their own, session included, even when another branch enrolled them",
+        "writes nothing, by the route or past it",
+        "gets 404 for our sessions and bookings",
+        "is held to the seats they cannot see, and told how many those are",
+        "books again after an attendance without waiting on the old session’s lock",
+        "sees a branch course’s session only in that branch, and a booked outsider still reads theirs",
+        "is refused",
+        "cannot be written by that reader: 404, by the route and past it",
+        "are moved to the employee’s branch by 0211"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/training/sessions",
+          "norm": "training/sessions"
+        },
+        {
+          "method": "POST",
+          "path": "/training/sessions/${session._id}/enrolments",
+          "norm": "training/sessions/*/enrolments"
+        },
+        {
+          "method": "GET",
+          "path": "/training/courses/TRN-0007",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/courses/${course._id}",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/training/sessions/${session._id}/enrolments/${attendee.enrolmentId}",
+          "norm": "training/sessions/*/enrolments/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/sessions/${future._id}",
+          "norm": "training/sessions/*"
+        },
+        {
+          "method": null,
+          "path": "/training/sessions/${started._id}/enrolments/${booked.attendees[0].enrolmentId}",
+          "norm": "training/sessions/*/enrolments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/training/mine",
+          "norm": "training/mine"
+        },
+        {
+          "method": "GET",
+          "path": "/training/sessions",
+          "norm": "training/sessions"
+        },
+        {
+          "method": null,
+          "path": "/training/sessions/${session._id}",
+          "norm": "training/sessions/*"
+        },
+        {
+          "method": "POST",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": "GET",
+          "path": "/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": "PATCH",
+          "path": "/training/sessions/${past._id}/enrolments/${booked.attendees[0].enrolmentId}",
+          "norm": "training/sessions/*/enrolments/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "technician",
+        "owner",
+        "manager"
       ]
     },
     {

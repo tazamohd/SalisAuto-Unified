@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-22 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-26 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -57,7 +57,7 @@
 | DELETE | `/api/v1/documents/:id` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/documents/:id` | admin:? | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/documents/:id` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/documents/:id/file` | admin:v | token | — | — | 1 | `server/src/routes/documents.ts` |
+| GET | `/api/v1/documents/:id/file` | admin:v | token | — | — | 2 | `server/src/routes/documents.ts` |
 | GET | `/api/v1/documents/:id/history` | admin:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/documents/bulk-delete` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/documents/bulk-update` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

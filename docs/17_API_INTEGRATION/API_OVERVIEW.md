@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-26
 
-1620 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1652 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **768 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**852 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**884 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -96,7 +96,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | estimates | 50 | 17 | 33 | 47 |
 | execreports | 5 | 0 | 5 | 5 |
 | expenses | 8 | 3 | 5 | 8 |
-| hr | 85 | 64 | 21 | 85 |
+| hr | 101 | 64 | 37 | 101 |
 | insurance | 102 | 47 | 55 | 102 |
 | inventory | 75 | 38 | 37 | 75 |
 | invoices | 38 | 6 | 32 | 38 |
@@ -104,16 +104,16 @@ Everything reachable without a token, in full. This list is short on purpose and
 | network | 38 | 32 | 6 | 38 |
 | payments | 28 | 6 | 22 | 28 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 50 | 0 | 50 | 0 |
+| platform | 52 | 0 | 52 | 0 |
 | portalcustomer | 34 | 0 | 34 | 34 |
 | portalsupplier | 1 | 0 | 1 | 1 |
-| portaltech | 6 | 0 | 6 | 6 |
+| portaltech | 7 | 0 | 7 | 7 |
 | procurement | 40 | 17 | 23 | 39 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
 | settings | 34 | 6 | 28 | 34 |
 | signonbehalf | 1 | 0 | 1 | 1 |
 | superadmin | 2 | 0 | 2 | 2 |
-| technicians | 13 | 11 | 2 | 13 |
+| technicians | 26 | 11 | 15 | 26 |
 | timeclock | 24 | 3 | 21 | 24 |
 | vehicles | 135 | 74 | 61 | 134 |

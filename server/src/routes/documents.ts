@@ -30,7 +30,7 @@ import { metaOf, principalOf } from '../http/context'
 import { findOne } from '../query'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
-import type { DocumentStore } from '../storage/documents'
+import { safeFileName, type DocumentStore } from '../storage/documents'
 import { resolveLinkedEntity } from '../writers/admin-writers'
 import { presentRow, type RouteDeps } from './collections'
 
@@ -44,14 +44,6 @@ function documentsDef() {
   const found = collectionByKey('documents')
   if (!found) throw new Error('collection "documents" is not registered')
   return found
-}
-
-/** A file name safe to echo in a header: the base name only, no path, no
- *  quotes or control characters, bounded. */
-function safeFileName(raw: string | undefined): string {
-  const base = (raw ?? '').split(/[\\/]/).pop() ?? ''
-  const cleaned = base.replace(/[\u0000-\u001f\u007f"]/g, '').trim().slice(0, 255)
-  return cleaned || 'document'
 }
 
 export function registerDocumentRoutes(app: FastifyInstance, deps: DocumentRouteDeps): void {

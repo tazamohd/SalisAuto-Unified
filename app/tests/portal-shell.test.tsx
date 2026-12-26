@@ -135,9 +135,12 @@ describe('PortalShell', () => {
      * Thirteen since 4.3.3 (RT5): the two workshop screens the technician opens
      * from the operational sidebar — the schedule and the knowledge base —
      * wear the technician's chrome now, so the technician's own nav has to be
-     * able to reach them. */
+     * able to reach them.
+     *
+     * Fourteen since staff certificates: every technician can open their own
+     * certificates and training. */
     const railLinks = within(rail as HTMLElement).getAllByRole('link')
-    expect(railLinks).toHaveLength(13)
+    expect(railLinks).toHaveLength(14)
     expect(railLinks.map((link) => link.textContent)).toContain('Job Timer')
     expect(railLinks.map((link) => link.textContent)).toContain('Workshop schedule')
     expect(railLinks.map((link) => link.textContent)).toContain('Knowledge base')
