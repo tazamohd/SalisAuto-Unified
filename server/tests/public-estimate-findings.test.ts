@@ -251,7 +251,9 @@ describe('GET /public/estimates/:token/photos/:photoId', () => {
     harness.app.inject({ method: 'GET', url: `/api/v1/public/estimates/${encodeURIComponent(token)}/photos/${id}` })
 
   it('lists and serves a released finding’s photos, uncached', async () => {
-    const [first, second] = [ulid(), ulid()]
+    /* A millisecond apart: two ids made in the same one sort at random. */
+    const now = Date.now()
+    const [first, second] = [ulid(now - 1), ulid(now)]
     const { token, raw, json } = await openPage(
       await estimateWith([[{ severity: 'unsafe', photos: [{ id: first }, { id: second }] }]])
     )
