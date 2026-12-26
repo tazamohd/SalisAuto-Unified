@@ -86,6 +86,7 @@ export const TEAM_COLLECTIONS: readonly CollectionDef[] = [
       /* The account behind the row, read by `augment` above. */
       active: (row as typeof row & { active?: boolean }).active !== false,
     }),
+    writable: true,
   }),
 
   define({
