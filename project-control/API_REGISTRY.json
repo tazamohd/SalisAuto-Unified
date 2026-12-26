@@ -27293,7 +27293,8 @@
       "contracts": [],
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-DRIVERS-TEST-TS"
       ]
     },
     {
@@ -51768,6 +51769,7 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS"
       ]
     },

@@ -725,7 +725,7 @@ export interface PublicEstimate {
     notes: string | null
     validUntil: string | null
   }
-  customer: { name: string; phone: string | null }
+  customer: { name: string }
   vehicle: { label: string; plate: string | null }
   advisor: { name: string }
   lines: Array<{

@@ -77,7 +77,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/drivers/:id` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/drivers/:id` | vehicles:? | generated | — | 3 |
 | PATCH | `/api/v1/drivers/:id` | vehicles:? | generated | — | 2 |
-| GET | `/api/v1/drivers/:id/history` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/drivers/:id/history` | vehicles:v | explicit | — | 2 |
 | POST | `/api/v1/drivers/bulk-delete` | vehicles:? | generated | — | 1 |
 | POST | `/api/v1/drivers/bulk-update` | vehicles:? | generated | — | 1 |
 | GET | `/api/v1/drivers/export` | vehicles:? | generated | — | 3 |

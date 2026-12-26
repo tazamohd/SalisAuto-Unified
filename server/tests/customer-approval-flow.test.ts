@@ -22,7 +22,7 @@ import { eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
-import { approvalLinks, customers, estimates } from '../src/db/schema'
+import { approvalLinks, customers, estimateLines, estimates } from '../src/db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
 import { SEED, startHarness, type Harness } from './harness'
 
@@ -56,6 +56,15 @@ beforeAll(async () => {
   if (!row?.customerId) throw new Error('seeded EST-0230 not found, or it names no customer')
   template = { ...row, customerId: row.customerId }
 }, 120_000)
+
+/** The link is the only credential on these routes and links get forwarded, so
+ *  no response may carry the customer's full number. Compared on digits alone,
+ *  without the country code, so no spacing or local format slips through. */
+function expectNoFullPhone(response: { body: string }): void {
+  const subscriber = template.phone.replace(/\D/g, '').slice(-9)
+  expect(subscriber).toHaveLength(9)
+  expect(response.body.replace(/[\s()+-]/g, '')).not.toContain(subscriber)
+}
 
 function inSeedOrg<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return withTenant(harness.handle.db, systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test'), fn)
@@ -95,6 +104,20 @@ afterAll(async () => {
 describe('POST /estimates/:id/issue-approval-link + public sign', () => {
   it('issues a link, runs the full public flow, then refuses a second sign', async () => {
     const estimate = await freshSentEstimate()
+    const lineId = ulid()
+    await inSeedOrg((tx) =>
+      tx.insert(estimateLines).values({
+        id: lineId,
+        orgId: template.orgId,
+        branchId: template.branchId,
+        estimateId: estimate.id,
+        description: 'Brake service',
+        kind: 'labour',
+        qty: 1,
+        unitPriceHalalas: 313_044,
+        sort: 0,
+      }),
+    )
     const advisor = await harness.token('advisor')
     const issue = await harness.app.inject({
       method: 'POST',
@@ -114,9 +137,18 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
       url: `/api/v1/public/estimates/${encodeURIComponent(issued.token)}`,
     })
     expect(load.statusCode, load.body).toBe(200)
-    const loaded = load.json() as { estimate: { id: string; code: string }; customer: { phone: string } }
+    const loaded = load.json() as { estimate: { id: string; code: string }; customer: Record<string, unknown> }
     expect(loaded.estimate.code).toBe(estimate.code)
-    expect(loaded.customer.phone).toMatch(/^\+?\d/)
+    expect(loaded.customer).toEqual({ name: expect.any(String) })
+    expectNoFullPhone(load)
+
+    const quoted = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/public/estimates/${encodeURIComponent(issued.token)}/quote`,
+      payload: { acceptedLineIds: [lineId] },
+    })
+    expect(quoted.statusCode, quoted.body).toBe(200)
+    expectNoFullPhone(quoted)
 
     /* 3. Request an OTP — the SMS transport is the in-memory one wired above,
      *    so the test can read the code off the store. */
@@ -126,6 +158,7 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
       url: `/api/v1/public/estimates/${encodeURIComponent(issued.token)}/request-otp`,
     })
     expect(otpRequest.statusCode, otpRequest.body).toBe(202)
+    expectNoFullPhone(otpRequest)
     const { challengeId, destination } = otpRequest.json() as { challengeId: string; destination: string }
     /* `destination` is masked — the route must not echo a full phone number to
      * an unauthenticated caller — so the transport is keyed on the real one. */
@@ -141,6 +174,7 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
       payload: { challengeId, code },
     })
     expect(verify.statusCode, verify.body).toBe(200)
+    expectNoFullPhone(verify)
     const verified = verify.json() as { verified: boolean; challengeId: string }
     expect(verified.verified).toBe(true)
     expect(verified.challengeId).toBe(challengeId)
@@ -158,6 +192,7 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
       },
     })
     expect(sign.statusCode, sign.body).toBe(200)
+    expectNoFullPhone(sign)
     const signed = sign.json() as { action: string; estimateStatus: string; evidenceId: string }
     expect(signed.action).toBe('approve')
     /* The customer's acceptance, not the shop's approval: the status waits for
@@ -179,6 +214,7 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
       },
     })
     expect(second.statusCode, second.body).toBe(410)
+    expectNoFullPhone(second)
     const error = second.json() as { error: { code: string } }
     expect(error.error.code).toBe('link_used')
 
