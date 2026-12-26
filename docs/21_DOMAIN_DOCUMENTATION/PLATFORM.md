@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 240 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 242 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -48,7 +48,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `departments` | 15 | yes | yes | yes | yes | — |
 | `notifications` | 15 | yes | yes | yes | yes | — |
 | `documents` | 19 | yes | yes | yes | yes | — |
-| `integrations` | 29 | yes | yes | yes | yes | — |
+| `integrations` | 35 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -175,13 +175,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/franchise/units/bulk-update` | admin:? | generated | — | 1 |
 | GET | `/api/v1/franchise/units/export` | admin:? | generated | — | 2 |
 | GET | `/api/v1/integration-center` | settings:v | explicit | — | 2 |
-| GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 2 |
-| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 1 |
-| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 2 |
+| GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 3 |
+| DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 2 |
+| PUT | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 3 |
 | GET | `/api/v1/integration-center/:key/events` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 2 |
+| POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 3 |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/integration-center/card_gateway/card-payments` | settings:v | explicit | — | 1 |
+| PUT | `/api/v1/integration-center/card_gateway/card-payments` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/integrations` | settings:? | generated | — | 5 |
 | GET | `/api/v1/integrations/:id` | settings:? | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
@@ -300,7 +302,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | PATCH | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 4 |
+| POST | `/api/v1/webhooks/payments/moyasar/:workshop` | — | explicit | — | 6 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 4 |

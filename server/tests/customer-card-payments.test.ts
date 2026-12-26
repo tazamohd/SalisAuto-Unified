@@ -6,6 +6,7 @@ import { ulid } from 'ulid'
 import type { CustomerCardPayment, CustomerCardPaymentsResponse } from '@salis/contract'
 import { ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE } from '@salis/contract'
 import { buildApp } from '../src/app'
+import { fixedGateways } from '../src/integrations/payments'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { customers, gatewayPayments, invoices } from '../src/db/schema'
@@ -112,7 +113,7 @@ async function confirm(id: string): Promise<CustomerCardPayment> {
 
 async function webhook(paymentId: string, eventId = ulid()) {
   const [row] = await plane((tx) => tx.select().from(gatewayPayments).where(eq(gatewayPayments.id, paymentId)))
-  return call('POST', '/webhooks/payments/moyasar', '', {
+  return call('POST', `/webhooks/payments/moyasar/${SEED.orgId}`, '', {
     eventId,
     type: 'payment_paid',
     providerRef: row!.providerRef,
@@ -287,7 +288,7 @@ describe('the return and the webhook', () => {
 describe('reconciliation', () => {
   const later = (ms: number) => new Date(Date.now() + ms)
   const tick = (now: Date) =>
-    runCardReconcileTick({ db: harness.handle.db, gateway: fake.gateway, ledger: ledgerFor(null) }, now)
+    runCardReconcileTick({ db: harness.handle.db, gateways: fixedGateways(fake.gateway), ledger: ledgerFor(null) }, now)
 
   it('records a paid checkout nobody came back from, and expires an unpaid old one', async () => {
     const [paidId, openId] = [await invoice(), await invoice()]
@@ -372,7 +373,7 @@ async function unapplied(taken = 19_000) {
 }
 
 const tick = (ms: number, gateway: PaymentGateway = fake.gateway) =>
-  runCardReconcileTick({ db: harness.handle.db, gateway, ledger: ledgerFor(null) }, new Date(Date.now() + ms))
+  runCardReconcileTick({ db: harness.handle.db, gateways: fixedGateways(gateway), ledger: ledgerFor(null) }, new Date(Date.now() + ms))
 
 async function swap<K extends 'refund' | 'createCheckout'>(
   name: K,
@@ -538,7 +539,7 @@ describe('a token charge whose reply is lost', () => {
     return { id, ref, paymentId }
   }
   const paidWebhook = (ref: string, paymentId: string) =>
-    call('POST', '/webhooks/payments/moyasar', '', {
+    call('POST', `/webhooks/payments/moyasar/${SEED.orgId}`, '', {
       eventId: ulid(),
       type: 'payment_paid',
       providerRef: ref,

@@ -13181,7 +13181,8 @@
       "server/drizzle/0208_driver_reminder_details.sql",
       "server/drizzle/0209_shift_rotation.sql",
       "server/drizzle/0210_staff_certificates.sql",
-      "server/drizzle/0211_training_sessions.sql"
+      "server/drizzle/0211_training_sessions.sql",
+      "server/drizzle/0212_workshop_card_accounts.sql"
     ]
   },
   "authenticationSurface": [
@@ -13352,7 +13353,7 @@
     },
     {
       "method": "POST",
-      "path": "/api/v1/webhooks/payments/moyasar",
+      "path": "/api/v1/webhooks/payments/moyasar/:workshop",
       "source": "server/src/routes/payments.ts"
     },
     {

@@ -151,11 +151,11 @@ test('reads the runtime public list from auth/routes.ts rather than a copy', () 
 test('reads the provider webhooks from app.ts PUBLIC_PATHS (MVP-04)', () => {
   const surface = publicAuthSurface()
   // Full `/api/v1/...` spellings in app.ts arrive stripped of the prefix.
-  assert.ok(surface.paths.has('/webhooks/payments/moyasar'))
+  assert.ok(surface.paths.has('/webhooks/payments/moyasar/:workshop'))
   assert.ok(surface.paths.has('/webhooks/messaging/unifonic'))
   // They are HMAC-verified, not bearer-authenticated, in the catalogue.
   const api = extractApi(extractCollections())
-  const webhook = api.find((e) => e.path === '/api/v1/webhooks/payments/moyasar')
+  const webhook = api.find((e) => e.path === '/api/v1/webhooks/payments/moyasar/:workshop')
   assert.ok(webhook, 'webhook endpoint extracted')
   assert.ok(webhook.authentication.startsWith('None'))
   assert.ok(webhook.guards.some((g) => g.kind === 'webhook-signature'))

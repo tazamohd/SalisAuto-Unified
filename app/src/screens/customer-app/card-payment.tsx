@@ -8,7 +8,8 @@ import { customerWorkApi } from '@/data/repository'
 /** Paying one invoice by card, shared by the work cards and the payments list.
  *
  *  The server says whether card payment is offered at all and how much is
- *  charged; nothing here names a payment method or sends an amount. Which
+ *  charged; nothing here sends an amount. The methods named are the ones every workshop's
+ *  account is asked to have on. Which
  *  payment was started is remembered only so the return page knows what to ask
  *  about — never what happened to it. */
 
@@ -99,6 +100,7 @@ export function CardPayButton({ invoiceId }: { invoiceId: string }) {
       {payments.data.online.mock ? (
         <p className="m-0 text-xs text-muted">{t('Test payment. No card is charged.')}</p>
       ) : null}
+      <p className="m-0 text-center text-xs text-muted">{t('Pay with mada, Visa or Mastercard.')}</p>
       <Button
         variant="primary"
         size="lg"

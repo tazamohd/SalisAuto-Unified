@@ -47,6 +47,28 @@ export async function findGatewayPaymentForWebhook(tx: Tx, id: string): Promise<
   return row
 }
 
+/** A webhook that carries no ids of ours: the row by the gateway's. */
+export async function findGatewayPaymentByRef(
+  tx: Tx,
+  orgId: string,
+  provider: string,
+  refs: string[],
+): Promise<GatewayPaymentRow | undefined> {
+  if (refs.length === 0) return undefined
+  const [row] = await tx
+    .select()
+    .from(gatewayPayments)
+    .where(
+      and(
+        eq(gatewayPayments.orgId, orgId),
+        eq(gatewayPayments.provider, provider),
+        inArray(gatewayPayments.providerRef, refs),
+      ),
+    )
+    .limit(1)
+  return row
+}
+
 export async function insertGatewayPayment(tx: Tx, values: GatewayPaymentInsert): Promise<GatewayPaymentRow> {
   const [row] = await tx.insert(gatewayPayments).values(values).returning()
   if (!row) throw notFound('Gateway payment')
