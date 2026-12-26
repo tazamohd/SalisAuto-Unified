@@ -121,7 +121,6 @@ export {
 } from './repository/http'
 export {
   createApprovalLinksApi,
-  createApprovalsApi,
   createAuditLogApi,
   createCrmReports,
   createDiagnosticsApi,
@@ -133,13 +132,10 @@ export {
   createWorkshopReports,
 } from './repository/apis-core'
 export type {
-  ApprovalItem,
   ApprovalLinkIssued,
   ApprovalLinkDeliveryOutcome,
   PublicQuote,
   ApprovalLinksApi,
-  ApprovalQueue,
-  ApprovalsApi,
   AuditLogApi,
   AuditLogEntry,
   AuditLogQuery,
@@ -199,6 +195,7 @@ export * from './repository/apis-branding'
 export * from './repository/apis-pdpl'
 /* -- F-226: per-user language/theme following the account across devices -- */
 export * from './repository/apis-user-preferences'
+export * from './repository/apis-approvals'
 export * from './repository/apis-segments'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-document-verification'
