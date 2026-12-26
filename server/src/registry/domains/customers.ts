@@ -160,7 +160,7 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
   /* MM-01: the driver master record. Gated on `vehicles` — the same module
    * the vehicle register is, because a driver is read next to the car they
    * are assigned to, and a role that may see the fleet may see who drives
-   * it. */
+   * it. The licence and iqama are narrower: see `DRIVER_PAPERS`. */
   define({
     key: 'drivers',
     path: 'drivers',
@@ -187,8 +187,7 @@ export const CUSTOMER_COLLECTIONS: readonly CollectionDef[] = [
         ...meta(row),
         name: row.name,
         /* Sealed at rest; opened here so the roster shows what is on the card to
-         * the roles already permitted to read it. Sealing changed where the
-         * plaintext lives, not who may see it. */
+         * the roles permitted to read it; `REDACTIONS` drops it for the rest. */
         licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
         /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
          * today to say whether the licence is still inside its term. */

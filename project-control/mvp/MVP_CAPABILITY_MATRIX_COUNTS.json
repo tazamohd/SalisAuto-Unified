@@ -1,11 +1,11 @@
 {
   "total": 474,
   "counts": {
-    "DONE": 412,
+    "DONE": 405,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 9,
     "FUTURE": 24,
-    "MVP GAP": 1
+    "MVP GAP": 8
   },
   "scopeClasses": {
     "MVP": 307,
@@ -179,7 +179,7 @@
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
       "screens": 53,
-      "dataBacked": 52,
+      "dataBacked": 51,
       "endpoints": 240
     },
     {
