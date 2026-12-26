@@ -360,7 +360,7 @@ async function ledgerRows(invoiceId: string) {
 }
 
 const tokenCheckout = async (invoiceId: string) =>
-  call('POST', `/invoices/${invoiceId}/checkout`, await accountantToken(), { mode: 'token', token: 'tok_12345678' }, ulid())
+  call('POST', `/invoices/${invoiceId}/checkout`, await accountantToken(), { mode: 'token', token: 'tok_testtesttest' }, ulid())
 
 /** An invoice whose card money came in short, so it is held `unapplied`. */
 async function unapplied(taken = 19_000) {
