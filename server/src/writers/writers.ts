@@ -152,6 +152,7 @@ import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fie
 import { resolveBayLink, type BayChoice } from '../modules/appointment-bays/appointment-bays.service'
 import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { assertNotApplicableIsBare } from '../modules/inspection/not-applicable'
+import { assignEmployeeNumber } from '../modules/staff-records/staff-records.service'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
@@ -979,9 +980,10 @@ const RAW_WRITERS: Record<string, Writer> = {
       const value = { ...input } as Record<string, unknown>
       if (value.salaryHalalas !== undefined) assertMayWritePay(ctx.principal)
       /* The server assigns the employee number when one is not supplied, so a
-       * screen never invents it — `EMP-0001`, sequential within the tenant. */
+       * screen never invents it — `EMP-0001`, after the highest number the
+       * tenant holds, by the rule a staff login's record is numbered with. */
       if (!existing && !value.employeeNumber) {
-        value.employeeNumber = await nextEmployeeNumber(ctx.tx)
+        value.employeeNumber = await assignEmployeeNumber(ctx.tx, ctx.principal.orgId)
       }
       return value
     },
@@ -2351,13 +2353,6 @@ async function nextCourseCode(tx: Tx, orgId: string): Promise<string> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'training-courses:' + orgId}))`)
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(trainingCourses)
   return `TRN-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
-}
-
-/** The next `EMP-0001` within the tenant. Counted, not a placeholder, so two
- *  employees never collide on the unique `(org_id, employee_number)` index. */
-async function nextEmployeeNumber(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(employees)
-  return `EMP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
 /** Loads a payroll run the caller may see and refuses a line write against one
