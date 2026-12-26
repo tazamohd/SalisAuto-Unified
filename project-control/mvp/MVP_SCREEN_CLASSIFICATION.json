@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 472,
-    "endpoints": 1621,
+    "endpoints": 1622,
     "byDeliveryClass": {
       "DONE": 411,
       "POST-MVP": 28,
@@ -63,8 +63,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1621,
-      "attributed": 1621,
+      "total": 1622,
+      "attributed": 1622,
       "ok": true
     },
     "surfaces": [

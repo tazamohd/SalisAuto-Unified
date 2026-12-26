@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-1339 spec files containing 12717 test cases.
+1341 spec files containing 12736 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 979 | 9224 | Handler behaviour, repository seam, presentation |
-| E2E | 148 | 977 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 980 | 9242 | Handler behaviour, repository seam, presentation |
+| E2E | 149 | 978 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 81 | 853 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 62 | 750 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 504 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 451 | 5681 |
-| app | 675 | 5536 |
-| browser | 167 | 1109 |
+| server | 452 | 5694 |
+| app | 675 | 5541 |
+| browser | 168 | 1110 |
 
 ## Suites
 
@@ -85,6 +85,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fd3-appointment-reschedule.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fi8-zatca-qr.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/inspection-templates.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/journey.full.spec.ts` | E2E | 2 | qc |
@@ -579,7 +580,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/ux-states-live.test.tsx` | UNIT_OR_API | 4 | owner, accountant |
 | `app/tests/component/ux-states.test.tsx` | UNIT_OR_API | 29 | owner, manager, technician, customer, accountant, advisor, parts, procurement |
 | `app/tests/component/ValidationSummary.test.tsx` | UNIT_OR_API | 5 | — |
-| `app/tests/component/vehicle-checklist.test.tsx` | UNIT_OR_API | 10 | advisor, owner |
+| `app/tests/component/vehicle-checklist.test.tsx` | UNIT_OR_API | 15 | advisor, owner, accountant |
 | `app/tests/component/vehicle-cost-report.test.tsx` | UNIT_OR_API | 7 | accountant |
 | `app/tests/component/vehicle-expiry.test.tsx` | UNIT_OR_API | 4 | owner, hr |
 | `app/tests/component/vehicle-health-monitoring.test.tsx` | UNIT_OR_API | 6 | advisor |
@@ -1002,6 +1003,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/chat.test.ts` | UNIT_OR_API | 10 | callcenter, owner, technician, customer |
 | `server/tests/check-in-policy-rules.test.ts` | CONTRACT | 13 | — |
 | `server/tests/check-in-policy.test.ts` | UNIT_OR_API | 8 | frontdesk, customer, owner, technician |
+| `server/tests/checklist-points.test.ts` | UNIT_OR_API | 13 | test, owner, frontdesk, accountant |
 | `server/tests/coa-odoo-model.test.ts` | UNIT_OR_API | 12 | owner, test, accountant, technician |
 | `server/tests/coa-org-level.test.ts` | UNIT_OR_API | 5 | manager |
 | `server/tests/collection-history.test.ts` | UNIT_OR_API | 1 | customer, supplier, owner |

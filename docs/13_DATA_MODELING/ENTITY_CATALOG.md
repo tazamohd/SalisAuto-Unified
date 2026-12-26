@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
 296 tables. 285 are tenant-scoped (carry `org_id`) and 294 have row-level security enabled and forced.
 
@@ -98,9 +98,9 @@
 | ENT-WORKSHOP-TOOL-CHECKOUTS | `workshop_tool_checkouts` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WORKSHOP-TOOL-REQUESTS | `workshop_tool_requests` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SERVICE-BAYS | `service_bays` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-WORKSHOP-PHOTOS | `workshop_photos` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WORKSHOP-PHOTOS | `workshop_photos` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHECKLIST-TEMPLATES | `checklist_templates` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-VEHICLE-CHECKLISTS | `vehicle_checklists` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLE-CHECKLISTS | `vehicle_checklists` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-WALKAROUNDS | `vehicle_walkarounds` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-STORAGE-SLOTS | `storage_slots` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-STORED-ITEMS | `stored_items` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |

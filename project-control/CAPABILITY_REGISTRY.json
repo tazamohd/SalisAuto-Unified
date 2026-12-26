@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 472,
     "screensTotal": 472,
-    "endpointsMapped": 1621,
-    "endpointsTotal": 1621
+    "endpointsMapped": 1622,
+    "endpointsTotal": 1622
   },
   "capabilities": [
     {
@@ -68,7 +68,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 310,
+      "endpointCount": 311,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -354,6 +354,7 @@
         "API-VEHICLECHECKLISTS-GETID",
         "API-POST-VEHICLE-CHECKLISTS-ID-ANSWERS",
         "API-GET-VEHICLE-CHECKLISTS-ID-HISTORY",
+        "API-POST-VEHICLE-CHECKLISTS-ID-PHOTOS",
         "API-VEHICLECHECKLISTS-GETEXPORT",
         "API-VEHICLEWALKAROUNDS-GET-LIST",
         "API-POST-VEHICLE-WALKAROUNDS",

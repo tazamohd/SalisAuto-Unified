@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1339,
-    "cases": 12717,
+    "suites": 1341,
+    "cases": 12736,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
-      "E2E": 977,
+      "E2E": 978,
       "FINANCIAL_INTEGRITY": 853,
       "SECURITY": 364,
-      "UNIT_OR_API": 9224,
+      "UNIT_OR_API": 9242,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -1845,6 +1845,40 @@
           "method": null,
           "path": "/invoice-detail",
           "norm": "invoice-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-INSPECTION-TEMPLATES-SPEC-TS",
+      "file": "app/e2e/live/inspection-templates.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "a required photo on a template holds its checklist open until the photo is stored"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicle-checklist",
+          "norm": "vehicle-checklist"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-checklists/${id}/answers",
+          "norm": "vehicle-checklists/*/answers"
+        },
+        {
+          "method": null,
+          "path": "/photos",
+          "norm": "photos"
         }
       ],
       "touchesRoles": []
@@ -4437,7 +4471,7 @@
         "fits the phone, with nothing spilling sideways",
         "mirrors and themes itself from the seeded session",
         "InspectionTemplates — board regions",
-        "draws the templates and the checklist register, and names what it cannot back",
+        "draws the templates and the checklist register, and the suggestion card",
         "sits under the shell’s one app bar, titled for the page, with one h1"
       ],
       "caseCount": 9,
@@ -17811,13 +17845,18 @@
         "live build: a refused answer save toasts the reader’s words, not the server’s sentence",
         "lists a real template and a walked checklist with its tallies",
         "live build: the tiles are the server’s counts",
-        "is the board’s page: title, breadcrumb, the Repair guides link and the unmodelled regions as not available",
+        "is the board’s page: title, breadcrumb, the Repair guides link and the suggestion card saying why it is empty",
         "adds an item to the chosen template and saves the whole ordered list",
         "a refused save keeps the unsaved item and claims nothing",
+        "groups the points by section, and saves a photo switch, a new section and a typed point together",
+        "corrects a point without changing its key, and keeps the draft while another template is open",
+        "shows a role that cannot edit the switches, but lets it change none",
+        "shows how often a template was used and the point most often set aside",
+        "the walk says what each point still needs, and completes only when nothing is missing",
         "shows the error state when the checklists cannot be read",
         "offers each template under its Arabic name when starting a checklist in Arabic"
       ],
-      "caseCount": 10,
+      "caseCount": 15,
       "touches": [
         {
           "method": null,
@@ -17832,7 +17871,8 @@
       ],
       "touchesRoles": [
         "advisor",
-        "owner"
+        "owner",
+        "accountant"
       ]
     },
     {
@@ -33791,6 +33831,77 @@
         "customer",
         "owner",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
+      "file": "server/tests/checklist-points.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "what a template’s point asks for",
+        "answers",
+        "photos",
+        "template usage"
+      ],
+      "cases": [
+        "stores section, answer type and required photo, and copies them onto the checklist",
+        "refuses an answer type it does not know",
+        "holds the checklist open until the reading, the text and the photo exist",
+        "a photo of another point does not stand in for the required one",
+        "asks nothing more of a point that does not apply",
+        "refuses a reading or a text on a point that takes none",
+        "cannot start completed when a photo is required",
+        "lists the photo under its checklist and point, without its storage key",
+        "refuses an unknown point, a non-photo, a missing point and a completed checklist",
+        "is 403 to a role without the grant and 404 to another organization",
+        "the database refuses a checklist photo without its point, and a point on any other photo",
+        "counts the checklists of each template and names a point only once it is set aside often enough",
+        "shows another organization none of it"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-checklists/${id}/photos${item ? `?item=${item}",
+          "norm": "vehicle-checklists/*/*"
+        },
+        {
+          "method": "POST",
+          "path": "/checklist-templates",
+          "norm": "checklist-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-checklists",
+          "norm": "vehicle-checklists"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicle-checklists/${id}/answers",
+          "norm": "vehicle-checklists/*/answers"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicle-checklists/${id}",
+          "norm": "vehicle-checklists/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/checklists/summary",
+          "norm": "workshop/checklists/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop-photos",
+          "norm": "workshop-photos"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "owner",
+        "frontdesk",
+        "accountant"
       ]
     },
     {

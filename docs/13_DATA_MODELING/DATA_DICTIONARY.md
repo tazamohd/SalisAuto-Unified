@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
-Every column of every table, 5442 in total.
+Every column of every table, 5445 in total.
 
 ## `organizations`
 
@@ -2187,6 +2187,8 @@ Walkaround, QC and part photos (`part_new` / `part_old`, GL-07). The bytes live 
 | `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `walkaround_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `part_warranty_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vehicle_checklist_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `checklist_item_key` | varchar(40) | nullable | — | — | — |
 | `caption` | varchar(200) | nullable | — | — | — |
 | `storage_key` | varchar(255) | NOT NULL | — | — | — |
 | `mime_type` | varchar(100) | NOT NULL | — | — | — |
@@ -2198,6 +2200,7 @@ Walkaround, QC and part photos (`part_new` / `part_old`, GL-07). The bytes live 
 | `workshop_photos_job_idx` | no | orgId, jobCardId |
 | `workshop_photos_walkaround_idx` | no | orgId, walkaroundId |
 | `workshop_photos_part_warranty_idx` | no | orgId, partWarrantyId |
+| `workshop_photos_checklist_idx` | no | orgId, vehicleChecklistId |
 
 ## `checklist_templates`
 
@@ -2249,6 +2252,7 @@ One checklist walked on one vehicle or job card. The template's points are copie
 | `answers` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
 | `status` | varchar(16) | NOT NULL | — | 'in_progress' | — |
 | `pass_count` | integer | NOT NULL | — | 0 | — |
+| `attention_count` | integer | NOT NULL | — | 0 | — |
 | `fail_count` | integer | NOT NULL | — | 0 | — |
 | `na_count` | integer | NOT NULL | — | 0 | — |
 | `completed_at` | timestamptz | nullable | — | — | — |
@@ -2256,6 +2260,7 @@ One checklist walked on one vehicle or job card. The template's points are copie
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `vehicle_checklists_org_id_key` | yes | orgId, id |
 | `vehicle_checklists_org_idx` | no | orgId, branchId, status |
 | `vehicle_checklists_job_idx` | no | orgId, jobCardId |
 

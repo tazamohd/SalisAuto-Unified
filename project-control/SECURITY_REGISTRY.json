@@ -12720,7 +12720,8 @@
       "server/drizzle/0205_qc_road_test.sql",
       "server/drizzle/0206_issued_parts_follow_the_job.sql",
       "server/drizzle/0207_customer_card_payments.sql",
-      "server/drizzle/0208_driver_reminder_details.sql"
+      "server/drizzle/0208_driver_reminder_details.sql",
+      "server/drizzle/0209_checklist_photos_and_attention.sql"
     ]
   },
   "authenticationSurface": [

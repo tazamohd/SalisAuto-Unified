@@ -43,7 +43,7 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1621 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1622 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
   db[("<b>PostgreSQL</b><br/>296 tables<br/>Row-level security on 326<br/>Drizzle ORM")]
   browser --> spa
@@ -66,7 +66,7 @@ flowchart TB
   end
   subgraph routing[Routing]
     generic["collections.ts<br/>768 generated routes<br/>from registry.ts"]
-    explicit["853 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    explicit["854 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -142,7 +142,7 @@ sequenceDiagram
 | insurance | 102 | CAP-ACCOUNTING |
 | inventory | 75 | CAP-INVENTORY |
 | invoices | 38 | CAP-BILLING |
-| jobcards | 221 | CAP-WORKSHOP |
+| jobcards | 222 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
 | payments | 28 | CAP-BILLING |
 | performance | 12 | CAP-HR |

@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-25
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-26
 
 ## The one thing to read first
 
-Of 908 relationships in the model, **499 are backed by a database foreign key** and **409 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 909 relationships in the model, **500 are backed by a database foreign key** and **409 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -239,6 +239,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-WORKSHOP-PHOTOS-JOB-CARD-ID | `workshop_photos` | `job_card_id` | `job_cards` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-WORKSHOP-PHOTOS-WALKAROUND-ID | `workshop_photos` | `walkaround_id` | `vehicle_walkarounds` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID | `workshop_photos` | `part_warranty_id` | `customer_part_warranties` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID | `workshop_photos` | `vehicle_checklist_id` | `vehicle_checklists` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-CHECKLIST-TEMPLATES-ORG-ID | `checklist_templates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CHECKLIST-TEMPLATES-BRANCH-ID | `checklist_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-VEHICLE-CHECKLISTS-ORG-ID | `vehicle_checklists` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |

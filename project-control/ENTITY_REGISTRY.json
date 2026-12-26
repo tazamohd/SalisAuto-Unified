@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 274,
     "withMoneyColumns": 88,
     "rlsEnabled": 294,
-    "columns": 5442
+    "columns": 5445
   },
   "entities": [
     {
@@ -26219,6 +26219,36 @@
           "presentational": false
         },
         {
+          "property": "vehicleChecklistId",
+          "column": "vehicle_checklist_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "checklistItemKey",
+          "column": "checklist_item_key",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "caption",
           "column": "caption",
           "type": "varchar",
@@ -26318,6 +26348,14 @@
             "orgId",
             "partWarrantyId"
           ]
+        },
+        {
+          "name": "workshop_photos_checklist_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "vehicleChecklistId"
+          ]
         }
       ],
       "primaryKey": [
@@ -26404,6 +26442,30 @@
           ],
           "referencesTable": "job_cards",
           "referencesColumn": "id"
+        },
+        {
+          "name": "workshop_photos_vehicle_checklist_fk",
+          "columns": [
+            "orgId",
+            "vehicleChecklistId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "vehicleChecklists",
+              "column": "orgId"
+            },
+            {
+              "table": "vehicleChecklists",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "vehicle_checklist_id"
+          ],
+          "referencesTable": "vehicle_checklists",
+          "referencesColumn": "id"
         }
       ],
       "tenantScoped": true,
@@ -26421,7 +26483,8 @@
         "REL-WORKSHOP-PHOTOS-BRANCH-ID",
         "REL-WORKSHOP-PHOTOS-JOB-CARD-ID",
         "REL-WORKSHOP-PHOTOS-WALKAROUND-ID",
-        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID"
+        "REL-WORKSHOP-PHOTOS-PART-WARRANTY-ID",
+        "REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -26981,6 +27044,21 @@
           "presentational": false
         },
         {
+          "property": "attentionCount",
+          "column": "attention_count",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "failCount",
           "column": "fail_count",
           "type": "integer",
@@ -27042,6 +27120,14 @@
         }
       ],
       "indexes": [
+        {
+          "name": "vehicle_checklists_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
         {
           "name": "vehicle_checklists_org_idx",
           "unique": false,
@@ -27165,7 +27251,9 @@
         "REL-VEHICLE-CHECKLISTS-JOB-CARD-ID",
         "REL-VEHICLE-CHECKLISTS-VEHICLE-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },

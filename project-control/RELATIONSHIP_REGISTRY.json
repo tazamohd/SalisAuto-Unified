@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 908,
-    "declared": 499,
+    "relationships": 909,
+    "declared": 500,
     "inferred": 409,
     "orphanReferenceColumns": 106
   },
@@ -3720,6 +3720,21 @@
       "optionality": "optional",
       "enforcement": "DECLARED",
       "onDelete": "database restrict (composite, tenant-scoped: (org_id, part_warranty_id) → customer_part_warranties (org_id, id))",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema/"
+    },
+    {
+      "id": "REL-WORKSHOP-PHOTOS-VEHICLE-CHECKLIST-ID",
+      "from": "workshop_photos",
+      "fromColumn": "vehicle_checklist_id",
+      "to": "vehicle_checklists",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "DECLARED",
+      "onDelete": "database restrict (composite, tenant-scoped: (org_id, vehicle_checklist_id) → vehicle_checklists (org_id, id))",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,

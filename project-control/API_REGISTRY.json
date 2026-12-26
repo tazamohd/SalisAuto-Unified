@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1621,
+    "endpoints": 1622,
     "generated": 768,
-    "explicit": 853,
+    "explicit": 854,
     "unauthenticated": 37,
     "withPermissionGuard": 1509,
-    "withOtherNamedGuard": 23,
+    "withOtherNamedGuard": 24,
     "idempotent": 22,
-    "withTests": 1617
+    "withTests": 1618
   },
   "collections": [
     {
@@ -169,7 +169,8 @@
         "purpose",
         "jobCardId",
         "walkaroundId",
-        "partWarrantyId"
+        "partWarrantyId",
+        "vehicleChecklistId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -240,6 +241,7 @@
       "bespoke": false,
       "deletable": true,
       "contracts": [
+        "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem"
       ]
     },
@@ -16335,6 +16337,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-WRITABLE-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
@@ -63601,6 +63604,7 @@
       "kind": "GENERATED",
       "domain": "jobcards",
       "contracts": [
+        "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem"
       ],
       "purpose": "List the collection with search, sort, filter and pagination — vehicle_checklist.",
@@ -63634,6 +63638,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-INSPECTION-TEMPLATES-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
       ]
     },
@@ -63677,12 +63682,15 @@
         "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem",
         "workshop-ops.VehicleChecklistCreate",
+        "workshop-ops.checklistAnswerConflict",
+        "workshop-ops.checklistPointGaps",
         "workshop-ops.mergeChecklistAnswers",
         "workshop-ops.tallyChecklist",
         "workshop-ops.vehicleChecklistCreate"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
@@ -63695,6 +63703,7 @@
       "kind": "GENERATED",
       "domain": "jobcards",
       "contracts": [
+        "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem"
       ],
       "purpose": "Read one row by ULID or business code — vehicle_checklist.",
@@ -63728,6 +63737,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
       ]
     },
@@ -63771,12 +63781,16 @@
         "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem",
         "workshop-ops.VehicleChecklistAnswerBody",
+        "workshop-ops.checklistAnswerConflict",
+        "workshop-ops.checklistPointGaps",
         "workshop-ops.mergeChecklistAnswers",
         "workshop-ops.tallyChecklist",
         "workshop-ops.vehicleChecklistAnswerBody"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-INSPECTION-TEMPLATES-SPEC-TS",
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },
@@ -63806,11 +63820,56 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTION-HISTORY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-VEHICLE-CHECKLISTS-ID-PHOTOS",
+      "method": "POST",
+      "path": "/api/v1/vehicle-checklists/:id/photos",
+      "source": "server/src/routes/workshop-ops/vehicle-checklists.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "any-permission",
+          "grants": [
+            {
+              "module": "jobcards",
+              "action": "c"
+            },
+            {
+              "module": "jobcards",
+              "action": "e"
+            }
+          ]
+        },
+        {
+          "kind": "tenant-scoped"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS"
       ]
     },
     {
@@ -63821,6 +63880,7 @@
       "kind": "GENERATED",
       "domain": "jobcards",
       "contracts": [
+        "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem"
       ],
       "purpose": "Export the filtered collection as a file — vehicle_checklist.",
@@ -63854,6 +63914,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS"
       ]
     },
@@ -67243,7 +67304,8 @@
         "purpose",
         "jobCardId",
         "walkaroundId",
-        "partWarrantyId"
+        "partWarrantyId",
+        "vehicleChecklistId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -67253,6 +67315,7 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OPERATIONS-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
@@ -67284,7 +67347,8 @@
         "purpose",
         "jobCardId",
         "walkaroundId",
-        "partWarrantyId"
+        "partWarrantyId",
+        "vehicleChecklistId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -67385,7 +67449,8 @@
         "purpose",
         "jobCardId",
         "walkaroundId",
-        "partWarrantyId"
+        "partWarrantyId",
+        "vehicleChecklistId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -68616,9 +68681,13 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.CHECKLIST_HINT_MIN_ANSWERS",
+        "workshop-ops.CHECKLIST_HINT_MIN_PERCENT"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CHECKLIST-POINTS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
     },

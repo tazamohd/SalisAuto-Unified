@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-26
 
-PostgreSQL, accessed through Drizzle ORM. 296 tables, 5442 columns, 209 migrations.
+PostgreSQL, accessed through Drizzle ORM. 296 tables, 5445 columns, 210 migrations.
 
 ## Migrations
 
@@ -225,6 +225,7 @@ PostgreSQL, accessed through Drizzle ORM. 296 tables, 5442 columns, 209 migratio
 | `server/drizzle/0206_issued_parts_follow_the_job.sql` | — |
 | `server/drizzle/0207_customer_card_payments.sql` | — |
 | `server/drizzle/0208_driver_reminder_details.sql` | — |
+| `server/drizzle/0209_checklist_photos_and_attention.sql` | — |
 
 ## Structural guarantees
 
@@ -242,7 +243,7 @@ PostgreSQL, accessed through Drizzle ORM. 296 tables, 5442 columns, 209 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **499 of 908** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 409 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **500 of 909** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 409 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -403,8 +404,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `workshop_photos` | `workshop_photos_job_idx` | no | orgId, jobCardId |
 | `workshop_photos` | `workshop_photos_walkaround_idx` | no | orgId, walkaroundId |
 | `workshop_photos` | `workshop_photos_part_warranty_idx` | no | orgId, partWarrantyId |
+| `workshop_photos` | `workshop_photos_checklist_idx` | no | orgId, vehicleChecklistId |
 | `checklist_templates` | `checklist_templates_org_id_key` | yes | orgId, id |
 | `checklist_templates` | `checklist_templates_org_idx` | no | orgId, branchId, active |
+| `vehicle_checklists` | `vehicle_checklists_org_id_key` | yes | orgId, id |
 | `vehicle_checklists` | `vehicle_checklists_org_idx` | no | orgId, branchId, status |
 | `vehicle_checklists` | `vehicle_checklists_job_idx` | no | orgId, jobCardId |
 | `vehicle_walkarounds` | `vehicle_walkarounds_org_id_key` | yes | orgId, id |
