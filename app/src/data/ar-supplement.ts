@@ -4930,7 +4930,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Clocked and billed hours, efficiency and comebacks are not held per technician and week yet, so none is shown.": "ساعات الحضور والفوترة والكفاءة وإعادة العمل غير محفوظة لكل فني وأسبوع بعد، لذا لا يُعرض أيٌّ منها.",
   "Daily hours and today's time log": "الساعات اليومية وسجل اليوم",
   "Daily hours and the time log are not available per technician yet.": "الساعات اليومية وسجل الوقت غير متاحة لكل فني بعد.",
-  "Certificates and their expiry dates are not recorded yet.": "الشهادات وتواريخ انتهائها غير مسجّلة بعد.",
   "Every job has a technician": "لكل مهمة فني",
   "Jobs waiting for a technician appear here.": "تظهر هنا المهام التي تنتظر فنياً.",
   "Has jobs": "لديه مهام",

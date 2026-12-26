@@ -26,7 +26,7 @@ import { driverErrorOf, type DriverError } from '../../db/driver-error'
 /** What the handler sends for a recognised database error, less `requestId`. */
 export interface DbErrorReply {
   status: number
-  error: { code: string; message: string; field?: string }
+  error: { code: string; message: string; field?: string; messages?: { en: string; ar: string } }
 }
 
 /** The colliding column out of a 23505's constraint name (F-018).
@@ -145,5 +145,17 @@ export function translateDbError(error: unknown): DbErrorReply | undefined {
     }
   }
   /* ── end pack U ── */
+  /* The trigger of drizzle/0208, which sees a certificate the caller's branch
+   * view may not. Same answer as `assertCompletionRemovable`. */
+  if (driverCode === '23514') {
+    const name = driver?.constraint_name ?? driver?.constraint ?? ''
+    if (name === 'training_enrolments_certificate_active') {
+      const en = 'Revoke the certificate this completion issued first.'
+      return {
+        status: 409,
+        error: { code: 'conflict', message: en, messages: { en, ar: 'ألغِ أولاً الشهادة التي أصدرها هذا الإكمال.' } },
+      }
+    }
+  }
   return undefined
 }

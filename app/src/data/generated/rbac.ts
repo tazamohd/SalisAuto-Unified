@@ -1528,6 +1528,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Goods-Receipt": "procurement",
   "Notification-Settings": "settings",
   "System-Status": "settings",
+  "Certifications": "hr",
+  "My-Training": "dashboard",
   "Control-Room": "superadmin",
   "Control-Room-Staff": "superadmin",
   "Control-Room-Security": "superadmin",

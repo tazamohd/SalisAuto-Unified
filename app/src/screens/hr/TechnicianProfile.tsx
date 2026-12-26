@@ -16,6 +16,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MAX_PAGE_SIZE, useCollection, useRecord, type RowOf } from '@/data/useCollection'
 import { jobStatusFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
+import { TechnicianCertificates } from './TechnicianCertificates'
 
 type Tech = RowOf<'technicians'> & { _id?: string }
 
@@ -30,11 +31,11 @@ const FINISHED = new Set(['completed', 'delivered'])
  *  reference (`useRecord`), never found in page 1 of the list (DEF-002).
  *
  *  The design also draws clocked and billed hours, an efficiency figure, a
- *  daily-hours chart, a time log and certificates with expiry dates. None of
- *  those is held on the technician record or any collection this screen can
- *  read — the time clock is its own screen and certificates have no table —
- *  so each is a `NotAvailable` region rather than drawn from constants, as is
- *  the board's suggestion card. The jobs are
+ *  daily-hours chart and a time log. None of those is held on the technician
+ *  record or any collection this screen can read — the time clock is its own
+ *  screen — so each is a `NotAvailable` region rather than drawn from
+ *  constants, as is the board's suggestion card. Certificates are HR's records
+ *  (`TechnicianCertificates`). The jobs are
  *  the job cards whose `assignedTechId` is this technician, read with a
  *  server-side filter. */
 export function TechnicianProfile({
@@ -237,10 +238,7 @@ export function TechnicianProfile({
             title="Daily hours and today's time log"
             reason="Daily hours and the time log are not available per technician yet."
           />
-          <NotAvailable
-            title="Certificates"
-            reason="Certificates and their expiry dates are not recorded yet."
-          />
+          <TechnicianCertificates technicianId={techId ?? ''} />
           {/* The board's "Suggestion only" card: nothing produces suggestions. */}
           <NotAvailable title="Suggestions" reason="There is no source for suggestions yet." />
         </aside>

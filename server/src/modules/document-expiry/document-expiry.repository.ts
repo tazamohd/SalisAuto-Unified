@@ -5,7 +5,7 @@
  *  level security already limits it to what the caller may see) and returns
  *  rows, or `undefined` when nothing matched.
  */
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
 import { documentExpirySettings, expiryAlerts, vehicleDocuments, vehicles } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
@@ -99,8 +99,23 @@ export async function softDeleteVehicleDocument(
 
 /* ──────────────────────────────────────────────────────────── alerts */
 
+/** Certificate alerts name a colleague: only a caller who may read staff
+ *  records gets them. */
+const visibleKinds = (staffRecords: boolean) =>
+  staffRecords ? undefined : ne(expiryAlerts.subjectKind, 'certificate')
+
+/** A certificate's alert means something only while the certificate is
+ *  active and its holder still works here. */
+const stillHeld = sql`(${expiryAlerts.subjectKind} <> 'certificate' or exists (
+  select 1 from employee_certificates c
+    join employees e on e.org_id = c.org_id and e.id = c.employee_id
+     and e.deleted_at is null and e.status <> 'terminated'
+   where c.org_id = ${expiryAlerts.orgId} and c.id = ${expiryAlerts.subjectId}
+     and c.status = 'active' and c.deleted_at is null
+))`
+
 /** The live, unacknowledged alerts, soonest expiry first, at most `limit`. */
-export function listOpenAlerts(tx: Tx, limit: number) {
+export function listOpenAlerts(tx: Tx, limit: number, staffRecords: boolean) {
   return tx
     .select({
       id: expiryAlerts.id,
@@ -120,18 +135,22 @@ export function listOpenAlerts(tx: Tx, limit: number) {
       acknowledgedAt: expiryAlerts.acknowledgedAt,
     })
     .from(expiryAlerts)
-    .where(and(isNull(expiryAlerts.deletedAt), isNull(expiryAlerts.acknowledgedAt)))
+    .where(and(isNull(expiryAlerts.deletedAt), isNull(expiryAlerts.acknowledgedAt), visibleKinds(staffRecords), stillHeld))
     .orderBy(asc(expiryAlerts.expiryDate))
     .limit(limit)
 }
 
 export type AlertListRow = Awaited<ReturnType<typeof listOpenAlerts>>[number]
 
-export async function acknowledgeAlert(tx: Tx, id: string): Promise<{ id: string } | undefined> {
+export async function acknowledgeAlert(
+  tx: Tx,
+  id: string,
+  staffRecords: boolean,
+): Promise<{ id: string } | undefined> {
   const [row] = await tx
     .update(expiryAlerts)
     .set({ acknowledgedAt: new Date() })
-    .where(and(eq(expiryAlerts.id, id), isNull(expiryAlerts.deletedAt)))
+    .where(and(eq(expiryAlerts.id, id), isNull(expiryAlerts.deletedAt), visibleKinds(staffRecords)))
     .returning({ id: expiryAlerts.id })
   return row
 }

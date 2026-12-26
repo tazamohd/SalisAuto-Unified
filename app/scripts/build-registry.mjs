@@ -1989,6 +1989,7 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-certs.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed

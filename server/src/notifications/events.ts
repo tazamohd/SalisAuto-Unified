@@ -58,6 +58,8 @@ export const EVENT_TITLES = {
    *  expires — the plate, or the driver's name — and the date. It says
    *  nothing about what follows, because nothing in this system knows. */
   documentExpiring: 'A document is close to its expiry date',
+  /** A staff certificate HR recorded is within its reminder time. */
+  certificateExpiring: 'A staff certificate is close to its expiry date',
   /** A service reminder's threshold has arrived — the odometer crossed its
    *  kilometre bound, or its date has passed. */
   serviceReminderDue: 'A vehicle service reminder is due',
@@ -221,6 +223,18 @@ export const events = {
     message: `${input.subjectLabel} — ${input.expiryDate}`,
     link: '/dashboard',
     recipientRoles: ['owner', 'manager', 'advisor', 'frontdesk'],
+  }),
+  /** A staff certificate is within its type's reminder time. The inbox is
+   *  shared: every role that may open the dashboard reads every row of it,
+   *  `recipientRoles` only choosing who is pushed. So the row says nothing
+   *  about whose, which or when; `/certifications` does, to those who may. */
+  certificateExpiring: (input: { severity: NotificationSeverity }): NotificationEvent => ({
+    category: 'system',
+    severity: input.severity,
+    title: EVENT_TITLES.certificateExpiring,
+    message: '—',
+    link: '/certifications',
+    recipientRoles: ['owner', 'manager', 'hr'],
   }),
   /** A service reminder has come due — the vehicle's odometer crossed its
    *  kilometre bound or its date has passed, whichever came first. The

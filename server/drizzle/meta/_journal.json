@@ -1448,6 +1448,20 @@
       "when": 1795710162160,
       "tag": "0206_issued_parts_follow_the_job",
       "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1795710222160,
+      "tag": "0208_staff_certificates",
+      "breakpoints": true
+    },
+    {
+      "idx": 208,
+      "version": "7",
+      "when": 1795710282160,
+      "tag": "0209_training_sessions",
+      "breakpoints": true
     }
   ]
 }
