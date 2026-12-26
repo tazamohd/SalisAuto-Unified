@@ -30,13 +30,42 @@ export interface CustomerWorkCard {
   invoices: CustomerWorkInvoice[]
 }
 
+/** Transcribed from the same contract file. */
+export interface CustomerCardPayment {
+  id: string
+  invoiceId: string
+  invoiceCode: string
+  status:
+    | 'initiated'
+    | 'paid'
+    | 'failed'
+    | 'cancelled'
+    | 'expired'
+    | 'unapplied'
+    | 'partially_refunded'
+    | 'refunded'
+  amountHalalas: number
+  currency: string
+  redirectUrl: string | null
+  receiptCode: string | null
+  capturedAt: string | null
+  createdAt: string
+  mock: boolean
+}
+
 export interface CustomerWorkApi {
   list(): Promise<{ cards: CustomerWorkCard[] }>
   /** A fresh approval link for the customer's own estimate; `path` is an
    *  app-relative route including the one-time token. */
   openApproval(jobCardId: string): Promise<{ path: string; expiresAt: string }>
-  /** Always refused today (no provider); the error carries both languages. */
-  payOnline(invoiceId: string): Promise<{ redirectUrl: string }>
+  /** Whether card payment is offered, and the customer's recent payments. */
+  cardPayments(): Promise<{ online: { available: boolean; mock: boolean }; rows: CustomerCardPayment[] }>
+  /** Opens or resumes a checkout for the whole balance; the amount is the
+   *  server's. `redirectUrl` is null when an earlier one was already settled. */
+  startCardPayment(invoiceId: string): Promise<{ payment: CustomerCardPayment; redirectUrl: string | null }>
+  /** Has the server ask the gateway what happened. */
+  confirmCardPayment(paymentId: string): Promise<{ payment: CustomerCardPayment }>
+  cancelCardPayment(paymentId: string): Promise<{ payment: CustomerCardPayment }>
 }
 
 export function createCustomerWorkApi(baseUrl: string): CustomerWorkApi {
@@ -51,11 +80,17 @@ export function createCustomerWorkApi(baseUrl: string): CustomerWorkApi {
         { method: 'POST' },
       )
     },
-    async payOnline(invoiceId) {
-      return request<{ redirectUrl: string }>(
-        `${root}/customer-app/invoices/${encodeURIComponent(invoiceId)}/pay-online`,
-        { method: 'POST' },
-      )
+    async cardPayments() {
+      return request(`${root}/customer-app/card-payments`)
+    },
+    async startCardPayment(invoiceId) {
+      return request(`${root}/customer-app/invoices/${encodeURIComponent(invoiceId)}/card-payment`, { method: 'POST' })
+    },
+    async confirmCardPayment(paymentId) {
+      return request(`${root}/customer-app/card-payments/${encodeURIComponent(paymentId)}/confirm`, { method: 'POST' })
+    },
+    async cancelCardPayment(paymentId) {
+      return request(`${root}/customer-app/card-payments/${encodeURIComponent(paymentId)}/cancel`, { method: 'POST' })
     },
   }
 }

@@ -260,16 +260,16 @@ this tree has run in; no credential for any of them exists in the repository.
 
 | Field | Evidence |
 |---|---|
-| **User flow / screens** | `POST /customer-app/invoices/:id/pay-online` (`server/src/routes/customer-work.ts:279`); screens Customer App Orders and Client Portal Invoices. |
-| **Exact source call site** | **None.** `server/src/gov/ports/online-payment.ts:53` — `onlinePaymentProvider()` raises `GovAccessNotConfigured`; the route turns it into a 503 in both languages (`customer-work.ts:288`). |
-| **Port / adapter** | `OnlinePaymentProvider` (`createCharge`) — our own interface, **no adapter registered**. |
-| **Current state** | **Port built, no provider.** No endpoint, no field name, no code path returns a `paid` result without a source behind it. |
-| **Credentials (names only)** | **None exist.** |
-| **Webhook & security** | None yet. The future shape is already understood from A1: a provider callback settles the invoice, and the gate pass reads the invoice status — so a provider callback that settles an invoice releases the gate pass with no further change. |
+| **User flow / screens** | `POST /customer-app/invoices/:id/card-payment` and its confirm and cancel routes (`server/src/routes/customer-payments.ts`); the invoice in the customer app and the client portal, and the payment return page. |
+| **Exact source call site** | The same `PaymentGateway` the staff checkout uses (A1), through `server/src/modules/payments/payments.service.ts`. The earlier `OnlinePaymentProvider` port was retired on 26 December 2026 (`docs/gov-access/online-payment.md`). |
+| **Port / adapter** | `PaymentGateway`, one interface for both. Its live adapter is Moyasar's; the owner has not chosen a provider. |
+| **Current state** | **Built, no provider connected.** With none configured the app offers no card payment and the server answers 503 in both languages. |
+| **Credentials (names only)** | As A1. |
+| **Webhook & security** | As A1: a signed notice, re-read at the provider before anything is recorded, and a background check if the notice is lost. |
 | **KSA authorization evidence needed** | If the provider is an acquirer, the same SAMA question as A1. |
 | **Data residency / PDPL** | As A1. |
-| **Owner action** | Decide whether "pay online" is Moyasar (A1) reused through the existing `PaymentGateway` or a second provider behind `OnlinePaymentProvider`. **The first is cheaper and already built** — and note that `PaymentGateway` and `OnlinePaymentProvider` are two interfaces for one job, which is worth settling before a second adapter is written. |
-| **MVP truly needs it?** | **No.** The customer can pay at the counter, and the MVP's own screens already render "pay at the counter" as a real option. |
+| **Owner action** | Choose the provider and open the merchant account. |
+| **MVP truly needs it?** | **Yes**, by the owner's decision of 26 December 2026. |
 
 ### B3 — Card tokenisation for the customer wallet — G-33
 

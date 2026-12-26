@@ -23,7 +23,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
-| Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 61 | 4 | 12 of 13 | 12 data-backed, 1 external dependency |
+| Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 66 | 4 | 12 of 13 | 12 data-backed, 1 external dependency |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 253 | 29 | 42 of 43 | 42 data-backed, 1 external dependency |
 | HR and payroll | [CAP-HR](HR.md) | 21 | 134 | 12 | 19 of 21 | 19 data-backed, 2 external dependency |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 | 25 data-backed, 5 external dependency |
@@ -34,5 +34,5 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 58 | 238 | 13 | 53 of 58 | 53 data-backed, 5 external dependency |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 47 | 0 | 14 of 30 | 16 content only, 14 data-backed |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 7 of 43 | 36 content only, 7 data-backed |
-| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 23 | 0 | 11 of 11 | 11 data-backed |
+| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 26 | 0 | 11 of 11 | 11 data-backed |
 | Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 28 | 0 | 0 | 0 of 28 | 28 reference only |

@@ -766,6 +766,17 @@ export interface SettleInput {
   via: 'payment' | 'receipt'
 }
 
+/** What is still owed on an invoice — the figure `settleInvoice` will accept,
+ *  and so the one a card checkout must ask the gateway for. Net of issued
+ *  credit that reduced the receivable (`drizzle/0032`). F1-07: a payment
+ *  registered in Accounting settles the move through matching only, so
+ *  whichever is lower is what is still owed. */
+export async function outstandingOf(tx: Tx, invoice: InvoiceRow): Promise<number> {
+  const documentBalance = invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas
+  const twin = await moveFactOf(tx, 'invoice', invoice.id)
+  return twin.residualHalalas === null ? documentBalance : Math.min(documentBalance, Math.max(0, twin.residualHalalas))
+}
+
 /** Money in against one invoice — the single path a counter payment, a
  *  receipt and a gateway capture all take, so they cannot drift apart in what
  *  they write or post. Runs inside the caller's transaction and idempotency
@@ -784,13 +795,7 @@ export async function settleInvoice(
   /* The row lock makes two simultaneous payments safe: the second waits, then
    * re-reads a balance that already includes the first. */
   const invoice = await loadInvoice(tx, invoiceRef, { forUpdate: true })
-  /* Net of issued credit that reduced the receivable (`drizzle/0032`). */
-  const documentBalance = invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas
-  /* F1-07: a payment registered in Accounting settles the move through
-   * matching only, so whichever is lower is what is still owed. */
-  const twin = await moveFactOf(tx, 'invoice', invoice.id)
-  const balance =
-    twin.residualHalalas === null ? documentBalance : Math.min(documentBalance, Math.max(0, twin.residualHalalas))
+  const balance = await outstandingOf(tx, invoice)
   const amount = input.amountHalalas === 'balance' ? balance : input.amountHalalas
 
   const failure = checkPayment({ amountHalalas: amount, balanceHalalas: balance, invoiceStatus: invoice.status })
@@ -1324,13 +1329,24 @@ export async function recordCreditNoteRefund(
    * the contract's tender list, and a card refund records the gateway. */
   input: Omit<CreditNoteRefundCreate, 'method'> & { method: string },
   meta: AuditMeta,
+  /* Halalas of the note that card refunds hold and the books do not show yet,
+   * asked under the note's lock. */
+  heldByCard?: (tx: Tx, creditNoteId: string) => Promise<number>,
 ): Promise<{ refund: CreditNoteRefundRecord; detail: CreditNoteDetail }> {
   const { invoice, cn } = await lockCreditNoteAndInvoice(tx, creditNoteRef)
   if (cn.status !== 'issued') {
     throw ruleViolated(`Only an issued credit note can be refunded — ${cn.code} is ${cn.status}.`, 'status')
   }
-  const remaining = cn.refundableHalalas - cn.refundedHalalas
-  if (remaining <= 0) throw ruleViolated(`${cn.code} has nothing left to refund.`, 'amountHalalas')
+  const held = heldByCard ? await heldByCard(tx, cn.id) : 0
+  const remaining = cn.refundableHalalas - cn.refundedHalalas - held
+  if (remaining <= 0) {
+    throw ruleViolated(
+      held > 0
+        ? `${cn.code} has nothing left to refund: ${sarString(held)} is being refunded to the card.`
+        : `${cn.code} has nothing left to refund.`,
+      'amountHalalas',
+    )
+  }
   const amount = input.amountHalalas ?? remaining
   if (amount > remaining) {
     throw ruleViolated(
@@ -1345,8 +1361,9 @@ export async function recordCreditNoteRefund(
   if (failure) throw ruleViolated(failure.message, 'amountHalalas')
 
   /* Money out, under the approval ceiling, on the RUNNING total refunded
-   * against this invoice across all of its notes plus this request. */
-  requireApproval(principal, refundedSoFar + amount)
+   * against this invoice across all of its notes, what card refunds hold of
+   * this one, and this request. */
+  requireApproval(principal, refundedSoFar + held + amount)
 
   const paidOn = input.paidOn ?? (await orgDay(tx, invoice.orgId))
   const refund = await repo.insertCreditNoteRefund(tx, {
