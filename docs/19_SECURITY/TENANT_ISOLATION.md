@@ -1114,6 +1114,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_own_insert` | `job_part_requests` | RESTRICTIVE | INSERT | — |
 | `r_own_update` | `job_part_requests` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
 | `r_own_delete` | `job_part_requests` | RESTRICTIVE | DELETE | `(SELECT app_scope()) NOT IN ('own','assigned') OR requested_by = (SELECT app_user())` |
+| `r_self` | `gateway_payments` | RESTRICTIVE | SELECT | `(SELECT app_scope()) <> 'self' OR invoice_id IN (SELECT id FROM invoices)` |
+| `r_self_insert` | `gateway_payments` | RESTRICTIVE | INSERT | — |
+| `r_self_update` | `gateway_payments` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) <> 'self'` |
+| `r_self_delete` | `gateway_payments` | RESTRICTIVE | DELETE | `(SELECT app_scope()) <> 'self'` |
 
 ## Triggers
 

@@ -7,9 +7,9 @@
  *  pass is spendable, and when it is not issued the card says why in a
  *  closed set of reasons the screen translates.
  *
- *  Paying online is deliberately not a capability: there is no payment
- *  provider, so `POST /customer-app/invoices/:id/pay-online` answers with an
- *  explicit refusal carrying `ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE`.
+ *  Paying online is a card checkout on the deployment's payment gateway
+ *  (`/customer-app/card-payments`). With none configured the server refuses
+ *  with `ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE` and records nothing.
  */
 import { z } from 'zod'
 import { ulid } from '../primitives'
@@ -72,10 +72,55 @@ export interface CustomerApprovalLinkResponse {
   expiresAt: string
 }
 
-/** Params for both write routes. */
+/** `initiated` is still open at the gateway; `unapplied` is money taken that
+ *  the invoice could not accept, waiting for the workshop to refund it. */
+export type CustomerCardPaymentStatus =
+  | 'initiated'
+  | 'paid'
+  | 'failed'
+  | 'cancelled'
+  | 'expired'
+  | 'unapplied'
+  | 'partially_refunded'
+  | 'refunded'
+
+export interface CustomerCardPayment {
+  id: string
+  invoiceId: string
+  invoiceCode: string
+  status: CustomerCardPaymentStatus
+  amountHalalas: number
+  currency: string
+  /** The gateway's page, while the payment is still open. */
+  redirectUrl: string | null
+  receiptCode: string | null
+  capturedAt: string | null
+  createdAt: string
+  /** True on a test gateway: no card was charged. */
+  mock: boolean
+}
+
+/** `GET /customer-app/card-payments`. */
+export interface CustomerCardPaymentsResponse {
+  online: { available: boolean; mock: boolean }
+  rows: CustomerCardPayment[]
+}
+
+/** `POST /customer-app/invoices/:id/card-payment`. `redirectUrl` is null when
+ *  an earlier checkout turned out to be settled already. */
+export interface CustomerCardCheckoutResponse {
+  payment: CustomerCardPayment
+  redirectUrl: string | null
+}
+
+export interface CustomerCardPaymentResponse {
+  payment: CustomerCardPayment
+}
+
+/** Params for the customer's write routes. */
 export const customerWorkParams = z.object({ id: ulid }).strict()
 
-/** The wording both sides render for the refused "Pay online" action. */
+/** The wording both sides render when no payment gateway is configured. */
 export const ONLINE_PAYMENT_NOT_CONFIGURED_MESSAGE: LocalizedMessage = {
   en: 'Online payment is not available yet. Please pay at the workshop; your invoice balance is shown above.',
   ar: 'الدفع عبر الإنترنت غير متاح بعد. يرجى السداد في الورشة، ورصيد فاتورتك ظاهر أعلاه.',
