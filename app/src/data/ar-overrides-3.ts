@@ -258,6 +258,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "CSV file": "ملف CSV",
   "Calibration due-soon window": "مهلة اقتراب موعد المعايرة",
   "Check file": "فحص الملف",
+  "Choose On or Off": "اختر تشغيل أو إيقاف",
+  "Choose On or Off.": "اختر تشغيل أو إيقاف.",
   "Choose a month": "اختر شهرًا",
   "Choose a payment term": "اختر شرط دفع",
   "Choose a payment term.": "اختر شرط دفع.",
