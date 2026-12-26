@@ -479,9 +479,10 @@ export function Invoices() {
   const outstanding = summary.data
     ? payableRows.reduce((sum, row) => sum + row.outstandingHalalas, 0)
     : null
-  const overdueBalance = summary.data
-    ? (payableRows.find((row) => row.status === 'overdue')?.outstandingHalalas ?? 0)
-    : null
+  /* Late is the server's figure too: the due date has passed, by the same rule
+   * the rows below use. The stored `overdue` status alone misses every invoice
+   * that fell due since it was written. */
+  const overdueBalance = summary.data?.overdueHalalas ?? null
   const liveReason = financeReports === null ? t('Needs the live server') : null
 
   const withZatca = invoices.filter((invoice) => extrasOf(invoice).zatcaStatus)

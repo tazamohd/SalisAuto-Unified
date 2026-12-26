@@ -11,7 +11,7 @@
  */
 import { INVOICE_NON_SALE_STATUSES, INVOICE_PAYABLE_STATUSES } from '@salis/contract'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
-import { orgDayForCaller } from '../../db/org-timezone'
+import { dayInZone, orgTimeZoneForCaller } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import { num } from './finance-statements.service'
 import * as repo from './finance-reports.repository'
@@ -24,6 +24,8 @@ export type { DateRange } from './finance-reports.repository'
 /** The period's invoiced, paid, outstanding and VAT totals over every invoice
  *  in scope, with the split by status. */
 export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRange, status: string | null) {
+  /* The range's days, and today, are the organization's own calendar days. */
+  const timeZone = await orgTimeZoneForCaller(tx, principal)
   /* Two sources, one answer. Without a date range the figures come from
    * `invoice_summary_rollup` (DEF-012, drizzle/0129): totals kept per
    * (org, branch, status) by triggers on `invoices` in the same
@@ -40,7 +42,7 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
   const byStatus =
     range.from === null && range.to === null && principal.scope !== 'self'
       ? await repo.summaryFromRollup(tx, status)
-      : await repo.summaryFromInvoices(tx, range, status)
+      : await repo.summaryFromInvoices(tx, range, status, timeZone)
   /* The headline is what was billed. Without a status filter it leaves out
    * the statuses that are not a sale (INVOICE_NON_SALE_STATUSES: draft,
    * pending clearance, rejected, cancelled) — a cancelled draft used to be
@@ -54,8 +56,7 @@ export async function invoiceSummary(tx: Tx, principal: Principal, range: DateRa
    * still pay. Late is judged on the organization's own day, by the same rule
    * the invoice list uses. */
   const payable = byStatus.filter((row) => (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(row.status))
-  const today = await orgDayForCaller(tx, principal)
-  const overdue = await repo.overdueInvoices(tx, range, status, today)
+  const overdue = await repo.overdueInvoices(tx, range, status, dayInZone(timeZone), timeZone)
   const billed = byStatus.filter((row) => !excluded.includes(row.status))
   const total = (field: keyof (typeof byStatus)[number]) =>
     billed.reduce((sum, row) => sum + num(row[field] as number), 0)

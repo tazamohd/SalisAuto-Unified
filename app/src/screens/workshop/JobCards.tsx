@@ -112,7 +112,13 @@ export function JobCards() {
    *  whose total was a page size. `useWholeCollection` reads the pages until
    *  one comes back short, so the numbers are the workshop's. */
   const { data: jobs = [], isLoading, isError, error, refetch } = useWholeCollection('jobs')
-  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
+  /* The names behind the filter. A role with no grant on technicians reads the
+   * name on the card itself, so the refused request is never made. */
+  const technicians = useCollection(
+    'technicians',
+    { pageSize: MAX_PAGE_SIZE },
+    { enabled: can('technicians', 'v') },
+  )
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [showFilters, setShowFilters] = useState(false)

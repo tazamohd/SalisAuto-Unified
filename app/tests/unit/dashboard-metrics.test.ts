@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isoDate, percentChange } from '@/screens/dashboard-metrics'
+import { percentChange, revenueRanges } from '@/screens/dashboard-metrics'
 
 /** The Dashboard's Total Revenue KPI used to render a hardcoded
  *  `value="$128,450"` and a fabricated `+12%` badge regardless of what the
@@ -46,9 +46,16 @@ describe('percentChange', () => {
   })
 })
 
-describe('isoDate', () => {
-  it('formats as yyyy-mm-dd', () => {
-    expect(isoDate(new Date('2026-09-17T14:30:00Z'))).toBe('2026-09-17')
-    expect(isoDate(new Date('2026-01-05T00:00:00Z'))).toBe('2026-01-05')
+describe('revenueRanges', () => {
+  it('runs from the first of this month to today, against the whole of last month', () => {
+    expect(revenueRanges('2026-09-17')).toEqual({
+      thisMonth: { from: '2026-09-01', to: '2026-09-17' },
+      lastMonth: { from: '2026-08-01', to: '2026-08-31' },
+    })
+  })
+
+  it('crosses the year end and finds the last day of February', () => {
+    expect(revenueRanges('2026-01-01').lastMonth).toEqual({ from: '2025-12-01', to: '2025-12-31' })
+    expect(revenueRanges('2028-03-31').lastMonth).toEqual({ from: '2028-02-01', to: '2028-02-29' })
   })
 })

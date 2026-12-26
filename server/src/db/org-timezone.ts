@@ -25,15 +25,20 @@ export async function orgTimeZone(tx: Tx, orgId: string): Promise<string> {
  *  zone — today, when no instant is given. A document or a payment is dated by
  *  this, never by the UTC day, which in Riyadh is still yesterday until 03:00. */
 export async function orgDay(tx: Tx, orgId: string, at: Date = new Date()): Promise<string> {
+  return dayInZone(await orgTimeZone(tx, orgId), at)
+}
+
+/** The `YYYY-MM-DD` calendar day an instant falls on in `timeZone`. */
+export function dayInZone(timeZone: string, at: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: await orgTimeZone(tx, orgId),
+    timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(at)
 }
 
-/** `orgDay` for a read a customer can make as well as staff.
+/** `orgTimeZone` for a read a customer can make as well as staff.
  *
  *  A customer (`self` scope) may not read `org_settings` at all (`r_self`,
  *  drizzle/0035), so `orgTimeZone` finds no row for them and answers with the
@@ -44,10 +49,10 @@ export async function orgDay(tx: Tx, orgId: string, at: Date = new Date()): Prom
  *  back before this returns; a failure in between aborts the transaction and
  *  the setting goes with it. Await it on its own, never beside another query
  *  on the same transaction. */
-export async function orgDayForCaller(tx: Tx, principal: Principal): Promise<string> {
-  if (principal.scope !== 'self') return orgDay(tx, principal.orgId)
+export async function orgTimeZoneForCaller(tx: Tx, principal: Principal): Promise<string> {
+  if (principal.scope !== 'self') return orgTimeZone(tx, principal.orgId)
   await tx.execute(sql`select set_config('app.scope', 'all', true)`)
-  const day = await orgDay(tx, principal.orgId)
+  const timeZone = await orgTimeZone(tx, principal.orgId)
   await tx.execute(sql`select set_config('app.scope', ${principal.scope}, true)`)
-  return day
+  return timeZone
 }

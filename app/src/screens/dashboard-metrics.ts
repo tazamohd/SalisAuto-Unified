@@ -2,11 +2,24 @@
  *  the guard logic — the part a bad input can actually break — is unit
  *  testable without mounting the screen. */
 
-/** yyyy-mm-dd for a date, in the local timezone (matches the `date` inputs
- *  the reporting screens use, so the same range reads the same way
- *  everywhere the app shows one). */
-export function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10)
+/** The two ranges the revenue figure compares: this month so far, and the
+ *  whole of last month, as inclusive calendar days.
+ *
+ *  It works on the workshop's calendar day (`workshopToday`), never on an
+ *  instant. A local midnight read back in UTC is the day before in Riyadh, so
+ *  "month to date" used to begin on the last day of the month before. */
+export function revenueRanges(today: string): {
+  thisMonth: { from: string; to: string }
+  lastMonth: { from: string; to: string }
+} {
+  const [year, month] = today.split('-').map(Number) as [number, number]
+  /* Both ends are built and read in UTC, so no time zone can move them. */
+  const day = (monthIndex: number, dayOfMonth: number) =>
+    new Date(Date.UTC(year, monthIndex, dayOfMonth)).toISOString().slice(0, 10)
+  return {
+    thisMonth: { from: day(month - 1, 1), to: today },
+    lastMonth: { from: day(month - 2, 1), to: day(month - 1, 0) },
+  }
 }
 
 /** Percentage change from `previous` to `current`, or `null` when it cannot

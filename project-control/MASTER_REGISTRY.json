@@ -16927,7 +16927,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "technicians",
         "workshop/blocked-work"
       ],
       "crud": {

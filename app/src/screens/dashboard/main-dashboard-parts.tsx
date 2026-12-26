@@ -13,7 +13,7 @@ import { useCollection, usePagedCollection, type RowOf } from '@/data/useCollect
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { fromHalalas } from '@/screens/finance/money'
-import { isoDate } from '@/screens/dashboard-metrics'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { isDone } from '@/screens/portals/portal-data'
 import { isJobStage, jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
@@ -64,7 +64,7 @@ function stageCount(report: WorkshopReport | undefined, stages: readonly string[
 export const JOB_CARD_ROUTE = (id: string) => `/job-card-detail?id=${encodeURIComponent(id)}`
 
 export function useMainDashboard() {
-  const today = isoDate(new Date())
+  const today = workshopToday(useWorkshopTimeZone())
   const report = useQuery<WorkshopReport, RepositoryError>({
     queryKey: WORKSHOP_REPORT_KEY,
     queryFn: () => workshopReports!.workshop(),

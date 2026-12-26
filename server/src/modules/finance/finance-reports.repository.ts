@@ -34,7 +34,7 @@ export interface DateRange {
 
 /* ------------------------------------------------------------- predicates */
 
-/** The range predicate for a date column, as a list of SQL fragments to `and`
+/** The range predicate for a `date` column, as a list of SQL fragments to `and`
  *  into a WHERE. Empty when the caller named no bounds. */
 function rangeOn(column: SQLWrapper, range: DateRange): SQL[] {
   const parts: SQL[] = []
@@ -53,16 +53,21 @@ export const TAX_TIME_ZONE = 'Asia/Riyadh'
  *  Riyadh local days. Half-open — `>= from 00:00` and `< (to + 1) 00:00` — so
  *  the whole `to` day is inside the period. (`rangeOn` compares a timestamp
  *  with `<= 'YYYY-MM-DD'`, which is midnight at the *start* of that day and
- *  drops almost all of it; it is left as it is for /invoices/summary, which
- *  this change does not own.) Both bounds are constants, so the predicate
- *  stays sargable on the column. */
+ *  drops almost all of it, so it is only for a `date` column.) Both bounds are
+ *  constants, so the predicate stays sargable on the column. */
 export function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
+  return localDayRange(column, range, TAX_TIME_ZONE)
+}
+
+/** The same half-open range on any `timestamptz`, with the dates read as days
+ *  in `timeZone`. */
+function localDayRange(column: SQLWrapper, range: DateRange, timeZone: string): SQL[] {
   const parts: SQL[] = []
   if (range.from) {
-    parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${TAX_TIME_ZONE})`)
+    parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${timeZone})`)
   }
   if (range.to) {
-    parts.push(sql`${column} < (((${range.to}::date) + 1)::timestamp at time zone ${TAX_TIME_ZONE})`)
+    parts.push(sql`${column} < (((${range.to}::date) + 1)::timestamp at time zone ${timeZone})`)
   }
   return parts
 }
@@ -144,8 +149,9 @@ export async function summaryFromInvoices(
   tx: Tx,
   range: DateRange,
   status: string | null,
+  timeZone: string,
 ): Promise<SummaryStatusRow[]> {
-  const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...rangeOn(invoices.createdAt, range)]
+  const parts: SQL[] = [sql`${invoices.deletedAt} is null`, ...localDayRange(invoices.createdAt, range, timeZone)]
   if (status) parts.push(sql`${invoices.status} = ${status}`)
   return rows<SummaryStatusRow>(tx, sql`
     select
@@ -178,12 +184,13 @@ export async function overdueInvoices(
   range: DateRange,
   status: string | null,
   today: string,
+  timeZone: string,
 ): Promise<{ count: number; outstanding: number } | undefined> {
   const parts: SQL[] = [
     sql`${invoices.deletedAt} is null`,
     sql`${invoices.status} in (${sql.join(INVOICE_PAYABLE_STATUSES.map((value) => sql`${value}`), sql`, `)})`,
     sql`(${invoices.status} = 'overdue' or ${invoices.dueDate} < ${today}::date)`,
-    ...rangeOn(invoices.createdAt, range),
+    ...localDayRange(invoices.createdAt, range, timeZone),
   ]
   if (status) parts.push(sql`${invoices.status} = ${status}`)
   const [row] = await rows<{ count: number; outstanding: number }>(tx, sql`

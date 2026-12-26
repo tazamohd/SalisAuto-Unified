@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1343,
-    "cases": 12782,
+    "suites": 1344,
+    "cases": 12797,
     "byKind": {
       "INVENTORY_INTEGRITY": 504,
       "ACCESSIBILITY": 22,
       "E2E": 975,
-      "FINANCIAL_INTEGRITY": 853,
+      "FINANCIAL_INTEGRITY": 856,
       "SECURITY": 364,
-      "UNIT_OR_API": 9291,
+      "UNIT_OR_API": 9303,
       "CONTRACT": 750,
       "DATA_FIDELITY": 23
     }
@@ -10630,6 +10630,7 @@
       ],
       "cases": [
         "shows their certificates with the state, recorded by HR",
+        "says what will appear on an empty page, with no filter to blame",
         "says so when the login has no employee record",
         "offers a retry when the read fails, and speaks Arabic",
         "says the document is missing",
@@ -10646,7 +10647,7 @@
         "counts the seats taken in other branches, and says how many are not shown",
         "says when nothing is scheduled"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -12139,9 +12140,10 @@
         "marks a figure capped by the server count ceiling as a lower bound",
         "dials the stored number and opens the profile by id",
         "drops Call where contact details are redacted for the role",
-        "sits under the shell’s app bar: one h1, no back link of its own, cards, and the new customer in the action bar"
+        "sits under the shell’s app bar: one h1, no back link of its own, cards, and the new customer in the action bar",
+        "keeps the search box one line tall"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -12162,7 +12164,8 @@
       "touchesRoles": [
         "owner",
         "technician",
-        "manager"
+        "manager",
+        "accountant"
       ]
     },
     {
@@ -12880,20 +12883,23 @@
       "surface": "app",
       "describes": [
         "The invoice register — which invoices are late",
+        "The invoice register — how much of the balance is late",
         "The invoice register — a workshop outside Riyadh"
       ],
       "cases": [
         "badges an invoice whose due date has passed, though its status still says unpaid",
         "badges nothing on an invoice that is due today or not yet due",
         "filters the register down to the invoices that are late",
+        "reads the server\\'s late balance, not the invoices already marked overdue",
         "calls an invoice late on the day the workshop is in, not on Riyadh\\'s",
         "counts \"Today\" in the workshop\\'s own day too",
         "keeps Riyadh\\'s day when the workshop has set no zone"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "accountant"
       ]
     },
     {
@@ -15164,9 +15170,10 @@
         "says so when the jobs cannot be read",
         "draws the rail and the parts as cards, and puts the quality move in the action bar",
         "keeps the wide card on a desktop: heading titles, the move in the flow",
-        "says so when the link points at a job that does not exist"
+        "says so when the link points at a job that does not exist",
+        "draws the vehicle and the card number in white on the navy bar"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -20069,14 +20076,19 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "the accountant dashboard receivables"
+        "the accountant dashboard receivables",
+        "the accountant dashboard list of outstanding invoices",
+        "the accountant dashboard revenue period"
       ],
       "cases": [
         "shows the counts the server computed, not a count of the page",
         "lists a partly paid invoice as outstanding, and not a paid one",
-        "shows no figure when the server gives none, rather than a zero"
+        "shows no figure when the server gives none, rather than a zero",
+        "finds what is owed behind a first page of paid invoices",
+        "puts the longest overdue first, and marks a passed due date as overdue",
+        "starts on the first of the month the workshop is in, not on a UTC day"
       ],
-      "caseCount": 3,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "accountant"
@@ -24216,6 +24228,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-ROLE-GATED-READS-TEST-TSX",
+      "file": "app/tests/role-gated-reads.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the approvals count in the phone drawer",
+        "the check-in picker",
+        "the job card register"
+      ],
+      "cases": [
+        "is not asked for by a role without the inbox",
+        "is asked for by a role that has it",
+        "offers it to a role that may raise one",
+        "reads the technician list only for a role that may"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ROUTE-SMOKE-TEST-TSX",
       "file": "app/tests/route-smoke.test.tsx",
       "kind": "UNIT_OR_API",
@@ -25896,7 +25933,7 @@
       "surface": "app",
       "describes": [
         "percentChange",
-        "isoDate"
+        "revenueRanges"
       ],
       "cases": [
         "computes a normal increase and decrease",
@@ -25904,9 +25941,10 @@
         "is null on a negative base rather than a nonsensical sign flip",
         "is null on non-finite input instead of propagating NaN/Infinity",
         "never returns a non-finite number",
-        "formats as yyyy-mm-dd"
+        "runs from the first of this month to today, against the whole of last month",
+        "crosses the year end and finds the last day of February"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -27682,9 +27720,10 @@
         "says the floor is empty instead of drawing six blank columns",
         "asks the server for each stage at the page-size ceiling, not page 1 of everything",
         "counts each column from the server total and says when it holds more than it shows",
-        "opens the job card from a board card"
+        "opens the job card from a board card",
+        "names the technician from the card, for a role that may not read the technician list"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -27694,7 +27733,8 @@
       ],
       "touchesRoles": [
         "manager",
-        "qc"
+        "qc",
+        "accountant"
       ]
     },
     {
@@ -45699,16 +45739,19 @@
       "kind": "FINANCIAL_INTEGRITY",
       "surface": "server",
       "describes": [
-        "GET /invoices/summary — the payable set and the overdue rule (1.1.2, 1.2.1)"
+        "GET /invoices/summary — the payable set and the overdue rule (1.1.2, 1.2.1)",
+        "GET /api/v1/invoices/summary over a date range"
       ],
       "cases": [
         "counts what is still owed, and the late part of it, by the one rule",
         "counts an invoice already marked overdue as late, whatever its due date",
         "narrows both figures to the dates and the status asked for",
         "answers the neighbouring tenant about its own invoices only",
-        "judges a customer's own invoices on the organization's day, as it does for staff"
+        "judges a customer's own invoices on the organization's day, as it does for staff",
+        "counts an invoice raised today as today",
+        "runs from midnight to midnight on the organization\\'s own clock"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",

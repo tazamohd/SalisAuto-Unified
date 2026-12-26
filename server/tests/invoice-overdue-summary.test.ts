@@ -217,3 +217,57 @@ describe('GET /invoices/summary — the payable set and the overdue rule (1.1.2,
     }
   })
 })
+
+/** A date range names whole calendar days. `to` used to be compared as the
+ *  midnight that starts that day, so «today» was always zero on the dashboard
+ *  and «month to date» always left today out. */
+describe('GET /api/v1/invoices/summary over a date range', () => {
+  const range = async (from: string, to: string) =>
+    expectStatus(await api('accountant').get(`/api/v1/invoices/summary?from=${from}&to=${to}`), 200) as Summary & {
+      count: number
+      invoicedHalalas: number
+    }
+
+  it('counts an invoice raised today as today', async () => {
+    const before = await range(riyadhToday(), riyadhToday())
+    const row = await invoiceWith(dayFromToday(5), 'unpaid', 'Raised Today')
+    const after = await range(riyadhToday(), riyadhToday())
+    expect(after.count).toBe(before.count + 1)
+    expect(after.invoicedHalalas).toBe(before.invoicedHalalas + row.totalHalalas)
+    expect(after.payableCount).toBe(before.payableCount + 1)
+  })
+
+  it('runs from midnight to midnight on the organization\'s own clock', async () => {
+    /* 10 May 2001 in Riyadh is 21:00 UTC on the 9th to 21:00 UTC on the 10th.
+     * No seeded invoice is anywhere near it. */
+    const at = async (instant: string, name: string) => {
+      const row = await invoiceWith('2001-06-01', 'unpaid', name)
+      await admin`update invoices set created_at = ${instant} where id = ${row._id}`
+    }
+    await at('2001-05-09T20:59:59Z', 'The Day Before')
+    await at('2001-05-09T21:00:00Z', 'First Moment')
+    await at('2001-05-10T20:59:59Z', 'Last Second')
+    await at('2001-05-10T21:00:00Z', 'The Day After')
+
+    const day = await range('2001-05-10', '2001-05-10')
+    expect(day.count).toBe(2)
+    expect(day.payableCount).toBe(2)
+    expect(day.overdueCount).toBe(2)
+    expect((await range('2001-05-09', '2001-05-11')).count).toBe(4)
+    expect((await range('2001-05-11', '2001-05-11')).count).toBe(1)
+
+    /* The same four invoices on a clock 14 hours ahead of UTC: its 11 May
+     * starts at 10:00 UTC on the 10th, so two of them fall on it. */
+    const [before] = await admin<{ id: string; timezone: string | null }[]>`
+      select id, timezone from org_settings where org_id = ${SEED.orgId} and branch_id is null and deleted_at is null`
+    if (before) await admin`update org_settings set timezone = 'Pacific/Kiritimati' where id = ${before.id}`
+    else await admin`insert into org_settings (id, org_id, timezone) values ('01JSETTINGSRANGEZONE000001', ${SEED.orgId}, 'Pacific/Kiritimati')`
+    try {
+      expect((await range('2001-05-11', '2001-05-11')).count).toBe(2)
+      expect((await range('2001-05-09', '2001-05-09')).count).toBe(0)
+    } finally {
+      if (before) await admin`update org_settings set timezone = ${before.timezone} where id = ${before.id}`
+      else await admin`delete from org_settings where id = '01JSETTINGSRANGEZONE000001'`
+    }
+  })
+})

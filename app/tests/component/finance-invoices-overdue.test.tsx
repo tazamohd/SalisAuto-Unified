@@ -24,6 +24,7 @@ import { renderWithProviders } from '../helpers/render'
 const h = vi.hoisted(() => ({
   rows: {} as Record<string, Record<string, unknown>[]>,
   timezone: null as string | null,
+  summary: {} as Record<string, unknown>,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -63,6 +64,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
           paidHalalas: 0,
           outstandingHalalas: 0,
           byStatus: [],
+          ...h.summary,
         }),
       }
     },
@@ -93,6 +95,7 @@ const invoice = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   h.timezone = null
+  h.summary = {}
   h.rows = {
     invoices: [
       invoice({ _id: 'INV-LATE', id: 'INV-LATE', dueDate: daysFromToday(-1) }),
@@ -144,6 +147,22 @@ describe('The invoice register — which invoices are late', () => {
     expect(within(rowFor('INV-LATE')).getByText('Overdue')).toBeInTheDocument()
     expect(screen.queryByText('INV-DUE-TODAY')).toBeNull()
     expect(screen.queryByText('INV-AHEAD')).toBeNull()
+  })
+})
+
+describe('The invoice register — how much of the balance is late', () => {
+  it('reads the server\'s late balance, not the invoices already marked overdue', async () => {
+    h.summary = {
+      overdueHalalas: 2_616_500,
+      byStatus: [
+        { status: 'unpaid', count: 3, invoicedHalalas: 2_321_500, outstandingHalalas: 2_191_500 },
+        { status: 'overdue', count: 1, invoicedHalalas: 425_000, outstandingHalalas: 425_000 },
+      ],
+    }
+    renderWithProviders(<Invoices />, { role: 'accountant' })
+    const line = await screen.findByText(/of it overdue/)
+    expect(line).toHaveTextContent('26,165.00')
+    expect(line).not.toHaveTextContent('4,250.00')
   })
 })
 

@@ -2,10 +2,11 @@ import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { formatSar } from '@/components/ui/Money'
 import { isLive } from '@/data/repository'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { fromHalalas } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
-import { isoDate, percentChange } from '@/screens/dashboard-metrics'
+import { percentChange, revenueRanges } from '@/screens/dashboard-metrics'
 import { jobStatusCounts, type BoardStatus } from '@/screens/workshop/stages'
 
 /** Total Revenue KPI: the server-computed period total (§A10 — the server
@@ -15,13 +16,10 @@ import { jobStatusCounts, type BoardStatus } from '@/screens/workshop/stages'
  *  than repeating a fixture figure as if it were live. */
 export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
   const { t } = usePreferences()
-  const now = new Date()
-  const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1)
-  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0)
+  const ranges = revenueRanges(workshopToday(useWorkshopTimeZone()))
 
-  const thisMonth = useInvoicesSummary({ from: isoDate(startOfThisMonth), to: isoDate(now) })
-  const lastMonth = useInvoicesSummary({ from: isoDate(startOfLastMonth), to: isoDate(endOfLastMonth) })
+  const thisMonth = useInvoicesSummary(ranges.thisMonth)
+  const lastMonth = useInvoicesSummary(ranges.lastMonth)
 
   if (!isLive) {
     return {

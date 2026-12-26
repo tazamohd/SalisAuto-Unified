@@ -123,6 +123,8 @@ const SERVER_SUMMARY = {
   discountHalalas: 0,
   paidHalalas: 6_000_000,
   outstandingHalalas: 3_100_000,
+  /* Late by due date: more than the 5,000.00 already stored as `overdue`. */
+  overdueHalalas: 700_000,
   byStatus: [
     { status: 'draft', count: 2, invoicedHalalas: 100_000, outstandingHalalas: 100_000 },
     { status: 'unpaid', count: 10, invoicedHalalas: 2_000_000, outstandingHalalas: 2_000_000 },
@@ -163,7 +165,7 @@ describe('Invoices board', () => {
     renderScreen(Invoices, { role: 'owner' })
     // unpaid 20,000 + partial 5,000 + overdue 5,000; the draft is not owed.
     expect(screen.getByText('30,000.00')).toBeInTheDocument()
-    expect(screen.getByText(/of it overdue/)).toHaveTextContent('5,000.00')
+    expect(screen.getByText(/of it overdue/)).toHaveTextContent('7,000.00')
   })
 
   it('says outstanding needs the live server when there is no summary', async () => {
